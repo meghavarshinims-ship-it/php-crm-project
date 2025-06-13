@@ -13,45 +13,50 @@ import { SignUpForm } from './components/sign-up-form'
 export default function SignUp() {
   return (
     <AuthLayout>
-      <Card className='gap-4'>
-        <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>
-            Create an account
-          </CardTitle>
-          <CardDescription>
-            Enter your email and password to create an account. <br />
-            Already have an account?{' '}
-            <Link
-              to='/sign-in'
-              className='hover:text-primary underline underline-offset-4'
-            >
-              Sign In
-            </Link>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SignUpForm />
-        </CardContent>
-        <CardFooter>
-          <p className='text-muted-foreground px-8 text-center text-sm'>
-            By creating an account, you agree to our{' '}
-            <a
-              href='/terms'
-              className='hover:text-primary underline underline-offset-4'
-            >
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a
-              href='/privacy'
-              className='hover:text-primary underline underline-offset-4'
-            >
-              Privacy Policy
-            </a>
-            .
-          </p>
-        </CardFooter>
-      </Card>
+      <div className="w-full max-w-6xl mx-auto px-4">
+        <Card className='shadow-lg border'>
+          <CardHeader className="text-center pb-6">
+            <CardTitle className='text-3xl font-bold tracking-tight'>
+              Create Your Company Account
+            </CardTitle>
+            <CardDescription className="text-base mt-2">
+              Get started with your personalized CRM platform in minutes
+              <br />
+              <span className="mt-2 inline-block">
+                Already have an account?{' '}
+                <Link
+                  to='/sign-in'
+                  className='hover:text-primary underline underline-offset-4 font-medium'
+                >
+                  Sign In
+                </Link>
+              </span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-6 pb-6">
+            <SignUpForm className="space-y-6" />
+          </CardContent>
+          <CardFooter className="pt-0 pb-6">
+            <p className='text-muted-foreground text-center text-sm w-full'>
+              By creating an account, you agree to our{' '}
+              <a
+                href='/terms'
+                className='hover:text-primary underline underline-offset-4'
+              >
+                Terms of Service
+              </a>{' '}
+              and{' '}
+              <a
+                href='/privacy'
+                className='hover:text-primary underline underline-offset-4'
+              >
+                Privacy Policy
+              </a>
+              .
+            </p>
+          </CardFooter>
+        </Card>
+      </div>
     </AuthLayout>
   )
 }
