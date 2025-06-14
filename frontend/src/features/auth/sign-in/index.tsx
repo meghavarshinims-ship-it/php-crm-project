@@ -30,22 +30,24 @@ export default function SignIn() {
           </p>
         </div>
 
-        <Card className='border-0 shadow-none bg-transparent'>
-          <CardContent className="p-0">
-            <div className="max-w-md mx-auto">
-              <div className="bg-card border rounded-lg p-6 shadow-lg">
-                <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold tracking-tight">Sign In</h3>
-                  {/* <p className="text-muted-foreground mt-2">
-                    Enter your email and password below to log into your account
-                  </p> */}
-                </div>
-                <UserAuthForm />
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="pt-6 pb-0">
-            <p className='text-muted-foreground text-center text-sm w-full'>
+        <div className="max-w-md mx-auto">
+          <Card className="shadow-lg">
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl font-bold tracking-tight">
+                Sign In
+              </CardTitle>
+              <CardDescription>
+                Enter your email and password below to log into your account
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <UserAuthForm />
+            </CardContent>
+          </Card>
+        </div>
+        <CardFooter className="pt-6 pb-0">
+          <div className="pt-6">
+            <p className='text-muted-foreground text-center text-sm'>
               By signing in, you agree to our{' '}
               <a
                 href='/terms'
@@ -62,8 +64,8 @@ export default function SignIn() {
               </a>
               .
             </p>
-          </CardFooter>
-        </Card>
+          </div>
+        </CardFooter>
       </div>
     </AuthLayout>
   )

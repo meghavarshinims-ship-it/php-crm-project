@@ -1,7 +1,8 @@
-import { HTMLAttributes, useState } from 'react'
+import { HTMLAttributes, useState, useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +17,8 @@ import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from 'sonner'
 import { CheckCircle, XCircle, Loader2, Globe } from 'lucide-react'
+import { api, handleApiError } from '@/lib/api'
+import { useAuth } from '@/context/AuthContext'
 
 type SignUpFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -55,29 +58,6 @@ const formSchema = z
     path: ['password_confirmation'],
   })
 
-// API Configuration
-const API_BASE_URL = 'http://localhost/hexagonitsolutions/crm/backend/public/api'
-
-interface ApiResponse {
-  success: boolean
-  message: string
-  data?: {
-    company: {
-      id: number
-      name: string
-      subdomain: string
-      subdomain_url: string
-    }
-    user: {
-      id: number
-      name: string
-      email: string
-      role: string
-    }
-  }
-  error?: string
-}
-
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{
@@ -86,6 +66,16 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   }>({ type: null, message: '' })
   const [subdomainChecking, setSubdomainChecking] = useState(false)
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
+  
+  const router = useRouter()
+  const { isAuthenticated } = useAuth()
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.navigate({ to: '/', replace: true })
+    }
+  }, [isAuthenticated, router])
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -100,41 +90,17 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     },
   })
 
-  // Function to check subdomain availability
+  // Function to check subdomain availability using api.ts
   const checkSubdomainAvailability = async (subdomain: string) => {
     if (subdomain.length < 3) return
     
     setSubdomainChecking(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/v1/companies/check-subdomain/${subdomain}`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-      })
-
-      if (!response.ok) {
-        console.error('Subdomain check failed:', response.status, response.statusText)
-        setSubdomainAvailable(null)
-        return
-      }
-
-      const responseText = await response.text()
+      const response = await api.company.checkSubdomain(subdomain)
       
-      if (!responseText) {
-        console.error('Empty response from subdomain check')
-        setSubdomainAvailable(null)
-        return
-      }
-
-      const result = JSON.parse(responseText)
-      console.log('Subdomain check result:', result)
-      
-      if (result && typeof result.available === 'boolean') {
-        setSubdomainAvailable(result.available)
+      if (response.data && typeof response.data.available === 'boolean') {
+        setSubdomainAvailable(response.data.available)
       } else {
-        console.error('Invalid response format:', result)
         setSubdomainAvailable(null)
       }
     } catch (error) {
@@ -152,9 +118,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
+    setSubmitStatus({ type: null, message: '' })
 
     try {
-      const apiData = {
+      // Use api.auth.register from api.ts
+      const response = await api.auth.register({
         name: data.name,
         email: data.email,
         phone: data.phone,
@@ -162,300 +130,317 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         subdomain: data.subdomain,
         password: data.password,
         password_confirmation: data.password_confirmation
-      }
-
-      const response = await fetch(`${API_BASE_URL}/v1/companies/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify(apiData),
       })
 
-      const result: ApiResponse = await response.json()
-
-      if (response.ok && result.success) {
+      if (response.data.success) {
         setSubmitStatus({
           type: 'success',
-          message: result.message || 'Company registered successfully!'
+          message: 'Company registered successfully! Please sign in with your credentials.'
         })
 
-        toast.success('Company registered successfully!', {
-          description: result.message,
-          duration: 5000,
+        toast.success('Registration Successful!', {
+          description: 'Your company has been created. Redirecting to sign in...',
+          duration: 4000,
         })
 
-        console.log('Company registered:', result.data)
+        // Reset form
         form.reset()
-        
-        // Reset subdomain availability state
         setSubdomainAvailable(null)
-        setSubmitStatus({ type: null, message: '' })
+
+        // Redirect to sign-in page after a short delay
+        setTimeout(() => {
+          router.navigate({ 
+            to: '/sign-in',
+            search: { 
+              message: 'Registration successful! Please sign in with your credentials.',
+              email: data.email 
+            }
+          })
+        }, 2000)
         
       } else {
-        if (response.status === 422) {
-          const errors = result.error || result.message
-          setSubmitStatus({
-            type: 'error',
-            message: errors
-          })
-          toast.error('Validation Error', {
-            description: errors,
-            duration: 5000,
-          })
-        } else {
-          setSubmitStatus({
-            type: 'error',
-            message: result.message || 'Something went wrong. Please try again.'
-          })
-          toast.error('Registration Failed', {
-            description: result.message || 'Something went wrong. Please try again.',
-            duration: 5000,
-          })
-        }
+        throw new Error(response.data.message || 'Registration failed')
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Registration error:', error)
+      
+      const errorMessage = handleApiError(error)
       setSubmitStatus({
         type: 'error',
-        message: 'Unable to connect to server. Please check your connection and try again.'
+        message: errorMessage
       })
-      toast.error('Network Error', {
-        description: 'Unable to connect to server. Please check your connection and try again.',
-        duration: 5000,
-      })
+      
+      if (error.response) {
+        const status = error.response.status
+        
+        switch (status) {
+          case 422:
+            toast.error('Validation Error', {
+              description: errorMessage,
+              duration: 5000,
+            })
+            break
+          case 409:
+            toast.error('Company Already Exists', {
+              description: 'A company with this email or subdomain already exists.',
+              duration: 5000,
+            })
+            break
+          case 500:
+            toast.error('Server Error', {
+              description: 'Server error. Please try again later.',
+              duration: 5000,
+            })
+            break
+          default:
+            toast.error('Registration Failed', {
+              description: errorMessage,
+              duration: 5000,
+            })
+        }
+      } else {
+        toast.error('Network Error', {
+          description: errorMessage,
+          duration: 5000,
+        })
+      }
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className={cn('space-y-6', className)}
-          {...props}
-        >
-          {/* Status Messages */}
-          {submitStatus.type && (
-            <div className={cn(
-              'p-4 rounded-lg text-sm border',
-              submitStatus.type === 'success' 
-                ? 'bg-green-50 text-green-700 border-green-200' 
-                : 'bg-red-50 text-red-700 border-red-200'
-            )}>
-              {submitStatus.message}
-            </div>
-          )}
-
-          {/* Company Information Section */}
-          <div className="bg-card border rounded-lg p-6">
-            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Globe className="w-5 h-5" />
-              Company Information
-            </h3>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <FormField
-                control={form.control}
-                name='name'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Name *</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Acme Corporation' className="h-11" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name='email'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Email *</FormLabel>
-                    <FormControl>
-                      <Input placeholder='admin@company.com' type='email' className="h-11" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='phone'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone Number *</FormLabel>
-                    <FormControl>
-                      <Input placeholder='+1 (555) 123-4567' type='tel' className="h-11" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='address'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Address *</FormLabel>
-                    <FormControl>
-                      <Input placeholder='123 Business Street, City, State' className="h-11" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className={cn('space-y-6', className)}
+        {...props}
+      >
+        {/* Status Messages */}
+        {submitStatus.type && (
+          <div className={cn(
+            'p-4 rounded-lg text-sm border',
+            submitStatus.type === 'success' 
+              ? 'bg-green-50 text-green-700 border-green-200' 
+              : 'bg-red-50 text-red-700 border-red-200'
+          )}>
+            {submitStatus.message}
           </div>
+        )}
 
-          {/* Domain Configuration Section */}
-          <div className="bg-card border rounded-lg p-6">
-            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Globe className="w-5 h-5" />
-              Your Domain Setup
-            </h3>
+        {/* Company Information Section */}
+        <div className="bg-card border rounded-lg p-6">
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Globe className="w-5 h-5" />
+            Company Information
+          </h3>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <FormField
+              control={form.control}
+              name='name'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Company Name *</FormLabel>
+                  <FormControl>
+                    <Input placeholder='Acme Corporation' className="h-11" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             
             <FormField
               control={form.control}
-              name='subdomain'
+              name='email'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Choose Your Subdomain *</FormLabel>
+                  <FormLabel>Company Email *</FormLabel>
                   <FormControl>
-                    <div className="relative">
-                      <div className="flex w-full">
-                        <Input 
-                          placeholder='your-company' 
-                          className="rounded-r-none border-r-0 h-11 flex-1"
-                          {...field}
-                          onChange={(e) => {
-                            const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
-                            field.onChange(value)
-                            if (value.length >= 3) {
-                              checkSubdomainAvailability(value)
-                            } else {
-                              setSubdomainAvailable(null)
-                            }
-                          }}
-                        />
-                        <div className="flex items-center px-4 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground min-w-fit whitespace-nowrap h-11">
-                          .archescrm.local
-                        </div>
-                      </div>
-                      
-                      {/* Status indicator - only show when there's a value */}
-                      {field.value && field.value.length >= 3 && (
-                        <div className="absolute inset-y-0 right-32 flex items-center pr-3 pointer-events-none">
-                          {subdomainChecking && (
-                            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                          )}
-                          {!subdomainChecking && subdomainAvailable === true && (
-                            <CheckCircle className="h-4 w-4 text-green-500" />
-                          )}
-                          {!subdomainChecking && subdomainAvailable === false && (
-                            <XCircle className="h-4 w-4 text-red-500" />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    <Input placeholder='admin@company.com' type='email' className="h-11" {...field} />
                   </FormControl>
-                  
-                  {/* Status messages - only show when there's a value */}
-                  <div className="space-y-2">
-                    {field.value && field.value.length >= 3 && subdomainAvailable === true && (
-                      <p className="text-sm text-green-600 flex items-center gap-1">
-                        <CheckCircle className="w-4 h-4" />
-                        Great! This subdomain is available
-                      </p>
-                    )}
-                    {field.value && field.value.length >= 3 && subdomainAvailable === false && (
-                      <p className="text-sm text-red-600 flex items-center gap-1">
-                        <XCircle className="w-4 h-4" />
-                        This subdomain is already taken
-                      </p>
-                    )}
-                    
-                    <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                      <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
-                      <p className="text-sm text-blue-600 font-mono">
-                        https://{field.value || 'your-company'}.archescrm.local
-                      </p>
-                    </div>
-                  </div>
-                  
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name='phone'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone Number *</FormLabel>
+                  <FormControl>
+                    <Input placeholder='+1 (555) 123-4567' type='tel' className="h-11" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name='address'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Company Address *</FormLabel>
+                  <FormControl>
+                    <Input placeholder='123 Business Street, City, State' className="h-11" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
+        </div>
 
-          {/* Security Section */}
-          <div className="bg-card border rounded-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Security Settings</h3>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <FormField
-                control={form.control}
-                name='password'
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel>Password *</FormLabel>
-                    <FormControl>
-                      <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
-                    </FormControl>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Must be at least 7 characters long
+        {/* Domain Configuration Section */}
+        <div className="bg-card border rounded-lg p-6">
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Globe className="w-5 h-5" />
+            Your Domain Setup
+          </h3>
+          
+          <FormField
+            control={form.control}
+            name='subdomain'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Choose Your Subdomain *</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <div className="flex w-full">
+                      <Input 
+                        placeholder='your-company' 
+                        className="rounded-r-none border-r-0 h-11 flex-1"
+                        {...field}
+                        onChange={(e) => {
+                          const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
+                          field.onChange(value)
+                          if (value.length >= 3) {
+                            checkSubdomainAvailability(value)
+                          } else {
+                            setSubdomainAvailable(null)
+                          }
+                        }}
+                      />
+                      <div className="flex items-center px-4 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground min-w-fit whitespace-nowrap h-11">
+                        .archescrm.local
+                      </div>
+                    </div>
+                    
+                    {/* Status indicator - only show when there's a value */}
+                    {field.value && field.value.length >= 3 && (
+                      <div className="absolute inset-y-0 right-32 flex items-center pr-3 pointer-events-none">
+                        {subdomainChecking && (
+                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                        )}
+                        {!subdomainChecking && subdomainAvailable === true && (
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                        )}
+                        {!subdomainChecking && subdomainAvailable === false && (
+                          <XCircle className="h-4 w-4 text-red-500" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </FormControl>
+                
+                {/* Status messages - only show when there's a value */}
+                <div className="space-y-2">
+                  {field.value && field.value.length >= 3 && subdomainAvailable === true && (
+                    <p className="text-sm text-green-600 flex items-center gap-1">
+                      <CheckCircle className="w-4 h-4" />
+                      Great! This subdomain is available
                     </p>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name='password_confirmation'
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel>Confirm Password *</FormLabel>
-                    <FormControl>
-                      <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
-                    </FormControl>
-                    <div className="h-5"></div> {/* Spacer to match the height of the helper text */}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </div>
+                  )}
+                  {field.value && field.value.length >= 3 && subdomainAvailable === false && (
+                    <p className="text-sm text-red-600 flex items-center gap-1">
+                      <XCircle className="w-4 h-4" />
+                      This subdomain is already taken
+                    </p>
+                  )}
+                  
+                  <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
+                    <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
+                    <p className="text-sm text-blue-600 font-mono">
+                      https://{field.value || 'your-company'}.archescrm.local
+                    </p>
+                  </div>
+                </div>
+                
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
-          {/* Submit Button */}
-          <div className="flex justify-center pt-6">
-            <Button 
-              className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
-              disabled={isLoading || subdomainAvailable === false} 
-              type='submit'
-              size="lg"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Creating Your Account...
-                </>
-              ) : (
-                'Create Company Account'
+        {/* Security Section */}
+        <div className="bg-card border rounded-lg p-6">
+          <h3 className="text-xl font-semibold mb-4">Security Settings</h3>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <FormField
+              control={form.control}
+              name='password'
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel>Password *</FormLabel>
+                  <FormControl>
+                    <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
+                  </FormControl>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Must be at least 7 characters long
+                  </p>
+                  <FormMessage />
+                </FormItem>
               )}
-            </Button>
+            />
+            
+            <FormField
+              control={form.control}
+              name='password_confirmation'
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel>Confirm Password *</FormLabel>
+                  <FormControl>
+                    <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
+                  </FormControl>
+                  <div className="h-5"></div> {/* Spacer to match the height of the helper text */}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
+        </div>
 
-        </form>
-      </Form>
-   
+        {/* Submit Button */}
+        <div className="flex justify-center pt-6">
+          <Button 
+            className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
+            disabled={isLoading || subdomainAvailable === false} 
+            type='submit'
+            size="lg"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Creating Your Account...
+              </>
+            ) : (
+              'Create Company Account'
+            )}
+          </Button>
+        </div>
+
+        {/* Terms and Privacy */}
+        <p className="text-center text-sm text-muted-foreground pt-4">
+          By creating an account, you agree to our{' '}
+          <a href="/terms" className="underline hover:text-primary">Terms of Service</a>{' '}
+          and{' '}
+          <a href="/privacy" className="underline hover:text-primary">Privacy Policy</a>
+        </p>
+      </form>
+    </Form>
   )
 }
