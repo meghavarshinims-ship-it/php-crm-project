@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CompanyRegistrationRequest;
 use App\Services\TenantService;
-use App\Mail\CompanyRegistrationMail;
-use Illuminate\Support\Facades\Mail;
+use App\Jobs\SendCompanyRegistrationWelcomeJob;
 use Illuminate\Http\JsonResponse;
 use Exception;
 
@@ -28,12 +27,10 @@ class CompanyController extends Controller
 
             $result = $this->tenantService->createCompanyWithTenant($companyData, $userData);
 
-            // Send welcome email
-            // Mail::to($userData['email'])->send(new CompanyRegistrationMail(
-            //     $result['company'],
-            //     $result['user'],
-            //     $request->password
-            // ));
+            //Send welcome email
+            SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user']);
+
+
 
             return response()->json([
                 'success' => true,

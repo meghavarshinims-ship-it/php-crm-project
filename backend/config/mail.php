@@ -110,9 +110,65 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Global "From" Address
+    |--------------------------------------------------------------------------
+    */
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Additional Mail Addresses
+    |--------------------------------------------------------------------------
+    */
+    'support' => [
+        'address' => env('MAIL_SUPPORT_ADDRESS', env('MAIL_FROM_ADDRESS', 'support@example.com')),
+        'name' => env('MAIL_SUPPORT_NAME', 'Support Team'),
+    ],
+
+    'no_reply' => [
+        'address' => env('MAIL_NO_REPLY_ADDRESS', 'noreply@example.com'),
+        'name' => env('MAIL_NO_REPLY_NAME', env('MAIL_FROM_NAME', 'Example')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    */
+    'markdown' => [
+        'theme' => env('MAIL_MARKDOWN_THEME', 'default'),
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+    /*
+    |--------------------------------------------------------------------------
+    | Email Templates Configuration
+    |--------------------------------------------------------------------------
+    */
+    'templates' => [
+        'welcome' => [
+            'enabled' => true,
+            'delay' => 0, // Send immediately
+        ],
+        'company_registration' => [
+            'enabled' => true,
+            'delay' => 30, // 30 seconds delay for processing
+        ],
+    ],
+    /*
+    |--------------------------------------------------------------------------
+    | Queue Configuration for Emails
+    |--------------------------------------------------------------------------
+    */
+    'queue' => [
+        'connection' => env('MAIL_QUEUE_CONNECTION', 'database'),
+        'queue' => env('MAIL_QUEUE_NAME', 'emails'),
     ],
 
 ];

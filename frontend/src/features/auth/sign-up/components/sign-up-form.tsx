@@ -433,13 +433,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           </Button>
         </div>
 
-        {/* Terms and Privacy */}
-        <p className="text-center text-sm text-muted-foreground pt-4">
-          By creating an account, you agree to our{' '}
-          <a href="/terms" className="underline hover:text-primary">Terms of Service</a>{' '}
-          and{' '}
-          <a href="/privacy" className="underline hover:text-primary">Privacy Policy</a>
-        </p>
+        
       </form>
     </Form>
   )
