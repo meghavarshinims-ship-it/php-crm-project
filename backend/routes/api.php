@@ -29,11 +29,14 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
 
     // after login
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/user', function (Request $request) {
-            return $request->user();
-        });
-        Route::post('/logout', [AuthController::class, 'logout']);
+    Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
+    // Auth routes
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
+        Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
+
+        // Other protected routes...
     });
 });
 // Handle preflight requests
