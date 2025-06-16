@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from 'sonner'
-import { CheckCircle, XCircle, Loader2, Globe } from 'lucide-react'
+import { CheckCircle, XCircle, Loader2, Globe, Building2, RefreshCw } from 'lucide-react'
 import { api, handleApiError } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 
@@ -58,6 +58,27 @@ const formSchema = z
     path: ['password_confirmation'],
   })
 
+// Helper function to generate subdomain from company name
+function generateSubdomain(companyName: string): string {
+  if (!companyName) return ''
+  
+  return companyName
+    .toLowerCase()
+    .trim()
+    // Remove special characters except spaces and hyphens
+    .replace(/[^a-z0-9\s-]/g, '')
+    // Replace multiple spaces with single space
+    .replace(/\s+/g, ' ')
+    // Replace spaces with hyphens
+    .replace(/\s/g, '-')
+    // Replace multiple hyphens with single hyphen
+    .replace(/-+/g, '-')
+    // Remove leading/trailing hyphens
+    .replace(/^-|-$/g, '')
+    // Limit to 63 characters (DNS limitation)
+    .substring(0, 63)
+}
+
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{
@@ -66,6 +87,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   }>({ type: null, message: '' })
   const [subdomainChecking, setSubdomainChecking] = useState(false)
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
+  const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   
   const router = useRouter()
   const { isAuthenticated } = useAuth()
@@ -90,30 +112,192 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     },
   })
 
+  // Watch company name changes
+  const watchCompanyName = form.watch('name')
+  const watchSubdomain = form.watch('subdomain')
+
+  // Auto-generate subdomain when company name changes (only if not manually edited)
+  useEffect(() => {
+    if (watchCompanyName && !isSubdomainManuallyEdited) {
+      const generatedSubdomain = generateSubdomain(watchCompanyName)
+      if (generatedSubdomain !== watchSubdomain && generatedSubdomain) {
+        form.setValue('subdomain', generatedSubdomain, { 
+          shouldValidate: true,
+          shouldDirty: true 
+        })
+        
+        // Reset availability status when auto-generating
+        setSubdomainAvailable(null)
+        
+        // Auto-check availability for generated subdomain
+        if (generatedSubdomain.length >= 3) {
+          checkSubdomainAvailability(generatedSubdomain)
+        }
+      }
+    }
+  }, [watchCompanyName, isSubdomainManuallyEdited, form, watchSubdomain])
+
   // Function to check subdomain availability using api.ts
   const checkSubdomainAvailability = async (subdomain: string) => {
-    if (subdomain.length < 3) return
+    if (subdomain.length < 3) {
+      setSubdomainAvailable(null)
+      return
+    }
     
     setSubdomainChecking(true)
+    setSubdomainAvailable(null) // Reset status while checking
+    
     try {
+      console.log(`Checking subdomain availability for: ${subdomain}`)
       const response = await api.company.checkSubdomain(subdomain)
+      
+      console.log('Subdomain check response:', response.data)
       
       if (response.data && typeof response.data.available === 'boolean') {
         setSubdomainAvailable(response.data.available)
+        
+        if (response.data.available) {
+          console.log(`✅ Subdomain "${subdomain}" is available`)
+        } else {
+          console.log(`❌ Subdomain "${subdomain}" is already taken`)
+          toast.warning('Subdomain Unavailable', {
+            description: `"${subdomain}" is already taken. Please try a different one.`,
+            duration: 3000,
+          })
+        }
       } else {
+        console.warn('Invalid response format from subdomain check API')
         setSubdomainAvailable(null)
+        toast.error('Subdomain Check Failed', {
+          description: 'Unable to verify subdomain availability. Please try again.',
+          duration: 3000,
+        })
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking subdomain:', error)
       setSubdomainAvailable(null)
       
-      toast.error('Unable to check subdomain availability', {
-        description: 'Please try again or contact support',
-        duration: 3000,
-      })
+      // More detailed error handling
+      if (error.response) {
+        const status = error.response.status
+        switch (status) {
+          case 409:
+            // Subdomain already exists
+            setSubdomainAvailable(false)
+            toast.warning('Subdomain Taken', {
+              description: `"${subdomain}" is already registered.`,
+              duration: 3000,
+            })
+            break
+          case 422:
+            // Invalid subdomain format
+            toast.error('Invalid Subdomain', {
+              description: 'Please check your subdomain format and try again.',
+              duration: 3000,
+            })
+            break
+          case 500:
+            // Server error
+            toast.error('Server Error', {
+              description: 'Unable to check subdomain. Please try again later.',
+              duration: 3000,
+            })
+            break
+          default:
+            toast.error('Connection Error', {
+              description: 'Unable to check subdomain availability. Please try again.',
+              duration: 3000,
+            })
+        }
+      } else {
+        toast.error('Network Error', {
+          description: 'Please check your connection and try again.',
+          duration: 3000,
+        })
+      }
     } finally {
       setSubdomainChecking(false)
     }
+  }
+
+  // Handle manual subdomain editing
+  const handleSubdomainChange = (value: string) => {
+    setIsSubdomainManuallyEdited(true)
+    const formattedValue = generateSubdomain(value)
+    
+    return formattedValue
+  }
+
+  // Reset manual editing flag when company name is focused
+  const handleCompanyNameFocus = () => {
+    setIsSubdomainManuallyEdited(false)
+  }
+
+  // Regenerate subdomain from company name
+  const regenerateSubdomain = () => {
+    const companyName = form.getValues('name')
+    if (companyName) {
+      const newSubdomain = generateSubdomain(companyName)
+      form.setValue('subdomain', newSubdomain, { 
+        shouldValidate: true,
+        shouldDirty: true 
+      })
+      setIsSubdomainManuallyEdited(false)
+      
+      // Check availability of new subdomain
+      if (newSubdomain.length >= 3) {
+        checkSubdomainAvailability(newSubdomain)
+      }
+    }
+  }
+
+  // Check subdomain availability when it changes
+  useEffect(() => {
+    if (watchSubdomain && watchSubdomain.length >= 3) {
+      // Clear previous status
+      setSubdomainAvailable(null)
+      
+      const timeoutId = setTimeout(() => {
+        checkSubdomainAvailability(watchSubdomain)
+      }, 800) // 800ms debounce to avoid too many API calls
+
+      return () => clearTimeout(timeoutId)
+    } else {
+      setSubdomainAvailable(null)
+      setSubdomainChecking(false)
+    }
+  }, [watchSubdomain])
+
+  // Additional validation before form submission
+  const validateSubdomainBeforeSubmit = async () => {
+    const currentSubdomain = form.getValues('subdomain')
+    
+    if (!currentSubdomain || currentSubdomain.length < 3) {
+      toast.error('Invalid Subdomain', {
+        description: 'Please enter a valid subdomain.',
+        duration: 3000,
+      })
+      return false
+    }
+
+    // If we don't have availability status, check it now
+    if (subdomainAvailable === null) {
+      toast.info('Checking Subdomain', {
+        description: 'Verifying subdomain availability...',
+        duration: 2000,
+      })
+      
+      await checkSubdomainAvailability(currentSubdomain)
+      
+      // Wait a bit for the API response
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(subdomainAvailable === true)
+        }, 1000)
+      })
+    }
+
+    return subdomainAvailable === true
   }
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -121,6 +305,34 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     setSubmitStatus({ type: null, message: '' })
 
     try {
+      // Pre-submission subdomain validation
+      const isSubdomainValid = await validateSubdomainBeforeSubmit()
+      
+      if (!isSubdomainValid) {
+        toast.error('Subdomain Unavailable', {
+          description: 'Please choose a different subdomain before proceeding.',
+          duration: 4000,
+        })
+        setIsLoading(false)
+        return
+      }
+
+      // Final check: ensure subdomain is available
+      if (subdomainAvailable !== true) {
+        toast.error('Subdomain Not Verified', {
+          description: 'Please wait for subdomain verification to complete.',
+          duration: 3000,
+        })
+        setIsLoading(false)
+        return
+      }
+
+      console.log('Submitting registration with data:', {
+        ...data,
+        password: '[HIDDEN]',
+        password_confirmation: '[HIDDEN]'
+      })
+
       // Use api.auth.register from api.ts
       const response = await api.auth.register({
         name: data.name,
@@ -139,24 +351,19 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         })
 
         toast.success('Registration Successful!', {
-          description: 'Your company has been created. Redirecting to sign in...',
+          description: `${data.name} has been created successfully! Redirecting...`,
           duration: 4000,
         })
 
         // Reset form
         form.reset()
         setSubdomainAvailable(null)
+        setIsSubdomainManuallyEdited(false)
 
-        // Redirect to sign-in page after a short delay
+        // Redirect to company subdomain
         setTimeout(() => {
-          router.navigate({ 
-            to: '/sign-in',
-            search: { 
-              message: 'Registration successful! Please sign in with your credentials.',
-              email: data.email 
-            }
-          })
-        }, 2000)
+          window.location.href = response.data.data.company.subdomain_url
+        }, 1500)
         
       } else {
         throw new Error(response.data.message || 'Registration failed')
@@ -172,19 +379,33 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       
       if (error.response) {
         const status = error.response.status
+        const data = error.response.data
         
         switch (status) {
           case 422:
-            toast.error('Validation Error', {
-              description: errorMessage,
-              duration: 5000,
-            })
+            // Validation errors - could include subdomain issues
+            if (data.errors && data.errors.subdomain) {
+              toast.error('Subdomain Error', {
+                description: data.errors.subdomain[0] || 'Invalid subdomain.',
+                duration: 5000,
+              })
+              // Reset subdomain availability to force re-check
+              setSubdomainAvailable(null)
+            } else {
+              toast.error('Validation Error', {
+                description: errorMessage,
+                duration: 5000,
+              })
+            }
             break
           case 409:
-            toast.error('Company Already Exists', {
+            // Conflict - subdomain or email already exists
+            toast.error('Already Exists', {
               description: 'A company with this email or subdomain already exists.',
               duration: 5000,
             })
+            // Reset subdomain availability
+            setSubdomainAvailable(false)
             break
           case 500:
             toast.error('Server Error', {
@@ -200,7 +421,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         }
       } else {
         toast.error('Network Error', {
-          description: errorMessage,
+          description: 'Please check your connection and try again.',
           duration: 5000,
         })
       }
@@ -231,7 +452,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         {/* Company Information Section */}
         <div className="bg-card border rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-            <Globe className="w-5 h-5" />
+            <Building2 className="w-5 h-5" />
             Company Information
           </h3>
           
@@ -243,9 +464,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <FormItem>
                   <FormLabel>Company Name *</FormLabel>
                   <FormControl>
-                    <Input placeholder='Acme Corporation' className="h-11" {...field} />
+                    <Input 
+                      placeholder='Acme Corporation' 
+                      className="h-11" 
+                      {...field}
+                      onFocus={handleCompanyNameFocus}
+                    />
                   </FormControl>
                   <FormMessage />
+                  
                 </FormItem>
               )}
             />
@@ -306,7 +533,21 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             name='subdomain'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Choose Your Subdomain *</FormLabel>
+                <FormLabel className="flex items-center justify-between">
+                  <span>Choose Your Subdomain *</span>
+                  {isSubdomainManuallyEdited && watchCompanyName && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={regenerateSubdomain}
+                      className="h-6 px-2 text-xs text-muted-foreground hover:text-primary"
+                    >
+                      <RefreshCw className="w-3 h-3 mr-1" />
+                      Auto-generate
+                    </Button>
+                  )}
+                </FormLabel>
                 <FormControl>
                   <div className="relative">
                     <div className="flex w-full">
@@ -315,13 +556,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         className="rounded-r-none border-r-0 h-11 flex-1"
                         {...field}
                         onChange={(e) => {
-                          const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
-                          field.onChange(value)
-                          if (value.length >= 3) {
-                            checkSubdomainAvailability(value)
-                          } else {
-                            setSubdomainAvailable(null)
-                          }
+                          const formattedValue = handleSubdomainChange(e.target.value)
+                          field.onChange(formattedValue)
                         }}
                       />
                       <div className="flex items-center px-4 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground min-w-fit whitespace-nowrap h-11">
@@ -346,21 +582,40 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   </div>
                 </FormControl>
                 
-                {/* Status messages - only show when there's a value */}
-                <div className="space-y-2">
-                  {field.value && field.value.length >= 3 && subdomainAvailable === true && (
-                    <p className="text-sm text-green-600 flex items-center gap-1">
-                      <CheckCircle className="w-4 h-4" />
-                      Great! This subdomain is available
-                    </p>
-                  )}
-                  {field.value && field.value.length >= 3 && subdomainAvailable === false && (
-                    <p className="text-sm text-red-600 flex items-center gap-1">
-                      <XCircle className="w-4 h-4" />
-                      This subdomain is already taken
-                    </p>
-                  )}
+                {/* Status messages - fixed height container to prevent layout shift */}
+                <div className="space-y-2 min-h-[100px]">
+                  {/* Availability status - fixed position */}
+                  <div className="h-6 flex items-center">
+                    {field.value && field.value.length >= 3 && subdomainAvailable === true && (
+                      <p className="text-sm text-green-600 flex items-center gap-1">
+                        <CheckCircle className="w-4 h-4" />
+                        Great! This subdomain is available
+                      </p>
+                    )}
+                    {field.value && field.value.length >= 3 && subdomainAvailable === false && (
+                      <p className="text-sm text-red-600 flex items-center gap-1">
+                        <XCircle className="w-4 h-4" />
+                        This subdomain is already taken
+                      </p>
+                    )}
+                    {field.value && field.value.length >= 3 && subdomainChecking && (
+                      <p className="text-sm text-blue-600 flex items-center gap-1">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Checking availability...
+                      </p>
+                    )}
+                  </div>
                   
+                  {/* Custom edit indicator - fixed position */}
+                  <div className="h-5 flex items-center">
+                    {isSubdomainManuallyEdited && (
+                      <p className="text-xs text-blue-600 flex items-center gap-1">
+                        ✏️ You've customized this subdomain
+                      </p>
+                    )}
+                  </div>
+                  
+                  {/* URL preview - always show */}
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                     <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
                     <p className="text-sm text-blue-600 font-mono">
@@ -390,7 +645,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
                   </FormControl>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Must be at least 7 characters long
+                    Must be at least 8 characters long
                   </p>
                   <FormMessage />
                 </FormItem>
@@ -418,7 +673,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         <div className="flex justify-center pt-6">
           <Button 
             className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
-            disabled={isLoading || subdomainAvailable === false} 
+            disabled={
+              isLoading || 
+              subdomainChecking || 
+              subdomainAvailable === false || 
+              subdomainAvailable === null ||
+              !watchSubdomain ||
+              watchSubdomain.length < 3
+            } 
             type='submit'
             size="lg"
           >
@@ -427,13 +689,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Creating Your Account...
               </>
+            
             ) : (
               'Create Company Account'
             )}
           </Button>
         </div>
 
-        
       </form>
     </Form>
   )

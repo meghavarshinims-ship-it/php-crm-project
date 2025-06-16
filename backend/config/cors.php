@@ -11,6 +11,7 @@ return [
     'allowed_origins' => [
         'http://localhost:5173',
         'http://archescrm.local',
+        'http://*.archescrm.local',
     ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],

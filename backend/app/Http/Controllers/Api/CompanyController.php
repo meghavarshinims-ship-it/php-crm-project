@@ -22,7 +22,7 @@ class CompanyController extends Controller
     {
         try {
 
-            $companyData = $request->only(['name', 'email', 'phone', 'address']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address','subdomain']);
             $userData = $request->only(['name', 'email', 'password']);
 
             $result = $this->tenantService->createCompanyWithTenant($companyData, $userData);

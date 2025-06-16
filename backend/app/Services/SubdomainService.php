@@ -13,8 +13,10 @@ class SubdomainService
         // For example: Cloudflare, Route53, etc.
 
         try {
-            // Example for a simple file-based approach (not recommended for production)
-            $this->addToHostsFile($subdomain);
+            if (app()->environment('local')) {
+                // Example for a simple file-based approach (not recommended for production)
+                $this->addToHostFileMac($subdomain);
+            }
 
             // Or integrate with your DNS provider
             // $this->createDNSRecord($subdomain);
@@ -35,7 +37,7 @@ class SubdomainService
         }
     }
 
-    protected function addToHostsFile(string $subdomain): void
+    protected function addToHostsFileProduction(string $subdomain): void
     {
         // This is for development only
         // In production, use proper DNS management
@@ -44,6 +46,53 @@ class SubdomainService
 
         // This would require proper file permissions
         // file_put_contents('/etc/hosts', $entry, FILE_APPEND | LOCK_EX);
+
+
+
+    }
+    protected function addToHostFileMac(string $subdomain): void
+    {
+        $ip = '127.0.0.1';
+        $domain = config('app.domain', 'localhost');
+        $entry = "{$ip}    {$subdomain}.{$domain}";
+
+        // Method 1: Using proc_open (most reliable)
+        $command = sprintf(
+            '/bin/echo %s | /usr/bin/tee -a /etc/hosts',
+            escapeshellarg($entry)
+        );
+
+        $descriptorspec = [
+            0 => ['pipe', 'r'],  // stdin
+            1 => ['pipe', 'w'],  // stdout
+            2 => ['pipe', 'w']   // stderr
+        ];
+
+        $process = proc_open($command, $descriptorspec, $pipes);
+
+        if (is_resource($process)) {
+            // Close stdin
+            fclose($pipes[0]);
+
+            // Read output
+            $output = stream_get_contents($pipes[1]);
+            $error = stream_get_contents($pipes[2]);
+
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+
+            $returnCode = proc_close($process);
+
+            if ($returnCode === 0) {
+                //echo "Successfully added: {$entry}\n";
+
+            } else {
+                //echo "Error: {$error}\n";
+
+            }
+        }
+
+
     }
 
     protected function removeFromHostsFile(string $subdomain): void

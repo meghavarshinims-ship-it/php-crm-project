@@ -1,4 +1,3 @@
-// src/components/UserAuthForm.tsx - Cleaned and improved
 import { HTMLAttributes, useState, useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
@@ -73,6 +72,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
       
       // Force immediate redirect
       setTimeout(() => {
+        
         router.navigate({ to: '/', replace: true })
       }, 100)
         
