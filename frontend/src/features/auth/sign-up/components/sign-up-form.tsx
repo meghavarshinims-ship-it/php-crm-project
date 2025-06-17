@@ -35,7 +35,24 @@ const formSchema = z
     phone: z
       .string()
       .min(1, { message: 'Please enter phone number' })
-      .min(10, { message: 'Phone number must be at least 10 characters long' }),
+      .refine((value) => {
+        // Remove all non-digit characters
+        const cleaned = value.replace(/\D/g, '')
+        
+        // Check for 10-digit number starting with 6-9
+        if (cleaned.length === 10 && /^[6-9]\d{9}$/.test(cleaned)) {
+          return true
+        }
+        
+        // Check for 12-digit number starting with 91 followed by valid mobile number
+        if (cleaned.length === 12 && /^91[6-9]\d{9}$/.test(cleaned)) {
+          return true
+        }
+        
+        return false
+      }, { 
+        message: 'Please enter a valid Indian phone number (10 digits starting with 6-9)' 
+      }),
     address: z
       .string()
       .min(1, { message: 'Please enter address' })
@@ -48,7 +65,7 @@ const formSchema = z
     password: z
       .string()
       .min(1, { message: 'Please enter your password' })
-      .min(7, { message: 'Password must be at least 7 characters long' }),
+      .min(8, { message: 'Password must be at least 8 characters long' }),
     password_confirmation: z
       .string()
       .min(1, { message: 'Please confirm your password' }),
@@ -77,6 +94,102 @@ function generateSubdomain(companyName: string): string {
     .replace(/^-|-$/g, '')
     // Limit to 63 characters (DNS limitation)
     .substring(0, 63)
+}
+
+// Helper function to format Indian phone number
+function formatIndianPhoneNumber(value: string): string {
+  // Remove all non-digit characters
+  const cleaned = value.replace(/\D/g, '')
+  
+  // Handle different input scenarios
+  if (cleaned.length === 0) return ''
+  
+  // Check if it starts with 91 (country code)
+  if (cleaned.startsWith('91')) {
+    const withoutCountryCode = cleaned.substring(2)
+    
+    // If we have exactly 10 digits after 91 (complete number)
+    if (withoutCountryCode.length === 10) {
+      return `+91 ${withoutCountryCode.substring(0, 5)} ${withoutCountryCode.substring(5)}`
+    }
+    // If we have less than 10 digits after 91 (user still typing)
+    else if (withoutCountryCode.length < 10) {
+      if (withoutCountryCode.length <= 5) {
+        return `+91 ${withoutCountryCode}`
+      } else {
+        return `+91 ${withoutCountryCode.substring(0, 5)} ${withoutCountryCode.substring(5)}`
+      }
+    }
+    // If more than 10 digits after 91, truncate to 10
+    else {
+      const truncated = withoutCountryCode.substring(0, 10)
+      return `+91 ${truncated.substring(0, 5)} ${truncated.substring(5)}`
+    }
+  }
+  
+  // Handle regular 10-digit number (without country code)
+  if (cleaned.length <= 10) {
+    // Check if first digit is valid for Indian mobile (6-9)
+    if (cleaned.length > 0 && !['6', '7', '8', '9'].includes(cleaned[0])) {
+      // If first digit is not 6-9, might be incomplete country code
+      // Let user continue typing
+      return cleaned
+    }
+    
+    if (cleaned.length <= 5) {
+      return cleaned
+    } else if (cleaned.length === 10) {
+      return `${cleaned.substring(0, 5)} ${cleaned.substring(5)}`
+    } else {
+      return `${cleaned.substring(0, 5)} ${cleaned.substring(5)}`
+    }
+  }
+  
+  // If more than 10 digits and doesn't start with 91
+  // Might be user typing country code + number
+  if (cleaned.length === 11 && cleaned.startsWith('9')) {
+    // Could be 91 + 9-digit number, treat as incomplete
+    return cleaned
+  }
+  
+  if (cleaned.length === 12 && cleaned.startsWith('91')) {
+    const phoneNumber = cleaned.substring(2)
+    return `+91 ${phoneNumber.substring(0, 5)} ${phoneNumber.substring(5)}`
+  }
+  
+  // Fallback for other cases
+  if (cleaned.length > 10) {
+    const truncated = cleaned.substring(0, 10)
+    if (truncated.length <= 5) {
+      return truncated
+    } else {
+      return `${truncated.substring(0, 5)} ${truncated.substring(5)}`
+    }
+  }
+  
+  return cleaned
+}
+
+// Helper function to get clean phone number for API
+function getCleanPhoneNumber(formattedPhone: string): string {
+  const cleaned = formattedPhone.replace(/\D/g, '')
+  
+  // If it's 12 digits starting with 91, return as is
+  if (cleaned.length === 12 && cleaned.startsWith('91')) {
+    return `+${cleaned}`
+  }
+  
+  // If it's 10 digits, add country code
+  if (cleaned.length === 10) {
+    return `+91${cleaned}`
+  }
+  
+  // Return as formatted if it already has country code
+  if (formattedPhone.startsWith('+91')) {
+    return formattedPhone.replace(/\s/g, '')
+  }
+  
+  return formattedPhone
 }
 
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
@@ -327,8 +440,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         return
       }
 
+      // Clean phone number for API submission
+      const cleanPhoneNumber = getCleanPhoneNumber(data.phone)
+
       console.log('Submitting registration with data:', {
         ...data,
+        phone: cleanPhoneNumber,
         password: '[HIDDEN]',
         password_confirmation: '[HIDDEN]'
       })
@@ -337,7 +454,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       const response = await api.auth.register({
         name: data.name,
         email: data.email,
-        phone: data.phone,
+        phone: cleanPhoneNumber,
         address: data.address,
         subdomain: data.subdomain,
         password: data.password,
@@ -498,8 +615,18 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <FormItem>
                   <FormLabel>Phone Number *</FormLabel>
                   <FormControl>
-                    <Input placeholder='+1 (555) 123-4567' type='tel' className="h-11" {...field} />
+                    <Input 
+                      placeholder='+91 98765 43210' 
+                      type='tel' 
+                      className="h-11" 
+                      {...field}
+                      onChange={(e) => {
+                        const formatted = formatIndianPhoneNumber(e.target.value)
+                        field.onChange(formatted)
+                      }}
+                    />
                   </FormControl>
+                 
                   <FormMessage />
                 </FormItem>
               )}

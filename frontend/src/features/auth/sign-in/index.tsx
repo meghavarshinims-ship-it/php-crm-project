@@ -43,29 +43,27 @@ export default function SignIn() {
             <CardContent className="pt-0">
               <UserAuthForm />
             </CardContent>
+            <CardFooter className="pt-6 pb-6 flex justify-center">
+              <p className='text-muted-foreground text-center text-sm'>
+                By signing in, you agree to our{' '}
+                <a
+                  href='/terms'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href='/privacy'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  Privacy Policy
+                </a>
+                .
+              </p>
+            </CardFooter>
           </Card>
         </div>
-        <CardFooter className="pt-6 pb-0">
-          <div className="pt-6">
-            <p className='text-muted-foreground text-center text-sm'>
-              By signing in, you agree to our{' '}
-              <a
-                href='/terms'
-                className='hover:text-primary underline underline-offset-4'
-              >
-                Terms of Service
-              </a>{' '}
-              and{' '}
-              <a
-                href='/privacy'
-                className='hover:text-primary underline underline-offset-4'
-              >
-                Privacy Policy
-              </a>
-              .
-            </p>
-          </div>
-        </CardFooter>
       </div>
     </AuthLayout>
   )
