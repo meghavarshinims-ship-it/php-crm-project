@@ -115,9 +115,9 @@ class DatabaseService
             return [
                 'host' => config('database.connections.mysql.host'),
                 'port' => config('database.connections.mysql.port', 3306),
-                'username' => $this->cpanelUser . '_' . $dbUser,
+                'username' => $dbUser,
                 'password' => $dbPassword,
-                'database' => $this->cpanelUser . '_' . $databaseName
+                'database' => $databaseName
             ];
 
         } catch (Exception $e) {
