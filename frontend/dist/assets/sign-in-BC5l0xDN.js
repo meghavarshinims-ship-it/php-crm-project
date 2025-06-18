@@ -1,0 +1,1 @@
+import{j as m}from"./index-B5vgY_2n.js";import{b as o}from"./index-CSMwY3Z-.js";import{S as a}from"./skeleton-R9fLHfjl.js";const n=()=>m.jsx(o,{initialValues:{emailAddress:"your_mail+shadcn_admin@gmail.com"},fallback:m.jsx(a,{className:"h-[30rem] w-[25rem]"})});export{n as component};

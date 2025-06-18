@@ -1,8 +1,9 @@
-// src/lib/api.ts - Cleaned and improved
 import axios, { AxiosResponse } from 'axios'
 
 // API Configuration
-const API_BASE_URL = 'http://localhost/hexagonitsolutions/crm/backend/public'
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 
 // Configure axios defaults
 axios.defaults.baseURL = API_BASE_URL
@@ -112,22 +113,22 @@ export const api = {
     
     // Login user
     login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('/api/v1/auth/login', credentials),
+      axios.post('/v1/auth/login', credentials),
     
     // Logout user
     logout: (): Promise<AxiosResponse> =>
-      axios.post('/api/v1/auth/logout'),
+      axios.post('/v1/auth/logout'),
     
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('/api/v1/companies/register', data),
+      axios.post('/v1/companies/register', data),
   },
   
   // Company endpoints
   company: {
     // Check if subdomain is available
     checkSubdomain: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
-      axios.get(`/api/v1/companies/check-subdomain/${subdomain}`),
+      axios.get(`/v1/companies/check-subdomain/${subdomain}`),
   },
   
   // Generic API call helper
