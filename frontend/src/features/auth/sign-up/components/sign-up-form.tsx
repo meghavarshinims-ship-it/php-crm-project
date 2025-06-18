@@ -468,7 +468,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         })
 
         toast.success('Registration Successful!', {
-          description: `${data.name} has been created successfully! Redirecting...`,
+          description: `${data.name} has been created successfully! please check your email`,
           duration: 4000,
         })
 
@@ -479,7 +479,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
         // Redirect to company subdomain
         setTimeout(() => {
-          window.location.href = response.data.data.company.subdomain_url
+          //window.location.href = response.data.data.company.subdomain_url
         }, 6000)
         
       } else {
