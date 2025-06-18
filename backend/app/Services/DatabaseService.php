@@ -3,74 +3,323 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Exception;
 
 class DatabaseService
 {
+    protected string $cpanelUrl;
+    protected string $cpanelUser;
+    protected string $cpanelPassword;
+    protected bool $isProduction;
 
-//     public function createTenantDatabase(string $databaseName): array
-// {
-//     // Remove any DB::beginTransaction(), DB::commit(), DB::rollBack()
-//     // Just do the actual database creation operations
+    public function __construct()
+    {
+        $this->isProduction = $this->isProductionEnvironment();
 
-//     // Example:
-//     DB::statement("CREATE DATABASE `{$databaseName}`");
+        if ($this->isProduction) {
+            $this->cpanelUrl = config('cpanel.url');
+            $this->cpanelUser = config('cpanel.username');
+            $this->cpanelPassword = config('cpanel.password');
+        }
+    }
 
-//     // Create user and grant permissions
-//     $username = 'tenant_' . Str::random(8);
-//     $password = Str::random(16);
+    /**
+     * Determine if we're in production environment (cPanel)
+     */
+    protected function isProductionEnvironment(): bool
+    {
+        // Multiple ways to detect production environment
+        return config('app.env') === 'production';
+    }
 
-//     DB::statement("CREATE USER '{$username}'@'localhost' IDENTIFIED BY '{$password}'");
-//     DB::statement("GRANT ALL PRIVILEGES ON `{$databaseName}`.* TO '{$username}'@'localhost'");
-//     DB::statement("FLUSH PRIVILEGES");
-
-//     return [
-//         'host' => config('database.connections.mysql.host'),
-//         'port' => config('database.connections.mysql.port'),
-//         'database' => $databaseName,
-//         'username' => $username,
-//         'password' => $password
-//     ];
-// }
-    public function createTenantDatabase(string $databaseName): array
+    /**
+     * Test if we can execute direct SQL commands (local environment)
+     */
+    protected function canExecuteDirectSQL(): bool
     {
         try {
-            // Create database
+            // Try to execute a simple SQL command that would work locally
+            DB::select('SELECT 1');
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    public function createTenantDatabase(string $databaseName): array
+    {
+        if ($this->isProduction) {
+            return $this->createTenantDatabaseProduction($databaseName);
+        } else {
+            return $this->createTenantDatabaseLocal($databaseName);
+        }
+    }
+
+    /**
+     * Create database locally using direct SQL
+     */
+    protected function createTenantDatabaseLocal(string $databaseName): array
+    {
+        try {
+            // Create database directly
             DB::statement("CREATE DATABASE IF NOT EXISTS `{$databaseName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 
-            // For this example, we'll use the same credentials as the main database
-            // In production, you might want to create separate database users
+            // Return same credentials as main database for local
             return [
                 'host' => config('database.connections.mysql.host'),
                 'port' => config('database.connections.mysql.port'),
                 'username' => config('database.connections.mysql.username'),
-                'password' => config('database.connections.mysql.password')
+                'password' => config('database.connections.mysql.password'),
+                'database' => $databaseName
             ];
 
         } catch (Exception $e) {
-            throw new Exception("Failed to create tenant database: " . $e->getMessage());
+            throw new Exception("Failed to create tenant database locally: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Create database on production using cPanel API
+     */
+    protected function createTenantDatabaseProduction(string $databaseName): array
+    {
+        try {
+            // Generate unique database user for production
+            // $dbUser = $this->generateDatabaseUsername($databaseName);
+            // $dbPassword = Str::random(16);
+
+
+            //do not generate new username and password in production, use existing username and password of master database
+            $dbUser = config('database.connections.mysql.username');
+            $dbPassword = config('database.connections.mysql.password');
+            if($dbUser == 'root'){ //hack to test in local environment
+                $dbUser = "archesconscrm_master";
+                $dbPassword = 'ZWroRlXi?ySLW';
+                // if root user, means testing from local environment
+            }
+            $databaseName = $this->cpanelUser . '_' . $databaseName; // Ensure database name has cPanel prefix
+
+
+            // Step 1: Create database
+            $this->createDatabaseViaCPanel($databaseName);
+
+            // Step 2: Create database user
+            // $this->createDatabaseUserViaCPanel($dbUser, $dbPassword);
+
+
+            // Step 3: Grant privileges to user on database
+            $this->grantDatabasePrivileges($databaseName, $dbUser);
+
+            return [
+                'host' => config('database.connections.mysql.host'),
+                'port' => config('database.connections.mysql.port', 3306),
+                'username' => $this->cpanelUser . '_' . $dbUser,
+                'password' => $dbPassword,
+                'database' => $this->cpanelUser . '_' . $databaseName
+            ];
+
+        } catch (Exception $e) {
+            throw new Exception("Failed to create tenant database on production: " . $e->getMessage());
+        }
+    }
+
+    protected function createDatabaseViaCPanel(string $databaseName): void
+    {
+        $response = Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+            ->timeout(config('cpanel.timeout', 30))
+            ->get($this->cpanelUrl . '/execute/Mysql/create_database', [
+                'name' => $databaseName
+            ]);
+
+        if (!$response->successful()) {
+            throw new Exception("Failed to create database via cPanel: " . $response->body());
+        }
+
+        $result = $response->json();
+        if (!$result['status']) {
+            throw new Exception("cPanel database creation failed: " . ($result['errors'][0] ?? 'Unknown error'));
+        }
+    }
+
+    protected function createDatabaseUserViaCPanel(string $username, string $password): void
+    {
+        $response = Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+            ->timeout(config('cpanel.timeout', 30))
+            ->get($this->cpanelUrl . '/execute/Mysql/create_user', [
+                'name' => $username,
+                'password' => $password
+            ]);
+
+        if (!$response->successful()) {
+            throw new Exception("Failed to create database user via cPanel: " . $response->body());
+        }
+
+        $result = $response->json();
+        if (!$result['status']) {
+            throw new Exception("cPanel user creation failed: " . ($result['errors'][0] ?? 'Unknown error'));
+        }
+    }
+
+    protected function grantDatabasePrivileges(string $databaseName, string $username): void
+    {
+        $response = Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+            ->timeout(config('cpanel.timeout', 30))
+            ->get($this->cpanelUrl . '/execute/Mysql/set_privileges_on_database', [
+                'user' => $username,
+                'database' => $databaseName,
+                'privileges' => 'ALL PRIVILEGES'
+            ]);
+
+        if (!$response->successful()) {
+            throw new Exception("Failed to grant database privileges via cPanel: " . $response->body());
+        }
+
+        $result = $response->json();
+        if (!$result['status']) {
+            throw new Exception("cPanel privilege grant failed: " . ($result['errors'][0] ?? 'Unknown error'));
         }
     }
 
     public function dropDatabase(string $databaseName): void
     {
+        if ($this->isProduction) {
+            $this->dropDatabaseProduction($databaseName);
+        } else {
+            $this->dropDatabaseLocal($databaseName);
+        }
+    }
+
+    /**
+     * Drop database locally using direct SQL
+     */
+    protected function dropDatabaseLocal(string $databaseName): void
+    {
         try {
             DB::statement("DROP DATABASE IF EXISTS `{$databaseName}`");
         } catch (Exception $e) {
-            // Log error but don't throw - this is cleanup
-            logger()->error("Failed to drop database {$databaseName}: " . $e->getMessage());
+            logger()->error("Failed to drop database locally {$databaseName}: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Drop database on production using cPanel API
+     */
+    protected function dropDatabaseProduction(string $databaseName): void
+    {
+        try {
+            // Remove prefix for API call if it exists
+            $cleanDatabaseName = str_replace($this->cpanelUser . '_', '', $databaseName);
+
+            // Delete database
+            $response = Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+                ->timeout(config('cpanel.timeout', 30))
+                ->get($this->cpanelUrl . '/execute/Mysql/delete_database', [
+                    'name' => $cleanDatabaseName
+                ]);
+
+            if (!$response->successful()) {
+                logger()->error("Failed to delete database via cPanel: " . $response->body());
+                return;
+            }
+
+            // Also try to delete associated user (optional cleanup)
+            $this->deleteAssociatedDatabaseUser($cleanDatabaseName);
+
+        } catch (Exception $e) {
+            logger()->error("Failed to drop database on production {$databaseName}: " . $e->getMessage());
+        }
+    }
+
+    protected function deleteAssociatedDatabaseUser(string $databaseName): void
+    {
+        try {
+            $username = $this->generateDatabaseUsername($databaseName);
+
+            Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+                ->timeout(config('cpanel.timeout', 30))
+                ->get($this->cpanelUrl . '/execute/Mysql/delete_user', [
+                    'name' => $username
+                ]);
+        } catch (Exception $e) {
+            logger()->error("Failed to delete database user: " . $e->getMessage());
+        }
+    }
+
+    protected function generateDatabaseUsername(string $databaseName): string
+    {
+        if ($this->isProduction) {
+            // cPanel usernames are limited in length, so truncate if needed
+            $username = str_replace(['archescrm_tenent_', 'tenant_', '-'], ['', '', '_'], $databaseName);
+            return substr($username, 0, 7); // Keep it short for cPanel limits
+        } else {
+            // Local environment can use longer names
+            return str_replace('-', '_', $databaseName) . '_user';
         }
     }
 
     public function testConnection(array $config): bool
     {
         try {
-            $connection = DB::connection($config);
-            $connection->getPdo();
+            $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['database']}";
+            $pdo = new \PDO($dsn, $config['username'], $config['password']);
             return true;
         } catch (Exception $e) {
             return false;
+        }
+    }
+
+    public function getEnvironmentInfo(): array
+    {
+        return [
+            'environment' => $this->isProduction ? 'production' : 'local',
+            'can_execute_sql' => $this->canExecuteDirectSQL(),
+            'cpanel_configured' => !empty($this->cpanelUrl),
+            'app_env' => config('app.env')
+        ];
+    }
+
+    /**
+     * List all databases for debugging
+     */
+    public function listDatabases(): array
+    {
+        if ($this->isProduction) {
+            return $this->listDatabasesProduction();
+        } else {
+            return $this->listDatabasesLocal();
+        }
+    }
+
+    protected function listDatabasesLocal(): array
+    {
+        try {
+            $databases = DB::select('SHOW DATABASES');
+            return array_map(function($db) {
+                return (array) $db;
+            }, $databases);
+        } catch (Exception $e) {
+            logger()->error("Failed to list local databases: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    protected function listDatabasesProduction(): array
+    {
+        try {
+            $response = Http::withBasicAuth($this->cpanelUser, $this->cpanelPassword)
+                ->timeout(config('cpanel.timeout', 30))
+                ->get($this->cpanelUrl . '/execute/Mysql/list_databases');
+
+            if ($response->successful()) {
+                return $response->json()['data'] ?? [];
+            }
+
+            return [];
+        } catch (Exception $e) {
+            logger()->error("Failed to list production databases: " . $e->getMessage());
+            return [];
         }
     }
 }
