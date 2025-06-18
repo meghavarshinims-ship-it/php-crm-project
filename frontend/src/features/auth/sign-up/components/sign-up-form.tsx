@@ -582,7 +582,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormLabel>Company Name *</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder='Acme Corporation' 
+                      placeholder='Arches Construction' 
                       className="h-11" 
                       {...field}
                       onFocus={handleCompanyNameFocus}
