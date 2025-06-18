@@ -12,6 +12,8 @@ return [
         'http://localhost:5173',
         'http://archescrm.local',
         'http://*.archescrm.local',
+        'https://archesconstructioncrm.com',
+        'https://*.archesconstructioncrm.com'
     ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
