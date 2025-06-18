@@ -30,7 +30,12 @@ class Company extends Model
     public function getSubdomainUrlAttribute(): string
     {
         $domain = config('app.domain', 'yourdomain.com');
-        return "http://{$this->subdomain}.{$domain}";
+        $envValue = config('app.env', 'production');
+        $protocol = 'http';
+        if($envValue == 'production'){
+            $protocol = 'https';
+        }
+        return "{$protocol}://{$this->subdomain}.{$domain}";
     }
 
     /**
@@ -39,7 +44,12 @@ class Company extends Model
     public function getSubdomainUrl(?string $customDomain = null): string
     {
         $domain = $customDomain ?? config('app.domain', 'yourdomain.com');
-        return "http://{$this->subdomain}.{$domain}";
+        $envValue = config('app.env', 'production');
+        $protocol = 'http';
+        if($envValue == 'production'){
+            $protocol = 'https';
+        }
+        return "{$protocol}://{$this->subdomain}.{$domain}";
     }
 
     public function users(): HasMany

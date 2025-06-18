@@ -480,7 +480,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         // Redirect to company subdomain
         setTimeout(() => {
           window.location.href = response.data.data.company.subdomain_url
-        }, 1500)
+        }, 6000)
         
       } else {
         throw new Error(response.data.message || 'Registration failed')
