@@ -688,24 +688,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         }}
                       />
                       <div className="flex items-center px-4 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground min-w-fit whitespace-nowrap h-11">
-                        .archescrm.local
+                        .{import.meta.env.VITE_API_MAIN_DOMAIN}
                       </div>
                     </div>
                     
-                    {/* Status indicator - only show when there's a value */}
-                    {field.value && field.value.length >= 3 && (
-                      <div className="absolute inset-y-0 right-32 flex items-center pr-3 pointer-events-none">
-                        {subdomainChecking && (
-                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                        )}
-                        {!subdomainChecking && subdomainAvailable === true && (
-                          <CheckCircle className="h-4 w-4 text-green-500" />
-                        )}
-                        {!subdomainChecking && subdomainAvailable === false && (
-                          <XCircle className="h-4 w-4 text-red-500" />
-                        )}
-                      </div>
-                    )}
+                    
                   </div>
                 </FormControl>
                 
@@ -746,7 +733,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                     <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
                     <p className="text-sm text-blue-600 font-mono">
-                      https://{field.value || 'your-company'}.archescrm.local
+                      https://{field.value || 'your-company'}.{import.meta.env.VITE_API_MAIN_DOMAIN}
                     </p>
                   </div>
                 </div>

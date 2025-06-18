@@ -57,7 +57,7 @@ return [
 
     'local' => [
         'subdomain_storage_path' => storage_path('app/subdomains'),
-        'subdomain_domain' => env('LOCAL_SUBDOMAIN_DOMAIN', 'localhost'),
+        'subdomain_domain' => env('APP_DOMAIN', 'localhost'),
         'create_subdomain_files' => env('LOCAL_CREATE_SUBDOMAIN_FILES', true),
     ],
 
