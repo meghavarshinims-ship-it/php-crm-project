@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\PersonalAccessToken;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -57,6 +59,14 @@ class AuthController extends Controller
 
         // Generate token for tenant user
         $token = $tenantUser->createToken('auth-token')->plainTextToken;
+
+        // Set the tenant database connection dynamically
+
+        Config::set('database.connections.tenant.database', $user->company->database_name);
+
+        // Purge and reconnect to ensure the new DB is used
+        DB::purge('tenant');
+        DB::reconnect('tenant');
 
         return response()->json([
             'success' => true,

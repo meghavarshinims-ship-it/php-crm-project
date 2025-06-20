@@ -1,0 +1,62 @@
+<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('employees', function (Blueprint $table) {
+            $table->id();
+
+
+            // Login Details
+            $table->string('username')->unique();
+            $table->string('password');
+
+            // Personal Details
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('work_email')->unique();
+            $table->string('personal_email')->unique();
+            $table->string('mobile_no');
+            $table->string('work_phone_no')->nullable();
+            $table->unsignedBigInteger('country_id');
+            $table->unsignedBigInteger('state_id');
+            $table->string('city');
+            $table->string('address');
+            $table->string('employee_id')->unique();
+            $table->string('profile_picture')->nullable();
+            $table->date('date_of_birth')->nullable();
+
+            // Work Details
+            $table->string('job_title');
+            $table->json('employee_roles')->nullable(); // Multi-select
+
+            // Pay Details
+            $table->enum('salary_type', ['Monthly', 'Hourly','Bi-weekly','Weekly','Daily','Annual','Semi-monthly'])->nullable();
+            $table->decimal('current_pay', 12, 2)->nullable();
+            $table->date('salary_effective_date')->nullable();
+
+            // Emergency Contact
+            $table->string('emergency_first_name')->nullable();
+            $table->string('emergency_last_name')->nullable();
+            $table->string('emergency_relationship')->nullable();
+            $table->string('emergency_email')->nullable();
+            $table->string('emergency_mobile_no')->nullable();
+
+            $table->timestamps();
+
+            // Foreign keys
+            $table->foreign('country_id')->references('id')->on('countries')->onDelete('restrict');
+            $table->foreign('state_id')->references('id')->on('states')->onDelete('restrict');
+
+
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('employees');
+    }
+};
