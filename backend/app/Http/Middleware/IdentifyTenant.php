@@ -13,11 +13,8 @@ class IdentifyTenant
     public function handle(Request $request, Closure $next)
     {
         // Extract subdomain (e.g., tenant1.example.com => tenant1)
-        $host = $request->getHost();
-        $parts = explode('.', $host);
+        $subdomain = $request->header('X-Tenant') ?? explode('.', $request->getHost())[0];
 
-        // Adjust this logic if you have more/less domain levels
-        $subdomain = $parts[0];
 
         // Find the company/tenant by subdomain
         $company = Company::where('subdomain', $subdomain)->first();

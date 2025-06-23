@@ -18,18 +18,18 @@ class StoreEmployeeRequest extends FormRequest
     {
         return [
             // Login Details
-            'username' => ['required', 'string', 'unique:employees,username'],
+            'username' => ['required', 'string', 'unique:tenant.employees,username'],
             'password' => ['required', 'string', 'min:6'],
 
             // Personal Details
             'first_name' => ['required', 'string'],
             'last_name' => ['required', 'string'],
-            'work_email' => ['required', 'email', 'unique:employees,work_email'],
-            'personal_email' => ['required', 'email', 'unique:employees,personal_email'],
+            'work_email' => ['required', 'email', 'unique:tenant.employees,work_email'],
+            'personal_email' => ['required', 'email', 'unique:tenant.employees,personal_email'],
             'mobile_no' => ['required', 'string'],
             'work_phone_no' => ['nullable', 'string'],
-            'country_id' => ['required', 'exists:countries,id'],
-            'state_id' => ['required', 'exists:states,id'],
+            'country_id' => ['required', 'exists:tenant.countries,id'],
+            'state_id' => ['required', 'exists:tenant.states,id'],
             'city' => ['required', 'string'],
             'address' => ['required', 'string'],
             'profile_picture' => ['nullable', 'image', 'max:2048'],

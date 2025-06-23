@@ -14,17 +14,13 @@ class EmployeeController extends Controller
     {
         $this->employeeService = $employeeService;
     }
-    public function test(){
-        echo "Test employee controller";exit;
-        return response()->json(['message' => 'Test successful']);
-    }
 
     /**
      * Store a newly created employee in storage.
      */
     public function store(StoreEmployeeRequest $request)
     {
-        echo "Creating employee...";exit;
+
         $employee = $this->employeeService->createEmployee($request->validated());
 
         return response()->json([
