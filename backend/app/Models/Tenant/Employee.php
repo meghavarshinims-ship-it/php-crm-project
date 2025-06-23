@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Employee extends Model
 {
-
+    protected $connection = 'tenant';
     protected $fillable = [
         'username',
         'password',

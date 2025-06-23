@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Jobs\SendEmployeeRegistrationJob;
 use App\Models\Tenant\Employee;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\UploadedFile;
 
@@ -16,6 +18,7 @@ class EmployeeService
         }
 
         // Hash password
+        $originalPassword = $data['password'];
         $data['password'] = Hash::make($data['password']);
 
         // Generate unique employee_id (e.g., EMP0001)
@@ -28,6 +31,25 @@ class EmployeeService
             $data['employee_roles'] = json_encode($data['employee_roles']);
         }
 
-        return Employee::create($data);
+        $employee = Employee::create($data);
+
+        //Send welcome email
+        $user = User::where('email', auth()->user()->email)->first();
+        $company = $user->company;
+
+        $companyObj = new \stdClass();
+        $companyObj->id = $company->id;
+        $companyObj->name = $company->name;
+        $companyObj->subdomainUrl = $company->subdomainUrl;
+
+        $employeeObj = new \stdClass();
+        $employeeObj->id = $employee->id;
+        $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
+        $employeeObj->username = $employee->username;
+        $employeeObj->email = $employee->work_email;
+
+        SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj,$originalPassword);
+
+        return $employee;
     }
 }
