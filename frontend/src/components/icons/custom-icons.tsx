@@ -1,0 +1,82 @@
+import React from 'react'
+import { SvgIconWrapper } from './svg-icon-wrapper'
+
+// Import SVG files as URLs
+
+import addEmployeeSvg from '@/assets/Add Employee.svg'
+import calendarSvg from '@/assets/Calendar.svg'
+import contactSvg from '@/assets/Contact.svg'
+import dashboardSvg from '@/assets/Dashboard.svg'
+import documentSvg from '@/assets/Document.svg'
+import emailManagementSvg from '@/assets/Email Management.svg'
+import emplyeeListSvg from '@/assets/Employee List.svg'
+import manageEmployeeSvg from '@/assets/Manage Employee.svg'
+import manageHomeDesignSvg from '@/assets/Manage Home Design.svg'
+import manageLotSvg from '@/assets/Manage Lot.svg'
+import manageModelHomesSvg from '@/assets/Manage Model Homes.svg'
+import manageRoleSvg from '@/assets/Manage Role.svg'
+import manageSubDivisionSvg from '@/assets/Manage Sub Division.svg'
+import reportsSvg from '@/assets/Reports.svg'
+import settingSvg from '@/assets/Settings.svg'
+
+
+// Export all icon components
+export const AddEmployeeIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={addEmployeeSvg} {...props} />
+)
+
+export const CalendarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={calendarSvg} {...props} />
+)
+
+export const ContactIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={contactSvg} {...props} />
+)
+
+export const DashboardIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={dashboardSvg} {...props} />
+)
+
+export const DocumentIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={documentSvg} {...props} />
+)
+
+export const EmailManagementIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={emailManagementSvg} {...props} />
+)
+
+export const EmployeeListIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={emplyeeListSvg} {...props} />
+)
+
+export const ManageEmployeeIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageEmployeeSvg} {...props} />
+)
+
+export const ManageHomeDesignIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageHomeDesignSvg} {...props} />
+)
+
+export const ManageLotIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageLotSvg} {...props} />
+)
+
+export const ManageModelHomesIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageModelHomesSvg} {...props} />
+)
+
+export const ManageRoleIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageRoleSvg} {...props} />
+)
+
+export const ManageSubDivisionIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={manageSubDivisionSvg} {...props} />
+)
+
+export const ReportsIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={reportsSvg} {...props} />
+)
+
+export const SettingsIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={settingSvg} {...props} />
+)

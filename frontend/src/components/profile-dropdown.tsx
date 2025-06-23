@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { useNavigate } from '@tanstack/react-router'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,56 +9,85 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  LogOut,
+  ChevronDown
+} from 'lucide-react'
+import { useAuth } from '@/context/AuthContext'
+import { Badge } from '@/components/ui/badge'
 
 export function ProfileDropdown() {
+  const { user, company, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+      
+      // Navigate to sign-in page
+      navigate({ to: '/sign-in' })
+      
+    } catch (error) {
+      console.error('Logout error:', error)
+      toast.error('Logout failed', {
+        description: 'There was an error signing you out. Please try again.',
+        duration: 3000,
+      })
+    }
+  }
+
+  // If user is null, don't render the dropdown
+  if (!user) {
+    return null
+  }
+
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant='ghost' className='relative h-8 w-8 rounded-full'>
+        <Button variant='ghost' className='flex items-center gap-2 px-3 py-2 h-auto'>
           <Avatar className='h-8 w-8'>
-            <AvatarImage src='/avatars/01.png' alt='@shadcn' />
-            <AvatarFallback>SN</AvatarFallback>
+            <AvatarImage src='/avatars/01.png' alt={user.name || 'User'} />
+            <AvatarFallback>
+              {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+            </AvatarFallback>
           </Avatar>
+          <span className="text-sm font-medium">{user.name}</span>
+          <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-56' align='end' forceMount>
         <DropdownMenuLabel className='font-normal'>
           <div className='flex flex-col space-y-1'>
-            <p className='text-sm leading-none font-medium'>satnaing</p>
+            <p className='text-sm leading-none font-medium'>{user.name}</p>
             <p className='text-muted-foreground text-xs leading-none'>
-              satnaingdev@gmail.com
+              {user.email}
             </p>
+            <div className="flex items-center gap-1 mt-1">
+              {user.role && (
+                <Badge variant="secondary" className="text-xs px-1 py-0">
+                  {user.role}
+                </Badge>
+              )}
+              {company && (
+                <span className="text-xs text-muted-foreground">
+                  @ {company.name}
+                </span>
+              )}
+            </div>
           </div>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link to='/settings'>
-              Profile
-              <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to='/settings'>
-              Billing
-              <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to='/settings'>
-              Settings
-              <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem>New Team</DropdownMenuItem>
+          {/* Commented out menu items */}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem 
+          onClick={handleLogout}
+          className="text-red-600 focus:text-red-600 focus:bg-red-50"
+        >
+          <LogOut />
           Log out
-          <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,27 +1,24 @@
-import {
-  IconBarrierBlock,
-  IconBrowserCheck,
-  IconBug,
-  IconChecklist,
-  IconError404,
-  IconHelp,
-  IconLayoutDashboard,
-  IconLock,
-  IconLockAccess,
-  IconMessages,
-  IconNotification,
-  IconPackages,
-  IconPalette,
-  IconServerOff,
-  IconSettings,
-  IconTool,
-  IconUserCog,
-  IconUserOff,
-  IconUsers,
-} from '@tabler/icons-react'
-import { AudioWaveform, Command, GalleryVerticalEnd } from 'lucide-react'
-import { ClerkLogo } from '@/assets/clerk-logo'
+import { Command} from 'lucide-react'
+
 import { type SidebarData } from '../types'
+import {
+  AddEmployeeIcon,
+  CalendarIcon,
+  ContactIcon,
+  DashboardIcon,
+  DocumentIcon,
+  EmailManagementIcon,
+  EmployeeListIcon,
+  ManageEmployeeIcon,
+  ManageHomeDesignIcon,
+  ManageLotIcon,
+  ManageModelHomesIcon,
+  ManageRoleIcon,
+  ManageSubDivisionIcon,
+  ReportsIcon,
+  SettingsIcon,
+} from '@/components/icons/custom-icons'
+
 
 export const sidebarData: SidebarData = {
   user: {
@@ -34,170 +31,90 @@ export const sidebarData: SidebarData = {
       name: 'Arches CRM',
       logo: Command,
       plan: 'Vite + ShadcnUI',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
+    }
   ],
   navGroups: [
     {
       title: 'General',
       items: [
         {
-          title: 'Dashboard',
-          url: '/',
-          icon: IconLayoutDashboard,
+          title: "Dashboard",
+          url: "/",
+          icon: DashboardIcon,
         },
         {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: IconChecklist,
+          title: "Document",
+          url: "/coming-soon?page=document",
+          icon: DocumentIcon,
         },
         {
-          title: 'Apps',
-          url: '/apps',
-          icon: IconPackages,
+          title: "Calendar",
+          url: "/coming-soon?page=calendar",
+          icon: CalendarIcon,
         },
         {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: IconMessages,
+          title: "Contact",
+          url: "/coming-soon?page=contact",
+          icon: ContactIcon,
         },
         {
-          title: 'Users',
-          url: '/users',
-          icon: IconUsers,
-        },
-        {
-          title: 'Secured by Clerk',
-          icon: ClerkLogo,
+          title: "Manage Employee",
+          icon: ManageEmployeeIcon,
           items: [
             {
-              title: 'Sign In',
-              url: '/clerk/sign-in',
+              title: "Add Employee",
+              url: "/coming-soon?page=add_employee",
+              icon: AddEmployeeIcon,
             },
             {
-              title: 'Sign Up',
-              url: '/clerk/sign-up',
-            },
-            {
-              title: 'User Management',
-              url: '/clerk/user-management',
+              title: "Employee List",
+              url: "/coming-soon?page=employee_list",
+              icon: EmployeeListIcon,
             },
           ],
+        },
+        {
+          title: "Manage Sub Division",
+          url: "/coming-soon?page=manage_sub_division",
+          icon: ManageSubDivisionIcon,
+        },
+        {
+          title: "Manage Lot",
+          url: "/coming-soon?page=manage_lot",
+          icon: ManageLotIcon,
+        },
+        {
+          title: "Manage Home Design",
+          url: "/coming-soon?page=manage_home_design",
+          icon: ManageHomeDesignIcon,
+        },
+        {
+          title: "Manage Model Homes",
+          url: "/coming-soon?page=manage_model_homes",
+          icon: ManageModelHomesIcon,
+        },
+        {
+          title: "Manage Role",
+          url: "/coming-soon?page=manage_role",
+          icon: ManageRoleIcon,
+        },
+        {
+          title: "Settings",
+          url: "/coming-soon?page=settings",
+          icon: SettingsIcon,
+        },
+        {
+          title: "Reports",
+          url: "/coming-soon?page=reports",
+          icon: ReportsIcon,
+        },
+        {
+          title: "Email Management",
+          url: "/coming-soon?page=email_management",
+          icon: EmailManagementIcon,
         },
       ],
     },
-    {
-      title: 'Pages',
-      items: [
-        {
-          title: 'Auth',
-          icon: IconLockAccess,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/sign-in',
-            },
-            {
-              title: 'Sign In (2 Col)',
-              url: '/sign-in-2',
-            },
-            {
-              title: 'Sign Up',
-              url: '/sign-up',
-            },
-            {
-              title: 'Forgot Password',
-              url: '/forgot-password',
-            },
-            {
-              title: 'OTP',
-              url: '/otp',
-            },
-          ],
-        },
-        {
-          title: 'Errors',
-          icon: IconBug,
-          items: [
-            {
-              title: 'Unauthorized',
-              url: '/401',
-              icon: IconLock,
-            },
-            {
-              title: 'Forbidden',
-              url: '/403',
-              icon: IconUserOff,
-            },
-            {
-              title: 'Not Found',
-              url: '/404',
-              icon: IconError404,
-            },
-            {
-              title: 'Internal Server Error',
-              url: '/500',
-              icon: IconServerOff,
-            },
-            {
-              title: 'Maintenance Error',
-              url: '/503',
-              icon: IconBarrierBlock,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      title: 'Other',
-      items: [
-        {
-          title: 'Settings',
-          icon: IconSettings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: IconUserCog,
-            },
-            {
-              title: 'Account',
-              url: '/settings/account',
-              icon: IconTool,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: IconPalette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: IconNotification,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: IconBrowserCheck,
-            },
-          ],
-        },
-        {
-          title: 'Help Center',
-          url: '/help-center',
-          icon: IconHelp,
-        },
-      ],
-    },
+
   ],
 }

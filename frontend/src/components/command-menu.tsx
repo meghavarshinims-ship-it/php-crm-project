@@ -26,6 +26,29 @@ export function CommandMenu() {
   const { setTheme } = useTheme()
   const { open, setOpen } = useSearch()
 
+  // Helper function to parse URL and handle query parameters
+  const navigateToUrl = React.useCallback((url: string) => {
+    try {
+      const [pathname, searchString] = url.split('?')
+      
+      const navigationOptions: any = {
+        to: pathname
+      }
+
+      if (searchString) {
+        navigationOptions.search = Object.fromEntries(
+          new URLSearchParams(searchString)
+        )
+      }
+
+      navigate(navigationOptions)
+    } catch (error) {
+      console.error('Navigation error:', error)
+      // Fallback to simple navigation with type assertion
+      navigate({ to: url as any })
+    }
+  }, [navigate])
+
   const runCommand = React.useCallback(
     (command: () => unknown) => {
       setOpen(false)
@@ -43,13 +66,14 @@ export function CommandMenu() {
           {sidebarData.navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
               {group.items.map((navItem, i) => {
-                if (navItem.url)
+                if (navItem.url) {
+                  const url = navItem.url; // Extract to variable for type narrowing
                   return (
                     <CommandItem
-                      key={`${navItem.url}-${i}`}
+                      key={`${url}-${i}`}
                       value={navItem.title}
                       onSelect={() => {
-                        runCommand(() => navigate({ to: navItem.url }))
+                        runCommand(() => navigateToUrl(url))
                       }}
                     >
                       <div className='mr-2 flex h-4 w-4 items-center justify-center'>
@@ -58,21 +82,27 @@ export function CommandMenu() {
                       {navItem.title}
                     </CommandItem>
                   )
+                }
 
-                return navItem.items?.map((subItem, i) => (
-                  <CommandItem
-                    key={`${navItem.title}-${subItem.url}-${i}`}
-                    value={`${navItem.title}-${subItem.url}`}
-                    onSelect={() => {
-                      runCommand(() => navigate({ to: subItem.url }))
-                    }}
-                  >
-                    <div className='mr-2 flex h-4 w-4 items-center justify-center'>
-                      <IconArrowRightDashed className='text-muted-foreground/80 size-2' />
-                    </div>
-                    {navItem.title} <IconChevronRight /> {subItem.title}
-                  </CommandItem>
-                ))
+                return navItem.items?.map((subItem, i) => {
+                  const url = subItem.url;
+                  if (!url) return null; // Guard against undefined URLs
+                  
+                  return (
+                    <CommandItem
+                      key={`${navItem.title}-${url}-${i}`}
+                      value={`${navItem.title}-${subItem.title}`}
+                      onSelect={() => {
+                        runCommand(() => navigateToUrl(url))
+                      }}
+                    >
+                      <div className='mr-2 flex h-4 w-4 items-center justify-center'>
+                        <IconArrowRightDashed className='text-muted-foreground/80 size-2' />
+                      </div>
+                      {navItem.title} <IconChevronRight /> {subItem.title}
+                    </CommandItem>
+                  )
+                })
               })}
             </CommandGroup>
           ))}
