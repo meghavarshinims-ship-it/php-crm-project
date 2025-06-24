@@ -54,4 +54,29 @@ class EmployeeService
 
         return $employee;
     }
+    public function listEmployees($request)
+    {
+        $employees = Employee::select([
+                'id',
+                'employee_id',
+                'first_name',
+                'last_name',
+                'job_title',
+                'city'
+            ])
+            ->orderBy('id', 'asc')
+            ->paginate(1);
+
+        $employees->getCollection()->transform(function ($employee, $index) use ($employees) {
+            return [
+                'serial_no'    => str_pad((($employees->currentPage() - 1) * $employees->perPage()) + $index + 1, 2, '0', STR_PAD_LEFT),
+                'employee_id'  => $employee->employee_id,
+                'name'         => $employee->first_name . ' ' . $employee->last_name,
+                'job_title'    => $employee->job_title,
+                'city'         => $employee->city,
+            ];
+        });
+
+        return $employees;
+    }
 }

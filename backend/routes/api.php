@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function () {
 
         // Employees Routes
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
+        Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
     });
 });
 // Handle preflight requests

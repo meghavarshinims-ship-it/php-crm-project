@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\StoreEmployeeRequest;
 use App\Services\EmployeeService;
-
+use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
@@ -28,5 +28,14 @@ class EmployeeController extends Controller
             'message' => 'Employee created successfully',
             'employee' => $employee
         ], 201);
+    }
+    /**
+     * Display a paginated listing of employees.
+     */
+    public function index(Request $request)
+    {
+        $employees = $this->employeeService->listEmployees($request);
+
+        return response()->json($employees);
     }
 }
