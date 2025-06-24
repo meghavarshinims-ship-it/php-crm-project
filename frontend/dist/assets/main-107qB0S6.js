@@ -1,1 +1,0 @@
-import{j as i,c as s}from"./index-c3pOgFnx.js";const n=({fixed:e,className:a,...r})=>i.jsx("main",{className:s("peer-[.header-fixed]/header:mt-16","px-4 py-6",e&&"fixed-main flex grow flex-col overflow-hidden",a),...r});n.displayName="Main";export{n as M};
