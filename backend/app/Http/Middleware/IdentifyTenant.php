@@ -15,6 +15,11 @@ class IdentifyTenant
         // Extract subdomain (e.g., tenant1.example.com => tenant1)
         $subdomain = $request->header('X-Tenant') ?? explode('.', $request->getHost())[0];
 
+        if($subdomain === 'crm' || $subdomain === 'archescrm') {
+            // If the subdomain is 'crm', we can skip tenant identification
+            return $next($request);
+        }
+
 
         // Find the company/tenant by subdomain
         $company = Company::where('subdomain', $subdomain)->first();

@@ -78,6 +78,10 @@ php artisan tenants:seed --tenant=acme
 - Use a custom seeder class
 php artisan tenants:seed --class=Database\\Seeders\\Tenant\\MyCustomSeeder
 
+# remove specific folder from git cache
+
+git rm -r --cached <folder> // git rm -r --cached dist
+
 
 
 

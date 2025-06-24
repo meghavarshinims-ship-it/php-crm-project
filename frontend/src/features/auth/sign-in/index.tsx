@@ -9,8 +9,10 @@ import {
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
 import { Link } from '@tanstack/react-router'
+import { isSubdomain } from "@/utils/isSubdomain"
 
 export default function SignIn() {
+ 
   return (
     <AuthLayout>
       <div className="w-full max-w-6xl mx-auto px-4">
@@ -19,6 +21,7 @@ export default function SignIn() {
           <p className="text-muted-foreground mt-2">
             Enter your credentials to access your CRM platform
           </p>
+           {!isSubdomain() && (
           <p className="text-muted-foreground mt-1">
             Don't have an account?{' '}
             <Link
@@ -28,6 +31,7 @@ export default function SignIn() {
               Create Account
             </Link>
           </p>
+          )}
         </div>
 
         <div className="max-w-md mx-auto">
