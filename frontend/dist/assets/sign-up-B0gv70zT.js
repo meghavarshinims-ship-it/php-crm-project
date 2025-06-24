@@ -1,0 +1,1 @@
+import{j as o}from"./index-3n4CCvuB.js";import{a as m}from"./index-d6vU2eX0.js";import{S as s}from"./skeleton-D22gRy6N.js";const e=()=>o.jsx(m,{fallback:o.jsx(s,{className:"h-[30rem] w-[25rem]"})});export{e as component};

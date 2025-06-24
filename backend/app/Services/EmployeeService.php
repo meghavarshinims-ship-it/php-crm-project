@@ -30,6 +30,8 @@ class EmployeeService
         if (isset($data['employee_roles'])) {
             $data['employee_roles'] = json_encode($data['employee_roles']);
         }
+        $data['role'] = 'employee';
+        $data['permission'] = json_encode(['*']);// Default role for new employees
 
         $employee = Employee::create($data);
 

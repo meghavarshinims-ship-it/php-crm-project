@@ -4,10 +4,16 @@ namespace App\Models\Tenant;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Employee extends Model
+class Employee extends Authenticatable
 {
+    use HasApiTokens, Notifiable;
+
     protected $connection = 'tenant';
+
     protected $fillable = [
         'username',
         'password',
@@ -34,13 +40,19 @@ class Employee extends Model
         'emergency_relationship',
         'emergency_email',
         'emergency_mobile_no',
+        'role',
+        'is_active',
+        'permissions',
     ];
 
     protected $casts = [
         'employee_roles' => 'array',
         'date_of_birth' => 'date',
         'salary_effective_date' => 'date',
+        'is_active' => 'boolean',
+        'permissions' => 'array'
     ];
+
 
     public function country(): BelongsTo
     {

@@ -44,6 +44,9 @@ return new class extends Migration {
             $table->string('emergency_relationship')->nullable();
             $table->string('emergency_email')->nullable();
             $table->string('emergency_mobile_no')->nullable();
+            $table->string('role')->default('employee');
+            $table->boolean('is_active')->default(true);
+            $table->json('permissions')->nullable();
 
             $table->timestamps();
 

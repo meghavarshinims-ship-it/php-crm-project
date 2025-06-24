@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Models\Company;
+use App\Models\Tenant\Employee;
 use App\Models\User;
 use App\Services\TenantService;
 use Illuminate\Http\JsonResponse;
@@ -27,15 +29,27 @@ class AuthController extends Controller
     {
         $credentials = $request->only(['email', 'password']);
 
-        // Authenticate against parent database
-        $user = User::where('email', $credentials['email'])->first();
-
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid credentials'
-            ], 401);
+        // 1. Get subdomain from header
+        $subdomain = $request->header('X-Tenant');
+        if (!$subdomain) {
+            return response()->json(['message' => 'Tenant header missing'], 400);
         }
+
+        // 2. Find company in parent (master) database
+        $company = Company::where('subdomain', $subdomain)->first();
+        if (!$company) {
+            return response()->json(['message' => 'Inactive or unknown tenant'], 403);
+        }
+
+        // Authenticate against parent database
+        $user = User::where('company_id', $company->id)->first();
+//dd($user);
+        // if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => 'Invalid credentials'
+        //     ], 401);
+        // }
 
         if (!$user->is_active) {
             return response()->json([
@@ -48,7 +62,20 @@ class AuthController extends Controller
         $this->tenantService->switchToTenantDatabase($user->company);
 
         // Get tenant user data
-        $tenantUser = \App\Models\Tenant\TenantUser::where('email', $user->email)->first();
+        $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+
+        if (!$tenantUser) {
+            $tenantUser = Employee::where('username', $request->email)->first();
+            $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+            $tenantUser->email = $tenantUser->work_email;
+        }
+
+        if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid credentials'
+            ], 401);
+        }
 
         if (!$tenantUser) {
             return response()->json([
