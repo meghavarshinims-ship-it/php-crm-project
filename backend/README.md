@@ -54,33 +54,38 @@ php artisan make:command MigrateTenants
 
 # How to run migration for each tenant
 
-php artisan tenants:migrate
+php artisan tenants:migrate --force
 
 # How to run migration for specific tenant 
 
  - (Specific tenant by ID)
-php artisan tenants:migrate --tenant=3
+php artisan tenants:migrate --tenant=3 --force
  - (Specific tenant by subdomain)
- php artisan tenants:migrate --tenant=acme
+ php artisan tenants:migrate --tenant=acme --force
 
 # How to seed all tenants
 
-php artisan tenants:seed
+php artisan tenants:seed --force
 
 # How to seed specific tenant (Database\\Seeders\\Tenant\\DatabaseSeeder)
 
 - By id
-php artisan tenants:seed --tenant=3
+php artisan tenants:seed --tenant=3 --force
 
 -by subdomain
-php artisan tenants:seed --tenant=acme
+php artisan tenants:seed --tenant=acme --force
 
 - Use a custom seeder class
-php artisan tenants:seed --class=Database\\Seeders\\Tenant\\MyCustomSeeder
+php artisan tenants:seed --class=Database\\Seeders\\Tenant\\MyCustomSeeder --force
 
 # remove specific folder from git cache
 
 git rm -r --cached <folder> // git rm -r --cached dist
+
+# rename folder in git
+
+git rm <old directory> and git add <new directory>
+ex : git rm -r database/seeders/tenant and git add database/seeders/Tenant
 
 
 
