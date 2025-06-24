@@ -13,34 +13,32 @@ Route::get('/test', function (Request $request) {
     ]);
 });
 Route::get('/sanctum/csrf-cookie', function () {
-        return response()->json(['message' => 'CSRF cookie set']);
+    return response()->json(['message' => 'CSRF cookie set']);
 });
 
 
 Route::prefix('v1')->group(function () {
-
-
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-subdomain/{subdomain}', [CompanyController::class, 'checkSubdomain']);
 
     // Authentication
-    Route::post('/auth/login', [AuthController::class, 'login']);
-
+    Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
+    //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
     // after login
-    Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
-    // Auth routes
+    Route::middleware('auth:sanctum')->group(function () {
+        // Auth routes
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
 
-        // Other protected routes...
+        // Employees Routes
+        Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
     });
 });
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);
 })->where('any', '.*');
-

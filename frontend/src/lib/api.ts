@@ -68,6 +68,13 @@ function getCsrfToken(): string | null {
 // Configure axios interceptors
 axios.interceptors.request.use(
   (config) => {
+
+    // add subdomain as header
+    const host = window.location.host // e.g. "tenant1.example.com"
+    const parts = host.split('.')
+    const subdomain = parts[0] // "tenant1"
+    config.headers['X-Tenant'] = subdomain
+
     // Add auth token if available
     const token = localStorage.getItem('auth_token')
     if (token) {

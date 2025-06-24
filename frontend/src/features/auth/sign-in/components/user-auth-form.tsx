@@ -26,8 +26,8 @@ type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 const formSchema = z.object({
   email: z
     .string()
-    .min(1, { message: 'Please enter your email' })
-    .email({ message: 'Invalid email address' }),
+    .min(1, { message: 'Please enter your email or username' }),
+    //.email({ message: 'Invalid email address' }),
   password: z
     .string()
     .min(1, { message: 'Please enter your password' })
@@ -93,7 +93,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               })
             } else {
               toast.error('Invalid Credentials', {
-                description: 'Please check your email and password and try again.',
+                description: 'Please check your email/username and password and try again.',
                 duration: 5000,
               })
             }
@@ -151,11 +151,11 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Email/UserName</FormLabel>
               <FormControl>
                 <Input 
-                  placeholder='name@example.com' 
-                  type='email'
+                  placeholder='name@example.com or username' 
+                  type='text'
                   className="h-11"
                   disabled={isLoading}
                   autoComplete="email"
