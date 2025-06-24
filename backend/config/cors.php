@@ -1,4 +1,5 @@
 <?php
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -9,11 +10,12 @@ return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
     'allowed_origins' => [
-        'http://localhost:5173',
+         env('FRONTEND_URL'),
         'http://archescrm.local',
         'http://*.archescrm.local',
         'https://archesconstructioncrm.com',
-        'https://*.archesconstructioncrm.com'
+        'https://*.archesconstructioncrm.com',
+
     ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],

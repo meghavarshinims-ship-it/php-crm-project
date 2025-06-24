@@ -29,8 +29,9 @@ class AuthController extends Controller
     {
         $credentials = $request->only(['email', 'password']);
 
-        // 1. Get subdomain from header
-        $subdomain = $request->header('X-Tenant');
+
+        $subdomain = $request->attributes->get('requestSubdomain');
+
         if (!$subdomain) {
             return response()->json(['message' => 'Tenant header missing'], 400);
         }
@@ -43,15 +44,8 @@ class AuthController extends Controller
 
         // Authenticate against parent database
         $user = User::where('company_id', $company->id)->first();
-//dd($user);
-        // if (!$user || !Hash::check($credentials['password'], $user->password)) {
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => 'Invalid credentials'
-        //     ], 401);
-        // }
 
-        if (!$user->is_active) {
+        if ($user && !$user->is_active) {
             return response()->json([
                 'success' => false,
                 'message' => 'Account is inactive'
@@ -64,10 +58,20 @@ class AuthController extends Controller
         // Get tenant user data
         $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
 
+        if (!$tenantUser && (!$user && !Hash::check($credentials['password'], $user->password))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid credentials'
+            ], 401);
+        }
+
         if (!$tenantUser) {
             $tenantUser = Employee::where('username', $request->email)->first();
-            $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
-            $tenantUser->email = $tenantUser->work_email;
+            if($tenantUser){
+                $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+                $tenantUser->email = $tenantUser->work_email;
+            }
+
         }
 
         if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
