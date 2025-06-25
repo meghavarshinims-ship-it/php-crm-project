@@ -37,6 +37,12 @@ Route::prefix('v1')->group(function () {
         // Employees Routes
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+
+        //Contacts Routes
+        Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
+        Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
+        Route::put('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'update']);
+        Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'destroy']);
     });
 });
 // Handle preflight requests

@@ -8,8 +8,8 @@ use App\Services\TenantService;
 
 class MigrateTenants extends Command
 {
-    protected $signature = 'tenants:migrate {--tenant=} {--force}';
-    protected $description = 'Run migrations on all tenant databases';
+    protected $signature = 'tenants:migrate {--tenant=} {--force} {--rollback}';
+    protected $description = 'Run or rollback migrations on all tenant databases';
 
     public function handle()
     {
@@ -17,29 +17,35 @@ class MigrateTenants extends Command
         $tenantService = app(TenantService::class);
 
         $tenantOption = $this->option('tenant');
+        $rollback = $this->option('rollback');
 
         $tenants = $tenantOption
             ? Company::where('id', $tenantOption)->orWhere('subdomain', $tenantOption)->get()
             : Company::all();
 
         foreach ($tenants as $company) {
-            $this->info("Migrating for tenant: {$company->subdomain}");
+            $this->info(($rollback ? "Rolling back" : "Migrating") . " for tenant: {$company->subdomain}");
             try {
-
                 \DB::purge('tenant');
-
                 $tenantService->switchToTenantDatabase($company);
-
                 \DB::reconnect('tenant');
 
-                \Artisan::call('migrate', [
-                    '--database' => 'tenant',
-                    '--path' => 'database/migrations/tenant',
-                    '--force' => $this->option('force'),
-                ]);
+                if ($rollback) {
+                    \Artisan::call('migrate:rollback', [
+                        '--database' => 'tenant',
+                        '--path' => 'database/migrations/tenant',
+                        '--force' => $this->option('force'),
+                    ]);
+                } else {
+                    \Artisan::call('migrate', [
+                        '--database' => 'tenant',
+                        '--path' => 'database/migrations/tenant',
+                        '--force' => $this->option('force'),
+                    ]);
+                }
                 $this->line(\Artisan::output());
             } catch (\Exception $e) {
-                $this->error("Migration failed for {$company->subdomain}: {$e->getMessage()}");
+                $this->error(($rollback ? "Rollback" : "Migration") . " failed for {$company->subdomain}: {$e->getMessage()}");
             }
         }
 

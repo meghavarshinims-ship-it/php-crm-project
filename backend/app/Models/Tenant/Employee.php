@@ -63,4 +63,8 @@ class Employee extends Authenticatable
     {
         return $this->belongsTo(State::class);
     }
+    public function contacts()
+    {
+        return $this->belongsToMany(Contact::class, 'contact_employee');
+    }
 }

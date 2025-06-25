@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models\Tenant;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+class Contact extends Model
+{
+    use HasFactory;
+
+    protected $connection = 'tenant';
+
+    protected $fillable = [
+        'first_name',
+        'last_name',
+        'primary_email',
+        'address',
+        'mobile_no',
+        'home_phone_no',
+        'work_phone_no',
+        'gender',
+        'interest_level',
+        'price_range',
+    ];
+
+    public function secondaryContacts()
+    {
+        return $this->hasMany(SecondaryContact::class);
+    }
+
+    public function notes()
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class, 'contact_tag');
+    }
+
+    public function employees()
+    {
+        return $this->belongsToMany(Employee::class, 'contact_employee');
+    }
+}
