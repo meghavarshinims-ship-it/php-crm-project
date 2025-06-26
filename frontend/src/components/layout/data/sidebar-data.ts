@@ -63,12 +63,12 @@ export const sidebarData: SidebarData = {
           items: [
             {
               title: "Add Employee",
-              url: "/coming-soon?page=add_employee",
+              url: "/employees/add",
               icon: AddEmployeeIcon,
             },
             {
               title: "Employee List",
-              url: "/coming-soon?page=employee_list",
+              url: "/employees",
               icon: EmployeeListIcon,
             },
           ],
