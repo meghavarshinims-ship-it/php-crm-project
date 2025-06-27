@@ -6,6 +6,7 @@ import {
 } from '@tabler/icons-react'
 import { UserStatus } from './schema'
 
+// Status badge styles
 export const callTypes = new Map<UserStatus, string>([
   ['active', 'bg-teal-100/30 text-teal-900 dark:text-teal-200 border-teal-200'],
   ['inactive', 'bg-neutral-300/40 border-neutral-300'],
@@ -16,6 +17,7 @@ export const callTypes = new Map<UserStatus, string>([
   ],
 ])
 
+// Employee roles
 export const userTypes = [
   {
     label: 'Superadmin',
@@ -38,3 +40,23 @@ export const userTypes = [
     icon: IconCash,
   },
 ] as const
+
+// Country options
+export const countryOptions = [
+  { label: 'India', value: 'india' },
+  { label: 'USA', value: 'usa' },
+  { label: 'UK', value: 'uk' },
+]
+
+// State options
+export const stateOptions = [
+  { label: 'Gujarat', value: 'gujarat' },
+  { label: 'California', value: 'california' },
+  { label: 'London', value: 'london' },
+]
+
+// Salary type options
+export const salaryTypeOptions = [
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Hourly', value: 'hourly' },
+]
