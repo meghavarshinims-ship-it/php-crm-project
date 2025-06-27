@@ -35,8 +35,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
 
         // Employees Routes
-        Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
+        Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
+        Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
+        Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
 
         //Contacts Routes
         Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);

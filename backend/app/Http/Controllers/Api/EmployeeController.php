@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Employee\StoreEmployeeRequest;
+use App\Http\Requests\EmployeeRequest;
 use App\Services\EmployeeService;
 use Illuminate\Http\Request;
+use App\Helpers\ApiResponse;
+use App\Constants\ApiResponseMessage;
 
 class EmployeeController extends Controller
 {
@@ -16,26 +18,41 @@ class EmployeeController extends Controller
         $this->employeeService = $employeeService;
     }
 
-    /**
-     * Store a newly created employee in storage.
-     */
-    public function store(StoreEmployeeRequest $request)
-    {
-
-        $employee = $this->employeeService->createEmployee($request->validated());
-
-        return response()->json([
-            'message' => 'Employee created successfully',
-            'employee' => $employee
-        ], 201);
-    }
-    /**
-     * Display a paginated listing of employees.
-     */
     public function index(Request $request)
     {
-        $employees = $this->employeeService->listEmployees($request);
+        return ApiResponse::send(function () use ($request) {
+            return $this->employeeService->listEmployees($request);
+        });
+    }
 
-        return response()->json($employees);
+    public function store(EmployeeRequest $request)
+    {
+        return ApiResponse::send(function () use ($request) {
+            $employee = $this->employeeService->createEmployee($request);
+            return $employee;
+        }, ApiResponseMessage::EMPLOYEE_CREATED, 201);
+    }
+
+    public function update(EmployeeRequest $request, $id)
+    {
+        return ApiResponse::send(function () use ($request, $id) {
+            $employee = $this->employeeService->updateEmployee($request, $id);
+            return $employee;
+        }, ApiResponseMessage::EMPLOYEE_UPDATED);
+    }
+
+    public function destroy($id)
+    {
+        return ApiResponse::send(function () use ($id) {
+            $this->employeeService->deleteEmployee($id);
+            return null;
+        }, ApiResponseMessage::EMPLOYEE_DELETED);
+    }
+    public function terminate($id)
+    {
+        return ApiResponse::send(function () use ($id) {
+            $this->employeeService->terminateEmployee($id);
+            return null;
+        }, ApiResponseMessage::EMPLOYEE_TERMINATED);
     }
 }

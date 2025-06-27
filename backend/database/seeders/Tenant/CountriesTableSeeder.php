@@ -10,6 +10,7 @@ class CountriesTableSeeder extends Seeder
     {
         DB::table('countries')->insert([
             ['name' => 'India', 'iso_code' => 'IN'],
+            ['name' => 'United Arab Emirates', 'iso_code' => 'AE'],
         ]);
     }
 }

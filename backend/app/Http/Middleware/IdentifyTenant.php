@@ -26,6 +26,12 @@ class IdentifyTenant
             return $next($request);
         }
 
+        $firstCompany = Company::first();
+        if(!$firstCompany){
+            // If no companies exist, we can skip tenant identification
+            return $next($request);
+        }
+
 
         // Find the company/tenant by subdomain
         $company = Company::where('subdomain', $requestSubdomain)->first();

@@ -18,4 +18,7 @@ class Role extends Model
     protected $casts = [
         'permissions' => 'array'
     ];
+    public function employees(){
+        return $this->hasMany(Employee::class, 'role_id');
+    }
 }

@@ -31,7 +31,9 @@ return new class extends Migration {
 
             // Work Details
             $table->string('job_title');
-            $table->json('employee_roles')->nullable(); // Multi-select
+            $table->unsignedBigInteger('role_id')->nullable();
+            $table->json('permissions')->nullable();
+
 
             // Pay Details
             $table->enum('salary_type', ['Monthly', 'Hourly','Bi-weekly','Weekly','Daily','Annual','Semi-monthly'])->nullable();
@@ -44,13 +46,13 @@ return new class extends Migration {
             $table->string('emergency_relationship')->nullable();
             $table->string('emergency_email')->nullable();
             $table->string('emergency_mobile_no')->nullable();
-            $table->string('role')->default('employee');
-            $table->boolean('is_active')->default(true);
-            $table->json('permissions')->nullable();
 
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
 
             // Foreign keys
+
+            $table->foreign('role_id')->references('id')->on('roles')->onDelete('set null');
             $table->foreign('country_id')->references('id')->on('countries')->onDelete('restrict');
             $table->foreign('state_id')->references('id')->on('states')->onDelete('restrict');
 

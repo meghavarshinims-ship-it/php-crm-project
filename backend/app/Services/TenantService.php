@@ -156,6 +156,15 @@ class TenantService
             // Cleanup everything if tenant setup fails
             $this->databaseService->dropDatabase($databaseName);
             $this->subdomainService->removeSubdomain($subdomain);
+
+            // Cleanup master DB records
+            if (isset($result['user'])) {
+                User::on('mysql')->where('id', $result['user']->id)->delete();
+            }
+            if (isset($result['company'])) {
+                CompanyDatabase::on('mysql')->where('company_id', $result['company']->id)->delete();
+                Company::on('mysql')->where('id', $result['company']->id)->delete();
+            }
             throw $e;
         }
 
@@ -302,55 +311,22 @@ class TenantService
     protected function seedTenantDefaultsWithConnection($connection): void
     {
         try {
-            // Create default roles using raw queries
-            $roles = [
-                [
-                    'name' => 'Super Administrator',
-                    'slug' => 'super_admin',
-                    'description' => 'Full system access',
-                    'permissions' => json_encode(['*']),
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ],
-                [
-                    'name' => 'Administrator',
-                    'slug' => 'admin',
-                    'description' => 'Administrative access',
-                    'permissions' => json_encode(['users.manage', 'settings.manage']),
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ],
-                [
-                    'name' => 'User',
-                    'slug' => 'user',
-                    'description' => 'Basic user access',
-                    'permissions' => json_encode(['profile.manage']),
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]
-            ];
+            // Run the tenant seeder using Artisan and specify the database connection
+            $exitCode = \Artisan::call('db:seed', [
+                '--database' => 'tenant', // e.g. 'tenant'
+                '--class' => 'Database\\Seeders\\Tenant\\DatabaseSeeder',
+                '--force' => true
+            ]);
 
-            foreach ($roles as $role) {
-                $connection->table('roles')->insert($role);
-            }
-
-            // Create default settings
-            $settings = [
-                ['key' => 'company_name', 'value' => '', 'type' => 'string', 'created_at' => now(), 'updated_at' => now()],
-                ['key' => 'timezone', 'value' => 'UTC', 'type' => 'string', 'created_at' => now(), 'updated_at' => now()],
-                ['key' => 'email_notifications', 'value' => '1', 'type' => 'boolean', 'created_at' => now(), 'updated_at' => now()],
-                ['key' => 'max_users', 'value' => '100', 'type' => 'integer', 'created_at' => now(), 'updated_at' => now()]
-            ];
-
-            foreach ($settings as $setting) {
-                $connection->table('settings')->insert($setting);
+            if ($exitCode !== 0) {
+                throw new \Exception('Seeding failed with exit code: ' . $exitCode);
             }
 
             \Log::info('Tenant defaults seeded successfully', [
                 'environment' => $this->isProduction ? 'production' : 'local'
             ]);
-        } catch (Exception $e) {
-            throw new Exception('Failed to seed tenant defaults: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            throw new \Exception('Failed to seed tenant defaults: ' . $e->getMessage());
         }
     }
 

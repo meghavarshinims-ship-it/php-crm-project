@@ -31,7 +31,6 @@ class Employee extends Authenticatable
         'profile_picture',
         'date_of_birth',
         'job_title',
-        'employee_roles',
         'salary_type',
         'current_pay',
         'salary_effective_date',
@@ -40,13 +39,12 @@ class Employee extends Authenticatable
         'emergency_relationship',
         'emergency_email',
         'emergency_mobile_no',
-        'role',
+        'role_id',
         'is_active',
         'permissions',
     ];
 
     protected $casts = [
-        'employee_roles' => 'array',
         'date_of_birth' => 'date',
         'salary_effective_date' => 'date',
         'is_active' => 'boolean',
@@ -62,6 +60,10 @@ class Employee extends Authenticatable
     public function state(): BelongsTo
     {
         return $this->belongsTo(State::class);
+    }
+    public function role()
+    {
+      return $this->belongsTo(Role::class, 'role_id');
     }
     public function contacts()
     {

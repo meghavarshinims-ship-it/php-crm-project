@@ -22,8 +22,10 @@ class CompanyController extends Controller
     {
         try {
 
-            $subdomain = $request->header('X-Tenant');
-            if ($subdomain !== 'crm') {
+           // $subdomain = $request->header('X-Tenant');
+            $subdomain = explode('.', $request->getHost())[0];
+
+            if ($subdomain !== 'crm' && $subdomain !== 'localhost') {
                 return response()->json(['message' => 'You can not register company'], 400);
             }
 

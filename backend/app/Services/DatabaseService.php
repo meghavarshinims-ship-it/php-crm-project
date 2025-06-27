@@ -87,18 +87,18 @@ class DatabaseService
     {
         try {
             // Generate unique database user for production
-            // $dbUser = $this->generateDatabaseUsername($databaseName);
-            // $dbPassword = Str::random(16);
+             $dbUser = $this->generateDatabaseUsername($databaseName);
+             $dbPassword = Str::random(16);
 
 
             //do not generate new username and password in production, use existing username and password of master database
-            $dbUser = config('database.connections.mysql.username');
-            $dbPassword = config('database.connections.mysql.password');
-            if($dbUser == 'root'){ //hack to test in local environment
-                $dbUser = "archesconscrm_master";
-                $dbPassword = 'ZWroRlXi?ySLW';
+            //$dbUser = config('database.connections.mysql.username');
+            //$dbPassword = config('database.connections.mysql.password');
+            //if($dbUser == 'root'){ //hack to test in local environment
+                //$dbUser = "archesconscrm_master";
+                //$dbPassword = 'ZWroRlXi?ySLW';
                 // if root user, means testing from local environment
-            }
+            //}
             $databaseName = $this->cpanelUser . '_' . $databaseName; // Ensure database name has cPanel prefix
 
 
@@ -106,7 +106,7 @@ class DatabaseService
             $this->createDatabaseViaCPanel($databaseName);
 
             // Step 2: Create database user
-            // $this->createDatabaseUserViaCPanel($dbUser, $dbPassword);
+            $this->createDatabaseUserViaCPanel($dbUser, $dbPassword);
 
 
             // Step 3: Grant privileges to user on database
