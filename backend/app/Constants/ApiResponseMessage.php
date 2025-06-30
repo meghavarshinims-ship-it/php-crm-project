@@ -16,5 +16,11 @@ class ApiResponseMessage
     public const EMPLOYEE_UPDATED = 'Employee updated successfully';
     public const EMPLOYEE_DELETED = 'Employee deleted successfully';
     public const EMPLOYEE_TERMINATED = 'Employee terminated successfully';
+    public const  ATTACHMENT_UPLOADED = 'Attachments uploaded successfully.';
+    public const  ATTACHMENT_DELETED = 'Attachment deleted successfully.';
+    public const TASK_CREATED = 'Task created successfully.';
+    public const TASK_UPDATED = 'Task updated successfully.';
+    public const TASK_MARKED_COMPLETED = 'Task marked as completed.';
+    public const TASK_DELETED = 'Task deleted successfully.';
 
 }

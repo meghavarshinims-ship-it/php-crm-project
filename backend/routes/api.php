@@ -46,6 +46,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
         Route::put('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'update']);
         Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'destroy']);
+        Route::get('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'show']);
+        Route::post('contacts/{contact}/attachments', [\App\Http\Controllers\Api\ContactController::class, 'addAttachment']);
+        Route::delete('contact-attachments/{attachment}', [\App\Http\Controllers\Api\ContactController::class, 'deleteAttachment']);
+        Route::post('contacts/{contact}/tasks', [\App\Http\Controllers\Api\ContactController::class, 'createTask']);
+        Route::put('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'updateTask']);
+        Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
+
     });
 });
 // Handle preflight requests

@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 class Contact extends Model
 {
     use HasFactory;
@@ -21,6 +22,7 @@ class Contact extends Model
         'gender',
         'interest_level',
         'price_range',
+        'profile_picture',
     ];
 
     public function secondaryContacts()
@@ -41,5 +43,13 @@ class Contact extends Model
     public function employees()
     {
         return $this->belongsToMany(Employee::class, 'contact_employee');
+    }
+    public function attachments()
+    {
+        return $this->hasMany(ContactAttachment::class);
+    }
+    public function tasks()
+    {
+        return $this->hasMany(ContactTask::class);
     }
 }

@@ -18,6 +18,7 @@ return new class extends Migration {
             $table->string('home_phone_no')->nullable();
             $table->string('work_phone_no')->nullable();
             $table->enum('gender', ['male', 'female', 'other'])->nullable();
+            $table->string('profile_picture')->nullable();
             $table->string('interest_level')->nullable();
             $table->string('price_range')->nullable();
             $table->timestamps();

@@ -55,6 +55,7 @@ class EmployeeRequest extends FormRequest
             'address' => 'required|string|max:255',
             'profile_picture' => 'nullable|image|max:2048',
             'date_of_birth' => 'nullable|date',
+            'profile_picture' => 'nullable|image|max:2048',
 
             // Work Details
             'job_title' => 'required|string|max:255',

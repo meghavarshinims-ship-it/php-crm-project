@@ -6,6 +6,9 @@ use App\Models\Tenant\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Constants\Pagination;
+use App\Models\Tenant\ContactAttachment;
+use App\Models\Tenant\ContactTask;
+use Illuminate\Support\Facades\Storage;
 
 class ContactService
 {
@@ -26,7 +29,14 @@ class ContactService
     {
         return DB::transaction(function () use ($request) {
 
-            $contact = Contact::create($request->only((new Contact)->getFillable()));
+            $data = $request->only((new Contact)->getFillable());
+
+            // Handle profile picture upload
+            if ($request->hasFile('profile_picture')) {
+                $data['profile_picture'] = $request->file('profile_picture')->store('contact_profiles', 'public');
+            }
+
+            $contact = Contact::create($data);
 
             $this->syncRelations($contact, $request);
 
@@ -41,7 +51,15 @@ class ContactService
     {
         return DB::transaction(function () use ($request, $id) {
             $contact = Contact::findOrFail($id);
-            $contact->update($request->only((new Contact)->getFillable()));
+
+            $data = $request->only((new Contact)->getFillable());
+
+            // Handle profile picture upload
+            if ($request->hasFile('profile_picture')) {
+                $data['profile_picture'] = $request->file('profile_picture')->store('contact_profiles', 'public');
+            }
+
+            $contact->update($data);
 
             $this->syncRelations($contact, $request);
 
@@ -56,6 +74,56 @@ class ContactService
     {
         $contact = Contact::findOrFail($id);
         $contact->delete();
+    }
+    public function getContactDetail($id)
+    {
+        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks'])->findOrFail($id);
+    }
+    public function addAttachment($contactId, $file)
+    {
+        $contact = Contact::findOrFail($contactId);
+
+        $path = $file->store('contact_attachments', 'public');
+
+        return $contact->attachments()->create([
+            'file_path' => $path,
+            'file_name' => $file->getClientOriginalName(),
+            'file_type' => $file->getClientMimeType(),
+        ]);
+    }
+
+    public function deleteAttachment($attachmentId)
+    {
+        $attachment = ContactAttachment::findOrFail($attachmentId);
+
+        // Optionally delete the file from storage
+        Storage::disk('public')->delete($attachment->file_path);
+
+        return $attachment->delete();
+    }
+
+    public function createTask($contactId, $data)
+    {
+        $data['contact_id'] = $contactId;
+        return ContactTask::create($data);
+    }
+    public function updateTask($taskId, $data)
+    {
+        $task = ContactTask::findOrFail($taskId);
+        $task->update($data);
+        return $task;
+    }
+    public function deleteTask($taskId)
+    {
+        $task = ContactTask::findOrFail($taskId);
+        $task->delete();
+    }
+    public function markTaskCompleted($taskId)
+    {
+        $task = ContactTask::findOrFail($taskId);
+        $task->status = 'completed';
+        $task->save();
+        return $task;
     }
 
     /**
