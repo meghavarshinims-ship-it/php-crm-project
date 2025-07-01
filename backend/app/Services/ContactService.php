@@ -105,11 +105,14 @@ class ContactService
     public function createTask($contactId, $data)
     {
         $data['contact_id'] = $contactId;
+
         return ContactTask::create($data);
     }
     public function updateTask($taskId, $data)
     {
         $task = ContactTask::findOrFail($taskId);
+
+
         $task->update($data);
         return $task;
     }
@@ -121,7 +124,7 @@ class ContactService
     public function markTaskCompleted($taskId)
     {
         $task = ContactTask::findOrFail($taskId);
-        $task->status = 'completed';
+        $task->is_completed = 1;
         $task->save();
         return $task;
     }

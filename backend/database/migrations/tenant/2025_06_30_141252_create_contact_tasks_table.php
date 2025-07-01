@@ -14,7 +14,7 @@ class CreateContactTasksTable extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->dateTime('due_date');
-            $table->enum('status', ['upcoming', 'completed', 'overdue'])->default('upcoming');
+            $table->boolean('is_completed')->default(false);
             $table->timestamps();
 
             $table->foreign('contact_id')->references('id')->on('contacts')->onDelete('cascade');

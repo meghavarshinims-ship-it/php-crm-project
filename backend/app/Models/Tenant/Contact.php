@@ -24,6 +24,17 @@ class Contact extends Model
         'price_range',
         'profile_picture',
     ];
+    public function getProfilePictureAttribute($value)
+    {
+        if (!$value) {
+            return null;
+        }
+        // If already a full URL, return as is
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return $value;
+        }
+        return asset('storage/' . ltrim($value, '/'));
+    }
 
     public function secondaryContacts()
     {

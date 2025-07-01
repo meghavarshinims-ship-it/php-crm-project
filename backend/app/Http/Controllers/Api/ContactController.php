@@ -8,7 +8,8 @@ use App\Services\ContactService;
 use Illuminate\Http\Request;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
-use App\Http\Requests\Contact\ContactTaskRequest;
+use App\Http\Requests\ContactTaskRequest;
+
 
 class ContactController extends Controller
 {
@@ -98,30 +99,9 @@ class ContactController extends Controller
         return ApiResponse::send(function () use ($request, $contactId) {
             $task = $this->contactService->createTask($contactId, $request->validated());
 
-            // Get updated grouped task list for the contact
-            $tasks = \App\Models\Tenant\ContactTask::where('contact_id', $contactId)->get();
-            $now = now();
-
-            $grouped = [
-                'overdue' => [],
-                'upcoming' => [],
-                'completed' => [],
-            ];
-
-            foreach ($tasks as $t) {
-                if ($t->status === 'completed') {
-                    $grouped['completed'][] = $t;
-                } elseif ($t->due_date < $now) {
-                    $grouped['overdue'][] = $t;
-                } else {
-                    $grouped['upcoming'][] = $t;
-                }
-            }
-
             return [
                 'message' => ApiResponseMessage::TASK_CREATED,
-                'task' => $task,
-                'task_list' => $grouped
+                'task' => $task
             ];
         });
     }

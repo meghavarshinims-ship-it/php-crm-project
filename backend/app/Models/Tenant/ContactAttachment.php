@@ -14,6 +14,17 @@ class ContactAttachment extends Model
         'file_name',
         'file_type',
     ];
+    public function getFilePathAttribute($value)
+    {
+        if (!$value) {
+            return null;
+        }
+        // If already a full URL, return as is
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return $value;
+        }
+        return asset('storage/' . ltrim($value, '/'));
+    }
 
     public function contact()
     {

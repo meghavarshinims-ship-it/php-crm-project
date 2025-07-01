@@ -9,7 +9,7 @@ class ContactTask extends Model
     protected $connection = 'tenant';
 
     protected $fillable = [
-        'contact_id', 'title', 'description', 'due_date', 'status'
+        'contact_id', 'title', 'description', 'due_date', 'is_completed'
     ];
 
     public function contact()
