@@ -140,4 +140,16 @@ class ContactController extends Controller
             ];
         });
     }
+    public function sendSms(Request $request, $contactId)
+    {
+        return ApiResponse::send(function () use ($request, $contactId) {
+            $request->validate([
+                'message' => 'required|string',
+                'mobile' => 'nullable|string'
+            ]);
+
+            $this->contactService->sendSmsToContact($contactId, $request->message, $request->mobile ?? null);
+
+        },ApiResponseMessage::SMS_SENT);
+    }
 }

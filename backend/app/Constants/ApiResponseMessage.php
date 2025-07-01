@@ -22,5 +22,6 @@ class ApiResponseMessage
     public const TASK_UPDATED = 'Task updated successfully.';
     public const TASK_MARKED_COMPLETED = 'Task marked as completed.';
     public const TASK_DELETED = 'Task deleted successfully.';
+    public const SMS_SENT = 'SMS sent successfully.';
 
 }

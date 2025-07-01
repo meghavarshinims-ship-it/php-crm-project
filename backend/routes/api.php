@@ -53,6 +53,7 @@ Route::prefix('v1')->group(function () {
         Route::put('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'updateTask']);
         Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
         Route::post('contact-tasks/{task}/complete', [\App\Http\Controllers\Api\ContactController::class, 'markTaskCompleted']);
+        Route::post('contacts/{contact}/send-sms', [\App\Http\Controllers\Api\ContactController::class, 'sendSms']);
 
     });
 });

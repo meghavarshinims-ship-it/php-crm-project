@@ -9,6 +9,7 @@ use App\Constants\Pagination;
 use App\Models\Tenant\ContactAttachment;
 use App\Models\Tenant\ContactTask;
 use Illuminate\Support\Facades\Storage;
+use Twilio\Rest\Client;
 
 class ContactService
 {
@@ -77,7 +78,7 @@ class ContactService
     }
     public function getContactDetail($id)
     {
-        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks'])->findOrFail($id);
+        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks','sms','emails'])->findOrFail($id);
     }
     public function addAttachment($contactId, $file)
     {
@@ -127,6 +128,37 @@ class ContactService
         $task->is_completed = 1;
         $task->save();
         return $task;
+    }
+    public function sendSmsToContact($contactId, $message, $mobile = null)
+    {
+        $contact = Contact::findOrFail($contactId);
+        $to = $mobile ?: $contact->mobile_no;
+
+        //log sms
+        $contact->sms()->create([
+            'to_mobile' => $to,
+            'message' => $message,
+        ]);
+
+        // $contact->emails()->create([
+        //     'subject' => 'Welcome',
+        //     'body' => 'Hello!',
+        //     'to_email' => $contact->email,
+        // ]);
+
+        // Only send SMS if not local environment
+        if (app()->environment('local')) {
+            return true;
+        }
+
+        $twilio = new Client(config('services.twilio.sid'), config('services.twilio.token'));
+
+        $twilio->messages->create($to, [
+            'from' => config('services.twilio.from'),
+            'body' => $message,
+        ]);
+
+        return true;
     }
 
     /**

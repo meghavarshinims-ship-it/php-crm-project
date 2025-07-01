@@ -63,4 +63,13 @@ class Contact extends Model
     {
         return $this->hasMany(ContactTask::class);
     }
+    public function emails()
+    {
+        return $this->morphMany(Email::class, 'emailable');
+    }
+
+    public function sms()
+    {
+        return $this->morphMany(Sms::class, 'smsable');
+    }
 }
