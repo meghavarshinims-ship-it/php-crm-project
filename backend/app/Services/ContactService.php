@@ -78,7 +78,7 @@ class ContactService
     }
     public function getContactDetail($id)
     {
-        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks','sms','emails'])->findOrFail($id);
+        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks','sms','emails','properties'])->findOrFail($id);
     }
     public function addAttachment($contactId, $file)
     {

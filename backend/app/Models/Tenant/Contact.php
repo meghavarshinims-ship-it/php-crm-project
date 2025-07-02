@@ -72,4 +72,8 @@ class Contact extends Model
     {
         return $this->morphMany(Sms::class, 'smsable');
     }
+    public function properties()
+    {
+        return $this->hasMany(ContactProperty::class);
+    }
 }
