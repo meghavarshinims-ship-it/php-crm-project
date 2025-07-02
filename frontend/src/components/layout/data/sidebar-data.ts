@@ -54,7 +54,7 @@ export const sidebarData: SidebarData = {
         },
         {
           title: "Contact",
-          url: "/coming-soon?page=contact",
+          url: "/contacts",
           icon: ContactIcon,
         },
         {
