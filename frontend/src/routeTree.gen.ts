@@ -32,6 +32,7 @@ import { Route as AuthenticatedTasksIndexImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsIndexImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedHelpCenterIndexImport } from './routes/_authenticated/help-center/index'
 import { Route as AuthenticatedEmployeesIndexImport } from './routes/_authenticated/employees/index'
+import { Route as AuthenticatedContactsIndexImport } from './routes/_authenticated/contacts/index'
 import { Route as AuthenticatedComingSoonIndexImport } from './routes/_authenticated/coming-soon/index'
 import { Route as AuthenticatedChatsIndexImport } from './routes/_authenticated/chats/index'
 import { Route as AuthenticatedAppsIndexImport } from './routes/_authenticated/apps/index'
@@ -174,6 +175,14 @@ const AuthenticatedEmployeesIndexRoute =
     path: '/employees/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+
+const AuthenticatedContactsIndexRoute = AuthenticatedContactsIndexImport.update(
+  {
+    id: '/contacts/',
+    path: '/contacts/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any,
+)
 
 const AuthenticatedComingSoonIndexRoute =
   AuthenticatedComingSoonIndexImport.update({
@@ -440,6 +449,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComingSoonIndexImport
       parentRoute: typeof AuthenticatedRouteImport
     }
+    '/_authenticated/contacts/': {
+      id: '/_authenticated/contacts/'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof AuthenticatedContactsIndexImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
     '/_authenticated/employees/': {
       id: '/_authenticated/employees/'
       path: '/employees'
@@ -510,6 +526,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
   AuthenticatedComingSoonIndexRoute: typeof AuthenticatedComingSoonIndexRoute
+  AuthenticatedContactsIndexRoute: typeof AuthenticatedContactsIndexRoute
   AuthenticatedEmployeesIndexRoute: typeof AuthenticatedEmployeesIndexRoute
   AuthenticatedHelpCenterIndexRoute: typeof AuthenticatedHelpCenterIndexRoute
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
@@ -523,6 +540,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
   AuthenticatedComingSoonIndexRoute: AuthenticatedComingSoonIndexRoute,
+  AuthenticatedContactsIndexRoute: AuthenticatedContactsIndexRoute,
   AuthenticatedEmployeesIndexRoute: AuthenticatedEmployeesIndexRoute,
   AuthenticatedHelpCenterIndexRoute: AuthenticatedHelpCenterIndexRoute,
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
@@ -602,6 +620,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
   '/coming-soon': typeof AuthenticatedComingSoonIndexRoute
+  '/contacts': typeof AuthenticatedContactsIndexRoute
   '/employees': typeof AuthenticatedEmployeesIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -633,6 +652,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
   '/coming-soon': typeof AuthenticatedComingSoonIndexRoute
+  '/contacts': typeof AuthenticatedContactsIndexRoute
   '/employees': typeof AuthenticatedEmployeesIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
@@ -669,6 +689,7 @@ export interface FileRoutesById {
   '/_authenticated/apps/': typeof AuthenticatedAppsIndexRoute
   '/_authenticated/chats/': typeof AuthenticatedChatsIndexRoute
   '/_authenticated/coming-soon/': typeof AuthenticatedComingSoonIndexRoute
+  '/_authenticated/contacts/': typeof AuthenticatedContactsIndexRoute
   '/_authenticated/employees/': typeof AuthenticatedEmployeesIndexRoute
   '/_authenticated/help-center/': typeof AuthenticatedHelpCenterIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
@@ -705,6 +726,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/chats'
     | '/coming-soon'
+    | '/contacts'
     | '/employees'
     | '/help-center'
     | '/settings/'
@@ -735,6 +757,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/chats'
     | '/coming-soon'
+    | '/contacts'
     | '/employees'
     | '/help-center'
     | '/settings'
@@ -769,6 +792,7 @@ export interface FileRouteTypes {
     | '/_authenticated/apps/'
     | '/_authenticated/chats/'
     | '/_authenticated/coming-soon/'
+    | '/_authenticated/contacts/'
     | '/_authenticated/employees/'
     | '/_authenticated/help-center/'
     | '/_authenticated/settings/'
@@ -840,6 +864,7 @@ export const routeTree = rootRoute
         "/_authenticated/apps/",
         "/_authenticated/chats/",
         "/_authenticated/coming-soon/",
+        "/_authenticated/contacts/",
         "/_authenticated/employees/",
         "/_authenticated/help-center/",
         "/_authenticated/tasks/",
@@ -955,6 +980,10 @@ export const routeTree = rootRoute
     },
     "/_authenticated/coming-soon/": {
       "filePath": "_authenticated/coming-soon/index.tsx",
+      "parent": "/_authenticated"
+    },
+    "/_authenticated/contacts/": {
+      "filePath": "_authenticated/contacts/index.tsx",
       "parent": "/_authenticated"
     },
     "/_authenticated/employees/": {
