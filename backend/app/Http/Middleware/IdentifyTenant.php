@@ -12,10 +12,20 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        // Extract subdomain (e.g., tenant1.example.com => tenant1)
-        $requestSubdomain = explode('.', $request->getHost())[0];
+        // Try to get subdomain from Referer header
+        $referer = $request->headers->get('referer');
+        $requestSubdomain = null;
 
-        if($requestSubdomain == 'localhost'){
+        if ($referer) {
+            $host = parse_url($referer, PHP_URL_HOST);
+            if ($host) {
+                $parts = explode('.', $host);
+                $requestSubdomain = $parts[0];
+            }
+        }
+
+        // Fallback: use default tenant if on localhost or referer is missing
+        if (!$requestSubdomain || $requestSubdomain == 'localhost') {
             $requestSubdomain = env('DEFAULT_TENANT');
         }
 
