@@ -11,12 +11,12 @@ We’re excited to have you join our team.
 - **Username:** {{ $employee->username }}
 - **Temporary Password:** {{ $password }}
 
-You can log in at: [{{ $company->subdomainUrl }}]({{ $company->subdomainUrl }})
+You can log in at: [{{ $company->companyUrl }}]({{ $company->companyUrl }})
 
 For your security, please change your password as soon as possible.
 Click the link below to set a new password:
 
-[Change Password]({{ $company->subdomainUrl }})
+[Change Password]({{ $company->companyUrl }})
 
 If you have any questions or need assistance, feel free to contact us.
 

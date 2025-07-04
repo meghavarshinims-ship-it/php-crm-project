@@ -15,7 +15,7 @@ Congratulations! Your company **{{ $company->name }}** has been successfully reg
 
 ## Get Started Now
 
-@component('mail::button', ['url' => $company->subdomainUrl])
+@component('mail::button', ['url' => $company->companyUrl])
 Access Dashboard
 @endcomponent
 
@@ -24,7 +24,7 @@ Access Dashboard
 
 You can also copy and bookmark this link for easy access:
 
-**{{ $company->subdomainUrl }}**
+**{{ $company->companyUrl }}**
 
 Save this link to access your dashboard anytime!
 @endcomponent

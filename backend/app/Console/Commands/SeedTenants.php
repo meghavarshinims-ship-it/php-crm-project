@@ -20,11 +20,11 @@ class SeedTenants extends Command
         $seederClass = $this->option('class');
 
         $tenants = $tenantOption
-            ? Company::where('id', $tenantOption)->orWhere('subdomain', $tenantOption)->get()
+            ? Company::where('id', $tenantOption)->orWhere('identifier', $tenantOption)->get()
             : Company::all();
 
         foreach ($tenants as $company) {
-            $this->info("Seeding for tenant: {$company->subdomain}");
+            $this->info("Seeding for tenant: {$company->identifier}");
             try {
                 \DB::purge('tenant');
                 $tenantService->switchToTenantDatabase($company);
@@ -36,7 +36,7 @@ class SeedTenants extends Command
                 ]);
                 $this->line(\Artisan::output());
             } catch (\Exception $e) {
-                $this->error("Seeding failed for {$company->subdomain}: {$e->getMessage()}");
+                $this->error("Seeding failed for {$company->identifier}: {$e->getMessage()}");
             }
         }
 

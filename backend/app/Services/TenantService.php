@@ -18,12 +18,14 @@ class TenantService
     protected DatabaseService $databaseService;
     protected SubdomainService $subdomainService;
     protected bool $isProduction;
+    protected bool $useSubdomainForTenant;
 
     public function __construct(DatabaseService $databaseService, SubdomainService $subdomainService)
     {
         $this->databaseService = $databaseService;
         $this->subdomainService = $subdomainService;
         $this->isProduction = $this->isProductionEnvironment();
+        $this->useSubdomainForTenant = filter_var(env('USE_SUBDOMAIN_FOR_TENANT', false), FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
@@ -48,44 +50,33 @@ class TenantService
     {
         // Generate unique identifiers first
         $slug = Str::slug($companyData['name']);
-        $subdomain = $this->generateUniqueSubdomain($companyData['subdomain']);
+        $identifier = $this->generateUniqueSubdomain($companyData['identifier']);
         $databaseName = $this->generateDatabaseName($slug);
 
-        \Log::info("Creating tenant in " . ($this->isProduction ? 'production' : 'local') . " environment", [
-            'slug' => $slug,
-            'subdomain' => $subdomain,
-            'database_name' => $databaseName
-        ]);
-
-        // Step 2: Create tenant database OUTSIDE transaction first
+        // Step 1: Create tenant database OUTSIDE transaction first
         try {
             $dbCredentials = $this->databaseService->createTenantDatabase($databaseName);
-            \Log::info('Step 2 completed: Tenant database created OUTSIDE transaction', [
-                'environment' => $this->isProduction ? 'production' : 'local',
-                'database' => $dbCredentials['database'] ?? $databaseName
-            ]);
+
         } catch (Exception $e) {
-            \Log::error('Step 2 failed OUTSIDE transaction: ' . $e->getMessage());
+            \Log::error('Step 1 failed OUTSIDE transaction: ' . $e->getMessage());
             throw $e;
         }
 
-        // Step 5: Setup subdomain OUTSIDE transaction
-        try {
-            $subdomainResult = $this->subdomainService->createSubdomain($subdomain);
-            \Log::info('Step 5 completed: Subdomain created OUTSIDE transaction', [
-                'environment' => $this->isProduction ? 'production' : 'local',
-                'subdomain' => $subdomain,
-                'result' => $subdomainResult
-            ]);
-        } catch (Exception $e) {
-            \Log::error('Step 5 failed OUTSIDE transaction: ' . $e->getMessage());
-            // Cleanup database if subdomain creation fails
-            $this->databaseService->dropDatabase($databaseName);
-            throw $e;
+        // do not create subdomain, instead use tenant identifier after url abc.com/{tenant_id} here tenant_id is the identifier
+        // Step 2: Setup subdomain OUTSIDE transaction
+        if ($this->useSubdomainForTenant) {
+            try {
+                $subdomainResult = $this->subdomainService->createSubdomain($identifier);
+            } catch (Exception $e) {
+                \Log::error('Step 5 failed OUTSIDE transaction: ' . $e->getMessage());
+                // Cleanup database if subdomain creation fails
+                $this->databaseService->dropDatabase($databaseName);
+                throw $e;
+            }
         }
 
         // Now do the main transaction for database records
-        $result = DB::connection('mysql')->transaction(function () use ($companyData, $userData, $slug, $subdomain, $databaseName, $dbCredentials) {
+        $result = DB::connection('mysql')->transaction(function () use ($companyData, $userData, $slug, $identifier, $databaseName, $dbCredentials) {
 
             // Step 1: Create company - use the actual database name returned from service
             $actualDatabaseName = $dbCredentials['database'] ?? $databaseName;
@@ -93,7 +84,7 @@ class TenantService
             $company = Company::on('mysql')->create([
                 'name' => $companyData['name'],
                 'slug' => $slug,
-                'subdomain' => $subdomain,
+                'identifier' => $identifier,
                 'database_name' => $actualDatabaseName, // Use the full database name with prefix if production
                 'email' => $companyData['email'],
                 'phone' => $companyData['phone'] ?? null,
@@ -101,9 +92,9 @@ class TenantService
                 'status' => 'active'
             ]);
 
-            \Log::info('Step 1 completed: Company created with ID: ' . $company->id);
 
-            // Step 3: Store database credentials
+
+            // Step 2: Store database credentials
             try {
                 CompanyDatabase::on('mysql')->create([
                     'company_id' => $company->id,
@@ -113,16 +104,13 @@ class TenantService
                     'password' => encrypt($dbCredentials['password']),
                     'port' => $dbCredentials['port']
                 ]);
-                \Log::info('Step 3 completed: Database credentials stored', [
-                    'environment' => $this->isProduction ? 'production' : 'local',
-                    'database_name' => $actualDatabaseName
-                ]);
+
             } catch (Exception $e) {
-                \Log::error('Step 3 failed: ' . $e->getMessage());
+                \Log::error('Step 2 failed: ' . $e->getMessage());
                 throw $e;
             }
 
-            // Step 4: Create parent user
+            // Step 3: Create parent user
             try {
                 $parentUser = User::on('mysql')->create([
                     'company_id' => $company->id,
@@ -132,9 +120,9 @@ class TenantService
                     'role' => 'super_admin',
                     'is_active' => true
                 ]);
-                \Log::info('Step 4 completed: Parent user created');
+
             } catch (Exception $e) {
-                \Log::error('Step 4 failed: ' . $e->getMessage());
+                \Log::error('Step 3 failed: ' . $e->getMessage());
                 throw $e;
             }
 
@@ -145,17 +133,16 @@ class TenantService
             ];
         });
 
-        // Step 6: Setup tenant database OUTSIDE transaction (after company is created)
+        // Step 2: Setup tenant database OUTSIDE transaction (after company is created)
         try {
             $this->setupTenantDatabaseSeparately($result['company'], $result['userData']);
-            \Log::info('Step 6 completed: Tenant database setup OUTSIDE transaction', [
-                'environment' => $this->isProduction ? 'production' : 'local'
-            ]);
+
         } catch (Exception $e) {
-            \Log::error('Step 6 failed OUTSIDE transaction: ' . $e->getMessage());
+            \Log::error('Step 2 failed OUTSIDE transaction: ' . $e->getMessage());
+
             // Cleanup everything if tenant setup fails
             $this->databaseService->dropDatabase($databaseName);
-            $this->subdomainService->removeSubdomain($subdomain);
+            $this->subdomainService->removeSubdomain($identifier);
 
             // Cleanup master DB records
             if (isset($result['user'])) {
@@ -168,8 +155,8 @@ class TenantService
             throw $e;
         }
 
-        // Generate the appropriate subdomain URL
-        $subdomainUrl = $this->generateSubdomainUrl($subdomain);
+        // Generate the appropriate company URL
+        $companyUrl = $this->generateCompanyUrl($identifier);
 
         // ALL STEPS COMPLETE
         return [
@@ -177,18 +164,28 @@ class TenantService
             'company' => $result['company'],
             'user' => $result['user'],
             'environment' => $this->isProduction ? 'production' : 'local',
-            'subdomain_url' => $subdomainUrl
+            'company_url' => $companyUrl
         ];
     }
 
-    protected function generateSubdomainUrl(string $subdomain): string
+    protected function generateCompanyUrl(string $identifier): string
     {
-        if ($this->isProduction) {
-            $domain = config('app.domain', 'yourdomain.com');
-            return "https://{$subdomain}.{$domain}";
+        if ($this->useSubdomainForTenant) {
+            if ($this->isProduction) {
+                $domain = config('app.domain', 'yourdomain.com');
+                return "https://{$identifier}.{$domain}";
+            } else {
+                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+                return "http://{$identifier}.{$localDomain}";
+            }
         } else {
-            $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
-            return "http://{$subdomain}.{$localDomain}";
+            if ($this->isProduction) {
+                $domain = config('app.domain', 'yourdomain.com');
+                return "https://{$domain}/{$identifier}";
+            } else {
+                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+                return "http://{$localDomain}/{$identifier}";
+            }
         }
     }
 
@@ -288,6 +285,23 @@ class TenantService
     protected function runTenantMigrations(string $databaseName): void
     {
         try {
+            // Store original config
+            $originalDatabase = Config::get('database.connections.tenant.database');
+
+            // Set the tenant database
+            Config::set('database.connections.tenant.database', $databaseName);
+
+            // Clear connection cache
+            DB::purge('tenant');
+
+            // Test connection
+            try {
+                DB::connection('tenant')->getPdo();
+                \Log::info("Connected to tenant database: {$databaseName}");
+            } catch (Exception $e) {
+                throw new Exception("Cannot connect to tenant database '{$databaseName}': " . $e->getMessage());
+            }
+
             $exitCode = Artisan::call('migrate', [
                 '--database' => 'tenant',
                 '--path' => 'database/migrations/tenant',
@@ -299,10 +313,7 @@ class TenantService
                 throw new Exception('Migration failed: ' . $output);
             }
 
-            \Log::info('Tenant migrations completed successfully', [
-                'database' => $databaseName,
-                'environment' => $this->isProduction ? 'production' : 'local'
-            ]);
+
         } catch (Exception $e) {
             throw new Exception('Failed to run tenant migrations: ' . $e->getMessage());
         }
@@ -322,9 +333,7 @@ class TenantService
                 throw new \Exception('Seeding failed with exit code: ' . $exitCode);
             }
 
-            \Log::info('Tenant defaults seeded successfully', [
-                'environment' => $this->isProduction ? 'production' : 'local'
-            ]);
+
         } catch (\Exception $e) {
             throw new \Exception('Failed to seed tenant defaults: ' . $e->getMessage());
         }
@@ -335,11 +344,11 @@ class TenantService
         try {
             if ($databaseName) {
                 $this->databaseService->dropDatabase($databaseName);
-                \Log::info('Cleanup: Database dropped', ['database' => $databaseName]);
+
             }
             if ($subdomain) {
                 $this->subdomainService->removeSubdomain($subdomain);
-                \Log::info('Cleanup: Subdomain removed', ['subdomain' => $subdomain]);
+
             }
         } catch (Exception $e) {
             \Log::error('Cleanup failed: ' . $e->getMessage());
@@ -349,27 +358,27 @@ class TenantService
 
     protected function generateUniqueSubdomain(string $slug): string
     {
-        $subdomain = $slug;
+        $identifier = $slug;
         $counter = 1;
 
-        while (Company::where('subdomain', $subdomain)->exists()) {
-            $subdomain = $slug . '-' . $counter;
+        while (Company::where('identifier', $identifier)->exists()) {
+            $identifier = $slug . '-' . $counter;
             $counter++;
         }
 
-        return $subdomain;
+        return $identifier;
     }
 
-    protected function generateDatabaseName(string $subdomain): string
+    protected function generateDatabaseName(string $identifier): string
     {
         if ($this->isProduction) {
             // For production, use shorter names due to cPanel limits
             // The prefix will be added automatically by cPanel
-            $cleanName = str_replace('-', '_', $subdomain);
+            $cleanName = str_replace('-', '_', $identifier);
             return 'tenant_' . $cleanName;
         } else {
             // For local, use the original naming
-            return 'archescrm_tenent_' . str_replace('-', '_', $subdomain);
+            return 'archescrm_tenent_' . str_replace('-', '_', $identifier);
         }
     }
 
@@ -394,7 +403,7 @@ class TenantService
     public function testTenantCreation(array $companyData): array
     {
         $slug = Str::slug($companyData['name']);
-        $subdomain = $this->generateUniqueSubdomain($companyData['subdomain'] ?? $slug);
+        $subdomain = $this->generateUniqueSubdomain($companyData['identifier'] ?? $slug);
         $databaseName = $this->generateDatabaseName($slug);
 
         return [
@@ -402,7 +411,7 @@ class TenantService
             'generated_slug' => $slug,
             'generated_subdomain' => $subdomain,
             'generated_database_name' => $databaseName,
-            'predicted_subdomain_url' => $this->generateSubdomainUrl($subdomain),
+            'predicted_subdomain_url' => $this->generateCompanyUrl($subdomain),
             'environment_info' => $this->getEnvironmentInfo(),
             'can_create_database' => $this->testDatabaseCreation(),
             'can_create_subdomain' => $this->testSubdomainCreation()
@@ -434,11 +443,11 @@ class TenantService
     }
 
     /**
-     * Get tenant by subdomain
+     * Get tenant by identifier
      */
-    public function getTenantBySubdomain(string $subdomain): ?Company
+    public function getTenantByIdentifier(string $identifier): ?Company
     {
-        return Company::with('database')->where('subdomain', $subdomain)->first();
+        return Company::with('database')->where('identifier', $identifier)->first();
     }
 
     /**
@@ -454,7 +463,7 @@ class TenantService
 
             // Store references for cleanup
             $databaseName = $company->database_name;
-            $subdomain = $company->subdomain;
+            $identifier = $company->identifier;
 
             // Delete company database record
             if ($company->database) {
@@ -467,13 +476,7 @@ class TenantService
             DB::commit();
 
             // Cleanup external resources
-            $this->handleFailureCleanup($databaseName, $subdomain);
-
-            \Log::info('Tenant deleted successfully', [
-                'company_id' => $company->id,
-                'subdomain' => $subdomain,
-                'environment' => $this->isProduction ? 'production' : 'local'
-            ]);
+            $this->handleFailureCleanup($databaseName, $identifier);
 
             return true;
 

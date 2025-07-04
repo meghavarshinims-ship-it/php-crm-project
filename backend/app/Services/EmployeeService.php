@@ -63,7 +63,7 @@ class EmployeeService
             $companyObj = new \stdClass();
             $companyObj->id = $company->id;
             $companyObj->name = $company->name;
-            $companyObj->subdomainUrl = $company->subdomainUrl;
+            $companyObj->companyUrl = $company->identifierUrl;
 
             $employeeObj = new \stdClass();
             $employeeObj->id = $employee->id;

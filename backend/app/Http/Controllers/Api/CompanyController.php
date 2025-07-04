@@ -22,14 +22,14 @@ class CompanyController extends Controller
     {
         try {
 
-           // $subdomain = $request->header('X-Tenant');
-            $subdomain = explode('.', $request->getHost())[0];
 
-            if ($subdomain !== 'crm' && $subdomain !== 'localhost') {
+            $identifier = explode('.', $request->getHost())[0];
+
+            if ($identifier !== 'crm' && $identifier !== 'localhost') {
                 return response()->json(['message' => 'You can not register company'], 400);
             }
 
-            $companyData = $request->only(['name', 'email', 'phone', 'address','subdomain']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier']);
             $userData = $request->only(['name', 'email', 'password']);
 
             $result = $this->tenantService->createCompanyWithTenant($companyData, $userData);
@@ -46,8 +46,8 @@ class CompanyController extends Controller
                     'company' => [
                         'id' => $result['company']->id,
                         'name' => $result['company']->name,
-                        'subdomain' => $result['company']->subdomain,
-                        'subdomain_url' => $result['company']->subdomain_url
+                        'identifier' => $result['company']->identifier,
+                        'company_url' => $result['company']->identifier_url
                     ],
                     'user' => [
                         'id' => $result['user']->id,
@@ -67,13 +67,13 @@ class CompanyController extends Controller
         }
     }
 
-    public function checkSubdomain(string $subdomain): JsonResponse
+    public function checkIdentifier(string $identifier): JsonResponse
     {
-        $exists = \App\Models\Company::where('subdomain', $subdomain)->exists();
+        $exists = \App\Models\Company::where('identifier', $identifier)->exists();
 
         return response()->json([
             'available' => !$exists,
-            'subdomain' => $subdomain
+            'identifier' => $identifier
         ]);
     }
 }

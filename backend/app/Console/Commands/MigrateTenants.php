@@ -20,11 +20,11 @@ class MigrateTenants extends Command
         $rollback = $this->option('rollback');
 
         $tenants = $tenantOption
-            ? Company::where('id', $tenantOption)->orWhere('subdomain', $tenantOption)->get()
+            ? Company::where('id', $tenantOption)->orWhere('identifier', $tenantOption)->get()
             : Company::all();
 
         foreach ($tenants as $company) {
-            $this->info(($rollback ? "Rolling back" : "Migrating") . " for tenant: {$company->subdomain}");
+            $this->info(($rollback ? "Rolling back" : "Migrating") . " for tenant: {$company->identifier}");
             try {
                 \DB::purge('tenant');
                 $tenantService->switchToTenantDatabase($company);
@@ -45,7 +45,7 @@ class MigrateTenants extends Command
                 }
                 $this->line(\Artisan::output());
             } catch (\Exception $e) {
-                $this->error(($rollback ? "Rollback" : "Migration") . " failed for {$company->subdomain}: {$e->getMessage()}");
+                $this->error(($rollback ? "Rollback" : "Migration") . " failed for {$company->identifier}: {$e->getMessage()}");
             }
         }
 

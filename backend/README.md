@@ -60,13 +60,13 @@ php artisan tenants:migrate --force
 
  - (Specific tenant by ID)
 php artisan tenants:migrate --tenant=3 --force
- - (Specific tenant by subdomain)
+ - (Specific tenant by identifier)
  php artisan tenants:migrate --tenant=acme --force
 
 # Roll back the last migration batch for all tenants, forcing execution:
 php artisan tenants:migrate --rollback --force
 # Roll back for a specific tenant, forcing execution:
-php artisan tenants:migrate --tenant=your_subdomain --rollback --force
+php artisan tenants:migrate --tenant=your_identifier --rollback --force
 
 
 
@@ -79,7 +79,7 @@ php artisan tenants:seed --force
 - By id
 php artisan tenants:seed --tenant=3 --force
 
--by subdomain
+-by identifier
 php artisan tenants:seed --tenant=acme --force
 
 - Use a custom seeder class

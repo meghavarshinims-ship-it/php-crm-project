@@ -21,7 +21,7 @@ Route::prefix('v1')->group(function () {
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
-    Route::get('/companies/check-subdomain/{subdomain}', [CompanyController::class, 'checkSubdomain']);
+    Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');

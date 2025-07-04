@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('subdomain')->unique();
+            $table->string('identifier')->unique();
             $table->string('database_name')->unique();
             $table->string('email')->unique();
             $table->string('phone')->nullable();

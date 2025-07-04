@@ -12,27 +12,27 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        // Try to get subdomain from Referer header
+        // Try to get identifier from Referer header
         $referer = $request->headers->get('referer');
-        $requestSubdomain = null;
+        $requestIdentifier = null;
 
         if ($referer) {
             $host = parse_url($referer, PHP_URL_HOST);
             if ($host) {
                 $parts = explode('.', $host);
-                $requestSubdomain = $parts[0];
+                $requestIdentifier = $parts[0];
             }
         }
 
         // Fallback: use default tenant if on localhost or referer is missing
-        if (!$requestSubdomain || $requestSubdomain == 'localhost') {
-            $requestSubdomain = env('DEFAULT_TENANT');
+        if (!$requestIdentifier || $requestIdentifier == 'localhost') {
+            $requestIdentifier = env('DEFAULT_TENANT');
         }
 
-        $request->attributes->set('requestSubdomain', $requestSubdomain);
+        $request->attributes->set('requestIdentifier', $requestIdentifier);
 
-        if($requestSubdomain === 'crm' || $requestSubdomain === 'archescrm') {
-            // If the subdomain is 'crm', we can skip tenant identification
+        if($requestIdentifier === 'crm' || $requestIdentifier === 'archescrm') {
+            // If the identifier is 'crm', we can skip tenant identification
             return $next($request);
         }
 
@@ -43,11 +43,11 @@ class IdentifyTenant
         }
 
 
-        // Find the company/tenant by subdomain
-        $company = Company::where('subdomain', $requestSubdomain)->first();
+        // Find the company/tenant by identifier
+        $company = Company::where('identifier', $requestIdentifier)->first();
 
         if (!$company) {
-            return response()->json(['message' => $requestSubdomain.' Tenant not found.'], 404);
+            return response()->json(['message' => $requestIdentifier.' Tenant not found.'], 404);
         }else{
             // Set the tenant database connection dynamically
             Config::set('database.connections.tenant.database', $company->database_name);

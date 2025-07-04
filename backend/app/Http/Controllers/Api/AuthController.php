@@ -30,14 +30,14 @@ class AuthController extends Controller
         $credentials = $request->only(['email', 'password']);
 
 
-        $subdomain = $request->attributes->get('requestSubdomain');
+        $identifier = $request->attributes->get('requestIdentifier');
 
-        if (!$subdomain) {
+        if (!$identifier) {
             return response()->json(['message' => 'Tenant header missing'], 400);
         }
 
         // 2. Find company in parent (master) database
-        $company = Company::where('subdomain', $subdomain)->first();
+        $company = Company::where('identifier', $identifier)->first();
         if (!$company) {
             return response()->json(['message' => 'Inactive or unknown tenant'], 403);
         }
@@ -113,8 +113,8 @@ class AuthController extends Controller
                 'company' => [
                     'id' => $user->company->id,
                     'name' => $user->company->name,
-                    'subdomain' => $user->company->subdomain,
-                    'subdomain_url' => $user->company->subdomain_url
+                    'identifier' => $user->company->identifier,
+                    'company_url' => $user->company->identifier_url
                 ],
                 'token' => $token
             ]

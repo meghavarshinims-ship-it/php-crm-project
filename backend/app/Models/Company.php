@@ -11,7 +11,7 @@ class Company extends Model
     protected $fillable = [
         'name',
         'slug',
-        'subdomain',
+        'identifier',
         'database_name',
         'email',
         'phone',
@@ -25,9 +25,9 @@ class Company extends Model
     ];
 
     /**
-     * Get the full subdomain URL
+     * Get the full identifier URL
      */
-    public function getSubdomainUrlAttribute(): string
+    public function getIdentifierUrlAttribute(): string
     {
         $domain = config('app.domain', 'yourdomain.com');
         $envValue = config('app.env', 'production');
@@ -35,13 +35,22 @@ class Company extends Model
         if($envValue == 'production'){
             $protocol = 'https';
         }
-        return "{$protocol}://{$this->subdomain}.{$domain}";
+        if ($this->createSubDomainOrNot()) {
+            // Use subdomain for tenant
+            return "{$protocol}://{$this->identifier}.{$domain}";
+        }else{
+            return "{$protocol}://{$domain}/{$this->identifier}.";
+        }
+
+    }
+    public function createSubDomainOrNot(){
+        return filter_var(env('USE_SUBDOMAIN_FOR_TENANT', false), FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
-     * Alternative: Get subdomain URL with custom domain
+     * Alternative: Get identifier URL with custom domain
      */
-    public function getSubdomainUrl(?string $customDomain = null): string
+    public function getIdentifierUrl(?string $customDomain = null): string
     {
         $domain = $customDomain ?? config('app.domain', 'yourdomain.com');
         $envValue = config('app.env', 'production');
@@ -49,7 +58,7 @@ class Company extends Model
         if($envValue == 'production'){
             $protocol = 'https';
         }
-        return "{$protocol}://{$this->subdomain}.{$domain}";
+        return "{$protocol}://{$this->identifier}.{$domain}";
     }
 
     public function users(): HasMany
