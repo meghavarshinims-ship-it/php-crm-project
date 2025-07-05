@@ -77,3 +77,7 @@ Crafted with 🤍 by [@satnaing](https://github.com/satnaing)
 ## License
 
 Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
+
+
+# Generate TanStack Router File using cli
+npx @tanstack/router-cli generate

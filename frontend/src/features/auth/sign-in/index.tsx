@@ -13,6 +13,7 @@ import { isSubdomain } from "@/utils/isSubdomain"
 
 export default function SignIn() {
  const { identifier } = useParams({ strict: false })
+ const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
   return (
     <AuthLayout>
       <div className="w-full max-w-6xl mx-auto px-4">
@@ -25,7 +26,7 @@ export default function SignIn() {
           <p className="text-muted-foreground mt-1">
             Don't have an account?{' '}
             <Link
-              to={`/${identifier}/sign-in` as any}
+              to={signUpLink as any}
               className='hover:text-primary underline underline-offset-4 font-medium'
             >
               Create Account

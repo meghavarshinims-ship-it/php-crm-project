@@ -41,7 +41,7 @@ export interface RegisterData {
   email: string
   phone: string
   address: string
-  subdomain: string
+  identifier: string
   password: string
   password_confirmation: string
 }
@@ -120,22 +120,22 @@ export const api = {
     
     // Login user
     login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('api/v1/auth/login', credentials),
+      axios.post('v1/auth/login', credentials),
     
     // Logout user
     logout: (): Promise<AxiosResponse> =>
-      axios.post('api/v1/auth/logout'),
+      axios.post('v1/auth/logout'),
     
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('/v1/companies/register', data),
+      axios.post('v1/companies/register', data),
   },
   
   // Company endpoints
   company: {
     // Check if subdomain is available
-    checkSubdomain: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
-      axios.get(`/v1/companies/check-subdomain/${subdomain}`),
+    checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
+      axios.get(`v1/companies/check-identifier/${subdomain}`),
   },
   
   // Generic API call helper

@@ -13,6 +13,12 @@ import { createFileRoute } from '@tanstack/react-router'
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as IndexImport } from './routes/index'
+import { Route as authSignUpImport } from './routes/(auth)/sign-up'
+import { Route as authSignIn2Import } from './routes/(auth)/sign-in-2'
+import { Route as authSignInImport } from './routes/(auth)/sign-in'
+import { Route as authOtpImport } from './routes/(auth)/otp'
+import { Route as authForgotPasswordImport } from './routes/(auth)/forgot-password'
 import { Route as IdentifierClerkRouteImport } from './routes/$identifier/clerk/route'
 import { Route as IdentifierAuthenticatedRouteImport } from './routes/$identifier/_authenticated/route'
 import { Route as IdentifierAuthenticatedIndexImport } from './routes/$identifier/_authenticated/index'
@@ -56,6 +62,42 @@ const IdentifierImport = createFileRoute('/$identifier')()
 const IdentifierRoute = IdentifierImport.update({
   id: '/$identifier',
   path: '/$identifier',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const IndexRoute = IndexImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authSignUpRoute = authSignUpImport.update({
+  id: '/(auth)/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authSignIn2Route = authSignIn2Import.update({
+  id: '/(auth)/sign-in-2',
+  path: '/sign-in-2',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authSignInRoute = authSignInImport.update({
+  id: '/(auth)/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authOtpRoute = authOtpImport.update({
+  id: '/(auth)/otp',
+  path: '/otp',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authForgotPasswordRoute = authForgotPasswordImport.update({
+  id: '/(auth)/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -278,6 +320,13 @@ const IdentifierAuthenticatedEmployeesAddRoute =
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
+    }
     '/$identifier': {
       id: '/$identifier'
       path: '/$identifier'
@@ -298,6 +347,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/$identifier/clerk'
       preLoaderRoute: typeof IdentifierClerkRouteImport
       parentRoute: typeof IdentifierImport
+    }
+    '/(auth)/forgot-password': {
+      id: '/(auth)/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof authForgotPasswordImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/otp': {
+      id: '/(auth)/otp'
+      path: '/otp'
+      fullPath: '/otp'
+      preLoaderRoute: typeof authOtpImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-in': {
+      id: '/(auth)/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof authSignInImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-in-2': {
+      id: '/(auth)/sign-in-2'
+      path: '/sign-in-2'
+      fullPath: '/sign-in-2'
+      preLoaderRoute: typeof authSignIn2Import
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-up': {
+      id: '/(auth)/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof authSignUpImport
+      parentRoute: typeof rootRoute
     }
     '/$identifier/_authenticated/settings': {
       id: '/$identifier/_authenticated/settings'
@@ -673,8 +757,14 @@ const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
 )
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/$identifier': typeof IdentifierAuthenticatedRouteRouteWithChildren
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/forgot-password': typeof authForgotPasswordRoute
+  '/otp': typeof authOtpRoute
+  '/sign-in': typeof authSignInRoute
+  '/sign-in-2': typeof authSignIn2Route
+  '/sign-up': typeof authSignUpRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
   '/$identifier/clerk/': typeof IdentifierClerkauthRouteRouteWithChildren
   '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
@@ -708,7 +798,13 @@ export interface FileRoutesByFullPath {
 }
 
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/$identifier': typeof IdentifierAuthenticatedIndexRoute
+  '/forgot-password': typeof authForgotPasswordRoute
+  '/otp': typeof authOtpRoute
+  '/sign-in': typeof authSignInRoute
+  '/sign-in-2': typeof authSignIn2Route
+  '/sign-up': typeof authSignUpRoute
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
   '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
   '/$identifier/otp': typeof IdentifierauthOtpRoute
@@ -741,9 +837,15 @@ export interface FileRoutesByTo {
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
+  '/': typeof IndexRoute
   '/$identifier': typeof IdentifierRouteWithChildren
   '/$identifier/_authenticated': typeof IdentifierAuthenticatedRouteRouteWithChildren
   '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
+  '/(auth)/forgot-password': typeof authForgotPasswordRoute
+  '/(auth)/otp': typeof authOtpRoute
+  '/(auth)/sign-in': typeof authSignInRoute
+  '/(auth)/sign-in-2': typeof authSignIn2Route
+  '/(auth)/sign-up': typeof authSignUpRoute
   '/$identifier/_authenticated/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
   '/$identifier/clerk/(auth)': typeof IdentifierClerkauthRouteRouteWithChildren
   '/$identifier/clerk/_authenticated': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
@@ -780,8 +882,14 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/$identifier'
     | '/$identifier/clerk'
+    | '/forgot-password'
+    | '/otp'
+    | '/sign-in'
+    | '/sign-in-2'
+    | '/sign-up'
     | '/$identifier/settings'
     | '/$identifier/clerk/'
     | '/$identifier/forgot-password'
@@ -814,7 +922,13 @@ export interface FileRouteTypes {
     | '/$identifier/users'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/$identifier'
+    | '/forgot-password'
+    | '/otp'
+    | '/sign-in'
+    | '/sign-in-2'
+    | '/sign-up'
     | '/$identifier/clerk'
     | '/$identifier/forgot-password'
     | '/$identifier/otp'
@@ -845,9 +959,15 @@ export interface FileRouteTypes {
     | '/$identifier/users'
   id:
     | '__root__'
+    | '/'
     | '/$identifier'
     | '/$identifier/_authenticated'
     | '/$identifier/clerk'
+    | '/(auth)/forgot-password'
+    | '/(auth)/otp'
+    | '/(auth)/sign-in'
+    | '/(auth)/sign-in-2'
+    | '/(auth)/sign-up'
     | '/$identifier/_authenticated/settings'
     | '/$identifier/clerk/(auth)'
     | '/$identifier/clerk/_authenticated'
@@ -883,11 +1003,23 @@ export interface FileRouteTypes {
 }
 
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   IdentifierRoute: typeof IdentifierRouteWithChildren
+  authForgotPasswordRoute: typeof authForgotPasswordRoute
+  authOtpRoute: typeof authOtpRoute
+  authSignInRoute: typeof authSignInRoute
+  authSignIn2Route: typeof authSignIn2Route
+  authSignUpRoute: typeof authSignUpRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   IdentifierRoute: IdentifierRouteWithChildren,
+  authForgotPasswordRoute: authForgotPasswordRoute,
+  authOtpRoute: authOtpRoute,
+  authSignInRoute: authSignInRoute,
+  authSignIn2Route: authSignIn2Route,
+  authSignUpRoute: authSignUpRoute,
 }
 
 export const routeTree = rootRoute
@@ -900,8 +1032,17 @@ export const routeTree = rootRoute
     "__root__": {
       "filePath": "__root.tsx",
       "children": [
-        "/$identifier"
+        "/",
+        "/$identifier",
+        "/(auth)/forgot-password",
+        "/(auth)/otp",
+        "/(auth)/sign-in",
+        "/(auth)/sign-in-2",
+        "/(auth)/sign-up"
       ]
+    },
+    "/": {
+      "filePath": "index.tsx"
     },
     "/$identifier": {
       "filePath": "$identifier/_authenticated",
@@ -944,6 +1085,21 @@ export const routeTree = rootRoute
         "/$identifier/clerk/(auth)",
         "/$identifier/clerk/_authenticated"
       ]
+    },
+    "/(auth)/forgot-password": {
+      "filePath": "(auth)/forgot-password.tsx"
+    },
+    "/(auth)/otp": {
+      "filePath": "(auth)/otp.tsx"
+    },
+    "/(auth)/sign-in": {
+      "filePath": "(auth)/sign-in.tsx"
+    },
+    "/(auth)/sign-in-2": {
+      "filePath": "(auth)/sign-in-2.tsx"
+    },
+    "/(auth)/sign-up": {
+      "filePath": "(auth)/sign-up.tsx"
     },
     "/$identifier/_authenticated/settings": {
       "filePath": "$identifier/_authenticated/settings/route.tsx",

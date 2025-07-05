@@ -34,7 +34,7 @@ class AuthController extends Controller
         if (!$identifier) {
             return response()->json(['success' => false, 'message' => 'Tenant  missing'], 400);
         }
-        return response()->json(['success' => false, 'message' => $identifier], 400);
+        //return response()->json(['success' => false, 'message' => $identifier], 400);
         // 1. Find company in parent (master) database
         $company = Company::where('identifier', $identifier)->first();
         if (!$company) {

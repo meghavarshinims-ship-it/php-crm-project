@@ -57,11 +57,11 @@ const formSchema = z
       .string()
       .min(1, { message: 'Please enter address' })
       .min(5, { message: 'Address must be at least 5 characters long' }),
-    subdomain: z
+    identifier: z
       .string()
-      .min(1, { message: 'Please enter subdomain' })
-      .min(3, { message: 'Subdomain must be at least 3 characters long' })
-      .regex(/^[a-z0-9-]+$/, { message: 'Subdomain can only contain lowercase letters, numbers, and hyphens' }),
+      .min(1, { message: 'Please enter identifier' })
+      .min(3, { message: 'Identifier must be at least 3 characters long' })
+      .regex(/^[a-z0-9-]+$/, { message: 'Identifier can only contain lowercase letters, numbers, and hyphens' }),
     password: z
       .string()
       .min(1, { message: 'Please enter your password' })
@@ -220,7 +220,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       email: '',
       phone: '',
       address: '',
-      subdomain: '',
+      identifier: '',
       password: '',
       password_confirmation: '',
     },
@@ -228,14 +228,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
   // Watch company name changes
   const watchCompanyName = form.watch('name')
-  const watchSubdomain = form.watch('subdomain')
+  const watchSubdomain = form.watch('identifier')
 
   // Auto-generate subdomain when company name changes (only if not manually edited)
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
       const generatedSubdomain = generateSubdomain(watchCompanyName)
       if (generatedSubdomain !== watchSubdomain && generatedSubdomain) {
-        form.setValue('subdomain', generatedSubdomain, { 
+        form.setValue('identifier', generatedSubdomain, { 
           shouldValidate: true,
           shouldDirty: true 
         })
@@ -263,7 +263,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     
     try {
       console.log(`Checking subdomain availability for: ${subdomain}`)
-      const response = await api.company.checkSubdomain(subdomain)
+      const response = await api.company.checkIdentifier(subdomain)
       
       console.log('Subdomain check response:', response.data)
       
@@ -352,7 +352,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     const companyName = form.getValues('name')
     if (companyName) {
       const newSubdomain = generateSubdomain(companyName)
-      form.setValue('subdomain', newSubdomain, { 
+      form.setValue('identifier', newSubdomain, { 
         shouldValidate: true,
         shouldDirty: true 
       })
@@ -384,7 +384,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
   // Additional validation before form submission
   const validateSubdomainBeforeSubmit = async () => {
-    const currentSubdomain = form.getValues('subdomain')
+    const currentSubdomain = form.getValues('identifier')
     
     if (!currentSubdomain || currentSubdomain.length < 3) {
       toast.error('Invalid Subdomain', {
@@ -457,7 +457,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         email: data.email,
         phone: cleanPhoneNumber,
         address: data.address,
-        subdomain: data.subdomain,
+        identifier: data.identifier,
         password: data.password,
         password_confirmation: data.password_confirmation
       })
@@ -653,16 +653,16 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         <div className="bg-card border rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5" />
-            Your Domain Setup
+            Your Company URL
           </h3>
           
           <FormField
             control={form.control}
-            name='subdomain'
+            name='identifier'
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center justify-between">
-                  <span>Choose Your Subdomain *</span>
+                  <span>Choose Your Company Identifier *</span>
                   {isSubdomainManuallyEdited && watchCompanyName && (
                     <Button
                       type="button"
@@ -678,39 +678,31 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <div className="flex w-full">
-                      <Input 
-                        placeholder='your-company' 
-                        className="rounded-r-none border-r-0 h-11 flex-1"
-                        {...field}
-                        onChange={(e) => {
-                          const formattedValue = handleSubdomainChange(e.target.value)
-                          field.onChange(formattedValue)
-                        }}
-                      />
-                      <div className="flex items-center px-4 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground min-w-fit whitespace-nowrap h-11">
-                        .{import.meta.env.VITE_API_MAIN_DOMAIN}
-                      </div>
-                    </div>
-                    
-                    
+                    <Input 
+                      placeholder='your-company' 
+                      className="h-11"
+                      {...field}
+                      onChange={(e) => {
+                        const formattedValue = handleSubdomainChange(e.target.value)
+                        field.onChange(formattedValue)
+                      }}
+                    />
                   </div>
                 </FormControl>
                 
-                {/* Status messages - fixed height container to prevent layout shift */}
+                {/* Status messages */}
                 <div className="space-y-2 min-h-[100px]">
-                  {/* Availability status - fixed position */}
                   <div className="h-6 flex items-center">
                     {field.value && field.value.length >= 3 && subdomainAvailable === true && (
                       <p className="text-sm text-green-600 flex items-center gap-1">
                         <CheckCircle className="w-4 h-4" />
-                        Great! This subdomain is available
+                        Great! This identifier is available
                       </p>
                     )}
                     {field.value && field.value.length >= 3 && subdomainAvailable === false && (
                       <p className="text-sm text-red-600 flex items-center gap-1">
                         <XCircle className="w-4 h-4" />
-                        This subdomain is already taken
+                        This identifier is already taken
                       </p>
                     )}
                     {field.value && field.value.length >= 3 && subdomainChecking && (
@@ -720,25 +712,20 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       </p>
                     )}
                   </div>
-                  
-                  {/* Custom edit indicator - fixed position */}
                   <div className="h-5 flex items-center">
                     {isSubdomainManuallyEdited && (
                       <p className="text-xs text-blue-600 flex items-center gap-1">
-                        ✏️ You've customized this subdomain
+                        ✏️ You've customized this identifier
                       </p>
                     )}
                   </div>
-                  
-                  {/* URL preview - always show */}
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                     <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
                     <p className="text-sm text-blue-600 font-mono">
-                      https://{field.value || 'your-company'}.{import.meta.env.VITE_API_MAIN_DOMAIN}
+                      https://{import.meta.env.VITE_API_MAIN_DOMAIN}/{field.value || 'your-company'}
                     </p>
                   </div>
                 </div>
-                
                 <FormMessage />
               </FormItem>
             )}

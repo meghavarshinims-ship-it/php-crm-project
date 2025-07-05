@@ -103,7 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Pass identifier on register
   const register = async (data: RegisterData) => {
     try {
-      await api.auth.getCsrfCookie()
+      
       const response = await api.auth.register({ ...data})
       if (!response.data.success) {
         throw new Error(response.data.message || 'Registration failed')

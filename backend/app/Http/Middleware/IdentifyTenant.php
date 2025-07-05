@@ -14,6 +14,14 @@ class IdentifyTenant
     {
         $requestIdentifier = $request->header('x-tenant');
 
+        // Routes to ignore tenant DB check
+        $ignoreIdentifiers = ['sign-in', 'sign-up', 'forgot-password', 'reset-password'];
+
+        // If the requestIdentifier matches any ignored identifier, skip tenant DB check
+        if (in_array($requestIdentifier, $ignoreIdentifiers, true)) {
+                return $next($request);
+        }
+
         // Fallback: use default tenant only if identifier is missing and ONLY in dev/local
         if (!$requestIdentifier || $requestIdentifier == 'localhost') {
             $requestIdentifier = env('DEFAULT_TENANT');

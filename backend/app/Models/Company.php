@@ -27,7 +27,7 @@ class Company extends Model
     /**
      * Get the full identifier URL
      */
-    public function getIdentifierUrlAttribute(): string
+    public function getCompanyUrlAttribute(): string
     {
         $domain = config('app.domain', 'yourdomain.com');
         $envValue = config('app.env', 'production');
@@ -50,7 +50,7 @@ class Company extends Model
     /**
      * Alternative: Get identifier URL with custom domain
      */
-    public function getIdentifierUrl(?string $customDomain = null): string
+    public function getCompanyUrl(?string $customDomain = null): string
     {
         $domain = $customDomain ?? config('app.domain', 'yourdomain.com');
         $envValue = config('app.env', 'production');
