@@ -2,7 +2,7 @@ import { HTMLAttributes, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate,useParams } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { showSubmittedData } from '@/utils/show-submitted-data'
 import { Button } from '@/components/ui/button'
@@ -37,6 +37,7 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
   })
 
   const otp = form.watch('otp')
+  const { identifier } = useParams({ strict: false })
 
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
@@ -44,7 +45,8 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
 
     setTimeout(() => {
       setIsLoading(false)
-      navigate({ to: '/' })
+      
+      navigate({ to: `/${identifier}/` })
     }, 1000)
   }
 

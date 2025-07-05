@@ -1,4 +1,3 @@
-// src/context/AuthContext.tsx - Cleaned and improved
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { api, User, Company, RegisterData } from '@/lib/api'
 import { toast } from 'sonner'
@@ -8,6 +7,7 @@ interface AuthContextType {
   company: Company | null
   loading: boolean
   isAuthenticated: boolean
+  tenantIdentifier: string | null
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
@@ -23,6 +23,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
   const [company, setCompany] = useState<Company | null>(null)
+  const [tenantIdentifier, setTenantIdentifier] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasInitialized, setHasInitialized] = useState(false)
 
@@ -30,16 +31,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('auth_token')
     localStorage.removeItem('user_data')
     localStorage.removeItem('company_data')
+    localStorage.removeItem('tenant_identifier')
     setUser(null)
     setCompany(null)
+    setTenantIdentifier(null)
   }
 
   const setAuthData = (token: string, userData: User, companyData: Company) => {
+    const identifier = companyData.identifier
     localStorage.setItem('auth_token', token)
     localStorage.setItem('user_data', JSON.stringify(userData))
     localStorage.setItem('company_data', JSON.stringify(companyData))
+    localStorage.setItem('tenant_identifier', identifier)
     setUser(userData)
     setCompany(companyData)
+    setTenantIdentifier(identifier)
   }
 
   const checkAuth = async () => {
@@ -47,8 +53,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const token = localStorage.getItem('auth_token')
       const userData = localStorage.getItem('user_data')
       const companyData = localStorage.getItem('company_data')
-      
-      if (!token || !userData || !companyData) {
+      const identifier = localStorage.getItem('tenant_identifier')
+
+      if (!token || !userData || !companyData || !identifier) {
         clearAuthData()
         setLoading(false)
         setHasInitialized(true)
@@ -66,11 +73,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setHasInitialized(true)
         return
       }
-      
-      // Set user immediately from localStorage - no API verification
+
       setUser(parsedUser)
       setCompany(parsedCompany)
-      
+      setTenantIdentifier(parsedCompany.identifier)
     } catch (error) {
       clearAuthData()
     } finally {
@@ -79,46 +85,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  // Pass identifier on login
   const login = async (email: string, password: string) => {
     try {
-      // Get CSRF cookie
-      await api.auth.getCsrfCookie()
-      
-      // Login request
       const response = await api.auth.login({ email, password })
-      
       if (!response.data.success) {
         throw new Error(response.data.message || 'Login failed')
       }
-      
       const { token, user: userData, company: companyData } = response.data.data
-      
-      // Store auth data
       setAuthData(token, userData, companyData)
-      
     } catch (error: any) {
       clearAuthData()
       throw error
     }
   }
 
+  // Pass identifier on register
   const register = async (data: RegisterData) => {
     try {
-      // Get CSRF cookie
       await api.auth.getCsrfCookie()
-      
-      // Registration request
-      const response = await api.auth.register(data)
-      
+      const response = await api.auth.register({ ...data})
       if (!response.data.success) {
         throw new Error(response.data.message || 'Registration failed')
       }
-      
       const { token, user: userData, company: companyData } = response.data.data
-      
-      // Store auth data
       setAuthData(token, userData, companyData)
-      
     } catch (error: any) {
       clearAuthData()
       throw error
@@ -141,7 +132,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Initialize auth check only once
   useEffect(() => {
     if (!hasInitialized) {
       checkAuth()
@@ -153,6 +143,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     company,
     loading,
     isAuthenticated: !!user,
+    tenantIdentifier,
     login,
     logout,
     register,
@@ -170,5 +161,4 @@ export function useAuth() {
   return context
 }
 
-// Export types for use in other components
 export type { User, Company, RegisterData }

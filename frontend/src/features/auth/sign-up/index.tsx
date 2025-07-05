@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link,useParams } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -11,6 +11,8 @@ import AuthLayout from '../auth-layout'
 import { SignUpForm } from './components/sign-up-form'
 
 export default function SignUp() {
+  const { identifier } = useParams({ strict: false })
+  
   return (
     <AuthLayout>
       <div className="w-full max-w-6xl mx-auto px-4">
@@ -25,7 +27,7 @@ export default function SignUp() {
               <span className="mt-2 inline-block">
                 Already have an account?{' '}
                 <Link
-                  to='/sign-in'
+                  to={`/${identifier}/sign-in` as any}
                   className='hover:text-primary underline underline-offset-4 font-medium'
                 >
                   Sign In

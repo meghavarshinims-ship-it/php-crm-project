@@ -17,8 +17,10 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { Badge } from '@/components/ui/badge'
+import { useParams } from '@tanstack/react-router'
 
 export function ProfileDropdown() {
+  const { identifier } = useParams({ strict: false })
   const { user, company, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -27,7 +29,7 @@ export function ProfileDropdown() {
       await logout()
       
       // Navigate to sign-in page
-      navigate({ to: '/sign-in' })
+      navigate({ to: `/${identifier}/sign-in` })
       
     } catch (error) {
       console.error('Logout error:', error)

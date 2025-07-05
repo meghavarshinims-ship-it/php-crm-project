@@ -15,9 +15,12 @@ return [
         'http://*.archescrm.local',
         'https://archesconstructioncrm.com',
         'https://*.archesconstructioncrm.com',
+        'http://archescrm.local/*',
 
     ],
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        'https://archescrm.local/*',  // For subdomains
+    ],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
     'max_age' => 0,

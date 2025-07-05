@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/context/AuthContext'
-import { Link, useRouter } from '@tanstack/react-router'
+import { Link, useRouter, useParams } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,7 +27,6 @@ const formSchema = z.object({
   email: z
     .string()
     .min(1, { message: 'Please enter your email or username' }),
-    //.email({ message: 'Invalid email address' }),
   password: z
     .string()
     .min(1, { message: 'Please enter your password' })
@@ -38,14 +37,18 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const [loginError, setLoginError] = useState<string | null>(null)
   const { login, isAuthenticated } = useAuth()
   const router = useRouter()
+  const { identifier } = useParams({ strict: false })
 
-  // Immediate redirect when authentication state changes
+  // Only redirect if NOT on the sign-in page to prevent infinite loop
   useEffect(() => {
-    if (isAuthenticated) {
-      console.log('User authenticated, redirecting to dashboard...')
-      router.navigate({ to: '/', replace: true })
+    if (
+      isAuthenticated &&
+      !window.location.pathname.endsWith('/sign-in') &&
+      !loginError // Only redirect if there is no login error
+    ) {
+      router.navigate({ to: `/${identifier}/`, replace: true })
     }
-  }, [isAuthenticated, router])
+  }, [isAuthenticated, router, identifier])
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,21 +72,20 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
       })
 
       form.reset()
-      
+
       // Force immediate redirect
       setTimeout(() => {
-        
-        router.navigate({ to: '/', replace: true })
+        router.navigate({ to: `/${identifier}/`, replace: true })
       }, 100)
-        
+
     } catch (error: any) {
       const errorMessage = handleApiError(error)
       setLoginError(errorMessage)
-      
+
       if (error.response) {
         const status = error.response.status
         const data = error.response.data
-        
+
         switch (status) {
           case 401:
             if (data.message === 'Account is inactive') {
@@ -166,7 +168,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             </FormItem>
           )}
         />
-        
+
         <FormField
           control={form.control}
           name='password'
@@ -184,7 +186,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               </FormControl>
               <FormMessage />
               <Link
-                to='/forgot-password'
+                to={`/${identifier}/forgot-password` as any}
                 className='text-muted-foreground absolute -top-0.5 right-0 text-sm font-medium hover:text-primary transition-colors'
               >
                 Forgot password?
@@ -192,7 +194,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             </FormItem>
           )}
         />
-        
+
         <Button 
           className='mt-4 h-11 w-full' 
           disabled={isLoading}

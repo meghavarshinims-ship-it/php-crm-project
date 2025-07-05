@@ -1,7 +1,6 @@
-// src/components/AuthGuard.tsx
 import { ReactNode, useEffect } from 'react'
 import { useAuth } from '@/context/AuthContext'
-import { useRouter, useLocation } from '@tanstack/react-router'
+import { useRouter, useLocation, useParams } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -12,70 +11,89 @@ interface AuthGuardProps {
   fallback?: ReactNode
 }
 
-export function AuthGuard({ 
-  children, 
-  requireAuth = true, 
+export function AuthGuard({
+  children,
+  requireAuth = true,
   redirectTo = '/sign-in',
-  fallback 
+  fallback
 }: AuthGuardProps) {
-  const { loading, isAuthenticated } = useAuth()
+  const { loading, isAuthenticated, tenantIdentifier, logout } = useAuth()
   const router = useRouter()
   const location = useLocation()
+  const { identifier } = useParams({ strict: false })
 
   // Quick check for stored token (immediate check without waiting for API)
   const hasStoredToken = () => {
     const token = localStorage.getItem('auth_token')
     const userData = localStorage.getItem('user_data')
     const companyData = localStorage.getItem('company_data')
-    return !!(token && userData && companyData)
+    const tenant = localStorage.getItem('tenant_identifier')
+    return !!(token && userData && companyData && tenant)
   }
 
   useEffect(() => {
-    // Don't redirect while still loading
-    if (loading) return
+  if (loading) return
 
-    // If route requires authentication
-    if (requireAuth) {
-      // First check if we have stored token (immediate check)
-      if (!hasStoredToken()) {
-        toast.error('Authentication Required', {
-          description: 'Please sign in to access this page.',
-          duration: 4000,
-        })
-        
-        const currentPath = location.pathname + location.search
-        const redirectUrl = `${redirectTo}?redirect=${encodeURIComponent(currentPath)}`
-        
-        router.navigate({ to: redirectUrl, replace: true })
-        return
-      }
-
-      // If we have stored token but user context isn't loaded yet, wait
-      if (hasStoredToken() && !isAuthenticated) {
-        return
-      }
-
-      // If context loaded but user is not authenticated (token invalid)
-      if (!isAuthenticated) {
-        toast.error('Session Expired', {
-          description: 'Your session has expired. Please sign in again.',
-          duration: 4000,
-        })
-        
-        const currentPath = location.pathname + location.search
-        const redirectUrl = `${redirectTo}?redirect=${encodeURIComponent(currentPath)}`
-        
-        router.navigate({ to: redirectUrl, replace: true })
-        return
-      }
-    }
-
-    // If route requires no authentication but user is authenticated (like sign-in/sign-up pages)
-    if (!requireAuth && (isAuthenticated || hasStoredToken())) {
-      router.navigate({ to: '/', replace: true })
+  if (requireAuth) {
+    if (!hasStoredToken()) {
+      toast.error('Authentication Required', {
+        description: 'Please sign in to access this page.',
+        duration: 4000,
+      })
+      const redirectUrl = `/${identifier}/${redirectTo}`
+      router.navigate({ to: redirectUrl, replace: true })
       return
     }
-  }, [loading, isAuthenticated, requireAuth, redirectTo, router, location.pathname, location.search])
+
+    if (hasStoredToken() && !isAuthenticated) {
+      return
+    }
+
+    if (!isAuthenticated) {
+      toast.error('Session Expired', {
+        description: 'Your session has expired. Please sign in again.',
+        duration: 4000,
+      })
+      const currentPath = location.pathname + location.search
+      const redirectUrl = `${redirectTo}?redirect=${encodeURIComponent(currentPath)}`
+      router.navigate({ to: redirectUrl, replace: true })
+      return
+    }
+
+    // Tenant isolation: only if authenticated and not on sign-in page
+    if (
+      requireAuth &&
+      isAuthenticated && // Only if authenticated!
+      tenantIdentifier &&
+      identifier !== tenantIdentifier &&
+      !location.pathname.endsWith('/sign-in')
+    ) {
+      toast.error('Access Denied', {
+        description: 'You are not authorized for this tenant.',
+        duration: 4000,
+      })
+      logout()
+      router.navigate({ to: `/${identifier}/sign-in`, replace: true })
+      return
+    }
+  }
+
+  if (!requireAuth && (isAuthenticated || hasStoredToken())) {
+    router.navigate({ to: `/${identifier}/`, replace: true })
+    return
+  }
+}, [
+  loading,
+  isAuthenticated,
+  requireAuth,
+  redirectTo,
+  router,
+  location.pathname,
+  location.search,
+  identifier,
+  tenantIdentifier,
+  logout,
+])
 
   // Show loading spinner while checking authentication
   if (loading) {
@@ -91,7 +109,6 @@ export function AuthGuard({
 
   // For protected routes - check both stored token and auth state
   if (requireAuth) {
-    // If no stored token, show redirect message
     if (!hasStoredToken()) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
@@ -102,8 +119,6 @@ export function AuthGuard({
         </div>
       )
     }
-
-    // If have stored token but not authenticated yet (context still loading)
     if (hasStoredToken() && !isAuthenticated) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
@@ -114,14 +129,27 @@ export function AuthGuard({
         </div>
       )
     }
-
-    // If context loaded but not authenticated (invalid token)
     if (!isAuthenticated) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center space-y-4">
             <Loader2 className="h-6 w-6 animate-spin mx-auto" />
             <p className="text-muted-foreground">Session expired, redirecting...</p>
+          </div>
+        </div>
+      )
+    }
+    // Tenant isolation: block rendering if tenant doesn't match
+    if (
+      tenantIdentifier &&
+      identifier !== tenantIdentifier &&
+      !location.pathname.endsWith('/sign-in')
+    ) {
+      return fallback || (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+            <p className="text-muted-foreground">Access denied, redirecting...</p>
           </div>
         </div>
       )
@@ -144,7 +172,6 @@ export function AuthGuard({
   return <>{children}</>
 }
 
-// Convenience component for protecting dashboard/admin routes
 export function ProtectedRoute({ children, ...props }: Omit<AuthGuardProps, 'requireAuth'>) {
   return (
     <AuthGuard requireAuth={true} {...props}>
@@ -153,7 +180,6 @@ export function ProtectedRoute({ children, ...props }: Omit<AuthGuardProps, 'req
   )
 }
 
-// Convenience component for public routes (sign-in, sign-up) that redirect if user is already authenticated
 export function PublicRoute({ children, ...props }: Omit<AuthGuardProps, 'requireAuth'>) {
   return (
     <AuthGuard requireAuth={false} {...props}>
@@ -162,10 +188,8 @@ export function PublicRoute({ children, ...props }: Omit<AuthGuardProps, 'requir
   )
 }
 
-// Hook for component-level auth checking without redirect
 export function useAuthStatus() {
   const { user, loading, isAuthenticated } = useAuth()
-  
   return {
     user,
     loading,

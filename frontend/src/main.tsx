@@ -17,7 +17,7 @@ import './index.css'
 
 // Generated Routes
 import { routeTree } from './routeTree.gen'
-
+//const { identifier } = useParams({ strict: false })
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -57,11 +57,13 @@ const queryClient = new QueryClient({
         }
         if (error.response?.status === 500) {
           toast.error('Internal Server Error!')
-          router.navigate({ to: '/500' })
+          //router.navigate({ to: `/${identifier}/500` })
+          
         }
         if (error.response?.status === 403) {
           toast.error('Access Forbidden!')
-          // router.navigate({ to: '/forbidden' })
+          
+           //router.navigate({ to: `/${identifier}/forbidden` })
         }
       }
     },
@@ -101,3 +103,5 @@ if (!rootElement.innerHTML) {
     </StrictMode>
   )
 }
+
+//npx @tanstack/router-cli generate

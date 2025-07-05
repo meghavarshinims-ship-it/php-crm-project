@@ -8,11 +8,11 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
-import { Link } from '@tanstack/react-router'
+import { Link,useParams } from '@tanstack/react-router'
 import { isSubdomain } from "@/utils/isSubdomain"
 
 export default function SignIn() {
- 
+ const { identifier } = useParams({ strict: false })
   return (
     <AuthLayout>
       <div className="w-full max-w-6xl mx-auto px-4">
@@ -25,7 +25,7 @@ export default function SignIn() {
           <p className="text-muted-foreground mt-1">
             Don't have an account?{' '}
             <Link
-              to='/sign-up'
+              to={`/${identifier}/sign-in` as any}
               className='hover:text-primary underline underline-offset-4 font-medium'
             >
               Create Account

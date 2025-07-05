@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link,useParams } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -11,6 +11,7 @@ import AuthLayout from '../auth-layout'
 import { OtpForm } from './components/otp-form'
 
 export default function Otp() {
+  const { identifier } = useParams({ strict: false })
   return (
     <AuthLayout>
       <Card className='gap-4'>
@@ -30,7 +31,7 @@ export default function Otp() {
           <p className='text-muted-foreground px-8 text-center text-sm'>
             Haven't received it?{' '}
             <Link
-              to='/sign-in'
+              to={`/${identifier}/sign-in` as any}
               className='hover:text-primary underline underline-offset-4'
             >
               Resend a new code.

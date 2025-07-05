@@ -12,9 +12,9 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-Route::get('/sanctum/csrf-cookie', function () {
-    return response()->json(['message' => 'CSRF cookie set']);
-});
+// Route::get('/sanctum/csrf-cookie', function () {
+//     return response()->json(['message' => 'CSRF cookie set']);
+// });
 
 
 Route::prefix('v1')->group(function () {

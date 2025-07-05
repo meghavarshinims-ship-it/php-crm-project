@@ -1,5 +1,5 @@
 // layout/nav-user.tsx - Updated with AuthContext integration
-import { Link, useRouter } from '@tanstack/react-router'
+import { Link, useRouter,useParams } from '@tanstack/react-router'
 import {
   BadgeCheck,
   Bell,
@@ -30,6 +30,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 
 export function NavUser() {
+  const { identifier } = useParams({ strict: false })
   const { isMobile } = useSidebar()
   const { user, company, logout } = useAuth()
   const router = useRouter()
@@ -49,7 +50,7 @@ export function NavUser() {
       await logout()
       
       // Navigate to sign-in page
-      router.navigate({ to: '/sign-in' })
+      router.navigate({ to: `/${identifier}/sign-in` })
       
     } catch (error) {
       console.error('Logout error:', error)
@@ -142,25 +143,25 @@ export function NavUser() {
             
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link to='/settings/account'>
+                <Link to={`/${identifier}/settings/account` as any}>
                   <User />
                   Profile
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link to='/settings/account'>
+                <Link to={`/${identifier}/settings/account` as any}>
                   <BadgeCheck />
                   Account
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link to='/'>
+                <Link to={`/${identifier}/` as any}>
                   <CreditCard />
                   Billing
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link to='/settings/notifications'>
+                <Link to={`/${identifier}/settings/notifications` as any}>
                   <Bell />
                   Notifications
                 </Link>

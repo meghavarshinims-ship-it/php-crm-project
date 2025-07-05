@@ -2,7 +2,7 @@ import { HTMLAttributes, useState, useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from '@tanstack/react-router'
+import { useRouter,useParams } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -204,11 +204,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   
   const router = useRouter()
   const { isAuthenticated } = useAuth()
+  const { identifier } = useParams({ strict: false })
 
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      router.navigate({ to: '/', replace: true })
+      router.navigate({ to: `/${identifier}/`, replace: true })
     }
   }, [isAuthenticated, router])
 

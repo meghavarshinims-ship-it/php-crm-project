@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { useParams,Link } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -10,7 +10,11 @@ import {
 import AuthLayout from '../auth-layout'
 import { ForgotPasswordForm } from './components/forgot-password-form'
 
+
 export default function ForgotPassword() {
+  const { identifier } = useParams({ strict: false })
+  
+
   return (
     <AuthLayout>
       <Card className='gap-4'>
@@ -30,7 +34,7 @@ export default function ForgotPassword() {
           <p className='text-muted-foreground px-8 text-center text-sm'>
             Don't have an account?{' '}
             <Link
-              to='/sign-up'
+              to={`/${identifier}/sign-up` as any}
               className='hover:text-primary underline underline-offset-4'
             >
               Sign up

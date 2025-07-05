@@ -9,15 +9,19 @@ import { NavGroup } from '@/components/layout/nav-group'
 import Logo from '@/assets/Logo_ACRM.png'
 //import { NavUser } from '@/components/layout/nav-user'
 //import { TeamSwitcher } from '@/components/layout/team-switcher'
-import { sidebarData } from './data/sidebar-data'
-import { Link } from '@tanstack/react-router'
+import { getSidebarData } from './data/sidebar-data'
+import { Link,useParams } from '@tanstack/react-router'
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { identifier } = useParams({ strict: false })
+  const sidebarData = getSidebarData(identifier)
+  
   return (
     <Sidebar collapsible='icon' variant='floating' {...props}>
       <SidebarHeader>
         {/* <TeamSwitcher teams={sidebarData.teams} /> */}
         <div className="flex items-center gap-2 px-3 py-2">
-          <Link to={"/"} >
+          <Link to={`/${identifier}/` as any} >
             <img
               src={Logo}
               alt="Arches Construction"

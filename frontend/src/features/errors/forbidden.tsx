@@ -1,9 +1,10 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useNavigate, useRouter,useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 
 export default function ForbiddenError() {
   const navigate = useNavigate()
   const { history } = useRouter()
+  const { identifier } = useParams({ strict: false })
   return (
     <div className='h-svh'>
       <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
@@ -17,7 +18,7 @@ export default function ForbiddenError() {
           <Button variant='outline' onClick={() => history.go(-1)}>
             Go Back
           </Button>
-          <Button onClick={() => navigate({ to: '/' })}>Back to Home</Button>
+          <Button onClick={() => navigate({ to: `/${identifier}` })}>Back to Home</Button>
         </div>
       </div>
     </div>

@@ -22,8 +22,8 @@ export interface User {
 export interface Company {
   id: number
   name: string
-  subdomain: string
-  subdomain_url: string
+  identifier: string
+  company_url: string,
 }
 
 export interface LoginResponse {
@@ -70,10 +70,10 @@ axios.interceptors.request.use(
   (config) => {
 
     // add subdomain as header
-    const host = window.location.host // e.g. "tenant1.example.com"
-    const parts = host.split('.')
-    const subdomain = parts[0] // "tenant1"
-    config.headers['X-Tenant'] = subdomain
+    const path = window.location.pathname // e.g. "/first/dashboard"
+    const segments = path.split('/').filter(Boolean) // removes empty strings
+    const identifier = segments[0] // "first"
+    config.headers['X-Tenant'] = identifier
 
     // Add auth token if available
     const token = localStorage.getItem('auth_token')
@@ -120,11 +120,11 @@ export const api = {
     
     // Login user
     login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('/v1/auth/login', credentials),
+      axios.post('api/v1/auth/login', credentials),
     
     // Logout user
     logout: (): Promise<AxiosResponse> =>
-      axios.post('/v1/auth/logout'),
+      axios.post('api/v1/auth/logout'),
     
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>

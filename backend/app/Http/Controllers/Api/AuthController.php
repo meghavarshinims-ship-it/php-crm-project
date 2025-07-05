@@ -25,77 +25,60 @@ class AuthController extends Controller
         $this->tenantService = $tenantService;
     }
 
+
     public function login(LoginRequest $request): JsonResponse
     {
         $credentials = $request->only(['email', 'password']);
-
-
         $identifier = $request->attributes->get('requestIdentifier');
 
         if (!$identifier) {
-            return response()->json(['message' => 'Tenant header missing'], 400);
+            return response()->json(['success' => false, 'message' => 'Tenant  missing'], 400);
         }
-
-        // 2. Find company in parent (master) database
+        return response()->json(['success' => false, 'message' => $identifier], 400);
+        // 1. Find company in parent (master) database
         $company = Company::where('identifier', $identifier)->first();
         if (!$company) {
-            return response()->json(['message' => 'Inactive or unknown tenant'], 403);
+            return response()->json(['success' => false, 'message' => $identifier . ' is inactive or unknown tenant'], 403);
         }
 
-        // Authenticate against parent database
-        $user = User::where('company_id', $company->id)->first();
+        // 2. Find user in parent DB by email and company
+        $user = User::where('company_id', $company->id)
+            ->where(function ($q) use ($request) {
+                $q->where('email', $request->email);
+            })
+            ->first();
 
-        if ($user && !$user->is_active) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Account is inactive'
-            ], 401);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
         }
 
-        // Switch to tenant database
-        $this->tenantService->switchToTenantDatabase($user->company);
+        if (!$user->is_active) {
+            return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
+        }
 
-        // Get tenant user data
+        // 3. Switch to tenant database
+        $this->tenantService->switchToTenantDatabase($company);
+
+        // 4. Find tenant user by email or username
         $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-
-        if (!$tenantUser && (!$user && !Hash::check($credentials['password'], $user->password))) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid credentials'
-            ], 401);
-        }
-
         if (!$tenantUser) {
-            $tenantUser = Employee::where('username', $request->email)->first();
-            if($tenantUser){
+            $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
+            if ($tenantUser) {
                 $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
                 $tenantUser->email = $tenantUser->work_email;
             }
-
         }
 
+        // 5. Check password
         if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid credentials'
-            ], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
         }
 
-        if (!$tenantUser) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tenant user not found'
-            ], 404);
-        }
-
-        // Generate token for tenant user
+        // 6. Generate token for tenant user
         $token = $tenantUser->createToken('auth-token')->plainTextToken;
 
-        // Set the tenant database connection dynamically
-
-        Config::set('database.connections.tenant.database', $user->company->database_name);
-
-        // Purge and reconnect to ensure the new DB is used
+        // 7. Set the tenant database connection dynamically
+        Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
 
@@ -111,10 +94,10 @@ class AuthController extends Controller
                     'permissions' => $tenantUser->permissions
                 ],
                 'company' => [
-                    'id' => $user->company->id,
-                    'name' => $user->company->name,
-                    'identifier' => $user->company->identifier,
-                    'company_url' => $user->company->identifier_url
+                    'id' => $company->id,
+                    'name' => $company->name,
+                    'identifier' => $company->identifier,
+                    'company_url' => $company->identifier_url
                 ],
                 'token' => $token
             ]

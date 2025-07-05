@@ -12,52 +12,29 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        // Try to get identifier from Referer header
-        $referer = $request->headers->get('referer');
-        $requestIdentifier = null;
+        $requestIdentifier = $request->header('x-tenant');
 
-        if ($referer) {
-            $host = parse_url($referer, PHP_URL_HOST);
-            if ($host) {
-                $parts = explode('.', $host);
-                $requestIdentifier = $parts[0];
-            }
-        }
-
-        // Fallback: use default tenant if on localhost or referer is missing
+        // Fallback: use default tenant only if identifier is missing and ONLY in dev/local
         if (!$requestIdentifier || $requestIdentifier == 'localhost') {
             $requestIdentifier = env('DEFAULT_TENANT');
         }
 
         $request->attributes->set('requestIdentifier', $requestIdentifier);
 
-        if($requestIdentifier === 'crm' || $requestIdentifier === 'archescrm') {
-            // If the identifier is 'crm', we can skip tenant identification
-            return $next($request);
-        }
-
         $firstCompany = Company::first();
-        if(!$firstCompany){
-            // If no companies exist, we can skip tenant identification
+        if (!$firstCompany) {
             return $next($request);
         }
 
-
-        // Find the company/tenant by identifier
         $company = Company::where('identifier', $requestIdentifier)->first();
 
         if (!$company) {
-            return response()->json(['message' => $requestIdentifier.' Tenant not found.'], 404);
-        }else{
-            // Set the tenant database connection dynamically
+            return response()->json(['message' => $requestIdentifier . ' Tenant not found.'], 404);
+        } else {
             Config::set('database.connections.tenant.database', $company->database_name);
-
-            // Purge and reconnect to ensure the new DB is used
             DB::purge('tenant');
             DB::reconnect('tenant');
         }
-
-
 
         return $next($request);
     }
