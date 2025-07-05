@@ -22,10 +22,7 @@ class IdentifyTenant
                 return $next($request);
         }
 
-        // Fallback: use default tenant only if identifier is missing and ONLY in dev/local
-        if (!$requestIdentifier || $requestIdentifier == 'localhost') {
-            $requestIdentifier = env('DEFAULT_TENANT');
-        }
+
 
         $request->attributes->set('requestIdentifier', $requestIdentifier);
 
