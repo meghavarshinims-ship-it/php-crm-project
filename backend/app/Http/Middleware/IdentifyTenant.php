@@ -22,6 +22,15 @@ class IdentifyTenant
                 return $next($request);
         }
 
+        // Set default tenant if request comes from Postman and x-tenant is missing
+        $userAgent = $request->header('User-Agent');
+        if (
+            (empty($requestIdentifier) || $requestIdentifier == 'localhost') &&
+            $userAgent && str_contains(strtolower($userAgent), 'postman')
+        ) {
+            $requestIdentifier = env('DEFAULT_TENANT');
+        }
+
 
 
         $request->attributes->set('requestIdentifier', $requestIdentifier);
