@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('database_name');
             $table->string('host')->default('localhost');
             $table->string('username');
-            $table->string('password');
+            $table->string('password',255);
             $table->integer('port')->default(3306);
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
