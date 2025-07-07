@@ -100,6 +100,7 @@ class DatabaseService
                 // if root user, means testing from local environment
             //}
             $databaseName = $this->cpanelUser . '_' . $databaseName; // Ensure database name has cPanel prefix
+            $dbUser = $this->cpanelUser . '_' . $dbUser; // Ensure user has cPanel prefix
 
 
             // Step 1: Create database

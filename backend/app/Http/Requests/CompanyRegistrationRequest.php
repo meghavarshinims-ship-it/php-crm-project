@@ -19,7 +19,7 @@ class CompanyRegistrationRequest extends FormRequest
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
             'password' => 'required|string|min:8|confirmed',
-            'identifier' => 'required|string|alpha_dash|max:10|unique:companies,identifier',
+            'identifier' => 'required|string|alpha_dash|max:15|unique:companies,identifier',
         ];
     }
 
