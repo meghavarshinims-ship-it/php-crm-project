@@ -23,11 +23,11 @@ class CompanyController extends Controller
         try {
 
 
-            $identifier = explode('.', $request->getHost())[0];
+            // $identifier = explode('.', $request->getHost())[0];
 
-            if ($identifier !== 'crm' && $identifier !== 'localhost') {
-                return response()->json(['message' => 'You can not register company'], 400);
-            }
+            // if ($identifier !== 'crm' && $identifier !== 'localhost') {
+            //     return response()->json(['message' => 'You can not register company'], 400);
+            // }
 
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier']);
             $userData = $request->only(['name', 'email', 'password']);
