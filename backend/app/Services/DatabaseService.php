@@ -122,6 +122,7 @@ class DatabaseService
             ];
 
         } catch (Exception $e) {
+            $this->dropDatabase($databaseName);
             throw new Exception("Failed to create tenant database on production: " . $e->getMessage());
         }
     }
