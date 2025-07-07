@@ -39,7 +39,7 @@ class Company extends Model
             // Use subdomain for tenant
             return "{$protocol}://{$this->identifier}.{$domain}";
         }else{
-            return "{$protocol}://{$domain}/{$this->identifier}.";
+            return "{$protocol}://{$domain}/{$this->identifier}";
         }
 
     }

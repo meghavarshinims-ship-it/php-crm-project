@@ -32,13 +32,13 @@ class AuthController extends Controller
         $identifier = $request->attributes->get('requestIdentifier');
 
         if (!$identifier) {
-            return response()->json(['success' => false, 'message' => 'Tenant  missing'], 400);
+            return response()->json(['success' => false, 'message' => 'Tenant  missing'], 401);
         }
         //return response()->json(['success' => false, 'message' => $identifier], 400);
         // 1. Find company in parent (master) database
         $company = Company::where('identifier', $identifier)->first();
         if (!$company) {
-            return response()->json(['success' => false, 'message' => $identifier . ' is inactive or unknown tenant'], 403);
+            return response()->json(['success' => false, 'message' => $identifier . ' is inactive or unknown tenant'], 401);
         }
 
         // 2. Find user in parent DB by email and company

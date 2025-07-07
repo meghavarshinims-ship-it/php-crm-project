@@ -43,7 +43,7 @@ class IdentifyTenant
         $company = Company::where('identifier', $requestIdentifier)->first();
 
         if (!$company) {
-            return response()->json(['message' => $requestIdentifier . ' Tenant not found.'], 404);
+            //return response()->json(['message' => $requestIdentifier . ' Tenant not found.'], 404);
         } else {
             Config::set('database.connections.tenant.database', $company->database_name);
             DB::purge('tenant');
