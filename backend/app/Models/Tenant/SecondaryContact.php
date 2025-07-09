@@ -14,9 +14,7 @@ class SecondaryContact extends Model
         'last_name',
         'relationship',
         'mobile_no',
-        'home_phone_no',
-        'work_phone_no',
-        'gender',
+        'email',
     ];
 
     public function contact()

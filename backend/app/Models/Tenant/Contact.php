@@ -2,28 +2,67 @@
 
 namespace App\Models\Tenant;
 
+use App\Builders\ContactBuilder;
+use App\Http\Requests\ContactRequest;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class Contact extends Model
+class Contact extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
-    protected $fillable = [
-        'first_name',
-        'last_name',
-        'primary_email',
-        'address',
-        'mobile_no',
-        'home_phone_no',
-        'work_phone_no',
-        'gender',
-        'interest_level',
-        'price_range',
-        'profile_picture',
+    protected $guarded = [
+        "id"
     ];
+    
+    protected $hidden = [
+        'password',
+    ];
+
+    public const GENDER_MALE = 'MALE';
+    public const GENDER_FEMALE = 'FEMALE';
+    public const GENDER_OTHER = 'OTHER';
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Switch connection dynamically if not already switched
+        $this->setConnection('tenant');
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('profile');
+    }
+
+    public function getProfileAttribute()
+    {
+        $profile = $this->getMedia('profile')->first();
+
+        if ($profile) {
+            return $profile->getUrl();
+        }
+
+        return null;
+    }
+
+    public function setPasswordAttribute($value)
+    {
+        if ($value != null) {
+            $this->attributes['password'] = bcrypt($value);
+        }
+    }
+
+    public function newEloquentBuilder($builder)
+    {
+        return new ContactBuilder($builder);
+    }
+
     public function getProfilePictureAttribute($value)
     {
         if (!$value) {
@@ -36,9 +75,59 @@ class Contact extends Model
         return asset('storage/' . ltrim($value, '/'));
     }
 
-    public function secondaryContacts()
+    public function secondaryContact()
     {
-        return $this->hasMany(SecondaryContact::class);
+        return $this->hasOne(SecondaryContact::class);
+    }
+
+    public function realtorInfo()
+    {
+        return $this->hasOne(RealtorInfo::class);
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class, 'contact_tag', "contact_id", "tag_id");
+    }
+
+    public function communities()
+    {
+        return $this->belongsToMany(Community::class, 'contact_community', "contact_id", "community_id");
+    }
+
+    public function cities()
+    {
+        return $this->belongsToMany(City::class, 'contact_city', "contact_id", "city_id");
+    }
+
+    public function regions()
+    {
+        return $this->belongsToMany(Region::class, 'contact_region', "contact_id", "region_id");
+    }
+
+    public function homeDesigns()
+    {
+        return $this->belongsToMany(HomeDesign::class, 'contact_home_design', "contact_id", "home_design_id");
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function priceRange()
+    {
+        return $this->belongsTo(PriceRange::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 
     public function notes()
@@ -46,23 +135,21 @@ class Contact extends Model
         return $this->hasMany(Note::class);
     }
 
-    public function tags()
-    {
-        return $this->belongsToMany(Tag::class, 'contact_tag');
-    }
-
     public function employees()
     {
         return $this->belongsToMany(Employee::class, 'contact_employee');
     }
+
     public function attachments()
     {
         return $this->hasMany(ContactAttachment::class);
     }
+
     public function tasks()
     {
         return $this->hasMany(ContactTask::class);
     }
+
     public function emails()
     {
         return $this->morphMany(Email::class, 'emailable');
@@ -72,8 +159,78 @@ class Contact extends Model
     {
         return $this->morphMany(Sms::class, 'smsable');
     }
+    
     public function properties()
     {
         return $this->hasMany(ContactProperty::class);
+    }
+
+    public static function createFromRequest(ContactRequest $request)
+    {
+        $contact = self::create($request->getContactPayload());
+
+        if ($request->profile_picture) {
+            $contact->addMediaFromRequest('profile_picture')
+                ->toMediaCollection("profile");
+        }
+
+        if ($request->secondary_contacts && count($request->secondary_contacts)) {
+            $contact->secondaryContact->create($request->secondary_contacts);
+        }
+
+        if ($request->realtorInfo && count($request->realtorInfo)) {
+            $contact->realtorInfo->create($request->realtorInfo);
+        }
+
+        $contact->syncRelations($request);
+
+        return $contact;
+    }
+
+    public function updateFromRequest(ContactRequest $request)
+    {
+        $this->update($request->getContactPayload());
+
+        if ($request->secondary_contacts && count($request->secondary_contacts)) {
+            $this->secondaryContact->update($request->secondary_contacts);
+        }
+
+        if ($request->realtorInfo && count($request->realtorInfo)) {
+            $this->realtorInfo->update($request->realtorInfo);
+        }
+        
+        $this->syncRelations($request);
+
+        return $this;
+    }
+
+    public function syncRelations($request)
+    {
+        // Communities
+        if ($request->communities) {
+            $this->communities()->sync($request->communities);
+        }
+
+        // Tags
+        if ($request->tags) {
+            $this->tags()->sync($request->tags);
+        }
+
+        // Cities
+        if ($request->cities) {
+            $this->cities()->sync($request->cities);
+        }
+
+        // Regions
+        if ($request->regions) {
+            $this->regions()->sync($request->regions);
+        }
+
+        // Home Designs
+        if ($request->home_designs) {
+            $this->homeDesigns()->sync($request->home_designs);
+        }
+
+        return true;
     }
 }

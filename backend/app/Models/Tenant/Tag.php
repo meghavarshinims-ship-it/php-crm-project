@@ -12,6 +12,6 @@ class Tag extends Model
 
     public function contacts()
     {
-        return $this->belongsToMany(Contact::class, 'contact_tag');
+        return $this->belongsToMany(Contact::class, 'contact_tag', "tag_id", "contact_id");
     }
 }
