@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button'
 import { FaSearch } from 'react-icons/fa'
 import { MultiSelectDropdown } from './MultiSelectDropdown' // Adjust path if needed
 import { SingleSelectDropdown } from './SingleSelectDropdown' // Adjust path if needed
+import { useNavigate } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 
 import MultiSelect from './HomeFilter'
 import { FilterBlock } from './ContactFilter'
@@ -10,6 +12,12 @@ import { FilterBlock } from './ContactFilter'
 
 
 export function ContactBlock() {
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
+  const handleAddContact = () => {
+     navigate({ to: `/${identifier}/contacts/addContact` })
+  }
+
   const statusOptions = [
     { label: 'A - High', value: 'a-high' },
     { label: 'B - Medium', value: 'b-medium' },
@@ -84,7 +92,7 @@ export function ContactBlock() {
 
         {/* Right: Icon Buttons */}
         <div className="flex items-center gap-2 ctlButtonSvgHeightWidth">
-          <Button variant="default" size="icon">
+          <Button variant="default" size="icon" onClick={handleAddContact}>
             <svg
               width="14"
               height="14"
