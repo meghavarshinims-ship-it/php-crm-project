@@ -23,8 +23,8 @@ import {
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useForm, FieldError } from 'react-hook-form'
-import { AlertCircle, Upload, ChevronDown } from 'lucide-react'
+import { useForm, FieldError, ControllerRenderProps } from 'react-hook-form'
+import { AlertCircle, Upload, ChevronDown, Eye, EyeOff } from 'lucide-react'
 import { RegisterOptions } from 'react-hook-form'
 
 interface FormData {
@@ -74,7 +74,8 @@ function AddContact(): React.ReactElement {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [profileImage, setProfileImage] = useState<string>("https://www.svgrepo.com/show/382109/male-avatar-boy-face-man-user-7.svg")
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
-  
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
   const form = useForm<FormData>({
@@ -120,24 +121,19 @@ function AddContact(): React.ReactElement {
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     if (!file) return
-    alert(file.name);
+    // alert(file.name)
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      form.setError('profilePicture', { message: 'Enter valid input1' })
+      form.setError('profilePicture', { message: 'Please upload a valid image file (JPEG or PNG)' })
       return
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      form.setError('profilePicture', { message: 'Enter valid input2' })
+      form.setError('profilePicture', { message: 'File must be under 2MB' })
       return
     }
 
     const img = new Image()
     img.onload = (): void => {
-    //   if (img.width !== 512 || img.height !== 512) {
-    //     form.setError('profilePicture', { message: 'Enter valid input3' })
-    //     return
-    //   }
-      
       form.clearErrors('profilePicture')
       form.setValue('profilePicture', file)
       setProfileImage(URL.createObjectURL(file))
@@ -145,7 +141,7 @@ function AddContact(): React.ReactElement {
     }
     
     img.onerror = (): void => {
-      form.setError('profilePicture', { message: 'Enter valid input4' })
+      form.setError('profilePicture', { message: 'Invalid image file' })
     }
     
     img.src = URL.createObjectURL(file)
@@ -161,105 +157,164 @@ function AddContact(): React.ReactElement {
     }
   }
 
-  const onSubmit = (data: FormData): void => {
-    console.log('Form submitted with data:', data)
-    // alert('Form submitted successfully!')
+  const onSubmit = (): void => {
+    // const onSubmit = (data: FormData): void => {
+    // console.log('Form submitted with data:', data)
     
     form.reset()
     setProfileImage("https://www.svgrepo.com/show/382109/male-avatar-boy-face-man-user-7.svg")
     setHasCustomImage(false)
+    setPasswordError(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
   }
 
-  const CustomFormMessage = ({ error }: { error?: FieldError }): React.ReactElement | null => {
+  const CustomFormMessage = ({ error, isFileUpload = false }: { error?: FieldError; isFileUpload?: boolean }): React.ReactElement | null => {
     if (!error) return null
     
     return (
-      <div className="flex items-center gap-1 text-destructive text-sm absolute bottom-[-23px]">
+      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute bottom-[-25px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
         <AlertCircle className="w-4 h-4" />
         <span>{error.message}</span>
       </div>
     )
   }
 
-const renderInput = (
-  name: keyof FormData,
-  label: string,
-  placeholder: string,
-  rules: RegisterOptions<FormData> = {},
-  type: string = 'text'
-): React.ReactElement => (
-  <FormField
-    control={form.control}
-    name={name}
-    rules={{
-      ...rules,
-      validate: {
-        ...rules.validate,
-        notEmpty: (value: string | boolean | string[] | File | null) => {
-          if (rules.required) {
-            if (typeof value !== 'string' || value.trim() === '') {
-              return 'This field cannot be empty';
+  const handleTogglePasswordVisibility = (): void => {
+    setIsPasswordVisible(prev => !prev)
+  }
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>, field: ControllerRenderProps<FormData, 'password'>): void => {
+    const value = e.target.value
+    field.onChange(value)
+    
+    form.clearErrors('password')
+    
+    if (value === '') {
+      setPasswordError('Password can not be empty.')
+    } else if (!value.match(/[A-Z]/)) {
+      setPasswordError('Needs 1 uppercase letter')
+    } else if (!value.match(/[!@#$%^&*]/)) {
+      setPasswordError('Needs 1 special character.')
+    } else if (!value.match(/\d/)) {
+      setPasswordError('Need 1 number.')
+    } else if (value.length < 8) {
+      setPasswordError('Min 8 characters.')
+    } else {
+      setPasswordError(null)
+    }
+  }
+
+  const handleInputTrim = (value: string): string => {
+    const trimmedValue = value.replace(/^\s+/, '')
+    
+    if (trimmedValue.length > 0) {
+      return value.replace(/^\s+/, '')
+    }
+    
+    return trimmedValue
+  }
+
+  const renderInput = (
+    name: keyof FormData,
+    label: string,
+    placeholder: string,
+    rules: RegisterOptions<FormData> = {},
+    type: string = 'text'
+  ): React.ReactElement => {
+    const isPasswordField = name === 'password'
+    const passwordRules = isPasswordField ? {} : rules 
+    
+    return (
+      <FormField
+        control={form.control}
+        name={name}
+        rules={{
+          ...passwordRules,
+          validate: {
+            ...passwordRules.validate,
+            notEmpty: (value: string | boolean | string[] | File | null) => {
+              if (rules.required && typeof value === 'string' && value.trim() === '') {
+                return 'This field cannot be empty'
+              }
+              return true
             }
           }
-          return true;
-        }
-      }
-    }}
-    render={({ field, fieldState: { error } }) => (
-      <FormItem className="relative">
-        <FormLabel className="font-semibold gap-0">
-          <span className='text-black'>{label.replace('*', '')}</span>
-          {label.includes('*') && <span className="text-destructive">*</span>}
-        </FormLabel>
-        <FormControl>
-          <Input
-            type={type}
-            placeholder={placeholder}
-            {...field}
-            onKeyDown={(e) => {
-            if ((name === 'cellPhone' || name === 'homePhone' || name === 'zipCode' || name === 'realtorPhone' || name === 'secondaryPhone') &&
-                (e.key === 'ArrowUp' || e.key === 'ArrowDown')
-            ) {
-                e.preventDefault();
-            }
+        }}
+        render={({ field, fieldState: { error } }) => (
+          <FormItem className="relative">
+            <FormLabel className="font-semibold gap-0">
+              <span className='text-black'>{label.replace('*', '')}</span>
+              {label.includes('*') && <span className="text-destructive">*</span>}
+            </FormLabel>
+            <FormControl>
+              <div className="relative">
+                <Input
+                  type={name === 'password' ? (isPasswordVisible ? 'text' : 'password') : type}
+                  placeholder={placeholder}
+                  {...field}
+                  onKeyDown={(e) => {
+                    if (
+                      (name === 'cellPhone' || name === 'homePhone' || name === 'zipCode' || name === 'realtorPhone' || name === 'secondaryPhone') &&
+                      (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+                    ) {
+                      e.preventDefault()
+                    }
 
-            if (name === 'cellPhone' || name === 'homePhone' || name === 'zipCode' || name === 'realtorPhone' || name === 'secondaryPhone') {
-                const invalidKeys = ['e', 'E', '+', '-', '.', ' '];
-                if (invalidKeys.includes(e.key)) {
-                e.preventDefault();
-                }
-            }
-            }}
+                    if (['cellPhone', 'homePhone', 'zipCode', 'realtorPhone', 'secondaryPhone'].includes(name) && 
+                      ['e', 'E', '+', '-', '.', ' '].includes(e.key)) {
+                        e.preventDefault()
+                    }
+                  }}
+                  onChange={(e) => {
+                    let value = e.target.value
 
-            onChange={(e) => {
-              let value = e.target.value;
-
-              if (name === 'cellPhone' || name === 'homePhone' || name === 'zipCode'|| name === 'realtorPhone' || name === 'secondaryPhone') {
-                value = value.replace(/\D/g, '');
-              } else {
-                value = value.trim();
-              }
-
-              field.onChange(value);
-            }}
-            value={
-              typeof field.value === 'string' || typeof field.value === 'number'
-                ? field.value
-                : ''
-            }
-            className={`w-full ${
-              error ? 'border-destructive focus:border-destructive' : ''
-            }`}
-          />
-        </FormControl>
-        <CustomFormMessage error={error} />
-      </FormItem>
-    )}
-  />
-);
+                    if (name === 'password') {
+                      // For password, only remove leading spaces
+                      if (value.startsWith(' ')) {
+                        value = value.replace(/^\s+/, '')
+                      }
+                      handlePasswordChange({ ...e, target: { ...e.target, value } }, field as ControllerRenderProps<FormData, 'password'>)
+                    } else {
+                      // For other fields, apply trimming logic
+                      value = handleInputTrim(value)
+                      
+                      if (['cellPhone', 'homePhone', 'zipCode', 'realtorPhone', 'secondaryPhone'].includes(name)) {
+                        value = value.replace(/\D/g, '')
+                      }
+                      
+                      field.onChange(value)
+                    }
+                  }}
+                  maxLength={50}
+                  minLength={2}
+                  value={typeof field.value === 'string' || typeof field.value === 'number' ? field.value : ''}
+                  className={`w-full ${error ? 'border-destructive focus:border-destructive' : ''} ${name === 'password' ? 'pr-10' : ''}`}
+                />
+                {name === 'password' && (
+                  <button 
+                    type="button" 
+                    onClick={handleTogglePasswordVisibility} 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  >
+                    {isPasswordVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                )}
+              </div>
+            </FormControl>
+            {name === 'password' && passwordError && (
+              <div className="flex items-center gap-1 text-destructive text-sm absolute bottom-[-23px]">
+                <AlertCircle className="w-4 h-4" />
+                <span>{passwordError}</span>
+              </div>
+            )}
+            {name !== 'password' && <CustomFormMessage error={error} />}
+          </FormItem>
+        )}
+      />
+    )
+  }
 
   const renderSelect = (
     name: keyof FormData, 
@@ -296,91 +351,99 @@ const renderInput = (
     />
   )
 
-  const renderMultiSelect = (
-    name: keyof FormData,
-    label: string,
-    placeholder: string,
-    options: SelectOption[] = []
-  ): React.ReactElement => (
-    <FormField
-      control={form.control}
-      name={name}
-      render={({ field, fieldState: { error } }) => {
-        const selectedValues = Array.isArray(field.value) ? field.value : []
-        const isOpen = openDropdown === name
-        
-        const toggleOption = (optionValue: string) => {
-          const newValues = selectedValues.includes(optionValue)
-            ? selectedValues.filter(v => v !== optionValue)
-            : [...selectedValues, optionValue]
-          field.onChange(newValues)
-        }
+const renderMultiSelect = (
+  name: keyof FormData,
+  label: string,
+  placeholder: string,
+  options: SelectOption[] = []
+): React.ReactElement => (
+  <FormField
+    control={form.control}
+    name={name}
+    render={({ field, fieldState: { error } }) => {
+      const selectedValues: string[] = Array.isArray(field.value) ? field.value : []
+      const isOpen = openDropdown === name
 
-        const getDisplayText = () => {
-          if (selectedValues.length === 0) return placeholder
-          if (selectedValues.length === 1) return options.find(opt => opt.value === selectedValues[0])?.label || ''
-          return `${selectedValues.length} selected`
-        }
+      const toggleOption = (value: string) => {
+        const updatedValues = selectedValues.includes(value)
+          ? selectedValues.filter(v => v !== value)
+          : [...selectedValues, value]
+        field.onChange(updatedValues)
+      }
 
-        const handleButtonClick = (e: React.MouseEvent) => {
-          e.preventDefault()
-          e.stopPropagation()
-          setOpenDropdown(isOpen ? null : name)
-        }
+      const handleButtonClick = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setOpenDropdown(isOpen ? null : name)
+      }
+      // const selectedLabels = options
+      //     .filter(opt => selectedValues.includes(opt.value))
+      //     .map(opt => opt.label)
+      //     .join(', ') || 'Select options'
 
-        const handleOptionClick = (e: React.MouseEvent, optionValue: string) => {
-          e.preventDefault()
-          e.stopPropagation()
-          toggleOption(optionValue)
-        }
+      const getDisplayText = () => {
+        if (selectedValues.length === 0) return placeholder
+        if (selectedValues.length === 1)
+          return options.find(opt => opt.value === selectedValues[0])?.label || ''
+        return `${selectedValues.length} selected`
+      }
 
-        return (
-          <FormItem>
-            <FormLabel className="text-foreground">
-              {label.replace('*', '')}
-              {label.includes('*') && <span className="text-destructive ml-1">*</span>}
-            </FormLabel>
-            <FormControl>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 border rounded-md bg-background text-left ${
-                    error ? 'border-destructive focus:border-destructive' : 'border-input'
-                  }`}
-                >
-                  <span className={selectedValues.length === 0 ? 'text-muted-foreground' : ''}>
+      return (
+        <FormItem className="relative">
+          <FormLabel className="text-foreground font-normal">
+            {label.replace('*', '')}
+            {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
+          </FormLabel>
+
+          <FormControl>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleButtonClick}
+                className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${
+                  error ? 'border-destructive focus:border-destructive' : 'border-input'
+                }`}
+              >
+                <span className={selectedValues.length === 0 ? 'text-muted-foreground text-sm' : ''}>
+                  <span 
+                  className='text-sm'
+                  // className={`truncate ${selectedValues.length === 0 ? 'text-muted-foreground text-sm' : 'text-foreground text-sm'}`}
+                  >
                     {getDisplayText()}
+                    {/* {selectedLabels} */}
                   </span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                </button>
-                
-                {isOpen && (
-                  <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
-                    {options.map((option) => (
-                      <div
-                        key={option.value}
-                        className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
-                        onClick={(e) => handleOptionClick(e, option.value)}
-                      >
-                        <Checkbox
-                          checked={selectedValues.includes(option.value)}
-                          className="mr-2"
-                        //   readOnly
-                        />
-                        <span>{option.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </FormControl>
-            <CustomFormMessage error={error} />
-          </FormItem>
-        )
-      }}
-    />
-  )
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {isOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                  {options.map(option => (
+                    <div
+                      key={option.value}
+                      className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={selectedValues.includes(option.value)}
+                        className="mr-2 text-sm"
+                        onCheckedChange={() => toggleOption(option.value)}
+                      />
+                      <span className='text-sm'>{option.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </FormControl>
+
+          <CustomFormMessage error={error} />
+        </FormItem>
+      )
+    }}
+  />
+)
 
   const renderCheckbox = (
     name: keyof FormData,
@@ -405,16 +468,7 @@ const renderInput = (
     />
   )
 
-  React.useEffect(() => {
-    const handleClickOutside = () => {
-      setOpenDropdown(null)
-    }
-    
-    if (openDropdown) {
-      document.addEventListener('click', handleClickOutside)
-      return () => document.removeEventListener('click', handleClickOutside)
-    }
-  }, [openDropdown])
+
 
   return (
     <EmployeesProvider>
@@ -437,7 +491,7 @@ const renderInput = (
                         alt="Profile left"
                       />
                     </Avatar>
-                    <div>
+                    <div className="relative">
                       <p className="font-semibold text-xs">Profile Picture</p>
                       <p className="text-xs text-muted-foreground xl:whitespace-nowrap">Image size should be 512×512px</p>
                       <p className="text-xs text-muted-foreground xl:whitespace-nowrap mb-1">No bigger than 2MB</p>
@@ -470,18 +524,18 @@ const renderInput = (
                         className="hidden"
                       />
                       {form.formState.errors.profilePicture && (
-                        <CustomFormMessage error={form.formState.errors.profilePicture} />
+                        <CustomFormMessage error={form.formState.errors.profilePicture} isFileUpload={true} />
                       )}
                     </div>
                   </div>
 
                   {renderInput('firstName', 'First Name*', 'Enter First Name', {
-                    required: 'Enter valid input',                    
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'First name is required',                    
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'First name can only contain letters and spaces' },
                   })}
                   {renderInput('lastName', 'Last Name*', 'Enter Last Name', { 
-                    required: 'Enter valid input',                    
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'Last name is required',                    
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Last name can only contain letters and spaces' },
                   })}
                   {renderSelect('gender', 'Gender', 'Select Gender', [
                     { value: 'male', label: 'Male' },
@@ -490,21 +544,27 @@ const renderInput = (
                   ])}
                   {renderInput('nickName', 'Nick Name', 'Enter Nick Name')}
                   {renderInput('email', 'Email*', 'Enter Email', {
-                    required: 'Enter valid Email input',
-                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter valid input' },
+                    required: 'Email is required',
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email.' },
                   })}
                   {renderInput('cellPhone', 'Cell Phone*', 'Enter Cell Phone', {
-                    required: 'Enter valid Cell Number',
-                    pattern: { value: /^\d{10}$/, message: 'Enter valid input' },
+                    required: 'Cell number required',
+                    pattern: { value: /^\d{10}$/, message: 'Cell phone must be 10 digits.' },
                   },'number')}
-                  {renderInput('password', 'Password', 'Enter Password', {}, 'password')}
+                  {renderInput('password', 'Password*', 'Enter Password', {
+                    required: 'Password is required',
+                    pattern: {
+                      value: /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/,
+                      message: '',
+                    },
+                  }, 'password')}
                   {renderInput('homePhone', 'Home Phone*', 'Enter Home Phone', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^\d{10}$/, message: 'Enter valid input' },
+                    required: 'Home phone required',
+                    pattern: { value: /^\d{10}$/, message: 'Home phone must be 10 digits.' },
                   }, 'number')}
                   {renderInput('address', 'Address', 'Enter Address')}
                   {renderInput('officeNo', 'Office No*', 'Enter Office No',{
-                    required: 'Enter valid input',
+                    required: 'Office number is required',
                   })}
                   {renderSelect('city', 'City', 'Select City',[
                     { value: 'Los Angeles', label: 'Los Angeles' }, 
@@ -517,7 +577,7 @@ const renderInput = (
                     { value: 'NY', label: 'New York' }
                   ])}
                   {renderInput('zipCode', 'Zip Code', 'Enter Zip Code', {
-                    pattern: { value: /^\d{5}$/, message: 'Enter valid input' },
+                    pattern: { value: /^\d{5}$/, message: 'Zip code must be 5 digits.' },
                   },'number')}
                   {renderSelect('priceRange', 'Price Range', 'Select Price Range',[
                     { value: '100000-200000', label: '$100,000 - $200,000' }, 
@@ -534,14 +594,14 @@ const renderInput = (
                     { value: 'New', label: 'New' }, 
                     { value: 'Returning', label: 'Returning' }
                   ])}
-                  {renderMultiSelect('preferredCities', 'Preferred Cities', 'Select Cities',[
-                    { value: 'Los Angeles', label: 'Los Angeles' }, 
-                    { value: 'Houston', label: 'Houston' }, 
-                    { value: 'New York', label: 'New York' }
+                  {renderMultiSelect('preferredCities', 'Preferred Cities', 'Select Tag',[
+                    { value: 'Los Angeles', label: 'Los Angeles' },
+                      { value: 'Houston', label: 'Houston' },
+                      { value: 'New York', label: 'New York' }
                   ])}
-                  {renderMultiSelect('preferredRegion', 'Preferred Region', 'Select Region', [
-                    { value: 'North', label: 'North' }, 
-                    { value: 'South', label: 'South' }, 
+                  {renderMultiSelect('preferredRegion', 'Preferred Region*', 'Select Region', [
+                    { value: 'North', label: 'North' },
+                    { value: 'South', label: 'South' },
                     { value: 'East', label: 'East' },
                     { value: 'West', label: 'West' }
                   ])}
@@ -563,21 +623,21 @@ const renderInput = (
                 <Separator className="mb-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {renderInput('secondaryFirstName', 'First Name*', 'Enter First Name', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'Secondary first name is required',
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'First name only letters & spaces.' },
                   })}
                   {renderInput('secondaryLastName', 'Last Name*', 'Enter Last Name', { 
-                    required: 'Enter valid input',
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'Secondary last name is required',
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Last name can only contain letters and spaces' },
                   })}
                   {renderInput('secondaryRelationship', 'Relationship', 'Enter Relationship')}
                   {renderInput('secondaryEmail', 'Email*', 'Enter Email', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter valid input' },
+                    required: 'Secondary email is required',
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email address' },
                   })}
                   {renderInput('secondaryPhone', 'Cell Phone*', 'Enter Cell Phone', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^\d{10}$/, message: 'Enter valid input' },
+                    required: 'Secondary phone number is required',
+                    pattern: { value: /^\d{10}$/, message: 'Phone number must be exactly 10 digits' },
                   },'number')}
                 </div>
               </section>
@@ -593,21 +653,21 @@ const renderInput = (
                     { value: 'Realtor C', label: 'Realtor C' }
                   ])}
                   {renderInput('realtorFirstName', 'First Name*', 'Enter First Name', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'Realtor first name is required',
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'First name can only contain letters and spaces' },
                   })}
                   {renderInput('realtorLastName', 'Last Name*', 'Enter Last Name', { 
-                    required: 'Enter valid input',
-                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Enter valid input' },
+                    required: 'Realtor last name is required',
+                    pattern: { value: /^[A-Za-z\s]+$/, message: 'Last name can only contain letters and spaces' },
                   })}
                   {renderInput('brokerage', 'Brokerage', 'Enter Brokerage')}
                   {renderInput('realtorEmail', 'Email*', 'Enter Email', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter valid input' },
+                    required: 'Realtor email is required',
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email address' },
                   })}
                   {renderInput('realtorPhone', 'Phone No*', 'Enter Phone No', {
-                    required: 'Enter valid input',
-                    pattern: { value: /^\d{10}$/, message: 'Enter valid input' },
+                    required: 'Realtor phone number is required',
+                    pattern: { value: /^\d{10}$/, message: 'Phone number must be exactly 10 digits' },
                   },'number')}
                   {renderInput('comment', 'Comment', 'Enter Comment')}
                 </div>

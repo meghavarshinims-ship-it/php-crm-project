@@ -38,7 +38,7 @@ export function SingleSelectDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="w-[160px] justify-between font-normal"
+          className="w-auto flex justify-between font-normal border-[1.5px] border-[#334155]"
         >
           <span className="truncate">
             {selected ? selected.label : placeholder}
@@ -46,14 +46,14 @@ export function SingleSelectDropdown({
           <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[160px] p-3 space-y-2">
+      <PopoverContent className="w-auto p-3 space-y-2">
         <Input
           placeholder="Search..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="text-sm"
         />
-        <div className="max-h-[150px] overflow-y-auto space-y-1">
+        <div className="max-h-[120px] overflow-y-auto space-y-1">
           {filteredOptions.map((opt) => (
             <div
               key={opt.value}
