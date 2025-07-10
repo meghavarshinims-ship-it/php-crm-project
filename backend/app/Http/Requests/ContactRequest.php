@@ -66,22 +66,22 @@ class ContactRequest extends FormRequest
 
             //Secondary contacts
             "secondary_contacts" => ["nullable", "array"],
-            "secondary_contacts.*.first_name" => ["required_with:secondary_contacts.*.last_name", "string", "max:255"],
-            "secondary_contacts.*.last_name" => ["required_with:secondary_contacts.*.first_name", "string", "max:255"],
-            "secondary_contacts.*.relationship" => ["nullable", "string", "max:50"],
-            "secondary_contacts.*.email" => ["nullable", "email:rfc,dns"],
-            "secondary_contacts.*.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
+            "secondary_contacts.first_name" => ["required_with:secondary_contacts.*.last_name", "string", "max:255"],
+            "secondary_contacts.last_name" => ["required_with:secondary_contacts.*.first_name", "string", "max:255"],
+            "secondary_contacts.relationship" => ["nullable", "string", "max:50"],
+            "secondary_contacts.email" => ["nullable", "email:rfc,dns"],
+            "secondary_contacts.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
             
             //Realtor Infos
             "realtor_infos" => ["nullable", "array"],
-            "realtor_infos.*.is_preferred_realtor" => ["nullable", "boolean"],
-            "realtor_infos.*.realtor_id" => ["nullable", Rule::exists("tenant.realtors", "id")],
-            "realtor_infos.*.first_name" => ["nullable", "string", "max:255"],
-            "realtor_infos.*.last_name" => ["nullable", "string", "max:255"],
-            "realtor_infos.*.brokerage" => ["nullable", "string", "max:255"],
-            "realtor_infos.*.email" => ["nullable", "email:rfc,dns"],
-            "realtor_infos.*.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
-            "realtor_infos.*.comment" => ["nullable", "min:5", "max:500"],
+            "realtor_infos.is_preferred_realtor" => ["nullable", "boolean"],
+            "realtor_infos.realtor_id" => ["nullable", Rule::exists("tenant.realtors", "id")],
+            "realtor_infos.first_name" => ["nullable", "string", "max:255"],
+            "realtor_infos.last_name" => ["nullable", "string", "max:255"],
+            "realtor_infos.brokerage" => ["nullable", "string", "max:255"],
+            "realtor_infos.email" => ["nullable", "email:rfc,dns"],
+            "realtor_infos.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
+            "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
         ];
 
         if ($this->isMethod('POST')) {

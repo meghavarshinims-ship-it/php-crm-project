@@ -175,11 +175,11 @@ class Contact extends Model implements HasMedia
         }
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
-            $contact->secondaryContact->create($request->secondary_contacts);
+            $contact->secondaryContact()->create($request->secondary_contacts);
         }
 
-        if ($request->realtorInfo && count($request->realtorInfo)) {
-            $contact->realtorInfo->create($request->realtorInfo);
+        if ($request->realtor_infos && count($request->realtor_infos)) {
+            $contact->realtorInfo()->create($request->realtor_infos);
         }
 
         $contact->syncRelations($request);
@@ -192,11 +192,13 @@ class Contact extends Model implements HasMedia
         $this->update($request->getContactPayload());
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
-            $this->secondaryContact->update($request->secondary_contacts);
+            $this->secondaryContact()->delete();
+            $this->secondaryContact()->create($request->secondary_contacts);
         }
 
-        if ($request->realtorInfo && count($request->realtorInfo)) {
-            $this->realtorInfo->update($request->realtorInfo);
+        if ($request->realtor_infos && count($request->realtor_infos)) {
+            $this->realtorInfo()->delete();
+            $this->realtorInfo()->create($request->realtor_infos);
         }
         
         $this->syncRelations($request);
