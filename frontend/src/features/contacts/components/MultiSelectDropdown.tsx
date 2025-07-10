@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
+import clearSvg from '@/assets/clearFilter.svg'
 
 interface Option {
   label: string
@@ -28,7 +29,7 @@ export function MultiSelectDropdown({
   options,
   label,
   placeholder = 'All',
-  widthClass 
+  widthClass
 }: MultiSelectDropdownProps) {
   const [selected, setSelected] = useState<string[]>([])
   const [search, setSearch] = useState('')
@@ -47,19 +48,20 @@ export function MultiSelectDropdown({
     selected.length === 0
       ? placeholder
       : selected.length === 1
-      ? options.find((o) => o.value === selected[0])?.label
-      : `${selected.length} selected`
+        ? options.find((o) => o.value === selected[0])?.label
+        : `${selected.length} selected`
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
-            variant="outline"
-            className={`${widthClass ?? 'w-[160px]'} justify-between`}
-            >
-            <span className="truncate">{label ? `${label} | ` : ''}{display}</span>
-            <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
-            </Button>
+          variant="outline"
+          className={`${widthClass ?? 'w-[160px]'} justify-between border-[1.5px] border-[#334155]`}
+        >
+          <span className="truncate">{label ? `${label} | ` : ''}{display}</span>
+          <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
+          <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' />
+        </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[160px] p-3 space-y-2">
         <h4 className="text-sm font-medium">{label}</h4>
