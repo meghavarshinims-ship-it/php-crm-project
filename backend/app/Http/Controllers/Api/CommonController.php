@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use App\Helpers\ApiResponse;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\RealtorRequest;
 use App\Http\Resources\CityResource;
 use App\Http\Resources\CommunityResource;

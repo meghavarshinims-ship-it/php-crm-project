@@ -4,8 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\CommonController;
-use App\Http\Controllers\ContactsController;
+use App\Http\Controllers\Api\CommonController;
+use App\Http\Controllers\Api\ContactsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([

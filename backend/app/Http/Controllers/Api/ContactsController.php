@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\ContactRequest;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Tenant\Contact;
