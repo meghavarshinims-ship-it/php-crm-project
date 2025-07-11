@@ -38,6 +38,9 @@ class ContactRequest extends FormRequest
                 "min:5",
                 "regex:/^([0-9\s\-\+\(\)]*)$/",
             ],
+            "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
+            "sell_through" => ["nullable", "boolean"],
+            "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
             "home_phone_no" => ["required", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
             "address" => ["nullable", "string", "max:500"],
@@ -135,6 +138,9 @@ class ContactRequest extends FormRequest
                 "zip_code",
                 "price_range_id",
                 "financial_fit",
+                "status",
+                "sell_through",
+                "lease_through",
             ])
             ->toArray();
     }

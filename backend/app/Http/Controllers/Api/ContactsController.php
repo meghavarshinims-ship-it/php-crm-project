@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\ContactRequest;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DeleteContactsRequest;
 use App\Http\Requests\ProfilePictureRequest;
+use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Tenant\Contact;
 use Illuminate\Http\Request;
@@ -68,6 +70,26 @@ class ContactsController extends Controller
         $contact->delete();
 
         return apiResponse(200, "Contact deleted successfully");
+    }
+
+    public function deleteContacts(DeleteContactsRequest $request)
+    {
+        Contact::whereIn("id", $request->ids)->delete();
+
+        return apiResponse(200, "Contacts deleted successfully");
+    }
+
+    public function updateContactsStatus(UpdateContactsStatusRequest $request)
+    {
+        $contacts = Contact::whereIn("id", $request->ids)->get();
+
+        $contacts->map(function ($contact) use ($request) {
+            $contact->update([
+                "status" => $request->status
+            ]);
+        });
+
+        return apiResponse(200, "Status updated successfully");
     }
 
     public function updateProfilePicture(ProfilePictureRequest $request, Contact $contact)

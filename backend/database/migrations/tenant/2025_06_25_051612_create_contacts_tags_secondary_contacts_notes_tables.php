@@ -19,6 +19,12 @@ return new class extends Migration {
                 Contact::GENDER_FEMALE,
                 Contact::GENDER_OTHER,
             ])->nullable();
+            $table->enum('status', [
+                Contact::STATUS_PROTECT,
+                Contact::STATUS_UNPROTECT,
+            ])->nullable();
+            $table->boolean("sell_through")->nullable();
+            $table->boolean("lease_through")->nullable();
             $table->string('nick_name')->nullable();
             $table->string('email')->nullable();
             $table->string('phone_no')->nullable();
@@ -33,6 +39,7 @@ return new class extends Migration {
             $table->string("zip_code")->nullable();
             $table->boolean("financial_fit")->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // Secondary contacts table
@@ -46,6 +53,7 @@ return new class extends Migration {
             $table->string('mobile_no')->nullable();
             // $table->enum('gender', ['male', 'female', 'other'])->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // Tags table

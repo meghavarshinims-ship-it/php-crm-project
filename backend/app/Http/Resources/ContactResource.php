@@ -32,6 +32,9 @@ class ContactResource extends JsonResource
             "price_range_id" => $this->price_range_id,
             "financial_fit" => $this->financial_fit,
             "profile" => $this->profile,
+            "status" => $this->status,
+            "sell_through" => $this->sell_through,
+            "lease_through" => $this->lease_through,
 
             "secondaryContact" => new SecondaryContactResource(
                 $this->secondaryContact

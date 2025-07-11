@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Contact extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, SoftDeletes;
 
     protected $connection = 'tenant';
 
@@ -26,6 +27,9 @@ class Contact extends Model implements HasMedia
     public const GENDER_MALE = 'MALE';
     public const GENDER_FEMALE = 'FEMALE';
     public const GENDER_OTHER = 'OTHER';
+
+    public const STATUS_PROTECT = 'PROTECT';
+    public const STATUS_UNPROTECT = 'UNPROTECT';
 
     public function resolveRouteBinding($value, $field = null)
     {

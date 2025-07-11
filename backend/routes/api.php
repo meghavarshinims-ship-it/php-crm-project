@@ -104,7 +104,15 @@ Route::prefix('v1')->group(function () {
 
         // Contacts Routes
         //----------------------------------
-        Route::apiResource("contacts", ContactsController::class);
+        Route::apiResource("contacts", ContactsController::class)->except("destroy");
+
+        // Update Contacts Status
+        //----------------------------------
+        Route::post("contacts-status", [ContactsController::class, "updateContactsStatus"]);
+
+        // Delete Contacts
+        //----------------------------------
+        Route::post("delete-contacts", [ContactsController::class, "deleteContacts"]);
 
         // Update Contact Profile picture
         //----------------------------------

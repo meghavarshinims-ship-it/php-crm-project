@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('brokerage')->nullable();
             $table->text('comment')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
