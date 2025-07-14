@@ -48,25 +48,26 @@ class AuthController extends Controller
             })
             ->first();
 
-        if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
-        }
-
-        if (!$user->is_active) {
-            return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
-        }
-
         // 3. Switch to tenant database
         $this->tenantService->switchToTenantDatabase($company);
 
         // 4. Find tenant user by email or username
         $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+
         if (!$tenantUser) {
             $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
             if ($tenantUser) {
                 $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
                 $tenantUser->email = $tenantUser->work_email;
             }
+        }
+
+        if (!$user && !$tenantUser) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+        }
+
+        if (!$user?->is_active && !$tenantUser) {
+            return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
         }
 
         // 5. Check password
