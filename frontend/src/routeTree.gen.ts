@@ -52,6 +52,7 @@ import { Route as IdentifierAuthenticatedSettingsDisplayImport } from './routes/
 import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './routes/$identifier/_authenticated/settings/appearance'
 import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedEmployeesAddImport } from './routes/$identifier/_authenticated/employees/add'
+import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 
 // Create Virtual Routes
 
@@ -316,6 +317,13 @@ const IdentifierAuthenticatedEmployeesAddRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedContactsAddContactRoute =
+  IdentifierAuthenticatedContactsAddContactImport.update({
+    id: '/contacts/addContact',
+    path: '/contacts/addContact',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 // Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
@@ -481,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/contacts/addContact': {
+      id: '/$identifier/_authenticated/contacts/addContact'
+      path: '/contacts/addContact'
+      fullPath: '/$identifier/contacts/addContact'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsAddContactImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/employees/add': {
       id: '/$identifier/_authenticated/employees/add'
       path: '/employees/add'
@@ -635,6 +650,7 @@ const IdentifierAuthenticatedSettingsRouteRouteWithChildren =
 interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedSettingsRouteRoute: typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
   IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
+  IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedEmployeesAddRoute: typeof IdentifierAuthenticatedEmployeesAddRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -651,6 +667,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
     IdentifierAuthenticatedSettingsRouteRoute:
       IdentifierAuthenticatedSettingsRouteRouteWithChildren,
     IdentifierAuthenticatedIndexRoute: IdentifierAuthenticatedIndexRoute,
+    IdentifierAuthenticatedContactsAddContactRoute:
+      IdentifierAuthenticatedContactsAddContactRoute,
     IdentifierAuthenticatedEmployeesAddRoute:
       IdentifierAuthenticatedEmployeesAddRoute,
     IdentifierAuthenticatedAppsIndexRoute:
@@ -778,6 +796,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -816,6 +835,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -860,6 +880,7 @@ export interface FileRoutesById {
   '/$identifier/(errors)/500': typeof Identifiererrors500Route
   '/$identifier/(errors)/503': typeof Identifiererrors503Route
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -903,6 +924,7 @@ export interface FileRouteTypes {
     | '/$identifier/500'
     | '/$identifier/503'
     | '/$identifier/'
+    | '/$identifier/contacts/addContact'
     | '/$identifier/employees/add'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -940,6 +962,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/contacts/addContact'
     | '/$identifier/employees/add'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -982,6 +1005,7 @@ export interface FileRouteTypes {
     | '/$identifier/(errors)/500'
     | '/$identifier/(errors)/503'
     | '/$identifier/_authenticated/'
+    | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/employees/add'
     | '/$identifier/_authenticated/settings/account'
     | '/$identifier/_authenticated/settings/appearance'
@@ -1067,6 +1091,7 @@ export const routeTree = rootRoute
       "children": [
         "/$identifier/_authenticated/settings",
         "/$identifier/_authenticated/",
+        "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/employees/add",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/chats/",
@@ -1169,6 +1194,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/": {
       "filePath": "$identifier/_authenticated/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/contacts/addContact": {
+      "filePath": "$identifier/_authenticated/contacts/addContact.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/employees/add": {
