@@ -10,9 +10,10 @@ type PageHeaderProps = {
   children: React.ReactNode
   showBackButton?: boolean
   backTo?: string 
+  hideSidebar?: boolean
 }
 
-export function PageHeader({ children, showBackButton, backTo }: PageHeaderProps) {
+export function PageHeader({ children, showBackButton, backTo, hideSidebar }: PageHeaderProps) {
   const navigate = useNavigate()
 
   const handleBack = () => {
@@ -23,7 +24,7 @@ export function PageHeader({ children, showBackButton, backTo }: PageHeaderProps
     }
   }
   return (
-    <Header fixed>
+    <Header fixed hideSidebar={hideSidebar}>
       
       <div className="flex items-center space-x-4">
        {showBackButton && (
