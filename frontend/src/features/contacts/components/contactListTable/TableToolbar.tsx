@@ -5,8 +5,15 @@ import { FaSearch } from 'react-icons/fa'
 import MultiSelect from '../HomeFilter'
 import { FilterBlock } from '../ContactFilter'
 import clearSvg from '@/assets/clearFilter.svg'
+import { useNavigate } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 
 export default function TableToolbar() {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+    const handleAddContact = () => {
+       navigate({ to: `/${identifier}/contacts/addContact` })
+    }
     const statusOptions = [
         { label: 'A - High', value: 'a-high' },
         { label: 'B - Medium', value: 'b-medium' },
@@ -32,7 +39,7 @@ export default function TableToolbar() {
         <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
             {/* Left: Search + Filters */}
             <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
-                <Button variant="outline" size="icon" className='border-[1.5px] border-[#E2E4E9]'>
+                <Button variant="outline" size="icon" className='border-[1.5px] border-[#E2E4E9]' >
                     <FaSearch className="h-4 w-4 text-[#475569]" />
                 </Button>
 
@@ -54,7 +61,7 @@ export default function TableToolbar() {
 
             {/* Right: Icon Buttons */}
             <div className="flex justify-center items-center gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end">
-                <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow'>
+                <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={handleAddContact}>
                     <svg
                         width="14"
                         height="14"
