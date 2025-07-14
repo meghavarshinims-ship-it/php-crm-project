@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Helpers\ApiResponse;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\RealtorRequest;
+use App\Http\Resources\CityResource;
+use App\Http\Resources\CommunityResource;
+use App\Http\Resources\CountryResource;
+use App\Http\Resources\HomeDesignResource;
+use App\Http\Resources\PriceRangeResource;
+use App\Http\Resources\RealtorResource;
+use App\Http\Resources\RegionResource;
+use App\Http\Resources\StateResource;
+use App\Http\Resources\TagResource;
+use App\Models\Tenant\City;
+use App\Models\Tenant\Community;
+use App\Models\Tenant\Country;
+use App\Models\Tenant\HomeDesign;
+use App\Models\Tenant\PriceRange;
+use App\Models\Tenant\Realtor;
+use App\Models\Tenant\Region;
+use App\Models\Tenant\State;
+use App\Models\Tenant\Tag;
+use Illuminate\Http\Request;
+
+class CommonController extends Controller
+{
+    public function getTags(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $tags = Tag::paginate($limit);
+
+        $data = TagResource::collection($tags);
+
+        return apiResponse(200, "Tags retrived successfully", $data);
+    }
+
+    public function getCommunities(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $communities = Community::paginate($limit);
+
+        $data = CommunityResource::collection($communities);
+
+        return apiResponse(200, "Communities retrived successfully", $data);
+    }
+
+    public function getPriceRanges(Request $request)
+    {
+        $priceRanges = PriceRange::get();
+
+        $data = PriceRangeResource::collection($priceRanges);
+
+        return apiResponse(200, "Price Ranges retrived successfully", $data);
+    }
+
+    public function getRegions(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $regions = Region::paginate($limit);
+
+        $data = RegionResource::collection($regions);
+
+        return apiResponse(200, "Regions retrived successfully", $data);
+    }
+
+    public function getHomeDesigns(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $homeDesigns = HomeDesign::paginate($limit);
+
+        $data = HomeDesignResource::collection($homeDesigns);
+
+        return apiResponse(200, "Home Designs retrived successfully", $data);
+    }
+
+    public function getRealtors(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $realtors = Realtor::applyFilters($request->all())
+            ->paginateData($limit);
+
+        $data = RealtorResource::collection($realtors);
+
+        return apiResponse(200, "Realtor retrived successfully", $data);
+    }
+
+    public function saveRealtors(RealtorRequest $request)
+    {
+        $realtor = Realtor::firstOrCreate($request->validated());
+
+        $data = new RealtorResource($realtor);
+
+        return apiResponse(200, "Realtor saved successfully", $data);
+    }
+
+    public function getCountries()
+    {
+        $countries = Country::orderBy('name')->get();
+
+        $data = CountryResource::collection($countries);
+
+        return apiResponse(200, "Countries retrived successfully", $data);
+    }
+
+    public function getStates($country_id)
+    {
+        $states = State::where('country_id', $country_id)
+            ->orderBy('name')
+            ->get();
+
+        $data = StateResource::collection($states);
+
+        return apiResponse(200, "States retrived successfully", $data);
+    }
+
+    public function getCities($state_id)
+    {
+        $cities = City::where('state_id', $state_id)
+            ->orderBy('name')
+            ->get();
+
+        $data = CityResource::collection($cities);
+
+        return apiResponse(200, "Cities retrived successfully", $data);
+    }
+}

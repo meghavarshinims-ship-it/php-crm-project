@@ -1,7 +1,6 @@
 <?php
 namespace Database\Seeders\Tenant;
 
-
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -11,8 +10,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleTableSeeder::class,
             SettingTableSeeder::class,
-            CountriesTableSeeder::class,
-            StatesTableSeeder::class,
+            // CountriesTableSeeder::class,
+            // StatesTableSeeder::class,
+            PriceRangeSeeder::class
         ]);
     }
 }

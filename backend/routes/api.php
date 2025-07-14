@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommonController;
+use App\Http\Controllers\Api\ContactsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -42,19 +44,79 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
 
         //Contacts Routes
-        Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
-        Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
-        Route::put('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'update']);
-        Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'destroy']);
-        Route::get('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'show']);
-        Route::post('contacts/{contact}/attachments', [\App\Http\Controllers\Api\ContactController::class, 'addAttachment']);
-        Route::delete('contact-attachments/{attachment}', [\App\Http\Controllers\Api\ContactController::class, 'deleteAttachment']);
-        Route::post('contacts/{contact}/tasks', [\App\Http\Controllers\Api\ContactController::class, 'createTask']);
-        Route::put('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'updateTask']);
-        Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
-        Route::post('contact-tasks/{task}/complete', [\App\Http\Controllers\Api\ContactController::class, 'markTaskCompleted']);
-        Route::post('contacts/{contact}/send-sms', [\App\Http\Controllers\Api\ContactController::class, 'sendSms']);
+        // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
+        // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
+        // Route::put('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'update']);
+        // Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'destroy']);
+        // Route::get('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'show']);
+        // Route::post('contacts/{contact}/attachments', [\App\Http\Controllers\Api\ContactController::class, 'addAttachment']);
+        // Route::delete('contact-attachments/{attachment}', [\App\Http\Controllers\Api\ContactController::class, 'deleteAttachment']);
+        // Route::post('contacts/{contact}/tasks', [\App\Http\Controllers\Api\ContactController::class, 'createTask']);
+        // Route::put('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'updateTask']);
+        // Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
+        // Route::post('contact-tasks/{task}/complete', [\App\Http\Controllers\Api\ContactController::class, 'markTaskCompleted']);
+        // Route::post('contacts/{contact}/send-sms', [\App\Http\Controllers\Api\ContactController::class, 'sendSms']);
 
+        // Common Routes
+        //----------------------------------
+        Route::controller(CommonController::class)->group(function () {
+
+            // Get Countries
+            //----------------------------------
+            Route::get('/countries', 'getCountries');
+
+            // Get States
+            //----------------------------------
+            Route::get('/states/{country_id}', 'getStates');
+
+            // Get Cities
+            //----------------------------------
+            Route::get('/cities/{state_id}', 'getCities');
+
+            // Get Tags
+            //----------------------------------
+            Route::get('/tags', 'getTags');
+
+            // Get Communities
+            //----------------------------------
+            Route::get('/communities', 'getCommunities');
+
+            // Get Price Ranges
+            //----------------------------------
+            Route::get('/price-ranges', 'getPriceRanges');
+
+            // Get Regions
+            //----------------------------------
+            Route::get('/regions', 'getRegions');
+
+            // Get Home Designs
+            //----------------------------------
+            Route::get('/home-designs', 'getHomeDesigns');
+
+            // Get Realtors
+            //----------------------------------
+            Route::get('/realtors', 'getRealtors');
+
+            // Save Realtors
+            //----------------------------------
+            Route::post('/realtors', 'saveRealtors');
+        });
+
+        // Contacts Routes
+        //----------------------------------
+        Route::apiResource("contacts", ContactsController::class)->except("destroy");
+
+        // Update Contacts Status
+        //----------------------------------
+        Route::post("contacts-status", [ContactsController::class, "updateContactsStatus"]);
+
+        // Delete Contacts
+        //----------------------------------
+        Route::post("delete-contacts", [ContactsController::class, "deleteContacts"]);
+
+        // Update Contact Profile picture
+        //----------------------------------
+        Route::post("contact-profile-picture/{contact}", [ContactsController::class, "updateProfilePicture"]);
     });
 });
 // Handle preflight requests

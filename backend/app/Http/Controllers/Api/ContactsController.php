@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Requests\ContactRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DeleteContactsRequest;
+use App\Http\Requests\ProfilePictureRequest;
+use App\Http\Requests\UpdateContactsStatusRequest;
+use App\Http\Resources\ContactResource;
+use App\Models\Tenant\Contact;
+use Illuminate\Http\Request;
+
+class ContactsController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $contacts = Contact::applyFilters($request->all())
+            ->paginateData($limit);
+
+        $contacts = ContactResource::collection($contacts);
+
+        return apiResponse(200, "Contact retrived successfully", $contacts);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(ContactRequest $request)
+    {
+        $contact = Contact::createFromRequest($request);
+
+        $contact = new ContactResource($contact);
+
+        return apiResponse(200, "Contact saved successfully", $contact);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Contact $contact)
+    {
+        $contact = new ContactResource($contact);
+
+        return apiResponse(200, "Contact retrived successfully", $contact);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(ContactRequest $request, Contact $contact)
+    {
+        $contact = $contact->updateFromRequest($request);
+
+        $contact = new ContactResource($contact);
+
+        return apiResponse(200, "Contact updated successfully", $contact);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Contact $contact)
+    {
+        $contact->delete();
+
+        return apiResponse(200, "Contact deleted successfully");
+    }
+
+    public function deleteContacts(DeleteContactsRequest $request)
+    {
+        Contact::whereIn("id", $request->ids)->delete();
+
+        return apiResponse(200, "Contacts deleted successfully");
+    }
+
+    public function updateContactsStatus(UpdateContactsStatusRequest $request)
+    {
+        $contacts = Contact::whereIn("id", $request->ids)->get();
+
+        $contacts->map(function ($contact) use ($request) {
+            $contact->update([
+                "status" => $request->status
+            ]);
+        });
+
+        return apiResponse(200, "Status updated successfully");
+    }
+
+    public function updateProfilePicture(ProfilePictureRequest $request, Contact $contact)
+    {
+        $contact->clearMediaCollection("profile");
+
+        if ($request->type == "Update") {
+            $contact->addMediaFromRequest('profile_picture')
+                ->toMediaCollection("profile");
+        }
+
+        $contact = new ContactResource($contact);
+
+        return apiResponse(200, "Profile picture updated successfully", $contact);
+    }
+}

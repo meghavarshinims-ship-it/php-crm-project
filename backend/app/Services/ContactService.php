@@ -39,6 +39,10 @@ class ContactService
 
             $contact = Contact::create($data);
 
+            if ($request->filled('realtor_info')) {
+                $contact->realtorInfo()->updateOrCreate([], $request->realtor_info);
+            }
+
             $this->syncRelations($contact, $request);
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
@@ -61,6 +65,10 @@ class ContactService
             }
 
             $contact->update($data);
+
+            if ($request->filled('realtor_info')) {
+                $contact->realtorInfo()->updateOrCreate([], $request->realtor_info);
+            }
 
             $this->syncRelations($contact, $request);
 
