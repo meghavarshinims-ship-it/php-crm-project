@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\CommunityPlanStyleEnum;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RealtorRequest;
@@ -36,17 +37,6 @@ class CommonController extends Controller
         $data = TagResource::collection($tags);
 
         return apiResponse(200, "Tags retrived successfully", $data);
-    }
-
-    public function getCommunities(Request $request)
-    {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
-        $communities = Community::paginate($limit);
-
-        $data = CommunityResource::collection($communities);
-
-        return apiResponse(200, "Communities retrived successfully", $data);
     }
 
     public function getPriceRanges(Request $request)
@@ -130,5 +120,13 @@ class CommonController extends Controller
         $data = CityResource::collection($cities);
 
         return apiResponse(200, "Cities retrived successfully", $data);
+    }
+
+    public function getPlanStyles(Request $request)
+    {
+        $styles = collect(CommunityPlanStyleEnum::cases())
+            ->map(fn($case) => $case->value);
+
+        return apiResponse(200, "Community Plan Styles retrieved successfully", $styles);
     }
 }

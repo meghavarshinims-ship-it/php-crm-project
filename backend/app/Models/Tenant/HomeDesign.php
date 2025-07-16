@@ -16,4 +16,9 @@ class HomeDesign extends Model
     {
         return $this->belongsToMany(Contact::class, 'contact_home_design', "home_design_id", "contact_id");
     }
+
+    public function communities()
+    {
+        return $this->belongsToMany(Community::class, 'community_home_design', "home_design_id", "community_id");
+    }
 }
