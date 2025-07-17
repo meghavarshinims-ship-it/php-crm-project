@@ -129,4 +129,17 @@ class CommonController extends Controller
 
         return apiResponse(200, "Community Plan Styles retrieved successfully", $styles);
     }
+
+    public function getCollectionTypeForCommunityFiles(Request $request)
+    {
+        $collectionTypes = [
+            "logo",
+            "property_conditions_file",
+            "community_terms_file",
+            "ccnr",
+            "hoa_budget",
+        ];
+
+        return apiResponse(200, "Collection type for community files retrieved successfully", $collectionTypes);
+    }
 }

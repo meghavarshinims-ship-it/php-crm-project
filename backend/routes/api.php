@@ -102,6 +102,10 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::get('/plan-styles', 'getPlanStyles');
 
+             // Get Community plan styles
+            //----------------------------------
+            Route::get('/collection-types', 'getCollectionTypeForCommunityFiles');
+
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
