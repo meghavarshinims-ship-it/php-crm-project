@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactsController;
+use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\StatusController;
 
@@ -109,6 +110,10 @@ Route::prefix('v1')->group(function () {
         // Statuses
         //----------------------------------
         Route::apiResource("statuses", StatusController::class);
+
+        // Model Homes
+        //----------------------------------
+        Route::apiResource("model-homes", ModelHomeController::class);
 
         // Product Type Categories
         //----------------------------------

@@ -19,7 +19,8 @@ return new class extends Migration
             $table->foreignId('product_type_category_id')->nullable()->constrained('product_type_categories')->onDelete('cascade');
             $table->string('video_url')->nullable();
             $table->string('plan_style')->nullable();
-            $table->string('home_price_range')->nullable();
+            // $table->string('home_price_range')->nullable();
+            $table->foreignId('price_range_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('status_id')->nullable()->constrained('statuses')->onDelete('cascade');
             $table->longText('overview')->nullable();
             $table->longText('description')->nullable();

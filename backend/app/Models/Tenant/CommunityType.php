@@ -24,6 +24,11 @@ class CommunityType extends Model
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
 
+    public function communities()
+    {
+        return $this->belongsToMany(Community::class, 'community_community_type', "community_type_id", "community_id");
+    }
+
     public static function createFromRequest(CommunityTypeRequest $request)
     {
         return self::create($request->validated());

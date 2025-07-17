@@ -24,6 +24,7 @@ class CommunityResource extends JsonResource
             "plan_style" => $this->plan_style,
             "home_price_range" => $this->home_price_range,
             "status_id" => $this->status_id,
+            "price_range_id" => $this->price_range_id,
             "overview" => $this->overview,
             "description" => $this->description,
             "phone" => $this->phone,
@@ -68,6 +69,9 @@ class CommunityResource extends JsonResource
             ),
             "region" => new RegionResource(
                 $this->region
+            ),
+            "priceRange" => new PriceRangeResource(
+                $this->priceRange
             ),
             "status" => new StatusResource(
                 $this->country

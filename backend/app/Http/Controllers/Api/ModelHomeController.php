@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ModelHomeRequest;
+use App\Http\Resources\ModelHomeResource;
+use App\Models\Tenant\ModelHome;
+use Illuminate\Http\Request;
+
+class ModelHomeController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $modelHomes = ModelHome::paginate($limit);
+
+        $modelHomes = ModelHomeResource::collection($modelHomes);
+
+        return apiResponse(200, "Model Homes retrived successfully", $modelHomes);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(ModelHomeRequest $request)
+    {
+        $modelHome = ModelHome::createFromRequest($request);
+
+        $modelHome = new ModelHomeResource($modelHome);
+
+        return apiResponse(200, "Model Home saved successfully", $modelHome);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(ModelHome $modelHome)
+    {
+        $modelHome = new ModelHomeResource($modelHome);
+
+        return apiResponse(200, "Model Home retrived successfully", $modelHome);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(ModelHomeRequest $request, ModelHome $modelHome)
+    {
+        $modelHome->updateFromRequest($request);
+
+        $modelHome = new ModelHomeResource($modelHome);
+
+        return apiResponse(200, "Model Home updated successfully", $modelHome);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(ModelHome $modelHome)
+    {
+        $modelHome->delete();
+
+        return apiResponse(200, "Model Home deleted successfully");
+    }
+}

@@ -96,6 +96,11 @@ class Community extends Model implements HasMedia
         return $this->belongsTo(ProductTypeCategory::class);
     }
 
+    public function priceRange()
+    {
+        return $this->belongsTo(PriceRange::class);
+    }
+
     public function city()
     {
         return $this->belongsTo(City::class);

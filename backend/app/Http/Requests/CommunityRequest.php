@@ -44,7 +44,8 @@ class CommunityRequest extends FormRequest
                     CommunityPlanStyleEnum::PLAN_STYLE_GARDENS,
                 ])
             ],
-            "home_price_range" => ["nullable"],
+            // "home_price_range" => ["nullable"],
+            "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")],
             "overview" => ["nullable"],
             "description" => ["nullable"],
             "phone" => ["nullable"],
