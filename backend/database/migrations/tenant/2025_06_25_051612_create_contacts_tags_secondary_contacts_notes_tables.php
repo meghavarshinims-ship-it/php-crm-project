@@ -68,6 +68,7 @@ return new class extends Migration {
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('tag_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
         });
 
         Schema::create('contact_city', function (Blueprint $table) {
@@ -75,6 +76,7 @@ return new class extends Migration {
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('city_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
         });
 
         Schema::create('contact_community', function (Blueprint $table) {
@@ -82,6 +84,7 @@ return new class extends Migration {
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('community_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
         });
 
         Schema::create('contact_region', function (Blueprint $table) {
@@ -89,6 +92,7 @@ return new class extends Migration {
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('region_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
         });
 
         Schema::create('contact_home_design', function (Blueprint $table) {
@@ -96,6 +100,7 @@ return new class extends Migration {
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('home_design_id')->constrained()->onDelete('cascade');
             $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
         });
     }
 

@@ -9,6 +9,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Contact extends Model implements HasMedia
 {
@@ -37,6 +38,40 @@ class Contact extends Model implements HasMedia
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    protected static function booted()
+    {
+        static::deleting(function ($contact) {
+            if ($contact->isForceDeleting()) {
+                $contact->tags()->detach();
+                $contact->communities()->detach();
+                $contact->cities()->detach();
+                $contact->regions()->detach();
+                $contact->homeDesigns()->detach();
+            } else {
+                $contact->tags()->updateExistingPivot(
+                    $contact->tags->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
+                $contact->communities()->updateExistingPivot(
+                    $contact->communities->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
+                $contact->cities()->updateExistingPivot(
+                    $contact->cities->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
+                $contact->regions()->updateExistingPivot(
+                    $contact->regions->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
+                $contact->homeDesigns()->updateExistingPivot(
+                    $contact->homeDesigns->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
+            }
+        });
     }
 
     public function registerMediaCollections(): void

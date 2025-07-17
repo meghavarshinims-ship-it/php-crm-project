@@ -24,7 +24,7 @@ class DeleteContactsRequest extends FormRequest
     {
         return [
             'ids' => ["required", "array"],
-            'ids.*' => [Rule::exists("tenant.contacts", "id")],
+            'ids.*' => [Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")],
         ];
     }
 }
