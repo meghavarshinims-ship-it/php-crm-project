@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use App\Builders\CommunityBuilder;
 use App\Http\Requests\CommunityRequest;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Community extends Model implements HasMedia
 {
-    use SoftDeletes, InteractsWithMedia;
+    use SoftDeletes, InteractsWithMedia, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 
@@ -123,7 +124,7 @@ class Community extends Model implements HasMedia
 
     public function contacts()
     {
-        return $this->belongsToMany(Contact::class, 'contact_tag', "community_id" ,"contact_id");
+        return $this->belongsToMany(Contact::class, 'contact_community', "community_id" ,"contact_id");
     }
 
     public function homeDesigns()

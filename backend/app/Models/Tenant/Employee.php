@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenant;
 
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Sanctum\HasApiTokens;
@@ -10,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Employee extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 

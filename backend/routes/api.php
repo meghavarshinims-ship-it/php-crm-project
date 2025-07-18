@@ -6,10 +6,12 @@ use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
+use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
+use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 
 Route::get('/test', function (Request $request) {
@@ -111,6 +113,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/realtors', 'saveRealtors');
         });
 
+        // Regions
+        //----------------------------------
+        Route::apiResource("regions", RegionController::class);
+
         // Statuses
         //----------------------------------
         Route::apiResource("statuses", StatusController::class);
@@ -134,6 +140,10 @@ Route::prefix('v1')->group(function () {
         // Update Communities files
         //----------------------------------
         Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
+
+        // Export Communities
+        //----------------------------------
+        Route::post("export-communities", CommunityExportController::class);
 
         // Contacts Routes
         //----------------------------------

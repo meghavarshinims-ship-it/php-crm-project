@@ -48,8 +48,7 @@ return new class extends Migration
             $table->string('canonical_link')->nullable();
             $table->text('property_conditions_description')->nullable();
             $table->text('community_terms_description')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
+            $table->defaultAuditColumns();
         });
 
         Schema::create('community_home_design', function (Blueprint $table) {

@@ -3,12 +3,13 @@
 namespace App\Models\Tenant;
 
 use App\Http\Requests\ProductTypeCategoryRequest;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductTypeCategory extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 

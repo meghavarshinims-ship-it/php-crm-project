@@ -38,8 +38,7 @@ return new class extends Migration {
             $table->foreignId('price_range_id')->nullable()->constrained()->onDelete('cascade');
             $table->string("zip_code")->nullable();
             $table->boolean("financial_fit")->nullable();
-            $table->timestamps();
-            $table->softDeletes();
+            $table->defaultAuditColumns();
         });
 
         // Secondary contacts table
@@ -52,15 +51,14 @@ return new class extends Migration {
             $table->string('email')->nullable();
             $table->string('mobile_no')->nullable();
             // $table->enum('gender', ['male', 'female', 'other'])->nullable();
-            $table->timestamps();
-            $table->softDeletes();
+            $table->defaultAuditColumns();
         });
 
         // Tags table
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
-            $table->timestamps();
+            $table->defaultAuditColumns();
         });
 
         Schema::create('contact_tag', function (Blueprint $table) {

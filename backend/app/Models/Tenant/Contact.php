@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use App\Builders\ContactBuilder;
 use App\Http\Requests\ContactRequest;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class Contact extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia, SoftDeletes;
+    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 

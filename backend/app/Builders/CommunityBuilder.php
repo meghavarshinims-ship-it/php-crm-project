@@ -29,19 +29,25 @@ class CommunityBuilder extends Builder
         return $this->orderBy($orderByField, $orderBy);
     }
 
-    public function wherePriceRange($priceRangeId)
+    public function wherePriceRange($priceRangeName)
     {
-        return $this->where('price_range_id', $priceRangeId);
+        return $this->whereHas('priceRange', function ($query) use ($priceRangeName) {
+            $query->where('range', 'LIKE', '%' . $priceRangeName . '%');
+        });
     }
 
-    public function whereStatus($statusId)
+    public function whereStatus($statusName)
     {
-        return $this->where('status_id', $statusId);
+        return $this->whereHas('status', function ($query) use ($statusName) {
+            $query->where('status', 'LIKE', '%' . $statusName . '%');
+        });
     }
 
-    public function whereRegion($regionId)
+    public function whereRegion($regionName)
     {
-        return $this->where('region_id', $regionId);
+        return $this->whereHas('region', function ($query) use ($regionName) {
+            $query->where('name', 'LIKE', '%' . $regionName . '%');
+        });
     }
 
     public function applyFilters(array $filters)

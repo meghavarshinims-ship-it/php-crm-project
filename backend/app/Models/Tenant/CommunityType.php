@@ -3,12 +3,13 @@
 namespace App\Models\Tenant;
 
 use App\Http\Requests\CommunityTypeRequest;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CommunityType extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 

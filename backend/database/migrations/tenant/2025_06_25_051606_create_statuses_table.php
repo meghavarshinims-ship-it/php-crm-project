@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('statuses', function (Blueprint $table) {
             $table->id();
             $table->string("status")->nullable();
-            $table->timestamps();
-            $table->softDeletes();
+            $table->defaultAuditColumns();
         });
     }
 

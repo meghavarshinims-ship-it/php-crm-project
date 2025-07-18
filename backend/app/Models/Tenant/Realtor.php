@@ -3,10 +3,14 @@
 namespace App\Models\Tenant;
 
 use App\Builders\RealtorBuilder;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Realtor extends Model
 {
+    use SoftDeletes, AuditableFieldsTrait;
+
     protected $connection = 'tenant';
 
     protected $guarded = [
