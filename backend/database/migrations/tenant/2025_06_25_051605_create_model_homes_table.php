@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('model_homes', function (Blueprint $table) {
             $table->id();
             $table->string("name")->nullable();
-            $table->timestamps();
-            $table->softDeletes();
+            $table->defaultAuditColumns();
         });
     }
 

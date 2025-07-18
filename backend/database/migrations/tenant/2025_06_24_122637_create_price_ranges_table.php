@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('price_ranges', function (Blueprint $table) {
             $table->id();
             $table->string("range");
-            $table->timestamps();
+            $table->defaultAuditColumns();
         });
     }
 

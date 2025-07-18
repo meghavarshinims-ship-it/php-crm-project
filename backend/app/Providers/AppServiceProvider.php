@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Helpers\MigrationMacros;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 use Illuminate\Support\Facades\Schema;
@@ -24,5 +25,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         Schema::defaultStringLength(191);
+        MigrationMacros::register();
     }
 }

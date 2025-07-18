@@ -2,12 +2,13 @@
 
 namespace App\Models\Tenant;
 
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class HomeDesign extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 
