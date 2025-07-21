@@ -1,0 +1,54 @@
+import { Button } from "@/components/ui/button"
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
+
+type Props = {
+    open: boolean,
+    setOpen: React.Dispatch<React.SetStateAction<boolean>>,
+    tagsData: string[]
+}
+
+const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
+    const colorClasses = [
+          'bg-blue-100 text-[#30587B]',
+          'bg-green-100 text-[#378C5F]',
+          'bg-red-100 text-[#8C1F0F]',
+        ]
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Tags</DialogTitle>
+                    <DialogDescription>
+                        All tags listed below
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[90px] overflow-y-auto">
+                    {tagsData.map((tag, i) => (
+                        <span
+                            key={i}
+                            className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+                        >
+                            <span className="pr-1 text-lg scale-[1.2]">•</span>
+                            <span className="font-semibold text-xs">{tag}</span>
+                        </span>
+                    ))}
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Cancel</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+export default ShowAllTagsDialog

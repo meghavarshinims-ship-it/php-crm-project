@@ -14,7 +14,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=101"
             },
             date: "Jun 02, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'Medium',
         },
         {
             id: 2,
@@ -26,14 +27,70 @@ export const data = [
                 "Education",
                 "Engineering",
                 "Marketing",
-                "Fashion"
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
+                "Accounting",
+                "Education",
+                "Engineering",
+                "Marketing",
+                "Fashion",
             ],
             agent: {
                 name: "Shawn Ford",
                 avatar: "https://i.pravatar.cc/40?u=102"
             },
             date: "Jun 28, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'Medium',
         },
         {
             id: 3,
@@ -51,7 +108,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=103"
             },
             date: "Jun 13, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'Medium',
         },
         {
             id: 4,
@@ -70,7 +128,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=104"
             },
             date: "Jun 14, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'Medium',
         },
         {
             id: 5,
@@ -89,7 +148,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=105"
             },
             date: "Jun 14, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 6,
@@ -107,7 +167,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=106"
             },
             date: "Jun 02, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 7,
@@ -125,7 +186,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=107"
             },
             date: "Jun 25, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 8,
@@ -144,7 +206,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=108"
             },
             date: "Jun 09, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 9,
@@ -162,7 +225,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=109"
             },
             date: "Jun 20, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 10,
@@ -179,7 +243,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=110"
             },
             date: "Jun 27, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 11,
@@ -196,7 +261,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=111"
             },
             date: "Jun 01, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 12,
@@ -213,7 +279,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=112"
             },
             date: "Jun 04, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 13,
@@ -232,7 +299,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=113"
             },
             date: "Jun 14, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 14,
@@ -250,7 +318,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=114"
             },
             date: "Jun 23, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 15,
@@ -267,7 +336,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=115"
             },
             date: "Jun 10, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 16,
@@ -284,7 +354,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=116"
             },
             date: "Jun 06, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 17,
@@ -301,7 +372,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=117"
             },
             date: "Jun 25, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 18,
@@ -320,7 +392,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=118"
             },
             date: "Jun 15, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 19,
@@ -339,7 +412,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=119"
             },
             date: "Jun 28, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 20,
@@ -358,7 +432,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=120"
             },
             date: "Jun 22, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 21,
@@ -376,7 +451,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=121"
             },
             date: "Jun 07, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 22,
@@ -393,7 +469,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=122"
             },
             date: "Jun 19, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 23,
@@ -411,7 +488,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=123"
             },
             date: "Jun 07, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 24,
@@ -429,7 +507,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=124"
             },
             date: "Jun 04, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 25,
@@ -447,7 +526,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=125"
             },
             date: "Jun 07, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 26,
@@ -464,7 +544,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=126"
             },
             date: "Jun 23, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 27,
@@ -482,7 +563,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=127"
             },
             date: "Jun 11, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 28,
@@ -500,7 +582,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=128"
             },
             date: "Jun 01, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 29,
@@ -519,7 +602,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=129"
             },
             date: "Jun 21, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 30,
@@ -536,7 +620,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=130"
             },
             date: "Jun 04, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 31,
@@ -553,7 +638,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=131"
             },
             date: "Jun 08, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 32,
@@ -571,7 +657,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=132"
             },
             date: "Jun 28, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 33,
@@ -588,7 +675,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=133"
             },
             date: "Jun 11, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 34,
@@ -606,7 +694,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=134"
             },
             date: "Jun 26, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 35,
@@ -625,7 +714,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=135"
             },
             date: "Jun 10, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 36,
@@ -643,7 +733,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=136"
             },
             date: "Jun 06, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 37,
@@ -662,7 +753,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=137"
             },
             date: "Jun 07, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 38,
@@ -681,7 +773,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=138"
             },
             date: "Jun 05, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 39,
@@ -700,7 +793,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=139"
             },
             date: "Jun 24, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 40,
@@ -719,7 +813,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=140"
             },
             date: "Jun 06, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 41,
@@ -738,7 +833,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=141"
             },
             date: "Jun 12, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 42,
@@ -757,7 +853,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=142"
             },
             date: "Jun 02, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 43,
@@ -774,7 +871,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=143"
             },
             date: "Jun 12, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 44,
@@ -791,7 +889,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=144"
             },
             date: "Jun 08, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 45,
@@ -809,7 +908,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=145"
             },
             date: "Jun 04, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 46,
@@ -827,7 +927,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=146"
             },
             date: "Jun 11, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 47,
@@ -846,7 +947,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=147"
             },
             date: "Jun 14, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 48,
@@ -864,7 +966,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=148"
             },
             date: "Jun 20, 2025",
-            privateProfile: true
+            privateProfile: true,
+            status: 'High',
         },
         {
             id: 49,
@@ -883,7 +986,8 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=149"
             },
             date: "Jun 27, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         },
         {
             id: 50,
@@ -900,6 +1004,7 @@ export const data = [
                 avatar: "https://i.pravatar.cc/40?u=150"
             },
             date: "Jun 27, 2025",
-            privateProfile: false
+            privateProfile: false,
+            status: 'High',
         }
     ]
