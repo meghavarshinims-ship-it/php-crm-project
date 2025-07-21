@@ -6,9 +6,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
 import { Check } from 'lucide-react'
 
@@ -20,18 +19,28 @@ interface Option {
 interface SingleSelectDropdownProps {
   options: Option[]
   placeholder?: string
+  label?: string
+ clearAllFiltersObj?: {
+    clearAllFilters: undefined | boolean
+    setClearAllFilters: React.Dispatch<React.SetStateAction<undefined | boolean>>
+  }
 }
 
 export function SingleSelectDropdown({
   options,
   placeholder = 'Select',
+  label,
+  clearAllFiltersObj,
 }: SingleSelectDropdownProps) {
   const [selected, setSelected] = useState<Option | null>(null)
-  const [search, setSearch] = useState('')
+  
+  useEffect(() => {
+  if (clearAllFiltersObj?.clearAllFilters === true) {
+    setSelected(null)
+    clearAllFiltersObj?.setClearAllFilters(undefined)
+  }
+}, [clearAllFiltersObj]);
 
-  const filteredOptions = options.filter((opt) =>
-    opt.label.toLowerCase().includes(search.toLowerCase())
-  )
 
   return (
     <Popover>
@@ -46,15 +55,16 @@ export function SingleSelectDropdown({
           <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-3 space-y-2">
-        <Input
+      <PopoverContent className="p-3 space-y-2 w-auto">
+        {label && <h4 className="text-sm font-medium">{label}</h4>}
+        {/* <Input
           placeholder="Search..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="text-sm"
-        />
-        <div className="max-h-[120px] overflow-y-auto space-y-1">
-          {filteredOptions.map((opt) => (
+        /> */}
+        <div className=" overflow-y-auto space-y-1">
+          {options.map((opt) => (
             <div
               key={opt.value}
               className="flex items-center justify-between p-1 text-sm hover:bg-muted/30 rounded cursor-pointer"

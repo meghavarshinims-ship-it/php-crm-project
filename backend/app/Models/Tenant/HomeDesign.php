@@ -2,10 +2,14 @@
 
 namespace App\Models\Tenant;
 
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class HomeDesign extends Model
 {
+    use SoftDeletes, AuditableFieldsTrait;
+
     protected $connection = 'tenant';
 
     protected $guarded = [
@@ -15,5 +19,10 @@ class HomeDesign extends Model
     public function contacts()
     {
         return $this->belongsToMany(Contact::class, 'contact_home_design', "home_design_id", "contact_id");
+    }
+
+    public function communities()
+    {
+        return $this->belongsToMany(Community::class, 'community_home_design', "home_design_id", "community_id");
     }
 }

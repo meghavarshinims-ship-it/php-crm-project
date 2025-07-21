@@ -48,7 +48,7 @@ return new class extends Migration {
             $table->string('emergency_mobile_no')->nullable();
 
             $table->boolean('is_active')->default(true);
-            $table->timestamps();
+            $table->defaultAuditColumns();
 
             // Foreign keys
 

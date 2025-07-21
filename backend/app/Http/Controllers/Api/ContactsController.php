@@ -74,7 +74,7 @@ class ContactsController extends Controller
 
     public function deleteContacts(DeleteContactsRequest $request)
     {
-        Contact::whereIn("id", $request->ids)->delete();
+        Contact::whereIn("id", $request->ids)->get()->each->delete();
 
         return apiResponse(200, "Contacts deleted successfully");
     }
