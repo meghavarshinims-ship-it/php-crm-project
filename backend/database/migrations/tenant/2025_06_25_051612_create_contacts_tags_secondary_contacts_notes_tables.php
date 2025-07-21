@@ -38,6 +38,30 @@ return new class extends Migration {
             $table->foreignId('price_range_id')->nullable()->constrained()->onDelete('cascade');
             $table->string("zip_code")->nullable();
             $table->boolean("financial_fit")->nullable();
+            $table->text('description')->nullable();
+            $table->text('home_type')->nullable();
+            $table->foreignId('social_reference_id')->nullable()->constrained()->onDelete('cascade');
+            $table->dateTime("project_deadline")->nullable();
+            $table->string("bedrooms")->nullable();
+            $table->string("job_title")->nullable();
+            $table->string("facebook_url")->nullable();
+            $table->string("instagram_url")->nullable();
+            $table->string("linkedin_url")->nullable();
+            $table->dateTime("estimated_move_in")->nullable();
+            $table->text('additional_information')->nullable();
+            $table->text('no_of_people')->nullable();
+            $table->string('business_email')->nullable();
+            $table->boolean('is_email_subscribed')->default(true);
+            $table->boolean('is_message_subscribed')->default(true);
+            $table->string("business_name")->nullable();
+            $table->dateTime("first_contact_date")->nullable();
+            $table->dateTime("second_contact_date")->nullable();
+            $table->boolean('currently_renting')->nullable();
+            $table->string('no_of_children')->nullable();
+            $table->foreignId('pipline_id')->nullable()->constrained()->onDelete('cascade');
+            $table->boolean('send_whatsapp_sms')->default(true);
+            $table->boolean('send_sms')->default(true);
+
             $table->defaultAuditColumns();
         });
 

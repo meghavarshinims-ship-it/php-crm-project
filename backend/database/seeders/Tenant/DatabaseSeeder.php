@@ -12,7 +12,8 @@ class DatabaseSeeder extends Seeder
             SettingTableSeeder::class,
             // CountriesTableSeeder::class,
             // StatesTableSeeder::class,
-            PriceRangeSeeder::class
+            PriceRangeSeeder::class,
+            SocialReferenceSeeder::class,
         ]);
     }
 }

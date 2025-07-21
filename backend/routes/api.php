@@ -8,8 +8,11 @@ use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
+use App\Http\Controllers\Api\ContactDocumentsController;
 use App\Http\Controllers\Api\ContactsController;
+use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
+use App\Http\Controllers\Api\PiplineController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
@@ -88,10 +91,6 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::get('/price-ranges', 'getPriceRanges');
 
-            // Get Regions
-            //----------------------------------
-            Route::get('/regions', 'getRegions');
-
             // Get Home Designs
             //----------------------------------
             Route::get('/home-designs', 'getHomeDesigns');
@@ -104,7 +103,15 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::get('/plan-styles', 'getPlanStyles');
 
-             // Get Community plan styles
+            // Get Contact home styles
+            //----------------------------------
+            Route::get('/home-styles', 'getHomeStyles');
+
+            // Get Contact Social References
+            //----------------------------------
+            Route::get('/social-references', 'getSocialReferences');
+
+            // Get Community plan styles
             //----------------------------------
             Route::get('/collection-types', 'getCollectionTypeForCommunityFiles');
 
@@ -112,6 +119,14 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
         });
+
+        // Send message
+        //----------------------------------
+        Route::post("message-log", [MessageLogsController::class, "send"]);
+
+        // get message logs
+        //----------------------------------
+        Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
         // Regions
         //----------------------------------
@@ -145,9 +160,21 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("export-communities", CommunityExportController::class);
 
+        // Piplines
+        //----------------------------------
+        Route::apiResource("piplines", PiplineController::class);
+
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
+
+        // Add Contact Documents
+        //----------------------------------
+        Route::post("contact-documents/{contact}", [ContactDocumentsController::class, "addDocuments"]);
+
+        // Delete Contact Documents
+        //----------------------------------
+        Route::delete("contact-documents/{contact}", [ContactDocumentsController::class, "removeDocuments"]);
 
         // Update Contacts Status
         //----------------------------------

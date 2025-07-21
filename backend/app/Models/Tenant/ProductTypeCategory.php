@@ -4,12 +4,14 @@ namespace App\Models\Tenant;
 
 use App\Http\Requests\ProductTypeCategoryRequest;
 use App\Traits\AuditableFieldsTrait;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ProductTypeCategory extends Model
+class ProductTypeCategory extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait;
+    use SoftDeletes, AuditableFieldsTrait, Auditable;
 
     protected $connection = 'tenant';
 

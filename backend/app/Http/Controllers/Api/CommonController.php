@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\CommunityPlanStyleEnum;
+use App\Enums\ContactHomeTypeEnum;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RealtorRequest;
@@ -13,6 +14,7 @@ use App\Http\Resources\HomeDesignResource;
 use App\Http\Resources\PriceRangeResource;
 use App\Http\Resources\RealtorResource;
 use App\Http\Resources\RegionResource;
+use App\Http\Resources\SocialReferenceResource;
 use App\Http\Resources\StateResource;
 use App\Http\Resources\TagResource;
 use App\Models\Tenant\City;
@@ -22,6 +24,7 @@ use App\Models\Tenant\HomeDesign;
 use App\Models\Tenant\PriceRange;
 use App\Models\Tenant\Realtor;
 use App\Models\Tenant\Region;
+use App\Models\Tenant\SocialReference;
 use App\Models\Tenant\State;
 use App\Models\Tenant\Tag;
 use Illuminate\Http\Request;
@@ -130,6 +133,14 @@ class CommonController extends Controller
         return apiResponse(200, "Community Plan Styles retrieved successfully", $styles);
     }
 
+    public function getHomeStyles(Request $request)
+    {
+        $styles = collect(ContactHomeTypeEnum::cases())
+            ->map(fn($case) => $case->value);
+
+        return apiResponse(200, "Contact Home Styles retrieved successfully", $styles);
+    }
+
     public function getCollectionTypeForCommunityFiles(Request $request)
     {
         $collectionTypes = [
@@ -141,5 +152,21 @@ class CommonController extends Controller
         ];
 
         return apiResponse(200, "Collection type for community files retrieved successfully", $collectionTypes);
+    }
+
+    public function getSocialReferences(Request $request)
+    {
+        $socialReferences = SocialReference::orderBy('name')->get();
+
+        $data = SocialReferenceResource::collection($socialReferences);
+
+        return apiResponse(200, "Social References retrived successfully", $data);
+    }
+
+    public function getActivityLogs(Request $request)
+    {
+        $activityLogs = SocialReference::orderBy('name')->get();
+
+        return apiResponse(200, "Activity Logs retrived successfully", $activityLogs);
     }
 }
