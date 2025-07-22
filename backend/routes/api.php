@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PiplineController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
+use App\Http\Controllers\Api\TagsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -83,10 +84,6 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::get('/cities/{state_id}', 'getCities');
 
-            // Get Tags
-            //----------------------------------
-            Route::get('/tags', 'getTags');
-
             // Get Price Ranges
             //----------------------------------
             Route::get('/price-ranges', 'getPriceRanges');
@@ -115,6 +112,14 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::get('/collection-types', 'getCollectionTypeForCommunityFiles');
 
+            // Get Relationships for secondary contacts
+            //----------------------------------
+            Route::get('/relationships', 'getRelationships');
+
+            // Get Priorities for contacts
+            //----------------------------------
+            Route::get('/priorities', 'getPriorities');
+
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
@@ -127,6 +132,10 @@ Route::prefix('v1')->group(function () {
         // get message logs
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
+
+        // Tags
+        //----------------------------------
+        Route::apiResource("tags", TagsController::class);
 
         // Regions
         //----------------------------------

@@ -59,7 +59,14 @@ class ContactResource extends JsonResource
             "pipline_id" => $this->pipline_id, 
             "send_whatsapp_sms" => $this->send_whatsapp_sms,
             "send_sms" => $this->send_sms,
+            "priority" => $this->priority,
+            "agent_id" => $this->agent_id,
+            "agent_assign_date" => $this->agent_assign_date,
+            "formatted_agent_assign_date" => $this->agent_assign_date ? $this->agent_assign_date->format('F d, Y') : null,
 
+            "agent" => new EmployeeResource(
+                $this->agent
+            ),
             "pipline" => new PiplineResource(
                 $this->pipline
             ),
@@ -85,7 +92,7 @@ class ContactResource extends JsonResource
                 $this->priceRange
             ),
             'cities' => CityResource::collection(
-                $this->cities
+                $this->cities_data
             ),
             'tags' => TagResource::collection(
                 $this->tags

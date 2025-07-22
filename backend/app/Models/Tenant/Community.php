@@ -4,6 +4,9 @@ namespace App\Models\Tenant;
 
 use App\Builders\CommunityBuilder;
 use App\Http\Requests\CommunityRequest;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;

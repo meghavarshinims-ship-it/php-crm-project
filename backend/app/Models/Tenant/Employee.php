@@ -2,47 +2,25 @@
 
 namespace App\Models\Tenant;
 
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Employee extends Authenticatable
 {
-    use HasApiTokens, Notifiable, AuditableFieldsTrait;
+    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes;
 
     protected $connection = 'tenant';
 
-    protected $fillable = [
-        'username',
-        'password',
-        'first_name',
-        'last_name',
-        'work_email',
-        'personal_email',
-        'mobile_no',
-        'work_phone_no',
-        'country_id',
-        'state_id',
-        'city',
-        'address',
-        'employee_id',
-        'profile_picture',
-        'date_of_birth',
-        'job_title',
-        'salary_type',
-        'current_pay',
-        'salary_effective_date',
-        'emergency_first_name',
-        'emergency_last_name',
-        'emergency_relationship',
-        'emergency_email',
-        'emergency_mobile_no',
-        'role_id',
-        'is_active',
-        'permissions',
+    protected $guarded = [
+        'id'
     ];
 
     protected $casts = [
@@ -56,6 +34,11 @@ class Employee extends Authenticatable
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
     }
 
     public function state(): BelongsTo

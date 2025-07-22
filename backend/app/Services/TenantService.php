@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Jobs\ImportCountryStateCityJob;
 use App\Models\Company;
 use App\Models\CompanyDatabase;
 use App\Models\User;
@@ -219,8 +218,6 @@ class TenantService
                 // Seed default roles and settings using raw queries
                 $this->seedTenantDefaultsWithConnection($tenantConnection);
             });
-
-            ImportCountryStateCityJob::dispatch($company->database_name);
 
             // Disconnect the tenant connection immediately
             $tenantConnection->disconnect();

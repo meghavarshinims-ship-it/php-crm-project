@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Enums;
+
+enum SecondaryContactRealtionshipEnum: string
+{
+    case RELATIONSHIP_SPOUSE = 'SPOUSE';
+    case RELATIONSHIP_CHILD = 'CHILD';
+    case RELATIONSHIP_PARENT = 'PARENT';
+    case RELATIONSHIP_GRANDPARENT = 'GRANDPARENT';
+    case RELATIONSHIP_FRIEND = 'FRIEND';
+    case RELATIONSHIP_FIANCEE = 'FIANCEE';
+    case RELATIONSHIP_PARTNER = 'PARTNER';
+    case RELATIONSHIP_REALTOR = 'REALTOR';
+    case RELATIONSHIP_OTHER = 'OTHER';
+}

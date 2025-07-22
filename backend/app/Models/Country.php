@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Models\Tenant;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Country extends Model
 {
-    protected $connection = 'tenant';
+    protected $connection = 'mysql';
 
     protected $fillable = [
         'name',

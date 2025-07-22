@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PriorityEnum;
 use App\Models\Tenant\Contact;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
@@ -32,9 +33,12 @@ return new class extends Migration {
             $table->string('home_phone_no')->nullable();
             $table->text('address')->nullable();
             $table->string("office_no")->nullable();
-            $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('country_id');
+            $table->unsignedBigInteger('state_id');
+            $table->unsignedBigInteger('city_id');
+            // $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
+            // $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
+            // $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('price_range_id')->nullable()->constrained()->onDelete('cascade');
             $table->string("zip_code")->nullable();
             $table->boolean("financial_fit")->nullable();
@@ -61,8 +65,12 @@ return new class extends Migration {
             $table->foreignId('pipline_id')->nullable()->constrained()->onDelete('cascade');
             $table->boolean('send_whatsapp_sms')->default(true);
             $table->boolean('send_sms')->default(true);
+            $table->string('priority')->default(PriorityEnum::PRIORITY_HIGH);
+            $table->unsignedBigInteger('agent_id')->nullable();
+            $table->dateTime("agent_assign_date")->nullable();
 
             $table->defaultAuditColumns();
+            $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
         });
 
         // Secondary contacts table
@@ -96,7 +104,8 @@ return new class extends Migration {
         Schema::create('contact_city', function (Blueprint $table) {
             $table->id();
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
-            $table->foreignId('city_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('city_id');
+            // $table->foreignId('city_id')->constrained()->onDelete('cascade');
             $table->timestamps();
             $table->timestamp("deleted_at")->nullable();
         });

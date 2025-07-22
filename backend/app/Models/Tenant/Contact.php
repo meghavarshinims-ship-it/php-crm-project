@@ -4,6 +4,9 @@ namespace App\Models\Tenant;
 
 use App\Builders\ContactBuilder;
 use App\Http\Requests\ContactRequest;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -29,6 +32,10 @@ class Contact extends Model implements HasMedia, AuditableContract
         'password',
     ];
 
+    protected $casts = [
+        'agent_assign_date' => 'date',
+    ];
+
     public const GENDER_MALE = 'MALE';
     public const GENDER_FEMALE = 'FEMALE';
     public const GENDER_OTHER = 'OTHER';
@@ -50,9 +57,13 @@ class Contact extends Model implements HasMedia, AuditableContract
             if ($contact->isForceDeleting()) {
                 $contact->tags()->detach();
                 $contact->communities()->detach();
-                $contact->cities()->detach();
                 $contact->regions()->detach();
                 $contact->homeDesigns()->detach();
+
+                DB::connection('tenant')
+                    ->table('contact_city')
+                    ->where('contact_id', $contact->id)
+                    ->delete();
             } else {
                 $contact->tags()->updateExistingPivot(
                     $contact->tags->pluck('id')->toArray(),
@@ -60,10 +71,6 @@ class Contact extends Model implements HasMedia, AuditableContract
                 );
                 $contact->communities()->updateExistingPivot(
                     $contact->communities->pluck('id')->toArray(),
-                    ['deleted_at' => now()]
-                );
-                $contact->cities()->updateExistingPivot(
-                    $contact->cities->pluck('id')->toArray(),
                     ['deleted_at' => now()]
                 );
                 $contact->regions()->updateExistingPivot(
@@ -74,6 +81,11 @@ class Contact extends Model implements HasMedia, AuditableContract
                     $contact->homeDesigns->pluck('id')->toArray(),
                     ['deleted_at' => now()]
                 );
+
+                DB::connection('tenant')
+                    ->table('contact_city')
+                    ->where('contact_id', $contact->id)
+                    ->update(['deleted_at' => now()]);
             }
         });
     }
@@ -98,6 +110,15 @@ class Contact extends Model implements HasMedia, AuditableContract
         }
 
         return null;
+    }
+
+    public function getCitiesDataAttribute()
+    {
+        $cityIds = \DB::connection('tenant')->table('contact_city')
+            ->where('contact_id', $this->id)
+            ->pluck('city_id');
+
+        return City::whereIn('id', $cityIds)->get();
     }
 
     public function getDocumentsAttribute()
@@ -157,6 +178,11 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function socialReference()
     {
         return $this->belongsTo(SocialReference::class);
+    }
+
+    public function agent()
+    {
+        return $this->belongsTo(Employee::class, "agent_id");
     }
 
     public function pipline()
@@ -306,7 +332,19 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Cities
         if ($request->cities) {
-            $this->cities()->sync($request->cities);
+            DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
+
+            $data = [];
+            foreach ($request->cities as $cityId) {
+                $data[] = [
+                    'contact_id' => $this->id,
+                    'city_id' => $cityId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            DB::connection('tenant')->table('contact_city')->insert($data);
         }
 
         // Regions
