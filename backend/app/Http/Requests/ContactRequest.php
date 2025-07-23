@@ -41,6 +41,7 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "min:5",
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
             "sell_through" => ["nullable", "boolean"],
@@ -157,6 +158,12 @@ class ContactRequest extends FormRequest
                 'email:rfc,dns',
                 Rule::unique('tenant.contacts')
                     ->ignore($this->route('contact')->id),
+            ];
+
+            $rules['phone_no'] = [
+                "nullable",
+                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
 

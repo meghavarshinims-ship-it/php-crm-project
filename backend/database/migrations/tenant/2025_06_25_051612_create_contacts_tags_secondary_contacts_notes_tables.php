@@ -33,9 +33,9 @@ return new class extends Migration {
             $table->string('home_phone_no')->nullable();
             $table->text('address')->nullable();
             $table->string("office_no")->nullable();
-            $table->unsignedBigInteger('country_id');
-            $table->unsignedBigInteger('state_id');
-            $table->unsignedBigInteger('city_id');
+            $table->unsignedBigInteger('country_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
+            $table->unsignedBigInteger('city_id')->nullable();
             // $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
             // $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
             // $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');

@@ -9,7 +9,9 @@ use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
+use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
+use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\PiplineController;
@@ -168,6 +170,18 @@ Route::prefix('v1')->group(function () {
         // Export Communities
         //----------------------------------
         Route::post("export-communities", CommunityExportController::class);
+
+        // Export Contacts
+        //----------------------------------
+        Route::post("export-contacts", ContactsExportController::class);
+
+        // Download Demo Import File
+        //----------------------------------
+        Route::get('download-contact-demo', [ContactImportController::class, 'downloadDemo']);
+
+        // Import contacts
+        //----------------------------------
+        Route::post('import-contacts', [ContactImportController::class, 'import']);
 
         // Piplines
         //----------------------------------
