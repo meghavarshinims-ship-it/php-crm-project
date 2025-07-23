@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\ContactDocumentsController;
 use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
 use App\Http\Controllers\Api\ContactsExportController;
+use App\Http\Controllers\Api\ContactTagsController;
+use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\PiplineController;
@@ -89,10 +91,6 @@ Route::prefix('v1')->group(function () {
             // Get Price Ranges
             //----------------------------------
             Route::get('/price-ranges', 'getPriceRanges');
-
-            // Get Home Designs
-            //----------------------------------
-            Route::get('/home-designs', 'getHomeDesigns');
 
             // Get Realtors
             //----------------------------------
@@ -179,6 +177,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get('download-contact-demo', [ContactImportController::class, 'downloadDemo']);
 
+        // Home Designs
+        //----------------------------------
+        Route::apiResource("home-designs", HomeDeisgnController::class);
+
         // Import contacts
         //----------------------------------
         Route::post('import-contacts', [ContactImportController::class, 'import']);
@@ -198,6 +200,10 @@ Route::prefix('v1')->group(function () {
         // Delete Contact Documents
         //----------------------------------
         Route::delete("contact-documents/{contact}", [ContactDocumentsController::class, "removeDocuments"]);
+
+        // Update Contacts Tags
+        //----------------------------------
+        Route::post("contacts-tags", ContactTagsController::class);
 
         // Update Contacts Status
         //----------------------------------
