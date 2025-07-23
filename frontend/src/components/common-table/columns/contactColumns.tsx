@@ -142,8 +142,8 @@ export const getContactColumns = ({
       },
     },
     {
-      accessorKey: 'status',
-      header: ({ column }) => (<div className="font-bold text-[#64676E] cursor-pointer flex items-center gap-1" onClick={column.getToggleSortingHandler()}>Status {getSortIcon(column.getIsSorted())}</div>),
+      accessorKey: 'Priority',
+      header: () => (<div className="font-bold text-[#64676E] cursor-pointer flex items-center gap-1">Priority</div>),
       cell: ({ row }) => (
         <div className="font-semibold text-[#64676E]">{row.original.status}</div>
       ),

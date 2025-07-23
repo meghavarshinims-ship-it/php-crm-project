@@ -104,6 +104,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                 </button>
               </div>
             )}
+            <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit">Sample CSV format</span>
           </>
         )}
 
@@ -135,7 +136,6 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
             </Button>
           </div>
         )}
-
         <DialogFooter className="mt-6">
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>

@@ -26,6 +26,9 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const statusOptions = [
         { label: 'A - High', value: 'a-high' },
         { label: 'B - Medium', value: 'b-medium' },
+        { label: 'C - Low', value: 'c-low' },
+        { label: 'D - Hide', value: 'd-hide' },
+        { label: 'T - Transferred', value: 't-transferred' },
     ]
     const changeStatusOptions = [
         { label: 'Protect', value: 'protect' },
@@ -68,7 +71,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
             {/* Left: Search + Filters */}
             <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 
-                <MultiSelectDropdown label="Status" options={statusOptions} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
+                <MultiSelectDropdown label="Priority" options={statusOptions} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
                 <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj}/>
                 <MultiSelectDropdown label="" placeholder="Select" options={realtors} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
                 <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj}/>
