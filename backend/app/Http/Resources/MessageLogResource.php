@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class MessageLogResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            "id" => $this->id,
+            "loggable_id" => $this->loggable_id,
+            "loggable_type" => $this->loggable_type,
+            "type" => $this->type,
+            "to" => $this->to,
+            "message" => $this->message,
+            "status" => $this->status,
+            "response" => $this->response,
+
+            "loggable" => new ContactResource(
+                $this->loggable
+            ), 
+        ];
+    }
+}

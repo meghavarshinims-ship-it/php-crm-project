@@ -4,17 +4,23 @@ namespace App\Models\Tenant;
 
 use App\Builders\ContactBuilder;
 use App\Http\Requests\ContactRequest;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
-class Contact extends Model implements HasMedia
+class Contact extends Model implements HasMedia, AuditableContract
 {
-    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait;
+    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, Auditable;
 
     protected $connection = 'tenant';
 
@@ -24,6 +30,10 @@ class Contact extends Model implements HasMedia
     
     protected $hidden = [
         'password',
+    ];
+
+    protected $casts = [
+        'agent_assign_date' => 'date',
     ];
 
     public const GENDER_MALE = 'MALE';
@@ -47,9 +57,13 @@ class Contact extends Model implements HasMedia
             if ($contact->isForceDeleting()) {
                 $contact->tags()->detach();
                 $contact->communities()->detach();
-                $contact->cities()->detach();
                 $contact->regions()->detach();
                 $contact->homeDesigns()->detach();
+
+                DB::connection('tenant')
+                    ->table('contact_city')
+                    ->where('contact_id', $contact->id)
+                    ->delete();
             } else {
                 $contact->tags()->updateExistingPivot(
                     $contact->tags->pluck('id')->toArray(),
@@ -57,10 +71,6 @@ class Contact extends Model implements HasMedia
                 );
                 $contact->communities()->updateExistingPivot(
                     $contact->communities->pluck('id')->toArray(),
-                    ['deleted_at' => now()]
-                );
-                $contact->cities()->updateExistingPivot(
-                    $contact->cities->pluck('id')->toArray(),
                     ['deleted_at' => now()]
                 );
                 $contact->regions()->updateExistingPivot(
@@ -71,13 +81,24 @@ class Contact extends Model implements HasMedia
                     $contact->homeDesigns->pluck('id')->toArray(),
                     ['deleted_at' => now()]
                 );
+
+                DB::connection('tenant')
+                    ->table('contact_city')
+                    ->where('contact_id', $contact->id)
+                    ->update(['deleted_at' => now()]);
             }
         });
+    }
+
+    public function messageLogs()
+    {
+        return $this->morphMany(MessageLog::class, 'loggable');
     }
 
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('profile');
+        $this->addMediaCollection('documents');
     }
 
     public function getProfileAttribute()
@@ -89,6 +110,35 @@ class Contact extends Model implements HasMedia
         }
 
         return null;
+    }
+
+    public function getCitiesDataAttribute()
+    {
+        $cityIds = \DB::connection('tenant')->table('contact_city')
+            ->where('contact_id', $this->id)
+            ->pluck('city_id');
+
+        return City::whereIn('id', $cityIds)->get();
+    }
+
+    public function getDocumentsAttribute()
+    {
+        $data = $this->getMedia('documents');
+
+        $documents = [];
+
+        foreach ($data as $key => $document) {
+            $documents[$key]['id'] = $document->id;
+            $documents[$key]['type'] = $document->mime_type;
+            $documents[$key]['file_name'] = $document->file_name;
+            $documents[$key]['name'] = $document->name;
+            $documents[$key]['order_column'] = $document->order_column;
+            $documents[$key]['url'] = $document->getUrl();
+        }
+
+        return array_values(Arr::sort($documents, function ($value) {
+            return $value['order_column'];
+        }));
     }
 
     public function setPasswordAttribute($value)
@@ -123,6 +173,21 @@ class Contact extends Model implements HasMedia
     public function realtorInfo()
     {
         return $this->hasOne(RealtorInfo::class);
+    }
+
+    public function socialReference()
+    {
+        return $this->belongsTo(SocialReference::class);
+    }
+
+    public function agent()
+    {
+        return $this->belongsTo(Employee::class, "agent_id");
+    }
+
+    public function pipline()
+    {
+        return $this->belongsTo(Pipline::class);
     }
 
     public function tags()
@@ -214,6 +279,13 @@ class Contact extends Model implements HasMedia
                 ->toMediaCollection("profile");
         }
 
+        if ($request->hasFile('documents') && is_array($request->documents)) {
+            foreach ($request->documents as $key => $document) {
+                $contact->addMedia($document)
+                    ->toMediaCollection('documents');
+            }
+        }
+
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
             $contact->secondaryContact()->create($request->secondary_contacts);
         }
@@ -260,7 +332,19 @@ class Contact extends Model implements HasMedia
 
         // Cities
         if ($request->cities) {
-            $this->cities()->sync($request->cities);
+            DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
+
+            $data = [];
+            foreach ($request->cities as $cityId) {
+                $data[] = [
+                    'contact_id' => $this->id,
+                    'city_id' => $cityId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            DB::connection('tenant')->table('contact_city')->insert($data);
         }
 
         // Regions

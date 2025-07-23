@@ -4,12 +4,14 @@ namespace App\Models\Tenant;
 
 use App\Http\Requests\StatusRequest;
 use App\Traits\AuditableFieldsTrait;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Status extends Model
+class Status extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait;
+    use SoftDeletes, AuditableFieldsTrait, Auditable;
 
     protected $connection = 'tenant';
 

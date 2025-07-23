@@ -1,58 +1,38 @@
 <?php
 
-namespace App\Jobs;
+namespace App\Console\Commands;
 
-use App\Models\Tenant\Country;
-use App\Models\Tenant\State;
-use App\Models\Tenant\City;
-use Illuminate\Bus\Queueable;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
 
-class ImportCountryStateCityJob implements ShouldQueue
+class SyncCountryCityStateCommand extends Command
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
-    protected $databaseName;
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'sync-country-city-state';
 
     /**
-     * Create a new job instance.
+     * The console command description.
+     *
+     * @var string
      */
-    public function __construct($databaseName)
-    {
-        $this->databaseName = $databaseName;
-    }
+    protected $description = 'Fetch countries, states, and cities and insert them into the master mysql database';
 
     /**
-     * Execute the job.
+     * Execute the console command.
      */
-    public function handle(): void
+    public function handle()
     {
-        // 🔧 Set tenant connection's database dynamically
-        config(['database.connections.tenant.database' => $this->databaseName]);
+        $this->info('🚀 Starting country, state, city sync...');
 
-        // 🔧 Ensure default connection is tenant
-        config(['database.default' => 'tenant']);
-
-        // 🔧 Purge and reconnect to apply new database selection
-        DB::purge('tenant');
-        DB::reconnect('tenant');
-
-        // ✅ Test DB connection before proceeding
-        try {
-            DB::connection('tenant')->getPdo();
-            \Log::info('✅ Connected to tenant database: ' . $this->databaseName);
-        } catch (\Exception $e) {
-            \Log::error('❌ Failed to connect to tenant database: ' . $this->databaseName . ' | Error: ' . $e->getMessage());
-            return;
-        }
-
-        // 🔧 Increase execution time if needed
-        ini_set('max_execution_time', 300);
+        // 🔧 Increase execution time limit
+        ini_set('max_execution_time', 600); // 10 minutes
 
         // 📝 Countries to import
         $countries = [
@@ -68,12 +48,14 @@ class ImportCountryStateCityJob implements ShouldQueue
                 ['iso_code' => $countryData['iso_code']]
             );
 
+            $this->info('✅ Imported country: ' . $country->name);
+
             $response = Http::timeout(30)->post('https://countriesnow.space/api/v0.1/countries/states', [
                 'country' => $countryData['name'],
             ]);
 
             if ($response->failed()) {
-                \Log::error('❌ Failed to fetch states for ' . $countryData['name']);
+                $this->error('❌ Failed to fetch states for ' . $countryData['name']);
                 continue;
             }
 
@@ -90,13 +72,15 @@ class ImportCountryStateCityJob implements ShouldQueue
                     ]
                 );
 
+                $this->info('  🔄 Imported state: ' . $state->name);
+
                 $cityResponse = Http::timeout(30)->post('https://countriesnow.space/api/v0.1/countries/state/cities', [
                     'country' => $countryData['name'],
                     'state' => $stateItem['name'],
                 ]);
 
                 if ($cityResponse->failed()) {
-                    \Log::error('❌ Failed to fetch cities for state: ' . $stateItem['name']);
+                    $this->error('❌ Failed to fetch cities for state: ' . $stateItem['name']);
                     continue;
                 }
 
@@ -109,10 +93,12 @@ class ImportCountryStateCityJob implements ShouldQueue
                             'name' => $cityName,
                         ]);
                     }
+
+                    $this->info('    🏙️ Imported ' . count($cities) . ' cities for state: ' . $state->name);
                 }
             }
         }
 
-        \Log::info('🎉 Country, State, City import completed for tenant database: ' . $this->databaseName);
+        $this->info('🎉 Country, State, City import completed successfully!');
     }
 }

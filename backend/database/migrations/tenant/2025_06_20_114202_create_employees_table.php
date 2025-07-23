@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->string('work_phone_no')->nullable();
             $table->unsignedBigInteger('country_id');
             $table->unsignedBigInteger('state_id');
-            $table->string('city');
+            $table->unsignedBigInteger('city_id');
             $table->string('address');
             $table->string('employee_id')->unique();
             $table->string('profile_picture')->nullable();
@@ -53,8 +53,8 @@ return new class extends Migration {
             // Foreign keys
 
             $table->foreign('role_id')->references('id')->on('roles')->onDelete('set null');
-            $table->foreign('country_id')->references('id')->on('countries')->onDelete('restrict');
-            $table->foreign('state_id')->references('id')->on('states')->onDelete('restrict');
+            // $table->foreign('country_id')->references('id')->on('countries')->onDelete('restrict');
+            // $table->foreign('state_id')->references('id')->on('states')->onDelete('restrict');
 
 
         });
