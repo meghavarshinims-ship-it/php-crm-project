@@ -1,0 +1,135 @@
+// import { useState } from "react"
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+} from "@/components/ui/form"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ChevronDown } from "lucide-react"
+import { CustomFormMessage } from "./FormMessage"
+import type { FieldError, UseFormReturn } from "react-hook-form"
+import type { Contact } from "@/types/contact"
+
+interface SelectOption {
+  label: string
+  value: string
+}
+
+interface MultiSelectFieldProps {
+  name: keyof Contact
+  label: string
+  placeholder: string
+  options: SelectOption[]
+  form: UseFormReturn<Contact>
+  openDropdown: keyof Contact | null
+  setOpenDropdown: (name: keyof Contact | null) => void
+}
+
+export const MultiSelectField = ({
+  name,
+  label,
+  placeholder,
+  options,
+  form,
+  openDropdown,
+  setOpenDropdown,
+}: MultiSelectFieldProps) => {
+  const isOpen = openDropdown === name
+
+  return (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field, fieldState: { error } }) => {
+        const selectedValues: string[] = Array.isArray(field.value)
+          ? field.value
+          : []
+
+        const toggleOption = (value: string) => {
+          const updatedValues = selectedValues.includes(value)
+            ? selectedValues.filter((v) => v !== value)
+            : [...selectedValues, value]
+          field.onChange(updatedValues)
+        }
+
+        const handleButtonClick = (e: React.MouseEvent) => {
+          e.preventDefault()
+          e.stopPropagation()
+          setOpenDropdown(isOpen ? null : name)
+        }
+        // const selectedLabels = options
+        //     .filter(opt => selectedValues.includes(opt.value))
+        //     .map(opt => opt.label)
+        //     .join(', ') || 'Select options'
+        const getDisplayText = () => {
+          if (selectedValues.length === 0) return placeholder
+          if (selectedValues.length === 1)
+            return (
+              options.find((opt) => opt.value === selectedValues[0])?.label ||
+              ""
+            )
+          return `${selectedValues.length} selected`
+        }
+
+        return (
+          <FormItem className="relative">
+            <FormLabel className="text-foreground font-normal">
+              {label.replace("*", "")}
+              {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
+            </FormLabel>
+
+            <FormControl>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleButtonClick}
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${
+                    error
+                      ? "border-destructive focus:border-destructive"
+                      : "border-input"
+                  }`}
+                >
+                  <span
+                    className={
+                      selectedValues.length === 0
+                        ? "text-muted-foreground text-sm"
+                        : ""
+                    }
+                  >
+                    <span className="text-sm">{getDisplayText()}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {options.map((option) => (
+                      <div
+                        key={option.value}
+                        className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
+                      >
+                        <Checkbox
+                          checked={selectedValues.includes(option.value)}
+                          className="mr-2 text-sm"
+                          onCheckedChange={() => toggleOption(option.value)}
+                        />
+                        <span className="text-sm">{option.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </FormControl>
+
+            <CustomFormMessage error={error as FieldError} />
+          </FormItem>
+        )
+      }}
+    />
+  )
+}

@@ -1,4 +1,4 @@
-export  interface Contact  {
+export interface Contact {
   firstName: string
   lastName: string
   email: string
@@ -9,6 +9,7 @@ export  interface Contact  {
   password: string
   address: string
   officeNo: string
+  country: string
   city: string
   state: string
   zipCode: string
@@ -16,9 +17,9 @@ export  interface Contact  {
   preferredRegion: string[]
   preferredHomeDesign: string[]
   priceRange: string
-  tag: string
+  tag: string[]
   preferredCities: string[]
-  financialFit: string
+  financialFit: boolean
   secondaryFirstName: string
   secondaryLastName: string
   secondaryEmail: string
@@ -35,4 +36,5 @@ export  interface Contact  {
   isPreferredRealtor: boolean
   SellThrough: boolean
   LeaseThrough: boolean
+  status: string
 }
