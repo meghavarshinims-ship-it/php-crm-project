@@ -4,15 +4,20 @@ namespace App\Models\Tenant;
 
 use App\Builders\CommunityBuilder;
 use App\Http\Requests\CommunityRequest;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
-class Community extends Model implements HasMedia
+class Community extends Model implements HasMedia, AuditableContract
 {
-    use SoftDeletes, InteractsWithMedia, AuditableFieldsTrait;
+    use SoftDeletes, InteractsWithMedia, AuditableFieldsTrait, Auditable;
 
     protected $connection = 'tenant';
 

@@ -15,7 +15,7 @@ class CommunityExportController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $fileName = 'contacts-' . now()->format('d-m-y-h_i_s');
+        $fileName = 'community-' . now()->format('d-m-y-h_i_s');
 
         $communities = Community::latest()->get();
 

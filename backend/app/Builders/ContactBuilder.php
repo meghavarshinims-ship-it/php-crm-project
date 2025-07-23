@@ -31,6 +31,16 @@ class ContactBuilder extends Builder
         return $this->orderBy($orderByField, $orderBy);
     }
 
+    public function whereSellThrough($sellThrough)
+    {
+        $this->where('sell_through', (bool) $sellThrough);
+    }
+
+    public function whereLeaseThrough($leaseThrough)
+    {
+        $this->where('lease_through', (bool) $leaseThrough);
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
@@ -42,6 +52,14 @@ class ContactBuilder extends Builder
         if ($filters->get('order_by_field')) {
             $orderBy = $filters->get('order_by') ?? 'desc';
             $this->whereOrder($filters->get('order_by_field'), $orderBy);
+        }
+
+        if ($filters->get('sell_through')) {
+            $this->whereSellThrough($filters->get('sell_through'));
+        }
+
+        if ($filters->get('lease_through')) {
+            $this->whereLeaseThrough($filters->get('lease_through'));
         }
 
         return $this;

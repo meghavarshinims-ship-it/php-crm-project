@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PriorityEnum;
 use App\Models\Tenant\Contact;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
@@ -32,13 +33,44 @@ return new class extends Migration {
             $table->string('home_phone_no')->nullable();
             $table->text('address')->nullable();
             $table->string("office_no")->nullable();
-            $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('country_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
+            $table->unsignedBigInteger('city_id')->nullable();
+            // $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
+            // $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
+            // $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('price_range_id')->nullable()->constrained()->onDelete('cascade');
             $table->string("zip_code")->nullable();
             $table->boolean("financial_fit")->nullable();
+            $table->text('description')->nullable();
+            $table->text('home_type')->nullable();
+            $table->foreignId('social_reference_id')->nullable()->constrained()->onDelete('cascade');
+            $table->dateTime("project_deadline")->nullable();
+            $table->string("bedrooms")->nullable();
+            $table->string("job_title")->nullable();
+            $table->string("facebook_url")->nullable();
+            $table->string("instagram_url")->nullable();
+            $table->string("linkedin_url")->nullable();
+            $table->dateTime("estimated_move_in")->nullable();
+            $table->text('additional_information')->nullable();
+            $table->text('no_of_people')->nullable();
+            $table->string('business_email')->nullable();
+            $table->boolean('is_email_subscribed')->default(true);
+            $table->boolean('is_message_subscribed')->default(true);
+            $table->string("business_name")->nullable();
+            $table->dateTime("first_contact_date")->nullable();
+            $table->dateTime("second_contact_date")->nullable();
+            $table->boolean('currently_renting')->nullable();
+            $table->string('no_of_children')->nullable();
+            $table->foreignId('pipline_id')->nullable()->constrained()->onDelete('cascade');
+            $table->boolean('send_whatsapp_sms')->default(true);
+            $table->boolean('send_sms')->default(true);
+            $table->string('priority')->default(PriorityEnum::PRIORITY_HIGH);
+            $table->unsignedBigInteger('agent_id')->nullable();
+            $table->dateTime("agent_assign_date")->nullable();
+
             $table->defaultAuditColumns();
+            $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
         });
 
         // Secondary contacts table
@@ -72,7 +104,8 @@ return new class extends Migration {
         Schema::create('contact_city', function (Blueprint $table) {
             $table->id();
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
-            $table->foreignId('city_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('city_id');
+            // $table->foreignId('city_id')->constrained()->onDelete('cascade');
             $table->timestamps();
             $table->timestamp("deleted_at")->nullable();
         });
