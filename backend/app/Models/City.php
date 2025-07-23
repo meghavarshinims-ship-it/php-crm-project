@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Models\Tenant;
+namespace App\Models;
 
+use App\Models\Tenant\Contact;
 use Illuminate\Database\Eloquent\Model;
 
 class City extends Model
 {
-    protected $connection = 'tenant';
+    protected $connection = 'mysql';
 
     protected $guarded = [
         "id"

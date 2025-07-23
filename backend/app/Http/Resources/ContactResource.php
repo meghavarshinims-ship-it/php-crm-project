@@ -35,7 +35,44 @@ class ContactResource extends JsonResource
             "status" => $this->status,
             "sell_through" => $this->sell_through,
             "lease_through" => $this->lease_through,
+            "description" => $this->description,
+            "home_type" => $this->home_type,
+            "social_reference_id" => $this->social_reference_id,
+            "project_deadline" => $this->project_deadline,
+            "bedrooms" => $this->bedrooms,
+            "job_title" => $this->job_title,
+            "facebook_url" => $this->facebook_url,
+            "instagram_url" => $this->instagram_url,
+            "linkedin_url" => $this->linkedin_url,
+            "estimated_move_in" => $this->estimated_move_in,
+            "additional_information" => $this->additional_information,
+            "no_of_people" => $this->no_of_people,
+            "business_email" => $this->business_email,
+            "is_email_subscribed" => $this->is_email_subscribed,
+            "is_message_subscribed" => $this->is_message_subscribed,
+            "business_name" => $this->business_name,
+            "first_contact_date" => $this->first_contact_date,
+            "second_contact_date" => $this->second_contact_date,
+            "currently_renting" => $this->currently_renting,
+            "no_of_children" => $this->no_of_children,
+            'documents' => $this->documents,
+            "pipline_id" => $this->pipline_id, 
+            "send_whatsapp_sms" => $this->send_whatsapp_sms,
+            "send_sms" => $this->send_sms,
+            "priority" => $this->priority,
+            "agent_id" => $this->agent_id,
+            "agent_assign_date" => $this->agent_assign_date,
+            "formatted_agent_assign_date" => $this->agent_assign_date ? $this->agent_assign_date->format('F d, Y') : null,
 
+            "agent" => new EmployeeResource(
+                $this->agent
+            ),
+            "pipline" => new PiplineResource(
+                $this->pipline
+            ),
+            "socialReference" => new SocialReferenceResource(
+                $this->socialReference
+            ),
             "secondaryContact" => new SecondaryContactResource(
                 $this->secondaryContact
             ),
@@ -55,7 +92,7 @@ class ContactResource extends JsonResource
                 $this->priceRange
             ),
             'cities' => CityResource::collection(
-                $this->cities
+                $this->cities_data
             ),
             'tags' => TagResource::collection(
                 $this->tags

@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ContactHomeTypeEnum;
+use App\Enums\PriorityEnum;
+use App\Enums\SecondaryContactRealtionshipEnum;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,59 +35,106 @@ class ContactRequest extends FormRequest
             "email" => [
                 "nullable",
                 "email:rfc,dns",
-                Rule::unique("tenant.contacts", "email"),
+                Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
             "phone_no" => [
                 "nullable",
                 "min:5",
-                "regex:/^([0-9\s\-\+\(\)]*)$/",
+                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
             "sell_through" => ["nullable", "boolean"],
             "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
-            "home_phone_no" => ["required", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
+            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             "address" => ["nullable", "string", "max:500"],
             "office_no" => ["required", "string", "max:30"],
-            "city_id" => ["nullable", Rule::exists("tenant.cities", "id")],
-            "country_id" => ["nullable", Rule::exists("tenant.countries", "id")],
-            "state_id" => ["nullable", Rule::exists("tenant.states", "id")],
+            "city_id" => ["nullable", Rule::exists("cities", "id")],
+            "country_id" => ["nullable", Rule::exists("countries", "id")],
+            "state_id" => ["nullable", Rule::exists("states", "id")],
             "zip_code" => ["nullable", "string", "max:30"],
-            "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")],
+            "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
             "financial_fit" => ["nullable", "boolean"],
+            "description" => ["nullable"],
+            "home_type" => ["nullable", Rule::in([
+                ContactHomeTypeEnum::HOME_TYPE_APPARTMENT,
+                ContactHomeTypeEnum::HOME_TYPE_SINGLE_HOME,
+                ContactHomeTypeEnum::HOME_TYPE_COTTAGE_HOME,
+            ])],
+            "social_reference_id" => ["nullable", Rule::exists("tenant.social_references", "id")->whereNull("deleted_at")],
+            'project_deadline' => ['nullable', 'date'],
+            "bedrooms" => ["nullable"],
+            "job_title" => ["nullable"],
+            "facebook_url" => ["nullable", "url"],
+            "instagram_url" => ["nullable", "url"],
+            "linkedin_url" => ["nullable", "url"],
+            "estimated_move_in" => ['nullable', 'date'],
+            "additional_information" => ["nullable"],
+            "no_of_people" => ["nullable", 'integer'],
+            "business_email" => [
+                "nullable",
+                "email:rfc,dns"
+            ],
+            "is_email_subscribed" => ["nullable", "boolean"],
+            "is_message_subscribed" => ["nullable", "boolean"],
+            "first_contact_date" => ["nullable", 'date'],
+            "second_contact_date" => ["nullable", 'date'],
+            "currently_renting" => ["nullable", "boolean"],
+            "no_of_children" => ["nullable", 'integer'],
+            "pipline_id" => ["nullable", Rule::exists("tenant.piplines", "id")->whereNull("deleted_at")],
+            "send_whatsapp_sms" => ["nullable", "boolean"],
+            "send_sms" => ["nullable", "boolean"],
+            "priority" => ["nullable", Rule::in([
+                PriorityEnum::PRIORITY_HIGH,
+                PriorityEnum::PRIORITY_MEDIUM,
+                PriorityEnum::PRIORITY_LOW,
+                PriorityEnum::PRIORITY_HIDE,
+                PriorityEnum::PRIORITY_TRANSFERRED,
+            ])],
 
             'communities' => ["nullable", "array"],
-            'communities.*' => ["nullable", Rule::exists("tenant.communities", "id")],
+            'communities.*' => ["nullable", Rule::exists("tenant.communities", "id")->whereNull("deleted_at")],
 
             'tags' => ["nullable", "array"],
-            'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")],
+            'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
 
             'cities' => ["nullable", "array"],
-            'cities.*' => ["nullable", Rule::exists("tenant.cities", "id")],
+            'cities.*' => ["nullable", Rule::exists("cities", "id")],
 
             'regions' => ["nullable", "array"],
-            'regions.*' => ["nullable", Rule::exists("tenant.regions", "id")],
+            'regions.*' => ["nullable", Rule::exists("tenant.regions", "id")->whereNull("deleted_at")],
 
             'home_designs' => ["nullable", "array"],
-            'home_designs.*' => ["nullable", Rule::exists("tenant.home_designs", "id")],
+            'home_designs.*' => ["nullable", Rule::exists("tenant.home_designs", "id")->whereNull("deleted_at")],
 
             //Secondary contacts
             "secondary_contacts" => ["nullable", "array"],
             "secondary_contacts.first_name" => ["required_with:secondary_contacts.*.last_name", "string", "max:255"],
             "secondary_contacts.last_name" => ["required_with:secondary_contacts.*.first_name", "string", "max:255"],
-            "secondary_contacts.relationship" => ["nullable", "string", "max:50"],
+            "secondary_contacts.relationship" => ["nullable", Rule::in([
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_SPOUSE,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_CHILD,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_PARENT,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_GRANDPARENT,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_FRIEND,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_FIANCEE,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_PARTNER,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_REALTOR,
+                SecondaryContactRealtionshipEnum::RELATIONSHIP_OTHER,
+            ])],
             "secondary_contacts.email" => ["nullable", "email:rfc,dns"],
-            "secondary_contacts.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
+            "secondary_contacts.mobile_no" => ["nullable", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             
             //Realtor Infos
             "realtor_infos" => ["nullable", "array"],
             "realtor_infos.is_preferred_realtor" => ["nullable", "boolean"],
-            "realtor_infos.realtor_id" => ["nullable", Rule::exists("tenant.realtors", "id")],
+            "realtor_infos.realtor_id" => ["nullable", Rule::exists("tenant.realtors", "id")->whereNull("deleted_at")],
             "realtor_infos.first_name" => ["nullable", "string", "max:255"],
             "realtor_infos.last_name" => ["nullable", "string", "max:255"],
             "realtor_infos.brokerage" => ["nullable", "string", "max:255"],
             "realtor_infos.email" => ["nullable", "email:rfc,dns"],
-            "realtor_infos.mobile_no" => ["nullable", "min:5", "regex:/^([0-9\s\-\+\(\)]*)$/"],
+            "realtor_infos.mobile_no" => ["nullable", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
         ];
 
@@ -94,6 +145,11 @@ class ContactRequest extends FormRequest
                 'mimes:jpg,png',
                 'max:2048'
             ];
+            $rules["documents.*"] = [
+                'nullable',
+                'file',
+                'max:2048'
+            ];
         }
 
         if ($this->isMethod('PUT')) {
@@ -102,6 +158,12 @@ class ContactRequest extends FormRequest
                 'email:rfc,dns',
                 Rule::unique('tenant.contacts')
                     ->ignore($this->route('contact')->id),
+            ];
+
+            $rules['phone_no'] = [
+                "nullable",
+                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
 
@@ -120,6 +182,9 @@ class ContactRequest extends FormRequest
 
     public function getContactPayload()
     {
+        $user = $this->user();
+        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+
         return collect($this->validated())
             ->only([
                 "first_name",
@@ -141,6 +206,33 @@ class ContactRequest extends FormRequest
                 "status",
                 "sell_through",
                 "lease_through",
+                "description",
+                "home_type",
+                "social_reference_id",
+                "project_deadline",
+                "bedrooms",
+                "job_title",
+                "facebook_url",
+                "instagram_url",
+                "linkedin_url",
+                "estimated_move_in",
+                "additional_information",
+                "no_of_people",
+                "business_email",
+                "is_email_subscribed",
+                "is_message_subscribed",
+                "first_contact_date",
+                "second_contact_date",
+                "currently_renting",
+                "no_of_children",
+                "pipline_id",
+                "send_whatsapp_sms",
+                "send_sms",
+                "priority"
+            ])
+            ->merge([
+                "agent_id" => $checkEmployee ? $user->id : null,
+                "agent_assign_date" => $checkEmployee ? now() : null,
             ])
             ->toArray();
     }

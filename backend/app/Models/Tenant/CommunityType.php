@@ -6,10 +6,12 @@ use App\Http\Requests\CommunityTypeRequest;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
-class CommunityType extends Model
+class CommunityType extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait;
+    use SoftDeletes, AuditableFieldsTrait, Auditable;
 
     protected $connection = 'tenant';
 
