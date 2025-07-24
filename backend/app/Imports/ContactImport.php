@@ -25,7 +25,7 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
             // Split name into first and last name
             $names = explode(' ', $row['name'], 2);
             $first_name = $names[0];
-            $last_name = $names[1] ?? '';
+            $last_name = $names[1] ?? $names[0];
 
             // Find agent by email
             $agent_id = null;

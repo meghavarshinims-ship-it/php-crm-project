@@ -33,12 +33,44 @@ class ContactBuilder extends Builder
 
     public function whereSellThrough($sellThrough)
     {
-        $this->where('sell_through', (bool) $sellThrough);
+        $this->where('sell_through', $sellThrough);
     }
 
     public function whereLeaseThrough($leaseThrough)
     {
-        $this->where('lease_through', (bool) $leaseThrough);
+        $this->where('lease_through', $leaseThrough);
+    }
+
+    public function wherePriorities($priorites)
+    {
+        $this->whereIn('priority', explode(',', $priorites));
+    }
+
+    public function whereRealtor($realtorId)
+    {
+        return $this->whereHas('realtorInfo', function ($query) use ($realtorId) {
+            $query->where('realtor_id', $realtorId);
+        });
+    }
+
+    public function whereFirstName($firstName)
+    {
+        $this->where('first_name', $firstName);
+    }
+
+    public function whereLastName($lastName)
+    {
+        $this->where('last_name', $lastName);
+    }
+
+    public function whereEmail($email)
+    {
+        $this->where('email', $email);
+    }
+
+    public function wherePhoneNo($phoneNo)
+    {
+        $this->where('phone_no', $phoneNo);
     }
 
     public function applyFilters(array $filters)
@@ -54,12 +86,36 @@ class ContactBuilder extends Builder
             $this->whereOrder($filters->get('order_by_field'), $orderBy);
         }
 
-        if ($filters->get('sell_through')) {
+        if ($filters->has('sell_through')) {
             $this->whereSellThrough($filters->get('sell_through'));
         }
 
-        if ($filters->get('lease_through')) {
+        if ($filters->has('lease_through')) {
             $this->whereLeaseThrough($filters->get('lease_through'));
+        }
+
+        if ($filters->get('priorites')) {
+            $this->wherePriorities($filters->get('priorites'));
+        }
+
+        if ($filters->get('realtor')) {
+            $this->whereRealtor($filters->get('realtor'));
+        }
+
+        if ($filters->get('first_name')) {
+            $this->whereFirstName($filters->get('first_name'));
+        }
+
+        if ($filters->get('last_name')) {
+            $this->whereLastName($filters->get('last_name'));
+        }
+
+        if ($filters->get('email')) {
+            $this->whereEmail($filters->get('email'));
+        }
+
+        if ($filters->get('phone_no')) {
+            $this->wherePhoneNo($filters->get('phone_no'));
         }
 
         return $this;
