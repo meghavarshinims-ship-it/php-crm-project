@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -226,6 +227,12 @@ Route::prefix('v1')->group(function () {
         // Update Contact Profile picture
         //----------------------------------
         Route::post("contact-profile-picture/{contact}", [ContactsController::class, "updateProfilePicture"]);
+
+        // Calls endpoints
+        //----------------------------------
+        Route::post('/calls/make', [CallController::class, 'makeCall']);
+        Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+        Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
     });
 });
 // Handle preflight requests
