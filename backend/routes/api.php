@@ -16,11 +16,13 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
+use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PiplineController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
+use App\Http\Controllers\Api\TasksController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -188,6 +190,14 @@ Route::prefix('v1')->group(function () {
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
+
+        // Notes
+        //----------------------------------
+        Route::apiResource("notes", NotesController::class);
+
+        // Tasks
+        //----------------------------------
+        Route::apiResource("tasks", TasksController::class);
 
         // Contacts Routes
         //----------------------------------

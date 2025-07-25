@@ -2,19 +2,49 @@
 
 namespace App\Models\Tenant;
 
+use App\Builders\NoteBuilder;
+use App\Http\Requests\NoteRequest;
+use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
-class Note extends Model
+class Note extends Model implements AuditableContract
 {
+    use SoftDeletes, AuditableFieldsTrait, Auditable;
+
     protected $connection = 'tenant';
 
-    protected $fillable = [
-        'contact_id',
-        'note',
+    protected $guarded = [
+        'id',
     ];
+
+    public function newEloquentBuilder($builder)
+    {
+        return new NoteBuilder($builder);
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Switch connection dynamically if not already switched
+        $this->setConnection('tenant');
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
 
     public function contact()
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    public static function createFromRequest(NoteRequest $request)
+    {
+        return self::create($request->validated());
+    }
+
+    public function updateFromRequest(NoteRequest $request)
+    {
+        return $this->update($request->validated());
     }
 }
