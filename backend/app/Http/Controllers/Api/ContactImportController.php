@@ -14,7 +14,7 @@ class ContactImportController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:csv',
+            'file' => 'required|file|mimes:csv,txt',
         ]);
 
         $import = new ContactImport;

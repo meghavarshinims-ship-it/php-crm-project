@@ -14,11 +14,10 @@ class ContactTagsController extends Controller
      */
     public function __invoke(ContactTagRequest $request)
     {
-        $contacts = Contact::whereIn("id", $request->ids)->get();
-
-        $contacts->map(function ($contact) use ($request) {
-            $contact->tags()->sync($request->tags);
-        });
+        foreach ($request->data as $item) {
+            $contact = Contact::find($item['id']);
+            $contact?->tags()->sync($item['tags']);
+        }
 
         return apiResponse(200, "Tags updated successfully");
     }
