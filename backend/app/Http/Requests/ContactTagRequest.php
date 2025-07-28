@@ -23,11 +23,16 @@ class ContactTagRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ids' => ["required", "array"],
-            'ids.*' => ["required", Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")],
-
-            'tags' => ["required", "array"],
-            'tags.*' => ["required", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
+            'data' => ['required', 'array'],
+            'data.*.id' => [
+                'required',
+                Rule::exists('tenant.contacts', 'id')->whereNull('deleted_at')
+            ],
+            'data.*.tags' => ['required', 'array'],
+            'data.*.tags.*' => [
+                'required',
+                Rule::exists('tenant.tags', 'id')->whereNull('deleted_at')
+            ],
         ];
     }
 }

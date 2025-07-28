@@ -4,9 +4,9 @@ namespace App\Enums;
 
 enum PriorityEnum: string
 {
-    case PRIORITY_HIGH = 'A - High';
-    case PRIORITY_MEDIUM = 'B - Medium';
-    case PRIORITY_LOW = 'C - Low';
-    case PRIORITY_HIDE = 'D - Hide';
-    case PRIORITY_TRANSFERRED = 'T - Transferred';
+    case PRIORITY_HIGH = 'A-HIGH';
+    case PRIORITY_MEDIUM = 'B-MEDIUM';
+    case PRIORITY_LOW = 'C-LOW';
+    case PRIORITY_HIDE = 'D-HIDE';
+    case PRIORITY_TRANSFERRED = 'T-TRANSFERRED';
 }
