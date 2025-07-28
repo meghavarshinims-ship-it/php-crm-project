@@ -344,7 +344,6 @@ function AddContact(): React.ReactElement {
 
       const response = await createContact(formData);
       form.reset()
-      console.log('Success:', response)
       navigate({ to: `/${identifier}/contacts/` })
     } catch (err) {
       console.error('Form submission failed:', err)

@@ -1,4 +1,5 @@
 export interface Contact {
+  id: number
   firstName: string
   lastName: string
   email: string
@@ -38,4 +39,135 @@ export interface Contact {
   LeaseThrough: boolean
   status: string
   priority: string
+}
+export interface FormattedContact {
+  id: number
+  name: string
+  email: string
+  phone: string
+  tags: { id: number; name: string }[]
+  agent: {
+    name: string
+    avatar: string
+  }
+  date: string
+  privateProfile: boolean
+  priority: string
+}
+
+export interface RawContact {
+  id: number
+  first_name: string
+  last_name: string
+  gender: 'MALE' | 'FEMALE' | string
+  nick_name: string
+  email: string
+  phone_no: string
+  home_phone_no: string
+  address: string | null
+  office_no: string
+  city_id: number
+  country_id: number
+  state_id: number
+  zip_code: string
+  price_range_id: number
+  financial_fit: number
+  profile: string
+  status: 'UNPROTECT' | 'PROTECT' | string
+  sell_through: number
+  lease_through: number
+  description: string
+  home_type: string
+  social_reference_id: number
+  project_deadline: string
+  bedrooms: string
+  job_title: string
+  facebook_url: string
+  instagram_url: string
+  linkedin_url: string
+  estimated_move_in: string
+  additional_information: string
+  no_of_people: string
+  business_email: string
+  is_email_subscribed: number
+  is_message_subscribed: number
+  business_name: string | null
+  first_contact_date: string
+  second_contact_date: string
+  currently_renting: number
+  no_of_children: string
+  documents: any[]
+  pipline_id: number | null
+  send_whatsapp_sms: number
+  send_sms: number
+  priority: string
+  agent_id: number | null
+  agent_assign_date: string | null
+  formatted_agent_assign_date: string | null
+  agent: any
+  pipline: any
+
+  socialReference: {
+    id: number
+    name: string
+  }
+
+  secondaryContact: {
+    id: number
+    contact_id: number
+    first_name: string
+    last_name: string
+    relationship: string
+    email: string
+    mobile_no: string
+  }
+
+  realtorInfo: {
+    id: number
+    realtor_id: number | null
+    contact_id: number
+    is_preferred_realtor: number
+    first_name: string
+    last_name: string
+    phone_no: string | null
+    email: string
+    brokerage: string
+    comment: string
+    realtor: any
+  }
+
+  city: {
+    id: number
+    state_id: number
+    name: string
+  }
+
+  country: {
+    id: number
+    name: string
+    iso_code: string
+  }
+
+  state: {
+    id: number
+    country_id: number
+    name: string
+    iso_code: string | null
+  }
+
+  priceRange: {
+    id: number
+    range: string
+  }
+
+  cities: {
+    id: number
+    state_id: number
+    name: string
+  }[]
+
+  tags: any[]
+  communities: any[]
+  regions: any[]
+  homeDesigns: any[]
 }

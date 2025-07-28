@@ -23,12 +23,12 @@ import { Button } from '../ui/button'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
-    data: TData[]
+    data: TData[] | any[]
 }
 
 
 type CustomFooterProps<T> = {
-  table: TableType<T>
+    table: TableType<T>
 }
 
 function CustomFooter<T>({ table }: CustomFooterProps<T>) {
@@ -117,7 +117,7 @@ export function CommonTable<TData extends RowData>({
                                     <TableCell key={cell.id} className={`${cell.column.id === "name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
-                                ))}
+                                    ))}
                             </TableRow>
                         ))}
                     </TableBody>

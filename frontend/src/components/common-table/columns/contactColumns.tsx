@@ -14,7 +14,7 @@ interface ContactColumnOptions {
   allSelected: boolean
   toggleSelectAll: () => void
   setOpenShowAllTags: (open: boolean) => void
-  setTagsData: (data: string[]) => void
+  setTagsData: (data: { id: number, name: string }[]) => void
   setOpenDelete: (open: boolean) => void
   navigate: (path: string) => void,
   identifier: string | undefined
@@ -25,7 +25,7 @@ export const getSortIcon = (
 ): React.ReactNode => {
   if (sort === 'asc') return <ArrowUp className="ml-2 w-4 h-4" />
   if (sort === 'desc') return <ArrowDown className="ml-2 w-4 h-4" />
-  return <ArrowDownUpIcon className="ml-2 w-4 h-4" /> 
+  return <ArrowDownUpIcon className="ml-2 w-4 h-4" />
 }
 
 export const getContactColumns = ({
@@ -118,21 +118,22 @@ export const getContactColumns = ({
         return (
           <div className="space-x-1 flex items-center">
             {tags.slice(0, 3).map((tag, i) => (
-              <span
-                key={i}
-                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
-              >
-                <span className="pr-1 text-lg scale-[1.2]">•</span>
-                <span className="font-semibold text-xs">{tag}</span>
-              </span>
-            ))}
+                <span
+                  key={i}
+                  className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+                >
+                  <span className="pr-1 text-lg scale-[1.2]">•</span>
+                  <span className="font-semibold text-xs">{tag.name}</span>
+                </span>
+              )
+            )}
             {tags.length > 3 && (
-              <span 
-              className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]" 
-              onClick={() => {
-                setOpenShowAllTags(true)
-                setTagsData(tags)
-              }}
+              <span
+                className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
+                onClick={() => {
+                  setOpenShowAllTags(true)
+                  setTagsData(tags)
+                }}
               >
                 +{tags.length - 3}
               </span>
@@ -145,7 +146,7 @@ export const getContactColumns = ({
       accessorKey: 'Priority',
       header: () => (<div className="font-bold text-[#64676E] cursor-pointer flex items-center gap-1">Priority</div>),
       cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">{row.original.status}</div>
+        <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
       ),
     },
     {
@@ -204,7 +205,7 @@ export const getContactColumns = ({
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0 right-0 absolute">
               <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={()=>navigate(`/${identifier}/contacts/addContact`)}>
+                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => navigate(`/${identifier}/contacts/addContact`)}>
                   <Edit className="w-4 h-4" />
                   <span className="text-sm font-bold">Edit</span>
                 </div>

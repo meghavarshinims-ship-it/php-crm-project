@@ -1,10 +1,21 @@
 import axios from 'axios'
 import { Contact } from '@/types/contact'
 
-const API_URL = 'http://localhost/crm/backend/public/api/v1'
+// const API_URL = 'http://localhost/crm/backend/public/api/v1' //For development
+// const API_URL = 'https://api.archesconstructioncrm.com/api/v1' //For production
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1';
 
-export const getContacts = async (): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`)
+// export const getContacts = async (): Promise<Contact[]> => {
+//   const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`)
+//   return data.data
+// }
+export const getContacts = async (params?: Record<string, string>): Promise<Contact[]> => {
+  const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    params,
+  })
   return data.data
 }
 
@@ -69,3 +80,28 @@ export const getRelationships = async () => {
   const { data } = await axios.get(`${API_URL}/relationships`);
   return data.data;
 };
+
+export const changeStatus = async (body: {status: string, ids: number[]}) => {
+  const { data } = await axios.post(`${API_URL}/contacts-status`, body);
+  return data.data;
+};
+
+export const getPriorities = async () => {
+  const { data } = await axios.get(`${API_URL}/priorities`);
+  return data.data;
+};
+
+export const createTag = async (name: string) => {
+  const { data } = await axios.post(`${API_URL}/tags`, { name });
+  return data.data;
+}
+
+export const updateContact = async (id: number, body: any) => {
+  const { data } = await axios.put(`${API_URL}/contacts/${id}`, body);
+  return data.data;
+}
+
+export const updateContactTags = async (body: any) => {
+  const { data } = await axios.post(`${API_URL}/contacts-tags`, body);
+  return data.data;
+}

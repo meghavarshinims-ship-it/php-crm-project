@@ -8,39 +8,42 @@ import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import { TableToolbarProps } from '../../types/index'
 import TagsDialog from './dialogs/TagsDialog'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog from './dialogs/ExportImportDialog'
+import { createTag, getPriorities, getRealtors, getTags } from '@/api/contact'
+import { useContactStore } from '@/stores/contactStore'
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const [ openTags, setOpenTags ] = useState(false)
     const [ openDelete, setOpenDelete ] = useState(false)
+    const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
+    const [ priorities, setPriorities ] = useState<{ label: string; value: number | string }[]>([])
     const [ openImportExport, setOpenImportExport ] = useState(false)
     const [ mode, setMode ] = useState('add')
     const [ clearAllFilters, setClearAllFilters ] = useState<undefined | boolean>(undefined)
+    const [ tags, setTags ] = useState<{ id: number, name: string }[]>([])
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
+    const tag = useContactStore((state) => state.tag)
+
     const handleAddContact = () => {
         navigate({ to: `/${identifier}/contacts/addContact` })
     }
-    const statusOptions = [
-        { label: 'A - High', value: 'a-high' },
-        { label: 'B - Medium', value: 'b-medium' },
-        { label: 'C - Low', value: 'c-low' },
-        { label: 'D - Hide', value: 'd-hide' },
-        { label: 'T - Transferred', value: 't-transferred' },
-    ]
+
+    type Realtor = {
+        name: string
+        id: number
+    }
+    type Priority = string
+
     const changeStatusOptions = [
         { label: 'Protect', value: 'protect' },
-        { label: 'UnProtect', value: 'unprotect' },
-    ]
-    const realtors = [
-        { label: 'Thomas Cook', value: 'Thomas Cook' },
-        { label: 'John Moore', value: 'John Moore' },
+        { label: 'Unprotect', value: 'unprotect' },
     ]
     const smaOptions = [
-        { label: 'Sell through', value: 'Sell through' },
-        { label: 'Lease through', value: 'Lease through' },
+        { label: 'Sell through', value: '0' },
+        { label: 'Lease through', value: '1' },
     ]
     const selectedRows = Object.keys(selectedRowsData).length !== 0
 
@@ -66,14 +69,66 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         clearAllFilters,
         setClearAllFilters
     }
+    const prepareRealtorData = (data: Realtor[]) => {
+        return data.map((realtor: Realtor) => {
+            return {
+                label: realtor.name,
+                value: realtor.id
+            }
+        })
+    }
+    const preparePrioritiesData = (data: Priority[]) => {
+        return data.map((priority: Priority) => {
+            return {
+                label: priority,
+                value: priority
+            }
+        })
+    }
+    useEffect(() => {
+      const fetchDropdownData = async () => {
+        const realtors = await getRealtors()
+        const priorities = await getPriorities()
+        const tags = await getTags()
+        if (realtors.length > 0) {
+            const prepared = prepareRealtorData(realtors)
+            setRealtors(prepared)
+        }
+        if (priorities.length > 0) {
+            const prepared = preparePrioritiesData(priorities)
+            setPriorities(prepared)
+        }
+        if (tags.length > 0) {
+            setTags(tags)
+        }
+      }
+      fetchDropdownData()
+    }, [])
+
+    useEffect(() => {
+      const createTagReq = async (tag: { name: string }) => {
+        try {
+            if (tag.name !== '') {
+                const response = await createTag(tag.name)
+                setTags([...tags, { id: response.id, name: response.name }])
+            }
+        } catch (error) {
+            
+        }
+      }
+      createTagReq(tag)
+      
+    }, [tag])
+    
+    
     return (
         <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
             {/* Left: Search + Filters */}
             <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 
-                <MultiSelectDropdown label="Priority" options={statusOptions} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
+                <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
                 <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj}/>
-                <MultiSelectDropdown label="" placeholder="Select" options={realtors} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
+                <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/>
                 <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj}/>
                 <Button
                     variant="ghost"
@@ -138,22 +193,18 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                         <path d="M7.32289 1.45479C7.24001 1.36414 7.12283 1.3125 7 1.3125C6.87717 1.3125 6.76 1.36414 6.67711 1.45479L4.34378 4.00687C4.18074 4.1852 4.19313 4.46193 4.37146 4.62497C4.54978 4.78801 4.82651 4.77562 4.98955 4.59729L6.5625 2.87689V9.33333C6.5625 9.57496 6.75838 9.77083 7 9.77083C7.24163 9.77083 7.4375 9.57496 7.4375 9.33333V2.87689L9.01045 4.59729C9.17349 4.77562 9.45022 4.78801 9.62855 4.62497C9.80687 4.46193 9.81926 4.1852 9.65622 4.00687L7.32289 1.45479Z" fill="#535862" />
                         <path d="M2.1875 8.75C2.1875 8.50838 1.99163 8.3125 1.75 8.3125C1.50838 8.3125 1.3125 8.50838 1.3125 8.75V8.78201C1.31249 9.57977 1.31248 10.2228 1.38047 10.7285C1.45107 11.2536 1.60209 11.6957 1.9532 12.0468C2.30432 12.3979 2.74642 12.5489 3.27148 12.6195C3.77721 12.6875 4.42023 12.6875 5.21799 12.6875H8.78201C9.57977 12.6875 10.2228 12.6875 10.7285 12.6195C11.2536 12.5489 11.6957 12.3979 12.0468 12.0468C12.3979 11.6957 12.5489 11.2536 12.6195 10.7285C12.6875 10.2228 12.6875 9.57977 12.6875 8.78201V8.75C12.6875 8.50838 12.4916 8.3125 12.25 8.3125C12.0084 8.3125 11.8125 8.50838 11.8125 8.75C11.8125 9.58733 11.8116 10.1713 11.7523 10.6119C11.6948 11.04 11.5895 11.2666 11.4281 11.4281C11.2666 11.5895 11.04 11.6948 10.6119 11.7523C10.1713 11.8116 9.58733 11.8125 8.75 11.8125H5.25C4.41267 11.8125 3.82869 11.8116 3.38807 11.7523C2.96004 11.6948 2.73337 11.5895 2.57192 11.4281C2.41048 11.2666 2.30522 11.04 2.24767 10.6119C2.18843 10.1713 2.1875 9.58733 2.1875 8.75Z" fill="#535862" />
                     </svg>
-
-
                 </Button>
                 <Button variant="secondary" size="icon" className='hover:bg-white hover:shadow' onClick={()=>handleImportExport("export")}>
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M7.32289 9.62854C7.24001 9.7192 7.12283 9.77083 7 9.77083C6.87717 9.77083 6.76 9.7192 6.67711 9.62854L4.34378 7.07646C4.18074 6.89814 4.19313 6.6214 4.37146 6.45836C4.54978 6.29532 4.82651 6.30771 4.98955 6.48604L6.5625 8.20645V1.75C6.5625 1.50838 6.75838 1.3125 7 1.3125C7.24163 1.3125 7.4375 1.50838 7.4375 1.75V8.20645L9.01045 6.48604C9.17349 6.30771 9.45022 6.29532 9.62855 6.45836C9.80687 6.6214 9.81926 6.89814 9.65622 7.07646L7.32289 9.62854Z" fill="#535862" />
                         <path d="M2.1875 8.75C2.1875 8.50838 1.99163 8.3125 1.75 8.3125C1.50838 8.3125 1.3125 8.50838 1.3125 8.75V8.78201C1.31249 9.57977 1.31248 10.2228 1.38047 10.7285C1.45107 11.2536 1.60209 11.6957 1.9532 12.0468C2.30432 12.3979 2.74642 12.5489 3.27148 12.6195C3.77721 12.6875 4.42023 12.6875 5.21799 12.6875H8.78201C9.57977 12.6875 10.2228 12.6875 10.7285 12.6195C11.2536 12.5489 11.6957 12.3979 12.0468 12.0468C12.3979 11.6957 12.5489 11.2536 12.6195 10.7285C12.6875 10.2228 12.6875 9.57977 12.6875 8.78201V8.75C12.6875 8.50838 12.4916 8.3125 12.25 8.3125C12.0084 8.3125 11.8125 8.50838 11.8125 8.75C11.8125 9.58733 11.8116 10.1713 11.7523 10.6119C11.6948 11.04 11.5895 11.2666 11.4281 11.4281C11.2666 11.5895 11.04 11.6948 10.6119 11.7523C10.1713 11.8116 9.58733 11.8125 8.75 11.8125H5.25C4.41267 11.8125 3.82869 11.8116 3.38807 11.7523C2.96004 11.6948 2.73337 11.5895 2.57192 11.4281C2.41048 11.2666 2.30522 11.04 2.24767 10.6119C2.18843 10.1713 2.1875 9.58733 2.1875 8.75Z" fill="#535862" />
                     </svg>
-
-
                 </Button>
 
                 <MultiSelect />
 
                 <FilterBlock />
-                <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} />
+                <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} tagsData={tags} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
                 <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
             </div>
