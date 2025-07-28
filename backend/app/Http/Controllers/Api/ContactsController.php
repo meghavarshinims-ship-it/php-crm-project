@@ -25,7 +25,7 @@ class ContactsController extends Controller
 
         $contacts = ContactResource::collection($contacts);
 
-        return apiResponse(200, "Contact retrived successfully", $contacts);
+        return apiResponse(200, "Contacts retrived successfully", $contacts);
     }
 
     /**

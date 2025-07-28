@@ -8,6 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
 
 class EmailMailable extends Mailable
@@ -30,7 +31,10 @@ class EmailMailable extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Email Log',
+            to: [new Address($this->emailLog->to_email)],
+            cc: collect($this->emailLog->cc)->map(fn ($email) => new Address($email))->toArray(),
+            bcc: collect($this->emailLog->bcc)->map(fn ($email) => new Address($email))->toArray(),
+            subject: $this->emailLog->subject ?? 'Email Log',
         );
     }
 

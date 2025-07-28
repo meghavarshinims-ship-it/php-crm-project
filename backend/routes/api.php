@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
 use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\ContactTagsController;
+use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
@@ -233,6 +234,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/calls/make', [CallController::class, 'makeCall']);
         Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
         Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+
+        // Email endpoints
+        //----------------------------------
+        Route::apiResource("email-logs", EmailLogController::class)
+            ->except(["update, destroy"]);
     });
 });
 // Handle preflight requests
