@@ -34,7 +34,7 @@ export const CheckboxField = ({
           : undefined
       }
       render={({ field, fieldState: { error } }) => (
-        <FormItem className="flex flex-row items-start space-y-0 relative">
+        <FormItem className="flex flex-row items-center space-y-0 relative">
           <FormControl>
             <Checkbox
               checked={!!field.value}

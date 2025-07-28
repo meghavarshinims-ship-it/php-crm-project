@@ -32,9 +32,10 @@ export interface Contact {
   realtor: string
   brokerage: string
   comment: string
-  profilePicture: File | null
+  profilePicture: File | Blob | null
   isPreferredRealtor: boolean
   SellThrough: boolean
   LeaseThrough: boolean
   status: string
+  priority: string
 }

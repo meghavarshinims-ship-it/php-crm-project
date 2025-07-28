@@ -9,11 +9,16 @@ export const getContacts = async (): Promise<Contact[]> => {
 }
 
 export const createContact = async (formData: FormData): Promise<Contact> => {
-  const { data } = await axios.post<{ data: Contact }>(`${API_URL}/contacts`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  const { data } = await axios.post<{ data: Contact }>(`${API_URL}/contacts`, formData)
   return data.data
 }
+// export const createContact = async (formData: FormData): Promise<Contact> => {
+//   // const { data } = await axios.post<{ data: Contact }>(`${API_URL}/contacts`, formData)
+//   const resData = await fetch(`${API_URL}/contacts`, {method: 'POST', body: formData, cache: 'no-store',
+//   })
+//   const data = await resData.json()
+//   return data
+// }
 
 export const getCountries = async () => {
   const { data } = await axios.get(`${API_URL}/countries`);
