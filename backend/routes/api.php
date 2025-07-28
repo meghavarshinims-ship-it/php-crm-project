@@ -203,7 +203,11 @@ Route::prefix('v1')->group(function () {
 
         // Update Contacts Tags
         //----------------------------------
-        Route::post("contacts-tags", ContactTagsController::class);
+        Route::post("contacts-tags", [ContactTagsController::class, "updateContactTags"]);
+
+        // Remove Contacts Tags
+        //----------------------------------
+        Route::post("remove-contacts-tags", [ContactTagsController::class, "removeContactTags"]);
 
         // Update Contacts Status
         //----------------------------------

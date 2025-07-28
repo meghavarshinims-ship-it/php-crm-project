@@ -28,9 +28,9 @@ class ContactTagRequest extends FormRequest
                 'required',
                 Rule::exists('tenant.contacts', 'id')->whereNull('deleted_at')
             ],
-            'data.*.tags' => ['nullable', 'array'],
+            'data.*.tags' => ['required', 'array'],
             'data.*.tags.*' => [
-                'nullable',
+                'required',
                 Rule::exists('tenant.tags', 'id')->whereNull('deleted_at')
             ],
         ];
