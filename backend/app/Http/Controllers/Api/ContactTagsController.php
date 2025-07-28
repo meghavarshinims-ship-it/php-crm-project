@@ -16,7 +16,11 @@ class ContactTagsController extends Controller
     {
         foreach ($request->data as $item) {
             $contact = Contact::find($item['id']);
-            $contact?->tags()->sync($item['tags']);
+
+            if (array_key_exists('tags', $item)) {
+                // If 'tags' is present but empty, remove all tags
+                $contact->tags()->sync($item['tags'] ?? []);
+            }
         }
 
         return apiResponse(200, "Tags updated successfully");
