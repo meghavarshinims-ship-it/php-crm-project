@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 
@@ -39,4 +40,11 @@ trait AuditableFieldsTrait
             // custom logic for permanent delete tracking if needed
         });
     }
+
+    // public function transformAudit(array $data): array
+    // {
+    //     Arr::set($data, 'contact_id',  $this->contact_id);
+
+    //     return $data;
+    // }
 }

@@ -19,6 +19,10 @@ class NoteResource extends JsonResource
             "contact_id" => $this->contact_id,
             "note" => $this->note,
             "date" => optional($this->updated_at ?? $this->created_at)->format('F d, Y'),
+
+            "agent" => new EmployeeResource(
+                $this->agent
+            ),
             
             "contact" => new ContactResource(
                 $this->contact

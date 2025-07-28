@@ -22,6 +22,7 @@ return new class extends Migration
             $table->ipAddress('ip_address')->nullable();
             $table->string('user_agent')->nullable();
             $table->string('tags')->nullable();
+            $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
             $table->timestamps();
 
             $table->index(['auditable_id', 'auditable_type']);

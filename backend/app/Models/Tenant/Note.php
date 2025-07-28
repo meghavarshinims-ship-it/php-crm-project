@@ -38,13 +38,18 @@ class Note extends Model implements AuditableContract
         return $this->belongsTo(Contact::class);
     }
 
+    public function agent()
+    {
+        return $this->belongsTo(Employee::class, "agent_id");
+    }
+
     public static function createFromRequest(NoteRequest $request)
     {
-        return self::create($request->validated());
+        return self::create($request->getNotePayload());
     }
 
     public function updateFromRequest(NoteRequest $request)
     {
-        return $this->update($request->validated());
+        return $this->update($request->getNotePayload());
     }
 }

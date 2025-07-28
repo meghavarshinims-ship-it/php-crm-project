@@ -182,8 +182,6 @@ class ContactRequest extends FormRequest
 
     public function getContactPayload()
     {
-        dd($this->profile_picture, $this->documents);
-
         $user = $this->user();
         $checkEmployee = (class_basename($user) == class_basename(Employee::class));
 

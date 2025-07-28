@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tenant\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,5 +33,17 @@ class NoteRequest extends FormRequest
                 "string"
             ]
         ];
+    }
+
+    public function getNotePayload()
+    {
+        $user = $this->user();
+        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+
+        return collect($this->validated())
+            ->merge([
+                "agent_id" => $checkEmployee ? $user->id : null,
+            ])
+            ->toArray();
     }
 }

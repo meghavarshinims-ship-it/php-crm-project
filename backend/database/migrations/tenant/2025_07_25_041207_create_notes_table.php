@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('notes', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('agent_id')->nullable();
             $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
             $table->mediumText('note')->nullable();
             $table->defaultAuditColumns();
+
+            $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
         });
     }
 
