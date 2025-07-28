@@ -105,3 +105,8 @@ export const updateContactTags = async (body: any) => {
   const { data } = await axios.post(`${API_URL}/contacts-tags`, body);
   return data.data;
 }
+
+export const deleteContacts = async (body: { ids: number[] }) => {
+  const { data } = await axios.post(`${API_URL}/delete-contacts`, body);
+  return data.data;
+};
