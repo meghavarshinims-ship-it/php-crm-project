@@ -6,6 +6,7 @@ use App\Builders\EmailLogBuilder;
 use App\Http\Requests\EmailLogRequest;
 use App\Mail\EmailMailable;
 use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Auditable;
 use Illuminate\Support\Facades\Mail;
@@ -17,7 +18,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class EmailLog extends Model implements HasMedia, AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable, InteractsWithMedia;
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
@@ -28,6 +29,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     protected $casts = [
         'cc' => 'array',
         'bcc' => 'array',
+        "sent_at" => "date"
     ];
 
     public function resolveRouteBinding($value, $field = null)

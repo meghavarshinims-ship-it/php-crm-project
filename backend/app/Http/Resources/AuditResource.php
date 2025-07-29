@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class AuditResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        //format('M j, Y g:i a')
+        return [
+            "title" => getAuditTitle($this),
+            "by" => optional($this->user)->name ?? 'System',
+            "date_time" => $this->created_at->format('M j, Y')
+        ];
+    }
+}

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\MessageLog;
+
 function apiResponse($code, $message, $data = [])
 {
     // If data is a resource collection with paginator
@@ -44,4 +47,29 @@ function apiResponse($code, $message, $data = [])
         'message' => $message,
         'data' => $data,
     ], $code);
+}
+
+function getAuditTitle($audit)
+{
+    $classBaseName = class_basename($audit->auditable_type);
+
+    if ($audit->event === 'created') {
+
+        if (class_basename(MessageLog::class) == $classBaseName) {
+            return "Message Sent";
+        } elseif (class_basename(EmailLog::class) == $classBaseName) {
+            return "Email Sent";
+        } else {
+            return 'New ' . $classBaseName . ' Added';
+        }
+
+    } elseif ($audit->event === 'updated') {
+        // You can inspect modified fields here
+        $modified = implode(', ', array_keys($audit->getModified()));
+        return ucfirst($modified) . ' changed';
+    } elseif ($audit->event === 'deleted') {
+        return $classBaseName . ' Deleted';
+    }
+
+    return ucfirst($audit->event);
 }

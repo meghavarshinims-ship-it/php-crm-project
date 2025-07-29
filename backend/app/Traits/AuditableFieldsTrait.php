@@ -40,11 +40,4 @@ trait AuditableFieldsTrait
             // custom logic for permanent delete tracking if needed
         });
     }
-
-    // public function transformAudit(array $data): array
-    // {
-    //     Arr::set($data, 'contact_id',  $this->contact_id);
-
-    //     return $data;
-    // }
 }

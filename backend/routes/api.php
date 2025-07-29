@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuditsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
@@ -128,6 +129,10 @@ Route::prefix('v1')->group(function () {
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
         });
+
+        // Audit Logs
+        //----------------------------------
+        Route::get("activities", AuditsController::class);
 
         // Send message
         //----------------------------------

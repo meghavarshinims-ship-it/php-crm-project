@@ -6,13 +6,14 @@ use App\Builders\TaskBuilder;
 use App\Http\Requests\TaskRequest;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class Task extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable;
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait;
 
     protected $connection = 'tenant';
 
