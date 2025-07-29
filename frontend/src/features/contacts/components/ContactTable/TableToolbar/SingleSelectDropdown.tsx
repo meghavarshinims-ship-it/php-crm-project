@@ -10,17 +10,18 @@ import { Button } from '@/components/ui/button'
 import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
 import { Check } from 'lucide-react'
+import { useContactStore } from '@/stores/contactStore'
 
 interface Option {
   label: string
-  value: string
+  value: string | number
 }
 
 interface SingleSelectDropdownProps {
   options: Option[]
   placeholder?: string
   label?: string
- clearAllFiltersObj?: {
+  clearAllFiltersObj?: {
     clearAllFilters: undefined | boolean
     setClearAllFilters: React.Dispatch<React.SetStateAction<undefined | boolean>>
   }
@@ -33,13 +34,26 @@ export function SingleSelectDropdown({
   clearAllFiltersObj,
 }: SingleSelectDropdownProps) {
   const [selected, setSelected] = useState<Option | null>(null)
-  
+  const clearAll = clearAllFiltersObj?.clearAllFilters;
+  const setClearAll = clearAllFiltersObj?.setClearAllFilters;
+
+
+  const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
+  const setSelectedStatus  = useContactStore((state) => state.setSelectedStatus)
+
   useEffect(() => {
-  if (clearAllFiltersObj?.clearAllFilters === true) {
-    setSelected(null)
-    clearAllFiltersObj?.setClearAllFilters(undefined)
-  }
-}, [clearAllFiltersObj]);
+    if (clearAll === true) {
+      setSelected(null);
+      setClearAll?.(undefined);
+      setSelectedFilters(null);
+      setSelectedStatus(null);
+      return;
+    }
+    if (selected && selected.value !== '') {
+      setSelectedFilters({ 'label': label || '', 'value': [String(selected.value)] })
+    }
+  }, [clearAll, selected, label])
+
 
 
   return (

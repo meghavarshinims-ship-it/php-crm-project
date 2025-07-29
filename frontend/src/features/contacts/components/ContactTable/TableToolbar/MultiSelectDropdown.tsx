@@ -13,10 +13,11 @@ import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
 import clearSvg from '@/assets/clearFilter.svg'
 import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
+import { useContactStore } from '@/stores/contactStore'
 
 interface Option {
   label: string
-  value: string
+  value: string | number
 }
 
 interface MultiSelectDropdownProps {
@@ -42,13 +43,33 @@ export function MultiSelectDropdown({
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
+  const clearAll = clearAllFiltersObj?.clearAllFilters;
+  const setClearAll = clearAllFiltersObj?.setClearAllFilters;
+  const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
+  const setSelectedStatus  = useContactStore((state) => state.setSelectedStatus)
+
+  //   useEffect(() => {
+  //   if (clearAllFiltersObj?.clearAllFilters) {
+  //     setSelected([]);
+  //     clearAllFiltersObj.setClearAllFilters(undefined);
+  //   }
+  //   if (selected.length > 0) {
+  //     getRecords(label || '', selected.join(','));
+  //   }
+  // }, [clearAllFiltersObj, selected, label]);
 
   useEffect(() => {
-  if (clearAllFiltersObj?.clearAllFilters) {
-    setSelected([]);
-    clearAllFiltersObj.setClearAllFilters(undefined);
-  }
-}, [clearAllFiltersObj]);
+    if (clearAll === true) {
+      setSelected([]);
+      setClearAll?.(undefined);
+      setSelectedFilters(null);
+      setSelectedStatus(null);
+      return;
+    }
+    if (selected && selected.length > 0) {
+      setSelectedFilters({ 'label': label || '', 'value': selected })
+    }
+  }, [clearAll, selected, label])
 
 
   let generalToggle: ((value: string) => void) | null = null;
@@ -109,9 +130,9 @@ export function MultiSelectDropdown({
             <div
               key={opt.value}
               className="flex items-center gap-2 p-1 hover:bg-muted/30 rounded cursor-pointer"
-              onClick={() => generalToggle(opt.value)}
+              onClick={() => generalToggle(String(opt.value))}
             >
-              <Checkbox checked={selected.includes(opt.value)} />
+              <Checkbox checked={selected.includes(String(opt.value))} />
               <span className="text-sm">{opt.label}</span>
             </div>
           ))}

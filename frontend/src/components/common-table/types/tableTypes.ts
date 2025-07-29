@@ -3,7 +3,7 @@ export interface Contact {
   name: string
   email: string
   phone: string
-  tags: string[]
+  tags: { id: number; name: string }[]
   status: string
   agent: {
     name: string
@@ -11,6 +11,7 @@ export interface Contact {
   }
   date: string
   privateProfile: boolean
+  priority: string
 }
 
 export interface Employee {

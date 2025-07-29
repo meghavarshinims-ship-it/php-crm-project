@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Trash, UploadCloud, FileIcon, FileDown, FileText } from 'lucide-react'
+import { downloadContacts, uploadContacts } from "@/api/contact"
 
 type Props = {
   open: boolean
@@ -37,11 +38,45 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
     }
   }
 
-  // Simulate export logic
-  const handleExport = (format: 'csv' | 'pdf') => {
-    // TODO: Replace with actual export logic (e.g., fetch, generate file, download)
-    alert(`Exporting as ${format.toUpperCase()}`)
-    setOpen(false)
+  const handleExport = async (format: 'csv' | 'pdf') => {
+    try {
+      const blob = await downloadContacts({ type: format.toUpperCase() },
+        {responseType: 'blob',});
+      const mimeType =
+        format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+
+      const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setOpen(false);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  }
+
+  const importContacts = async () => {
+    const formData = new FormData()
+      formData.append('file', file as File)
+    try {
+      await uploadContacts(formData)
+      setOpen(false)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const downloadSampleCSV = () => {
+    const link = document.createElement("a");
+    link.href = "/src/assets/sample-contact-import.csv";
+    link.download = "sample.csv";
+    link.click();
   }
 
   return (
@@ -68,7 +103,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-md cursor-pointer bg-gray-50 text-center text-sm space-y-1 transition ${isDragging ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
-                }`}
+                } ${file ? 'hidden' : ''}`}
             >
               <UploadCloud className="w-6 h-6 text-gray-400" />
               <div className="flex items-center gap-1">
@@ -104,7 +139,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                 </button>
               </div>
             )}
-            <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit">Sample CSV format</span>
+            <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
           </>
         )}
 
@@ -140,7 +175,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
           </DialogClose>
-          {mode === 'import' && <Button disabled={!file}>Upload</Button>}
+          {mode === 'import' && <Button disabled={!file} onClick={importContacts}>Upload</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

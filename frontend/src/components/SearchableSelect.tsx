@@ -1,0 +1,69 @@
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover"
+import { Button } from "@/components/ui/button"
+import {
+  Command,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandEmpty,
+} from "@/components/ui/command"
+import { useState } from "react"
+import { useContactStore } from "@/stores/contactStore"
+
+type SearchableSelectProps = {
+  tagsData: any
+}
+export function SearchableSelect({ tagsData }: SearchableSelectProps) {
+  // const [selected, setSelected] = useState("")
+  const [typedValue, seTypedValue] = useState("")
+  const [open, setOpen] = useState(false)
+
+  const setTag = useContactStore((state) => state.setTag)
+  const setSelectedTags = useContactStore((state) => state.setSelectedTags)
+  const selectedTags = useContactStore((state) => state.selectedTags)
+
+  const createTagFunctionality = async () => {
+    setTag({ name: typedValue})
+    seTypedValue("")
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen} >
+      <PopoverTrigger asChild>
+        <Button variant="outline" className="justify-start">
+          {selectedTags.length > 0 ? selectedTags.map((tag) => tag.name).join(", ") : "Select a tags"}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="p-0 min-w-[375px] w-auto">
+        <Command>
+          <CommandInput placeholder="Search tags..." value={typedValue} onChangeCapture={(e) => seTypedValue((e.target as HTMLInputElement).value)} />
+          <CommandList>
+            <CommandEmpty>
+              <p className="text-center text-muted-foreground">
+                No match found.
+              </p>
+              <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}+</Button>
+            </CommandEmpty>
+            {tagsData.map((opt: {id: number, name: string}) => (
+              <CommandItem
+                key={opt.id}
+                value={opt.name}
+                onSelect={(val) => {
+                  // setSelected(val)
+                  setSelectedTags([{id: opt.id, name: opt.name}])
+                  seTypedValue(val)
+                  setOpen(false)
+                }}
+              >
+                {opt.name}
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
+}

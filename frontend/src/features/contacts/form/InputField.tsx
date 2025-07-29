@@ -26,7 +26,23 @@ interface Props {
   isPasswordVisible?: boolean
   handleInputTrim?: (val: string) => string
   as?: 'input' | 'textarea'
-  className?: string; 
+  className?: string;
+}
+
+const formatPhoneNumber = (value: string): string => {
+  const cleaned = value.replace(/\D/g, '').slice(0, 10)
+  const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/)
+
+  if (!match) return value
+
+  let formatted = ''
+  if (match[1]) formatted += `(${match[1]}`
+  if (match[1]?.length === 3) formatted += ') '
+  if (match[2]) formatted += match[2]
+  if (match[2]?.length === 3) formatted += '-'
+  if (match[3]) formatted += match[3]
+
+  return formatted
 }
 
 export const InputField = ({
@@ -46,6 +62,8 @@ export const InputField = ({
 }: Props) => {
   const isPassword = name === "password"
 
+  const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name)
+
   return (
     <FormField
       control={form.control}
@@ -54,7 +72,7 @@ export const InputField = ({
         ...rules,
         validate: {
           ...(rules.validate || {}),
-          notEmpty: (value: string | boolean | string[] | File | null) => {
+          notEmpty: (value: string | boolean | string[] | Blob | File | null) => {
             if (rules.required && typeof value === "string" && value.trim() === "") {
               return "This field cannot be empty"
             }
@@ -70,65 +88,76 @@ export const InputField = ({
           </FormLabel>
           <FormControl>
             <div className="relative">
-                {as === "textarea" ? (
+              {as === "textarea" ? (
                 <Textarea
-                    placeholder={placeholder}
-                    {...field}
-                    rows={1}
-                    onChange={(e) => {
+                  placeholder={placeholder}
+                  {...field}
+                  rows={1}
+                  maxLength={50}
+                  onChange={(e) => {
                     const value = handleInputTrim ? handleInputTrim(e.target.value) : e.target.value
                     field.onChange(value)
-                    }}
-                    value={
-                        typeof field.value === "string" || typeof field.value === "number"
+                  }}
+                  value={
+                    typeof field.value === "string" || typeof field.value === "number"
+                      ? field.value
+                      : ""
+                  }
+                  className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight ${error ? "border-destructive focus:border-destructive" : ""}`}
+                />
+              ) : (
+                <Input
+                  type={isPassword ? (isPasswordVisible ? "text" : "password") : type}
+                  placeholder={placeholder}
+                  {...field}
+                  onKeyDown={(e) => {
+                    const isPhone = [
+                      "cellPhone",
+                      "homePhone",
+                      "zipCode",
+                      "realtorPhone",
+                      "secondaryPhone",
+                    ].includes(name)
+                    if (isPhone && ["ArrowUp", "ArrowDown", "e", "E", "+", "-", ".", " "].includes(e.key)) {
+                      e.preventDefault()
+                    }
+                  }}
+                  onChange={(e) => {
+                    let value = e.target.value
+
+                    if (isPassword && onPasswordChange) {
+                      value = value.replace(/\s/g, "")
+                      onPasswordChange(
+                        { ...e, target: { ...e.target, value } },
+                        field as ControllerRenderProps<Contact, "password">
+                      )
+                    } else {
+                      if (handleInputTrim) value = handleInputTrim(value)
+
+                      if (isPhoneField) {
+                        const digitsOnly = value.replace(/\D/g, "")
+                        form.setValue(name, digitsOnly, { shouldValidate: true }) // only digits stored
+                        return // don't call field.onChange, because it overrides controlled value
+                      }
+
+                      field.onChange(value)
+                    }
+                  }}
+
+                  maxLength={50}
+                  minLength={2}
+                  // value={typeof field.value === "string" || typeof field.value === "number" ? field.value : ""}
+                  value={
+                    isPhoneField && typeof field.value === "string"
+                      ? formatPhoneNumber(field.value) // display formatted
+                      : typeof field.value === "string" || typeof field.value === "number"
                         ? field.value
-                        : ""    
-                    }
-                    className="resize-none h-12"
-                    />
-                ) : (
-              <Input
-                type={isPassword ? (isPasswordVisible ? "text" : "password") : type}
-                placeholder={placeholder}
-                {...field}
-                onKeyDown={(e) => {
-                  const isPhone = [
-                    "cellPhone",
-                    "homePhone",
-                    "zipCode",
-                    "realtorPhone",
-                    "secondaryPhone",
-                  ].includes(name)
-                  if (isPhone && ["ArrowUp", "ArrowDown", "e", "E", "+", "-", ".", " "].includes(e.key)) {
-                    e.preventDefault()
+                        : ""
                   }
-                }}
-                onChange={(e) => {
-                  let value = e.target.value
-                  if (isPassword && onPasswordChange) {
-                    value = value.replace(/\s/g, "")
-                    onPasswordChange(
-                      { ...e, target: { ...e.target, value } },
-                      field as ControllerRenderProps<Contact, "password">
-                    )
-                  } else {
-                    if (handleInputTrim) value = handleInputTrim(value)
-                    if (
-                      ["cellPhone", "homePhone", "zipCode", "realtorPhone", "secondaryPhone"].includes(name)
-                    ) {
-                      value = value.replace(/\D/g, "")
-                    }
-                    field.onChange(value)
-                  }
-                }}
-                maxLength={50}
-                minLength={2}
-                value={typeof field.value === "string" || typeof field.value === "number" ? field.value : ""}
-                className={`w-full ${error ? "border-destructive focus:border-destructive" : ""} ${
-                  isPassword ? "pr-10" : ""
-                }`}
-              />
-            )}
+                  className={`w-full ${error ? "border-destructive focus:border-destructive" : ""} ${isPassword ? "pr-10" : ""
+                    }`}
+                />
+              )}
               {isPassword && onTogglePassword && (
                 <button
                   type="button"
@@ -142,12 +171,12 @@ export const InputField = ({
           </FormControl>
           {isPassword && passwordError ? (
             <div className="flex items-center gap-1 text-destructive text-sm absolute bottom-[-23px]">
-                <AlertCircle className="w-4 h-4" />
-                <span>{passwordError}</span>
+              <AlertCircle className="w-4 h-4" />
+              <span>{passwordError}</span>
             </div>
-            ) : (
+          ) : (
             <CustomFormMessage error={error as FieldError} />
-    )}
+          )}
         </FormItem>
       )}
     />

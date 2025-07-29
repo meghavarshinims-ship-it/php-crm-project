@@ -12,7 +12,7 @@ import {
 type Props = {
     open: boolean,
     setOpen: React.Dispatch<React.SetStateAction<boolean>>,
-    tagsData: string[]
+    tagsData: { id: number, name: string }[]
 }
 
 const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
@@ -37,7 +37,7 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
                             className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
                         >
                             <span className="pr-1 text-lg scale-[1.2]">•</span>
-                            <span className="font-semibold text-xs">{tag}</span>
+                            <span className="font-semibold text-xs">{tag.name}</span>
                         </span>
                     ))}
                 </div>
