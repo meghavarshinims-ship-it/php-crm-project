@@ -171,3 +171,21 @@ export interface RawContact {
   regions: any[]
   homeDesigns: any[]
 }
+
+export type PaginationMeta = {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};
+
+export type PaginationLink = {
+  url: string | null;
+  label: string;
+  active: boolean;
+};
+
+export type PaginatedResponseMeta = {
+  meta: PaginationMeta;
+  links: PaginationLink[];
+};

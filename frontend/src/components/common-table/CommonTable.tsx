@@ -6,9 +6,7 @@ import {
     flexRender,
     ColumnDef,
     RowData,
-    SortingState,
-    Table as TableType
-
+    SortingState
 } from '@tanstack/react-table'
 import { useState } from 'react'
 import {
@@ -20,6 +18,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination } from './pagination/DataTablePagination'
 import { Button } from '../ui/button'
+import { useContactStore } from '@/stores/contactStore'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
@@ -27,36 +26,40 @@ interface CommonTableProps<TData extends RowData> {
 }
 
 
-type CustomFooterProps<T> = {
-    table: TableType<T>
-}
+// type CustomFooterProps<T> = {
+//     table: TableType<T>
+// }
 
-function CustomFooter<T>({ table }: CustomFooterProps<T>) {
-    const totalPages = table.getPageCount()
-    const currentPage = table.getState().pagination.pageIndex + 1
+// function CustomFooter<T>({ table }: CustomFooterProps<T>) {
+    // const totalPages = table.getPageCount()
+    // const currentPage = table.getState().pagination.pageIndex + 1
+function CustomFooter() {
+    const globalPageState = useContactStore((state) => state.page)
+    const metaData = useContactStore((state) => state.metaData)
+    const setPage = useContactStore((state) => state.setPage)
 
-    const pagesToShow = (currentPage: number, totalPages: number): (number | "...")[] => {
+    const pagesToShow = (page: number, totalPages: number): (number | "...")[] => {
         if (!totalPages || isNaN(totalPages) || totalPages < 1) return []
 
         if (totalPages <= 7) {
             return Array.from({ length: totalPages }, (_, i) => i + 1)
         }
 
-        if (currentPage <= 3) {
+        if (page <= 3) {
             return [1, 2, 3, "...", totalPages - 2, totalPages - 1, totalPages]
         }
 
-        if (currentPage >= totalPages - 2) {
+        if (page >= totalPages - 2) {
             return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
         }
 
-        return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages]
+        return [1, "...", page - 1, page, page + 1, "...", totalPages]
     }
 
     return (
         <div className="flex items-center justify-between px-4 py-3 text-sm">
             <div className="space-x-1 hidden lg:flex items-center">
-                {pagesToShow(currentPage, totalPages).map((page, idx) => (
+                {pagesToShow(globalPageState, metaData.meta.last_page).map((page, idx) => (
                     <Button
                         key={idx}
                         variant="ghost"
@@ -64,9 +67,9 @@ function CustomFooter<T>({ table }: CustomFooterProps<T>) {
                         disabled={page === "..."}
                         onClick={() =>
                             typeof page === "number" &&
-                            table.setPageIndex(page - 1)
+                            setPage(page)
                         }
-                        className={`rounded-md w-8 h-8 ${page === currentPage ? "bg-[#F8F8F8] text-black" : ""
+                        className={`rounded-md w-8 h-8 ${page === globalPageState ? "bg-[#F8F8F8] text-black" : ""
                             }`}
                     >
                         {page}
@@ -117,13 +120,13 @@ export function CommonTable<TData extends RowData>({
                                     <TableCell key={cell.id} className={`${cell.column.id === "name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
-                                    ))}
+                                ))}
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
             </div>
-            <DataTablePagination table={table} children={<CustomFooter table={table} />} />
+            <DataTablePagination table={table} children={<CustomFooter />} />
         </div>
     )
 }

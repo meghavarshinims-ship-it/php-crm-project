@@ -9,13 +9,26 @@ const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 //   const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`)
 //   return data.data
 // }
-export const getContacts = async (params?: Record<string, string>): Promise<Contact[]> => {
+export const getContacts = async (params?: Record<string, string> | URLSearchParams): Promise<Contact[]> => {
   const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`, {
     headers: {
       'Content-Type': 'application/json',
     },
     params,
   })
+  return data.data
+}
+
+export const getContactsMetaData = async () => {
+  const { data } = await axios.get<{meta: any, links: any}>(`${API_URL}/contacts`)
+  return {
+    'meta': data.meta,
+    'links': data.links
+  }
+}
+
+export const getContactsByPage = async (page: number): Promise<Contact[]> => {
+  const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts?page=${page}`)
   return data.data
 }
 
@@ -48,7 +61,7 @@ export const getCitiesByState = async (stateId: number) => {
 
 export const getPriceRanges = async () => {
   const { data } = await axios.get(`${API_URL}/price-ranges`)
-  return data.data 
+  return data.data
 }
 
 export const getCommunities = async () => {
@@ -81,7 +94,7 @@ export const getRelationships = async () => {
   return data.data
 }
 
-export const changeStatus = async (body: {status: string, ids: number[]}) => {
+export const changeStatus = async (body: { status: string, ids: number[] }) => {
   const { data } = await axios.post(`${API_URL}/contacts-status`, body)
   return data.data
 }

@@ -42,7 +42,6 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
     try {
       const blob = await downloadContacts({ type: format.toUpperCase() },
         {responseType: 'blob',});
-      console.log(blob)
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
       const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
@@ -66,8 +65,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
     const formData = new FormData()
       formData.append('file', file as File)
     try {
-      const response = await uploadContacts(formData)
-      console.log(response)
+      await uploadContacts(formData)
       setOpen(false)
     } catch (error) {
       console.log(error)

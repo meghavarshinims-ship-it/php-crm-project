@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { Contact, FormattedContact } from '@/types/contact'
+import { Contact, FormattedContact, PaginationLink, PaginationMeta } from '@/types/contact'
 
 interface ContactState {
     contacts: any[]
@@ -10,14 +10,18 @@ interface ContactState {
     tag: { name: string }
     selectedTags: { id: number, name: string }[]
     advancedFilters: {
-        firstName: string
-        lastName: string
+        first_name: string
+        last_name: string
         email: string
-        phone: string
+        phone_no: string
         logNotes: string
         realtor: string
     }
-    setAdvancedFilters: (filters: { firstName: string, lastName: string, email: string, phone: string, logNotes: string, realtor: string }) => void
+    metaData: { meta: PaginationMeta, links: PaginationLink }
+    page: number
+    setPage: (page: number) => void
+    setMetaData: (metaData: { meta: PaginationMeta, links: PaginationLink }) => void
+    setAdvancedFilters: (filters: { first_name: string, last_name: string, email: string, phone_no: string, logNotes: string, realtor: string }) => void
     setSelectedTags: (tags: { id: number, name: string }[]) => void
     setTag: (tag: { name: string }) => void
     setSelectedRows: (rows: FormattedContact[] | any[]) => void
@@ -39,13 +43,23 @@ export const useContactStore = create<ContactState>((set) => ({
     tag: { name: '' },
     selectedTags: [],
     advancedFilters: {
-        firstName: '',
-        lastName: '',
+        first_name: '',
+        last_name: '',
         email: '',
-        phone: '',
+        phone_no: '',
         logNotes: '',
         realtor: '',
     },
+    metaData: {
+        meta: { current_page: 1, last_page: 1, per_page: 1, total: 1 }, links: {
+            url: null,
+            label: 'string',
+            active: false
+        }
+    },
+    page: 1,
+    setPage: (page) => set(() => ({ page })),
+    setMetaData: (metaData) => set(() => ({ metaData })),
     setAdvancedFilters: (filters) => set(() => ({ advancedFilters: filters })),
     setSelectedTags: (tags) => set(() => ({ selectedTags: tags })),
     setTag: (tag) => set(() => ({ tag })),
