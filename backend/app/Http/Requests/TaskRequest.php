@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\Tenant\Employee;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class TaskRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            "contact_id" => [
+                "required",
+                Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")
+            ],
+            "title" => [
+                "required",
+            ],
+            "description" => [
+                "required",
+            ],
+            "start_date" => [
+                "required",
+                "date",
+                "after_or_equal:today",
+            ],
+            "due_date" => [
+                "required",
+                "date",
+                "after_or_equal:today",
+            ],
+        ];
+    }
+
+    public function getTaskPayload()
+    {
+        $user = $this->user();
+        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+
+        return collect($this->validated())
+            ->merge([
+                "agent_id" => $checkEmployee ? $user->id : null,
+            ])
+            ->toArray();
+    }
+}

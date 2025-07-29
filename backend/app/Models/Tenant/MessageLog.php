@@ -3,12 +3,15 @@
 namespace App\Models\Tenant;
 
 use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class MessageLog extends Model
+class MessageLog extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait;
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait;
 
     protected $connection = 'tenant';
 

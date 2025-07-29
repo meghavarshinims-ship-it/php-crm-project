@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AuditsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -13,14 +15,17 @@ use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
 use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\ContactTagsController;
+use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
+use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\PiplineController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
+use App\Http\Controllers\Api\TasksController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -125,6 +130,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/realtors', 'saveRealtors');
         });
 
+        // Audit Logs
+        //----------------------------------
+        Route::get("activities", AuditsController::class);
+
         // Send message
         //----------------------------------
         Route::post("message-log", [MessageLogsController::class, "send"]);
@@ -189,6 +198,14 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
 
+        // Notes
+        //----------------------------------
+        Route::apiResource("notes", NotesController::class);
+
+        // Tasks
+        //----------------------------------
+        Route::apiResource("tasks", TasksController::class);
+
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
@@ -220,6 +237,17 @@ Route::prefix('v1')->group(function () {
         // Update Contact Profile picture
         //----------------------------------
         Route::post("contact-profile-picture/{contact}", [ContactsController::class, "updateProfilePicture"]);
+
+        // Calls endpoints
+        //----------------------------------
+        Route::post('/calls/make', [CallController::class, 'makeCall']);
+        Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+        Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+
+        // Email endpoints
+        //----------------------------------
+        Route::apiResource("email-logs", EmailLogController::class)
+            ->except(["update, destroy"]);
     });
 });
 // Handle preflight requests
