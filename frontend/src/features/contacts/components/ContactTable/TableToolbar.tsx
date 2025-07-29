@@ -79,8 +79,9 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }
     const preparePrioritiesData = (data: Priority[]) => {
         return data.map((priority: Priority) => {
+            const value = priority.split('-')[0] + ' - ' + priority.split('-')[1]
             return {
-                label: priority,
+                label: value,
                 value: priority
             }
         })

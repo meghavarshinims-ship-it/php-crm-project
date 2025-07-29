@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { useContactStore } from "@/stores/contactStore"
+import { useState } from "react"
 
 type Props = {
     open: boolean
@@ -22,15 +23,44 @@ type Props = {
 }
 
 const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
+    const [checkRemoveAllTag, setCheckRemoveAllTag] = useState(false)
     const selectedContacts = useContactStore((state) => state.selectedRows)
-    const tagIds = selectedContacts.flatMap(contact =>
-        contact.tags.map(tag => tag.id)
-    )
     const selectedTags = useContactStore((state) => state.selectedTags)
-    let selectedTagsIds = selectedTags.map((tag) => tag.id)
+
     const addRemoveTagsFunctionality = async () => {
+        // Build payload with contact ID and updated tag IDs
+        const payloadData = selectedContacts.map((contact) => {
+            let updatedTagIds: number[] = contact.tags.map(tag => tag.id)
+
+            // Remove specific tag if in remove mode
+            if (mode === 'remove' && selectedTags.length > 0) {
+                const removeTagId = selectedTags[0].id
+                updatedTagIds = updatedTagIds.filter(id => id !== removeTagId)
+            }
+
+            // Remove all tags if checkbox is checked
+            if (mode === 'remove' && checkRemoveAllTag) {
+                updatedTagIds = selectedContacts.map((contact) => contact.id)
+            }
+
+            // Add selected tags in add mode
+            if (mode === 'add' && selectedTags.length > 0) {
+                const selectedTagsIds = selectedTags.map((tag) => tag.id)
+                updatedTagIds = Array.from(new Set([...updatedTagIds, ...selectedTagsIds]))
+            }
+            return {
+                id: contact.id,
+                tags: updatedTagIds
+            }
+        })
+        let request: any = { data: payloadData }
+        let url = 'contacts-tags'
+        if (mode === 'remove' && checkRemoveAllTag) {
+            request = { ids: selectedContacts.map((contact) => contact.id) }
+            url = 'remove-contacts-tags'
+        }
         try {
-            const response = await updateContactTags({ ids: selectedContacts.map((contact) => contact.id), tags: requestedTagIds })
+            const response = await updateContactTags(request, url)
             console.log(response)
             setOpen(false)
         } catch (error) {
@@ -38,14 +68,6 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
         }
     }
 
-    if (mode === 'remove' && selectedTags.length > 0) {
-        const index = tagIds.indexOf(selectedTags[0].id)
-        if (index !== -1) {
-            tagIds.splice(index, 1)
-            selectedTagsIds = []
-        }
-    }
-    const requestedTagIds = [...selectedTagsIds, ...tagIds]
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <form>
@@ -78,7 +100,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                     <div className="grid gap-4 mt-6 mb-6">
                         {mode === 'remove' && (
                             <div className="flex items-start gap-2">
-                                <Checkbox id="terms-2" />
+                                <Checkbox id="terms-2" onCheckedChange={() => setCheckRemoveAllTag(!checkRemoveAllTag)} checked={checkRemoveAllTag} />
                                 <div className="grid gap-2">
                                     <Label htmlFor="terms-2">Remove all tags</Label>
                                     <p className="text-muted-foreground text-sm">

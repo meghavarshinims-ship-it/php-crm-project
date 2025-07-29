@@ -340,7 +340,7 @@ function AddContact(): React.ReactElement {
       //   }
 
       const file = data.profilePicture;
-      formData.append("profile_picture", file);
+      formData.append("profile_picture", file as File);
 
       const response = await createContact(formData);
       form.reset()

@@ -8,8 +8,17 @@ interface ContactState {
     selectedStatus: string | null,
     selectedRows: FormattedContact[] | []
     tag: { name: string }
-    selectedTags: {id: number, name: string}[]
-    setSelectedTags: (tags: {id: number, name: string}[]) => void
+    selectedTags: { id: number, name: string }[]
+    advancedFilters: {
+        firstName: string
+        lastName: string
+        email: string
+        phone: string
+        logNotes: string
+        realtor: string
+    }
+    setAdvancedFilters: (filters: { firstName: string, lastName: string, email: string, phone: string, logNotes: string, realtor: string }) => void
+    setSelectedTags: (tags: { id: number, name: string }[]) => void
     setTag: (tag: { name: string }) => void
     setSelectedRows: (rows: FormattedContact[] | any[]) => void
     setSelectedStatus: (status: string | null) => void,
@@ -29,6 +38,15 @@ export const useContactStore = create<ContactState>((set) => ({
     selectedRows: [],
     tag: { name: '' },
     selectedTags: [],
+    advancedFilters: {
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        logNotes: '',
+        realtor: '',
+    },
+    setAdvancedFilters: (filters) => set(() => ({ advancedFilters: filters })),
     setSelectedTags: (tags) => set(() => ({ selectedTags: tags })),
     setTag: (tag) => set(() => ({ tag })),
     setSelectedRows: (rows) => set(() => ({ selectedRows: rows })),

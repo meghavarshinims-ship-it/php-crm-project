@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { X } from 'lucide-react'
+import { useContactStore } from '@/stores/contactStore'
 
 export function FilterBlock() {
   const [isOpen, setIsOpen] = useState(false)
+  const advancedFilter = useContactStore((state) => state.advancedFilters)
+  const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
 
   return (
     <>
@@ -66,6 +69,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter First Name"
+              value={advancedFilter.firstName}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, firstName:e.target.value})}}
             />
           </div>
           <div>
@@ -73,6 +78,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Last Name"
+              value={advancedFilter.lastName}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, lastName:e.target.value})}}
             />
           </div>
           <div>
@@ -80,6 +87,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Email Address"
+              value={advancedFilter.email}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, email:e.target.value})}}
             />
           </div>
           <div>
@@ -87,6 +96,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Phone No"
+              value={advancedFilter.phone}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, phone:e.target.value})}}
             />
           </div>
           <div>
@@ -94,6 +105,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Logs/ Notes"
+              value={advancedFilter.logNotes}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, logNotes:e.target.value})}}
             />
           </div>
           <div>
@@ -101,6 +114,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Realtor"
+              value={advancedFilter.realtor}
+              onChange={(e)=>{setAdvancedFilters({...advancedFilter, realtor:e.target.value})}}
             />
           </div>
           {/* Add other fields here as needed */}

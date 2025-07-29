@@ -64,7 +64,7 @@ export default function ContactTable() {
         if (selectedFilters === null && selectedStatus !== null) {
             fetchContacts()
         } else {
-            const paramsName = getParams(selectedFilters?.label || '');
+            const paramsName = getParams(selectedFilters?.label || '', selectedFilters?.value[0] || '');
             const selectedValue = Array.isArray(selectedFilters?.value)
                 ? selectedFilters.value.join(',')
                 : selectedFilters?.value

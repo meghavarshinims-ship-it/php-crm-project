@@ -6,7 +6,7 @@ interface Option {
     value: string
 }
 
-export const getParams = (label: string) => {
+export const getParams = (label: string, value: string) => {
     let paramsName = '';
     switch (label) {
         case 'Priority':
@@ -16,7 +16,11 @@ export const getParams = (label: string) => {
             paramsName = 'status';
             break;
         case 'Smart Move Advantage':
-            paramsName = 'sell_through';    
+            if (value === '0') {
+                paramsName = 'sell_through';    
+            } else {
+                paramsName = 'lease_through';
+            }
             break;
         case 'Realtor':
             paramsName = 'realtor';    
@@ -27,7 +31,7 @@ export const getParams = (label: string) => {
     return paramsName
 }
 export const getRecords = async (label: string, selected: Option | string, setContacts: (contacts: Contact[]) => void) => {
-    const paramsName = getParams(label || '')
+    const paramsName = getParams(label || '', '')
     let selectedValue = '';
     if (typeof selected === 'string') {
         selectedValue = selected
