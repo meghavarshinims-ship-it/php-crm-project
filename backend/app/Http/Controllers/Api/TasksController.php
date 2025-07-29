@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\TaskRequest;
+use App\Http\Resources\TaskResource;
+use App\Models\Tenant\Task;
+use Illuminate\Http\Request;
+
+class TasksController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $tasks = Task::applyFilters($request->all())
+            ->paginateData($limit);
+
+        $tasks = TaskResource::collection($tasks);
+
+        return apiResponse(200, "Tasks retrived successfully", $tasks);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(TaskRequest $request)
+    {
+        $task = Task::createFromRequest($request);
+
+        $task = new TaskResource($task);
+
+        return apiResponse(200, "Task saved successfully", $task);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Task $task)
+    {
+        $task = new TaskResource($task);
+
+        return apiResponse(200, "Task retrived successfully", $task);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(TaskRequest $request, Task $task)
+    {
+        $task->updateFromRequest($request);
+
+        $task = new TaskResource($task);
+
+        return apiResponse(200, "Task updated successfully", $task);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Task $task)
+    {
+        $task->delete();
+
+        return apiResponse(200, "Task deleted successfully");
+    }
+}

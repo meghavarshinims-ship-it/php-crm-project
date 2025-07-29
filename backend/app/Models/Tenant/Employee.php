@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
+use OwenIt\Auditing\Auditable;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Employee extends Authenticatable
+class Employee extends Authenticatable implements AuditableContract
 {
-    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes;
+    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes, Auditable;
 
     protected $connection = 'tenant';
 

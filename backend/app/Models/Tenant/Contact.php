@@ -252,7 +252,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function tasks()
     {
-        return $this->hasMany(ContactTask::class);
+        return $this->hasMany(Task::class);
     }
 
     public function emails()

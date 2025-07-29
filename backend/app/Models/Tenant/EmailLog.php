@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Models\Tenant;
+
+use App\Builders\EmailLogBuilder;
+use App\Http\Requests\EmailLogRequest;
+use App\Mail\EmailMailable;
+use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
+use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Auditable;
+use Illuminate\Support\Facades\Mail;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class EmailLog extends Model implements HasMedia, AuditableContract
+{
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait, InteractsWithMedia;
+
+    protected $connection = 'tenant';
+
+    protected $guarded = [
+        "id"
+    ];
+
+    protected $casts = [
+        'cc' => 'array',
+        'bcc' => 'array',
+        "sent_at" => "date"
+    ];
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Switch connection dynamically if not already switched
+        $this->setConnection('tenant');
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    public const STATUS_SENT = 'SENT';
+
+    public function newEloquentBuilder($builder)
+    {
+        return new EmailLogBuilder($builder);
+    }
+
+    public function contact()
+    {
+        return $this->belongsTo(Contact::class);
+    }
+
+    public function agent()
+    {
+        return $this->belongsTo(Employee::class, "agent_id");
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments');
+    }
+
+    public function getAttachmentsAttribute()
+    {
+        $data = $this->getMedia('attachments');
+
+        $attachments = [];
+
+        foreach ($data as $key => $attachment) {
+            $attachments[$key]['id'] = $attachment->id;
+            $attachments[$key]['type'] = $attachment->mime_type;
+            $attachments[$key]['file_name'] = $attachment->file_name;
+            $attachments[$key]['name'] = $attachment->name;
+            $attachments[$key]['order_column'] = $attachment->order_column;
+            $attachments[$key]['url'] = $attachment->getUrl();
+        }
+
+        return array_values(Arr::sort($attachments, function ($value) {
+            return $value['order_column'];
+        }));
+    }
+
+    public static function createFromRequest(EmailLogRequest $request)
+    {
+        $emailLog = self::create($request->getEmailLogPayload());
+
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $emailLog->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
+        }
+
+        Mail::to($emailLog->to_email)
+            ->cc($emailLog->cc ?? [])
+            ->bcc($emailLog->bcc ?? [])
+            ->send(new EmailMailable(
+                $emailLog
+            ));
+
+        $emailLog->update([
+            'sent_at' => now(),
+            'status' => self::STATUS_SENT
+        ]);
+
+        return $emailLog;
+    }
+}
