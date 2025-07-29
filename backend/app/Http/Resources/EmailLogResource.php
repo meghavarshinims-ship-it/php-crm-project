@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class EmailLogResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            "id" => $this->id,
+            "agent_id" => $this->agent_id,
+            "to_email" => $this->to_email,
+            "cc" => $this->cc,
+            "bcc" => $this->bcc,
+            "subject" => $this->subject,
+            "body" => $this->body,
+            "sent_at" => $this->sent_at,
+            "formatted_sent_at" => $this->sent_at ? $this->sent_at->format('F d, Y') : null,
+            "status" => $this->status,
+            "contact_id" => $this->contact_id,
+            'attachments' => $this->attachments,
+
+            "agent" => new EmployeeResource(
+                $this->agent
+            ),
+
+            "contact" => new ContactResource(
+                $this->contact
+            ),
+        ];
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\AuditUserResolver;
+
 return [
 
     'enabled' => env('AUDITING_ENABLED', true),
@@ -30,7 +32,8 @@ return [
             'web',
             'api',
         ],
-        'resolver' => OwenIt\Auditing\Resolvers\UserResolver::class,
+        // 'resolver' => OwenIt\Auditing\Resolvers\UserResolver::class,
+        'resolver' => AuditUserResolver::class,
     ],
 
     /*
