@@ -68,7 +68,7 @@ export const getContactColumns = ({
             />
             <div className="relative">
               <Avatar>
-                <AvatarImage src={`https://i.pravatar.cc/40?u=${contact.id}`} />
+                <AvatarImage src={contact.agent.avatar} />
                 <AvatarFallback className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
@@ -118,14 +118,14 @@ export const getContactColumns = ({
         return (
           <div className="space-x-1 flex items-center">
             {tags.slice(0, 3).map((tag, i) => (
-                <span
-                  key={i}
-                  className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
-                >
-                  <span className="pr-1 text-lg scale-[1.2]">•</span>
-                  <span className="font-semibold text-xs">{tag.name}</span>
-                </span>
-              )
+              <span
+                key={i}
+                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+              >
+                <span className="pr-1 text-lg scale-[1.2]">•</span>
+                <span className="font-semibold text-xs">{tag.name}</span>
+              </span>
+            )
             )}
             {tags.length > 3 && (
               <span
@@ -165,7 +165,8 @@ export const getContactColumns = ({
         return (
           <div className="flex items-center gap-2">
             <Avatar className="w-6 h-6">
-              <AvatarImage src={agent.avatar} />
+              {/* <AvatarImage src={agent.avatar} /> */}
+              <AvatarImage src="" />
               <AvatarFallback>{agent.name[0]}</AvatarFallback>
             </Avatar>
             <span className="text-sm">{agent.name}</span>
