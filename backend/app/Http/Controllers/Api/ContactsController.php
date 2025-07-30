@@ -99,6 +99,10 @@ class ContactsController extends Controller
         if ($request->type == "Update") {
             $contact->addMediaFromRequest('profile_picture')
                 ->toMediaCollection("profile");
+
+            auditRelationChange($contact, 'updated', 'profile_picture', null, 'Profile picture updated', false);
+        } else {
+            auditRelationChange($contact, 'removed', 'profile_picture', 'Old profile picture removed', null, false);
         }
 
         $contact = new ContactResource($contact);

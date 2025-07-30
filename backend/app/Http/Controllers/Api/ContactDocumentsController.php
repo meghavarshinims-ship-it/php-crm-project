@@ -21,6 +21,8 @@ class ContactDocumentsController extends Controller
             }
         }
 
+        auditRelationChange($contact, 'updated', 'documents', null, 'Documents Uploaded', false);
+
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Document updated successfully", $contact);
@@ -33,6 +35,8 @@ class ContactDocumentsController extends Controller
                 ->where('id', $request->media_id)
                 ->first()
                 ->delete();
+
+        auditRelationChange($contact, 'updated', 'documents', null, 'Document Deleted', false);
 
         $contact = new ContactResource($contact);
 
