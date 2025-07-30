@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EmailLogRequest;
+use App\Http\Requests\UpdateEmailLogStatusRequest;
 use App\Http\Resources\EmailLogResource;
 use App\Models\Tenant\EmailLog;
 use Illuminate\Http\Request;
@@ -18,11 +19,12 @@ class EmailLogController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $emailLogs = EmailLog::applyFilters($request->all())
+            ->where("contact_id", $request->contact_id)
             ->paginateData($limit);
 
-        $emailLogs = EmailLogResource::collection($emailLogs);
+        $emailLogs = (EmailLogResource::collection($emailLogs));
 
-        return apiResponse(200, "Email Logs retrived successfully", $emailLogs);
+        return apiResponse(200, "Emails retrived successfully", $emailLogs);
     }
 
     /**
@@ -44,15 +46,19 @@ class EmailLogController extends Controller
     {
         $emailLog = new EmailLogResource($emailLog);
 
-        return apiResponse(200, "Email Logs retrived successfully", $emailLog);
+        return apiResponse(200, "Email Log retrived successfully", $emailLog);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, EmailLog $emailLog)
+    public function update(UpdateEmailLogStatusRequest $request, EmailLog $emailLog)
     {
-        //
+        $emailLog->updateFromRequest($request);
+
+        $emailLog = new EmailLogResource($emailLog);
+
+        return apiResponse(200, "Email updated successfully", $emailLog);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use App\Builders\EmailLogBuilder;
 use App\Http\Requests\EmailLogRequest;
+use App\Http\Requests\UpdateEmailLogStatusRequest;
 use App\Mail\EmailMailable;
 use App\Traits\AuditableFieldsTrait;
 use App\Traits\AuditableTrait;
@@ -29,7 +30,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     protected $casts = [
         'cc' => 'array',
         'bcc' => 'array',
-        "sent_at" => "date"
+        "sent_at" => "date",
+        'is_favorite' => 'boolean',
+        'is_read' => 'boolean',
     ];
 
     public function resolveRouteBinding($value, $field = null)
@@ -106,5 +109,10 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         ]);
 
         return $emailLog;
+    }
+
+    public function updateFromRequest(UpdateEmailLogStatusRequest $request)
+    {
+        return $this->update($request->getEmailLogPayload());
     }
 }

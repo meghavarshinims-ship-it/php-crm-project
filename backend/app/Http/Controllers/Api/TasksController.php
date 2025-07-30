@@ -18,6 +18,7 @@ class TasksController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $tasks = Task::applyFilters($request->all())
+            ->where("contact_id", $request->contact_id)
             ->paginateData($limit);
 
         $tasks = TaskResource::collection($tasks);

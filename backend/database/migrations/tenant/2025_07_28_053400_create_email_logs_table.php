@@ -22,6 +22,8 @@ return new class extends Migration
             $table->timestamp('sent_at')->nullable();
             $table->string('status')->nullable();
             $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
+            $table->boolean('is_favorite')->default(false);
+            $table->boolean('is_read')->default(false);
             $table->defaultAuditColumns();
 
             $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
