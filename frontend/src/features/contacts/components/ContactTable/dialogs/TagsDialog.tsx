@@ -1,4 +1,6 @@
-
+import { useState } from "react"
+import { updateContactTags, getContacts } from "@/api/contact"
+import { SearchableSelect } from "@/components/SearchableSelect"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -11,90 +13,138 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+import { useContactStore } from "@/stores/contactStore"
+import { FormattedContact, RawContact } from "@/types/contact"
+import { transformContactData } from "../table"
 
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
-    mode: string
+    mode: "add" | "remove"
+    tagsData: { id: number; name: string }[]
 }
 
-const TagsDialog = ({ open, mode, setOpen }: Props) => {
+const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
+    const [checkRemoveAllTag, setCheckRemoveAllTag] = useState(false)
+    const selectedContacts = useContactStore((state) => state.selectedRows)
+    const selectedTags = useContactStore((state) => state.selectedTags)
+
+    const addRemoveTagsFunctionality = async () => {
+        // Build payload with contact ID and updated tag IDs
+        const payloadData = selectedContacts.map((contact) => {
+            let updatedTagIds: number[] = contact.tags?.map(tag => tag.id) || []
+
+            // Remove specific tag if in remove mode
+            if (mode === 'remove' && selectedTags.length > 0) {
+                const removeTagId = selectedTags[0]?.id
+                updatedTagIds = updatedTagIds.filter(id => id !== removeTagId)
+            }
+
+            // Remove all tags if checkbox is checked
+            if (mode === 'remove' && checkRemoveAllTag) {
+                updatedTagIds = []
+            }
+
+            // Add selected tags in add mode
+            if (mode === 'add' && selectedTags.length > 0) {
+                const selectedTagsIds = selectedTags.map(tag => tag.id)
+                updatedTagIds = Array.from(new Set([...updatedTagIds, ...selectedTagsIds]))
+            }
+            return {
+                id: contact.id,
+                tags: updatedTagIds
+            }
+        })
+
+        const url = mode === 'remove' && checkRemoveAllTag ? 'remove-contacts-tags' : 'contacts-tags'
+        const request = mode === 'remove' && checkRemoveAllTag
+            ? { ids: selectedContacts.map(c => c.id) }
+            : { data: payloadData }
+
+        try {
+            await updateContactTags(request, url)
+            const refreshed = await getContacts()
+            const data: FormattedContact[] = transformContactData(refreshed as unknown as RawContact[]);
+            useContactStore.getState().setContacts(data)
+            setOpen(false)
+        } catch (error) {
+            console.error("Tag update failed", error)
+        }
+    }
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <form>
+            <form onSubmit={(e) => e.preventDefault()}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle className="mt-2 mb-2">{mode === 'add' ? 'Add Tags' : 'Remove Tags'}</DialogTitle>
-                        <DialogDescription className=" mb-2">
-                            Specified tags will be added to all selected contacts
+                        <DialogTitle className="mt-2 mb-2">
+                            {mode === "add" ? "Add Tags" : "Remove Tags"}
+                        </DialogTitle>
+                        <DialogDescription className="mb-2">
+                            Specified tags will be {mode === "add" ? "added to" : "removed from"} all selected contacts.
                         </DialogDescription>
                     </DialogHeader>
+
                     <div>
                         <DialogDescription className="font-semibold text-md">
-                            {mode === 'add' ? 'Add tags to following contacts' : 'Remove tags from following contacts'}
+                            {mode === "add"
+                                ? "Add tags to the following contacts"
+                                : "Remove tags from the following contacts"}
                         </DialogDescription>
-                        <div className="mt-2">
-                            <ul className="flex items-center">
-                                <li className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-0 z-10">
-                                    U
+                        <ul className="flex items-center mt-2">
+                            {selectedContacts.slice(0, 4).map((contact) => (
+                                <li
+                                    key={contact.id}
+                                    className="w-10 h-10 rounded-full bg-gray-300 text-gray-700 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-2 z-40"
+                                >
+                                    {contact.name?.charAt(0)?.toUpperCase() ?? "?"}
                                 </li>
-                                <li className="w-10 h-10 rounded-full bg-red-100 text-red-500 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-2 z-20">
-                                    P
+                            ))}
+                            {selectedContacts.length > 4 && (
+                                <li
+                                    key="more-contacts"
+                                    className="w-10 h-10 rounded-full bg-gray-300 text-gray-700 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-2 z-40"
+                                >
+                                    +{selectedContacts.length - 4}
                                 </li>
-                                <li className="w-10 h-10 rounded-full bg-red-100 text-red-500 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-2 z-30">
-                                    Q
-                                </li>
-                                <li className="w-10 h-10 rounded-full bg-gray-300 text-gray-700 text-sm font-semibold flex justify-center items-center ring-2 ring-white -ml-2 z-40">
-                                    +4
-                                </li>
-                            </ul>
-                        </div>
+                            )}
+                        </ul>
                     </div>
+
                     <div className="grid gap-4 mt-6 mb-6">
-                        {mode === 'remove' && (
+                        {mode === "remove" && (
                             <div className="flex items-start gap-2">
-                                <Checkbox id="terms-2" />
+                                <Checkbox
+                                    id="remove-all"
+                                    checked={checkRemoveAllTag}
+                                    onCheckedChange={(checked) => setCheckRemoveAllTag(!!checked)}
+                                />
                                 <div className="grid gap-2">
-                                    <Label htmlFor="terms-2">Remove all tags</Label>
+                                    <Label htmlFor="remove-all">Remove all tags</Label>
                                     <p className="text-muted-foreground text-sm">
                                         All tags will be removed from the selected contacts
                                     </p>
                                 </div>
                             </div>
                         )}
-                        <div className="grid gap-3">
-                            <Label htmlFor="tags-1" className="text-sm font-semibold mb-1">Tags</Label>
-                            <Select name="tags-1">
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Please select tags" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectLabel>Please select tags</SelectLabel>
-                                        <SelectItem value="apple">Marketing</SelectItem>
-                                        <SelectItem value="banana">Fashion</SelectItem>
-                                        <SelectItem value="blueberry">Bio Tech</SelectItem>
-                                        <SelectItem value="grapes">Education</SelectItem>
-                                        <SelectItem value="pineapple">Health</SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
+
+                        <div className="grid gap-3 w-full">
+                            <Label htmlFor="tags-1" className="text-sm font-semibold mb-1">
+                                Tags
+                            </Label>
+                            {tagsData.length > 0 && <SearchableSelect tagsData={tagsData} />}
                         </div>
                     </div>
+
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                            <Button variant="outline" onClick={() => setOpen(false)}>
+                                Cancel
+                            </Button>
                         </DialogClose>
-                        {mode === 'add' ? <Button type="submit">Add Tags</Button> : <Button type="submit">Remove Tags</Button>}
+                        <Button onClick={addRemoveTagsFunctionality}>
+                            {mode === "add" ? "Add" : "Remove"} Tags
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </form>

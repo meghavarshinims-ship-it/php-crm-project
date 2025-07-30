@@ -32,20 +32,23 @@ import { useParams } from '@tanstack/react-router'
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [profileImage, setProfileImage] = useState<string>("https://www.svgrepo.com/show/382109/male-avatar-boy-face-man-user-7.svg")
+  const [profileImage, setProfileImage] = useState<string>("/images/formAvatar.png")
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
-  const [countries, setCountries] = useState([]);
+  // const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const [countries, setCountries] = useState<Option[]>([]);
+  const [allStates, setAllStates] = useState<(Option & { countryId?: number })[]>([]);
+  const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
-  const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
 
+  const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
   const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
   const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
@@ -56,7 +59,16 @@ function AddContact(): React.ReactElement {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
+  const priorityOptions = [
+    { label: "A - High", value: "A - High" },
+    { label: "B - Medium", value: "B - Medium" },
+    { label: "C - Low", value: "C - Low" },
+  ]
 
+  const statusOptions = [
+    { label: "Protect", value: "PROTECT" },
+    { label: "UnProtect", value: "UNPROTECT" },
+  ]
 
   // const { data: contacts, isLoading, error } = useContacts()
   // useEffect(() => {
@@ -108,6 +120,7 @@ function AddContact(): React.ReactElement {
       SellThrough: false,
       LeaseThrough: false,
       status: '',
+      priority: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -145,7 +158,7 @@ function AddContact(): React.ReactElement {
   const removeProfilePicture = (): void => {
     form.setValue('profilePicture', null)
     form.clearErrors('profilePicture')
-    setProfileImage("https://www.svgrepo.com/show/382109/male-avatar-boy-face-man-user-7.svg")
+    setProfileImage("/images/formAvatar.png")
     setHasCustomImage(false)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
@@ -158,6 +171,8 @@ function AddContact(): React.ReactElement {
       try {
         const [
           countriesRes,
+          statesRes,
+          citiesRes,
           priceRangeRes,
           communitiesRes,
           regionsRes,
@@ -167,6 +182,8 @@ function AddContact(): React.ReactElement {
           relationshipsRes,
         ] = await Promise.all([
           getCountries(),
+          getStatesByCountry(1),
+          getCitiesByState(0),
           getPriceRanges(),
           getCommunities(),
           getRegions(),
@@ -177,6 +194,9 @@ function AddContact(): React.ReactElement {
         ]);
 
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+        setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
+
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
@@ -232,7 +252,6 @@ function AddContact(): React.ReactElement {
   const onSubmit = async (data: Contact): Promise<void> => {
     try {
       const formData = new FormData()
-
       formData.append('first_name', data.firstName)
       formData.append('last_name', data.lastName)
       formData.append('gender', data.gender.toUpperCase())
@@ -259,13 +278,11 @@ function AddContact(): React.ReactElement {
         formData.append('price_range_id', data.priceRange.toString())
       }
       formData.append('financial_fit', data.financialFit ? "1" : "0")
-      formData.append('status', "PROTECT")
+      formData.append('status', data.status)
+      formData.append('priority', data.priority)
+
       formData.append('password', data.password)
 
-      if (data.profilePicture instanceof File) {
-        formData.append('profile', data.profilePicture)
-        // console.log("Sending file:", data.profilePicture);
-      }
 
       // Secondary Contact
       formData.append('secondaryContact[first_name]', data.secondaryFirstName)
@@ -321,9 +338,12 @@ function AddContact(): React.ReactElement {
       //   } catch (error) {
       //     console.error('Error submitting contact:', error)
       //   }
-      const response = await createContact(formData)
+
+      const file = data.profilePicture;
+      formData.append("profile_picture", file as File);
+
+      const response = await createContact(formData);
       form.reset()
-      console.log('Success:', response)
       navigate({ to: `/${identifier}/contacts/` })
     } catch (err) {
       console.error('Form submission failed:', err)
@@ -529,7 +549,7 @@ function AddContact(): React.ReactElement {
                 name="cellPhone"
                 label="Cell Phone *"
                 placeholder="Enter Cell Phone"
-                type="number"
+                // type="number"
                 form={form}
                 rules={{
                   required: { value: true, message: "Cell phone is required" },
@@ -572,7 +592,7 @@ function AddContact(): React.ReactElement {
                 name="homePhone"
                 label="Home Phone *"
                 placeholder="Enter Home Phone"
-                type="number"
+                // type="number"
                 form={form}
                 rules={{
                   required: { value: true, message: "Home phone is required" },
@@ -626,7 +646,7 @@ function AddContact(): React.ReactElement {
                 label="State"
                 // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
                 placeholder="Select State"
-                options={states}
+                options={allStates}
                 form={form}
                 onValueChange={(val) => {
                   setSelectedStateId(Number(val));
@@ -733,6 +753,23 @@ function AddContact(): React.ReactElement {
                 ]}
                 form={form}
               /> */}
+
+              <SelectField
+                name="priority"
+                label="Priority"
+                placeholder="Select Priority"
+                options={priorityOptions}
+                form={form}
+              />
+
+              <SelectField
+                name="status"
+                label="Status"
+                placeholder="Select Price Range"
+                options={statusOptions}
+                form={form}
+              />
+
               <CheckboxField
                 name="financialFit"
                 label="Financial Fit"
@@ -814,7 +851,7 @@ function AddContact(): React.ReactElement {
                 name="secondaryPhone"
                 label="Cell Phone *"
                 placeholder="Enter Cell Phone"
-                type="number"
+                // type="number"
                 form={form}
                 rules={{
                   required: { value: true, message: "Secondary phone is required" },
@@ -835,7 +872,7 @@ function AddContact(): React.ReactElement {
           <section>
             <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
             <Separator className="mb-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-center mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-center">
               <CheckboxField
                 name="isPreferredRealtor"
                 label="Is Preferred Realtor"
@@ -875,7 +912,7 @@ function AddContact(): React.ReactElement {
                 handleInputTrim={handleInputTrim}
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-start">
               <InputField
                 name="realtorLastName"
                 label="Last Name *"
@@ -932,12 +969,12 @@ function AddContact(): React.ReactElement {
                 handleInputTrim={handleInputTrim}
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-6 items-start">
               <InputField
                 name="realtorPhone"
                 label="Phone No *"
                 placeholder="Enter Phone No"
-                type="number"
+                // type="number"
                 form={form}
                 rules={{
                   validate: {

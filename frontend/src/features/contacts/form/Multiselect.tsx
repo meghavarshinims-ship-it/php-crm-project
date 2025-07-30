@@ -1,4 +1,4 @@
-// import { useState } from "react"
+import { useRef, useEffect } from "react"
 import {
   FormField,
   FormItem,
@@ -10,6 +10,7 @@ import { ChevronDown } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
 import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
+import { cn } from "@/lib/utils"
 
 interface SelectOption {
   label: string
@@ -36,6 +37,28 @@ export const MultiSelectField = ({
   setOpenDropdown,
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setOpenDropdown(null)
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isOpen, setOpenDropdown])
 
   return (
     <FormField
@@ -58,10 +81,7 @@ export const MultiSelectField = ({
           e.stopPropagation()
           setOpenDropdown(isOpen ? null : name)
         }
-        // const selectedLabels = options
-        //     .filter(opt => selectedValues.includes(opt.value))
-        //     .map(opt => opt.label)
-        //     .join(', ') || 'Select options'
+
         const getDisplayText = () => {
           if (selectedValues.length === 0) return placeholder
           if (selectedValues.length === 1)
@@ -74,7 +94,7 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-normal">
+            <FormLabel className="text-foreground font-semibold">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
             </FormLabel>
@@ -85,9 +105,7 @@ export const MultiSelectField = ({
                   type="button"
                   onClick={handleButtonClick}
                   className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${
-                    error
-                      ? "border-destructive focus:border-destructive"
-                      : "border-input"
+                    error ? "border-destructive focus:border-destructive" : "border-input"
                   }`}
                 >
                   <span
@@ -100,27 +118,37 @@ export const MultiSelectField = ({
                     <span className="text-sm">{getDisplayText()}</span>
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
+                    className={cn(
+                      "w-4 h-4 transition-transform",
+                      isOpen ? "rotate-180 text-muted-foreground" : "text-muted-foreground"
+                    )}
                   />
                 </button>
 
                 {isOpen && (
-                  <div className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
-                    {options.map((option) => (
-                      <div
-                        key={option.value}
-                        className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
-                      >
-                        <Checkbox
-                          checked={selectedValues.includes(option.value)}
-                          className="mr-2 text-sm"
-                          onCheckedChange={() => toggleOption(option.value)}
-                        />
-                        <span className="text-sm">{option.label}</span>
+                  <div
+                    ref={dropdownRef}
+                    className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto"
+                  >
+                    {options.length === 0 ? (
+                      <div className="px-4 py-2 text-muted-foreground text-sm">
+                        No data found
                       </div>
-                    ))}
+                    ) : (
+                      options.map((option) => (
+                        <div
+                          key={option.value}
+                          className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
+                        >
+                          <Checkbox
+                            checked={selectedValues.includes(option.value)}
+                            className="mr-2 text-sm"
+                            onCheckedChange={() => toggleOption(option.value)}
+                          />
+                          <span className="text-sm">{option.label}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 )}
               </div>

@@ -51,6 +51,7 @@ function MultiSelect() {
           variant="secondary"
           size="icon"
           className={isOpen ? 'bg-white filterboxShadow' : ''}
+          disabled={true}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.7918 1.75H9.33343C9.17235 1.75 9.04176 1.88058 9.04176 2.04167V2.07603L11.0834 3.70936V2.04167C11.0834 1.88058 10.9528 1.75 10.7918 1.75Z" fill="#030712"/>

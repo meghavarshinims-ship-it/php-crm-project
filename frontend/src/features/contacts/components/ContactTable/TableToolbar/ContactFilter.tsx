@@ -1,9 +1,57 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { X } from 'lucide-react'
+import { useContactStore } from '@/stores/contactStore'
+import { getContacts } from '@/api/contact'
+import { FormattedContact, RawContact } from '@/types/contact'
+import { transformContactData } from '../table'
+
+const getFilledFields = (obj: Record<string, any>) => {
+  return Object.fromEntries(
+    Object.entries(obj).filter(
+      ([_, value]) =>
+        value !== "" &&
+        !(typeof value === "string" && value.trim() === "")
+    )
+  )
+}
+
+const prepareRequestParams = (obj: Record<string, any>) => {
+      const params = new URLSearchParams()
+      Object.entries(obj).forEach(([key, value]) => {
+        params.append(key, value)
+      })
+      return params
+}
+
+const handleApplyFilter = async (advancedFilter: any) => {
+  const obj = getFilledFields(advancedFilter)
+  const params = prepareRequestParams(obj)
+  try {
+    const response = await getContacts(params)
+    const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+    useContactStore.setState({ contacts: data })
+  } catch (error) {
+    
+  }
+
+}
+
+const handleResetFilter = (setAdvancedFilters: any) => {
+  setAdvancedFilters({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone_no: '',
+    logNotes: '',
+    realtor: '',
+  })
+}
 
 export function FilterBlock() {
   const [isOpen, setIsOpen] = useState(false)
+  const advancedFilter = useContactStore((state) => state.advancedFilters)
+  const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
 
   return (
     <>
@@ -47,14 +95,16 @@ export function FilterBlock() {
 
       {/* Right Off-Canvas Panel */}
       <div
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] ${isOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold">Advanced Filter</h2>
-          <button onClick={() => setIsOpen(false)}>
+          <button onClick={() => {
+            handleResetFilter(setAdvancedFilters)
+            setIsOpen(false)
+          }}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -66,6 +116,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter First Name"
+              value={advancedFilter.first_name}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, first_name: e.target.value }) }}
             />
           </div>
           <div>
@@ -73,6 +125,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Last Name"
+              value={advancedFilter.last_name}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, last_name: e.target.value }) }}
             />
           </div>
           <div>
@@ -80,6 +134,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Email Address"
+              value={advancedFilter.email}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, email: e.target.value }) }}
             />
           </div>
           <div>
@@ -87,6 +143,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Phone No"
+              value={advancedFilter.phone_no}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, phone_no: e.target.value }) }}
             />
           </div>
           <div>
@@ -94,6 +152,8 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Logs/ Notes"
+              value={advancedFilter.logNotes}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, logNotes: e.target.value }) }}
             />
           </div>
           <div>
@@ -101,15 +161,17 @@ export function FilterBlock() {
             <input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Realtor"
+              value={advancedFilter.realtor}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, realtor: e.target.value }) }}
             />
           </div>
           {/* Add other fields here as needed */}
         </div>
-          
+
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline">Reset</Button>
-          <Button>Apply</Button>
+          <Button variant="outline" onClick={()=> handleResetFilter(setAdvancedFilters)}>Reset</Button>
+          <Button onClick={() => handleApplyFilter(advancedFilter)}>Apply</Button>
         </div>
       </div>
     </>

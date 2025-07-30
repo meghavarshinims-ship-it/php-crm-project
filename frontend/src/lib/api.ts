@@ -89,7 +89,13 @@ axios.interceptors.request.use(
     
     // Ensure proper headers
     config.headers['Accept'] = 'application/json'
-    config.headers['Content-Type'] = 'application/json'
+      if (!(config.data instanceof FormData)) {
+      config.headers['Content-Type'] = 'application/json';
+    } else {
+      // If data is FormData, remove Content-Type so Axios sets it automatically with boundary
+      delete config.headers['Content-Type'];
+    }
+
     
     return config
   },

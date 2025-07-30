@@ -27,7 +27,7 @@ interface Props {
   options: Option[]
   form: UseFormReturn<Contact>
   onValueChange?: (val: string) => void
-//   disabled?: boolean; 
+  //   disabled?: boolean; 
 }
 
 export const SelectField = ({
@@ -44,7 +44,7 @@ export const SelectField = ({
       name={name}
       render={({ field, fieldState: { error } }) => (
         <FormItem>
-          <FormLabel className="text-foreground font-normal">
+          <FormLabel className="text-foreground font-semibold">
             {label.replace("*", "")}
             {label.includes("*") && (
               <span className="text-destructive ml-1">*</span>
@@ -53,10 +53,10 @@ export const SelectField = ({
           <FormControl>
             <Select
               onValueChange={(val) => {
-                field.onChange(val)           // Always update form state
-                onValueChange?.(val)          // Only call if passed
-            }}
-            value={String(field.value ?? "")}
+                field.onChange(val)
+                onValueChange?.(val)
+              }}
+              value={String(field.value ?? "")}
             // disabled={options.length === 0}
             >
               <SelectTrigger
@@ -65,11 +65,17 @@ export const SelectField = ({
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
               <SelectContent>
-                {options.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
+                {options.length > 0 ? (
+                  options.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <div className="px-4 py-2 text-muted-foreground text-sm">
+                    No data found
+                  </div>
+                )}
               </SelectContent>
             </Select>
           </FormControl>
