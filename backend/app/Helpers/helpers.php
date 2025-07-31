@@ -1,7 +1,14 @@
 <?php
 
+use App\Models\City;
+use App\Models\Tenant\Community;
+use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\HomeDesign;
 use App\Models\Tenant\MessageLog;
+use App\Models\Tenant\Region;
+use App\Models\Tenant\Tag;
+use OwenIt\Auditing\Models\Audit;
 
 function apiResponse($code, $message, $data = [])
 {
@@ -52,24 +59,167 @@ function apiResponse($code, $message, $data = [])
 function getAuditTitle($audit)
 {
     $classBaseName = class_basename($audit->auditable_type);
+    $modified = $audit->getModified(); // ['field' => ['old' => ..., 'new' => ...]]
 
     if ($audit->event === 'created') {
-
-        if (class_basename(MessageLog::class) == $classBaseName) {
+        if ($classBaseName === class_basename(MessageLog::class)) {
             return "Message Sent";
-        } elseif (class_basename(EmailLog::class) == $classBaseName) {
+        } elseif ($classBaseName === class_basename(EmailLog::class)) {
             return "Email Sent";
         } else {
             return 'New ' . $classBaseName . ' Added';
         }
+    }
 
-    } elseif ($audit->event === 'updated') {
-        // You can inspect modified fields here
-        $modified = implode(', ', array_keys($audit->getModified()));
-        return ucfirst($modified) . ' changed';
-    } elseif ($audit->event === 'deleted') {
+    if ($audit->event === 'updated') {
+        if (isset($modified['message'])) {
+            $msg = $modified['message']['new'] ?? $modified['message']['old'];
+
+            if (is_string($msg)) {
+                return $msg;
+            }
+
+            if (is_array($msg)) {
+                return implode(', ', $msg);
+            }
+
+            return json_encode($msg);
+        }
+
+        foreach ($modified as $field => $change) {
+            $old = $change['old'] ?? [];
+            $new = $change['new'] ?? [];
+
+            // Normalize
+            $old = is_array($old) ? $old : (is_string($old) ? json_decode($old, true) : []);
+            $new = is_array($new) ? $new : (is_string($new) ? json_decode($new, true) : []);
+
+            // Final fallback
+            $old = is_array($old) ? $old : [];
+            $new = is_array($new) ? $new : [];
+
+            // If arrays are not simple (e.g., nested), avoid sort + diff
+            $isSimpleList = fn($arr) => empty($arr) || array_keys($arr) === range(0, count($arr) - 1);
+
+            // For complex structures like nested arrays or key-value data
+            if (!$isSimpleList($old) || !$isSimpleList($new)) {
+                return ucfirst($field) . ' updated';
+            }
+
+            $flatten = fn($arr) => array_filter($arr, fn($item) => is_scalar($item));
+
+            $oldFlat = $flatten($old);
+            $newFlat = $flatten($new);
+
+            sort($oldFlat);
+            sort($newFlat);
+
+            $added = array_diff($newFlat, $oldFlat);
+            $removed = array_diff($oldFlat, $newFlat);
+
+            switch ($field) {
+                case 'tags':
+                    return buildChangeTitle($added, $removed, Tag::class, 'Tags');
+                case 'cities':
+                    return buildChangeTitle($added, $removed, City::class, 'Cities');
+                case 'communities':
+                    return buildChangeTitle($added, $removed, Community::class, 'Communities');
+                case 'regions':
+                    return buildChangeTitle($added, $removed, Region::class, 'Regions');
+                case 'homeDesigns':
+                    return buildChangeTitle($added, $removed, HomeDesign::class, 'Home Designs');
+                case 'realtorInfo':
+                    return 'Realtor Info updated';
+                case 'secondaryContact':
+                    return 'Secondary Contact updated';
+                case 'documents':
+                    return 'Documents updated';
+                default:
+                    return ucfirst($field) . ' changed';
+            }
+        }
+    }
+
+    if ($audit->event === 'removed') {
+        if (isset($modified['message'])) {
+            $msg = $modified['message']['old'] ?? 'Item removed';
+            return is_string($msg) ? $msg : 'Item removed';
+        }
+
+        return $classBaseName . ' Removed';
+    }
+
+    if ($audit->event === 'deleted') {
         return $classBaseName . ' Deleted';
     }
 
     return ucfirst($audit->event);
+}
+
+function buildChangeTitle($added, $removed, $modelClass, $label)
+{
+    $names = [];
+
+    if (!empty($added)) {
+        $addedNames = $modelClass::whereIn('id', $added)->pluck('name')->toArray();
+        $names[] = "$label added: " . implode(', ', $addedNames);
+    }
+
+    if (!empty($removed)) {
+        $removedNames = $modelClass::whereIn('id', $removed)->pluck('name')->toArray();
+        $names[] = "$label removed: " . implode(', ', $removedNames);
+    }
+
+    return implode(' | ', $names);
+}
+
+function auditRelationChange($model, $event, $relationName, $old = [], $new = [], $isRelation = true)
+{
+    $request = request();
+    $user = $request->user();
+
+    // If $old or $new is a string (custom message), directly log it
+    if (is_string($old) || is_string($new)) {
+        Audit::create([
+            'user_id' => $user->id,
+            'user_type' => get_class($user),
+            'auditable_id' => $model->id,
+            'auditable_type' => get_class($model),
+            'event' => $event,
+            'old_values' => is_string($old) ? ['message' => $old] : null,
+            'new_values' => is_string($new) ? ['message' => $new] : null,
+            'url' => $request->fullUrl(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'tags' => $isRelation ? "relations" : null,
+            "contact_id" => class_basename($model) == class_basename(Contact::class) ? $model->id : null
+        ]);
+        return;
+    }
+
+    // Otherwise, handle as array comparison (default case)
+    $old = is_array($old) ? $old : [];
+    $new = is_array($new) ? $new : [];
+
+    sort($old);
+    sort($new);
+
+    if ($old == $new) {
+        return; // No change
+    }
+
+    Audit::create([
+        'user_id' => $user->id,
+        'user_type' => get_class($user),
+        'auditable_id' => $model->id,
+        'auditable_type' => get_class($model),
+        'event' => $event,
+        'old_values' => [$relationName => empty($old) ? null : $old],
+        'new_values' => [$relationName => $new],
+        'url' => $request->fullUrl(),
+        'ip_address' => $request->ip(),
+        'user_agent' => $request->userAgent(),
+        'tags' => $isRelation ? "relations" : null,
+        "contact_id" => class_basename($model) == class_basename(Contact::class) ? $model->id : null
+    ]);
 }

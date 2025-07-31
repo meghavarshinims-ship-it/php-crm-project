@@ -18,6 +18,7 @@ class NotesController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $notes = Note::applyFilters($request->all())
+            ->where("contact_id", $request->contact_id)
             ->paginateData($limit);
 
         $notes = NoteResource::collection($notes);

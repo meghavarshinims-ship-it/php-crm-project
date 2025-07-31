@@ -26,6 +26,8 @@ class EmailLogResource extends JsonResource
             "formatted_sent_at" => $this->sent_at ? $this->sent_at->format('F d, Y') : null,
             "status" => $this->status,
             "contact_id" => $this->contact_id,
+            "is_read" => $this->is_read,
+            "is_favorite" => $this->is_favorite,
             'attachments' => $this->attachments,
 
             "agent" => new EmployeeResource(

@@ -11,6 +11,18 @@ use Twilio\Rest\Client;
 
 class CallController extends Controller
 {
+    public function getCalls(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $calls = Call::where("contact_id", $request->contact_id)
+            ->paginate($limit);
+
+        $calls = CallResource::collection($calls);
+
+        return apiResponse(200, "Calls retrived successfully", $calls);
+    }
+
     public function makeCall(Request $request)
     {
         $request->validate([

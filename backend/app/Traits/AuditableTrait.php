@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Models\Tenant\Contact;
 use Illuminate\Support\Arr;
 use OwenIt\Auditing\Auditable;
 
@@ -11,7 +12,11 @@ trait AuditableTrait
 
     public function transformAudit(array $data): array
     {
-        $checkContactId = $this->contact_id ?? $this->loggable_id;
+        if (class_basename($this) == class_basename(Contact::class)) {
+            $checkContactId = $this->id;
+        } else {
+            $checkContactId = $this->contact_id ?? $this->loggable_id;
+        }
 
         Arr::set($data, 'contact_id',  $checkContactId);
 

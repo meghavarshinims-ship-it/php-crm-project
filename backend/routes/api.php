@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuditsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -132,7 +133,7 @@ Route::prefix('v1')->group(function () {
 
         // Audit Logs
         //----------------------------------
-        Route::get("activities", AuditsController::class);
+        Route::get("activities/{contact}", AuditsController::class);
 
         // Send message
         //----------------------------------
@@ -198,6 +199,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
 
+        // Appointments
+        //----------------------------------
+        Route::apiResource("appointments", AppointmentController::class);
+
         // Notes
         //----------------------------------
         Route::apiResource("notes", NotesController::class);
@@ -240,6 +245,7 @@ Route::prefix('v1')->group(function () {
 
         // Calls endpoints
         //----------------------------------
+        Route::get('/calls', [CallController::class, 'getCalls']);
         Route::post('/calls/make', [CallController::class, 'makeCall']);
         Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
         Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
@@ -247,7 +253,7 @@ Route::prefix('v1')->group(function () {
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class)
-            ->except(["update, destroy"]);
+            ->except(["destroy"]);
     });
 });
 // Handle preflight requests

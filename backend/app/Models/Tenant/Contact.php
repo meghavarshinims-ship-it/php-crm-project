@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
 use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -20,7 +21,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class Contact extends Model implements HasMedia, AuditableContract
 {
-    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, Auditable;
+    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, AuditableTrait;
 
     protected $connection = 'tenant';
 
@@ -277,6 +278,8 @@ class Contact extends Model implements HasMedia, AuditableContract
         if ($request->profile_picture) {
             $contact->addMediaFromRequest('profile_picture')
                 ->toMediaCollection("profile");
+
+            // auditRelationChange($contact, 'created', 'profile_picture', null, 'Profile picture uploaded', false);
         }
 
         if ($request->hasFile('documents') && is_array($request->documents)) {
@@ -284,6 +287,8 @@ class Contact extends Model implements HasMedia, AuditableContract
                 $contact->addMedia($document)
                     ->toMediaCollection('documents');
             }
+
+            // auditRelationChange($contact, 'created', 'documents', null, 'Documents uploaded', false);
         }
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
@@ -301,16 +306,29 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function updateFromRequest(ContactRequest $request)
     {
-        $this->update($request->getContactPayload());
+        $data = $request->getContactPayload();
+        unset($data['agent_id'], $data['agent_assign_date']);
+
+        $this->update($data);
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
+            $oldSecondary = $this->secondaryContact()->get()->toArray();
+            static::disableAuditing();
             $this->secondaryContact()->delete();
             $this->secondaryContact()->create($request->secondary_contacts);
+            $newSecondary = $this->secondaryContact()->get()->toArray();
+            static::enableAuditing();
+            auditRelationChange($this, 'updated', 'secondaryContact', $oldSecondary, $newSecondary);
+
         }
 
         if ($request->realtor_infos && count($request->realtor_infos)) {
+            $oldRealtorInfo = $this->realtorInfo()->get()->toArray();
+            static::disableAuditing();
             $this->realtorInfo()->delete();
             $this->realtorInfo()->create($request->realtor_infos);
+            static::enableAuditing();
+            auditRelationChange($this, 'updated', 'realtorInfo', $oldRealtorInfo, $newSecondary);
         }
         
         $this->syncRelations($request);
@@ -322,16 +340,25 @@ class Contact extends Model implements HasMedia, AuditableContract
     {
         // Communities
         if ($request->communities) {
+            $old = $this->communities()->pluck('id')->toArray();
             $this->communities()->sync($request->communities);
+            auditRelationChange($this, 'updated', 'communities', $old, $request->communities);
         }
 
         // Tags
         if ($request->tags) {
+            $old = $this->tags()->pluck('tag_id')->toArray();
             $this->tags()->sync($request->tags);
+            auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
         }
 
         // Cities
         if ($request->cities) {
+            $old = DB::connection('tenant')->table('contact_city')
+                ->where('contact_id', $this->id)
+                ->pluck('city_id')
+                ->toArray();
+
             DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
 
             $data = [];
@@ -345,16 +372,22 @@ class Contact extends Model implements HasMedia, AuditableContract
             }
 
             DB::connection('tenant')->table('contact_city')->insert($data);
+
+            auditRelationChange($this, 'updated', 'cities', $old, $request->cities);
         }
 
         // Regions
         if ($request->regions) {
+            $old = $this->regions()->pluck('id')->toArray();
             $this->regions()->sync($request->regions);
+            auditRelationChange($this, 'updated', 'regions', $old, $request->regions);
         }
 
         // Home Designs
         if ($request->home_designs) {
+            $old = $this->homeDesigns()->pluck('id')->toArray();
             $this->homeDesigns()->sync($request->home_designs);
+            auditRelationChange($this, 'updated', 'homeDesigns', $old, $request->home_designs);
         }
 
         return true;
