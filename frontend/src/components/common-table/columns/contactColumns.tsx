@@ -206,7 +206,7 @@ export const getContactColumns = ({
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0 right-0 absolute">
               <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => navigate(`/${identifier}/contacts/addContact`)}>
+                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => navigate(`/${identifier}/contacts/clientDetail`)}>
                   <Edit className="w-4 h-4" />
                   <span className="text-sm font-bold">Edit</span>
                 </div>
