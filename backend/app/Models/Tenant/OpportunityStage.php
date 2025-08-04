@@ -35,11 +35,25 @@ class OpportunityStage extends Model implements AuditableContract
 
     public static function createFromRequest(OpportunityStageRequest $request)
     {
-        return self::create($request->validated());
+        $data = $request->validated();
+
+        if (!empty($data['is_contact_stage']) && $data['is_contact_stage']) {
+            self::where('is_contact_stage', true)->update(['is_contact_stage' => false]);
+        }
+
+        return self::create($data);
     }
 
     public function updateFromRequest(OpportunityStageRequest $request)
     {
-        return $this->update($request->validated());
+        $data = $request->validated();
+
+        if (!empty($data['is_contact_stage']) && $data['is_contact_stage']) {
+            self::where('id', '!=', $this->id)
+                ->where('is_contact_stage', true)
+                ->update(['is_contact_stage' => false]);
+        }
+
+        return $this->update($data);
     }
 }

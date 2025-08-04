@@ -96,7 +96,7 @@ class Opportunity extends Model implements AuditableContract
 
         $this->tags()->sync($request->tags);
 
-        if ($this->opportunityStage->name == "Won" && $this->is_opportunity_converted) {
+        if ($this->opportunityStage->is_contact_stage && !$this->is_opportunity_converted) {
             $contact = Contact::create([
                 "first_name" => $this->contact_name,
                 "last_name" => $this->opportunity_name,

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('opportunity_stages', function (Blueprint $table) {
             $table->id();
             $table->string("name")->nullable();
+            $table->boolean("is_contact_stage")->default(false);
             $table->defaultAuditColumns();
         });
     }

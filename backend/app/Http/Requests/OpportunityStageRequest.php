@@ -27,6 +27,10 @@ class OpportunityStageRequest extends FormRequest
                 "required",
                 Rule::unique("tenant.opportunity_stages", "name")->whereNull("deleted_at"),
             ],
+            "is_contact_stage" => [
+                "nullable",
+                "boolean"
+            ]
         ];
 
         if ($this->isMethod('PUT')) {
