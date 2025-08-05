@@ -51,6 +51,11 @@ class Tag extends Model implements AuditableContract
         return $this->belongsToMany(Contact::class, 'contact_tag', "tag_id", "contact_id");
     }
 
+    public function opportunities()
+    {
+        return $this->belongsToMany(Opportunity::class, 'opportunity_tag', "tag_id", "opportunity_id");
+    }
+
     public static function createFromRequest(TagRequest $request)
     {
         return self::create($request->validated());
