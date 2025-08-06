@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Exports\OpportunityExport;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ExportContactRequest;
+use App\Models\Tenant\Opportunity;
+use PDF;
+use Illuminate\Http\Request;
+
+class OpportunititesExportController extends Controller
+{
+    /**
+     * Handle the incoming request.
+     */
+    public function __invoke(ExportContactRequest $request)
+    {
+        $fileName = 'opportunity-' . now()->format('d-m-y-h_i_s');
+        $opportunities = Opportunity::latest()->get();
+
+        if ($request->type == "CSV") {
+            return Excel::download(new OpportunityExport(
+                $opportunities
+            ), "$fileName.csv");
+        }
+
+        $formattedOpportunities = $opportunities->map(function ($opportunity) {
+            return [
+                "contact_name" => $opportunity->contact_name,
+                "email" => $opportunity->email ?? '-',
+                "phone_no" => $opportunity->phone_no ?? '-',
+                "opportunity_name" => $opportunity->opportunity_name,
+                "stage" => optional($opportunity->opportunityStage)->name ?? '-',
+                "status" => optional($opportunity->opportunityStatus)->status ?? '-',
+                "owner" => optional($opportunity->owner)->work_email ?? '-',
+                "follower" => optional($opportunity->follower)->work_email ?? '-',
+                "tags" => $opportunity->tags->pluck('name')->implode(', ') ?: '-',
+            ];
+        });
+
+        $pdf = PDF::loadView('export-opportunities', ['opportunities' => $formattedOpportunities]);
+
+        return $pdf->download("$fileName.pdf");
+    }
+}
