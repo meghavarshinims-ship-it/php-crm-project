@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+
+class EmployeeProfileRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        $user = $this->user();
+
+        return [
+            "first_name" => [
+                "required",
+                "string"
+            ],
+            "last_name" => [
+                "required",
+                "string"
+            ],
+            "work_email" => [
+                "nullable",
+                "email:rfc,dns",
+                Rule::unique("tenant.employees", "work_email")->ignore($user->id)->whereNull("deleted_at"),
+            ],
+            "personal_email" => [
+                "nullable",
+                "email:rfc,dns",
+                Rule::unique("tenant.employees", "personal_email")->ignore($user->id)->whereNull("deleted_at"),
+            ],
+            "mobile_no" => [
+                "nullable",
+                "min:5",
+                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+            ],
+            "work_phone_no" => [
+                "nullable",
+                "min:5",
+                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+            ],
+            "language_id" => ["nullable", Rule::exists("tenant.languages", "id")->whereNull("deleted_at")],
+            "calendar_id" => ["nullable", Rule::exists("tenant.calendars", "id")->whereNull("deleted_at")],
+            "current_password" => [
+                "nullable",
+                "max:30",
+            ],
+            "password" => ["nullable", "min:8", "max:30", "confirmed", "different:current_password"],
+            "is_signature_enabled" => ["nullable", "boolean"],
+            "is_signature_quoted" => ["nullable", "boolean"],
+            "signature_description" => [
+                "nullable",
+                "string"
+            ],
+            "signature" => [
+                'nullable',
+                'file',
+                'mimes:jpg,png',
+                'max:2048'
+            ],
+            "profile_picture" => [
+                'nullable',
+                'file',
+                'mimes:jpg,png',
+                'max:2048'
+            ],
+            "remove_signature" => ["nullable", "boolean"],
+            "remove_profile_picture" => ["nullable", "boolean"],
+        ];
+    }
+
+    public function withValidator(Validator $validator)
+    {
+        // password ↔ current_password logic
+        $validator->sometimes('current_password', 'required', function ($input) {
+            return !empty($input->password);
+        });
+
+        $validator->sometimes('password', 'required', function ($input) {
+            return !empty($input->current_password);
+        });
+
+        // If profile_picture is present, require remove_profile_picture
+        $validator->sometimes('remove_profile_picture', 'required', function ($input) {
+            return !empty($input->profile_picture);
+        });
+
+        // If signature is present, require remove_signature
+        $validator->sometimes('remove_signature', 'required', function ($input) {
+            return !empty($input->signature);
+        });
+
+        // 🔒 Check if new password is same as current
+        $validator->after(function ($validator) {
+            $input = $this->input();
+
+            if (!empty($input['password']) && !empty($input['current_password'])) {
+                $user = $this->user();
+
+                if (Hash::check($input['password'], $user->password)) {
+                    $validator->errors()->add('password', 'New password cannot be the same as the old password.');
+                }
+            }
+        });
+    }
+
+    public function messages(): array
+    {
+        return [
+            'remove_profile_picture.required' => 'remove_profile_picture is required when uploading a profile picture.',
+            'remove_signature.required' => 'remove_signature is required when uploading a signature.',
+        ];
+    }
+
+    public function getProfilePayload()
+    {
+        if ($this->password) {
+            $data = [
+                "password" => Hash::make($this->password)
+            ];
+        } else {
+            $data = [];
+        }
+
+        return collect($this->validated())
+            ->except([
+                "profile_picture",
+                "signature",
+                "remove_profile_picture",
+                "remove_signature"
+            ])
+            ->merge($data)
+            ->toArray();
+    }
+}

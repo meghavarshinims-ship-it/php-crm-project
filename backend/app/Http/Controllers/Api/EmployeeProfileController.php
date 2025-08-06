@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\EmployeeProfileRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class EmployeeProfileController extends Controller
+{
+    /**
+     * Handle the incoming request.
+     */
+    public function __invoke(EmployeeProfileRequest $request)
+    {
+        $employee = $request->user();
+
+        $data = $request->validated();
+
+        if ($request->remove_profile_picture && $employee->profile_picture) {
+            Storage::disk('public')->delete($employee->profile_picture);
+            $data['profile_picture'] = null;
+        }
+
+        // Handle profile picture upload
+        if ($request->profile_picture && $request->profile_picture instanceof UploadedFile) {
+            // Optionally delete old one before replacing
+            if ($employee->profile_picture) {
+                Storage::disk('public')->delete($employee->profile_picture);
+            }
+
+            $data['profile_picture'] = $request->profile_picture->store('employee_profiles', 'public');
+        }
+
+        if ($request->has("remove_signature") && $request->remove_signature) {
+            $employee->clearMediaCollection("signature");
+        } elseif ($request->has("remove_signature") && !$request->remove_signature) {
+            $employee->clearMediaCollection("signature");
+
+            $employee->addMediaFromRequest('signature')
+                ->toMediaCollection("signature");
+        }
+
+        $employee->update($data);
+
+        $employee->load(["calendar","language"]);
+
+        return apiResponse(200, "Profile updated successfully", $employee);
+    }
+}
