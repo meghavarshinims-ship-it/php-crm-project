@@ -41,8 +41,8 @@ function AddContact(): React.ReactElement {
   // const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
-  const [countries, setCountries] = useState<Option[]>([]);
-  const [allStates, setAllStates] = useState<(Option & { countryId?: number })[]>([]);
+  const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
+  const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([]);
   const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
