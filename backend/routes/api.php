@@ -21,6 +21,11 @@ use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\NotesController;
+use App\Http\Controllers\Api\OpportunititesExportController;
+use App\Http\Controllers\Api\OpportunityController;
+use App\Http\Controllers\Api\OpportunityImportController;
+use App\Http\Controllers\Api\OpportunityStageController;
+use App\Http\Controllers\Api\OpportunityStatusController;
 use App\Http\Controllers\Api\PiplineController;
 use App\Http\Controllers\Api\ProductTypeCategoryController;
 use App\Http\Controllers\Api\RegionController;
@@ -254,6 +259,34 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class)
             ->except(["destroy"]);
+
+        // opportunity Stages
+        //----------------------------------
+        Route::apiResource("opportunity-stages", OpportunityStageController::class);
+
+        // opportunity Statuses
+        //----------------------------------
+        Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
+
+        // Opportunities
+        //----------------------------------
+        Route::apiResource("opportunities", OpportunityController::class);
+
+        // Reorder Opportunities
+        //----------------------------------
+        Route::post('/opportunities-reorder', [OpportunityController::class, 'reorderOpportunities']);
+
+        // Export Opportunities
+        //----------------------------------
+        Route::post("export-opportunities", OpportunititesExportController::class);
+
+        // Import contacts
+        //----------------------------------
+        Route::post('import-opportunities', [OpportunityImportController::class, 'import']);
+
+        // Download Opportunity Demo Import File
+        //----------------------------------
+        Route::get('download-opportunity-demo', [OpportunityImportController::class, 'downloadDemo']);
     });
 });
 // Handle preflight requests
