@@ -56,7 +56,11 @@ return new class extends Migration {
             // $table->foreign('country_id')->references('id')->on('countries')->onDelete('restrict');
             // $table->foreign('state_id')->references('id')->on('states')->onDelete('restrict');
 
-
+            $table->foreignId('language_id')->nullable()->constrained('languages')->onDelete('cascade');
+            $table->foreignId('calendar_id')->nullable()->constrained('calendars')->onDelete('cascade');
+            $table->boolean('is_signature_enabled')->default(false);
+            $table->longText("signature_description")->nullable();
+            $table->boolean('is_signature_quoted')->default(false);
         });
     }
 
