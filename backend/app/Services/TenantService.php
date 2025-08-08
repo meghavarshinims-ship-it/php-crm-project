@@ -202,7 +202,20 @@ class TenantService
             $tenantConnection = $this->createFreshTenantConnection($company);
 
             // Use the fresh connection for all tenant operations
-            $tenantConnection->transaction(function () use ($userData, $tenantConnection) {
+            $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company) {
+
+                //Create company data in data
+                DB::connection('tenant')->table('companies')->insert([
+                    'id' => Str::uuid(),
+                    'company_id' => $company->id,
+                    "name" => $company->name,
+                    "email" => $company->email,
+                    "phone" => $company->phone,
+                    "address" => $company->address,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
                 // Create super admin in tenant database using the specific connection
                 $tenantConnection->table('users')->insert([
                     'name' => $userData['name'],
