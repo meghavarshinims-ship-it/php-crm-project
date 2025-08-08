@@ -10,14 +10,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Notifications\Notifiable;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Employee extends Authenticatable implements AuditableContract
+class Employee extends Authenticatable implements AuditableContract, HasMedia
 {
-    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes, Auditable;
+    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes, Auditable, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
@@ -29,9 +31,31 @@ class Employee extends Authenticatable implements AuditableContract
         'date_of_birth' => 'date',
         'salary_effective_date' => 'date',
         'is_active' => 'boolean',
-        'permissions' => 'array'
+        'permissions' => 'array',
+        "is_signature_enabled" => "boolean",
+        "is_signature_quoted" => "boolean",
     ];
 
+    protected $appends = [
+        'signature',
+        "profile_picture"
+    ];
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('signature');
+    }
+
+    public function getSignatureAttribute()
+    {
+        $signature = $this->getMedia('signature')->first();
+
+        if ($signature) {
+            return $signature->getUrl();
+        }
+
+        return null;
+    }
 
     public function country(): BelongsTo
     {
@@ -47,12 +71,31 @@ class Employee extends Authenticatable implements AuditableContract
     {
         return $this->belongsTo(State::class);
     }
+    
     public function role()
     {
       return $this->belongsTo(Role::class, 'role_id');
     }
+
     public function contacts()
     {
         return $this->belongsToMany(Contact::class, 'contact_employee');
+    }
+
+    public function calendar()
+    {
+        return $this->belongsTo(Calendar::class);
+    }
+
+    public function language()
+    {
+        return $this->belongsTo(Language::class);
+    }
+
+    public function getProfilePictureAttribute()
+    {
+        $profilePicture = $this->attributes['profile_picture'] ?? null;
+
+        return $profilePicture ? url("storage/{$profilePicture}") : null;
     }
 }
