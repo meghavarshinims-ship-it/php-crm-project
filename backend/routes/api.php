@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
@@ -17,7 +18,9 @@ use App\Http\Controllers\Api\ContactsController;
 use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
+use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\NotesController;
@@ -287,6 +290,18 @@ Route::prefix('v1')->group(function () {
         // Download Opportunity Demo Import File
         //----------------------------------
         Route::get('download-opportunity-demo', [OpportunityImportController::class, 'downloadDemo']);
+
+        // Calendars
+        //----------------------------------
+        Route::apiResource("calendars", CalendarController::class);
+
+        // Languages
+        //----------------------------------
+        Route::apiResource("languages", LanguageController::class);
+
+        // Update Employee Profile
+        //----------------------------------
+        Route::post("employee-profile", EmployeeProfileController::class);
     });
 });
 // Handle preflight requests
