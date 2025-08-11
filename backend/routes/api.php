@@ -304,9 +304,13 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);
 
+        // Get Employee Profile
+        //----------------------------------
+        Route::get("employee-profile", [EmployeeProfileController::class, "getEmployeeProfile"]);
+
         // Update Employee Profile
         //----------------------------------
-        Route::post("employee-profile", EmployeeProfileController::class);
+        Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
 
         // Business Types
         //----------------------------------
