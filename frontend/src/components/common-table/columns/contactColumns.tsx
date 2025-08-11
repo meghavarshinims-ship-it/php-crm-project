@@ -208,7 +208,7 @@ export const getContactColumns = ({
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => navigate(`/${identifier}/contacts/clientDetail`)}>
                   <Edit className="w-4 h-4" />
-                  <span className="text-sm font-bold">Edit</span>
+                  <span className="text-sm font-bold">Details</span>
                 </div>
                 <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => setOpenDelete(true)}>
                   <Trash className="w-4 h-4" />
