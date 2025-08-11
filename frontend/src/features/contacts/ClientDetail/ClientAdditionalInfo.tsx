@@ -166,8 +166,8 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
     };
 
     return (
-        <div className="flex flex-col w-full h-[28rem] rounded-lg border bg-white overflow-hidden">
-            <div className="p-3 border-b flex items-center justify-between">
+        < >
+            <div className="sticky top-0 bg-white  p-3 border-b flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <img src="/images/clientdetail/clientprofile.jpg" className="w-8 h-8 rounded-full" />
                     <span className="text-sm font-medium">Jerry Helfer</span>
@@ -186,34 +186,6 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                 {messages.map((msg, index) => {
                     const isMe = msg.sender === 'me';
                     return (
-                        // <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}>
-                        //     {!isMe && (
-                        //         <img
-                        //             src={msg.avatar}
-                        //             className="w-8 h-8 rounded-full mr-2"
-                        //             alt={msg.name}
-                        //         />
-                        //     )}
-                        //     <div className={`max-w-[75%] ${isMe ? 'text-right' : 'text-left'}`}>
-                        //         <div
-                        //             className={`text-sm rounded-md px-4 py-2 ${isMe
-                        //                 ? 'bg-[#2C7EFF] text-white'
-                        //                 : 'bg-[#F1F5F9] text-gray-900'
-                        //                 }`}
-                        //         >
-                        //             {!isMe && (
-                        //                 <div className="text-xs text-gray-500 mb-1">{msg.name}</div>
-                        //             )}
-                        //             {msg.text}
-                        //             <div className="text-[10px] text-gray-300 flex items-center justify-end gap-1">
-                        //                 {msg.time}
-                        //                 {isMe && (
-                        //                     <CheckCheck className="w-3 h-3 text-white ml-1" />
-                        //                 )}
-                        //             </div>
-                        //         </div>
-                        //     </div>
-                        // </div>
                         <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}>
                             {!isMe && (
                                 <img
@@ -226,9 +198,17 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                                 {!isMe && (
                                     <div className="text-xs text-gray-500 mb-1 ml-1">{msg.name}</div>
                                 )}
-                                <div
+                                {/* <div
                                     className={`inline-block text-sm rounded-2xl px-4 py-2 ${isMe
                                         ? 'bg-[#007AFF] text-white'
+                                        : 'bg-[#F1F1F1] text-gray-900'
+                                        }`}
+                                > */}
+                                <div
+                                    className={`inline-block text-sm rounded-2xl px-4 py-2 ${isMe
+                                        ? isWhatsApp
+                                            ? 'bg-[#25D366] text-white'
+                                            : 'bg-[#007AFF] text-white'
                                         : 'bg-[#F1F1F1] text-gray-900'
                                         }`}
                                 >
@@ -249,25 +229,26 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                 <div className="flex justify-center text-xs text-gray-400">Today</div>
             </div>
 
-            <div className="border-t p-3 flex items-center gap-2">
+            <div className="sticky bottom-0 bg-white border-t p-3 flex items-center gap-2">
                 <Smile className="w-5 h-5 text-gray-400" />
                 <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    className="flex-1 text-sm px-4 py-2   focus:outline-none"
+                    className="flex-1 text-sm px-4 py-2 focus:outline-none"
                     placeholder="Start typing..."
                 />
-                <Paperclip className="w-5 h-5 text-gray-400 rotate-45" />
-
+                {/* <Paperclip className="w-5 h-5 text-gray-400 rotate-45" /> */}
+                <img src="/images/ClientInfoIcons/linkIcon1.svg" alt="linkIcon" />
+                <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" />
                 <button
                     onClick={handleSend}
-                    className="bg-[#2C7EFF] text-white px-4 py-2 text-sm rounded-full"
+                    className=""
                 >
-                    Send
+                    <img src="/images/ClientInfoIcons/send.svg" alt="AtIcon" />
                 </button>
             </div>
-        </div>
+        </>
     );
 }
 
@@ -350,7 +331,7 @@ function EmailHistory({ groupedEmails, onDelete }: EmailHistoryProps) {
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                     {emails.map((email) => (
-                        <div key={email.id} className="flex items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
+                        <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
                             <div className="flex flex-col gap-1 w-full">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
@@ -381,12 +362,12 @@ function EmailHistory({ groupedEmails, onDelete }: EmailHistoryProps) {
                                 <p className="text-sm font-semibold text-gray-800">
                                     {email.subject}
                                 </p>
-                                <p className="text-sm text-gray-600 truncate">
+                                <p className="text-sm text-gray-600 ">
                                     {email.content}
                                 </p>
                             </div>
                             <button
-                                className="ml-2 mt-1 text-gray-400 hover:text-red-500"
+                                className="text-gray-400 hover:text-red-500"
                                 onClick={() => onDelete?.(email.id)}
                             >
                                 <Trash2 className="w-4 h-4" />
@@ -667,10 +648,19 @@ function ClientAdditionalInfo() {
     const [showStartChat, setShowStartChat] = useState(false);
     const [showDialPad, setShowDialPad] = useState(false);
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
-    const [showTextChat, setShowTextChat] = useState(false);
+    const [showTextChat, setShowTextChat] = useState(true);
     // const [showDialPad, setShowDialPad] = useState(false);
 
 
+    const handleSelectText = () => {
+        setShowTextChat(true);
+        setShowWhatsAppChat(false);
+    };
+
+    const handleSelectWhatsApp = () => {
+        setShowTextChat(false);
+        setShowWhatsAppChat(true);
+    };
 
     const rightButtonConfig: Record<TabKey, IconConfig> = {
         call: {
@@ -724,7 +714,15 @@ function ClientAdditionalInfo() {
     };
     return (
         <div className="rounded-xl border p-2 shadow-sm h-full flex flex-col">
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)} className="flex flex-col gap-4 h-full">
+            {/* <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey) } className="flex flex-col gap-4 h-full"> */}
+            <Tabs value={activeTab} onValueChange={(value) => {
+                setActiveTab(value as TabKey)
+                if (value === "chat") {
+                    handleSelectText();
+                }
+            }}
+                className="flex flex-col gap-4 h-full"
+            >
                 <TabsList className="grid grid-cols-5 gap-2 w-full">
                     <TabsTrigger value="call" className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white data-[state=active]:bg-[#64748B] data-[state=active]:text-white data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] rounded-md p-2" >
                         <PhoneIcon className="w-5 h-5" />
@@ -765,16 +763,22 @@ function ClientAdditionalInfo() {
                         <div className="flex items-center gap-2">
                             <Button
                                 size="sm"
-                                className="bg-indigo-500 text-white hover:bg-indigo-600 flex items-center gap-2"
-                                onClick={() => setShowTextChat(true)}
+                                className={`flex items-center gap-2 ${showTextChat
+                                    ? "bg-indigo-500 text-white"
+                                    : "bg-gray-200 text-gray-700"
+                                    }`}
+                                onClick={handleSelectText}
                             >
                                 <MessageSquareMore className="w-4 h-4" />
                             </Button>
+
                             <Button
-                                variant="outline"
                                 size="sm"
-                                className="bg-indigo-100 text-white border-indigo-300 hover:bg-indigo-400 flex items-center gap-2"
-                                onClick={() => setShowWhatsAppChat(true)}
+                                className={`flex items-center gap-2 ${showWhatsAppChat
+                                    ? "bg-indigo-500 text-white"
+                                    : "bg-gray-200 text-gray-700"
+                                    }`}
+                                onClick={handleSelectWhatsApp}
                             >
                                 <img src="/images/ClientInfoIcons/whatsapp.svg" alt="" />
                             </Button>
@@ -815,8 +819,8 @@ function ClientAdditionalInfo() {
                         )}
                     </TabsContent>
                 </div>
-                <TabsContent value="chat">
-                    <div className=" rounded-xl px-1 overflow-y-auto space-y-4 max-h-full">
+                <TabsContent value="chat" className="flex-1 overflow-hidden">
+                    <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                         {showTextChat && (
                             <ChatSection
                                 title="Text"
@@ -824,13 +828,20 @@ function ClientAdditionalInfo() {
                                 onClose={() => setShowTextChat(false)}
                             />
                         )}
+                        {showWhatsAppChat && (
+                            <ChatSection
+                                title="Text"
+                                isWhatsApp={true}
+                                onClose={() => setShowWhatsAppChat(false)}
+                            />
+                        )}
                     </div>
                 </TabsContent>
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <EmailHistory groupedEmails={mockEmails} onDelete={(id) => console.log("Delete email", id)} />
                 </TabsContent>
-                <TabsContent value="notes" className="flex flex-col h-full">
-                    <div className="rounded-xl px-1 space-y-6 max-h-full  overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="rounded-xl px-1 space-y-6 max-h-full">
                         {Object.keys(mockNotes).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
                                 No notes available
@@ -858,8 +869,8 @@ function ClientAdditionalInfo() {
                     </div>
                 </TabsContent>
 
-                <TabsContent value="task" className="flex flex-col h-full">
-                    <div className="flex-1 overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="task" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex-1  pr-1" >
                         <div className="flex flex-col gap-4">
 
                             {showAddTask && (

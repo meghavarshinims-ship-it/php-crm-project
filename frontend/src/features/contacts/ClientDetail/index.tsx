@@ -5,7 +5,7 @@ import ClientActivity from './ClientActivity';
 function ClientDetail() {
 
   return (
-    <div className='flex flex-col items-center justify-center'>
+    <div className='flex flex-col items-center justify-center overflow-hidden'>
       <div className="grid grid-cols-14 gap-4 p-4 text-sm h-screen overflow-hidden mt-3">
         <div className="col-span-4 h-full overflow-hidden">
           <Clientdetailform />
