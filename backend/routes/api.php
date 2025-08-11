@@ -6,6 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BusinessIndustryController;
+use App\Http\Controllers\Api\BusinessRegionController;
+use App\Http\Controllers\Api\BusinessRegistrationTypeController;
+use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\CommonController;
@@ -35,6 +39,7 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
+use App\Http\Controllers\Api\TimezoneController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -302,6 +307,26 @@ Route::prefix('v1')->group(function () {
         // Update Employee Profile
         //----------------------------------
         Route::post("employee-profile", EmployeeProfileController::class);
+
+        // Business Types
+        //----------------------------------
+        Route::apiResource("business-types", BusinessTypeController::class);
+
+        // Business Industries
+        //----------------------------------
+        Route::apiResource("business-industries", BusinessIndustryController::class);
+
+        // Business Regions
+        //----------------------------------
+        Route::apiResource("business-regions", BusinessRegionController::class);
+
+        // Business Registration Types
+        //----------------------------------
+        Route::apiResource("business-registration-types", BusinessRegistrationTypeController::class);
+
+        // Timezones
+        //----------------------------------
+        Route::apiResource("timezones", TimezoneController::class);
     });
 });
 // Handle preflight requests

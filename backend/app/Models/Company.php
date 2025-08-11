@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Company extends Model
 {
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'name',
         'slug',
