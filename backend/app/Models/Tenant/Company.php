@@ -2,21 +2,34 @@
 
 namespace App\Models\Tenant;
 
-use App\Http\Requests\CommunityTypeRequest;
+use App\Models\BusinessIndustry;
+use App\Models\BusinessRegion;
+use App\Models\BusinessRegistrationType;
+use App\Models\BusinessType;
+use App\Models\City;
+use App\Models\Company as MasterCompany;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\Timezone;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
-class Company extends Model implements AuditableContract
+class Company extends Model
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable;
+    use SoftDeletes, AuditableFieldsTrait;
 
     protected $connection = 'tenant';
 
-    protected $guarded = [
-        "id"
+    public $incrementing = false; // <- Important, UUID is not auto-increment
+    protected $keyType = 'string'; // <- UUID is stored as string
+
+    protected $guarded = [];
+
+    protected $appends = [
+        'logo',
     ];
 
     public function resolveRouteBinding($value, $field = null)
@@ -25,5 +38,57 @@ class Company extends Model implements AuditableContract
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    public function masterCompany()
+    {
+         return $this->belongsTo(MasterCompany::class);
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function timezone()
+    {
+        return $this->belongsTo(Timezone::class);
+    }
+
+    public function businessType()
+    {
+        return $this->belongsTo(BusinessType::class);
+    }
+
+    public function businessIndustry()
+    {
+        return $this->belongsTo(BusinessIndustry::class);
+    }
+
+    public function businessRegistrationType()
+    {
+        return $this->belongsTo(BusinessRegistrationType::class);
+    }
+
+    public function businessRegions()
+    {
+        return $this->belongsToMany(BusinessRegion::class, 'company_business_region', "company_id", "business_region_id");
+    }
+
+    public function getLogoAttribute()
+    {
+        $logo = $this->attributes['logo'] ?? null;
+
+        return $logo ? url("storage/{$logo}") : null;
     }
 }

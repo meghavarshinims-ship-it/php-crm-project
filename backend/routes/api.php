@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessIndustryController;
+use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Controllers\Api\BusinessRegionController;
 use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
@@ -331,6 +332,18 @@ Route::prefix('v1')->group(function () {
         // Timezones
         //----------------------------------
         Route::apiResource("timezones", TimezoneController::class);
+
+        // Get Business Profile
+        //----------------------------------
+        Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+
+        // Update Business Profile
+        //----------------------------------
+        Route::post("business-profile", [BusinessProfileController::class, "updateBusinessProfile"]);
+
+        // Update Business Logo
+        //----------------------------------
+        Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
     });
 });
 // Handle preflight requests
