@@ -10,20 +10,16 @@ class Company extends Model
 {
     protected $connection = 'mysql';
 
-    protected $fillable = [
-        'name',
-        'slug',
-        'identifier',
-        'database_name',
-        'email',
-        'phone',
-        'address',
-        'status',
-        'settings'
+    protected $guarded = [
+        "id"
     ];
 
     protected $casts = [
         'settings' => 'array'
+    ];
+
+    protected $appends = [
+        'logo',
     ];
 
     /**
@@ -78,4 +74,15 @@ class Company extends Model
         return $this->users()->where('role', 'super_admin')->first();
     }
 
+    public function getLogoAttribute()
+    {
+        $logo = $this->attributes['logo'] ?? null;
+
+        return $logo ? url("storage/{$logo}") : null;
+    }
+
+    public function businessRegions()
+    {
+        return $this->belongsToMany(BusinessRegion::class, 'company_business_region', "company_id", "business_region_id");
+    }
 }
