@@ -31,6 +31,7 @@ return new class extends Migration
             $table->foreignId('business_type_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('business_industry_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('business_registration_type_id')->nullable()->constrained()->onDelete('cascade');
+            $table->boolean("is_business_not_registered")->default(false);
             $table->string('business_registration_no')->nullable();
         });
 
