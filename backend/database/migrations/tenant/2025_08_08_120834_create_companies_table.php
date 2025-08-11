@@ -39,6 +39,7 @@ return new class extends Migration
             $table->unsignedBigInteger('business_type_id')->nullable();
             $table->unsignedBigInteger('business_industry_id')->nullable();
             $table->unsignedBigInteger('business_registration_type_id')->nullable();
+            $table->boolean("is_business_not_registered")->default(false);
             $table->string('business_registration_no')->nullable();
 
             $table->defaultAuditColumns();
@@ -46,8 +47,9 @@ return new class extends Migration
 
         Schema::create('company_business_region', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('company_id')->constrained()->onDelete('cascade');
-            $table->foreignId('business_region_id')->constrained()->onDelete('cascade');
+            $table->uuid('company_id');
+            $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
+            $table->unsignedBigInteger('business_region_id');
             $table->timestamps();
             $table->timestamp("deleted_at")->nullable();
         });

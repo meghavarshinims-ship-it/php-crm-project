@@ -11,10 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class EmployeeProfileController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(EmployeeProfileRequest $request)
+    public function updateEmployeeProfile(EmployeeProfileRequest $request)
     {
         $employee = $request->user();
 
@@ -49,5 +46,14 @@ class EmployeeProfileController extends Controller
         $employee->load(["calendar","language"]);
 
         return apiResponse(200, "Profile updated successfully", $employee);
+    }
+
+    public function getEmployeeProfile(Request $request)
+    {
+        $employee = $request->user();
+
+        $employee->load(["calendar","language"]);
+
+        return apiResponse(200, "Profile retrived successfully", $employee);
     }
 }
