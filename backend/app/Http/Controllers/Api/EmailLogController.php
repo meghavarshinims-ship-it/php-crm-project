@@ -66,6 +66,8 @@ class EmailLogController extends Controller
      */
     public function destroy(EmailLog $emailLog)
     {
-        //
+        $emailLog->delete();
+
+        return apiResponse(200, "Email Deleted successfully");
     }
 }

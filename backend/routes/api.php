@@ -266,8 +266,7 @@ Route::prefix('v1')->group(function () {
 
         // Email endpoints
         //----------------------------------
-        Route::apiResource("email-logs", EmailLogController::class)
-            ->except(["destroy"]);
+        Route::apiResource("email-logs", EmailLogController::class);
 
         // opportunity Stages
         //----------------------------------
