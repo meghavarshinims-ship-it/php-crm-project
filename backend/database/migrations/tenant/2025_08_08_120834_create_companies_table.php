@@ -30,11 +30,11 @@ return new class extends Migration
             $table->unsignedBigInteger('city_id')->nullable();
             $table->unsignedBigInteger('timezone_id')->nullable();
 
-            $table->string('first_name')->nullable();
-            $table->string('last_name')->nullable();
-            $table->string('representative_email')->nullable();
-            $table->string('job_position')->nullable();
-            $table->string('phone_no_country_code')->nullable();
+            // $table->string('first_name')->nullable();
+            // $table->string('last_name')->nullable();
+            // $table->string('representative_email')->nullable();
+            // $table->string('job_position')->nullable();
+            // $table->string('phone_no_country_code')->nullable();
 
             $table->unsignedBigInteger('business_type_id')->nullable();
             $table->unsignedBigInteger('business_industry_id')->nullable();
@@ -48,7 +48,7 @@ return new class extends Migration
         Schema::create('company_business_region', function (Blueprint $table) {
             $table->id();
             $table->uuid('company_id');
-            $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
+            // $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
             $table->unsignedBigInteger('business_region_id');
             $table->timestamps();
             $table->timestamp("deleted_at")->nullable();

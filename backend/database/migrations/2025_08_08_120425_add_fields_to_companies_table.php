@@ -22,11 +22,11 @@ return new class extends Migration
             $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('timezone_id')->nullable()->constrained()->onDelete('cascade');
 
-            $table->string('first_name')->nullable();
-            $table->string('last_name')->nullable();
-            $table->string('representative_email')->nullable();
-            $table->string('job_position')->nullable();
-            $table->string('phone_no_country_code')->nullable();
+            // $table->string('first_name')->nullable();
+            // $table->string('last_name')->nullable();
+            // $table->string('representative_email')->nullable();
+            // $table->string('job_position')->nullable();
+            // $table->string('phone_no_country_code')->nullable();
 
             $table->foreignId('business_type_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('business_industry_id')->nullable()->constrained()->onDelete('cascade');
@@ -68,6 +68,7 @@ return new class extends Migration
                 "business_industry_id",
                 "business_registration_type_id",
                 "business_registration_no",
+                "is_business_not_registered"
             ]);
         });
 
