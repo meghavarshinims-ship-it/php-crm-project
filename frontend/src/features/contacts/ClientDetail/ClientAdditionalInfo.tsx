@@ -18,6 +18,7 @@ import {
     CheckCheck,
     ChevronDown,
 } from "lucide-react"
+import CreationModel from "./common/CreationModel";
 
 const mockCalls = [
     {
@@ -311,9 +312,11 @@ type Email = {
 type EmailHistoryProps = {
     groupedEmails: Record<string, Email[]>;
     onDelete?: (id: string) => void;
+    activeTab?: string
+    showCreationModel?: boolean;
 };
 
-function EmailHistory({ groupedEmails, onDelete }: EmailHistoryProps) {
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails) => emails.length === 0);
@@ -327,6 +330,7 @@ function EmailHistory({ groupedEmails, onDelete }: EmailHistoryProps) {
     }
     return (
         <div className="flex flex-col gap-6">
+            {showCreationModel && <CreationModel mode={activeTab} />}
             {Object.entries(groupedEmails).map(([month, emails]) => (
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
@@ -642,12 +646,13 @@ type IconConfig = {
 
 function ClientAdditionalInfo() {
     const [activeTab, setActiveTab] = useState<TabKey>("call");
-    const [showAddTask, setShowAddTask] = useState(false);
-    const [showAddNote, setShowAddNote] = useState(false);
-    const [showComposeSms, setShowComposeSms] = useState(false);
-    const [showStartChat, setShowStartChat] = useState(false);
-    const [showDialPad, setShowDialPad] = useState(false);
+    // const [showAddTask, setShowAddTask] = useState(false);
+    // const [showAddNote, setShowAddNote] = useState(false);
+    // const [showComposeSms, setShowComposeSms] = useState(false);
+    // const [showStartChat, setShowStartChat] = useState(false);
+    // const [showDialPad, setShowDialPad] = useState(false);
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
+    const [showCreationModel, setShowCreationModel] = useState(false);
     const [showTextChat, setShowTextChat] = useState(true);
     // const [showDialPad, setShowDialPad] = useState(false);
 
@@ -691,32 +696,33 @@ function ClientAdditionalInfo() {
     };
     const rightButton = rightButtonConfig[activeTab];
 
-    const handleRightButtonClick = () => {
-        switch (activeTab) {
-            case "task":
-                setShowAddTask(true);
-                break;
-            case "notes":
-                setShowAddNote(true);
-                break;
-            case "email":
-                setShowComposeSms(true);
-                break;
-            case "chat":
-                setShowStartChat(true);
-                break;
-            case "call":
-                setShowDialPad(true);
-                break;
-            default:
-                break;
-        }
-    };
+    // const handleRightButtonClick = () => {
+    //     switch (activeTab) {
+    //         case "task":
+    //             setShowAddTask(true);
+    //             break;
+    //         case "notes":
+    //             setShowAddNote(true);
+    //             break;
+    //         case "email":
+    //             setShowComposeSms(true);
+    //             break;
+    //         case "chat":
+    //             setShowStartChat(true);
+    //             break;
+    //         case "call":
+    //             setShowDialPad(true);
+    //             break;
+    //         default:
+    //             break;
+    //     }
+    // };
     return (
         <div className="rounded-xl border p-2 shadow-sm h-full flex flex-col">
             {/* <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey) } className="flex flex-col gap-4 h-full"> */}
             <Tabs value={activeTab} onValueChange={(value) => {
-                setActiveTab(value as TabKey)
+                setShowCreationModel(false);
+                setActiveTab(value.toLocaleLowerCase() as TabKey);
                 if (value === "chat") {
                     handleSelectText();
                 }
@@ -784,14 +790,18 @@ function ClientAdditionalInfo() {
                             </Button>
                         </div>
                     ) : (
-                        <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={handleRightButtonClick}>
+                        !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                             {rightButton.type === "image" ? (
                                 <img src={rightButton.icon as string} alt={rightButton.text} className="w-4 h-4 invert brightness-0 contrast-200" />
                             ) : (
                                 rightButton.icon
                             )}
                             {rightButton.text}
-                        </Button>
+                        </Button> : (
+                            <Button className="border-2 px-6" variant="outline" onClick={() => setShowCreationModel(false)}>
+                                Discard
+                            </Button>
+                        )
                     )}
                 </div>
 
@@ -838,9 +848,10 @@ function ClientAdditionalInfo() {
                     </div>
                 </TabsContent>
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={mockEmails} onDelete={(id) => console.log("Delete email", id)} />
+                    <EmailHistory groupedEmails={mockEmails} onDelete={(id) => console.log("Delete email", id)} activeTab={activeTab} showCreationModel={showCreationModel} />
                 </TabsContent>
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    {showCreationModel && <CreationModel mode={activeTab} />}
                     <div className="rounded-xl px-1 space-y-6 max-h-full">
                         {Object.keys(mockNotes).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
@@ -873,37 +884,39 @@ function ClientAdditionalInfo() {
                     <div className="flex-1  pr-1" >
                         <div className="flex flex-col gap-4">
 
-                            {showAddTask && (
-                                <div className="border rounded-xl p-4 space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-medium text-sm text-gray-600">Create New Task</span>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="text-gray-500"
-                                            onClick={() => setShowAddTask(false)}
-                                        >
-                                            Discard
-                                        </Button>
-                                    </div>
+                            {/* {showAddTask && (
+                                // <div className="border rounded-xl p-4 space-y-4">
+                                //     <div className="flex items-center justify-between">
+                                //         <span className="font-medium text-sm text-gray-600">Create New Task</span>
+                                //         <Button
+                                //             variant="ghost"
+                                //             size="sm"
+                                //             className="text-gray-500"
+                                //             onClick={() => setShowAddTask(false)}
+                                //         >
+                                //             Discard
+                                //         </Button>
+                                //     </div>
 
-                                    <input type="text" placeholder="Title" className="w-full p-2 border rounded-md text-sm" />
-                                    <textarea placeholder="Description" rows={3} className="w-full p-2 border rounded-md text-sm" />
+                                //     <input type="text" placeholder="Title" className="w-full p-2 border rounded-md text-sm" />
+                                //     <textarea placeholder="Description" rows={3} className="w-full p-2 border rounded-md text-sm" />
 
-                                    <div className="flex items-center gap-4 flex-wrap">
-                                        <div className="text-sm text-gray-500 flex items-center gap-2">
-                                            <img src="/images/avatar.png" alt="avatar" className="w-6 h-6 rounded-full" />
-                                            Jerry Helfer
-                                        </div>
-                                        <input type="date" className="border p-1 rounded-md text-sm" />
-                                        <input type="time" className="border p-1 rounded-md text-sm" />
-                                    </div>
+                                //     <div className="flex items-center gap-4 flex-wrap">
+                                //         <div className="text-sm text-gray-500 flex items-center gap-2">
+                                //             <img src="/images/avatar.png" alt="avatar" className="w-6 h-6 rounded-full" />
+                                //             Jerry Helfer
+                                //         </div>
+                                //         <input type="date" className="border p-1 rounded-md text-sm" />
+                                //         <input type="time" className="border p-1 rounded-md text-sm" />
+                                //     </div>
 
-                                    <div>
-                                        <Button className="bg-[#5d5bd4] text-white w-fit px-6">Add Task</Button>
-                                    </div>
-                                </div>
-                            )}
+                                //     <div>
+                                //         <Button className="bg-[#5d5bd4] text-white w-fit px-6">Add Task</Button>
+                                //     </div>
+                                // </div>
+                                <CreationModel mode="Email" />
+                            )} */}
+                            {showCreationModel && <CreationModel mode={activeTab} />}
 
                             <div className="space-y-6">
                                 <div>
