@@ -87,6 +87,10 @@ class BusinessProfileController extends Controller
             $data['logo'] = $request->logo->store('company_logos', 'public');
         }
 
+        unset($data["remove_logo"]);
+        
+        $tenantCompany->update($data);
+
         $masterCompany->update([
             "logo" => $tenantCompany->logo
         ]);
