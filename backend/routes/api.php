@@ -157,6 +157,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
+        // Delete message logs
+        //----------------------------------
+        Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
+
         // Tags
         //----------------------------------
         Route::apiResource("tags", TagsController::class);
@@ -263,6 +267,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/calls/make', [CallController::class, 'makeCall']);
         Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
         Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+        Route::delete('/calls/{call}', [CallController::class, 'deleteCallLog']);
 
         // Email endpoints
         //----------------------------------

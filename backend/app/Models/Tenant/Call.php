@@ -18,4 +18,12 @@ class Call extends Model implements AuditableContract
     protected $guarded = [
         'id',
     ];
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Switch connection dynamically if not already switched
+        $this->setConnection('tenant');
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
 }

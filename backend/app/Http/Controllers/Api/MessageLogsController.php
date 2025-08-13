@@ -37,4 +37,11 @@ class MessageLogsController extends Controller
 
         return apiResponse(200, "Logs retrived successfully", $logs);
     }
+
+    public function deleteMessageLog(MessageLog $messageLog)
+    {
+        $messageLog->delete();
+
+        return apiResponse(200, "Message Deleted successfully");
+    }
 }
