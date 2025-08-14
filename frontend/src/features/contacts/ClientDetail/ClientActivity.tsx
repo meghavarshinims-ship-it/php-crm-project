@@ -6,7 +6,6 @@ import selectCalendar from "@/assets/appointmentSelectCalendar.svg"
 import timerIcon from "@/assets/timer.svg"
 import propertyHistoryIcon from "@/assets/propertyHistoryIcon.svg"
 import GMeet from "@/assets/GMeet.svg"
-// import { RichTextEditor } from "./RichTextEditor"
 
 const propertyData = [
     {
@@ -103,7 +102,7 @@ function RecentActivities() {
     }, {})
 
     return (
-        <Card className="max-w-md mx-auto rounded-lg border p-4">
+        <Card className="rounded-lg border p-4">
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
                 <div className="space-y-6">
@@ -191,7 +190,6 @@ function ClientActivity() {
             <AppointmentsCards />
             <RecentActivities />
             <PropertyHistory />
-            {/* <RichTextEditor /> */}
         </div>
     )
 }
