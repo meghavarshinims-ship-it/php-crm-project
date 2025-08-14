@@ -62,6 +62,10 @@ class ContactResource extends JsonResource
             "priority" => $this->priority,
             "agent_id" => $this->agent_id,
             "agent_assign_date" => $this->agent_assign_date,
+            "home_budget" => $this->home_budget,
+            "intend_to_buy" => $this->intend_to_buy,
+            "employer_name" => $this->employer_name,
+            "special_instruction" => $this->special_instruction,
             "formatted_agent_assign_date" => $this->agent_assign_date ? $this->agent_assign_date->format('F d, Y') : null,
 
             "agent" => new EmployeeResource(
@@ -93,6 +97,9 @@ class ContactResource extends JsonResource
             ),
             'cities' => CityResource::collection(
                 $this->cities_data
+            ),
+            'homeRequirements' => HomeRequirementResource::collection(
+                $this->homeRequirements
             ),
             'tags' => TagResource::collection(
                 $this->tags

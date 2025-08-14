@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             // StatesTableSeeder::class,
             PriceRangeSeeder::class,
             SocialReferenceSeeder::class,
+            HomeRequirementSeeder::class
         ]);
     }
 }

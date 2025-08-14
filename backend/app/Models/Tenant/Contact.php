@@ -82,6 +82,10 @@ class Contact extends Model implements HasMedia, AuditableContract
                     $contact->homeDesigns->pluck('id')->toArray(),
                     ['deleted_at' => now()]
                 );
+                $contact->homeRequirements()->updateExistingPivot(
+                    $contact->homeRequirements->pluck('id')->toArray(),
+                    ['deleted_at' => now()]
+                );
 
                 DB::connection('tenant')
                     ->table('contact_city')
@@ -194,6 +198,11 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function tags()
     {
         return $this->belongsToMany(Tag::class, 'contact_tag', "contact_id", "tag_id");
+    }
+
+    public function homeRequirements()
+    {
+        return $this->belongsToMany(HomeRequirement::class, 'contact_home_requirement', "contact_id", "home_requirement_id");
     }
 
     public function communities()
@@ -350,6 +359,13 @@ class Contact extends Model implements HasMedia, AuditableContract
             $old = $this->tags()->pluck('tag_id')->toArray();
             $this->tags()->sync($request->tags);
             auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
+        }
+
+        // HomeRequirements
+        if ($request->home_requirements) {
+            $old = $this->homeRequirements()->pluck('home_requirement_id')->toArray();
+            $this->homeRequirements()->sync($request->home_requirements);
+            auditRelationChange($this, 'updated', 'homeRequirements', $old, $request->home_requirements);
         }
 
         // Cities

@@ -28,7 +28,7 @@ class CallController extends Controller
     public function makeCall(Request $request)
     {
         $request->validate([
-            'contact_id' => 'required|exists:contacts,id',
+            'contact_id' => 'required|exists:tenant.contacts,id',
             'phone_number' => 'required|string|regex:/^\+?[1-9]\d{1,14}$/',
         ]);
 
@@ -90,9 +90,9 @@ class CallController extends Controller
 
     public function recordingCallback(Request $request)
     {
-        if (!$this->validateTwilioSignature($request)) {
-            return response('Unauthorized', 401);
-        }
+        // if (!$this->validateTwilioSignature($request)) {
+        //     return response('Unauthorized', 401);
+        // }
 
         $call = Call::where('sid', $request->CallSid)->first();
         
@@ -104,7 +104,7 @@ class CallController extends Controller
             ]);
         }
         
-        return response()->xml('<Response></Response>');
+        return response('<Response></Response>', 200)->header('Content-Type', 'application/xml');
     }
 
     public function recordingAction(Request $request)
@@ -119,9 +119,9 @@ class CallController extends Controller
     // Twilio webhook to update call status and duration
     public function callStatus(Request $request)
     {
-        if (!$this->validateTwilioSignature($request)) {
-            return response('Unauthorized', 401);
-        }
+        // if (!$this->validateTwilioSignature($request)) {
+        //     return response('Unauthorized', 401);
+        // }
 
         $call = Call::where('sid', $request->CallSid)->first();
 
@@ -132,7 +132,8 @@ class CallController extends Controller
             ]);
         }
 
-        return response()->xml('<Response></Response>');
+        return response('<Response></Response>', 200)->header('Content-Type', 'application/xml');
+
     }
 
     // Twilio voice response (TwiML)

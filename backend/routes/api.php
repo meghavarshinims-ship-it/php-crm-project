@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
@@ -354,6 +355,10 @@ Route::prefix('v1')->group(function () {
         // Update Business Logo
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
+
+        // Home Requirements
+        //----------------------------------
+        Route::apiResource("home-requirements", HomeRequirementController::class);
     });
 });
 // Handle preflight requests

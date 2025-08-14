@@ -92,12 +92,31 @@ class ContactRequest extends FormRequest
                 PriorityEnum::PRIORITY_HIDE,
                 PriorityEnum::PRIORITY_TRANSFERRED,
             ])],
+            "home_budget" => [
+                "nullable",
+                "string"
+            ],
+            "intend_to_buy" => [
+                "nullable",
+                "string"
+            ],
+            "employer_name" => [
+                "nullable",
+                "string"
+            ],
+            "special_instruction" => [
+                "nullable",
+                "string"
+            ],
 
             'communities' => ["nullable", "array"],
             'communities.*' => ["nullable", Rule::exists("tenant.communities", "id")->whereNull("deleted_at")],
 
             'tags' => ["nullable", "array"],
             'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
+
+            'home_requirements' => ["nullable", "array"],
+            'home_requirements.*' => ["nullable", Rule::exists("tenant.home_requirements", "id")->whereNull("deleted_at")],
 
             'cities' => ["nullable", "array"],
             'cities.*' => ["nullable", Rule::exists("cities", "id")],
@@ -124,6 +143,7 @@ class ContactRequest extends FormRequest
                 SecondaryContactRealtionshipEnum::RELATIONSHIP_OTHER,
             ])],
             "secondary_contacts.email" => ["nullable", "email:rfc,dns"],
+            "secondary_contacts.notes" => ["nullable"],
             "secondary_contacts.mobile_no" => ["nullable", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             
             //Realtor Infos
@@ -228,7 +248,11 @@ class ContactRequest extends FormRequest
                 "pipline_id",
                 "send_whatsapp_sms",
                 "send_sms",
-                "priority"
+                "priority",
+                "home_budget",
+                "intend_to_buy",
+                "employer_name",
+                "special_instruction",
             ])
             ->merge([
                 "agent_id" => $checkEmployee ? $user->id : null,
