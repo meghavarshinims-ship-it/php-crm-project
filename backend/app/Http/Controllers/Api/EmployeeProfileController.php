@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\EmployeeProfileRequest;
+use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -43,7 +44,11 @@ class EmployeeProfileController extends Controller
 
         $employee->update($data);
 
-        $employee->load(["calendar","language"]);
+        $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
+
+        if ($checkEmployee) {
+            $employee->load(["calendar","language"]);
+        }
 
         return apiResponse(200, "Profile updated successfully", $employee);
     }
@@ -52,7 +57,11 @@ class EmployeeProfileController extends Controller
     {
         $employee = $request->user();
 
-        $employee->load(["calendar","language"]);
+        $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
+
+        if ($checkEmployee) {
+            $employee->load(["calendar","language"]);
+        }
 
         return apiResponse(200, "Profile retrived successfully", $employee);
     }
