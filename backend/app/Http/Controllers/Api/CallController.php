@@ -89,4 +89,11 @@ class CallController extends Controller
 
         // return response($response, 200)->header('Content-Type', 'application/xml');
     }
+
+    public function deleteCallLog(Call $call)
+    {
+        $call->delete();
+
+        return apiResponse(200, "Call Deleted successfully");
+    }
 }
