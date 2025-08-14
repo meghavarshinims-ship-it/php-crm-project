@@ -161,6 +161,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
 
+        // Twilio Webhook for incoming messages
+        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"]);
+
         // Tags
         //----------------------------------
         Route::apiResource("tags", TagsController::class);

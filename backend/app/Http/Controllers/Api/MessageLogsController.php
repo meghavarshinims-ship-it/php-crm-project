@@ -19,7 +19,7 @@ class MessageLogsController extends Controller
         $log = $messageService->send(
             $contact,
             $request->type,
-            $contact->phone_no,
+            $request->phone_no,
             $request->message
         );
 
@@ -30,12 +30,18 @@ class MessageLogsController extends Controller
     {
         $logs = MessageLog::where("loggable_id", $contact->id)
             ->where("loggable_type", get_class($contact))
-            ->orderBy('created_at', 'desc')
+            ->where("type", $request->type)
+            ->orderBy('created_at', 'asc') // chronological
             ->get();
 
-        $logs = MessageLogResource::collection($logs);
+        // Mark all incoming messages as read
+        MessageLog::where("loggable_id", $contact->id)
+            ->where("loggable_type", get_class($contact))
+            ->where("direction", "incoming")
+            ->where("is_read", false)
+            ->update(['is_read' => true]);
 
-        return apiResponse(200, "Logs retrived successfully", $logs);
+        return apiResponse(200, "Logs retrieved successfully", MessageLogResource::collection($logs));
     }
 
     public function deleteMessageLog(MessageLog $messageLog)
@@ -43,5 +49,31 @@ class MessageLogsController extends Controller
         $messageLog->delete();
 
         return apiResponse(200, "Message Deleted successfully");
+    }
+
+    public function receiveIncoming(Request $request)
+    {
+        $from = str_replace('whatsapp:', '', $request->input('From'));
+        $body = $request->input('Body');
+
+        $contact = Contact::where('phone_no', $from)->first();
+
+        if (!$contact) {
+            return response("Contact not found", 200);
+        }
+
+        $contact->messageLogs()->create([
+            'type'      => str_contains($request->input('From'), 'whatsapp:')
+                            ? MessageLog::TYPE_WHATSAPP
+                            : MessageLog::TYPE_SMS,
+            'to'        => config('services.twilio.from'),
+            'message'   => $body,
+            'status'    => true,
+            'response'  => 'Incoming',
+            'direction' => 'incoming',
+            'is_read'   => false,
+        ]);
+
+        return apiResponse(200, "Message Added successfully");
     }
 }

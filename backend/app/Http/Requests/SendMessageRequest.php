@@ -33,6 +33,10 @@ class SendMessageRequest extends FormRequest
                 "required", 
                 Rule::exists("tenant.contacts", "id")->whereNotNull("phone_no"),
             ],
+            "phone_no" => [
+                "required",
+                "string"
+            ],
             "message" => [
                 "required", "string"
             ]

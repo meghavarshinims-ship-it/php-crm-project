@@ -22,6 +22,8 @@ class MessageLogResource extends JsonResource
             "to" => $this->to,
             "message" => $this->message,
             "status" => $this->status,
+            "direction" => $this->direction,
+            "is_read" => $this->is_read,
             "response" => $this->response,
 
             "loggable" => new ContactResource(
