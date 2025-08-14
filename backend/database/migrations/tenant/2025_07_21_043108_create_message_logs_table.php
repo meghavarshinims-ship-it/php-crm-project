@@ -20,6 +20,9 @@ return new class extends Migration
             $table->text('message');
             $table->boolean('status');
             $table->text('response')->nullable();
+            $table->string('direction')->default('outgoing'); // outgoing | incoming
+            $table->boolean('is_read')->default(false); // unread by default
+            
             $table->defaultAuditColumns();
         });
     }
