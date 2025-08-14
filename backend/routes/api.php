@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
@@ -161,6 +162,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
 
+        // Twilio Webhook for incoming messages
+        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"]);
+
         // Tags
         //----------------------------------
         Route::apiResource("tags", TagsController::class);
@@ -264,9 +268,12 @@ Route::prefix('v1')->group(function () {
         // Calls endpoints
         //----------------------------------
         Route::get('/calls', [CallController::class, 'getCalls']);
-        Route::post('/calls/make', [CallController::class, 'makeCall']);
+        Route::post('/calls/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
         Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
         Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+        Route::post('/calls/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+        Route::post('/calls/recording-action', [CallController::class, 'recordingAction'])->name('twilio.recording-action');
+        Route::get('/calls/{call}/recording', [CallController::class, 'getRecording']);
         Route::delete('/calls/{call}', [CallController::class, 'deleteCallLog']);
 
         // Email endpoints
@@ -348,6 +355,10 @@ Route::prefix('v1')->group(function () {
         // Update Business Logo
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
+
+        // Home Requirements
+        //----------------------------------
+        Route::apiResource("home-requirements", HomeRequirementController::class);
     });
 });
 // Handle preflight requests

@@ -18,21 +18,12 @@ class MessageService
 
     public function send($model, $type, $to, $message)
     {
-        // ✅ If local environment, don't send real messages, just log as success
-        if (app()->environment('local')) {
-            return $model->messageLogs()->create([
-                'type' => $type,
-                'to' => $to,
-                'message' => $message,
-                'status' => true,
-                'response' => 'Local environment - message not sent',
-            ]);
-        }
+        $tenant = request()->attributes->get('requestIdentifier');
 
         try {
             if ($type === MessageLog::TYPE_WHATSAPP) {
                 $result = $this->client->messages->create("whatsapp:{$to}", [
-                    'from' => config('services.twilio.from'),
+                    'from' => "whatsapp:" . config('services.twilio.whatsapp_from'),
                     'body' => $message
                 ]);
             } else {
@@ -43,19 +34,23 @@ class MessageService
             }
 
             return $model->messageLogs()->create([
-                'type' => $type,
-                'to' => $to,
-                'message' => $message,
-                'status' => true,
-                'response' => json_encode(['sid' => $result->sid]),
+                'type'      => $type,
+                'to'        => $to,
+                'message'   => $message,
+                'status'    => true,
+                'response'  => json_encode(['sid' => $result->sid]),
+                'direction' => 'outgoing',
+                'is_read'   => true,
             ]);
         } catch (\Exception $e) {
             return $model->messageLogs()->create([
-                'type' => $type,
-                'to' => $to,
-                'message' => $message,
-                'status' => false,
-                'response' => $e->getMessage(),
+                'type'      => $type,
+                'to'        => $to,
+                'message'   => $message,
+                'status'    => false,
+                'response'  => $e->getMessage(),
+                'direction' => 'outgoing',
+                'is_read'   => true,
             ]);
         }
     }

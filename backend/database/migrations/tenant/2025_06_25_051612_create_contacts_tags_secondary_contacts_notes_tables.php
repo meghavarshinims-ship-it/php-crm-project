@@ -68,6 +68,10 @@ return new class extends Migration {
             $table->string('priority')->default(PriorityEnum::PRIORITY_HIGH);
             $table->unsignedBigInteger('agent_id')->nullable();
             $table->dateTime("agent_assign_date")->nullable();
+            $table->string("home_budget")->nullable();
+            $table->string("intend_to_buy")->nullable();
+            $table->string("employer_name")->nullable();
+            $table->longText("special_instruction")->nullable();
 
             $table->defaultAuditColumns();
             $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
@@ -82,6 +86,7 @@ return new class extends Migration {
             $table->string('relationship')->nullable();
             $table->string('email')->nullable();
             $table->string('mobile_no')->nullable();
+            $table->longText('notes')->nullable();
             // $table->enum('gender', ['male', 'female', 'other'])->nullable();
             $table->defaultAuditColumns();
         });
@@ -97,6 +102,14 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('contact_id')->constrained()->onDelete('cascade');
             $table->foreignId('tag_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+            $table->timestamp("deleted_at")->nullable();
+        });
+
+        Schema::create('contact_home_requirement', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('contact_id')->constrained()->onDelete('cascade');
+            $table->foreignId('home_requirement_id')->constrained()->onDelete('cascade');
             $table->timestamps();
             $table->timestamp("deleted_at")->nullable();
         });
@@ -138,6 +151,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::dropIfExists('contact_tag');
+        Schema::dropIfExists('contact_home_requirement');
         Schema::dropIfExists('tags');
         Schema::dropIfExists('secondary_contacts');
         Schema::dropIfExists('contacts');

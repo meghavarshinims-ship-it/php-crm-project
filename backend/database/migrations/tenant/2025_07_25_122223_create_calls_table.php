@@ -15,12 +15,20 @@ return new class extends Migration
             $table->id();
             $table->string('from_number');
             $table->string('to_number');
-            $table->string('sid')->nullable(); // Twilio call SID
-            $table->integer('duration')->nullable(); // in seconds
-            $table->string('status')->nullable(); // completed, failed, etc.
+            $table->string('sid')->nullable()->index(); // Twilio call SID with index
+            $table->integer('duration')->default(0); // in seconds
+            $table->string('status')->nullable()->index(); // completed, failed, etc. with index
             $table->timestamp('call_at')->nullable();
+            $table->string('recording_sid')->nullable()->index();
+            $table->text('recording_url')->nullable(); // Changed to text for long URLs
+            $table->integer('recording_duration')->default(0);
             $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
             $table->defaultAuditColumns();
+            
+            // Composite indexes for common queries
+            // $table->index(['contact_id', 'call_at']);
+            // $table->index(['status', 'call_at']);
+            // $table->index(['sid', 'status']); // For webhook lookups
         });
     }
 
