@@ -1,8 +1,11 @@
 import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
+import { useContactStore } from '@/stores/contactStore';
 
 function ClientDetail() {
+  const selectedContacts = useContactStore((state) => state.selectedRows)
+  console.log(selectedContacts)
 
   return (
     <div className='flex flex-col items-center justify-center overflow-hidden'>

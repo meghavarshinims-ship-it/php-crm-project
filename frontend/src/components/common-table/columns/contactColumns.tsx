@@ -196,28 +196,34 @@ export const getContactColumns = ({
       header: () => (<div className="font-bold text-[#64676E]">Actions</div>),
       enableSorting: false,
       enableHiding: false,
-      cell: () => (
-        <div className="relative flex items-center">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button size="icon" variant="ghost">
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 right-0 absolute">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => navigate(`/${identifier}/contacts/clientDetail`)}>
-                  <Edit className="w-4 h-4" />
-                  <span className="text-sm font-bold">Details</span>
+      cell: ({ row }) => {
+        const contact = row.original
+        return (
+          <div className="relative flex items-center">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button size="icon" variant="ghost">
+                  <MoreVertical className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 right-0 absolute">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                    toggleRow(contact);
+                    navigate(`/${identifier}/contacts/clientDetail`);
+                    }}>
+                    <Edit className="w-4 h-4" />
+                    <span className="text-sm font-bold">Details</span>
+                  </div>
+                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => setOpenDelete(true)}>
+                    <Trash className="w-4 h-4" />
+                    <span className="text-sm font-bold">Delete</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => setOpenDelete(true)}>
-                  <Trash className="w-4 h-4" />
-                  <span className="text-sm font-bold">Delete</span>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-      ),
-    },
+              </PopoverContent>
+            </Popover>
+          </div>
+        )
+      }
+    }
   ]
