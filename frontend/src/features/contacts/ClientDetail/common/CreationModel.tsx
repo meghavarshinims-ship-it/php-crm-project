@@ -1,15 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
+import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
+
 
 const EmailModel = () => {
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
+    const textRef = useRef<HTMLDivElement | null>(null);
+
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
@@ -21,12 +24,19 @@ const EmailModel = () => {
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" />}
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" />}
             <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" />
-            <Textarea
-                placeholder="Body Text"
-                className="resize-none border-none shadow-none h-32"
-            />
+            <div>
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Body Text"
+                >
+                </div>
 
-            {/* Here add the toolbar section for editing text. */}
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
+
             <div className="flex justify-end">
                 <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10">Send</Button>
             </div>
@@ -35,13 +45,26 @@ const EmailModel = () => {
 }
 
 const NotesModel = () => {
+    const textRef = useRef<HTMLDivElement | null>(null);
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm rounded-lg">Note</p>
-            <Textarea
+            {/* <Textarea
                 placeholder="Enter Description"
                 className="resize-none h-32"
-            />
+            /> */}
+            <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Enter Description"
+                >
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
             {/* Here add the toolbar section for editing text. */}
             <div className="flex justify-end">
                 <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10">Add Note</Button>
@@ -51,6 +74,7 @@ const NotesModel = () => {
 }
 
 const TaskModel = () => {
+    const textRef = useRef<HTMLDivElement | null>(null);
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
@@ -59,11 +83,24 @@ const TaskModel = () => {
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Description</p>
-                <Textarea
+                {/* <Textarea
                     placeholder="Enter Description"
                     className="resize-none h-32"
-                />
+                /> */}
             </div>
+            <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Enter Description"
+                >
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
+
             {/* Here add the toolbar section for editing text. */}
             <div className="flex justify-between items-center">
                 <div className="flex items-center gap-4">
