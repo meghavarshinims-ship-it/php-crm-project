@@ -18,6 +18,8 @@ class MessageService
 
     public function send($model, $type, $to, $message)
     {
+        $tenant = request()->attributes->get('requestIdentifier');
+
         try {
             if ($type === MessageLog::TYPE_WHATSAPP) {
                 $result = $this->client->messages->create("whatsapp:{$to}", [

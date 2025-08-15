@@ -22,6 +22,7 @@ class SecondaryContactResource extends JsonResource
             "relationship" => $this->relationship,
             "email" => $this->email,
             "mobile_no" => $this->mobile_no,
+            "notes" => $this->notes,
         ];
     }
 }
