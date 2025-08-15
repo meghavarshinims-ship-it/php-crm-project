@@ -31,6 +31,18 @@ export const getContactsBId = async () => {
   const { data } = await axios.get(`${API_URL}/contacts/2`);
   return data.data;
 }
+export const updateContactsBId = async (payload: any) => {
+  const { data } = await axios.put(`${API_URL}/contacts/2`, payload, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  return data.data;
+};
+export const getHomeRequirements = async () => {
+  const { data } = await axios.get(`${API_URL}/home-requirements`);
+  return data.data;
+}
 
 export const getContactsByPage = async (page: number): Promise<Contact[]> => {
   const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts?page=${page}`)

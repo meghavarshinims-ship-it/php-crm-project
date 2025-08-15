@@ -11,12 +11,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { getContactsBId } from '@/api/contact';
+import { getContactsBId, getHomeRequirements, updateContactsBId } from '@/api/contact';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface ContactFormValues {
     username: string;
-    tags: string;
+    tags: string[];
     personalNo: string;
     workNo: string;
     personalEmail: string;
@@ -36,14 +36,14 @@ interface ContactFormValues {
     secondaryContactNo: string;
     secondaryEmail: string;
     relationship: string;
-    estimatedMoveInDate: string;
+    estimatedMoveInDate: Date | null;
     aboutClient: string;
     specialInstruction: string;
     totalFamilyMembers: string;
     knowAboutUs: string;
     businessName: string;
-    firstContactDate: string;
-    secondContactDate: string;
+    firstContactDate: Date | null;
+    secondContactDate: Date | null;
     country: string;
     state: string;
     city: string;
@@ -88,8 +88,8 @@ interface DocumentUploadInputProps {
 }
 
 interface DatePickerInputProps {
-    control: Control<any>;
-    name: FieldPath<any>;
+    control: Control<ContactFormValues>;
+    name: FieldPath<ContactFormValues>;
     label: string;
     placeholder?: string;
 }
@@ -103,8 +103,8 @@ interface FormSelectProps {
 }
 
 interface FormMultiSelectProps {
-    control: Control<any>;
-    name: FieldPath<any>;
+    control: Control<ContactFormValues>;
+    name: FieldPath<ContactFormValues>;
     label: string;
     placeholder: string;
     options: SelectOption[];
@@ -124,12 +124,15 @@ interface CollapsibleSectionProps {
     children: React.ReactNode;
 }
 
+type Tag = {
+    id: number | string;
+    name: string;
+};
 const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text" }) => (
     <FormField
         control={control}
         name={name}
         rules={{
-            // required: "This field is required",
             pattern: name === "personalEmail" ? {
                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                 message: "Invalid email address",
@@ -303,40 +306,53 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         <FormField
             control={control}
             name={name}
-            render={({ field }) => (
-                <FormItem className="flex flex-col">
-                    <FormLabel>{label}</FormLabel>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                    variant="outline"
-                                    className={cn(
-                                        'w-full pl-3 text-left font-normal',
-                                        !field.value && 'text-muted-foreground'
-                                    )}
-                                >
-                                    {field.value ? format(field.value, 'PPP') : <span>{placeholder}</span>}
-                                    {/* <CalendarIcon className="ml-auto h-4 w-4 opacity-50" /> */}
-                                    <img src="/images/clientdetail/calenderIcon.svg" alt="calendericon" className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                initialFocus
-                            />
-                        </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                </FormItem>
-            )}
+            render={({ field }) => {
+                // Narrow the value to `Date | undefined`
+                const dateValue: Date | undefined = field.value instanceof Date
+                    ? field.value
+                    : typeof field.value === 'string' && field.value !== ''
+                        ? new Date(field.value)
+                        : undefined;
+
+                return (
+                    <FormItem className="flex flex-col">
+                        <FormLabel>{label}</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                        variant="outline"
+                                        className={cn(
+                                            'w-full pl-3 text-left font-normal',
+                                            !dateValue && 'text-muted-foreground'
+                                        )}
+                                    >
+                                        {dateValue ? format(dateValue, 'PPP') : <span>{placeholder}</span>}
+                                        <img
+                                            src="/images/clientdetail/calenderIcon.svg"
+                                            alt="calendericon"
+                                            className="ml-auto h-4 w-4 opacity-50"
+                                        />
+                                    </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={dateValue}
+                                    onSelect={field.onChange}
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                    </FormItem>
+                );
+            }}
         />
     );
 };
+
 
 const FormSelect: React.FC<FormSelectProps> = ({ control, name, label, placeholder, options }) => (
     <FormField
@@ -501,6 +517,7 @@ function Clientdetailform() {
     const [collapsedThree, setCollapsedThree] = useState(true);
     const [collapsedFour, setCollapsedFour] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
     //api data fetching
     const [countryOptions, setCountryOptions] = useState<SelectOption[]>([]);
@@ -509,19 +526,19 @@ function Clientdetailform() {
     const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]);
     const [homeRequirementOptions, setHomeRequirementOptions] = useState<SelectOption[]>([]);
     const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
-    const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([])
-    const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([])
-    const [genderOptions, setGenderOptions] = useState<SelectOption[]>([])
+    const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
+    const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
+    const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
 
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
-            username: '', tags: '', personalNo: '', workNo: '', personalEmail: '', workEmail: '',
+            username: '', tags: [], personalNo: '', workNo: '', personalEmail: '', workEmail: '',
             homeBudget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
-            estimatedMoveInDate: '', aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
-            knowAboutUs: '', businessName: '', firstContactDate: '', secondContactDate: '', country: '',
+            estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
+            knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
             state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
         }
@@ -542,10 +559,39 @@ function Clientdetailform() {
     //     fetchContactData();
     // }, []);
 
+    // useEffect(() => {
+    //     const fetchHomeRequirements = async () => {
+    //         try {
+    //             const data = await getHomeRequirements();
+    //             console.log('Home Requirements Response:', data);
+    //         } catch (error) {
+    //             console.error('Error fetching home requirements:', error);
+    //         }
+    //     };
+
+    //     fetchHomeRequirements();
+    // }, []);
+
     useEffect(() => {
         const fetchContact = async () => {
+            setIsLoading(true);
             try {
-                const contact = await getContactsBId();
+                const [contact, homeReqList] = await Promise.all([
+                    getContactsBId(),
+                    getHomeRequirements()
+                ]);
+
+                const homeRequirementOptions = homeReqList.map((req: any) => ({
+                    value: String(req.id),
+                    label: req.name
+                }));
+                setHomeRequirementOptions(homeRequirementOptions);
+
+                // Preselect saved homeRequirements
+                if (contact.homeRequirements?.length) {
+                    const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
+                    form.setValue('homeRequirement', selectedHomeReqs);
+                }
 
                 // Prefill form fields
                 form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
@@ -553,7 +599,11 @@ function Clientdetailform() {
                 form.setValue('workNo', contact.home_phone_no || '');
                 form.setValue('personalEmail', contact.email || '');
                 form.setValue('workEmail', contact.business_email || '');
+                form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
                 form.setValue('homeType', contact.home_type || '');
+                form.setValue('intendToBuy', contact.intend_to_buy || '');
+                form.setValue('employerName', contact.employer_name || '');
+
                 form.setValue('knowAboutUs', contact.socialReference.name || '');
                 form.setValue('jobTitle', contact.job_title || '');
                 form.setValue('gender', contact.gender || '');
@@ -562,6 +612,7 @@ function Clientdetailform() {
                 form.setValue('instagramUrl', contact.instagram_url || '');
                 form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
                 form.setValue('aboutClient', contact.description || '');
+                form.setValue('specialInstruction', contact.special_instruction || '');
                 form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
                 form.setValue('businessName', contact.business_name || '');
                 form.setValue('firstContactDate', contact.first_contact_date || '');
@@ -570,13 +621,11 @@ function Clientdetailform() {
                 form.setValue('state', contact.state_id ? String(contact.state_id) : '');
                 form.setValue('city', contact.city_id ? String(contact.city_id) : '');
                 form.setValue('zipCode', contact.zip_code || '');
-                form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
+                // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
+                form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
                 form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
                 form.setValue('comment', contact.additional_information || '');
-                form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
-                form.setValue('intendToBuy', contact.intend_to_buy || '');
-                form.setValue('employerName', contact.employer_name || '');
-                form.setValue('specialInstruction', contact.special_instruction || '');
+
 
 
                 // Example: mapping tags if your form expects comma-separated
@@ -586,66 +635,69 @@ function Clientdetailform() {
                 if (contact.country) {
                     setCountryOptions([{ value: String(contact.country.id), label: contact.country.name }]);
                 }
+
                 if (contact.state) {
-                    setStateOptions([{ value: String(contact.state.id), label: contact.state.name }]);
+                    const stateOption = { value: String(contact.state.id), label: contact.state.name };
+                    setStateOptions([stateOption]);
+                    form.setValue('state', String(contact.state.id));
                 }
+
                 if (contact.city) {
-                    setCityOptions([{ value: String(contact.city.id), label: contact.city.name }]);
+                    const cityOption = { value: String(contact.city.id), label: contact.city.name };
+                    setCityOptions([cityOption]);
+                    form.setValue('city', contact.city?.name || '');
                 }
+
                 if (contact.priceRange) {
-                    setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]);
+                    const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
+                    setPriceRangeOptions([priceRangeOption]);
                 }
                 if (contact.homeRequirements?.length) {
                     setHomeRequirementOptions(
                         contact.homeRequirements.map((r: any) => ({ value: String(r.id), label: r.name }))
                     );
                 }
+                // if (contact.tags?.length) {
+                //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
+                // }
                 if (contact.tags?.length) {
-                    setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
-                }
-                if (contact.tags?.length) {
-                    const tagOpts = contact.tags.map((t: any) => ({
+                    const tagOpts = (contact.tags as Tag[]).map((t) => ({
                         value: String(t.id),
-                        label: t.name
+                        label: t.name,
                     }));
+
                     setTagOptions(tagOpts);
                     form.setValue('tags', tagOpts.map(t => t.value));
                 }
+                // if (contact.tags?.length) {
+                //     const tagOpts = contact.tags.map((t: any) => ({
+                //         value: String(t.id),
+                //         label: t.name
+                //     }));
+                //     setTagOptions(tagOpts);
+                //     form.setValue('tags', tagOpts.map(t => t.value));
+                // }
 
-                // Home Type
                 if (contact.homeType) {
                     setHomeTypeOptions([{ value: String(contact.homeType.id), label: contact.homeType.name }]);
-                    form.setValue('homeType', String(contact.homeType.id));
+                    form.setValue('homeType', contact.home_type || '');
                 }
 
-                // Hear About Us / Social Reference
                 if (contact.socialReference) {
-                    setHearAboutOptions([{ value: String(contact.socialReference.id), label: contact.socialReference.name }]);
+                    const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
+                    setHearAboutOptions([socialRefOption]);
                     form.setValue('knowAboutUs', String(contact.socialReference.id));
+
                 }
 
-                // Home Requirements
-                if (contact.homeRequirements?.length) {
-                    const homeReqOpts = contact.homeRequirements.map((r: any) => ({
-                        value: String(r.id),
-                        label: r.name
-                    }));
-                    setHomeRequirementOptions(homeReqOpts);
-                    form.setValue('homeRequirement', homeReqOpts.map(r => r.value));
-                }
-
-                // Gender
                 if (contact.gender) {
                     setGenderOptions([{ value: contact.gender, label: contact.gender }]);
                     form.setValue('gender', contact.gender);
                 }
 
-                // Price Range
                 if (contact.priceRange) {
                     setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]);
                 }
-
-
 
                 if (contact.secondaryContact) {
                     const sc = contact.secondaryContact;
@@ -665,33 +717,27 @@ function Clientdetailform() {
                 }
 
 
-                // Load profile image if present
-                // setProfileImage(contact.profile || null);
             } catch (error) {
                 console.error('Error fetching contact:', error);
+            } finally {
+                setIsLoading(false);
             }
         };
 
         fetchContact();
     }, [form]);
+
     // Handle form submission
     const onSubmit = async (data: ContactFormValues) => {
         setIsSubmitting(true);
         try {
             console.log('Submitting form data:', data);
 
-            // Here you can add your API call or data processing logic
-            // Example API call:
-            // const response = await fetch('/api/client-details', {
-            //   method: 'POST',
-            //   headers: { 'Content-Type': 'application/json' },
-            //   body: JSON.stringify(data)
-            // });
-
             // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            const updatedContact = await updateContactsBId(data);
 
-            alert('Client details updated successfully!');
+            console.log("API Response:", updatedContact);
+            alert("Client details updated successfully!");
         } catch (error) {
             console.error('Error submitting form:', error);
             alert('Error updating client details. Please try again.');
@@ -712,12 +758,6 @@ function Clientdetailform() {
         { value: "countryside", label: "Countryside" }
     ];
 
-    // const homeRequirementOptions: SelectOption[] = [
-    //     { value: "1bhk", label: "1 BHK" },
-    //     { value: "2bhk", label: "2 BHK" },
-    //     { value: "3bhk", label: "3 BHK" },
-    //     { value: "4bhk", label: "4 BHK" }
-    // ];
 
     // const genderOptions: SelectOption[] = [
     //     { value: "male", label: "Male" },
@@ -750,13 +790,26 @@ function Clientdetailform() {
         { name: "BioTech", bg: "#ECFEFF", color: "#0E7490" },
         { name: "Design", bg: "#FFE4E6", color: "#E11D48" },
     ];
+
+    if (isLoading) {
+        return (
+            <div className="w-full rounded-xl border shadow-sm h-full flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                    <p className="mt-2 text-gray-600">Loading client details...</p>
+                </div>
+            </div>
+        );
+    }
+
+
     return (
         <div className="w-full rounded-xl border shadow-sm h-full flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <img src="/images/clientdetail/clientprofile.jpg" alt="avatar" className="w-12 h-12 rounded-full object-cover" />
                 <div>
                     <h2 className="font-semibold text-base text-[#0F172A]">
-                        Jerry Helfer
+                        {form.watch('username') || 'Jerry Helfer'}
                     </h2>
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap">
                         {tags.map((tag) => (
@@ -839,6 +892,7 @@ function Clientdetailform() {
                                 placeholder="Select Home Type"
                                 options={homeTypeOptions}
                             />
+
                             <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" />
 
 
@@ -879,7 +933,7 @@ function Clientdetailform() {
                             <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
                             <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
-                            <FormInput control={form.control} name="state" label="State" placeholder="Enter State" />
+                            <FormSelect control={form.control} name="state" label="State" placeholder="Enter State" options={stateOptions} />
                             <FormInput control={form.control} name="city" label="City" placeholder="Enter City" />
                             <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />

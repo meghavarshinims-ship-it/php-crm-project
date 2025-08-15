@@ -60,9 +60,9 @@ function AddContact(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
   const priorityOptions = [
-    { label: "A - High", value: "A-High" },
-    { label: "B - Medium", value: "B-Medium" },
-    { label: "C - Low", value: "C-Low" },
+    { label: "A-HIGH", value: "A-HIGH" },
+    { label: "B-MEDIUM", value: "B-MEDIUM" },
+    { label: "C-LOW", value: "C-LOW" },
   ]
 
   const statusOptions = [
