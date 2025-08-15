@@ -764,7 +764,7 @@ function AddContact(): React.ReactElement {
 
               <SelectField
                 name="status"
-                label="Status"
+                label="Status *"
                 placeholder="Select Price Range"
                 options={statusOptions}
                 form={form}

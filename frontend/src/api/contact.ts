@@ -27,6 +27,11 @@ export const getContactsMetaData = async () => {
   }
 }
 
+export const getContactsBId = async () => {
+  const { data } = await axios.get(`${API_URL}/contacts/2`);
+  return data.data;
+}
+
 export const getContactsByPage = async (page: number): Promise<Contact[]> => {
   const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts?page=${page}`)
   return data.data
