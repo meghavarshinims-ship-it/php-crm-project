@@ -102,7 +102,7 @@ function RecentActivities() {
     }, {})
 
     return (
-        <Card className="rounded-lg border p-4">
+        <Card className="max-w-full rounded-lg border p-4">
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
                 <div className="space-y-6">

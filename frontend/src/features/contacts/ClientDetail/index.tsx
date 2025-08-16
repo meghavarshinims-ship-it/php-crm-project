@@ -1,27 +1,60 @@
+import { useState } from 'react';
 import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { useContactStore } from '@/stores/contactStore';
+import { AlignJustify, X } from 'lucide-react';
 
 function ClientDetail() {
   const selectedContacts = useContactStore((state) => state.selectedRows)
   console.log(selectedContacts)
 
+  const [showActivity, setShowActivity] = useState(false);
+
+  const toggleActivity = () => {
+    setShowActivity(!showActivity);
+  };
+
   return (
-    <div className='flex flex-col items-center justify-center overflow-hidden'>
-      <div className="grid grid-cols-14 gap-4 p-4 text-sm h-screen overflow-hidden mt-3">
-        <div className="col-span-4 h-full overflow-hidden">
+    <div className="flex flex-col items-center justify-start relative w-full lg:h-screen lg:overflow-hidden">
+      <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden mt-3">
+
+        <div className="col-span-full flex justify-between items-center mb-4 lg:hidden">
+          <AlignJustify />
+          <div className="flex items-center gap-4">
+            <img src="/images/ClientInfoIcons/calendar06.svg" alt="calender" className="cursor-pointer transition-colors" />
+            <img src="/images/ClientInfoIcons/clockforward.svg" alt="clockForward" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />
+          </div>
+        </div>
+
+        <div className="col-span-1 md:col-span-8 lg:col-span-3 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
           <Clientdetailform />
         </div>
 
-        <div className="col-span-6 h-full overflow-hidden flex flex-col">
+        <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
           <ClientAdditionalInfo />
         </div>
 
-        <div className="col-span-4 h-full overflow-hidden flex flex-col space-y-4">
+        <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">
           <ClientActivity />
         </div>
       </div>
+
+      {showActivity && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 z-50 lg:hidden">
+          <div className="absolute inset-4 bg-white rounded-lg shadow-xl flex flex-col">
+            <div className="flex justify-end p-4 border-b">
+              <X
+                className="cursor-pointer hover:text-red-600 transition-colors"
+                onClick={toggleActivity}
+              />
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <ClientActivity />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
