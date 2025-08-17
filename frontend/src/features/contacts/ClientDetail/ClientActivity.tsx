@@ -6,6 +6,11 @@ import selectCalendar from "@/assets/appointmentSelectCalendar.svg"
 import timerIcon from "@/assets/timer.svg"
 import propertyHistoryIcon from "@/assets/propertyHistoryIcon.svg"
 import GMeet from "@/assets/GMeet.svg"
+import AddAppointment from "./dialogs/AddAppointment"
+import { Button } from "@/components/ui/button"
+import { useEffect, useMemo, useState } from "react"
+import { useContactStore } from "@/stores/contactStore"
+import { getAppointments, getRecentActivities } from "@/api/contact"
 
 const propertyData = [
     {
@@ -39,8 +44,38 @@ const propertyData = [
         image: "https://via.placeholder.com/64x48.png?text=House+B"
     },
 ]
-
-function AppointmentsCards() {
+const groupByDate = (activities: any) => {
+    return activities.reduce((acc: any, activity: any) => {
+        const date = activity.date_time; // keep as-is for grouping
+        if (!acc[date]) {
+            acc[date] = [];
+        }
+        acc[date].push({
+            time: activity.time || "", // you can split time if you have it separately
+            message: activity.title,
+        });
+        return acc;
+    }, {});
+};
+function AppointmentsCards({ contactId }: any) {
+    const [openAddAppointment, setOpenAddAppointment] = useState(false)
+    const [appointmentData, setAppointmentData] = useState([])
+    const isNewAppointmentAdded = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    async function fetchAppointments() {
+        const res = await getAppointments(contactId)
+        setAppointmentData(res)
+        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    }
+    useEffect(() => {
+        fetchAppointments()
+    }, [])
+    useMemo(() => {
+        if (isNewAppointmentAdded) {
+            fetchAppointments()
+        }
+    }, [isNewAppointmentAdded])
     return (
         <Card className="w-full border-[#E2E4E9] shadow-none px-0">
             <CardContent>
@@ -49,71 +84,84 @@ function AppointmentsCards() {
                         <img src={calendar} alt="" />
                         <CardTitle>Appointments</CardTitle>
                     </div>
-                    <img src={addIcon} alt="Add Appointment" className="w-5 h-5 cursor-pointer" />
+                    <Button className="flex items-center" variant="ghost" size={"sm"} onClick={() => { setOpenAddAppointment(true) }}>
+                        <img src={addIcon} alt="Add Appointment" className="w-5 h-5 cursor-pointer" />
+                    </Button>
                 </div>
-                <div className="mb-3">
-                    <p className="font-semibold">Demo Call</p>
-                    <p className="text-xs"><span className="text-[#8E8E8E]">Description: </span>Ut sodales, ex sit amet consectetur accumsan, nibh ex sollicitudin metus.</p>
-                </div>
-                <div className="mb-3 flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                        <img src="https://randomuser.me/api/portraits/men/60.jpg" alt="" className="w-6 h-6 rounded-full" />
-                        <p>Eddie Lake</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <img src={GMeet} alt="" className="w-6 h-6" />
-                        <p className="text-blue-600 text-xs">https://meet.google.com/vvx-rbcj-gbe</p>
-                    </div>
-                </div>
-                <div className="flex items-center justify-start">
-                    <div className="flex items-center gap-3 justify-start">
-                        <div className="flex items-center gap-1">
-                            <img src={selectCalendar} alt="" className="w-4 h-4" />
-                            <p>01/07/2025</p>
+                <div className="overflow-y-auto max-h-64" style={{
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                }}>
+                    {appointmentData.map((item: any) => (
+                        <div className="border-b-[1px] border-[#E2E4E9] py-3">
+                            <div className="mb-3">
+                                <p className="font-semibold">{item.title}</p>
+                                <p className="text-xs"><span className="text-[#8E8E8E]">Description: </span>{item.description}</p>
+                            </div>
+                            <div className="mb-3 flex flex-col gap-2">
+                                <div className="flex items-center gap-2">
+                                    <img src="https://randomuser.me/api/portraits/men/60.jpg" alt="" className="w-6 h-6 rounded-full" />
+                                    <p>Eddie Lake</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <img src={GMeet} alt="" className="w-6 h-6" />
+                                    <p className="text-blue-600 text-xs">{item.meeting_link}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-start">
+                                <div className="flex items-center gap-3 justify-start">
+                                    <div className="flex items-center gap-1">
+                                        <img src={selectCalendar} alt="" className="w-4 h-4" />
+                                        <p>{item.date}</p>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <img src={timerIcon} alt="" className="w-4 h-4" />
+                                        <p>{item.time}</p>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <img src={locationIcon} alt="" className="w-4 h-4" />
+                                        <p>{item.location}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                            <img src={timerIcon} alt="" className="w-4 h-4" />
-                            <p>11:00AM</p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <img src={locationIcon} alt="" className="w-4 h-4" />
-                            <p>Online</p>
-                        </div>
-                    </div>
+                    ))}
                 </div>
+                <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} />
             </CardContent>
         </Card>
     )
 }
 
-function RecentActivities() {
-    const activities = [
-        { time: "Dec 24, 2024 1:23 pm", message: "Sales team reviewed lead gen tactics." },
-        { time: "Dec 24, 2024 1:23 pm", message: "Sales team reviewed lead gen tactics." },
-        { time: "Dec 24, 2024 1:23 pm", message: "Sales team reviewed lead gen tactics." },
-        { time: "Dec 24, 2024 1:23 pm", message: "Sales team reviewed lead gen tactics." },
-    ]
-
-    const groupedActivities = activities.reduce((acc: Record<string, typeof activities>, curr) => {
-        const date = curr.time.split(" ")[0] + " " + curr.time.split(" ")[1] + ", " + curr.time.split(" ")[2]
-        acc[date] = acc[date] || []
-        acc[date].push(curr)
-        return acc
-    }, {})
-
+function RecentActivities({ contactId }: any) {
+    const [activities, setActivities] = useState([])
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    async function fetchRecentActivities() {
+        const res = await getRecentActivities(contactId)
+        setActivities(res)
+    }
+    useEffect(() => {
+        fetchRecentActivities()
+    }, [])
+    useMemo(() => {
+        if (isAnyThingChangedInContactDetails) {
+            fetchRecentActivities()
+        }
+    }, [isAnyThingChangedInContactDetails])
+    const groupedActivities = groupByDate(activities)
     return (
         <Card className="max-w-full rounded-lg border p-4">
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
                 <div className="space-y-6">
-                    {Object.entries(groupedActivities).map(([date, events]) => (
+                    {Object.entries(groupedActivities).map(([date, events]: any) => (
                         <div key={date}>
-                            <p className="text-sm mb-4 text-[#455DE4]">Dec 24, 2024 1:23 pm</p>
+                            <p className="text-sm mb-4 text-[#455DE4]">{date}</p>
                             <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
                                 scrollbarWidth: 'none',
                                 msOverflowStyle: 'none',
                             }}>
-                                {events.map((event, index) => (
+                                {events.map((event: any, index: number) => (
                                     <div key={index} className="relative pl-6">
                                         {/* Vertical line only if not last */}
                                         {index !== events.length - 1 && (
@@ -127,12 +175,11 @@ function RecentActivities() {
 
                                         {/* Content */}
                                         <div className="flex flex-col gap-2 pl-6 relative z-20">
-                                            <p className="text-xs text-muted-foreground">{event.time}</p>
+                                            <p className="text-xs text-muted-foreground">{date}</p>
                                             <p className="text-sm font-medium">{event.message}</p>
                                         </div>
                                     </div>
                                 ))}
-
                             </div>
                         </div>
                     ))}
@@ -157,11 +204,6 @@ function PropertyHistory() {
                 }}>
                     {propertyData.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-4">
-                            {/* <img
-                                src={item.image}
-                                alt={item.title}
-                                className="w-16 h-12 rounded-md object-cover"
-                            /> */}
                             <img
                                 src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D"
                                 alt={item.title}
@@ -181,14 +223,14 @@ function PropertyHistory() {
 
 
 
-function ClientActivity() {
+function ClientActivity({ contactId }: any) {
     return (
         <div className="overflow-auto flex flex-col gap-4" style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
         }}>
-            <AppointmentsCards />
-            <RecentActivities />
+            <AppointmentsCards contactId={contactId} />
+            <RecentActivities contactId={contactId} />
             <PropertyHistory />
         </div>
     )

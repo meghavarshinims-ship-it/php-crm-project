@@ -2,13 +2,11 @@ import { useState } from 'react';
 import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
-import { useContactStore } from '@/stores/contactStore';
 import { AlignJustify, X } from 'lucide-react';
+import { useSearch } from '@tanstack/react-router';
 
 function ClientDetail() {
-  const selectedContacts = useContactStore((state) => state.selectedRows)
-  console.log(selectedContacts)
-
+  const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const [showActivity, setShowActivity] = useState(false);
 
   const toggleActivity = () => {
@@ -27,16 +25,16 @@ function ClientDetail() {
           </div>
         </div>
 
-        <div className="col-span-1 md:col-span-8 lg:col-span-3 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
-          <Clientdetailform />
+        <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
+          <Clientdetailform contactId={id} />
         </div>
 
         <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
-          <ClientAdditionalInfo />
+          <ClientAdditionalInfo contactId={id} />
         </div>
 
         <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">
-          <ClientActivity />
+          <ClientActivity contactId={id}/>
         </div>
       </div>
 

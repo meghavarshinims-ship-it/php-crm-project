@@ -60,9 +60,9 @@ function AddContact(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
   const priorityOptions = [
-    { label: "A-HIGH", value: "A-HIGH" },
-    { label: "B-MEDIUM", value: "B-MEDIUM" },
-    { label: "C-LOW", value: "C-LOW" },
+    { label: "A - High", value: "A-HIGH" },
+    { label: "B - Medium", value: "B-MEDIUM" },
+    { label: "C - Low", value: "C-LOW" },
   ]
 
   const statusOptions = [
@@ -342,7 +342,7 @@ function AddContact(): React.ReactElement {
       const file = data.profilePicture;
       formData.append("profile_picture", file as File);
 
-      const response = await createContact(formData);
+      await createContact(formData);
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
     } catch (err) {

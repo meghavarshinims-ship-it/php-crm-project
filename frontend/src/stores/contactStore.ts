@@ -19,6 +19,10 @@ interface ContactState {
     }
     metaData: { meta: PaginationMeta, links: PaginationLink }
     page: number
+    addAppointment: { title: string, description: string, location: string, date: Date | undefined, time: string, meetingLink: string } 
+    isAnyThingChangedInContactDetails: boolean
+    setIsAnyThingChangedInContactDetails: (value: boolean) => void
+    setAddAppointment: (appointment: { title: string, description: string, location: string, date: Date | undefined, time: string, meetingLink: string }) => void
     setPage: (page: number) => void
     setMetaData: (metaData: { meta: PaginationMeta, links: PaginationLink }) => void
     setAdvancedFilters: (filters: { first_name: string, last_name: string, email: string, phone_no: string, logNotes: string, realtor: string }) => void
@@ -58,6 +62,10 @@ export const useContactStore = create<ContactState>((set) => ({
         }
     },
     page: 1,
+    addAppointment: { title: '', description: '', location: '', date: new Date(), time: '', meetingLink: '' },
+    isAnyThingChangedInContactDetails: false,
+    setIsAnyThingChangedInContactDetails: (value) => set(() => ({ isAnyThingChangedInContactDetails: value })),
+    setAddAppointment: (appointment) => set(() => ({ addAppointment: appointment })),
     setPage: (page) => set(() => ({ page })),
     setMetaData: (metaData) => set(() => ({ metaData })),
     setAdvancedFilters: (filters) => set(() => ({ advancedFilters: filters })),

@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import {
     Tabs,
     TabsContent,
@@ -14,8 +14,16 @@ import {
     Smile,
     CheckCheck,
     ChevronDown,
+    Loader2,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
+import { getMailLogs, getMessagesLogs, getNotes, getTasks, sendMessage } from "@/api/contact";
+import { useContactStore } from "@/stores/contactStore";
+import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { toast } from "sonner";
+import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
+import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
 
 const mockCalls = [
     {
@@ -66,7 +74,7 @@ const mockCalls = [
         date: "Jan 11, 2025 4:07 am",
         duration: "10:25",
     },
-];
+]
 
 type CallCardProps = {
     number: string;
@@ -74,7 +82,7 @@ type CallCardProps = {
     date: string;
     duration: string;
     onDelete?: () => void;
-};
+}
 
 function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
     return (
@@ -110,59 +118,107 @@ type Message = {
     text: string;
     time: string;
     avatar?: string;
-};
+}
+
 type ChatSectionProps = {
     title: string;
     isWhatsApp: boolean;
     onClose: () => void;
-};
+    initialMessages: Message[];
+    contactId: number;
+}
 
-const initialMessages: Message[] = [
-    {
-        id: 1,
-        sender: 'client',
-        name: 'Jane Doe',
-        text: 'Hi, is this still available?',
-        time: '2:45 PM',
-        avatar: '/images/clientdetail/clientprofile.jpg',
-    },
-    {
-        id: 2,
-        sender: 'me',
-        name: 'You',
-        text: 'Yes, it is. Let me know if you’d like to schedule a call.',
-        time: '2:46 PM',
-    },
-    {
-        id: 3,
-        sender: 'client',
-        name: 'Jane Doe',
-        text: 'Sounds good. Tomorrow works for me.',
-        time: '2:47 PM',
-        avatar: '/images/clientdetail/clientprofile.jpg',
-    },
-];
+const formateMessageLog = (messages: any[]) => {
+    return messages.map((message) => ({
+        id: message.id,
+        sender: message.loggable_type === "App\\Models\\Tenant\\Contact" ? 'me' : 'client',
+        name: message.loggable.first_name,
+        text: message.message,
+        time: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+        }),
+        avatar: message.loggable.profile,
+    }))
+}
 
-function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
-    const [messages, setMessages] = useState(initialMessages);
+function LoaderComp() {
+    return (
+        <div className="w-full h-full flex items-center justify-center">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                <p className="mt-2 text-gray-600">Loading chats...</p>
+            </div>
+        </div>
+    );
+}
+function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }: ChatSectionProps) {
+    const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
+    const [fromNumber, setFromNumber] = useState<string | null>(null)
+    const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
+    const [toPopOverOpen, setToPopOverOpen] = useState(false)
+    const [toNumber, setToNumber] = useState<string | null>(null)
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+    const [loading, setIsLoading] = useState(false);
+    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
 
-    const handleSend = () => {
-        if (!input.trim()) return;
-        const newMessage: Message = {
-            id: Date.now(),
-            sender: 'me',
-            name: 'You',
-            text: input.trim(),
-            time: new Date().toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-            }),
-        };
-        setMessages((prev) => [...prev, newMessage]);
-        setInput('');
+    const handleEmojiClick = (emoji: string) => {
+        setInput(input + emoji);
     };
 
+    const isPayloadValid = (payload: any) => {
+        return (
+            payload.type?.trim() !== "" &&
+            payload.contact_id !== null &&
+            payload.contact_id !== undefined &&
+            payload.contact_id !== 0 && // if 0 is not allowed
+            payload.phone_no !== null &&
+            payload.message?.trim() !== ""
+        )
+    }
+
+    const handleSend = async () => {
+        if (!input.trim()) return;
+        const request = {
+            type: isWhatsApp ? "WHATSAPP" : "SMS",
+            contact_id: contactId,
+            phone_no: toNumber,
+            message: input
+        }
+        if (isPayloadValid(request)) {
+            const newMessage: Message = {
+                id: Date.now(),
+                sender: 'me',
+                name: 'You',
+                text: input.trim(),
+                time: new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                }),
+            };
+            setMessages((prev) => [...prev, newMessage]);
+            setIsLoading(true);
+            try {
+                await sendMessage(request)
+                setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+                toast.success('Message sent successfully!', { duration: 3000 })
+            } catch (error) {
+                toast.error('Failed to send message!', { duration: 3000 })
+            } finally {
+                setIsLoading(false);
+            }
+            setInput('');
+        } else {
+            toast.error('Please select from and to number!', { duration: 3000 })
+        }
+    };
+
+    useEffect(() => {
+        setMessages(initialMessages);
+    }, [initialMessages]);
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -174,18 +230,75 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                     />
                     <span className="text-sm font-medium">Jerry Helfer</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 flex-wrap">
-                    <span>From</span>
-                    <ChevronDown className="w-4 h-4" />
-                    <span>To</span>
-                    <ChevronDown className="w-4 h-4" />
+                <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
+                    {/* From */}
+                    <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
+                        <PopoverTrigger asChild>
+                            <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
+                                {fromNumber ? (
+                                    <div className="flex items-center gap-1">
+                                        <span>From: </span>
+                                        <span className="font-medium text-gray-800">{fromNumber.split("+")[1]}</span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span>From</span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </>
+                                )}
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-40 flex flex-col gap-1">
+                            {["+12183046617", "+1234567890"].map((num) => (
+                                <span
+                                    key={num}
+                                    onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
+                                    className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
+                                >
+                                    {num}
+                                </span>
+                            ))}
+                        </PopoverContent>
+                    </Popover>
+
+                    {/* To */}
+                    <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
+                        <PopoverTrigger asChild>
+                            <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
+                                {toNumber ? (
+                                    <div className="flex items-center gap-1">
+                                        <span>To: </span>
+                                        <span className="font-medium text-gray-800">{toNumber.split("+")[1].slice(2)}</span>
+                                    </div>
+
+                                ) : (
+                                    <>
+                                        <span>To</span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </>
+                                )}
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-40 flex flex-col gap-1">
+                            {["+919019095749", "+919876543210"].map((num) => (
+                                <span
+                                    key={num}
+                                    onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
+                                    className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
+                                >
+                                    {num}
+                                </span>
+                            ))}
+                        </PopoverContent>
+                    </Popover>
                 </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-4 bg-white">
-                <div className="flex justify-center text-xs text-gray-400">08/02/2025</div>
+                {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
 
-                {messages.map((msg) => {
+                <div className="flex justify-center text-xs text-gray-400">Today</div>
+                {messages.length === 0 ? <LoaderComp /> : messages.map((msg) => {
                     const isMe = msg.sender === 'me';
                     return (
                         <div
@@ -228,12 +341,77 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                         </div>
                     );
                 })}
-
-                <div className="flex justify-center text-xs text-gray-400">Today</div>
+                {/* {messages.map((msg) => {
+                    const isMe = msg.sender === 'me';
+                    return (
+                        <div
+                            key={msg.id}
+                            className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}
+                        >
+                            {!isMe && (
+                                <img
+                                    src={msg.avatar}
+                                    className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
+                                    alt={msg.name}
+                                />
+                            )}
+                            <div className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'}`}>
+                                {!isMe && (
+                                    <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
+                                        {msg.name}
+                                    </div>
+                                )}
+                                <div
+                                    className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
+                                        ? isWhatsApp
+                                            ? 'bg-[#25D366] text-white'
+                                            : 'bg-[#007AFF] text-white'
+                                        : 'bg-[#F1F1F1] text-gray-900'
+                                        }`}
+                                >
+                                    <div>{msg.text}</div>
+                                    <div
+                                        className={`text-[10px] mt-1 flex items-center ${isMe
+                                            ? 'justify-end text-white opacity-70'
+                                            : 'justify-start text-gray-400'
+                                            }`}
+                                    >
+                                        <span>{msg.time}</span>
+                                        {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })} */}
             </div>
 
             <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <Smile className="w-5 h-5 text-gray-400" />
+                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                    <PopoverTrigger asChild>
+                        <div data-popover-trigger>
+                            <Button variant="ghost" size="icon">
+                                <Smile className="w-5 h-5 text-gray-400" />
+                            </Button>
+                        </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-64">
+                        <div className="grid grid-cols-5 gap-2 p-2">
+                            {emojis.map(emoji => (
+                                <button
+                                    key={emoji}
+                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                    onClick={() => {
+                                        handleEmojiClick(emoji);
+                                        setShowEmojiPicker(false);
+                                    }}
+                                >
+                                    {emoji}
+                                </button>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
                 <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -243,58 +421,21 @@ function ChatSection({ title, isWhatsApp, onClose }: ChatSectionProps) {
                 />
                 <img src="/images/ClientInfoIcons/linkIcon1.svg" alt="linkIcon" className="w-4 h-4" />
                 <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" />
-                <button onClick={handleSend}>
-                    <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                <button onClick={handleSend} disabled={loading}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        </>
+                    ) : (
+                        <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                    )}
                 </button>
+
             </div>
         </>
 
     );
 }
-
-
-const mockEmails: Record<string, Email[]> = {
-    "Jan, 2025": [
-        {
-            id: "1",
-            author: "Eddie Lake",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            subject: "Please review budget for this term",
-            content: "Hello, Hope you’re doing well. Please check this file for your review...",
-            date: "Jan 20, 2025 11:20 am",
-            tagCount: 2,
-            isStarred: true,
-        },
-        {
-            id: "2",
-            author: "Abram Septimus",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            subject: "Please review budget for this term",
-            content: "Hello, Hope you’re doing well. Please check this file for your review...",
-            date: "Jan 10, 2025 8:25 am",
-            isImportant: true,
-        },
-        {
-            id: "3",
-            author: "Craig Geidt",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            subject: "Please review budget for this term",
-            content: "Hello, Hope you’re doing well. Please check this file for your review...",
-            date: "Jan 25, 2025 10:19 pm",
-            isStarred: true,
-        },
-    ],
-    "Feb, 2025": [
-        {
-            id: "4",
-            author: "Craig Geidt",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            subject: "Please review budget for this term",
-            content: "Hello, Hope you’re doing well. Please check this file for your review...",
-            date: "Feb 25, 2025 10:19 pm",
-        },
-    ],
-};
 
 type Email = {
     id: string;
@@ -306,24 +447,69 @@ type Email = {
     tagCount?: number;
     isStarred?: boolean;
     isImportant?: boolean;
-};
+}
 
 type EmailHistoryProps = {
-    groupedEmails: Record<string, Email[]>;
+    groupedEmails: any;
     onDelete?: (id: string) => void;
     activeTab?: string
     showCreationModel?: boolean;
-};
+    setOpenConfirmDelete: any
+}
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel }: EmailHistoryProps) {
+function groupEmailsByMonth(data: any) {
+    return data.reduce((acc: Record<string, Email[]>, email: any) => {
+        // Format month-year as "Jan, 2025"
+        const dateObj = new Date(email.sent_at);
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Prepare transformed object
+        const formattedEmail = {
+            id: String(email.id),
+            author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
+            avatar:
+                email.contact?.profile ||
+                "/images/ClientInfoIcons/avatarTest.svg",
+            subject: email.subject,
+            content: email.body,
+            date: dateObj.toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+            }),
+            tagCount: email.contact?.tags?.length || undefined,
+            isStarred: email.is_favorite || false,
+            isImportant: email.is_important || false, // if you have this field
+        };
+
+        // Add into the correct month-year group
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(formattedEmail);
+
+        return acc;
+    }, {});
+}
+
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
-        Object.values(groupedEmails).every((emails) => emails.length === 0);
+        Object.values(groupedEmails).every((emails: any) => emails.length === 0);
 
     if (isEmpty) {
         return (
-            <div className="rounded-xl p-4 text-center text-sm text-gray-500">
-                No email history available.
+            <div>
+                {showCreationModel && <CreationModel mode={activeTab} />}
+                <div className="rounded-xl p-4 text-center text-sm text-gray-500">
+                    No email history available.
+                </div>
             </div>
         );
     }
@@ -331,18 +517,14 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel }:
     return (
         <div className="flex flex-col gap-6">
             {showCreationModel && <CreationModel mode={activeTab} />}
-            {Object.entries(groupedEmails).map(([month, emails]) => (
+            {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-
-                    {emails.map((email) => (
-                        <div
-                            key={email.id}
-                            className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"
-                        >
-                            <div className="flex flex-col gap-2 w-full">
-                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-gray-900 min-w-0">
+                    {emails.map((email: any) => (
+                        <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
+                            <div className="flex flex-col gap-1 w-full">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
                                         <img
                                             src={email.avatar}
                                             alt={email.author || "Avatar"}
@@ -390,16 +572,16 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel }:
                                     {email.content}
                                 </p>
                             </div>
-
-                            <div className="flex sm:items-start justify-end sm:justify-center mt-2 sm:mt-0">
-                                <button
-                                    className="text-gray-400 hover:text-red-500"
-                                    onClick={() => onDelete?.(email.id)}
-                                    aria-label="Delete email"
-                                >
-                                    <Trash2 className="w-4 h-4" />
-                                </button>
-                            </div>
+                            <button
+                                className="text-gray-400 hover:text-red-500"
+                                onClick={() => {
+                                    setOpenConfirmDelete(true);
+                                    onDelete?.(email.id)
+                                }
+                                }
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
                         </div>
                     ))}
                 </div>
@@ -408,63 +590,53 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel }:
     );
 }
 
-
-const mockNotes = {
-    "Jan, 2025": [
-        {
-            id: "1",
-            author: "Eddie Lake",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            content:
-                "Aliquam a dui vel justo fringilla euismod id id enim. Nunc non semper tellus. Pellentesque vitae tellus non dui fermentum hendrerit. In vel imperdiet mi. Aliquam erat volutpat. Cras dapibus orci eu eros tempus efficitur. Nulla rhoncus arcu nec dictum condimentum. Aenean sapien leo, maximus nec magna vel, gravida auctor quam. Cras congue massa.",
-            date: "Jan 05, 2025",
-        },
-        {
-            id: "2",
-            author: "Emery Torff",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            content: "Hello, Hope you're doing well. Please check this file for your review...",
-            date: "Jan 05, 2025",
-        },
-    ],
-    "Feb, 2025": [
-        {
-            id: "3",
-            author: "Abram Septimus",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            content: "Hello, Hope you're doing well. Please check this file for your review...",
-            date: "Feb 05, 2025",
-        },
-        {
-            id: "4",
-            author: "Lydia Franci",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            content: "Hello, Hope you're doing well. Please check this file for your review...",
-            date: "Feb 05, 2025",
-        },
-    ],
-    "Mar, 2025": [
-        {
-            id: "5",
-            author: "Angel Septimus",
-            avatar: "/images/ClientInfoIcons/avatarTest.svg",
-            content: "Hello, Hope you're doing well. Please check this file for your review...",
-            date: "Mar 05, 2025",
-        },
-    ],
-};
-
 type Note = {
     id: string;
     author: string;
     avatar: string;
     content: string;
     date: string;
-};
+}
+
+function transformNotes(rawData: any[]) {
+    return rawData.reduce((acc, item) => {
+        // Format month & year key ("Aug, 2025")
+        const dateObj = new Date(item.date);
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Format readable date ("Aug 17, 2025")
+        const formattedDate = dateObj.toLocaleString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+        });
+
+        // Construct transformed note
+        const note = {
+            id: String(item.id),
+            author: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
+            avatar: item.contact?.profile || "/images/ClientInfoIcons/avatarTest.svg",
+            content: item.note,
+            date: formattedDate,
+        };
+
+        // Push into grouped object
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(note);
+
+        return acc;
+    }, {} as Record<string, any[]>);
+}
+
 
 type NoteCardProps = Note & {
     onDelete?: () => void;
-};
+}
 
 function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
     const [expanded, setExpanded] = useState(false);
@@ -529,7 +701,7 @@ type TaskCardProps = {
     onDelete?: () => void
 }
 
-function TaskCard({ title, user, date, status }: TaskCardProps) {
+function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
         Completed: "bg-green-100 text-green-600",
@@ -593,7 +765,7 @@ function TaskCard({ title, user, date, status }: TaskCardProps) {
                     </div>
                 </div>
 
-                <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto">
+                <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
                     <Trash2 className="w-4 h-4" />
                 </button>
             </div>
@@ -601,19 +773,65 @@ function TaskCard({ title, user, date, status }: TaskCardProps) {
     );
 }
 
+function transformTasks(rawTasks: any[]) {
+    // Step 1: sort by start_date
+    const sorted = [...rawTasks].sort(
+        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+    );
+
+    // Step 2: reduce into grouped structure
+    return sorted.reduce((acc, task) => {
+        const dateObj = new Date(task.start_date);
+
+        // Month-Year header (e.g. "Aug, 2025")
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Simplified task
+        const formattedTask = {
+            id: task.id,
+            title: task.title,
+            user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
+            date: task.formatted_start_date, // already "dd/mm/yyyy"
+            status: task.status || "Upcoming", // fallback if null
+        };
+
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(formattedTask);
+
+        return acc;
+    }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
+}
+
+
 type TabKey = "call" | "chat" | "email" | "notes" | "task";
 
 type IconConfig = {
     text: string;
     icon: string | React.ReactNode;
     type: "image" | "component";
-};
+}
 
-function ClientAdditionalInfo() {
+function ClientAdditionalInfo({ contactId }: any) {
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
     const [showTextChat, setShowTextChat] = useState(true);
+    const [emailLogsData, setEmailLogsData] = useState([])
+    const [messageLogsData, setMessageLogsData] = useState<any[]>([])
+    const [notesData, setNotesData] = useState<any[]>([])
+    const [taskData, setTaskData] = useState<any[]>([])
+    const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+    const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
+    const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
+    const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0);
+    const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
+    const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0);
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -662,9 +880,68 @@ function ClientAdditionalInfo() {
         { value: "task", label: "Task", icon: "/images/ClientInfoIcons/task.svg", isImage: true },
     ];
 
+    const fetchEmailLogs = async () => {
+        try {
+            const response = await getMailLogs(contactId)
+            const data = groupEmailsByMonth(response)
+            setEmailLogsData(data)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchMessagesLogs = async (type?: any) => {
+        try {
+            const response = await getMessagesLogs(contactId, type)
+            const data = formateMessageLog(response)
+            setMessageLogsData(data)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchAllNotes = async () => {
+        try {
+            const response = await getNotes(contactId)
+            const formattedData = transformNotes(response)
+            setNotesData(formattedData)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchAllTasks = async () => {
+        try {
+            const response = await getTasks(contactId)
+            const formattedData = transformTasks(response)
+            setTaskData(formattedData)
+        } catch (error) {
+
+        }
+    }
+
+    useEffect(() => {
+        fetchEmailLogs()
+        if (showTextChat) {
+            fetchMessagesLogs("SMS")
+        } else {
+            fetchMessagesLogs("WHATSAPP")
+        }
+        fetchAllNotes()
+        fetchAllTasks()
+    }, [])
+    useMemo(() => {
+        fetchEmailLogs()
+        if (showTextChat) {
+            fetchMessagesLogs("SMS")
+        } else {
+            fetchMessagesLogs("WHATSAPP")
+        }
+        fetchAllNotes()
+        fetchAllTasks()
+    }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
         <div className="rounded-xl border p-2 shadow-sm h-full flex flex-col">
-            {/* <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey) } className="flex flex-col gap-4 h-full"> */}
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
@@ -792,6 +1069,8 @@ function ClientAdditionalInfo() {
                                 title="Text"
                                 isWhatsApp={false}
                                 onClose={() => setShowTextChat(false)}
+                                initialMessages={messageLogsData}
+                                contactId={contactId}
                             />
                         )}
                         {showWhatsAppChat && (
@@ -799,30 +1078,36 @@ function ClientAdditionalInfo() {
                                 title="Text"
                                 isWhatsApp={true}
                                 onClose={() => setShowWhatsAppChat(false)}
+                                initialMessages={messageLogsData}
+                                contactId={contactId}
                             />
                         )}
                     </div>
                 </TabsContent>
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={mockEmails} onDelete={(id) => console.log("Delete email", id)} activeTab={activeTab} showCreationModel={showCreationModel} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
                 </TabsContent>
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
                     <div className="rounded-xl px-1 space-y-6 max-h-full">
-                        {Object.keys(mockNotes).length === 0 ? (
+                        {Object.keys(notesData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
                                 No notes available
                             </div>
                         ) : (
-                            Object.entries(mockNotes).map(([month, notes]) => (
+                            Object.entries(notesData).map(([month, notes]) => (
                                 <div key={month} className="space-y-3">
                                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                                     {notes.length > 0 ? (
-                                        notes.map((note) => (
+                                        notes.map((note: any) => (
                                             <NoteCard
                                                 key={note.id}
                                                 {...note}
-                                                onDelete={() => console.log("Delete", note.id)}
+                                                onDelete={() => {
+                                                    setDeleteNotesId(note.id);
+                                                    setOpenConfirmDeleteNotes(true);
+                                                }}
                                             />
                                         ))
                                     ) : (
@@ -834,31 +1119,38 @@ function ClientAdditionalInfo() {
                             ))
                         )}
                     </div>
+                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
                 </TabsContent>
 
                 <TabsContent value="task" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1  pr-1" >
                         <div className="flex flex-col gap-4">
+
                             {showCreationModel && <CreationModel mode={activeTab} />}
 
                             <div className="space-y-6">
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Jan, 2025</h4>
-                                    <TaskCard title="Design and Planning" user="James Hall" date="01/07/2025" status="Overdue" />
-                                    <TaskCard title="Construction Management" user="Rayna Culhane" date="01/07/2025" status="Completed" />
-                                    <TaskCard title="Cost Estimation" user="Omar Rosser" date="01/07/2025" status="Upcoming" />
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Feb, 2025</h4>
-                                    <TaskCard title="Cost Estimation" user="Omar Rosser" date="01/07/2025" status="Upcoming" />
-                                </div>
-                                <div>
-                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Mar, 2025</h4>
-                                    <TaskCard title="Construction Management" user="Rayna Culhane" date="01/07/2025" status="Completed" />
-                                </div>
+                                {Object.entries(taskData).map(([monthYear, tasks]) => (
+                                    <div key={monthYear}>
+                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                        {tasks.map((task: any, idx: number) => (
+                                            <TaskCard
+                                                key={idx}
+                                                title={task.title}
+                                                user={task.user}
+                                                date={task.date}
+                                                status={task.status}
+                                                onDelete={() => {
+                                                    setDeleteTaskId(task.id);
+                                                    setOpenConfirmDeleteTask(true);
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>
+                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
                 </TabsContent>
 
             </Tabs>

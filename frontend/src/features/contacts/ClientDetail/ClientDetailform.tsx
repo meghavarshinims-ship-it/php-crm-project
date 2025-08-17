@@ -6,7 +6,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Mail, Phone, MessageSquareMore, Folder, Tag, ChevronDown, Upload, CalendarIcon } from 'lucide-react';
 import { useForm, Control, FieldPath } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Separator } from '@/components/ui/separator'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
@@ -510,7 +509,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     </div>
 );
 
-function Clientdetailform() {
+function Clientdetailform({ contactId }: any) {
     const [collapsed, setCollapsed] = useState(false);
     const [collapsedAll, setCollapsedAll] = useState(false);
     const [collapsedTwo, setCollapsedTwo] = useState(true);
@@ -529,7 +528,6 @@ function Clientdetailform() {
     const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
     const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
     const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
-
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -577,7 +575,7 @@ function Clientdetailform() {
             setIsLoading(true);
             try {
                 const [contact, homeReqList] = await Promise.all([
-                    getContactsBId(),
+                    getContactsBId(contactId),
                     getHomeRequirements()
                 ]);
 
