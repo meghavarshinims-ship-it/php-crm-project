@@ -19,6 +19,10 @@ class MessageLog extends Model implements AuditableContract
         "id"
     ];
 
+    protected $casts = [
+        "created_at" => "date"
+    ];
+
     public const TYPE_SMS = 'SMS';
     public const TYPE_WHATSAPP = 'WHATSAPP';
 

@@ -24,6 +24,8 @@ class AppointmentResource extends JsonResource
             "description" => $this->description,
             "location" => $this->location,
             "meeting_link" => $this->meeting_link,
+            "formatted_date" => $this->date->format("m/d/Y"),
+            "formatted_time" => $this->time->format("h:i A"),
 
             "agent" => new EmployeeResource(
                 $this->agent

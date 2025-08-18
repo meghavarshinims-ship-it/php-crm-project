@@ -25,6 +25,7 @@ class MessageLogResource extends JsonResource
             "direction" => $this->direction,
             "is_read" => $this->is_read,
             "response" => $this->response,
+            "formatted_created_at" => $this->created_at->format('d M Y, h:i A'),
 
             "loggable" => new ContactResource(
                 $this->loggable
