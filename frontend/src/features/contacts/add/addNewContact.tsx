@@ -41,8 +41,8 @@ function AddContact(): React.ReactElement {
   // const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
-  const [countries, setCountries] = useState<Option[]>([]);
-  const [allStates, setAllStates] = useState<(Option & { countryId?: number })[]>([]);
+  const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
+  const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([]);
   const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
@@ -60,9 +60,9 @@ function AddContact(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
   const priorityOptions = [
-    { label: "A - High", value: "A - High" },
-    { label: "B - Medium", value: "B - Medium" },
-    { label: "C - Low", value: "C - Low" },
+    { label: "A - High", value: "A-HIGH" },
+    { label: "B - Medium", value: "B-MEDIUM" },
+    { label: "C - Low", value: "C-LOW" },
   ]
 
   const statusOptions = [
@@ -342,7 +342,7 @@ function AddContact(): React.ReactElement {
       const file = data.profilePicture;
       formData.append("profile_picture", file as File);
 
-      const response = await createContact(formData);
+      await createContact(formData);
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
     } catch (err) {
@@ -764,7 +764,7 @@ function AddContact(): React.ReactElement {
 
               <SelectField
                 name="status"
-                label="Status"
+                label="Status *"
                 placeholder="Select Price Range"
                 options={statusOptions}
                 form={form}

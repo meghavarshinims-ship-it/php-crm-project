@@ -1,0 +1,1172 @@
+import React, { useEffect, useMemo, useState } from "react"
+import {
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+} from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
+import {
+    PhoneIcon,
+    MessageSquareMore,
+    Mail,
+    Trash2,
+    Smile,
+    CheckCheck,
+    ChevronDown,
+    Loader2,
+} from "lucide-react"
+import CreationModel from "./common/CreationModel";
+import { getMailLogs, getMessagesLogs, getNotes, getTasks, sendMessage } from "@/api/contact";
+import { useContactStore } from "@/stores/contactStore";
+import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { toast } from "sonner";
+import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
+import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
+
+const mockCalls = [
+    {
+        number: "(251) 555-0192",
+        type: "Personal No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(939) 555-0192",
+        type: "Work No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(334) 555-0192",
+        type: "Work No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(808) 555-0192",
+        type: "Personal No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(334) 555-0192",
+        type: "Work No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(808) 555-0192",
+        type: "Personal No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(334) 555-0192",
+        type: "Work No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+    {
+        number: "(808) 555-0192",
+        type: "Personal No",
+        date: "Jan 11, 2025 4:07 am",
+        duration: "10:25",
+    },
+]
+
+type CallCardProps = {
+    number: string;
+    type: string;
+    date: string;
+    duration: string;
+    onDelete?: () => void;
+}
+
+function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
+    return (
+        <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
+            <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
+                    <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
+                    <p className="text-sm font-medium">{number}</p>
+                </div>
+                <p className="text-xs text-[#8E8E8E]">{type}</p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                <div className="flex flex-col items-start sm:items-end gap-1">
+                    <p className="text-xs text-[#535862]">{date}</p>
+                    <p className="text-xs text-gray-500">
+                        <span className="text-[#8E8E8E]">Duration: </span>
+                        <span className="font-semibold text-black">{duration}</span>
+                    </p>
+                </div>
+                <button onClick={onDelete}>
+                    <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+type Message = {
+    id: number;
+    sender: 'client' | 'me';
+    name: string;
+    text: string;
+    time: string;
+    avatar?: string;
+}
+
+type ChatSectionProps = {
+    title: string;
+    isWhatsApp: boolean;
+    onClose: () => void;
+    initialMessages: Message[];
+    contactId: number;
+}
+
+const getIndianTime = (date: string) => {
+    const d = new Date(date);
+
+    const istTime12 = d.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+    });
+    return istTime12
+}
+
+const formateMessageLog = (messages: any[]) => {
+
+    return messages.map((message) => ({
+        id: message.id,
+        sender: message.loggable_type === "App\\Models\\Tenant\\Contact" ? 'me' : 'client',
+        name: message.loggable.first_name,
+        text: message.message,
+        time: getIndianTime(JSON.parse(message.response).processed_at),
+        avatar: message.loggable.profile,
+    }))
+}
+
+function LoaderComp() {
+    return (
+        <div className="w-full h-full flex items-center justify-center">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                <p className="mt-2 text-gray-600">Loading chats...</p>
+            </div>
+        </div>
+    );
+}
+function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }: ChatSectionProps) {
+    const [messages, setMessages] = useState<any[]>([]);
+    const [input, setInput] = useState('');
+    const [fromNumber, setFromNumber] = useState<string | null>(null)
+    const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
+    const [toPopOverOpen, setToPopOverOpen] = useState(false)
+    const [toNumber, setToNumber] = useState<string | null>(null)
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+    const [loading, setIsLoading] = useState(false);
+    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+
+    const handleEmojiClick = (emoji: string) => {
+        setInput(input + emoji);
+    };
+
+    const isPayloadValid = (payload: any) => {
+        return (
+            payload.type?.trim() !== "" &&
+            payload.contact_id !== null &&
+            payload.contact_id !== undefined &&
+            payload.contact_id !== 0 && // if 0 is not allowed
+            payload.phone_no !== null &&
+            payload.message?.trim() !== ""
+        )
+    }
+
+    const handleSend = async () => {
+        if (!input.trim()) return;
+        const request = {
+            type: isWhatsApp ? "WHATSAPP" : "SMS",
+            contact_id: contactId,
+            phone_no: toNumber,
+            message: input
+        }
+        if (isPayloadValid(request)) {
+            const newMessage: Message = {
+                id: Date.now(),
+                sender: 'me',
+                name: 'You',
+                text: input.trim(),
+                time: new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                }),
+            };
+            setMessages((prev) => [...prev, newMessage]);
+            setIsLoading(true);
+            try {
+                await sendMessage(request)
+                setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+                toast.success('Message sent successfully!', { duration: 3000 })
+            } catch (error) {
+                toast.error('Failed to send message!', { duration: 3000 })
+            } finally {
+                setIsLoading(false);
+            }
+            setInput('');
+        } else {
+            toast.error('Please select from and to number!', { duration: 3000 })
+        }
+    };
+
+    useEffect(() => {
+        setMessages(initialMessages);
+    }, [initialMessages]);
+    return (
+        <>
+            <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                    <img
+                        src="/images/clientdetail/clientprofile.jpg"
+                        className="w-8 h-8 rounded-full"
+                        alt="profile"
+                    />
+                    <span className="text-sm font-medium">Jerry Helfer</span>
+                </div>
+                <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
+                    {/* From */}
+                    <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
+                        <PopoverTrigger asChild>
+                            <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
+                                {fromNumber ? (
+                                    <div className="flex items-center gap-1">
+                                        <span>From: </span>
+                                        <span className="font-medium text-gray-800">{fromNumber.split("+")[1]}</span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span>From</span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </>
+                                )}
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-40 flex flex-col gap-1">
+                            {["+12183046617", "+1234567890"].map((num) => (
+                                <span
+                                    key={num}
+                                    onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
+                                    className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
+                                >
+                                    {num}
+                                </span>
+                            ))}
+                        </PopoverContent>
+                    </Popover>
+
+                    {/* To */}
+                    <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
+                        <PopoverTrigger asChild>
+                            <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
+                                {toNumber ? (
+                                    <div className="flex items-center gap-1">
+                                        <span>To: </span>
+                                        <span className="font-medium text-gray-800">{toNumber.split("+")[1].slice(2)}</span>
+                                    </div>
+
+                                ) : (
+                                    <>
+                                        <span>To</span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </>
+                                )}
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-40 flex flex-col gap-1">
+                            {["+919019095749", "+919876543210"].map((num) => (
+                                <span
+                                    key={num}
+                                    onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
+                                    className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
+                                >
+                                    {num}
+                                </span>
+                            ))}
+                        </PopoverContent>
+                    </Popover>
+                </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-3 space-y-4 bg-white">
+                {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
+
+                <div className="flex justify-center text-xs text-gray-400">Today</div>
+                {messages.length === 0 ? <LoaderComp /> : messages.map((msg) => {
+                    const isMe = msg.sender === 'me';
+                    return (
+                        <div
+                            key={msg.id}
+                            className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}
+                        >
+                            {!isMe && (
+                                <img
+                                    src={msg.avatar}
+                                    className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
+                                    alt={msg.name}
+                                />
+                            )}
+                            <div className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'}`}>
+                                {!isMe && (
+                                    <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
+                                        {msg.name}
+                                    </div>
+                                )}
+                                <div
+                                    className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
+                                        ? isWhatsApp
+                                            ? 'bg-[#25D366] text-white'
+                                            : 'bg-[#007AFF] text-white'
+                                        : 'bg-[#F1F1F1] text-gray-900'
+                                        }`}
+                                >
+                                    <div>{msg.text}</div>
+                                    <div
+                                        className={`text-[10px] mt-1 flex items-center ${isMe
+                                            ? 'justify-end text-white opacity-70'
+                                            : 'justify-start text-gray-400'
+                                            }`}
+                                    >
+                                        <span>{msg.time}</span>
+                                        {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+                {/* {messages.map((msg) => {
+                    const isMe = msg.sender === 'me';
+                    return (
+                        <div
+                            key={msg.id}
+                            className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}
+                        >
+                            {!isMe && (
+                                <img
+                                    src={msg.avatar}
+                                    className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
+                                    alt={msg.name}
+                                />
+                            )}
+                            <div className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'}`}>
+                                {!isMe && (
+                                    <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
+                                        {msg.name}
+                                    </div>
+                                )}
+                                <div
+                                    className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
+                                        ? isWhatsApp
+                                            ? 'bg-[#25D366] text-white'
+                                            : 'bg-[#007AFF] text-white'
+                                        : 'bg-[#F1F1F1] text-gray-900'
+                                        }`}
+                                >
+                                    <div>{msg.text}</div>
+                                    <div
+                                        className={`text-[10px] mt-1 flex items-center ${isMe
+                                            ? 'justify-end text-white opacity-70'
+                                            : 'justify-start text-gray-400'
+                                            }`}
+                                    >
+                                        <span>{msg.time}</span>
+                                        {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })} */}
+            </div>
+
+            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                    <PopoverTrigger asChild>
+                        <div data-popover-trigger>
+                            <Button variant="ghost" size="icon">
+                                <Smile className="w-5 h-5 text-gray-400" />
+                            </Button>
+                        </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-64">
+                        <div className="grid grid-cols-5 gap-2 p-2">
+                            {emojis.map(emoji => (
+                                <button
+                                    key={emoji}
+                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                    onClick={() => {
+                                        handleEmojiClick(emoji);
+                                        setShowEmojiPicker(false);
+                                    }}
+                                >
+                                    {emoji}
+                                </button>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
+                <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                    placeholder="Start typing..."
+                />
+                <img src="/images/ClientInfoIcons/linkIcon1.svg" alt="linkIcon" className="w-4 h-4" />
+                <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" />
+                <button onClick={handleSend} disabled={loading}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        </>
+                    ) : (
+                        <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                    )}
+                </button>
+
+            </div>
+        </>
+
+    );
+}
+
+type Email = {
+    id: string;
+    author: string;
+    avatar: string;
+    subject: string;
+    content: string;
+    date: string;
+    tagCount?: number;
+    isStarred?: boolean;
+    isImportant?: boolean;
+}
+
+type EmailHistoryProps = {
+    groupedEmails: any;
+    onDelete?: (id: string) => void;
+    activeTab?: string
+    showCreationModel?: boolean;
+    setOpenConfirmDelete: any
+}
+
+function groupEmailsByMonth(data: any) {
+    return data.reduce((acc: Record<string, Email[]>, email: any) => {
+        // Format month-year as "Jan, 2025"
+        const dateObj = new Date(email.sent_at);
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Prepare transformed object
+        const formattedEmail = {
+            id: String(email.id),
+            author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
+            avatar:
+                email.contact?.profile ||
+                "/images/ClientInfoIcons/avatarTest.svg",
+            subject: email.subject,
+            content: email.body,
+            date: dateObj.toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+            }),
+            tagCount: email.contact?.tags?.length || undefined,
+            isStarred: email.is_favorite || false,
+            isImportant: email.is_important || false, // if you have this field
+        };
+
+        // Add into the correct month-year group
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(formattedEmail);
+
+        return acc;
+    }, {});
+}
+
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete }: EmailHistoryProps) {
+    const isEmpty =
+        Object.keys(groupedEmails).length === 0 ||
+        Object.values(groupedEmails).every((emails: any) => emails.length === 0);
+
+    if (isEmpty) {
+        return (
+            <div>
+                {showCreationModel && <CreationModel mode={activeTab} />}
+                <div className="rounded-xl p-4 text-center text-sm text-gray-500">
+                    No email history available.
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-6">
+            {showCreationModel && <CreationModel mode={activeTab} />}
+            {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
+                <div key={month} className="space-y-3">
+                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                    {emails.map((email: any) => (
+                        <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
+                            <div className="flex flex-col gap-1 w-full">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                                        <img
+                                            src={email.avatar}
+                                            alt={email.author || "Avatar"}
+                                            width={24}
+                                            height={24}
+                                            className="rounded-full shrink-0"
+                                        />
+                                        <span className="truncate">{email.author}</span>
+
+                                        {email.isStarred && (
+                                            <img
+                                                src="/images/ClientInfoIcons/emptystar.svg"
+                                                alt="Starred"
+                                                className="w-4 h-4"
+                                            />
+                                        )}
+                                        {email.isImportant && (
+                                            <img
+                                                src="/images/ClientInfoIcons/fullstar.svg"
+                                                alt="Important"
+                                                className="w-4 h-4"
+                                            />
+                                        )}
+                                        {email.tagCount && (
+                                            <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                                                <img
+                                                    src="/images/ClientInfoIcons/linkicon.svg"
+                                                    alt="Linked Tags"
+                                                    className="w-3 h-3"
+                                                />
+                                                {email.tagCount.toString().padStart(2, "0")}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <span className="text-xs text-[#535862]">
+                                        {email.date}
+                                    </span>
+                                </div>
+
+                                <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
+                                    {email.subject}
+                                </p>
+                                <p className="text-sm text-gray-600 line-clamp-2 sm:line-clamp-none">
+                                    {email.content}
+                                </p>
+                            </div>
+                            <button
+                                className="text-gray-400 hover:text-red-500"
+                                onClick={() => {
+                                    setOpenConfirmDelete(true);
+                                    onDelete?.(email.id)
+                                }
+                                }
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+type Note = {
+    id: string;
+    author: string;
+    avatar: string;
+    content: string;
+    date: string;
+}
+
+function transformNotes(rawData: any[]) {
+    return rawData.reduce((acc, item) => {
+        // Format month & year key ("Aug, 2025")
+        const dateObj = new Date(item.date);
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Format readable date ("Aug 17, 2025")
+        const formattedDate = dateObj.toLocaleString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+        });
+
+        // Construct transformed note
+        const note = {
+            id: String(item.id),
+            author: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
+            avatar: item.contact?.profile || "/images/ClientInfoIcons/avatarTest.svg",
+            content: item.note,
+            date: formattedDate,
+        };
+
+        // Push into grouped object
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(note);
+
+        return acc;
+    }, {} as Record<string, any[]>);
+}
+
+
+type NoteCardProps = Note & {
+    onDelete?: () => void;
+}
+
+function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
+    const [expanded, setExpanded] = useState(false);
+
+    const toggleExpanded = () => setExpanded((prev) => !prev);
+
+    return (
+        <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
+            <div className="flex flex-col sm:flex-row justify-between gap-4 w-full">
+                <div className="flex flex-col gap-2 w-full">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            {content.length > 100 && (
+                                <button onClick={toggleExpanded} className="text-xs underline w-fit shrink-0">
+                                    {expanded ? (
+                                        <img
+                                            src="/images/clientdetail/Uparrow.svg"
+                                            alt="Collapse content"
+                                            className="text-[#64748B]"
+                                        />
+                                    ) : (
+                                        <img
+                                            src="/images/clientdetail/Downarrow.svg"
+                                            alt="Expand content"
+                                            className=""
+                                        />
+                                    )}
+                                </button>
+                            )}
+                            <img
+                                src={avatar}
+                                alt={author || "Author"}
+                                className="w-6 h-6 rounded-full shrink-0"
+                            />
+                            <p className="font-semibold text-sm text-black truncate">{author}</p>
+                        </div>
+
+                        <p className="text-xs text-[#535862] whitespace-nowrap">{date}</p>
+                    </div>
+
+                    <p className={`text-sm text-gray-700 ${!expanded ? "line-clamp-2" : ""}`}>
+                        {content}
+                    </p>
+                </div>
+
+                <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
+                    <button onClick={onDelete} className="text-gray-400 hover:text-red-500">
+                        <Trash2 className="w-4 h-4" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+
+type TaskCardProps = {
+    title: string
+    user: string
+    date: string
+    status: "Overdue" | "Completed" | "Upcoming"
+    onDelete?: () => void
+}
+
+function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
+    const statusColor = {
+        Overdue: "bg-red-100 text-red-600",
+        Completed: "bg-green-100 text-green-600",
+        Upcoming: "bg-purple-100 text-purple-600",
+    }[status];
+
+    return (
+        <div className="border rounded-xl p-3 flex flex-col gap-2 shadow-sm mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex flex-col gap-2 w-full">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
+                        <div className="flex flex-col gap-2">
+                            <h5 className="font-semibold text-sm text-black">{title}</h5>
+
+                            <div className="flex items-center gap-2">
+                                <img
+                                    src="/images/ClientInfoIcons/avatarTest.svg"
+                                    alt="avatar"
+                                    className="rounded-full w-5 h-5"
+                                />
+                                <p className="text-sm text-[#535862]">{user}</p>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                                <img
+                                    src="/images/ClientInfoIcons/calender.svg"
+                                    alt="calendar"
+                                    className="w-4 h-4"
+                                />
+                                <span>Start Date:</span>
+                                <span className="text-black font-medium">{date}</span>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col sm:items-end items-start gap-2">
+                            <span
+                                className={`text-xs font-semibold px-2 py-0.5 rounded ${statusColor} h-1/2`}
+                            >
+                                {status}
+                            </span>
+
+                            <div className="items-center gap-2 hidden sm:invisible sm:flex">
+                                <img
+                                    src="/images/ClientInfoIcons/avatarTest.svg"
+                                    alt="avatar"
+                                    className="rounded-full w-5 h-5"
+                                />
+                                <p className="text-sm text-[#535862]">{user}</p>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                                <img
+                                    src="/images/ClientInfoIcons/duedate.svg"
+                                    alt="due date"
+                                    className="w-4 h-4"
+                                />
+                                <span>Due Date:</span>
+                                <span className="text-black font-medium">{date}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
+                    <Trash2 className="w-4 h-4" />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+function transformTasks(rawTasks: any[]) {
+    // Step 1: sort by start_date
+    const sorted = [...rawTasks].sort(
+        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+    );
+
+    // Step 2: reduce into grouped structure
+    return sorted.reduce((acc, task) => {
+        const dateObj = new Date(task.start_date);
+
+        // Month-Year header (e.g. "Aug, 2025")
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Simplified task
+        const formattedTask = {
+            id: task.id,
+            title: task.title,
+            user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
+            date: task.formatted_start_date, // already "dd/mm/yyyy"
+            status: task.status || "Upcoming", // fallback if null
+        };
+
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(formattedTask);
+
+        return acc;
+    }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
+}
+
+
+type TabKey = "call" | "chat" | "email" | "notes" | "task";
+
+type IconConfig = {
+    text: string;
+    icon: string | React.ReactNode;
+    type: "image" | "component";
+}
+
+function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    // const [activeTab, setActiveTab] = useState<TabKey>("call");
+    const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
+    const [showCreationModel, setShowCreationModel] = useState(false);
+    const [showTextChat, setShowTextChat] = useState(true);
+    const [emailLogsData, setEmailLogsData] = useState([])
+    const [messageLogsData, setMessageLogsData] = useState<any[]>([])
+    const [notesData, setNotesData] = useState<any[]>([])
+    const [taskData, setTaskData] = useState<any[]>([])
+    const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+    const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
+    const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
+    const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0);
+    const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
+    const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0);
+
+    const handleSelectText = () => {
+        setShowTextChat(true);
+        setShowWhatsAppChat(false);
+    };
+
+    const handleSelectWhatsApp = () => {
+        setShowTextChat(false);
+        setShowWhatsAppChat(true);
+    };
+
+    const rightButtonConfig: Record<any, IconConfig> = {
+        call: {
+            text: "Dial Now",
+            icon: "/images/ClientInfoIcons/Callplus.svg",
+            type: "image",
+        },
+        chat: {
+            text: "Start Chat",
+            icon: <MessageSquareMore className="w-5 h-5" />,
+            type: "component",
+        },
+        email: {
+            text: "Compose",
+            icon: <Mail className="w-5 h-5" />,
+            type: "component",
+        },
+        notes: {
+            text: "Add Note",
+            icon: "/images/ClientInfoIcons/notes.svg",
+            type: "image",
+        },
+        task: {
+            text: "Add Task",
+            icon: "/images/ClientInfoIcons/task.svg",
+            type: "image",
+        },
+    };
+    const rightButton = rightButtonConfig[activeTab];
+
+    const tabs: { value: TabKey; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
+        { value: "call", label: "Call", icon: <PhoneIcon className="w-5 h-5" /> },
+        { value: "chat", label: "Text", icon: <MessageSquareMore className="w-5 h-5" /> },
+        { value: "email", label: "Email", icon: <Mail className="w-5 h-5" /> },
+        { value: "notes", label: "Notes", icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
+        { value: "task", label: "Task", icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+    ];
+
+    const fetchEmailLogs = async () => {
+        try {
+            const response = await getMailLogs(contactId)
+            const data = groupEmailsByMonth(response)
+            setEmailLogsData(data)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchMessagesLogs = async (type?: any) => {
+        try {
+            const response = await getMessagesLogs(contactId, type)
+            const data = formateMessageLog(response)
+            setMessageLogsData(data)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchAllNotes = async () => {
+        try {
+            const response = await getNotes(contactId)
+            const formattedData = transformNotes(response)
+            setNotesData(formattedData)
+        } catch (error) {
+
+        }
+    }
+
+    const fetchAllTasks = async () => {
+        try {
+            const response = await getTasks(contactId)
+            const formattedData = transformTasks(response)
+            setTaskData(formattedData)
+        } catch (error) {
+
+        }
+    }
+
+    useEffect(() => {
+        fetchEmailLogs()
+        if (showTextChat) {
+            fetchMessagesLogs("SMS")
+        } else {
+            fetchMessagesLogs("WHATSAPP")
+        }
+        fetchAllNotes()
+        fetchAllTasks()
+    }, [])
+    useMemo(() => {
+        fetchEmailLogs()
+        if (showTextChat) {
+            fetchMessagesLogs("SMS")
+        } else {
+            fetchMessagesLogs("WHATSAPP")
+        }
+        fetchAllNotes()
+        fetchAllTasks()
+    }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
+    return (
+        <div className="rounded-xl border p-2 shadow-sm h-full flex flex-col">
+            <Tabs value={activeTab} onValueChange={(value) => {
+                setShowCreationModel(false);
+                setActiveTab(value.toLocaleLowerCase() as TabKey);
+                if (value === "chat") {
+                    handleSelectText();
+                }
+            }}
+                className="flex flex-col gap-4 h-full"
+            >
+                <TabsList className="grid grid-cols-5 gap-2 w-full">
+                    {tabs.map(({ value, label, icon, isImage }) => (
+                        <TabsTrigger
+                            key={value}
+                            value={value}
+                            className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
+                 data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
+                 data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
+                 rounded-md p-2 transition-all"
+                        >
+                            {isImage ? (
+                                <img
+                                    src={icon as string}
+                                    alt={`${label}Icon`}
+                                    className="w-5 h-5 
+                     group-data-[state=active]:filter 
+                     group-data-[state=active]:invert 
+                     group-data-[state=active]:brightness-0"
+                                />
+                            ) : (
+                                icon
+                            )}
+
+                            {/* Show label only on lg screens and only if active */}
+                            <span className="hidden lg:group-data-[state=active]:inline">{label}</span>
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    {activeTab === "chat" ? (
+                        <span className="text-black text-lg font-medium">Text</span>
+                    ) : (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm"
+                        >
+                            <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
+                            <span className="hidden sm:inline">Filters</span>
+                        </Button>
+                    )}
+
+                    {activeTab === "chat" ? (
+                        <div className="flex items-center gap-2">
+                            <Button
+                                size="sm"
+                                className={`flex items-center gap-2 ${showTextChat
+                                    ? "bg-indigo-500 text-white"
+                                    : "bg-gray-200 text-gray-700"
+                                    }`}
+                                onClick={handleSelectText}
+                            >
+                                <MessageSquareMore className="w-4 h-4" />
+                            </Button>
+
+                            <Button
+                                size="sm"
+                                className={`flex items-center gap-2 ${showWhatsAppChat
+                                    ? "bg-indigo-500 text-white"
+                                    : "bg-gray-200 text-gray-700"
+                                    }`}
+                                onClick={handleSelectWhatsApp}
+                            >
+                                <img src="/images/ClientInfoIcons/whatsapp.svg" alt="WhatsApp" className="w-4 h-4" />
+                            </Button>
+                        </div>
+                    ) : (
+                        !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                            {rightButton.type === "image" ? (
+                                <img
+                                    src={rightButton.icon as string}
+                                    alt={rightButton.text}
+                                    className="w-4 h-4 invert brightness-0 contrast-200"
+                                />
+                            ) : (
+                                rightButton.icon
+                            )}
+                            {rightButton.text}
+                        </Button> : (
+                            <Button className="border-2 px-6" variant="outline" onClick={() => setShowCreationModel(false)}>
+                                Discard
+                            </Button>
+                        )
+                    )}
+                </div>
+
+
+                <div className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                }}>
+                    <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
+                        <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4>
+
+                        {mockCalls.length === 0 ? (
+                            <p>No call history found.</p>
+                        ) : (
+                            mockCalls.map((call, idx) => (
+                                <CallCard
+                                    key={idx}
+                                    number={call.number}
+                                    type={call.type}
+                                    date={call.date}
+                                    duration={call.duration}
+                                    onDelete={() => console.log("Delete", call.number)}
+                                />
+                            ))
+                        )}
+                    </TabsContent>
+                </div>
+                <TabsContent value="chat" className="flex-1 overflow-hidden">
+                    <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                        {showTextChat && (
+                            <ChatSection
+                                title="Text"
+                                isWhatsApp={false}
+                                onClose={() => setShowTextChat(false)}
+                                initialMessages={messageLogsData}
+                                contactId={contactId}
+                            />
+                        )}
+                        {showWhatsAppChat && (
+                            <ChatSection
+                                title="Text"
+                                isWhatsApp={true}
+                                onClose={() => setShowWhatsAppChat(false)}
+                                initialMessages={messageLogsData}
+                                contactId={contactId}
+                            />
+                        )}
+                    </div>
+                </TabsContent>
+                <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
+                </TabsContent>
+                <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    {showCreationModel && <CreationModel mode={activeTab} />}
+                    <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
+                        {Object.keys(notesData).length === 0 ? (
+                            <div className="text-center text-sm text-gray-500 py-6">
+                                No notes available
+                            </div>
+                        ) : (
+                            Object.entries(notesData).map(([month, notes]) => (
+                                <div key={month} className="space-y-3">
+                                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                                    {notes.length > 0 ? (
+                                        notes.map((note: any) => (
+                                            <NoteCard
+                                                key={note.id}
+                                                {...note}
+                                                onDelete={() => {
+                                                    setDeleteNotesId(note.id);
+                                                    setOpenConfirmDeleteNotes(true);
+                                                }}
+                                            />
+                                        ))
+                                    ) : (
+                                        <div className="text-center text-sm text-gray-500">
+                                            No notes for this month
+                                        </div>
+                                    )}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
+                </TabsContent>
+
+                <TabsContent value="task" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex-1  pr-1" >
+                        <div className="flex flex-col gap-4">
+
+                            {showCreationModel && <CreationModel mode={activeTab} />}
+
+                            <div className="space-y-6">
+                                {Object.entries(taskData).map(([monthYear, tasks]) => (
+                                    <div key={monthYear}>
+                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                        {tasks.map((task: any, idx: number) => (
+                                            <TaskCard
+                                                key={idx}
+                                                title={task.title}
+                                                user={task.user}
+                                                date={task.date}
+                                                status={task.status}
+                                                onDelete={() => {
+                                                    setDeleteTaskId(task.id);
+                                                    setOpenConfirmDeleteTask(true);
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
+                </TabsContent>
+
+            </Tabs>
+        </div >
+    )
+}
+
+export default ClientAdditionalInfo

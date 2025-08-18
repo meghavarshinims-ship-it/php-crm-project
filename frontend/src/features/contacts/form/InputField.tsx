@@ -72,14 +72,26 @@ export const InputField = ({
         ...rules,
         validate: {
           ...(rules.validate || {}),
-          notEmpty: (value: string | boolean | string[] | Blob | File | null) => {
-            if (rules.required && typeof value === "string" && value.trim() === "") {
-              return "This field cannot be empty"
+          notEmpty: (value: string | number | boolean | string[] | Blob | File | null) => {
+            if (rules.required) {
+              if (typeof value === "string" && value.trim() === "") {
+                return "This field cannot be empty"
+              }
+
+              // You can optionally handle other types if needed
+              if (Array.isArray(value) && value.length === 0) {
+                return "This field cannot be empty"
+              }
+
+              if (value === null || value === undefined) {
+                return "This field cannot be empty"
+              }
             }
             return true
           },
         },
       }}
+
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>
           <FormLabel className="font-semibold gap-0">
