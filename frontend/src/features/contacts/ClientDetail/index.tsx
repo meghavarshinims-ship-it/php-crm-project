@@ -5,9 +5,11 @@ import ClientActivity from './ClientActivity';
 import { AlignJustify, X } from 'lucide-react';
 import { useSearch } from '@tanstack/react-router';
 
+type TabKey = "call" | "chat" | "email" | "notes" | "task";
 function ClientDetail() {
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const [showActivity, setShowActivity] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabKey>("call");
 
   const toggleActivity = () => {
     setShowActivity(!showActivity);
@@ -26,11 +28,11 @@ function ClientDetail() {
         </div>
 
         <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
-          <Clientdetailform contactId={id} />
+          <Clientdetailform contactId={id} setActiveTab={setActiveTab} />
         </div>
 
         <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
-          <ClientAdditionalInfo contactId={id} />
+          <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} />
         </div>
 
         <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">

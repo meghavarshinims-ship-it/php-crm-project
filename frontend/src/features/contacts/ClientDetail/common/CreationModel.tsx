@@ -18,24 +18,32 @@ function resetObj() {
     return {
         contact_id: 0,
         to_email: "",
-        cc: [""],
-        bcc: [""],
+        cc: [],
+        bcc: [],
         subject: "",
         body: "",
         attachments: []
     }
 }
-
+type RequestMailPayload = {
+    contact_id: number,
+    to_email: string,
+    cc: any[],
+    bcc: any[],
+    subject: string,
+    body: string,
+    attachments: string[]
+}
 const EmailModel = ({ contact_id }: { contact_id: number }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [requestEmailObj, setRequestEmailObj] = useState({
+    const [requestEmailObj, setRequestEmailObj] = useState<RequestMailPayload>({
         contact_id: 0,
         to_email: "",
-        cc: [""],
-        bcc: [""],
+        cc: [],
+        bcc: [],
         subject: "",
         body: "",
         attachments: []
@@ -47,29 +55,48 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
         return (
             (!obj.contact_id || obj.contact_id === 0) &&
             (!obj.to_email || obj.to_email.trim() === "") &&
-            (!obj.cc || obj.cc.length === 0 || obj.cc.every((v: any) => v.trim() === "")) &&
-            (!obj.bcc || obj.bcc.length === 0 || obj.bcc.every((v: any) => v.trim() === "")) &&
             (!obj.subject || obj.subject.trim() === "") &&
-            (!obj.body || obj.body.trim() === "") &&
-            (!obj.attachments || obj.attachments.length === 0)
-        );
+            (!obj.body || obj.body.trim() === "")
+        )
     }
+    const cleanEmailObj = (obj: any) => {
+        const cleaned = { ...obj }
+        if (Array.isArray(cleaned.cc) && cleaned.cc.length === 0) {
+            delete cleaned.cc
+        }
+        if (Array.isArray(cleaned.bcc) && cleaned.bcc.length === 0) {
+            delete cleaned.bcc
+        }
+        if (Array.isArray(cleaned.attachments) && cleaned.attachments.length === 0) {
+            delete cleaned.attachments
+        }
+        return cleaned
+    }
+
     const handleSentEmail = async () => {
         const isEmpty = isRequestEmailObjEmpty(requestEmailObj)
         if (isEmpty) {
             toast.error('Please fill all the fields', { duration: 3000 })
             return
         }
-        requestEmailObj.contact_id = contact_id
-        requestEmailObj.body = textRef.current?.textContent || ''
+
+        let cleanedEmailObj = {
+            ...requestEmailObj,
+            contact_id,
+            body: textRef.current?.textContent || ''
+        }
+
+        // clean empty cc, bcc, attachments
+        cleanedEmailObj = cleanEmailObj(cleanedEmailObj)
+
         setLoading(true)
         try {
-            await sendMail(requestEmailObj);
+            await sendMail(cleanedEmailObj)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Email sent successfully', { duration: 3000 })
             setRequestEmailObj(resetObj())
             if (textRef.current) {
-                textRef.current.textContent = "";
+                textRef.current.textContent = ""
             }
         } catch (error) {
             toast.error('Failed to send email', { duration: 3000 })
@@ -78,6 +105,7 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
             setLoading(false)
         }
     }
+
 
     return (
         <div className="p-4 flex flex-col gap-4">

@@ -128,16 +128,27 @@ type ChatSectionProps = {
     contactId: number;
 }
 
+const getIndianTime = (date: string) => {
+    const d = new Date(date);
+
+    const istTime12 = d.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+    });
+    return istTime12
+}
+
 const formateMessageLog = (messages: any[]) => {
+
     return messages.map((message) => ({
         id: message.id,
         sender: message.loggable_type === "App\\Models\\Tenant\\Contact" ? 'me' : 'client',
         name: message.loggable.first_name,
         text: message.message,
-        time: new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-        }),
+        time: getIndianTime(JSON.parse(message.response).processed_at),
         avatar: message.loggable.profile,
     }))
 }
@@ -816,9 +827,9 @@ type IconConfig = {
     type: "image" | "component";
 }
 
-function ClientAdditionalInfo({ contactId }: any) {
+function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    const [activeTab, setActiveTab] = useState<TabKey>("call");
+    // const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
     const [showTextChat, setShowTextChat] = useState(true);
@@ -843,7 +854,7 @@ function ClientAdditionalInfo({ contactId }: any) {
         setShowWhatsAppChat(true);
     };
 
-    const rightButtonConfig: Record<TabKey, IconConfig> = {
+    const rightButtonConfig: Record<any, IconConfig> = {
         call: {
             text: "Dial Now",
             icon: "/images/ClientInfoIcons/Callplus.svg",
@@ -1090,7 +1101,7 @@ function ClientAdditionalInfo({ contactId }: any) {
                 </TabsContent>
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
-                    <div className="rounded-xl px-1 space-y-6 max-h-full">
+                    <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
                         {Object.keys(notesData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
                                 No notes available

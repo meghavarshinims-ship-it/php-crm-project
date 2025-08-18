@@ -27,15 +27,15 @@ import { toast } from 'sonner'
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
+    contactId: number
 }
 
-const AddAppointment = ({ open, setOpen }: Props) => {
+const AddAppointment = ({ open, setOpen, contactId }: Props) => {
     const [loading, setLoading] = useState(false)
     const [calendarOpen, calendarSetOpen] = useState(false)
     const [date, setDate] = useState<Date | undefined>(undefined)
     const AddAppointmentObj = useContactStore((state) => state.addAppointment)
     const setAddAppointment = useContactStore((state) => state.setAddAppointment)
-    const selectedContacts = useContactStore((state) => state.selectedRows)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
 
@@ -48,11 +48,11 @@ const AddAppointment = ({ open, setOpen }: Props) => {
         if (isValidAppointment) {
             setLoading(true)
             try {
-                const body = { ...AddAppointmentObj, contact_id: selectedContacts[0]?.id, date: date?.toISOString().split("T")[0] }
+                const body = { ...AddAppointmentObj, contact_id: contactId, date: date?.toISOString().split("T")[0] }
                 const response = await addAppointment(body)
                 if (response) {
                     setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-                    setAddAppointment({ title: "", description: "", location: "", meetingLink: "", date: new Date(), time: "" })
+                    setAddAppointment({ contact_id: 0, title: "", description: "", location: "", meeting_link: "", date: new Date(), time: "" })
                     setDate(undefined)
                 }
                 setOpen(false)
@@ -108,7 +108,7 @@ const AddAppointment = ({ open, setOpen }: Props) => {
                         </div>
                         <div className="flex flex-col gap-2">
                             <Label className="font-semibold">Meeting Link</Label>
-                            <Input placeholder="Enter Meeting Link" className="w-[210px]" value={AddAppointmentObj.meetingLink} onChange={(e) => setAddAppointment({ ...AddAppointmentObj, meetingLink: e.target.value })} />
+                            <Input placeholder="Enter Meeting Link" className="w-[210px]" value={AddAppointmentObj.meeting_link} onChange={(e) => setAddAppointment({ ...AddAppointmentObj, meeting_link: e.target.value })} />
                         </div>
                     </div>
                     <div className="flex gap-3 items-center justify-between">
@@ -159,7 +159,7 @@ const AddAppointment = ({ open, setOpen }: Props) => {
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline" onClick={() => {
-                            setAddAppointment({ title: "", description: "", location: "", meetingLink: "", date: undefined, time: "" })
+                            setAddAppointment({ contact_id: 0, title: "", description: "", location: "", meeting_link: "", date: undefined, time: "" })
                             setOpen(false)
                         }}>Cancel</Button>
                     </DialogClose>

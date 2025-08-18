@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, MessageSquareMore, Folder, Tag, ChevronDown, Upload, CalendarIcon } from 'lucide-react';
+import { Mail, Phone, MessageSquareMore, Folder, Tag, ChevronDown, Upload } from 'lucide-react';
 import { useForm, Control, FieldPath } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -509,7 +509,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     </div>
 );
 
-function Clientdetailform({ contactId }: any) {
+function Clientdetailform({ contactId, setActiveTab }: any) {
     const [collapsed, setCollapsed] = useState(false);
     const [collapsedAll, setCollapsedAll] = useState(false);
     const [collapsedTwo, setCollapsedTwo] = useState(true);
@@ -528,6 +528,7 @@ function Clientdetailform({ contactId }: any) {
     const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
     const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
     const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
+    const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -602,7 +603,7 @@ function Clientdetailform({ contactId }: any) {
                 form.setValue('intendToBuy', contact.intend_to_buy || '');
                 form.setValue('employerName', contact.employer_name || '');
 
-                form.setValue('knowAboutUs', contact.socialReference.name || '');
+                form.setValue('knowAboutUs', contact?.socialReference?.name || '');
                 form.setValue('jobTitle', contact.job_title || '');
                 form.setValue('gender', contact.gender || '');
                 form.setValue('linkedinUrl', contact.linkedin_url || '');
@@ -659,6 +660,7 @@ function Clientdetailform({ contactId }: any) {
                 //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
                 // }
                 if (contact.tags?.length) {
+                    setContactTags(contact.tags);
                     const tagOpts = (contact.tags as Tag[]).map((t) => ({
                         value: String(t.id),
                         label: t.name,
@@ -783,11 +785,11 @@ function Clientdetailform({ contactId }: any) {
     //     { label: 'Condo', value: 'condo' },
     // ];
 
-    const tags = [
-        { name: "Accounting", bg: "#F1F5F9", color: "#0F172A" },
-        { name: "BioTech", bg: "#ECFEFF", color: "#0E7490" },
-        { name: "Design", bg: "#FFE4E6", color: "#E11D48" },
-    ];
+    const colorClasses = [
+        'bg-[#F1F5F9] text-[#0F172A]',
+        'bg-[#ECFEFF] text-[#0E7490]',
+        'bg-[#FFE4E6] text-[#E11D48]',
+    ]
 
     if (isLoading) {
         return (
@@ -800,6 +802,48 @@ function Clientdetailform({ contactId }: any) {
         );
     }
 
+    type TabKey = "call" | "chat" | "email" | "notes" | "task";
+    interface IconsRowProps {
+        setActiveTab: (tab: TabKey) => void;
+    }
+
+    const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab }) => {
+        return (
+            <>
+                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
+                    <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
+                        {Icon === Folder ? (
+                            <img
+                                src="/images/clientdetail/folder.svg"
+                                alt="folder"
+                                className="w-4\ h-4 cursor-pointer"
+                            />
+                        ) : (
+                            <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
+                                switch (Icon) {
+                                    case Mail:
+                                        setActiveTab("email");
+                                        break;
+                                    case Phone:
+                                        setActiveTab("call");
+                                        break;
+                                    case MessageSquareMore:
+                                        setActiveTab("chat");
+                                        break;
+                                    case Folder:
+                                        setActiveTab("notes");
+                                        break;
+                                    case Tag:
+                                        // setActiveTab("task");
+                                        break;
+                                }
+                            }} />
+                        )}
+                    </div>
+                ))}
+            </>
+        );
+    };
 
     return (
         <div className="w-full rounded-xl border shadow-sm h-full flex flex-col">
@@ -810,20 +854,13 @@ function Clientdetailform({ contactId }: any) {
                         {form.watch('username') || 'Jerry Helfer'}
                     </h2>
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap">
-                        {tags.map((tag) => (
+                        {contactTags.map((tag, i) => (
                             <span
                                 key={tag.name}
-                                className="flex items-center gap-1 px-2 py-0.5 rounded-sm font-medium"
-                                style={{
-                                    backgroundColor: tag.bg,
-                                    color: tag.color,
-                                }}
+                                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
                             >
-                                <span
-                                    className="w-1.5 h-1.5 rounded-full"
-                                    style={{ backgroundColor: tag.color }}
-                                />
-                                {tag.name}
+                                <span className="pr-1 text-lg scale-[1.2]">•</span>
+                                <span className="font-semibold text-xs">{tag.name}</span>
                             </span>
                         ))}
                     </div>
@@ -844,7 +881,7 @@ function Clientdetailform({ contactId }: any) {
                 className="h-screen overflow-auto"
             > */}
             <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b ">
-                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
+                {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
                     <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
                         {Icon === Folder ? (
                             <img
@@ -856,8 +893,9 @@ function Clientdetailform({ contactId }: any) {
                             <Icon className="w-4 h-4 cursor-pointer" />
                         )}
                     </div>
-                ))}
-                <div className='bg-[#F5F5F2] p-1 rounded-md'>
+                ))} */}
+                <IconsRow setActiveTab={setActiveTab} />
+                <div className='bg-[#F5F5F2] p-1 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
                 </div>
             </div>

@@ -112,11 +112,11 @@ function AppointmentsCards({ contactId }: any) {
                                 <div className="flex items-center gap-3 justify-start">
                                     <div className="flex items-center gap-1">
                                         <img src={selectCalendar} alt="" className="w-4 h-4" />
-                                        <p>{item.date}</p>
+                                        <p>{item.formatted_date}</p>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <img src={timerIcon} alt="" className="w-4 h-4" />
-                                        <p>{item.time}</p>
+                                        <p>{item.formatted_time}</p>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <img src={locationIcon} alt="" className="w-4 h-4" />
@@ -127,7 +127,7 @@ function AppointmentsCards({ contactId }: any) {
                         </div>
                     ))}
                 </div>
-                <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} />
+                <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} contactId={contactId} />
             </CardContent>
         </Card>
     )
