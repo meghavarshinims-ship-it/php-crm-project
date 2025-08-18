@@ -9,18 +9,27 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\MessageLog;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class MessageLogsController extends Controller
 {
+    protected MessageService $messageService;
+
+    public function __construct(MessageService $messageService)
+    {
+        $this->messageService = $messageService;
+    }
+
     public function send(SendMessageRequest $request, MessageService $messageService)
     {
-        $contact = Contact::findOrFail($request->contact_id);
+        $validated = $request->validated();
+        $contact = Contact::findOrFail($validated['contact_id']);
 
         $log = $messageService->send(
             $contact,
-            $request->type,
-            $request->phone_no,
-            $request->message
+            $validated['type'],
+            $validated['phone_no'],
+            $validated['message']
         );
 
         return apiResponse(200, "Message sent successfully", $log);
@@ -30,16 +39,26 @@ class MessageLogsController extends Controller
     {
         $logs = MessageLog::where("loggable_id", $contact->id)
             ->where("loggable_type", get_class($contact))
-            ->where("type", $request->type)
-            ->orderBy('created_at', 'asc') // chronological
-            ->get();
+            ->when($request->filled('type'), function ($query) use ($request) {
+                $query->where("type", $request->type);
+            })
+            ->when($request->filled('direction'), function ($query) use ($request) {
+                $query->where("direction", $request->direction);
+            })
+            ->when($request->filled('is_read'), function ($query) use ($request) {
+                $query->where("is_read", $request->boolean('is_read'));
+            })
+            ->orderBy('created_at', 'desc') // Most recent first
+            ->paginate($request->get('per_page', 20));
 
-        // Mark all incoming messages as read
-        MessageLog::where("loggable_id", $contact->id)
-            ->where("loggable_type", get_class($contact))
-            ->where("direction", "incoming")
-            ->where("is_read", false)
-            ->update(['is_read' => true]);
+        // Mark all incoming messages as read if requested
+        if ($request->boolean('mark_as_read', true)) {
+            MessageLog::where("loggable_id", $contact->id)
+                ->where("loggable_type", get_class($contact))
+                ->where("direction", "incoming")
+                ->where("is_read", false)
+                ->update(['is_read' => true]);
+        }
 
         return apiResponse(200, "Logs retrieved successfully", MessageLogResource::collection($logs));
     }
@@ -51,29 +70,177 @@ class MessageLogsController extends Controller
         return apiResponse(200, "Message Deleted successfully");
     }
 
+    /**
+     * Twilio webhook endpoint for incoming messages
+     * This handles real-time incoming SMS and WhatsApp messages
+     */
     public function receiveIncoming(Request $request)
     {
-        $from = str_replace('whatsapp:', '', $request->input('From'));
-        $body = $request->input('Body');
+        try {
+            // Validate required Twilio webhook parameters
+            if (!$request->filled(['From', 'Body'])) {
+                Log::warning('Twilio webhook missing required parameters', $request->all());
+                return response('Missing required parameters', 400);
+            }
 
-        $contact = Contact::where('phone_no', $from)->first();
+            $from = $this->extractPhoneNumber($request->input('From'));
+            $body = $request->input('Body');
+            $messageSid = $request->input('MessageSid');
+            $to = $this->extractPhoneNumber($request->input('To'));
+            $messageType = $this->detectMessageType($request->input('From'));
 
-        if (!$contact) {
-            return response("Contact not found", 200);
+            Log::info('Twilio webhook received', [
+                'from' => $from,
+                'original_from' => $request->input('From'),
+                'to' => $to,
+                'original_to' => $request->input('To'),
+                'type' => $messageType,
+                'message_sid' => $messageSid,
+                'body_length' => strlen($body)
+            ]);
+
+            // Check if message already processed (duplicate webhook protection)
+            if ($messageSid && $this->messageService->isMessageAlreadyProcessed($messageSid)) {
+                Log::info('Message already processed, skipping', ['message_sid' => $messageSid]);
+                return response('Message already processed', 200);
+            }
+
+            // Find which tenant this phone number belongs to
+            $tenantContact = $this->messageService->findTenantByPhoneNumber($from);
+            
+            if (!$tenantContact) {
+                Log::info('No tenant found for phone number', [
+                    'phone_number' => $from,
+                    'original_from' => $request->input('From'),
+                    'message_sid' => $messageSid
+                ]);
+                return response('Contact not found', 200);
+            }
+
+            // Switch to the tenant's database
+            $this->messageService->switchToTenantDatabase($tenantContact['company']);
+
+            try {
+                // Find the contact in the tenant database
+                $contact = Contact::where('phone_no', $from)->first();
+                
+                if (!$contact) {
+                    Log::warning('Contact not found in tenant database', [
+                        'phone_number' => $from,
+                        'original_from' => $request->input('From'),
+                        'tenant' => $tenantContact['company']->identifier,
+                        'message_sid' => $messageSid
+                    ]);
+                    return response('Contact not found', 200);
+                }
+
+                // Create message log entry with enhanced metadata
+                $messageLog = $contact->messageLogs()->create([
+                    'type' => $messageType,
+                    'to' => $to,
+                    'message' => $body,
+                    'status' => true,
+                    'response' => json_encode([
+                        'sid' => $messageSid,
+                        'from' => $request->input('From'),
+                        'to' => $request->input('To'),
+                        'direction' => 'inbound',
+                        'date_sent' => $request->input('MessageSid') ? now()->toISOString() : null,
+                        'webhook_received_at' => now()->toISOString(),
+                        'twilio_webhook_data' => $request->all(),
+                        'processed_by' => 'webhook'
+                    ]),
+                    'direction' => 'incoming',
+                    'is_read' => false,
+                ]);
+
+                Log::info('Message saved via webhook', [
+                    'message_sid' => $messageSid,
+                    'tenant' => $tenantContact['company']->identifier,
+                    'contact_id' => $contact->id,
+                    'message_log_id' => $messageLog->id
+                ]);
+
+                return response('Message processed successfully', 200);
+
+            } finally {
+                // Always reset to master database
+                $this->messageService->resetToMasterDatabase();
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error processing Twilio webhook', [
+                'error' => $e->getMessage(),
+                'request_data' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            // Return 200 to Twilio to prevent retries for application errors
+            return response('Error processing message', 200);
         }
+    }
 
-        $contact->messageLogs()->create([
-            'type'      => str_contains($request->input('From'), 'whatsapp:')
-                            ? MessageLog::TYPE_WHATSAPP
-                            : MessageLog::TYPE_SMS,
-            'to'        => config('services.twilio.from'),
-            'message'   => $body,
-            'status'    => true,
-            'response'  => 'Incoming',
-            'direction' => 'incoming',
-            'is_read'   => false,
+    /**
+     * Extract clean phone number from Twilio format
+     */
+    private function extractPhoneNumber(string $phoneNumber): string
+    {
+        // Remove whatsapp: prefix if present
+        $cleanNumber = str_replace('whatsapp:', '', $phoneNumber);
+        
+        // Remove any other prefixes that might exist
+        $cleanNumber = preg_replace('/^[a-zA-Z]+:/', '', $cleanNumber);
+        
+        return $cleanNumber;
+    }
+
+    /**
+     * Detect message type based on phone number format
+     */
+    private function detectMessageType(string $phoneNumber): string
+    {
+        // Check if it's a WhatsApp message
+        if (str_contains($phoneNumber, 'whatsapp:')) {
+            return MessageLog::TYPE_WHATSAPP;
+        }
+        
+        // Default to SMS
+        return MessageLog::TYPE_SMS;
+    }
+
+    /**
+     * Mark message as read
+     */
+    public function markAsRead(MessageLog $messageLog)
+    {
+        $messageLog->update(['is_read' => true]);
+
+        return apiResponse(200, "Message marked as read successfully");
+    }
+
+    /**
+     * Mark multiple messages as read
+     */
+    public function markMultipleAsRead(Request $request)
+    {
+        $request->validate([
+            'message_ids' => 'required|array',
+            'message_ids.*' => 'exists:tenant.message_logs,id'
         ]);
 
-        return apiResponse(200, "Message Added successfully");
+        MessageLog::whereIn('id', $request->message_ids)
+            ->update(['is_read' => true]);
+
+        return apiResponse(200, "Messages marked as read successfully");
+    }
+
+    /**
+     * Get message statistics for a contact
+     */
+    public function getMessageStats(Contact $contact)
+    {
+        $stats = $this->messageService->getContactMessageStats($contact, 7);
+
+        return apiResponse(200, "Message statistics retrieved successfully", $stats);
     }
 }
