@@ -73,7 +73,6 @@ class FetchTwilioMessagesCommand extends Command
             $progressBar->start();
 
             foreach ($messages as $message) {
-                dd($message);
                 $this->line("\nProcessing message: {$message->sid}");
                 
                 // Check if this message should be captured (ONLY inbound messages)
