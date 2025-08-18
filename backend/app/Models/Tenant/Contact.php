@@ -18,6 +18,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
+use App\Models\Tenant\Call;
 
 class Contact extends Model implements HasMedia, AuditableContract
 {
@@ -98,6 +99,11 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function messageLogs()
     {
         return $this->morphMany(MessageLog::class, 'loggable');
+    }
+
+    public function calls()
+    {
+        return $this->hasMany(Call::class);
     }
 
     public function registerMediaCollections(): void

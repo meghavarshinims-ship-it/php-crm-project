@@ -276,14 +276,16 @@ Route::prefix('v1')->group(function () {
 
         // Calls endpoints
         //----------------------------------
-        Route::get('/calls', [CallController::class, 'getCalls']);
-        Route::post('/calls/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-        Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-        Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-        Route::post('/calls/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
-        Route::post('/calls/recording-action', [CallController::class, 'recordingAction'])->name('twilio.recording-action');
-        Route::get('/calls/{call}/recording', [CallController::class, 'getRecording']);
-        Route::delete('/calls/{call}', [CallController::class, 'deleteCallLog']);
+        Route::prefix('calls')->group(function () {
+            Route::get('/', [CallController::class, 'getCalls']);
+            Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
+            Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+            Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+            Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+            Route::get('/{call}/recording', [CallController::class, 'getRecording']);
+            Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
+            Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
+        });
 
         // Email endpoints
         //----------------------------------

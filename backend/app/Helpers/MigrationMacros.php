@@ -19,13 +19,13 @@ class MigrationMacros
             $this->tinyInteger('record_status')
                 ->default(1)
                 ->comment('0=deleted, 1=active');
-            $this->uuid('created_by')->nullable();
+            $this->unsignedBigInteger('created_by')->nullable();
             $this->string('created_ip', 100)->nullable();
 
-            $this->uuid('updated_by')->nullable();
+            $this->unsignedBigInteger('updated_by')->nullable();
             $this->string('updated_ip', 100)->nullable();
 
-            $this->uuid('deleted_by')->nullable();
+            $this->unsignedBigInteger('deleted_by')->nullable();
             $this->string('deleted_ip', 100)->nullable();
         });
     }

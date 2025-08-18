@@ -16,47 +16,83 @@ class CallResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'contact_id' => $this->contact_id,
+            'contact' => [
+                'id' => $this->contact->id ?? null,
+                'name' => $this->contact->name ?? null,
+                'phone_no' => $this->contact->phone_no ?? null,
+            ],
+            'twilio_call_sid' => $this->twilio_call_sid,
             'from_number' => $this->from_number,
             'to_number' => $this->to_number,
-            'sid' => $this->sid,
-            'duration' => $this->duration,
+            'direction' => $this->direction,
             'status' => $this->status,
-            'call_at' => $this->call_at,
+            'duration' => $this->duration,
+            'formatted_duration' => $this->getFormattedDuration(),
+            'price' => $this->price,
+            'formatted_price' => $this->getFormattedPrice(),
+            'price_unit' => $this->price_unit,
             'recording_url' => $this->recording_url,
             'recording_sid' => $this->recording_sid,
             'recording_duration' => $this->recording_duration,
-            'contact_id' => $this->contact_id,
+            'call_type' => $this->call_type,
+            'answered_by' => $this->answered_by,
+            'call_start_time' => $this->call_start_time?->toISOString(),
+            'call_end_time' => $this->call_end_time?->toISOString(),
+            'notes' => $this->notes,
+            'tags' => $this->tags ?? [],
+            'is_recorded' => $this->is_recorded,
+            'recording_status' => $this->recording_status,
+            'twilio_response' => $this->twilio_response,
+            'created_at' => $this->created_at?->toISOString(),
+            "formatted_created_at" => $this->created_at->format("F d, Y h:i A"),
             
             // Computed fields
-            'formatted_duration' => $this->duration > 0 ? gmdate('H:i:s', $this->duration) : '00:00:00',
-            'formatted_recording_duration' => $this->recording_duration > 0 ? gmdate('H:i:s', $this->recording_duration) : null,
-            'has_recording' => !empty($this->recording_url),
-            'call_date' => $this->call_at ? $this->call_at->format('Y-m-d') : null,
-            'call_time' => $this->call_at ? $this->call_at->format('H:i:s') : null,
+            'is_inbound' => $this->isInbound(),
+            'is_outbound' => $this->isOutbound(),
+            'is_answered' => $this->isAnswered(),
+            'is_completed' => $this->isCompleted(),
+            'has_recording' => $this->isRecorded(),
+            
+            // Status labels
             'status_label' => $this->getStatusLabel(),
-            'duration_minutes' => $this->duration > 0 ? round($this->duration / 60, 2) : 0,
-
-            "contact" => new ContactResource(
-                $this->contact
-            ),
+            'direction_label' => $this->getDirectionLabel(),
+            'call_type_label' => $this->getCallTypeLabel(),
         ];
     }
 
-    /**
-     * Get human readable status label
-     */
     private function getStatusLabel(): string
     {
         return match($this->status) {
-            'queued' => 'Queued',
+            'initiated' => 'Initiated',
             'ringing' => 'Ringing',
-            'in-progress' => 'In Progress',
+            'answered' => 'Answered',
             'completed' => 'Completed',
             'busy' => 'Busy',
             'failed' => 'Failed',
             'no-answer' => 'No Answer',
             'canceled' => 'Canceled',
-            default => ucfirst($this->status ?? 'Unknown'),
+            default => ucfirst($this->status ?? 'Unknown')
+        };
+    }
+
+    private function getDirectionLabel(): string
+    {
+        return match($this->direction) {
+            'inbound' => 'Incoming',
+            'outbound' => 'Outgoing',
+            'outbound-api' => 'Outgoing API',
+            default => ucfirst($this->direction ?? 'Unknown')
+        };
+    }
+
+    private function getCallTypeLabel(): string
+    {
+        return match($this->call_type) {
+            'inbound' => 'Incoming',
+            'outbound' => 'Outgoing',
+            'outbound-api' => 'Outgoing API',
+            default => ucfirst($this->call_type ?? 'Unknown')
         };
     }
 }

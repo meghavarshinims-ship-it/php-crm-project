@@ -13,22 +13,54 @@ return new class extends Migration
     {
         Schema::create('calls', function (Blueprint $table) {
             $table->id();
-            $table->string('from_number');
-            $table->string('to_number');
-            $table->string('sid')->nullable()->index(); // Twilio call SID with index
-            $table->integer('duration')->default(0); // in seconds
-            $table->string('status')->nullable()->index(); // completed, failed, etc. with index
-            $table->timestamp('call_at')->nullable();
-            $table->string('recording_sid')->nullable()->index();
-            $table->text('recording_url')->nullable(); // Changed to text for long URLs
-            $table->integer('recording_duration')->default(0);
-            $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
+            
+            // Contact relationship
+            $table->unsignedBigInteger('contact_id');
+            $table->foreign('contact_id')->references('id')->on('contacts')->onDelete('cascade');
+            
+            // Twilio call details
+            $table->string('twilio_call_sid')->unique()->nullable();
+            $table->string('from_number', 20);
+            $table->string('to_number', 20);
+            $table->string('direction')->nullable();
+            $table->string('status')->nullable();
+            
+            // Call details
+            $table->integer('duration')->nullable()->comment('Duration in seconds');
+            $table->decimal('price', 10, 6)->nullable()->comment('Call cost');
+            $table->string('price_unit', 10)->nullable()->default('USD');
+            $table->string('call_type')->nullable();
+            $table->string('answered_by')->nullable()->comment('Who answered the call');
+            
+            // Timing
+            $table->timestamp('call_start_time')->nullable();
+            $table->timestamp('call_end_time')->nullable();
+            
+            // Recording details
+            $table->string('recording_url')->nullable();
+            $table->string('recording_sid')->nullable();
+            $table->integer('recording_duration')->nullable()->comment('Recording duration in seconds');
+            $table->string('recording_status')->nullable();
+            $table->boolean('is_recorded')->default(false);
+            
+            // Additional information
+            $table->text('notes')->nullable();
+            $table->json('tags')->nullable();
+            $table->json('twilio_response')->nullable()->comment('Full Twilio response data');
+            
             $table->defaultAuditColumns();
             
-            // Composite indexes for common queries
-            // $table->index(['contact_id', 'call_at']);
-            // $table->index(['status', 'call_at']);
-            // $table->index(['sid', 'status']); // For webhook lookups
+            // Indexes for performance
+            $table->index(['contact_id']);
+            $table->index(['twilio_call_sid']);
+            $table->index(['direction']);
+            $table->index(['status']);
+            $table->index(['call_type']);
+            $table->index(['is_recorded']);
+            $table->index(['created_at']);
+            $table->index(['from_number']);
+            $table->index(['to_number']);
+            $table->index(['created_by']);
         });
     }
 
