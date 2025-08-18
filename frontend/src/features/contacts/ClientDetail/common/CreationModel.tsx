@@ -1,0 +1,338 @@
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { useRef, useState } from "react";
+import profileIcon from "@/assets/CreationProfileIcon.svg"
+import calendar from "@/assets/appointmentSelectCalendar.svg"
+import timer from "@/assets/timer.svg"
+import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
+import { addNotes, addTask, sendMail } from "@/api/contact";
+import { useContactStore } from "@/stores/contactStore";
+import { toast } from 'sonner'
+import { Loader2 } from "lucide-react";
+import { useSearch } from "@tanstack/react-router";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+
+function resetObj() {
+    return {
+        contact_id: 0,
+        to_email: "",
+        cc: [],
+        bcc: [],
+        subject: "",
+        body: "",
+        attachments: []
+    }
+}
+type RequestMailPayload = {
+    contact_id: number,
+    to_email: string,
+    cc: any[],
+    bcc: any[],
+    subject: string,
+    body: string,
+    attachments: string[]
+}
+const EmailModel = ({ contact_id }: { contact_id: number }) => {
+    const [loading, setLoading] = useState(false)
+    const [ccToggle, setCcToggle] = useState(false);
+    const [bccToggle, setBccToggle] = useState(false);
+    const textRef = useRef<HTMLDivElement | null>(null);
+    const [requestEmailObj, setRequestEmailObj] = useState<RequestMailPayload>({
+        contact_id: 0,
+        to_email: "",
+        cc: [],
+        bcc: [],
+        subject: "",
+        body: "",
+        attachments: []
+    });
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+
+    function isRequestEmailObjEmpty(obj: any) {
+        return (
+            (!obj.contact_id || obj.contact_id === 0) &&
+            (!obj.to_email || obj.to_email.trim() === "") &&
+            (!obj.subject || obj.subject.trim() === "") &&
+            (!obj.body || obj.body.trim() === "")
+        )
+    }
+    const cleanEmailObj = (obj: any) => {
+        const cleaned = { ...obj }
+        if (Array.isArray(cleaned.cc) && cleaned.cc.length === 0) {
+            delete cleaned.cc
+        }
+        if (Array.isArray(cleaned.bcc) && cleaned.bcc.length === 0) {
+            delete cleaned.bcc
+        }
+        if (Array.isArray(cleaned.attachments) && cleaned.attachments.length === 0) {
+            delete cleaned.attachments
+        }
+        return cleaned
+    }
+
+    const handleSentEmail = async () => {
+        const isEmpty = isRequestEmailObjEmpty(requestEmailObj)
+        if (isEmpty) {
+            toast.error('Please fill all the fields', { duration: 3000 })
+            return
+        }
+
+        let cleanedEmailObj = {
+            ...requestEmailObj,
+            contact_id,
+            body: textRef.current?.textContent || ''
+        }
+
+        // clean empty cc, bcc, attachments
+        cleanedEmailObj = cleanEmailObj(cleanedEmailObj)
+
+        setLoading(true)
+        try {
+            await sendMail(cleanedEmailObj)
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success('Email sent successfully', { duration: 3000 })
+            setRequestEmailObj(resetObj())
+            if (textRef.current) {
+                textRef.current.textContent = ""
+            }
+        } catch (error) {
+            toast.error('Failed to send email', { duration: 3000 })
+            console.log(error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    return (
+        <div className="p-4 flex flex-col gap-4">
+            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
+            <div className="relative">
+                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} />
+                <p className="absolute top-2 right-12 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
+                <p className="absolute top-2 right-2 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+            </div>
+            {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
+            {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
+            <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            <div>
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Body Text"
+                >
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
+
+            <div className="flex justify-end">
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" onClick={() => handleSentEmail()} disabled={loading}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Sending...
+                        </>
+                    ) : (
+                        'Send'
+                    )}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+const NotesModel = ({ contact_id }: { contact_id: number }) => {
+    const textRef = useRef<HTMLDivElement | null>(null)
+    const [loading, setLoading] = useState(false)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const handleAddNote = async () => {
+        const note = textRef.current?.textContent || ''
+        setLoading(true)
+        try {
+            await addNotes({ contact_id, note })
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success('Note added successfully', { duration: 3000 })
+            if (textRef.current) {
+                textRef.current.textContent = "";
+            }
+        } catch (error) {
+            toast.error('Failed to add note', { duration: 3000 })
+            console.log(error)
+        } finally {
+            setLoading(false)
+        }
+    }
+    return (
+        <div className="p-4 flex flex-col gap-4">
+            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Enter Description"
+                >
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
+            <div className="flex justify-end">
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" disabled={loading} onClick={handleAddNote}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                    ) : (
+                        'Add Note'
+                    )}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+const TaskModel = ({ contact_id }: { contact_id: number }) => {
+    const textRef = useRef<HTMLDivElement | null>(null);
+    const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
+    const [loading, setLoading] = useState(false)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
+    const [startCalendarOpen, startCalendarSetOpen] = useState(false)
+
+    const handleAddTask = async () => {
+        if (!taskReq.title || taskReq.title.trim() === '') {
+            toast.error('Please enter title', { duration: 3000 })
+            return
+        }
+        if (!textRef.current) {
+            toast.error('Please enter description', { duration: 3000 })
+            return
+
+        }
+        const note = textRef.current?.textContent || ''
+        setLoading(true)
+        try {
+            await addTask({
+                title: taskReq.title,
+                contact_id,
+                description: note,
+                start_date: taskReq.start_date,
+                due_date: taskReq.due_date
+            })
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success('Task added successfully', { duration: 3000 })
+            if (textRef.current) {
+                textRef.current.textContent = "";
+                taskReq.title = ''
+                taskReq.description = ''
+                taskReq.start_date = ''
+                taskReq.due_date = ''
+            }
+        } catch (error) {
+            toast.error('Failed to add task', { duration: 3000 })
+            console.log(error)
+        } finally {
+            setLoading(false)
+        }
+    }
+    return (
+        <div className="p-4 flex flex-col gap-4">
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Title</p>
+                <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+            </div>
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Description</p>
+            </div>
+            <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div
+                    ref={textRef}
+                    contentEditable
+                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    suppressContentEditableWarning
+                    data-placeholder="Enter Description"
+                >
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} />
+            </div>
+
+            {/* Here add the toolbar section for editing text. */}
+            <div className="flex justify-between items-center">
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                        <img src={profileIcon} alt="" className="h-4 w-4" />
+                        <p className="font-semibold">Jerry Helfer</p>
+                    </div>
+                    <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
+                        <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
+                            <PopoverTrigger asChild>
+                                <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
+                                    captionLayout="label"
+                                    onSelect={(date) => {
+                                        startCalendarSetOpen(false)
+                                        setTaskReq({ ...taskReq, start_date: date?.toISOString().split("T")[0] as string })
+                                    }}
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                    <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
+                        <PopoverTrigger asChild>
+                            <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={taskReq.due_date ? new Date(taskReq.due_date) : undefined}
+                                captionLayout="label"
+                                onSelect={(date) => {
+                                    dueCalendarSetOpen(false)
+                                    setTaskReq({ ...taskReq, due_date: date?.toISOString().split("T")[0] as string })
+                                }}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" disabled={loading} onClick={handleAddTask}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                    ) : (
+                        'Add Task'
+                    )}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+const CreationModel = ({ mode }: any) => {
+    const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    return (
+        <Card>
+            {mode === "email" && <EmailModel contact_id={id} />}
+            {mode === "notes" && <NotesModel contact_id={id} />}
+            {mode === "task" && <TaskModel contact_id={id} />}
+        </Card>
+    )
+}
+
+export default CreationModel

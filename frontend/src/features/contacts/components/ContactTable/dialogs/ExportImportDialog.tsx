@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -10,7 +10,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Trash, UploadCloud, FileIcon, FileDown, FileText } from 'lucide-react'
-import { downloadContacts, uploadContacts } from "@/api/contact"
+import { downloadContacts, getContacts, uploadContacts } from "@/api/contact"
+import { FormattedContact, RawContact } from "@/types/contact"
+import { transformContactData } from "../table"
+import { useContactStore } from "@/stores/contactStore"
 
 type Props = {
   open: boolean
@@ -19,6 +22,7 @@ type Props = {
 }
 
 const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
+  const fileRef = useRef<HTMLInputElement | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
@@ -41,7 +45,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const handleExport = async (format: 'csv' | 'pdf') => {
     try {
       const blob = await downloadContacts({ type: format.toUpperCase() },
-        {responseType: 'blob',});
+        { responseType: 'blob', });
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
       const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
@@ -63,10 +67,13 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   const importContacts = async () => {
     const formData = new FormData()
-      formData.append('file', file as File)
+    formData.append('file', file as File)
     try {
       await uploadContacts(formData)
       setOpen(false)
+      const response = await getContacts()
+      const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+      useContactStore.setState({ contacts: data })
     } catch (error) {
       console.log(error)
     }
@@ -81,7 +88,22 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
+        <DialogClose asChild>
+          <Button
+            onClick={() => {
+              setOpen(false)
+              setFile(null)
+            }}
+            className="absolute right-4 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+            aria-label="Close"
+            variant="ghost"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-x-lg" viewBox="0 0 16 16">
+              <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+            </svg>
+          </Button>
+        </DialogClose>
         <DialogHeader>
           <DialogTitle>{mode === 'export' ? 'Export' : 'Import'}</DialogTitle>
           <DialogDescription>
@@ -117,6 +139,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                 accept=".csv"
                 className="hidden"
                 onChange={handleFileChange}
+                ref={fileRef}
               />
             </label>
 
@@ -134,7 +157,12 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                     </div>
                   </div>
                 </div>
-                <button onClick={() => setFile(null)} className="text-sm text-red-500 hover:underline">
+                <button onClick={() => {
+                  if(fileRef.current){
+                    fileRef.current.value = ''
+                  }
+                  setFile(null)
+                }} className="text-sm text-red-500 hover:underline">
                   <Trash />
                 </button>
               </div>
@@ -173,7 +201,10 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
         )}
         <DialogFooter className="mt-6">
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" onClick={() => {
+              setOpen(false)
+              setFile(null)
+            }}>Cancel</Button>
           </DialogClose>
           {mode === 'import' && <Button disabled={!file} onClick={importContacts}>Upload</Button>}
         </DialogFooter>
