@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('opportunity_value', 15, 2)->default(0);
             $table->unsignedBigInteger('owner_id')->nullable();
             $table->unsignedBigInteger('follower_id')->nullable();
+            $table->unsignedBigInteger('employee_id')->nullable();
             $table->string("business_name")->nullable();
             $table->string("opportunity_source")->nullable();
             $table->integer('order')->default(0);
@@ -30,10 +31,17 @@ return new class extends Migration
             $table->timestamp('last_status_changed_at')->nullable();
             $table->timestamp('last_stage_changed_at')->nullable();
             $table->boolean("is_opportunity_converted")->default(false);
+
+            $table->date('date')->nullable();
+            $table->time('time')->nullable();
+            $table->string('meeting_location')->nullable();
+            $table->string('appointment_title')->nullable();
+
             $table->defaultAuditColumns();
 
             $table->foreign('owner_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('follower_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
         });
         
          Schema::create('opportunity_tag', function (Blueprint $table) {

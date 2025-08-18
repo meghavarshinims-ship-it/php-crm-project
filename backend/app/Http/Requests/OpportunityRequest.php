@@ -47,6 +47,22 @@ class OpportunityRequest extends FormRequest
             "business_name" => ["nullable"],
             "opportunity_value" => ["nullable", "min:0"],
             "opportunity_source" => ["nullable"],
+            "date" => [
+                "required",
+                "date",
+                "after_or_equal:today"
+            ],
+            "time" => [
+                "required",
+                "date_format:H:i"
+            ],
+            "meeting_location" => [
+                "nullable",
+            ],
+            "appointment_title" => [
+                "nullable",
+            ],
+            "employee_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
 
             'tags' => ["nullable", "array"],
             'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],

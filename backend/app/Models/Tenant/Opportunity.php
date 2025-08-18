@@ -20,6 +20,11 @@ class Opportunity extends Model implements AuditableContract
         "id"
     ];
 
+    protected $casts = [
+        'date' => 'date',
+        "time" => "datetime:H:i"
+    ];
+
     public static function booted()
     {
         static::updating(function ($opportunity) {
@@ -74,6 +79,11 @@ class Opportunity extends Model implements AuditableContract
     public function owner()
     {
         return $this->belongsTo(Employee::class, "owner_id");
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     public function follower()
