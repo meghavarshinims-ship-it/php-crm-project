@@ -1,35 +1,48 @@
 <?php
 
-// app/Services/MessageService.php
-
 namespace App\Services;
 
-use Twilio\Rest\Client;
+use App\Models\Company;
+use App\Models\Tenant\Contact;
 use App\Models\Tenant\MessageLog;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Twilio\Rest\Client;
 
 class MessageService
 {
-    protected $client;
+    protected $twilioClient;
 
     public function __construct()
     {
-        $this->client = new Client(config('services.twilio.sid'), config('services.twilio.token'));
+        $this->twilioClient = new Client(
+            config('services.twilio.sid'),
+            config('services.twilio.token')
+        );
     }
 
+    /**
+     * Send a message via Twilio
+     */
     public function send($model, $type, $to, $message)
     {
         $tenant = request()->attributes->get('requestIdentifier');
 
         try {
             if ($type === MessageLog::TYPE_WHATSAPP) {
-                $result = $this->client->messages->create("whatsapp:{$to}", [
+                $result = $this->twilioClient->messages->create("whatsapp:{$to}", [
                     'from' => "whatsapp:" . config('services.twilio.whatsapp_from'),
-                    'body' => $message
+                    'body' => $message,
+                    // Remove statusCallback for now to avoid URL validation issues
+                    // 'statusCallback' => route('twilio.callback'),
                 ]);
             } else {
-                $result = $this->client->messages->create($to, [
+                $result = $this->twilioClient->messages->create($to, [
                     'from' => config('services.twilio.from'),
-                    'body' => $message
+                    'body' => $message,
+                    // Remove statusCallback for now to avoid URL validation issues
+                    // 'statusCallback' => route('twilio.callback'),
                 ]);
             }
 
@@ -38,21 +51,445 @@ class MessageService
                 'to'        => $to,
                 'message'   => $message,
                 'status'    => true,
-                'response'  => json_encode(['sid' => $result->sid]),
+                'response'  => json_encode([
+                    'sid' => $result->sid,
+                    'direction' => 'outbound',
+                    'processed_at' => now()->toISOString(),
+                    'processed_by' => 'api'
+                ]),
                 'direction' => 'outgoing',
                 'is_read'   => true,
             ]);
         } catch (\Exception $e) {
+            Log::error('Failed to send message via Twilio', [
+                'error' => $e->getMessage(),
+                'to' => $to,
+                'type' => $type,
+                'tenant' => $tenant
+            ]);
+
             return $model->messageLogs()->create([
                 'type'      => $type,
                 'to'        => $to,
                 'message'   => $message,
                 'status'    => false,
-                'response'  => $e->getMessage(),
+                'response'  => json_encode([
+                    'error' => $e->getMessage(),
+                    'direction' => 'outbound',
+                    'processed_at' => now()->toISOString(),
+                    'processed_by' => 'api'
+                ]),
                 'direction' => 'outgoing',
                 'is_read'   => true,
             ]);
         }
     }
-}
 
+    /**
+     * Fetch messages from Twilio within a date range
+     */
+    public function fetchMessages(\DateTime $dateFrom, int $limit = 50): array
+    {
+        try {
+            $messages = $this->twilioClient->messages->read([
+                'dateSentAfter' => $dateFrom,
+                'limit' => $limit
+            ], $limit);
+
+            return iterator_to_array($messages);
+        } catch (\Exception $e) {
+            Log::error('Failed to fetch messages from Twilio', [
+                'error' => $e->getMessage(),
+                'date_from' => $dateFrom->format('Y-m-d H:i:s'),
+                'limit' => $limit
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Process a Twilio message and save it to the appropriate tenant
+     * Handles both inbound (incoming) and outbound (replies) messages
+     */
+    public function processIncomingMessage($message): bool
+    {
+        // ========================================
+        // SANDBOX MESSAGE CLEANING - DIRECT APPROACH
+        // ========================================
+        // Always clean sandbox messages to extract real content
+        // This removes warnings like "You said :" and "Configure your WhatsApp Sandbox..."
+        
+        $originalBody = $message->body;
+        $cleanedBody = $this->cleanSandboxMessage($message->body);
+        
+        // If cleaning produced a different result, log it
+        if ($originalBody !== $cleanedBody) {
+            Log::info('Cleaned sandbox message', [
+                'message_sid' => $message->sid,
+                'original' => $originalBody,
+                'cleaned' => $cleanedBody
+            ]);
+        }
+        
+        // Update message body with cleaned content
+        $message->body = $cleanedBody;
+
+        // Extract phone number (remove whatsapp: prefix if present)
+        $fromNumber = $this->extractPhoneNumber($message->from);
+        
+        // Determine message type
+        $messageType = $this->detectMessageType($message->from);
+
+        // For outbound messages, we need to find the contact by the 'to' field
+        // For inbound messages, we use the 'from' field
+        $phoneNumberToSearch = $message->direction === 'inbound' ? $fromNumber : $this->extractPhoneNumber($message->to);
+
+        // Find which tenant this phone number belongs to
+        $tenantContact = $this->findTenantByPhoneNumber($phoneNumberToSearch);
+        
+        if (!$tenantContact) {
+            Log::info('No tenant found for phone number', [
+                'phone_number' => $phoneNumberToSearch,
+                'original_from' => $message->from,
+                'original_to' => $message->to,
+                'direction' => $message->direction,
+                'message_sid' => $message->sid
+            ]);
+            return false;
+        }
+
+        // Switch to the tenant's database
+        $this->switchToTenantDatabase($tenantContact['company']);
+
+        try {
+            // Find the contact in the tenant database
+            $contact = Contact::where('phone_no', $phoneNumberToSearch)->first();
+            
+            if (!$contact) {
+                Log::warning('Contact not found in tenant database', [
+                    'phone_number' => $phoneNumberToSearch,
+                    'original_from' => $message->from,
+                    'original_to' => $message->to,
+                    'direction' => $message->direction,
+                    'tenant' => $tenantContact['company']->identifier,
+                    'message_sid' => $message->sid
+                ]);
+                return false;
+            }
+
+            // Determine message direction for storage
+            $storageDirection = $message->direction === 'inbound' ? 'incoming' : 'outgoing';
+
+            // Create message log entry
+            $messageLog = $contact->messageLogs()->create([
+                'type' => $messageType,
+                'to' => $this->extractPhoneNumber($message->to),
+                'message' => $message->body,
+                'status' => $message->errorCode ? false : true, // Check for errors
+                'response' => $this->formatTwilioResponse($message),
+                'direction' => $storageDirection,
+                'is_read' => $storageDirection === 'outgoing', // Outgoing messages are read by default
+            ]);
+
+            Log::info('Message saved to tenant database', [
+                'message_sid' => $message->sid,
+                'tenant' => $tenantContact['company']->identifier,
+                'contact_id' => $contact->id,
+                'message_log_id' => $messageLog->id,
+                'from_number' => $fromNumber,
+                'to_number' => $this->extractPhoneNumber($message->to),
+                'original_from' => $message->from,
+                'original_to' => $message->to,
+                'direction' => $message->direction,
+                'storage_direction' => $storageDirection
+            ]);
+
+            return true;
+
+        } finally {
+            // Always reset to master database
+            $this->resetToMasterDatabase();
+        }
+    }
+
+    /**
+     * Check if message is a Twilio WhatsApp Sandbox template
+     */
+    private function isSandboxTemplateMessage(string $body): bool
+    {
+        $sandboxPatterns = [
+            'Configure your WhatsApp Sandbox\'s Inbound URL',
+            'You said :',
+            'This is a WhatsApp Sandbox message',
+            'Sandbox message'
+        ];
+
+        foreach ($sandboxPatterns as $pattern) {
+            if (str_contains($body, $pattern)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Clean sandbox message to extract only the real content
+     */
+    private function cleanSandboxMessage(string $body): string
+    {
+        // Remove common sandbox prefixes and warnings
+        $cleaned = $body;
+        
+        // Remove "You said :" prefix
+        if (str_contains($cleaned, 'You said :')) {
+            $cleaned = preg_replace('/^You said\s*:\s*/i', '', $cleaned);
+        }
+        
+        // Remove sandbox configuration warnings
+        $cleaned = preg_replace('/\s*Configure your WhatsApp Sandbox\'s Inbound URL.*$/i', '', $cleaned);
+        $cleaned = preg_replace('/\s*This is a WhatsApp Sandbox message.*$/i', '', $cleaned);
+        
+        // Clean up extra whitespace and newlines
+        $cleaned = trim($cleaned);
+        $cleaned = preg_replace('/\n+/', ' ', $cleaned);
+        $cleaned = preg_replace('/\s+/', ' ', $cleaned);
+        
+        return $cleaned;
+    }
+
+    /**
+     * Extract clean phone number from Twilio format
+     */
+    private function extractPhoneNumber(string $phoneNumber): string
+    {
+        // Remove whatsapp: prefix if present
+        $cleanNumber = str_replace('whatsapp:', '', $phoneNumber);
+        
+        // Remove any other prefixes that might exist
+        $cleanNumber = preg_replace('/^[a-zA-Z]+:/', '', $cleanNumber);
+        
+        return $cleanNumber;
+    }
+
+    /**
+     * Detect message type based on phone number format
+     */
+    private function detectMessageType(string $phoneNumber): string
+    {
+        // Check if it's a WhatsApp message
+        if (str_contains($phoneNumber, 'whatsapp:')) {
+            return MessageLog::TYPE_WHATSAPP;
+        }
+        
+        // Default to SMS
+        return MessageLog::TYPE_SMS;
+    }
+
+    /**
+     * Find which tenant a phone number belongs to
+     */
+    public function findTenantByPhoneNumber(string $phoneNumber): ?array
+    {
+        // Get all companies
+        $companies = Company::with('database')->get();
+        
+        foreach ($companies as $company) {
+            try {
+                // Switch to this tenant's database temporarily
+                $this->switchToTenantDatabase($company);
+                
+                // Check if a contact with this phone number exists
+                $contact = Contact::where('phone_no', $phoneNumber)->first();
+                
+                if ($contact) {
+                    // Reset to master database
+                    $this->resetToMasterDatabase();
+                    return [
+                        'company' => $company,
+                        'contact' => $contact
+                    ];
+                }
+                
+                // Reset to master database
+                $this->resetToMasterDatabase();
+                
+            } catch (\Exception $e) {
+                Log::warning('Failed to check tenant database', [
+                    'tenant' => $company->identifier,
+                    'error' => $e->getMessage()
+                ]);
+                
+                // Reset to master database on error
+                $this->resetToMasterDatabase();
+                continue;
+            }
+        }
+        
+        return null;
+    }
+
+    /**
+     * Check if a message has already been processed
+     */
+    public function isMessageAlreadyProcessed(string $messageSid): bool
+    {
+        // Check in all tenant databases
+        $companies = Company::with('database')->get();
+        
+        foreach ($companies as $company) {
+            try {
+                $this->switchToTenantDatabase($company);
+                
+                $exists = MessageLog::where('response', 'like', '%"sid":"' . $messageSid . '"%')->exists();
+                
+                $this->resetToMasterDatabase();
+                
+                if ($exists) {
+                    return true;
+                }
+                
+            } catch (\Exception $e) {
+                $this->resetToMasterDatabase();
+                continue;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
+     * Switch to a specific tenant's database
+     */
+    public function switchToTenantDatabase(Company $company): void
+    {
+        $database = $company->database;
+        
+        if (!$database) {
+            throw new \Exception("Database configuration not found for company: {$company->identifier}");
+        }
+
+        $config = $database->getConnectionConfig();
+        
+        // Set the tenant connection configuration
+        Config::set('database.connections.tenant', $config);
+        
+        // Clear connection cache and reconnect
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+        
+        // Set as default connection
+        DB::setDefaultConnection('tenant');
+    }
+
+    /**
+     * Reset back to master database
+     */
+    public function resetToMasterDatabase(): void
+    {
+        // Reset to master database
+        DB::setDefaultConnection('mysql');
+        
+        // Clear tenant connection
+        DB::purge('tenant');
+    }
+
+    /**
+     * Format Twilio message response for storage
+     */
+    private function formatTwilioResponse($message): string
+    {
+        return json_encode([
+            'sid' => $message->sid,
+            'from' => $message->from,
+            'to' => $message->to,
+            'direction' => $message->direction,
+            'date_sent' => $message->dateSent,
+            'date_updated' => $message->dateUpdated,
+            'error_code' => $message->errorCode,
+            'error_message' => $message->errorMessage,
+            'num_segments' => $message->numSegments,
+            'num_media' => $message->numMedia,
+            'price' => $message->price,
+            'price_unit' => $message->priceUnit,
+            'processed_at' => now()->toISOString(),
+            'processed_by' => 'command'
+        ]);
+    }
+
+    /**
+     * Get message statistics for a specific tenant
+     */
+    public function getTenantMessageStats(Company $company, int $days = 30): array
+    {
+        try {
+            $this->switchToTenantDatabase($company);
+            
+            $stats = [
+                'total_messages' => MessageLog::count(),
+                'incoming_messages' => MessageLog::where('direction', 'incoming')->count(),
+                'outgoing_messages' => MessageLog::where('direction', 'outgoing')->count(),
+                'sms_count' => MessageLog::where('type', MessageLog::TYPE_SMS)->count(),
+                'whatsapp_count' => MessageLog::where('type', MessageLog::TYPE_WHATSAPP)->count(),
+                'unread_messages' => MessageLog::where('is_read', false)->count(),
+                'recent_messages' => MessageLog::where('created_at', '>=', now()->subDays($days))->count(),
+            ];
+            
+            $this->resetToMasterDatabase();
+            return $stats;
+            
+        } catch (\Exception $e) {
+            $this->resetToMasterDatabase();
+            Log::error('Failed to get tenant message stats', [
+                'tenant' => $company->identifier,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
+    }
+
+    /**
+     * Get message statistics for a specific contact
+     */
+    public function getContactMessageStats(Contact $contact, int $days = 30): array
+    {
+        return [
+            'total_messages' => $contact->messageLogs()->count(),
+            'incoming_messages' => $contact->messageLogs()->where('direction', 'incoming')->count(),
+            'outgoing_messages' => $contact->messageLogs()->where('direction', 'outgoing')->count(),
+            'sms_count' => $contact->messageLogs()->where('type', MessageLog::TYPE_SMS)->count(),
+            'whatsapp_count' => $contact->messageLogs()->where('type', MessageLog::TYPE_WHATSAPP)->count(),
+            'unread_messages' => $contact->messageLogs()->where('is_read', false)->count(),
+            'recent_messages' => $contact->messageLogs()->where('created_at', '>=', now()->subDays($days))->count(),
+        ];
+    }
+
+    /**
+     * Check if a message is a reply that should be captured
+     */
+    public function shouldCaptureMessage($message): bool
+    {
+        // Log message details for debugging
+        Log::info('Checking message direction', [
+            'sid' => $message->sid,
+            'direction' => $message->direction,
+            'from' => $message->from,
+            'to' => $message->to,
+            'body' => substr($message->body, 0, 100) . '...'
+        ]);
+
+        // We ONLY want to capture INBOUND messages (messages coming TO your Twilio number)
+        // We DON'T want to capture OUTBOUND messages (messages you're sending OUT)
+        
+        if ($message->direction === 'inbound') {
+            return true; // External contact sending message to you - CAPTURE THIS
+        }
+        
+        // Skip outbound and outbound-api messages - these are messages YOU send
+        if ($message->direction === 'outbound' || $message->direction === 'outbound-api') {
+            return false; // Your system's outgoing messages - DON'T CAPTURE
+        }
+
+        return false; // Any other direction - don't capture
+    }
+}

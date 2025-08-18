@@ -162,8 +162,17 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
 
+        // Mark message as read
+        Route::patch("message-logs/{messageLog}/read", [MessageLogsController::class, "markAsRead"]);
+
+        // Mark multiple messages as read
+        Route::patch("message-logs/mark-read", [MessageLogsController::class, "markMultipleAsRead"]);
+
+        // Get message statistics for a contact
+        Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
+
         // Twilio Webhook for incoming messages
-        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"]);
+        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"])->name("twilio.callback");
 
         // Tags
         //----------------------------------
