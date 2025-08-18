@@ -20,6 +20,11 @@ class Appointment extends Model implements AuditableContract
         "id"
     ];
 
+    protected $casts = [
+        'date' => 'date',
+        "time" => "datetime:H:i"
+    ];
+
     public const LOCATION_ONLINE = "ONLINE";
     public const LOCATION_OFFLINE = "OFFLINE";
 
