@@ -48,12 +48,12 @@ class OpportunityRequest extends FormRequest
             "opportunity_value" => ["nullable", "min:0"],
             "opportunity_source" => ["nullable"],
             "date" => [
-                "required",
+                "nullable",
                 "date",
                 "after_or_equal:today"
             ],
             "time" => [
-                "required",
+                "nullable",
                 "date_format:H:i"
             ],
             "meeting_location" => [

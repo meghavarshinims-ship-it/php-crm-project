@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('agent_id')->nullable();
             $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
-            $table->mediumText('note')->nullable();
+            $table->foreignId('opportunity_id')->nullable()->constrained()->onDelete('cascade');
+            $table->longText('note')->nullable();
             $table->defaultAuditColumns();
 
             $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
