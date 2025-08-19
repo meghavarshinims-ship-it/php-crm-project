@@ -42,6 +42,8 @@ class EmployeeProfileController extends Controller
                 ->toMediaCollection("signature");
         }
 
+        $data = array_merge($data, $request->getProfilePayload());
+
         $employee->update($data);
 
         $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
