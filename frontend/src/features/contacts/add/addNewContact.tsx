@@ -39,11 +39,11 @@ function AddContact(): React.ReactElement {
   const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
-  const [states, setStates] = useState([]);
+  // const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
   const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([]);
-  const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
+  // const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
@@ -172,7 +172,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           statesRes,
-          citiesRes,
+          // citiesRes,
           priceRangeRes,
           communitiesRes,
           regionsRes,
@@ -195,7 +195,7 @@ function AddContact(): React.ReactElement {
 
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
+        // setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
 
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
@@ -217,9 +217,9 @@ function AddContact(): React.ReactElement {
     if (!selectedCountryId) return;
     const fetchStates = async () => {
       try {
-        const res = await getStatesByCountry(selectedCountryId);
-        setStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
-        setCities([]);
+        await getStatesByCountry(selectedCountryId);
+        // setStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
+        // setCities([]);
       } catch (err) {
         console.error('Failed to load states:', err);
       }

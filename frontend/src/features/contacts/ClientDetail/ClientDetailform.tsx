@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { getContactsBId, getHomeRequirements, updateContactsBId } from '@/api/contact';
 import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from 'sonner';
 
 interface ContactFormValues {
     username: string;
@@ -56,7 +57,13 @@ interface ContactFormValues {
     brokerage: string;
     comment: string;
     documentUpload?: File | null;
-
+    email: string;
+    first_name: string;
+    home_phone_no: string;
+    last_name: string;
+    office_no: string;
+    phone_no: string;
+    status: string;
 }
 
 interface SelectOption {
@@ -521,8 +528,8 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     //api data fetching
     const [countryOptions, setCountryOptions] = useState<SelectOption[]>([]);
     const [stateOptions, setStateOptions] = useState<SelectOption[]>([]);
-    const [cityOptions, setCityOptions] = useState<SelectOption[]>([]);
-    const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]);
+    // const [cityOptions, setCityOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
+    // const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
     const [homeRequirementOptions, setHomeRequirementOptions] = useState<SelectOption[]>([]);
     const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
     const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
@@ -540,6 +547,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
             knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
             state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
+            first_name: '', last_name: '', email: '', phone_no: '', office_no: '', home_phone_no: '', status: ''
         }
     });
 
@@ -642,14 +650,14 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                 }
 
                 if (contact.city) {
-                    const cityOption = { value: String(contact.city.id), label: contact.city.name };
-                    setCityOptions([cityOption]);
+                    // const cityOption = { value: String(contact.city.id), label: contact.city.name };
+                    // setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
                     form.setValue('city', contact.city?.name || '');
                 }
 
                 if (contact.priceRange) {
-                    const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
-                    setPriceRangeOptions([priceRangeOption]);
+                    // const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
+                    // setPriceRangeOptions([priceRangeOption]);  //Shaheer: Razak i commented because creating build issues
                 }
                 if (contact.homeRequirements?.length) {
                     setHomeRequirementOptions(
@@ -658,7 +666,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                 }
                 // if (contact.tags?.length) {
                 //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
-                // }
+                // } //Shaheer: Razak i commented because creating build issues
                 if (contact.tags?.length) {
                     setContactTags(contact.tags);
                     const tagOpts = (contact.tags as Tag[]).map((t) => ({
@@ -667,7 +675,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                     }));
 
                     setTagOptions(tagOpts);
-                    form.setValue('tags', tagOpts.map(t => t.value));
+                    form.setValue('tags', contact.tags.map((t:any) => String(t.id)));
                 }
                 // if (contact.tags?.length) {
                 //     const tagOpts = contact.tags.map((t: any) => ({
@@ -696,7 +704,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                 }
 
                 if (contact.priceRange) {
-                    setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]);
+                    // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
                 }
 
                 if (contact.secondaryContact) {
@@ -715,6 +723,13 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                     form.setValue('brokerage', r.brokerage || '');
                     form.setValue('comment', r.comment || '');
                 }
+                form.setValue('first_name', contact.first_name || '');
+                form.setValue('last_name', contact.last_name || '');
+                form.setValue('email', contact.email || '');
+                form.setValue('phone_no', contact.phone_no || '');
+                form.setValue('office_no', contact.office_no || '');
+                form.setValue('home_phone_no', contact.home_phone_no || '');
+                form.setValue('status', contact.status || '');
 
 
             } catch (error) {
@@ -729,18 +744,19 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
 
     // Handle form submission
     const onSubmit = async (data: ContactFormValues) => {
+        if(!Array.isArray(data.tags)) {
+            data.tags = [data.tags];
+        }
         setIsSubmitting(true);
         try {
             console.log('Submitting form data:', data);
 
             // Simulate API call delay
-            const updatedContact = await updateContactsBId(data);
-
-            console.log("API Response:", updatedContact);
-            alert("Client details updated successfully!");
+            await updateContactsBId(data, contactId);
+            toast.success('Client details updated successfully', { duration: 3000 });
         } catch (error) {
             console.error('Error submitting form:', error);
-            alert('Error updating client details. Please try again.');
+            toast.error('Failed to update client details', { duration: 3000 });
         } finally {
             setIsSubmitting(false);
         }
@@ -846,7 +862,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     };
 
     return (
-        <div className="w-full rounded-xl border shadow-sm h-full flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <img src="/images/clientdetail/clientprofile.jpg" alt="avatar" className="w-12 h-12 rounded-full object-cover" />
                 <div>

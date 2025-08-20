@@ -30,8 +30,8 @@ export const getContactsBId = async (id: number) => {
   return data.data;
 }
 
-export const updateContactsBId = async (payload: any) => {
-  const { data } = await axios.put(`${API_URL}/contacts/2`, payload, {
+export const updateContactsBId = async (payload: any, id: number) => {
+  const { data } = await axios.put(`${API_URL}/contacts/${id}`, payload, {
     headers: {
       "Content-Type": "application/json",
     },
