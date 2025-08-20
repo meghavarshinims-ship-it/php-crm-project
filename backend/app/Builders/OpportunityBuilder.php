@@ -24,6 +24,38 @@ class OpportunityBuilder extends Builder
         });
     }
 
+    public function wherePipline($piplineId)
+    {
+        return $this->where('pipline_id', $piplineId);
+    }
+
+    public function whereContact($contactId)
+    {
+        return $this->where('contact_id', $contactId);
+    }
+
+    public function whereSource($source)
+    {
+        return $this->where(function ($query) use ($source) {
+            $query->where('source', 'LIKE', '%' . $source . '%');
+        });
+    }
+
+    public function whereIndustryType($industryTypeId)
+    {
+        return $this->where('industry_type_id', $industryTypeId);
+    }
+
+    public function whereIndustry($industryId)
+    {
+        return $this->where('industry_id', $industryId);
+    }
+
+    public function whereInterested($interestedId)
+    {
+        return $this->where('interested_id', $interestedId);
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
@@ -90,6 +122,34 @@ class OpportunityBuilder extends Builder
 
         if ($filters->has('is_opportunity_converted')) {
             $this->where('is_opportunity_converted', $filters->get('is_opportunity_converted'));
+        }
+
+        if ($filters->has('pipline_id')) {
+            $this->wherePipline($filters->get('pipline_id'));
+        }
+
+        if ($filters->has('contact_id')) {
+            $this->wherePipline($filters->get('contact_id'));
+        }
+
+        if ($filters->has('source')) {
+            $this->whereSource($filters->get('source'));
+        }
+
+        if ($filters->has('industry_type_id')) {
+            $this->whereIndustryType($filters->get('industry_type_id'));
+        }
+
+        if ($filters->has('industry_id')) {
+            $this->whereIndustry($filters->get('industry_id'));
+        }
+
+        if ($filters->has('interested_id')) {
+            $this->whereInterested($filters->get('interested_id'));
+        }
+
+        if ($filters->has('priority')) {
+            $this->wherePriority($filters->get('priority'));
         }
 
         return $this;

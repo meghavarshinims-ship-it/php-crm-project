@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PriorityEnum;
 use App\Models\Tenant\Opportunity;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,18 +25,25 @@ class OpportunityRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            "contact_name" => [
-                "required"
+            "contact_id" => [
+                "required",
+                Rule::exists("tenant.contacts", "id")->whereNull("deleted_at"),
             ],
             "email" => [
                 "required",
                 "email:rfc,dns",
                 Rule::unique("tenant.opportunities", "email")->whereNull("deleted_at"),
+                Rule::unique('tenant.contacts',  "email")
+                    ->whereNull("deleted_at")
+                    ->ignore($this->contact_id),
             ],
             "phone_no" => [
                 "nullable",
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.opportunities", "phone_no")->whereNull("deleted_at"),
+                Rule::unique('tenant.contacts', "phone_no")
+                    ->whereNull("deleted_at")
+                    ->ignore($this->contact_id),
             ],
             "opportunity_name" => [
                 "required"
@@ -64,6 +72,20 @@ class OpportunityRequest extends FormRequest
             ],
             "employee_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
 
+            // New fields
+            "pipline_id" => ["nullable", Rule::exists("tenant.piplines", "id")->whereNull("deleted_at")],
+            "source" => ["nullable", "string"],
+            "industry_type_id" => ["nullable", Rule::exists("tenant.industry_types", "id")->whereNull("deleted_at")],
+            "industry_id" => ["nullable", Rule::exists("tenant.industries", "id")->whereNull("deleted_at")],
+            "interested_id" => ["nullable", Rule::exists("tenant.interested", "id")->whereNull("deleted_at")],
+            "priority" => ["nullable", Rule::in([
+                PriorityEnum::PRIORITY_HIGH,
+                PriorityEnum::PRIORITY_MEDIUM,
+                PriorityEnum::PRIORITY_LOW,
+                PriorityEnum::PRIORITY_HIDE,
+                PriorityEnum::PRIORITY_TRANSFERRED,
+            ])],
+
             'tags' => ["nullable", "array"],
             'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
         ];
@@ -74,6 +96,8 @@ class OpportunityRequest extends FormRequest
                 'email:rfc,dns',
                 Rule::unique('tenant.opportunities')
                     ->ignore($this->route('opportunity')->id),
+                Rule::unique('tenant.contacts',  "email")
+                    ->ignore($this->contact_id),
             ];
 
             $rules['phone_no'] = [
@@ -82,6 +106,14 @@ class OpportunityRequest extends FormRequest
                 Rule::unique("tenant.opportunities", "phone_no")
                     ->whereNull("deleted_at")
                     ->ignore($this->route('opportunity')->id),
+                Rule::unique('tenant.contacts', "phone_no")
+                    ->ignore($this->contact_id),
+            ];
+
+            $rules["attachments.*"] = [
+                "nullable",
+                'file',
+                'max:2048'
             ];
         }
 
@@ -91,14 +123,15 @@ class OpportunityRequest extends FormRequest
     public function getOpportunityPayload()
     {
         if ($this->isMethod('PUT')) {
-            $order = $this-> getOrderForPutRequest();
+            $order = $this->getOrderForPutRequest();
         } else {
             $order = $this->getOrderForPostRequest();
         }
 
-         return collect($this->validated())
+        return collect($this->validated())
             ->except([
-                "tags"
+                "tags",
+                "attachments"
             ])
             ->merge([
                 "order" => $order,

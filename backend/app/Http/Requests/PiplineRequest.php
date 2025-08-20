@@ -27,6 +27,9 @@ class PiplineRequest extends FormRequest
                 "required",
                 Rule::unique("tenant.piplines", "name")->whereNull("deleted_at"),
             ],
+
+            "stages" => ["nullable", "array"],
+            "stages.*" => ["nullable"]
         ];
 
         if ($this->isMethod('PUT')) {
@@ -36,8 +39,28 @@ class PiplineRequest extends FormRequest
                     ->whereNull("deleted_at")
                     ->ignore($this->route('pipline')->id),
             ];
+            
+            // if ($this->stages) {
+            //     foreach ($this->stages as $index => $stage) {
+            //         $rules["stages.$index.name"] = [
+            //             "required",
+            //             Rule::unique("tenant.opportunity_stages", "name")
+            //                 ->whereNull("deleted_at")
+            //                 ->ignore($stage['id'] ?? null),
+            //         ];
+            //     }
+            // }
         }
 
         return $rules;
+    }
+
+    public function getPiplinePayload()
+    {
+        return collect($this->validated())
+            ->except([
+                "stages"
+            ])
+            ->toArray();
     }
 }

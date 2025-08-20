@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('opportunities', function (Blueprint $table) {
             $table->id();
-            $table->string("contact_name")->nullable();
+            $table->foreignId('contact_id')->nullable()->constrained('piplines')->onDelete('cascade');
             $table->string("email")->nullable();
             $table->string("phone_no")->nullable();
             $table->string("opportunity_name")->nullable();
@@ -31,6 +31,13 @@ return new class extends Migration
             $table->timestamp('last_status_changed_at')->nullable();
             $table->timestamp('last_stage_changed_at')->nullable();
             $table->boolean("is_opportunity_converted")->default(false);
+
+            $table->foreignId('pipline_id')->nullable()->constrained('piplines')->onDelete('cascade');
+            $table->string('source')->nullable();
+            $table->foreignId('industry_type_id')->nullable()->constrained('industry_types')->onDelete('cascade');
+            $table->foreignId('industry_id')->nullable()->constrained('industries')->onDelete('cascade');
+            $table->foreignId('interested_id')->nullable()->constrained('interested')->onDelete('cascade');
+            $table->string('priority')->nullable();
 
             $table->date('date')->nullable();
             $table->time('time')->nullable();

@@ -16,7 +16,6 @@ class OpportunityResource extends JsonResource
     {
         return [
             "id" => $this->id,
-            "contact_name" => $this->contact_name,
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "opportunity_name" => $this->opportunity_name,
@@ -38,6 +37,16 @@ class OpportunityResource extends JsonResource
             "meeting_location" => $this->meeting_location,
             "appointment_title" => $this->appointment_title,
 
+            // New fields
+            "pipline_id" => $this->pipline_id,
+            "contact_id" => $this->contact_id,
+            "source" => $this->source,
+            "industry_type_id" => $this->industry_type_id,
+            "industry_id" => $this->industry_id,
+            "interested_id" => $this->interested_id,
+            "priority" => $this->priority,
+            'attachments' => $this->attachments,
+
             'tags' => TagResource::collection(
                 $this->tags
             ),
@@ -55,6 +64,23 @@ class OpportunityResource extends JsonResource
             ),
             "follower" => new EmployeeResource(
                 $this->follower
+            ),
+
+            // New relationships
+            "pipline" => new PiplineResource(
+                $this->pipline
+            ),
+            "industryType" => new IndustryTypeResource(
+                $this->industryType
+            ),
+            "industry" => new IndustryResource(
+                $this->industry
+            ),
+            "interested" => new InterestedResource(
+                $this->interested
+            ),
+            "contact" => new ContactResource(
+                $this->contact
             ),
         ];
     }

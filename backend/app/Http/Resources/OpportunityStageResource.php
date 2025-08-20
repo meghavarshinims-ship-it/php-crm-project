@@ -17,7 +17,7 @@ class OpportunityStageResource extends JsonResource
         return [
             "id" => $this->id,
             "name" => $this->name,
-            "is_contact_stage" => $this->is_contact_stage,
+            // "is_contact_stage" => $this->is_contact_stage,
         ];
     }
 }

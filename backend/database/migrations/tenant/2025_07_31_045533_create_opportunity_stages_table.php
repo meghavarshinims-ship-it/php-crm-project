@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string("name")->nullable();
             $table->boolean("is_contact_stage")->default(false);
+            $table->foreignId('pipline_id')->nullable()->constrained('piplines')->onDelete('cascade');
             $table->defaultAuditColumns();
         });
     }
