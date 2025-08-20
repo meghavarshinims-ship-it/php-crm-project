@@ -1,0 +1,100 @@
+import { Button } from "@/components/ui/button"
+import { Download, ListFilter, Search, Settings } from "lucide-react"
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+// import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
+
+const TableToolbar = ({ selectedRowsData, type }: any) => {
+    console.log(selectedRowsData)
+    if (type === 'pipeline') {
+        return (
+            <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
+                <div className="flex items-center justify-between w-full">
+                    <Button variant="outline">
+                        <Search className="w-[24px] h-[24px] text-muted-foreground" />
+                    </Button>
+                    <div className="flex gap-2 items-center">
+                        <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    fillRule="evenodd"
+                                    clipRule="evenodd"
+                                    d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
+                                    fill="white"
+                                />
+                            </svg>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        )
+    } else {
+        return (
+            <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
+                <div className="flex items-center justify-between w-full">
+                    <Button variant="outline">
+                        <Search className="w-[24px] h-[24px] text-muted-foreground" />
+                    </Button>
+                    <div className="flex gap-2 items-center">
+                        <Select>
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Select a fruit" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    <SelectLabel>Fruits</SelectLabel>
+                                    <SelectItem value="apple">Apple</SelectItem>
+                                    <SelectItem value="banana">Banana</SelectItem>
+                                    <SelectItem value="blueberry">Blueberry</SelectItem>
+                                    <SelectItem value="grapes">Grapes</SelectItem>
+                                    <SelectItem value="pineapple">Pineapple</SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
+                        <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    fillRule="evenodd"
+                                    clipRule="evenodd"
+                                    d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
+                                    fill="white"
+                                />
+                            </svg>
+                        </Button>
+                        <Button variant="outline" size="icon" className='hover:bg-white hover:shadow' onClick={() => { }}>
+                            <Download className="w-[24px] h-[24px] text-muted-foreground" />
+                        </Button>
+                        {/* <FilterBlock /> */}
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                            <ListFilter className="w-[24px] h-[24px] text-muted-foreground" />
+                        </Button>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                            <Settings className="w-[24px] h-[24px] text-muted-foreground" />
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+}
+
+export default TableToolbar

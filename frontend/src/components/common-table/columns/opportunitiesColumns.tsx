@@ -1,0 +1,281 @@
+import { ColumnDef } from '@tanstack/react-table'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Opportunity, Pipeline } from '@/types/opportunities'
+import { PencilLine, Trash2 } from 'lucide-react'
+
+const fallBackColorClasses = [
+    'bg-[#7474CF] text-white',
+    'bg-[#06A8F3] text-white',
+    'bg-[#63D97D] text-white',
+    'bg-[#E57461] text-white',
+    'bg-[#D0B469] text-white',
+    'bg-[#4B80AF] text-white',
+    'bg-[#AF7E4B] text-white',
+]
+
+export const getOpportunitiesColumns = ({
+    selectedRows,
+    toggleRow,
+    allSelected,
+    toggleSelectAll,
+    setOpenShowAllTags,
+    setTagsData,
+    // setOpenDelete,
+    // navigate,
+    // identifier
+}: any): ColumnDef<Opportunity>[] => [
+        {
+            accessorKey: 'Opportunity Name',
+            header: () => (
+                <div className="flex items-center mt-1 ml-2 w-[250px]">
+                    <Checkbox
+                        checked={allSelected}
+                        onCheckedChange={toggleSelectAll}
+                        className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                    />
+                    <div
+                        className="pl-4 text-[#64676E] font-bold cursor-pointer flex items-center gap-1"
+                    >
+                        Opportunity Name
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => {
+                const opportunity = row.original
+                return (
+                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                        <Checkbox
+                            checked={!!selectedRows[opportunity.id]}
+                            onCheckedChange={() => toggleRow(opportunity)}
+                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                        />
+                        <Avatar>
+                            <AvatarImage src={opportunity.profile_picture} />
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="w-full text-wrap">
+                            <div className="font-bold">{opportunity.opportunity_name}</div>
+                            <div className="text-muted-foreground text-sm break-all">
+                                {opportunity.email}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            accessorKey: 'Contact',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Contact
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => {
+                const opportunity = row.original
+                return (
+                    <div className='flex items-center gap-2'>
+                        <Avatar className='w-6 h-6'>
+                            <AvatarImage src={opportunity.owner.profile_picture} />
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact_name.split('')[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="font-semibold text-[#64676E]">{opportunity.contact_name}</div>
+                    </div>
+                )
+            },
+        },
+        {
+            accessorKey: 'Stage',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Stage
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.opportunityStage.name}</div>
+            ),
+        },
+        {
+            accessorKey: 'Industry Type',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Industry Type
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.industry_type}</div>
+            ),
+        },
+        {
+            accessorKey: 'Status',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Status
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.opportunityStatus.status}</div>
+            ),
+        },
+        {
+            accessorKey: 'Opportunity Value',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Opportunity Value
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.opportunity_value}</div>
+            ),
+        },
+        {
+            accessorKey: 'Opportunity Owner',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Opportunity Owner
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => {
+                const opportunity = row.original.owner
+                return (
+                    <div className='flex items-center gap-2'>
+                        <Avatar className='w-6 h-6'>
+                            <AvatarImage src={opportunity.profile_picture} />
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.first_name.split('')[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="font-semibold text-[#64676E]">{opportunity.first_name + " " + opportunity.last_name}</div>
+                    </div>
+                )
+            },
+        },
+        {
+            accessorKey: 'tags',
+            header: () => (<div className="font-bold text-[#64676E]">Tags</div>),
+            cell: ({ row }) => {
+                const tags = row.original.tags
+                const colorClasses = [
+                    'bg-blue-100 text-[#30587B]',
+                    'bg-green-100 text-[#378C5F]',
+                    'bg-red-100 text-[#8C1F0F]',
+                ]
+
+                return (
+                    <div className="space-x-1 flex items-center">
+                        {tags.slice(0, 3).map((tag, i) => (
+                            <span
+                                key={tag.id}
+                                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+                            >
+                                <span className="pr-1 text-lg scale-[1.2]">•</span>
+                                <span className="font-semibold text-xs">{tag.name}</span>
+                            </span>
+                        )
+                        )}
+                        {tags.length > 3 && (
+                            <span
+                                className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
+                                onClick={() => {
+                                    setOpenShowAllTags(true)
+                                    setTagsData(tags)
+                                }}
+                            >
+                                +{tags.length - 3}
+                            </span>
+                        )}
+                    </div>
+                )
+            },
+        }
+    ]
+
+export const getPipelineColumns = ({
+    selectedRows,
+    toggleRow,
+    allSelected,
+    toggleSelectAll
+}: any): ColumnDef<Pipeline>[] => [
+        {
+            accessorKey: 'Name',
+            header: () => (
+                <div className="flex items-center mt-1 ml-2 w-[250px]">
+                    <Checkbox
+                        checked={allSelected}
+                        onCheckedChange={toggleSelectAll}
+                        className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                    />
+                    <div
+                        className="pl-4 text-[#64676E] font-bold cursor-pointer flex items-center gap-1"
+                    >
+                        Name
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => {
+                const pipeline = row.original
+                return (
+                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                        <Checkbox
+                            checked={!!selectedRows[pipeline.id]}
+                            onCheckedChange={() => toggleRow(pipeline)}
+                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                        />
+                        <Avatar>
+                            <AvatarImage src={pipeline.profile_picture} />
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="w-full text-wrap">
+                            <div className="font-bold">{pipeline.name}</div>
+                            {/* <div className="text-muted-foreground text-sm break-all">
+                                {opportunity.email}
+                            </div> */}
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            accessorKey: 'Action',
+            header: () => (
+                <div
+                    className="font-bold text-[#64676E] cursor-pointer"
+                >
+                    <div className="flex items-center gap-1">
+                        Action
+                    </div>
+                </div>
+            ),
+            cell: ({ row }) => {
+                const pipeline = row.original
+                return (
+                    <div className='flex items-center gap-4'>
+                        <PencilLine className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => {console.log(pipeline) }} />
+                        <Trash2 className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { }} />
+                    </div>
+                )
+            },
+        }
+    ]
