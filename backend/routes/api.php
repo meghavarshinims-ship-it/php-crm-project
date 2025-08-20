@@ -75,6 +75,7 @@ Route::prefix('v1')->group(function () {
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
+        Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
