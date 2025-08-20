@@ -953,7 +953,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
         fetchAllTasks()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
-        <div className="rounded-xl border p-2 shadow-sm min-h-[80vh] max-h-auto flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);

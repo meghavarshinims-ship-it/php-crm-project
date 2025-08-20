@@ -1,4 +1,4 @@
-import { Command } from 'lucide-react'
+import { Command, Users2 } from 'lucide-react'
 
 import { type SidebarData } from '../types'
 import {
@@ -57,6 +57,11 @@ export function getSidebarData(identifier: any): SidebarData {
             title: "Contact",
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
+          },
+          {
+            title: "Opportunities",
+            url: `/${identifier}/opportunities`,
+            icon: Users2,
           },
           {
             title: "Manage Employee",

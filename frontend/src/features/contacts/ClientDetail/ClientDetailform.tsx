@@ -862,7 +862,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     };
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <img src="/images/clientdetail/clientprofile.jpg" alt="avatar" className="w-12 h-12 rounded-full object-cover" />
                 <div>
