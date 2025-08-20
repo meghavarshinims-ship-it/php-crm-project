@@ -33,6 +33,13 @@ class EmployeeController extends Controller
         }, ApiResponseMessage::EMPLOYEE_CREATED, 201);
     }
 
+    public function show(Request $request, $id)
+    {
+        return ApiResponse::send(function () use ($id) {
+            return $this->employeeService->show($id);
+        });
+    }
+
     public function update(EmployeeRequest $request, $id)
     {
         return ApiResponse::send(function () use ($request, $id) {

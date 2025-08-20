@@ -24,6 +24,15 @@ class EmployeeService
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 
+    public function show($id)
+    {
+        $employee = Employee::find($id);
+
+        $employee->load(["calendar","language"]);
+
+        return $employee;
+    }
+
     /**
      * Create a new employee with related data and business logic.
      */
