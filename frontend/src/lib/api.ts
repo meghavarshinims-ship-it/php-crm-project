@@ -15,7 +15,7 @@ export interface User {
   id: number
   name: string
   email: string
-  role: string
+  role: any
   permissions: string[]
 }
 
@@ -80,23 +80,23 @@ axios.interceptors.request.use(
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`
     }
-    
+
     // Add CSRF token
     const csrfToken = getCsrfToken()
     if (csrfToken) {
       config.headers['X-XSRF-TOKEN'] = csrfToken
     }
-    
+
     // Ensure proper headers
     config.headers['Accept'] = 'application/json'
-      if (!(config.data instanceof FormData)) {
+    if (!(config.data instanceof FormData)) {
       config.headers['Content-Type'] = 'application/json';
     } else {
       // If data is FormData, remove Content-Type so Axios sets it automatically with boundary
       delete config.headers['Content-Type'];
     }
 
-    
+
     return config
   },
   (error) => Promise.reject(error)
@@ -111,7 +111,7 @@ axios.interceptors.response.use(
       localStorage.removeItem('user_data')
       localStorage.removeItem('company_data')
     }
-    
+
     return Promise.reject(error)
   }
 )
@@ -121,29 +121,29 @@ export const api = {
   // Authentication endpoints
   auth: {
     // Get CSRF cookie before making authenticated requests
-    getCsrfCookie: (): Promise<AxiosResponse> => 
+    getCsrfCookie: (): Promise<AxiosResponse> =>
       axios.get('/sanctum/csrf-cookie'),
-    
+
     // Login user
     login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('v1/auth/login', credentials),
-    
+
     // Logout user
     logout: (): Promise<AxiosResponse> =>
       axios.post('v1/auth/logout'),
-    
+
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('v1/companies/register', data),
   },
-  
+
   // Company endpoints
   company: {
     // Check if subdomain is available
     checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
       axios.get(`v1/companies/check-identifier/${subdomain}`),
   },
-  
+
   // Generic API call helper
   call: <T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, data?: any): Promise<AxiosResponse<T>> =>
     axios({
@@ -159,25 +159,25 @@ export function handleApiError(error: any): string {
     // Network error
     return 'Unable to connect to server. Please check your internet connection and try again.'
   }
-  
+
   const { status, data } = error.response
-  
+
   switch (status) {
     case 400:
       return data?.message || 'Bad request. Please check your input.'
-    
+
     case 401:
       return data?.message || 'Invalid credentials. Please check your email and password.'
-    
+
     case 403:
       return 'You do not have permission to perform this action.'
-    
+
     case 404:
       return 'The requested resource was not found.'
-    
+
     case 419:
       return 'Your session has expired. Please refresh the page and try again.'
-    
+
     case 422:
       // Laravel validation errors
       if (data?.errors) {
@@ -185,16 +185,16 @@ export function handleApiError(error: any): string {
         return Array.isArray(firstError) ? firstError[0] : String(firstError)
       }
       return data?.message || 'Validation failed. Please check your input.'
-    
+
     case 429:
       return 'Too many requests. Please wait a moment and try again.'
-    
+
     case 500:
       return 'Server error. Please try again later or contact support.'
-    
+
     case 503:
       return 'Service temporarily unavailable. Please try again later.'
-    
+
     default:
       return data?.message || `An error occurred (${status}). Please try again.`
   }
@@ -218,15 +218,15 @@ export function formatValidationErrors(error: any): Record<string, string> {
   if (!isValidationError(error) || !error.response?.data?.errors) {
     return {}
   }
-  
+
   const errors: Record<string, string> = {}
   const apiErrors = error.response.data.errors
-  
+
   for (const [field, messages] of Object.entries(apiErrors)) {
     if (Array.isArray(messages) && messages.length > 0) {
       errors[field] = messages[0]
     }
   }
-  
+
   return errors
 }
