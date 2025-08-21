@@ -11,14 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('notes', function (Blueprint $table) {
+        Schema::create('follow_ups', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('agent_id')->nullable();
-            $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
-            $table->mediumText('note')->nullable();
+            $table->string("name")->nullable();
             $table->defaultAuditColumns();
-
-            $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');
         });
     }
 
@@ -27,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('notes');
+        Schema::dropIfExists('follow_ups');
     }
 };

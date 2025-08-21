@@ -34,6 +34,11 @@ class Note extends Model implements AuditableContract
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
 
+    public function opportunity()
+    {
+        return $this->belongsTo(Opportunity::class);
+    }
+
     public function contact()
     {
         return $this->belongsTo(Contact::class);

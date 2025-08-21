@@ -44,6 +44,11 @@ class Task extends Model implements AuditableContract
         return $this->belongsTo(Contact::class);
     }
 
+    public function opportunity()
+    {
+        return $this->belongsTo(Opportunity::class);
+    }
+
     public function agent()
     {
         return $this->belongsTo(Employee::class, "agent_id");
