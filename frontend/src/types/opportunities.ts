@@ -1,0 +1,34 @@
+export interface Opportunity {
+    id: number
+    opportunity_name: string
+    email: string
+    owner: {
+        name: string
+        avatar: string
+        profile_picture: string
+        last_name: string
+        first_name: string
+    }
+    status: string
+    contact_name: string
+    industry_type: string
+    opportunity_value: string
+    profile_picture: string
+    opportunityStatus: {
+        id: number
+        status: string
+    }
+    opportunityStage: {
+        id: number
+        name: string
+    }
+    tags: {
+        id: number
+        name: string
+    }[]
+}
+export interface Pipeline {
+    id: number
+    name: string
+    profile_picture: string
+}

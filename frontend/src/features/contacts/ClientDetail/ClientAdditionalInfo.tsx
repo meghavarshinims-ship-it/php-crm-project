@@ -121,9 +121,7 @@ type Message = {
 }
 
 type ChatSectionProps = {
-    title: string;
     isWhatsApp: boolean;
-    onClose: () => void;
     initialMessages: Message[];
     contactId: number;
 }
@@ -163,7 +161,7 @@ function LoaderComp() {
         </div>
     );
 }
-function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }: ChatSectionProps) {
+function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProps) {
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromNumber, setFromNumber] = useState<string | null>(null)
@@ -175,7 +173,10 @@ function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }:
     const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-
+    const SMSfromNumbersArray = ["+12183046617"]
+    const SMStoNumbersArray = ["+919019095749"]
+    const WHATSAPPfromNumbersArray = ["+14155238886"]
+    const WHATSAPPtoNumbersArray = ["+918105231859"]
     const handleEmojiClick = (emoji: string) => {
         setInput(input + emoji);
     };
@@ -260,7 +261,7 @@ function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }:
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {["+12183046617", "+1234567890"].map((num) => (
+                            {(isWhatsApp ? WHATSAPPfromNumbersArray : SMSfromNumbersArray).map((num) => (
                                 <span
                                     key={num}
                                     onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
@@ -291,7 +292,7 @@ function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }:
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {["+919019095749", "+919876543210"].map((num) => (
+                            {(isWhatsApp ? WHATSAPPtoNumbersArray : SMStoNumbersArray).map((num) => (
                                 <span
                                     key={num}
                                     onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
@@ -309,7 +310,7 @@ function ChatSection({ title, isWhatsApp, onClose, initialMessages, contactId }:
                 {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
 
                 <div className="flex justify-center text-xs text-gray-400">Today</div>
-                {messages.length === 0 ? <LoaderComp /> : messages.map((msg) => {
+                {messages.length === 0 && initialMessages.length > 0 ? <LoaderComp /> : messages.map((msg) => {
                     const isMe = msg.sender === 'me';
                     return (
                         <div
@@ -952,7 +953,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
         fetchAllTasks()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-full flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
@@ -993,7 +994,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     {activeTab === "chat" ? (
-                        <span className="text-black text-lg font-medium">Text</span>
+                        <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
                     ) : (
                         <Button
                             variant="outline"
@@ -1077,18 +1078,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
                     <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                         {showTextChat && (
                             <ChatSection
-                                title="Text"
                                 isWhatsApp={false}
-                                onClose={() => setShowTextChat(false)}
                                 initialMessages={messageLogsData}
                                 contactId={contactId}
                             />
                         )}
                         {showWhatsAppChat && (
                             <ChatSection
-                                title="Text"
                                 isWhatsApp={true}
-                                onClose={() => setShowWhatsAppChat(false)}
                                 initialMessages={messageLogsData}
                                 contactId={contactId}
                             />

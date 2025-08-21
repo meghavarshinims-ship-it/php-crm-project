@@ -38,6 +38,7 @@ import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$i
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
@@ -220,6 +221,13 @@ const IdentifierAuthenticatedSettingsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunitiesIndexRoute =
+  IdentifierAuthenticatedOpportunitiesIndexImport.update({
+    id: '/opportunities/',
+    path: '/opportunities/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
 const IdentifierAuthenticatedHelpCenterIndexRoute =
@@ -609,6 +617,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/opportunities/': {
+      id: '/$identifier/_authenticated/opportunities/'
+      path: '/opportunities'
+      fullPath: '/$identifier/opportunities'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/settings/': {
       id: '/$identifier/_authenticated/settings/'
       path: '/'
@@ -674,6 +689,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
 }
@@ -701,6 +717,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
       IdentifierAuthenticatedHelpCenterIndexRoute,
+    IdentifierAuthenticatedOpportunitiesIndexRoute:
+      IdentifierAuthenticatedOpportunitiesIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
@@ -830,6 +848,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
@@ -870,6 +889,7 @@ export interface FileRoutesByTo {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
@@ -916,6 +936,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
@@ -961,6 +982,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/opportunities'
     | '/$identifier/settings/'
     | '/$identifier/tasks'
     | '/$identifier/users'
@@ -1000,6 +1022,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/opportunities'
     | '/$identifier/settings'
     | '/$identifier/tasks'
     | '/$identifier/users'
@@ -1044,6 +1067,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
+    | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
@@ -1124,6 +1148,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
+        "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/tasks/",
         "/$identifier/_authenticated/users/"
       ]
@@ -1283,6 +1308,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/help-center/": {
       "filePath": "$identifier/_authenticated/help-center/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/": {
+      "filePath": "$identifier/_authenticated/opportunities/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/settings/": {
