@@ -109,14 +109,14 @@ function AppointmentsCards({ contactId }: any) {
                                 </div>
                             </div>
                             <div className="flex items-center justify-start">
-                                <div className="flex items-center gap-3 justify-start">
+                                <div className="flex items-center gap-3 justify-start flex-wrap md:flex-nowrap">
                                     <div className="flex items-center gap-1">
                                         <img src={selectCalendar} alt="" className="w-4 h-4" />
                                         <p>{item.formatted_date}</p>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <img src={timerIcon} alt="" className="w-4 h-4" />
-                                        <p>{item.formatted_time}</p>
+                                        <p className="whitespace-nowrap">{item.formatted_time}</p>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <img src={locationIcon} alt="" className="w-4 h-4" />

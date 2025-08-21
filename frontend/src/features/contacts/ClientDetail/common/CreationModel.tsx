@@ -200,7 +200,12 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     )
 }
 
-const TaskModel = ({ contact_id }: { contact_id: number }) => {
+type TaskModelProps = {
+    contact_id: number;
+    profileData: any;
+};
+
+const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
@@ -270,9 +275,13 @@ const TaskModel = ({ contact_id }: { contact_id: number }) => {
             {/* Here add the toolbar section for editing text. */}
             <div className="flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
+                    {/* <div className="flex items-center gap-2">
                         <img src={profileIcon} alt="" className="h-4 w-4" />
                         <p className="font-semibold">Jerry Helfer</p>
+                    </div> */}
+                    <div className="flex items-center gap-2">
+                        <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
+                        <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
                     </div>
                     <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
                         <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
@@ -324,13 +333,15 @@ const TaskModel = ({ contact_id }: { contact_id: number }) => {
     )
 }
 
-const CreationModel = ({ mode }: any) => {
+const CreationModel = ({ mode, profileData }: any) => {
+    console.log("profileData profile", profileData);
+
     const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     return (
         <Card>
             {mode === "email" && <EmailModel contact_id={id} />}
             {mode === "notes" && <NotesModel contact_id={id} />}
-            {mode === "task" && <TaskModel contact_id={id} />}
+            {mode === "task" && <TaskModel contact_id={id} profileData={profileData} />}
         </Card>
     )
 }

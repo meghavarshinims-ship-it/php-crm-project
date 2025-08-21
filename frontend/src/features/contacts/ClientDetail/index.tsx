@@ -8,15 +8,21 @@ import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
 
-type TabKey = "call" | "chat" | "email" | "notes" | "task";
+type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
+
 function ClientDetail() {
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
 
-  const toggleActivity = () => {
-    setShowActivity(!showActivity);
-  };
+  const [profileData, setProfileData] = useState<{ name: string, profileUrl: string }>({
+    name: '',
+    profileUrl: ''
+  });
+  console.log("profileData index", profileData);
+
+
+  const toggleActivity = () => setShowActivity(!showActivity);
 
   return (
     <>
@@ -34,17 +40,17 @@ function ClientDetail() {
             <div className="col-span-full flex justify-between items-center mb-4 lg:hidden">
               <AlignJustify />
               <div className="flex items-center gap-4">
-                <img src="/images/ClientInfoIcons/calendar06.svg" alt="calender" className="cursor-pointer transition-colors" />
-                <img src="/images/ClientInfoIcons/clockforward.svg" alt="clockForward" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />
+                <img src="/images/ClientInfoIcons/calendar06.svg" alt="calendar" className="cursor-pointer transition-colors" />
+                <img src="/images/ClientInfoIcons/clockforward.svg" alt="clock" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />
               </div>
             </div>
 
             <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
-              <Clientdetailform contactId={id} setActiveTab={setActiveTab} />
+              <Clientdetailform contactId={id} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
             <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
-              <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} />
+              <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
             </div>
 
             <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">
@@ -56,10 +62,7 @@ function ClientDetail() {
             <div className="fixed inset-0 bg-black bg-opacity-30 z-50 lg:hidden">
               <div className="absolute inset-4 bg-white rounded-lg shadow-xl flex flex-col">
                 <div className="flex justify-end p-4 border-b">
-                  <X
-                    className="cursor-pointer hover:text-red-600 transition-colors"
-                    onClick={toggleActivity}
-                  />
+                  <X className="cursor-pointer hover:text-red-600" onClick={toggleActivity} />
                 </div>
                 <div className="flex-1 overflow-y-auto p-4">
                   <ClientActivity />

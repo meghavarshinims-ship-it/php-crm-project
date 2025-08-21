@@ -229,7 +229,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     };
 
     useEffect(() => {
-        setMessages(initialMessages);
+        // setMessages(initialMessages);
+        setMessages([...initialMessages].reverse());
     }, [initialMessages]);
     return (
         <>
@@ -828,7 +829,7 @@ type IconConfig = {
     type: "image" | "component";
 }
 
-function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
+function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
@@ -953,7 +954,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
         fetchAllTasks()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm min-h-[80vh] max-h-auto flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
@@ -1134,7 +1135,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab }: any) {
                     <div className="flex-1  pr-1" >
                         <div className="flex flex-col gap-4">
 
-                            {showCreationModel && <CreationModel mode={activeTab} />}
+                            {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
 
                             <div className="space-y-6">
                                 {Object.entries(taskData).map(([monthYear, tasks]) => (
