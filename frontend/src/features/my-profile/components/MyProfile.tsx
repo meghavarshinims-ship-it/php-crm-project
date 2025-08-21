@@ -4,7 +4,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import SignatureEditor from "@/components/ui/SignatureEditor";
 import { useContactStore } from "@/stores/contactStore";
 import { calender, language, profile } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
@@ -28,7 +27,6 @@ const MyProfile = () => {
     const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
     const [toggleIncludeSignatureEnabled, setToggleIncludeSignatureEnabled] = useState<boolean>(false);
-    const [date, setDate] = useState<Date | undefined>(new Date());
     const [languages, setLanguages] = useState<language[]>([]);
     const [selectedLanguage, setSelectedLanguage] = useState<language | null>(null);
     const [calendars, setCalendars] = useState<calender[]>([]);
