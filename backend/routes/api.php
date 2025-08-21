@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\IndustryTypeController;
 use App\Http\Controllers\Api\InterestedController;
+use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
@@ -391,6 +392,10 @@ Route::prefix('v1')->group(function () {
         // Interested
         //----------------------------------
         Route::apiResource("interested", InterestedController::class);
+
+        // Follow Ups
+        //----------------------------------
+        Route::apiResource("follow-ups", FollowUpController::class);
 
         // Delete Opportunity Attachments
         //----------------------------------

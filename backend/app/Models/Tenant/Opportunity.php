@@ -140,6 +140,11 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         return $this->belongsTo(Interested::class);
     }
 
+    public function followUp()
+    {
+        return $this->belongsTo(FollowUp::class, "follow_up_id");
+    }
+
     public function contact()
     {
         return $this->belongsTo(Contact::class);

@@ -44,6 +44,7 @@ class OpportunityResource extends JsonResource
             "industry_type_id" => $this->industry_type_id,
             "industry_id" => $this->industry_id,
             "interested_id" => $this->interested_id,
+            "follow_up_id" => $this->follow_up_id,
             "priority" => $this->priority,
             'attachments' => $this->attachments,
 
@@ -78,6 +79,9 @@ class OpportunityResource extends JsonResource
             ),
             "interested" => new InterestedResource(
                 $this->interested
+            ),
+            "followUp" => new FollowUpResource(
+                $this->followUp
             ),
             "contact" => new ContactResource(
                 $this->contact

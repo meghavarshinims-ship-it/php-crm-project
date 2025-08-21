@@ -78,6 +78,7 @@ class OpportunityRequest extends FormRequest
             "industry_type_id" => ["nullable", Rule::exists("tenant.industry_types", "id")->whereNull("deleted_at")],
             "industry_id" => ["nullable", Rule::exists("tenant.industries", "id")->whereNull("deleted_at")],
             "interested_id" => ["nullable", Rule::exists("tenant.interested", "id")->whereNull("deleted_at")],
+            "follow_up_id" => ["nullable", Rule::exists("tenant.follow_ups", "id")->whereNull("deleted_at")],
             "priority" => ["nullable", Rule::in([
                 PriorityEnum::PRIORITY_HIGH,
                 PriorityEnum::PRIORITY_MEDIUM,

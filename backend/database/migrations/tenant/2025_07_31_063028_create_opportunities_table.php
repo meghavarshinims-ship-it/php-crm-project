@@ -37,6 +37,7 @@ return new class extends Migration
             $table->foreignId('industry_type_id')->nullable()->constrained('industry_types')->onDelete('cascade');
             $table->foreignId('industry_id')->nullable()->constrained('industries')->onDelete('cascade');
             $table->foreignId('interested_id')->nullable()->constrained('interested')->onDelete('cascade');
+            $table->foreignId('follow_up_id')->nullable()->constrained('follow_ups')->onDelete('cascade');
             $table->string('priority')->nullable();
 
             $table->date('date')->nullable();
