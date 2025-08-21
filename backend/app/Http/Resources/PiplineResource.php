@@ -17,6 +17,10 @@ class PiplineResource extends JsonResource
         return [
             "id" => $this->id,
             "name" => $this->name,
+
+            "stages" => OpportunityStageResource::collection(
+                $this->stages
+            )
         ];
     }
 }

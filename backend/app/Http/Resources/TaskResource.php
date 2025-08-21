@@ -20,6 +20,8 @@ class TaskResource extends JsonResource
             "description" => $this->description,
             "status" => $this->status,
             "start_date" => $this->start_date,
+            "opportunity_id" => $this->opportunity_id,
+            "contact_id" => $this->contact_id,
             "formatted_start_date" => $this->start_date->format("d/m/Y"),
             "due_date" => $this->due_date,
             "formatted_due_date" => $this->due_date->format("d/m/Y"),
@@ -31,6 +33,10 @@ class TaskResource extends JsonResource
             "contact" => new ContactResource(
                 $this->contact
             ),
+
+            // "opportunity" => new OpportunityResource(
+            //     $this->opportunity
+            // )
         ];
     }
 }

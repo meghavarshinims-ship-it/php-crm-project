@@ -24,12 +24,21 @@ class OpportunityStageBuilder extends Builder
         });
     }
 
+    public function wherePipline($piplineId)
+    {
+        return $this->where('pipline_id', $piplineId);
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
 
         if ($filters->has('name')) {
             $this->whereName($filters->get('name'));
+        }
+
+        if ($filters->has('pipline_id')) {
+            $this->wherePipline($filters->get('pipline_id'));
         }
 
         return $this;

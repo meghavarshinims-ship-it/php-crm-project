@@ -17,13 +17,22 @@ class NotesController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $notes = Note::applyFilters($request->all())
-            ->where("contact_id", $request->contact_id)
-            ->paginateData($limit);
+        $query = Note::applyFilters($request->all())
+            ->when($request->contact_id, function ($q, $contactId) {
+                $q->where('contact_id', $contactId);
+            })
+            ->when($request->opportunity_id && !$request->contact_id, function ($q, $opportunityId) {
+                $q->where('opportunity_id', $opportunityId);
+            });
 
-        $notes = NoteResource::collection($notes);
+        // if neither contact_id nor opportunity_id is provided → return empty
+        if (!$request->contact_id && !$request->opportunity_id) {
+            return apiResponse(200, "Notes retrieved successfully", NoteResource::collection(collect([])));
+        }
 
-        return apiResponse(200, "Notes retrived successfully", $notes);
+        $notes = $query->paginateData($limit);
+
+        return apiResponse(200, "Notes retrieved successfully", NoteResource::collection($notes));
     }
 
     /**

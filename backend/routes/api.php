@@ -26,11 +26,16 @@ use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\HomeRequirementController;
+use App\Http\Controllers\Api\IndustryController;
+use App\Http\Controllers\Api\IndustryTypeController;
+use App\Http\Controllers\Api\InterestedController;
+use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\OpportunititesExportController;
+use App\Http\Controllers\Api\OpportunityAttachmentsController;
 use App\Http\Controllers\Api\OpportunityController;
 use App\Http\Controllers\Api\OpportunityImportController;
 use App\Http\Controllers\Api\OpportunityStageController;
@@ -294,15 +299,20 @@ Route::prefix('v1')->group(function () {
 
         // opportunity Stages
         //----------------------------------
-        Route::apiResource("opportunity-stages", OpportunityStageController::class);
+        Route::apiResource("opportunity-stages", OpportunityStageController::class)
+            ->except(["store", "update"]);
 
         // opportunity Statuses
         //----------------------------------
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
 
         // Opportunities
-        //----------------------------------
+        //----------------------------------    
         Route::apiResource("opportunities", OpportunityController::class);
+
+        // Update Opportunity
+        //----------------------------------
+        // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
 
         // Reorder Opportunities
         //----------------------------------
@@ -371,6 +381,26 @@ Route::prefix('v1')->group(function () {
         // Home Requirements
         //----------------------------------
         Route::apiResource("home-requirements", HomeRequirementController::class);
+
+        // Industry Types
+        //----------------------------------
+        Route::apiResource("industry-types", IndustryTypeController::class);
+
+        // Industries
+        //----------------------------------
+        Route::apiResource("industries", IndustryController::class);
+
+        // Interested
+        //----------------------------------
+        Route::apiResource("interested", InterestedController::class);
+
+        // Follow Ups
+        //----------------------------------
+        Route::apiResource("follow-ups", FollowUpController::class);
+
+        // Delete Opportunity Attachments
+        //----------------------------------
+        Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
     });
 });
 // Handle preflight requests

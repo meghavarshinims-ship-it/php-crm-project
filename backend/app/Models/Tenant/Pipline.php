@@ -19,6 +19,11 @@ class Pipline extends Model implements AuditableContract
         "id"
     ];
 
+    public function stages()
+    {
+        return $this->hasMany(OpportunityStage::class, "pipline_id");
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         // Switch connection dynamically if not already switched
@@ -29,11 +34,43 @@ class Pipline extends Model implements AuditableContract
 
     public static function createFromRequest(PiplineRequest $request)
     {
-        return self::create($request->validated());
+        $pipline = self::create($request->getPiplinePayload());
+
+        $stages = $request->get("stages");
+
+        if ($stages) {
+            foreach ($stages as $stage) {
+                $stage = trim((string) $stage);
+
+                $pipline->stages()->create([
+                    "name" => $stage
+                ]);
+            }
+        }
+
+        return $pipline;
     }
 
     public function updateFromRequest(PiplineRequest $request)
     {
-        return $this->update($request->validated());
+        $this->update($request->getPiplinePayload());
+
+        $stages = $request->get("stages");
+
+        if ($stages) {
+            foreach ($stages as $requestStage) {
+                $stage = OpportunityStage::where("pipline_id", $this->id)
+                    ->where("id", $requestStage["id"])
+                    ->first();
+
+                if ($stage) {
+                    $stage->update([
+                        "name" => $requestStage["name"]
+                    ]);
+                }
+            }
+        }
+
+        return $this;
     }
 }

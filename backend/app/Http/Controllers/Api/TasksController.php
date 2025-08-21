@@ -17,9 +17,18 @@ class TasksController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $tasks = Task::applyFilters($request->all())
-            ->where("contact_id", $request->contact_id)
-            ->paginateData($limit);
+        $query = Task::applyFilters($request->all());
+
+        if ($request->filled('contact_id')) {
+            $query->where('contact_id', $request->contact_id);
+        } elseif ($request->filled('opportunity_id')) {
+            $query->where('opportunity_id', $request->opportunity_id);
+        } else {
+            // return empty paginated data
+            return apiResponse(200, "Tasks retrieved successfully", TaskResource::collection(collect([])));
+        }
+
+        $tasks = $query->paginateData($limit);
 
         $tasks = TaskResource::collection($tasks);
 

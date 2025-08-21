@@ -9,15 +9,23 @@ use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Opportunity extends Model implements AuditableContract
+class Opportunity extends Model implements HasMedia, AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable;
+    use SoftDeletes, AuditableFieldsTrait, Auditable, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
     protected $guarded = [
         "id"
+    ];
+
+    protected $casts = [
+        'date' => 'date',
+        "time" => "datetime:H:i"
     ];
 
     public static function booted()
@@ -56,6 +64,31 @@ class Opportunity extends Model implements AuditableContract
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments');
+    }
+
+    public function getAttachmentsAttribute()
+    {
+        $data = $this->getMedia('attachments');
+
+        $attachments = [];
+
+        foreach ($data as $key => $document) {
+            $attachments[$key]['id'] = $document->id;
+            $attachments[$key]['type'] = $document->mime_type;
+            $attachments[$key]['file_name'] = $document->file_name;
+            $attachments[$key]['name'] = $document->name;
+            $attachments[$key]['order_column'] = $document->order_column;
+            $attachments[$key]['url'] = $document->getUrl();
+        }
+
+        return array_values(Arr::sort($attachments, function ($value) {
+            return $value['order_column'];
+        }));
+    }
+
     public function tags()
     {
         return $this->belongsToMany(Tag::class, 'opportunity_tag', "opportunity_id", "tag_id");
@@ -76,9 +109,45 @@ class Opportunity extends Model implements AuditableContract
         return $this->belongsTo(Employee::class, "owner_id");
     }
 
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
     public function follower()
     {
         return $this->belongsTo(Employee::class, "follower_id");
+    }
+
+    // New relationships
+    public function pipline()
+    {
+        return $this->belongsTo(Pipline::class);
+    }
+
+    public function industryType()
+    {
+        return $this->belongsTo(IndustryType::class);
+    }
+
+    public function industry()
+    {
+        return $this->belongsTo(Industry::class);
+    }
+
+    public function interested()
+    {
+        return $this->belongsTo(Interested::class);
+    }
+
+    public function followUp()
+    {
+        return $this->belongsTo(FollowUp::class, "follow_up_id");
+    }
+
+    public function contact()
+    {
+        return $this->belongsTo(Contact::class);
     }
 
     public static function createFromRequest(OpportunityRequest $request)
@@ -94,23 +163,21 @@ class Opportunity extends Model implements AuditableContract
     {
         $this->update($request->getOpportunityPayload());
 
-        $this->tags()->sync($request->tags);
+        $contact = Contact::find($request->contact_id);
 
-        if ($this->opportunityStage->is_contact_stage && !$this->is_opportunity_converted) {
-            $contact = Contact::create([
-                "first_name" => $this->contact_name,
-                "last_name" => $this->opportunity_name,
-                "email" => $this->email,
-                "phone_no" => $this->phone_no,
-                "agent_id" => $this->owner_id ?? $request->user()->id,
-            ]);
+        $contact->update([
+            "email" => $request->email ?? $contact->email,
+            "phone_no" => $request->phone_no ?? $contact->phone_no
+        ]);
 
-            $contact->tags()->sync($this->tags->pluck('id')->toArray());
-
-            $this->update([
-                "is_opportunity_converted" => true
-            ]);
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $this->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
         }
+
+        $this->tags()->sync($request->tags);
 
         return $this;
     }

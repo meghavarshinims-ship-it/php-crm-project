@@ -20,6 +20,7 @@ return new class extends Migration
             $table->dateTime("due_date")->nullable();
             $table->unsignedBigInteger('agent_id')->nullable();
             $table->foreignId('contact_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignId('opportunity_id')->nullable()->constrained()->onDelete('cascade');
             $table->defaultAuditColumns();
 
             $table->foreign('agent_id')->references('id')->on('employees')->onDelete('cascade');

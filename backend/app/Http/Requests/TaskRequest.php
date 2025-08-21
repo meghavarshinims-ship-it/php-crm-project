@@ -25,8 +25,12 @@ class TaskRequest extends FormRequest
     {
         return [
             "contact_id" => [
-                "required",
+                "required_without:opportunity_id",
                 Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")
+            ],
+            "opportunity_id" => [
+                "required_without:contact_id",
+                Rule::exists("tenant.opportunities", "id")->whereNull("deleted_at")
             ],
             "title" => [
                 "required",

@@ -33,6 +33,11 @@ class OpportunityStage extends Model implements AuditableContract
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
 
+    public function pipline()
+    {
+        return $this->belongsTo(Pipline::class, "pipline_id");
+    }
+
     public static function createFromRequest(OpportunityStageRequest $request)
     {
         $data = $request->validated();
