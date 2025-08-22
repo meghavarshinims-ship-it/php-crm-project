@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import { getContactsBId, getHomeRequirements, updateContactsBId } from '@/api/contact';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
+import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 
 interface ContactFormValues {
     username: string;
@@ -516,7 +517,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     </div>
 );
 
-function Clientdetailform({ contactId, setActiveTab }: any) {
+function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [collapsed, setCollapsed] = useState(false);
     const [collapsedAll, setCollapsedAll] = useState(false);
     const [collapsedTwo, setCollapsedTwo] = useState(true);
@@ -528,6 +529,10 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     //api data fetching
     const [countryOptions, setCountryOptions] = useState<SelectOption[]>([]);
     const [stateOptions, setStateOptions] = useState<SelectOption[]>([]);
+    const [contact, setContact] = useState<any>(null);
+    const [openShowAllTags, setOpenShowAllTags] = useState(false);
+
+
     // const [cityOptions, setCityOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
     // const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
     const [homeRequirementOptions, setHomeRequirementOptions] = useState<SelectOption[]>([]);
@@ -587,6 +592,12 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                     getContactsBId(contactId),
                     getHomeRequirements()
                 ]);
+                setContact(contact);
+                if (contact?.first_name || contact?.last_name) {
+                    const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
+                    const profileUrl = contact?.profile || "/images/clientdetail/clientprofile.jpg";
+                    setProfileData({ name: fullName, profileUrl });
+                }
 
                 const homeRequirementOptions = homeReqList.map((req: any) => ({
                     value: String(req.id),
@@ -675,7 +686,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                     }));
 
                     setTagOptions(tagOpts);
-                    form.setValue('tags', contact.tags.map((t:any) => String(t.id)));
+                    form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
                 }
                 // if (contact.tags?.length) {
                 //     const tagOpts = contact.tags.map((t: any) => ({
@@ -744,7 +755,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
 
     // Handle form submission
     const onSubmit = async (data: ContactFormValues) => {
-        if(!Array.isArray(data.tags)) {
+        if (!Array.isArray(data.tags)) {
             data.tags = [data.tags];
         }
         setIsSubmitting(true);
@@ -821,9 +832,10 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     type TabKey = "call" | "chat" | "email" | "notes" | "task";
     interface IconsRowProps {
         setActiveTab: (tab: TabKey) => void;
+        setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
     }
 
-    const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab }) => {
+    const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
         return (
             <>
                 {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
@@ -832,7 +844,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                             <img
                                 src="/images/clientdetail/folder.svg"
                                 alt="folder"
-                                className="w-4\ h-4 cursor-pointer"
+                                className="w-4 h-4 cursor-pointer"
                             />
                         ) : (
                             <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
@@ -851,6 +863,7 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                                         break;
                                     case Tag:
                                         // setActiveTab("task");
+                                        setOpenShowAllTags(true);
                                         break;
                                 }
                             }} />
@@ -864,13 +877,21 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
-                <img src="/images/clientdetail/clientprofile.jpg" alt="avatar" className="w-12 h-12 rounded-full object-cover" />
+                <img
+                    src={contact?.profile || "/images/clientdetail/clientprofile.jpg"}
+                    onError={(e) => (e.currentTarget.src = "/images/clientdetail/clientprofile.jpg")}
+                    alt="avatar"
+                    className="w-12 h-12 rounded-full object-cover"
+                />
                 <div>
                     <h2 className="font-semibold text-base text-[#0F172A]">
-                        {form.watch('username') || 'Jerry Helfer'}
+                        {/* {form.watch('username') || 'Jerry Helfer'} */}
+                        {(contact?.first_name || contact?.last_name)
+                            ? `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim()
+                            : 'Jerry Helfer'}
                     </h2>
-                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap">
-                        {contactTags.map((tag, i) => (
+                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center">
+                        {contactTags.slice(0, 2).map((tag, i) => (
                             <span
                                 key={tag.name}
                                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
@@ -879,6 +900,14 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                                 <span className="font-semibold text-xs">{tag.name}</span>
                             </span>
                         ))}
+                        {contactTags.length > 2 && (
+                            <span
+                                onClick={() => setOpenShowAllTags(true)}
+                                className="cursor-pointer text-xs font-semibold text-blue-600"
+                            >
+                                +{contactTags.length - 2} more
+                            </span>
+                        )}
                     </div>
                 </div>
                 <div>
@@ -910,10 +939,16 @@ function Clientdetailform({ contactId, setActiveTab }: any) {
                         )}
                     </div>
                 ))} */}
-                <IconsRow setActiveTab={setActiveTab} />
+                <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
                 <div className='bg-[#F5F5F2] p-1 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
                 </div>
+                <ShowAllTagsDialog
+                    open={openShowAllTags}
+                    setOpen={setOpenShowAllTags}
+                    tagsData={contactTags}
+                />
+
             </div>
 
             {/* <Separator /> */}
