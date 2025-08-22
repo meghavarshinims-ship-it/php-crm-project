@@ -145,6 +145,7 @@ class Contact extends Model implements HasMedia, AuditableContract
             $documents[$key]['name'] = $document->name;
             $documents[$key]['order_column'] = $document->order_column;
             $documents[$key]['url'] = $document->getUrl();
+            $documents[$key]['date'] = $document->created_at->format('F d, Y');
         }
 
         return array_values(Arr::sort($documents, function ($value) {
