@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompanyProfileRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\Company;
 use App\Models\Tenant\Employee;
@@ -290,5 +291,107 @@ class AuthController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
             ], 500);
         }
+    }
+
+    public function updateProfile(CompanyProfileRequest $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not authenticated'
+            ], 401);
+        }
+
+        // Capture original identifiers before any update
+        $originalTenantEmail = $user->email ?? ($user->work_email ?? null);
+
+        // 1) Update current authenticated user credentials (tenant) and mirror to master
+        $userUpdate = [];
+        if ($request->filled('name')) {
+            $userUpdate['name'] = $request->name;
+        }
+        if ($request->filled('email')) {
+            $userUpdate['email'] = $request->email;
+        }
+        
+        if ($request->filled('password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Current password is incorrect'
+                ], 400);
+            }
+            $userUpdate['password'] = Hash::make($request->password);
+        }
+
+        if (!empty($userUpdate)) {
+            // Update tenant user
+            $user->update($userUpdate);
+
+            // Update master user (mirror: find by company + previous email)
+            try {
+                $tenantCompany = \App\Models\Tenant\Company::query()->first();
+                $masterCompany = $tenantCompany ? \App\Models\Company::find($tenantCompany->company_id) : null;
+
+                if ($masterCompany) {
+                    $masterUserQuery = \App\Models\User::where('company_id', $masterCompany->id);
+                    if ($originalTenantEmail) {
+                        $masterUserQuery->where('email', $originalTenantEmail);
+                    }
+                    $masterUser = $masterUserQuery->first();
+
+                    if ($masterUser) {
+                        $masterUser->update($userUpdate);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // non-fatal, proceed
+            }
+        }
+
+        // 2) Handle company fields (tenant-affecting): name, email, phone
+        if ($request->filled('name') || $request->filled('email') || $request->filled('phone')) {
+            if (($user->role ?? null) !== 'super_admin') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only super admin can update company profile'
+                ], 403);
+            }
+
+            // Resolve tenant company via tenant DB
+            $tenantCompany = \App\Models\Tenant\Company::query()->first();
+            if (!$tenantCompany) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            $companyUpdate = [];
+            if ($request->filled('name')) {
+                $companyUpdate['name'] = $request->name;
+            }
+            if ($request->filled('email')) {
+                $companyUpdate['email'] = $request->email;
+            }
+            if ($request->filled('phone')) {
+                $companyUpdate['phone'] = $request->phone;
+            }
+
+            // Update tenant company
+            $tenantCompany->update($companyUpdate);
+
+            // Update master company (mirror)
+            $masterCompany = \App\Models\Company::find($tenantCompany->company_id);
+            
+            if ($masterCompany) {
+                $masterCompany->update($companyUpdate);
+            }
+        }
+
+        // Standardized response format
+        return apiResponse(200, "Profile updated successfully", $user->fresh());
     }
 }
