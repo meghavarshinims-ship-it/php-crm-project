@@ -76,6 +76,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
+        Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
 
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);

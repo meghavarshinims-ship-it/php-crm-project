@@ -36,11 +36,8 @@ class BusinessProfileController extends Controller
     public function updateBusinessProfile(BusinessProfileRequest $request)
     {
         $tenantCompany = Company::first();
-        // dd($tenantCompany->toArray(), $tenantCompany);
         $employee = Employee::first();
         $masterCompany = MasterCompany::find($tenantCompany->company_id);
-
-        // dd($masterCompany);
 
         if ($request->get("email")) {
             $masterUser = User::where("email", $masterCompany->email)->first();
