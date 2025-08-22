@@ -25,7 +25,7 @@ export const getContactsMetaData = async () => {
   }
 }
 
-export const getContactsBId = async (id: number) => {
+export const getContactById = async (id: number) => {
   const { data } = await axios.get(`${API_URL}/contacts/${id}`);
   return data.data;
 }
@@ -222,3 +222,16 @@ export const deleteTask = async (id: number) => {
   const { data } = await axios.delete(`${API_URL}/tasks/${id}`)
   return data.data
 }
+
+// -- Document
+export const addDocument = async (body: any, id: number) => {
+  const { data } = await axios.post(`${API_URL}/contact-documents/${id}`, body)
+  return data.data
+}
+
+export const deleteDocument = async (id: number, body: any) => {
+  const { data } = await axios.delete(`${API_URL}/contact-documents/${id}`, {
+    data: body,
+  });
+  return data.data;
+};

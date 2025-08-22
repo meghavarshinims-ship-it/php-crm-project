@@ -92,7 +92,11 @@ function AppointmentsCards({ contactId }: any) {
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
                 }}>
-                    {appointmentData.map((item: any) => (
+                    {Object.keys(appointmentData).length === 0 ? (
+                        <div className="text-center text-sm text-gray-500 py-6">
+                            No appointments available
+                        </div>
+                    ) : (appointmentData.map((item: any) => (
                         <div className="border-b-[1px] border-[#E2E4E9] py-3">
                             <div className="mb-3">
                                 <p className="font-semibold">{item.title}</p>
@@ -125,7 +129,7 @@ function AppointmentsCards({ contactId }: any) {
                                 </div>
                             </div>
                         </div>
-                    ))}
+                    )))}
                 </div>
                 <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} contactId={contactId} />
             </CardContent>
@@ -150,7 +154,10 @@ function RecentActivities({ contactId }: any) {
     }, [isAnyThingChangedInContactDetails])
     const groupedActivities = groupByDate(activities)
     return (
-        <Card className="max-w-full rounded-lg border p-4">
+        <Card className="max-w-full rounded-lg border p-4 min-h-1/2 overflow-y-auto" style={{
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+        }}>
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
                 <div className="space-y-6">
@@ -225,7 +232,7 @@ function PropertyHistory() {
 
 function ClientActivity({ contactId }: any) {
     return (
-        <div className="overflow-auto flex flex-col gap-4" style={{
+        <div className="overflow-y-auto flex flex-col gap-4 h-[calc(100vh-100px)]" style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
         }}>

@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { getContactsBId, getHomeRequirements, updateContactsBId } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId } from '@/api/contact';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
@@ -559,7 +559,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // useEffect(() => {
     //     const fetchContactData = async () => {
     //         try {
-    //             const response = await getContactsBId();
+    //             const response = await getContactById();
     //             console.log('Contact Data:', response);
 
 
@@ -589,7 +589,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             setIsLoading(true);
             try {
                 const [contact, homeReqList] = await Promise.all([
-                    getContactsBId(contactId),
+                    getContactById(contactId),
                     getHomeRequirements()
                 ]);
                 setContact(contact);
@@ -829,7 +829,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         );
     }
 
-    type TabKey = "call" | "chat" | "email" | "notes" | "task";
+    type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document";
     interface IconsRowProps {
         setActiveTab: (tab: TabKey) => void;
         setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
@@ -845,6 +845,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 src="/images/clientdetail/folder.svg"
                                 alt="folder"
                                 className="w-4 h-4 cursor-pointer"
+                                onClick={() => setActiveTab("document")}
                             />
                         ) : (
                             <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
@@ -859,7 +860,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                         setActiveTab("chat");
                                         break;
                                     case Folder:
-                                        setActiveTab("notes");
+                                        setActiveTab("document");
                                         break;
                                     case Tag:
                                         // setActiveTab("task");
@@ -876,7 +877,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
-            <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
+            <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 mt-2">
                 <img
                     src={contact?.profile || "/images/clientdetail/clientprofile.jpg"}
                     onError={(e) => (e.currentTarget.src = "/images/clientdetail/clientprofile.jpg")}

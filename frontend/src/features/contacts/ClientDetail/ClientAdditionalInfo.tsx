@@ -13,17 +13,23 @@ import {
     Trash2,
     Smile,
     CheckCheck,
-    ChevronDown,
+    // ChevronDown,
     Loader2,
+    UploadIcon
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
-import { getMailLogs, getMessagesLogs, getNotes, getTasks, sendMessage } from "@/api/contact";
+import { getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, sendMessage } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
 import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
+import pdfIcon from "@/assets/PDF.svg"
+import jpgIcon from "@/assets/JPEG.svg"
+import pngIcon from "@/assets/PNG.svg"
+import csvIcon from "@/assets/CSV.svg"
+import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 
 const mockCalls = [
     {
@@ -164,10 +170,10 @@ function LoaderComp() {
 function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProps) {
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
-    const [fromNumber, setFromNumber] = useState<string | null>(null)
+    // const [fromNumber, setFromNumber] = useState<string | null>(null)
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
-    const [toNumber, setToNumber] = useState<string | null>(null)
+    // const [toNumber, setToNumber] = useState<string | null>(null)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
     const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
@@ -197,7 +203,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
         const request = {
             type: isWhatsApp ? "WHATSAPP" : "SMS",
             contact_id: contactId,
-            phone_no: toNumber,
+            phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
+            // phone_no: toNumber,
             message: input
         }
         if (isPayloadValid(request)) {
@@ -248,24 +255,26 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
-                                {fromNumber ? (
-                                    <div className="flex items-center gap-1">
-                                        <span>From: </span>
-                                        <span className="font-medium text-gray-800">{fromNumber.split("+")[1]}</span>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <span>From</span>
-                                        <ChevronDown className="w-4 h-4" />
-                                    </>
-                                )}
+                                {/* {fromNumber ? ( */}
+                                <div className="flex items-center gap-1">
+                                    <span>From: </span>
+                                    {/* <span className="font-medium text-gray-800">{fromNumber.split("+")[1]}</span> */}
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? '14155238886' : '12183046617'}</span>
+                                </div>
+                                {/* // ) : ( */}
+                                {/* // <> */}
+                                {/* // <span>From</span> */}
+                                {/* // <ChevronDown className="w-4 h-4" /> */}
+                                {/* // </> */}
+                                {/* )} */}
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
                             {(isWhatsApp ? WHATSAPPfromNumbersArray : SMSfromNumbersArray).map((num) => (
                                 <span
                                     key={num}
-                                    onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
+                                    // onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
+                                    onClick={() => { setFromPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
                                     {num}
@@ -278,25 +287,27 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
-                                {toNumber ? (
-                                    <div className="flex items-center gap-1">
-                                        <span>To: </span>
-                                        <span className="font-medium text-gray-800">{toNumber.split("+")[1].slice(2)}</span>
-                                    </div>
+                                {/* {toNumber ? ( */}
+                                <div className="flex items-center gap-1">
+                                    <span>To: </span>
+                                    {/* <span className="font-medium text-gray-800">{toNumber.split("+")[1].slice(2)}</span> */}
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? '8105231859' : '9019095749'}</span>
+                                </div>
 
-                                ) : (
-                                    <>
-                                        <span>To</span>
-                                        <ChevronDown className="w-4 h-4" />
-                                    </>
-                                )}
+                                {/* // ) : ( */}
+                                {/* //     <> */}
+                                {/* //         <span>To</span> */}
+                                {/* //         <ChevronDown className="w-4 h-4" /> */}
+                                {/* //     </> */}
+                                {/* // )} */}
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
                             {(isWhatsApp ? WHATSAPPtoNumbersArray : SMStoNumbersArray).map((num) => (
                                 <span
                                     key={num}
-                                    onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
+                                    // onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
+                                    onClick={() => { setToPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
                                     {num}
@@ -404,7 +415,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     <PopoverTrigger asChild>
                         <div data-popover-trigger>
                             <Button variant="ghost" size="icon">
-                                <Smile className="w-5 h-5 text-gray-400" />
+                                <Smile className="w-5 h-5" />
                             </Button>
                         </div>
                     </PopoverTrigger>
@@ -433,8 +444,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     placeholder="Start typing..."
                 />
                 <img src="/images/ClientInfoIcons/linkIcon1.svg" alt="linkIcon" className="w-4 h-4" />
-                <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" />
-                <button onClick={handleSend} disabled={loading}>
+                {/* <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" /> */}
+                <button onClick={handleSend} disabled={input === ''}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -714,6 +725,40 @@ type TaskCardProps = {
     onDelete?: () => void
 }
 
+function transformTasks(rawTasks: any[]) {
+    // Step 1: sort by start_date
+    const sorted = [...rawTasks].sort(
+        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+    );
+
+    // Step 2: reduce into grouped structure
+    return sorted.reduce((acc, task) => {
+        const dateObj = new Date(task.start_date);
+
+        // Month-Year header (e.g. "Aug, 2025")
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Simplified task
+        const formattedTask = {
+            id: task.id,
+            title: task.title,
+            user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
+            date: task.formatted_start_date, // already "dd/mm/yyyy"
+            status: task.status || "Upcoming", // fallback if null
+        };
+
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(formattedTask);
+
+        return acc;
+    }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
+}
+
 function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
@@ -786,42 +831,86 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
     );
 }
 
-function transformTasks(rawTasks: any[]) {
-    // Step 1: sort by start_date
-    const sorted = [...rawTasks].sort(
-        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
-    );
+type DocumentCardProps = { file: any; onDelete?: () => void };
 
-    // Step 2: reduce into grouped structure
-    return sorted.reduce((acc, task) => {
-        const dateObj = new Date(task.start_date);
+function transformFiles(rawData: any[]) {
+    return rawData.reduce((acc, item) => {
+        // Parse the date from the item
+        const dateObj = new Date(item.date);
 
-        // Month-Year header (e.g. "Aug, 2025")
+        // Month & Year key ("Aug, 2025")
         const monthYear = dateObj.toLocaleString("en-US", {
             month: "short",
             year: "numeric",
         });
+        const properDate = monthYear.split(" ").join(", ");
 
-        // Simplified task
-        const formattedTask = {
-            id: task.id,
-            title: task.title,
-            user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
-            date: task.formatted_start_date, // already "dd/mm/yyyy"
-            status: task.status || "Upcoming", // fallback if null
+        // Readable date ("Aug 22, 2025")
+        const formattedDate = dateObj.toLocaleString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+        });
+        // Construct file entry
+        const file = {
+            id: String(item.id),
+            name: item.file_name,
+            type: item.type,
+            url: item.url,
+            date: formattedDate,
+            size: item.size ? `${item.size} KB` : "50 KB", // fallback if size not provided
+            status: item.error ? "Error" : "100% uploaded", // fallback if error not provided
         };
 
-        if (!acc[monthYear]) {
-            acc[monthYear] = [];
+        // Group by month/year
+        if (!acc[properDate]) {
+            acc[properDate] = [];
         }
-        acc[monthYear].push(formattedTask);
+        acc[properDate].push(file);
 
         return acc;
-    }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
+    }, {} as Record<string, any[]>);
+}
+const getFileIcons = (file: string) => {
+    if (file.endsWith('.pdf')) {
+        return pdfIcon
+    } else if (file.endsWith('.png')) {
+        return pngIcon
+    } else if (file.endsWith('.jpg')) {
+        return jpgIcon
+    } else if (file.endsWith('.csv')) {
+        return csvIcon
+    }
+}
+function DocumentCard({ file, onDelete }: DocumentCardProps) {
+
+    return (
+        <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
+            <div className="flex flex-col sm:flex-row justify-between gap-4 w-full items-center">
+                <div className="flex flex-col gap-2 w-full">
+                    <div className="text-sm flex items-center gap-2">
+                        {/* <FileIcon className="w-6 h-6 text-gray-400" /> */}
+                        <img src={getFileIcons(file.name)} alt="" />
+                        <div className="">
+                            <p className="font-medium">{file.name}</p>
+                            <p className="text-xs text-gray-500">
+                                {file.size}  – {file.status}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
+                    <button onClick={onDelete} className="text-gray-400 hover:text-red-500">
+                        <Trash2 className="w-4 h-4" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 }
 
-
-type TabKey = "call" | "chat" | "email" | "notes" | "task";
+type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document";
 
 type IconConfig = {
     text: string;
@@ -839,12 +928,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [messageLogsData, setMessageLogsData] = useState<any[]>([])
     const [notesData, setNotesData] = useState<any[]>([])
     const [taskData, setTaskData] = useState<any[]>([])
+    const [documentsData, setDocumentsData] = useState<any[]>([])
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
     const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
+    const [openConfirmDeleteDocument, setOpenConfirmDeleteDocument] = useState(false);
     const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0);
     const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
     const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0);
+    const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -882,6 +974,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
+        document: {
+            text: "Upload",
+            icon: <UploadIcon className="w-5 h-5" />,
+            type: "component",
+        },
     };
     const rightButton = rightButtonConfig[activeTab];
 
@@ -891,7 +988,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "email", label: "Email", icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: "Notes", icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
         { value: "task", label: "Task", icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "document", label: "Document", icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
+
 
     const fetchEmailLogs = async () => {
         try {
@@ -933,6 +1032,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
     }
 
+    const fetchContactById = async () => {
+        try {
+            const response = await getContactById(contactId)
+            const data = transformFiles(response.documents)
+           setDocumentsData(data)
+        } catch (error) {
+            console.error('Error fetching contact:', error);
+        }
+    };
+
     useEffect(() => {
         fetchEmailLogs()
         if (showTextChat) {
@@ -942,6 +1051,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
         fetchAllNotes()
         fetchAllTasks()
+        fetchContactById()
     }, [])
     useMemo(() => {
         fetchEmailLogs()
@@ -952,9 +1062,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
         fetchAllNotes()
         fetchAllTasks()
+        fetchContactById()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
-        <div className="rounded-xl border p-2 shadow-sm min-h-[80vh] max-h-auto flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
@@ -964,7 +1075,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-5 gap-2 w-full">
+                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full">
                     {tabs.map(({ value, label, icon, isImage }) => (
                         <TabsTrigger
                             key={value}
@@ -972,7 +1083,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
                  data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
                  data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
-                 rounded-md p-2 transition-all"
+                 rounded-md p-2 transition-all data-[state=active]:col-span-2"
                         >
                             {isImage ? (
                                 <img
@@ -1028,11 +1139,17 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     }`}
                                 onClick={handleSelectWhatsApp}
                             >
-                                <img src="/images/ClientInfoIcons/whatsapp.svg" alt="WhatsApp" className="w-4 h-4" />
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill={showWhatsAppChat ? "white" : "#615fff"} className="bi bi-whatsapp" viewBox="0 0 16 16">
+                                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232" />
+                                </svg>
                             </Button>
                         </div>
                     ) : (
-                        !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                        !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => {
+                            if (rightButton.text !== 'Dial Now') {
+                                setShowCreationModel(true)
+                            }
+                        }}>
                             {rightButton.type === "image" ? (
                                 <img
                                     src={rightButton.icon as string}
@@ -1044,7 +1161,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             )}
                             {rightButton.text}
                         </Button> : (
-                            <Button className="border-2 px-6" variant="outline" onClick={() => setShowCreationModel(false)}>
+                            <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
                                 Discard
                             </Button>
                         )
@@ -1093,10 +1210,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         )}
                     </div>
                 </TabsContent>
+
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
                 </TabsContent>
+
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
                     <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
@@ -1138,7 +1257,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
 
                             <div className="space-y-6">
-                                {Object.entries(taskData).map(([monthYear, tasks]) => (
+                                {Object.keys(taskData).length === 0 ? (
+                                    <div className="text-center text-sm text-gray-500 py-6">
+                                        No tasks available
+                                    </div>
+                                ) : (Object.entries(taskData).map(([monthYear, tasks]) => (
                                     <div key={monthYear}>
                                         <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
                                         {tasks.map((task: any, idx: number) => (
@@ -1155,11 +1278,43 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             />
                                         ))}
                                     </div>
-                                ))}
+                                )))}
                             </div>
                         </div>
                     </div>
                     <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
+                </TabsContent>
+
+                <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex-1  pr-1" >
+                        <div className="flex flex-col gap-4">
+
+                            {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
+
+                            <div className="space-y-6">
+                                {Object.keys(documentsData).length === 0 ? (
+                                    <div className="text-center text-sm text-gray-500 py-6">
+                                        No documents available
+                                    </div>
+                                ) : (Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (
+                                    <div key={monthYear} className="space-y-3">
+                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                        {documents.map((document: any, idx: number) => (
+                                            <DocumentCard
+                                                key={idx}
+                                               file={document}
+                                                onDelete={() => {
+                                                    setDeleteDocumentId(document.id);
+                                                    setOpenConfirmDeleteDocument(true);
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                )))}
+                            </div>
+                        </div>
+                    </div>
+                    <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
 
             </Tabs>
