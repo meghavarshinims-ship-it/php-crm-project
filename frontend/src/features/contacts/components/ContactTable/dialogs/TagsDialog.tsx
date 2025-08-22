@@ -20,7 +20,7 @@ import { transformContactData } from "../table"
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
-    mode: "add" | "remove"
+    mode: string
     tagsData: { id: number; name: string }[]
 }
 

@@ -22,15 +22,16 @@ import { useParams } from '@tanstack/react-router'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, company, logout } = useAuth()
+  // const { role } = user as any
   const navigate = useNavigate()
 
   const handleLogout = async () => {
     try {
       await logout()
-      
+
       // Navigate to sign-in page
       navigate({ to: `/${identifier}/sign-in` })
-      
+
     } catch (error) {
       console.error('Logout error:', error)
       toast.error('Logout failed', {
@@ -44,6 +45,22 @@ export function ProfileDropdown() {
   if (!user) {
     return null
   }
+
+  const handleProfile = async () => {
+    console.log("Navigating to profile page...", identifier);
+
+    try {
+      navigate({ to: `/${identifier}/my-profile` })
+
+    } catch (error) {
+      console.error('Profile error:', error)
+    }
+  }
+  if (!user) {
+    return null
+  }
+  console.log("Rendering ProfileDropdown for user:", user);
+  // console.log("Rendering ProfileDropdown for role:", role);
 
   return (
     <DropdownMenu modal={false}>
@@ -69,7 +86,7 @@ export function ProfileDropdown() {
             <div className="flex items-center gap-1 mt-1">
               {user.role && (
                 <Badge variant="secondary" className="text-xs px-1 py-0">
-                  {user.role}
+                  {user?.role?.name}
                 </Badge>
               )}
               {company && (
@@ -84,7 +101,21 @@ export function ProfileDropdown() {
           {/* Commented out menu items */}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem 
+        {user?.role?.name === 'Employee' && (
+          <>
+            <DropdownMenuItem
+              onClick={handleProfile}
+              className="text-dark-600 focus:text-dark-600 focus:bg-gray-50"
+            >
+              My Profile
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+
+        )
+
+        }
+        <DropdownMenuItem
           onClick={handleLogout}
           className="text-red-600 focus:text-red-600 focus:bg-red-50"
         >

@@ -39,11 +39,11 @@ function AddContact(): React.ReactElement {
   const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
-  const [states, setStates] = useState([]);
+  // const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
   const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([]);
-  const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
+  // const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
@@ -172,7 +172,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           statesRes,
-          citiesRes,
+          // citiesRes,
           priceRangeRes,
           communitiesRes,
           regionsRes,
@@ -192,10 +192,9 @@ function AddContact(): React.ReactElement {
           getRealtors(),
           getRelationships(),
         ]);
-
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
+        // setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
 
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
@@ -203,7 +202,7 @@ function AddContact(): React.ReactElement {
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
         setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(relationshipsRes.map((rel: string) => ({ label: rel, value: rel })));
+        setRelationshipOptions(relationshipsRes.map((rel: any) => ({ label: rel.name, value: rel.name })));
       } catch (err) {
         console.error('Failed to load form options:', err);
       }
@@ -217,9 +216,9 @@ function AddContact(): React.ReactElement {
     if (!selectedCountryId) return;
     const fetchStates = async () => {
       try {
-        const res = await getStatesByCountry(selectedCountryId);
-        setStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
-        setCities([]);
+        await getStatesByCountry(selectedCountryId);
+        // setStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
+        // setCities([]);
       } catch (err) {
         console.error('Failed to load states:', err);
       }
