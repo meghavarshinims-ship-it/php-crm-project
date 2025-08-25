@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Tenant\EmailCampaign;
+use App\Models\Tenant\EmailStatistic;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class EmailMarketingController extends Controller
+{
+    public function getStatistics(Request $request): JsonResponse
+    {
+       
+        $request->validate([
+            'campaign_id' => 'nullable|exists:email_campaigns,id',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'period' => 'nullable|in:7d,30d,90d,all'
+        ]);
+
+        try {
+            $query = EmailCampaign::query();
+
+            // Filter by campaign if specified
+            if ($request->campaign_id) {
+                $query->where('id', $request->campaign_id);
+            }
+
+            // Filter by date range
+            $startDate = $request->start_date ? Carbon::parse($request->start_date) : null;
+            $endDate = $request->end_date ? Carbon::parse($request->end_date) : null;
+
+            if (!$startDate && $request->period) {
+                switch ($request->period) {
+                    case '7d':
+                        $startDate = Carbon::now()->subDays(7);
+                        break;
+                    case '30d':
+                        $startDate = Carbon::now()->subDays(30);
+                        break;
+                    case '90d':
+                        $startDate = Carbon::now()->subDays(90);
+                        break;
+                }
+            }
+
+            if ($startDate) {
+                $query->where('created_at', '>=', $startDate);
+            }
+            if ($endDate) {
+                $query->where('created_at', '<=', $endDate);
+            }
+
+            $campaigns = $query->with(['recipients'])->get();
+
+            // Calculate overall statistics
+            $totalSent = $campaigns->sum('sent_count');
+            $totalDelivered = $campaigns->sum('delivered_count');
+            $totalOpened = $campaigns->sum('opened_count');
+            $totalClicked = $campaigns->sum('clicked_count');
+            $totalBounced = $campaigns->sum('bounced_count');
+
+            $overallStats = [
+                'total_campaigns' => $campaigns->count(),
+                'total_sent' => $totalSent,
+                'total_delivered' => $totalDelivered,
+                'total_opened' => $totalOpened,
+                'total_clicked' => $totalClicked,
+                'total_bounced' => $totalBounced,
+                'delivery_rate' => $totalSent > 0 ? round(($totalDelivered / $totalSent) * 100, 2) : 0,
+                'open_rate' => $totalDelivered > 0 ? round(($totalOpened / $totalDelivered) * 100, 2) : 0,
+                'click_rate' => $totalOpened > 0 ? round(($totalClicked / $totalOpened) * 100, 2) : 0,
+                'bounce_rate' => $totalSent > 0 ? round(($totalBounced / $totalSent) * 100, 2) : 0,
+            ];
+
+            // Get daily statistics for charts
+            $dailyStats = EmailStatistic::query()
+                ->when($request->campaign_id, fn($q) => $q->where('campaign_id', $request->campaign_id))
+                ->when($startDate, fn($q) => $q->where('date', '>=', $startDate))
+                ->when($endDate, fn($q) => $q->where('date', '<=', $endDate))
+                ->orderBy('date')
+                ->get()
+                ->groupBy('date')
+                ->map(function ($stats) {
+                    return [
+                        'date' => $stats->first()->date,
+                        'sent' => $stats->sum('sent_count'),
+                        'delivered' => $stats->sum('delivered_count'),
+                        'opened' => $stats->sum('opened_count'),
+                        'clicked' => $stats->sum('clicked_count'),
+                        'bounced' => $stats->sum('bounced_count'),
+                    ];
+                })
+                ->values();
+
+            // Campaign performance
+            $campaignStats = $campaigns->map(function ($campaign) {
+                return [
+                    'id' => $campaign->id,
+                    'name' => $campaign->name,
+                    'sent_count' => $campaign->sent_count,
+                    'delivered_count' => $campaign->delivered_count,
+                    'opened_count' => $campaign->opened_count,
+                    'clicked_count' => $campaign->clicked_count,
+                    'bounced_count' => $campaign->bounced_count,
+                    'delivery_rate' => $campaign->delivery_rate,
+                    'open_rate' => $campaign->open_rate,
+                    'click_rate' => $campaign->click_rate,
+                    'bounce_rate' => $campaign->bounce_rate,
+                ];
+            });
+
+            // Get engagement summary data
+            $engagementSummary = $this->getEngagementSummaryData($campaigns);
+
+            // Get performance analysis data
+            $performanceAnalysis = $this->getPerformanceAnalysisData($campaigns);
+
+            return apiResponse(200, "Email marketing statistics retrieved successfully", [
+                'engagement_summary' => $engagementSummary,
+                'performance_analysis' => $performanceAnalysis,
+                'overall_stats' => $overallStats,
+                'daily_stats' => $dailyStats,
+                'campaign_stats' => $campaignStats,
+            ]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch statistics", null, $e->getMessage());
+        }
+    }
+
+    protected function getEngagementSummaryData($campaigns): array
+    {
+        $engagementData = [
+            'delivery' => [
+                'email_campaign' => 0,
+                'workflow' => 0,
+                'bulk_action' => 0,
+            ],
+            'opened' => [
+                'email_campaign' => 0,
+                'workflow' => 0,
+                'bulk_action' => 0,
+            ],
+            'clicked' => [
+                'email_campaign' => 0,
+                'workflow' => 0,
+                'bulk_action' => 0,
+            ],
+            'ordered' => [
+                'email_campaign' => 0,
+                'workflow' => 0,
+                'bulk_action' => 0,
+            ]
+        ];
+
+        foreach ($campaigns as $campaign) {
+            $type = $campaign->type;
+            $engagementData['delivery'][$type] += $campaign->delivered_count;
+            $engagementData['opened'][$type] += $campaign->opened_count;
+            $engagementData['clicked'][$type] += $campaign->clicked_count;
+           
+        }
+
+        // Calculate percentages for cumulative data
+        $totalDelivered = array_sum($engagementData['delivery']);
+        $totalOpened = array_sum($engagementData['opened']);
+        $totalClicked = array_sum($engagementData['clicked']);
+
+        $cumulative = [
+            'delivery' => $totalDelivered > 0 ? 100 : 0,
+            'opened' => $totalDelivered > 0 ? round(($totalOpened / $totalDelivered) * 100, 1) : 0,
+            'clicked' => $totalOpened > 0 ? round(($totalClicked / $totalOpened) * 100, 1) : 0,
+            'ordered' => $totalClicked > 0 ? round((array_sum($engagementData['ordered']) / $totalClicked) * 100, 1) : 0,
+        ];
+
+        return [
+            'engagement_data' => $engagementData,
+            'cumulative' => $cumulative
+        ];
+    }
+
+    protected function getPerformanceAnalysisData($campaigns): array
+    {
+        $metrics = [
+            'email_delivered' => [
+                'count' => $campaigns->sum('delivered_count'),
+                'percentage' => 0,
+                'total_opened' => $campaigns->sum('total_recipients'),
+                'total_delivery' => $campaigns->sum('delivered_count'),
+            ],
+            'bounced' => [
+                'count' => $campaigns->sum('bounced_count')
+            ],
+            'unsubscribed' => [
+                'count' => $campaigns->sum(function ($campaign) {
+                    return $campaign->recipients()->where('status', 'unsubscribed')->count();
+                })
+            ],
+            'spam_complaints' => [
+                'count' => $campaigns->sum(function ($campaign) {
+                    return $campaign->recipients()->where('status', 'complained')->count();
+                })
+            ]
+        ];
+
+        // Calculate percentage for email delivered
+        if ($metrics['email_delivered']['total_opened'] > 0) {
+            $metrics['email_delivered']['percentage'] = round(
+                ($metrics['email_delivered']['total_delivery'] / $metrics['email_delivered']['total_opened']) * 100, 
+                2
+            );
+        }
+
+        return $metrics;
+    }
+}

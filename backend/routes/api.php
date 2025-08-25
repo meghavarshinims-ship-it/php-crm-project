@@ -47,6 +47,9 @@ use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
 use App\Http\Controllers\Api\TimezoneController;
+use App\Http\Controllers\Api\EmailCampaignController;
+use App\Http\Controllers\Api\EmailMarketingController;
+use App\Http\Controllers\Api\EmailTemplateController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -69,6 +72,16 @@ Route::prefix('v1')->group(function () {
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
+
+    // Email tracking (outside auth middleware)
+    Route::get('/email/track/open/{recipient}', function ($recipientId) {
+        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+        if ($recipient) {
+            app(\App\Services\EmailService::class)->trackEmailOpen($recipient);
+        }
+        return response()->json(['success' => true, 'message' => 'Email open tracked']);
+    })->name('email.track.open');
+   
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         // Auth routes
@@ -402,6 +415,35 @@ Route::prefix('v1')->group(function () {
         // Delete Opportunity Attachments
         //----------------------------------
         Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
+
+        // Email Marketing Statistics
+        Route::get('/email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+
+        // Email Campaigns
+        Route::apiResource('email-campaigns', EmailCampaignController::class);
+        Route::post('/email-campaigns/{emailCampaign}/send', [EmailCampaignController::class, 'send']);
+
+        // Email Templates  
+        Route::apiResource('email-templates', EmailTemplateController::class);
+        Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
+        Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+
+        
+
+        Route::get('/email/unsubscribe/{recipient}', function ($recipientId) {
+            $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+            if ($recipient) {
+                $recipient->update(['status' => 'unsubscribed']);
+                return view('email.unsubscribed');
+            }
+            return abort(404);
+        })->name('email.unsubscribe');
+
+        // SendGrid webhook
+        Route::post('/sendgrid/webhook', function (Request $request) {
+            app(\App\Services\EmailService::class)->handleWebhook($request->all());
+            return response()->json(['message' => 'Webhook processed']);
+        });
     });
 });
 // Handle preflight requests

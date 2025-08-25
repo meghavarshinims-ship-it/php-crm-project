@@ -40,5 +40,8 @@ return [
         'from' => env('TWILIO_FROM'),
         'whatsapp_from' => env('TWILIO_FROM_WHATSAPP'),
     ],
+    'sendgrid' => [
+        'api_key' => env('SENDGRID_API_KEY'),
+    ],
 
 ];
