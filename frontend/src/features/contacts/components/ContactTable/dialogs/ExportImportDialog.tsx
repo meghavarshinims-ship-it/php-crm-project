@@ -14,6 +14,7 @@ import { downloadContacts, getContacts, uploadContacts } from "@/api/contact"
 import { FormattedContact, RawContact } from "@/types/contact"
 import { transformContactData } from "../table"
 import { useContactStore } from "@/stores/contactStore"
+import { toast } from "sonner"
 
 type Props = {
   open: boolean
@@ -25,6 +26,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
@@ -43,6 +45,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   }
 
   const handleExport = async (format: 'csv' | 'pdf') => {
+    setLoading(true)
     try {
       const blob = await downloadContacts({ type: format.toUpperCase() },
         { responseType: 'blob', });
@@ -59,23 +62,35 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
+      toast.success(`Contacts exported as ${format.toUpperCase()}`)
       setOpen(false);
     } catch (error) {
       console.error("Download failed:", error);
+      toast.error(`Failed to export contacts as ${format.toUpperCase()}`)
+    } finally {
+      setLoading(false)
     }
   }
 
   const importContacts = async () => {
+    if (!file) return
+    setLoading(true)
+
     const formData = new FormData()
     formData.append('file', file as File)
     try {
       await uploadContacts(formData)
-      setOpen(false)
       const response = await getContacts()
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
+      toast.success("Contacts imported successfully")
+      setOpen(false)
+      setFile(null)
     } catch (error) {
       console.log(error)
+      toast.error("Failed to import contacts. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -113,91 +128,102 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           </DialogDescription>
         </DialogHeader>
 
-        {mode === 'import' && (
+        {loading ? (
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
+            <p className="mt-2 text-gray-600 text-sm">
+              {mode === 'import' ? 'Importing contacts...' : 'Preparing download...'}
+            </p>
+          </div>
+        ) : (
           <>
-            {/* Upload Box with Drag-and-Drop */}
-            <label
-              htmlFor="fileInput"
-              onDragOver={(e) => {
-                e.preventDefault()
-                setIsDragging(true)
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-md cursor-pointer bg-gray-50 text-center text-sm space-y-1 transition ${isDragging ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
-                } ${file ? 'hidden' : ''}`}
-            >
-              <UploadCloud className="w-6 h-6 text-gray-400" />
-              <div className="flex items-center gap-1">
-                <p className="font-medium">Click to upload</p>
-                <p className="text-gray-500">or drag and drop</p>
-              </div>
-              <p className="text-gray-400 text-xs">CSV (max 1MB)</p>
-              <input
-                id="fileInput"
-                type="file"
-                accept=".csv"
-                className="hidden"
-                onChange={handleFileChange}
-                ref={fileRef}
-              />
-            </label>
-
-            {/* File Preview */}
-            {file && (
-              <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="text-sm flex items-center gap-2">
-                    <FileIcon className="w-6 h-6 text-gray-400" />
-                    <div className="">
-                      <p className="font-medium">{file.name}</p>
-                      <p className="text-xs text-gray-500">
-                        {(file.size / 1024).toFixed(0)} KB – 100% uploaded
-                      </p>
-                    </div>
+            {mode === 'import' && (
+              <>
+                {/* Upload Box with Drag-and-Drop */}
+                <label
+                  htmlFor="fileInput"
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setIsDragging(true)
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-md cursor-pointer bg-gray-50 text-center text-sm space-y-1 transition ${isDragging ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
+                    } ${file ? 'hidden' : ''}`}
+                >
+                  <UploadCloud className="w-6 h-6 text-gray-400" />
+                  <div className="flex items-center gap-1">
+                    <p className="font-medium">Click to upload</p>
+                    <p className="text-gray-500">or drag and drop</p>
                   </div>
-                </div>
-                <button onClick={() => {
-                  if(fileRef.current){
-                    fileRef.current.value = ''
-                  }
-                  setFile(null)
-                }} className="text-sm text-red-500 hover:underline">
-                  <Trash />
-                </button>
+                  <p className="text-gray-400 text-xs">CSV (max 1MB)</p>
+                  <input
+                    id="fileInput"
+                    type="file"
+                    accept=".csv"
+                    className="hidden"
+                    onChange={handleFileChange}
+                    ref={fileRef}
+                  />
+                </label>
+
+                {/* File Preview */}
+                {file && (
+                  <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="text-sm flex items-center gap-2">
+                        <FileIcon className="w-6 h-6 text-gray-400" />
+                        <div className="">
+                          <p className="font-medium">{file.name}</p>
+                          <p className="text-xs text-gray-500">
+                            {(file.size / 1024).toFixed(0)} KB – 100% uploaded
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <button onClick={() => {
+                      if (fileRef.current) {
+                        fileRef.current.value = ''
+                      }
+                      setFile(null)
+                    }} className="text-sm text-red-500 hover:underline">
+                      <Trash />
+                    </button>
+                  </div>
+                )}
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
+              </>
+            )}
+
+            {mode === 'export' && (
+              <div className="flex justify-center items-center gap-3 mt-4">
+                <Button
+                  variant="outline"
+                  className="flex justify-between items-center h-[150px]"
+                  onClick={() => handleExport('csv')}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <FileText className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
+                    <p>
+                      Export as CSV
+                    </p>
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex justify-between items-center h-[150px]"
+                  onClick={() => handleExport('pdf')}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <FileDown className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
+                    <p>
+                      Export as PDF
+                    </p>
+                  </div>
+                </Button>
               </div>
             )}
-            <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
           </>
-        )}
-
-        {mode === 'export' && (
-          <div className="flex justify-center items-center gap-3 mt-4">
-            <Button
-              variant="outline"
-              className="flex justify-between items-center h-[150px]"
-              onClick={() => handleExport('csv')}
-            >
-              <div className="flex flex-col items-center gap-2">
-                <FileText className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
-                <p>
-                  Export as CSV
-                </p>
-              </div>
-            </Button>
-            <Button
-              variant="outline"
-              className="flex justify-between items-center h-[150px]"
-              onClick={() => handleExport('pdf')}
-            >
-              <div className="flex flex-col items-center gap-2">
-                <FileDown className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
-                <p>
-                  Export as PDF
-                </p>
-              </div>
-            </Button>
-          </div>
         )}
         <DialogFooter className="mt-6">
           <DialogClose asChild>

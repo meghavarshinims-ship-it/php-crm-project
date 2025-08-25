@@ -451,7 +451,13 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         </>
                     ) : (
-                        <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                        <>
+                            {input.trim() === '' ? (
+                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                            ) : (
+                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                            )}
+                        </>
                     )}
                 </button>
 
@@ -1036,7 +1042,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         try {
             const response = await getContactById(contactId)
             const data = transformFiles(response.documents)
-           setDocumentsData(data)
+            setDocumentsData(data)
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
@@ -1302,7 +1308,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         {documents.map((document: any, idx: number) => (
                                             <DocumentCard
                                                 key={idx}
-                                               file={document}
+                                                file={document}
                                                 onDelete={() => {
                                                     setDeleteDocumentId(document.id);
                                                     setOpenConfirmDeleteDocument(true);
