@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\CompanyRegistrationRequest;
 use App\Services\TenantService;
 use App\Jobs\SendCompanyRegistrationWelcomeJob;
@@ -31,11 +32,19 @@ class CompanyController extends Controller
 
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier']);
             $userData = $request->only(['name', 'email', 'password']);
+            $employeeData = [
+                "password" => Hash::make($request->password),
+                "work_email" => $request->email,
+                "username" => $request->identifier,
+                "first_name" => $request->name,
+                "mobile_no" => $request->phone,
+                "job_title" => "CEO"
+            ];
 
-            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData);
+            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
 
             //Send welcome email
-            SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user']);
+            SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user'], $result['employee']);
 
 
 
@@ -54,7 +63,8 @@ class CompanyController extends Controller
                         'name' => $result['user']->name,
                         'email' => $result['user']->email,
                         'role' => $result['user']->role
-                    ]
+                    ],
+                    "employee" => $result["employee"]
                 ]
             ], 201);
 

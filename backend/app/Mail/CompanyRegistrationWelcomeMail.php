@@ -14,14 +14,16 @@ class CompanyRegistrationWelcomeMail extends Mailable
 
     public $company;
     public $user;
+    public $employee;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($company, $user)
+    public function __construct($company, $user, $employee)
     {
         $this->company = $company;
         $this->user = $user;
+        $this->employee = $employee;
     }
 
     /**
@@ -45,7 +47,8 @@ class CompanyRegistrationWelcomeMail extends Mailable
             markdown: 'emails.company.registration-welcome',
             with: [
                 'company' => $this->company,
-                'user' => $this->user
+                'user' => $this->user,
+                "employee" => $this->employee,
             ],
         );
     }

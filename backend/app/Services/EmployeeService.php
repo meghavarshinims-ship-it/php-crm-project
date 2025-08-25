@@ -64,9 +64,17 @@ class EmployeeService
 
             $employee = Employee::create($data);
 
+            $authUser = $request->user();
+
+            if (class_basename($authUser) == class_basename(Employee::class)) {
+                $email = $authUser->work_email;
+            } else {
+                $email = $authUser->email;
+            }
 
             // Send welcome email
-            $user = User::where('email', auth()->user()->email)->first();
+            $user = User::where('email', $email)->first();
+
             $company = $user->company;
 
             $companyObj = new \stdClass();

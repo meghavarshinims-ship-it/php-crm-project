@@ -16,14 +16,16 @@ class SendCompanyRegistrationWelcomeJob implements ShouldQueue
 
     protected $company;
     protected $user;
+    protected $employee;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($company, $user)
+    public function __construct($company, $user, $employee)
     {
         $this->company = $company;
         $this->user = $user;
+        $this->employee = $employee;
     }
 
     /**
@@ -32,7 +34,7 @@ class SendCompanyRegistrationWelcomeJob implements ShouldQueue
     public function handle(): void
     {
         Mail::to($this->user->email)
-            ->send(new CompanyRegistrationWelcomeMail($this->company, $this->user));
+            ->send(new CompanyRegistrationWelcomeMail($this->company, $this->user, $this->employee));
     }
 
     /**
