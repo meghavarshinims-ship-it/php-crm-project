@@ -45,7 +45,16 @@ class EmailService
             'sent_at' => now()
         ]);
 
-        $this->updateCampaignStatistics($campaign);
+        $this->updateCampaignSentStats($campaign);
+    }
+    private function updateCampaignSentStats(EmailCampaign $campaign): void
+    {
+        $sentCount = $campaign->recipients()->where('status', 'sent')->count();
+        $bouncedCount = $campaign->recipients()->where('status', 'bounced')->count();
+        
+        $this->updateDailyStats($campaign->id, 'sent', $sentCount);
+        $this->updateDailyStats($campaign->id, 'bounced', $bouncedCount);
+        
     }
 
     protected function sendEmailToRecipient(EmailCampaign $campaign, EmailCampaignRecipient $recipient, $template): void
@@ -83,10 +92,11 @@ class EmailService
 
         Mail::to($email, $templateData['name'])->send($mail);
 
-        $recipient->update(['status' => 'queued']);
+        $recipient->update(['status' => 'sent']);
 
         // Store message ID for webhook tracking
-        $messageId = $mail->getSwiftMessage()->getId() ?? uniqid('msg_');
+        $messageId = 'msg_' . $campaign->id . '_' . $recipient->id . '_' . time() . '_' . uniqid();
+        
         $recipient->update([
             'status' => 'sent',
             'message_id' => $messageId,
@@ -226,27 +236,36 @@ class EmailService
         // Update daily stats
         $this->updateDailyStats($recipient->campaign_id, 'bounced');
     }
-    private function updateDailyStats(int $campaignId, string $event): void
+    private function updateDailyStats(int $campaignId, string $event, int $count = 1): void
     {
         $today = now()->format('Y-m-d');
 
         $stat = EmailStatistic::firstOrCreate([
             'campaign_id' => $campaignId,
             'date' => $today
+        ], [
+            'sent_count' => 0,
+            'delivered_count' => 0,
+            'opened_count' => 0,
+            'clicked_count' => 0,
+            'bounced_count' => 0
         ]);
 
         switch ($event) {
+            case 'sent':
+                $stat->increment('sent_count', $count);
+                break;
             case 'delivered':
-                $stat->increment('delivered_count');
+                $stat->increment('delivered_count', $count);
                 break;
             case 'opened':
-                $stat->increment('opened_count');
+                $stat->increment('opened_count', $count);
                 break;
             case 'clicked':
-                $stat->increment('clicked_count');
+                $stat->increment('clicked_count', $count);
                 break;
             case 'bounced':
-                $stat->increment('bounced_count');
+                $stat->increment('bounced_count', $count);
                 break;
         }
     }

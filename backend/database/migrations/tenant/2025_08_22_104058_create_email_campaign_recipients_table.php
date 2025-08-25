@@ -14,7 +14,6 @@ return new class extends Migration
             $table->foreignId('contact_id')->constrained('contacts')->onDelete('cascade');
             $table->string('email');
             $table->enum('status', ['pending', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'complained', 'unsubscribed'])->default('pending');
-            $table->string('message_id')->nullable(); // Twilio SendGrid message ID
             $table->dateTime('sent_at')->nullable();
             $table->dateTime('delivered_at')->nullable();
             $table->dateTime('opened_at')->nullable();

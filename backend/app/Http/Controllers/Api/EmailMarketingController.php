@@ -190,7 +190,7 @@ class EmailMarketingController extends Controller
             'email_delivered' => [
                 'count' => $campaigns->sum('delivered_count'),
                 'percentage' => 0,
-                'total_opened' => $campaigns->sum('total_recipients'),
+                'total_opened' => $campaigns->sum('opened_count'),
                 'total_delivery' => $campaigns->sum('delivered_count'),
             ],
             'bounced' => [

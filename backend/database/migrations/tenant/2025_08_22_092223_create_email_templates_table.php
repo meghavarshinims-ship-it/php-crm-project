@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('subject');
             $table->longText('html_content');
             $table->text('text_content')->nullable();
-            $table->json('variables')->nullable(); // Available variables for template
+            $table->json('variables')->nullable(); 
             $table->string('category')->nullable();
             $table->boolean('is_active')->default(true);
             $table->foreignId('created_by')->nullable();
