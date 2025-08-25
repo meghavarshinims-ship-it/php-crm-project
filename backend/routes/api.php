@@ -58,10 +58,43 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-// Route::get('/sanctum/csrf-cookie', function () {
-//     return response()->json(['message' => 'CSRF cookie set']);
-// });
 
+   // Email tracking
+    Route::get('/email/track/open/{recipient}', function ($recipientId) {
+        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+        if ($recipient) {
+            app(\App\Services\EmailService::class)->trackEmailOpen($recipient);
+            return response()->json(['message' => 'Email open tracked successfully']);
+        }
+        return response()->json(['message' => 'Recipient not found'], 404);
+    })->name('email.track.open');
+
+    Route::get('/email/track/click/{recipient}', function ($recipientId) {
+        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+        if ($recipient) {
+            app(\App\Services\EmailService::class)->trackEmailClick($recipient);
+            return response()->json(['message' => 'Email click tracked successfully']);
+        }
+        return response()->json(['message' => 'Recipient not found'], 404);
+    })->name('email.track.click');
+
+    Route::get('/email/track/delivery/{recipient}', function ($recipientId) {
+        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+        if ($recipient) {
+            app(\App\Services\EmailService::class)->trackEmailDelivery($recipient);
+            return response()->json(['message' => 'Email delivery tracked successfully']);
+        }
+        return response()->json(['message' => 'Recipient not found'], 404);
+    })->name('email.track.delivery');
+
+    Route::get('/email/track/bounce/{recipient}', function ($recipientId) {
+        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+        if ($recipient) {
+            app(\App\Services\EmailService::class)->trackEmailBounce($recipient);
+            return response()->json(['message' => 'Email bounce tracked successfully']);
+        }
+        return response()->json(['message' => 'Recipient not found'], 404);
+    })->name('email.track.bounce');
 
 Route::prefix('v1')->group(function () {
 
@@ -73,15 +106,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    // Email tracking (outside auth middleware)
-    Route::get('/email/track/open/{recipient}', function ($recipientId) {
-        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
-        if ($recipient) {
-            app(\App\Services\EmailService::class)->trackEmailOpen($recipient);
-        }
-        return response()->json(['success' => true, 'message' => 'Email open tracked']);
-    })->name('email.track.open');
-   
+    
+
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         // Auth routes

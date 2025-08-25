@@ -13,10 +13,8 @@ use App\Mail\CampaignMail;
 
 class EmailService
 {
-    
-    public function __construct(){
 
-    }
+    public function __construct() {}
 
     public function sendCampaign(EmailCampaign $campaign): void
     {
@@ -32,7 +30,6 @@ class EmailService
                     'status' => 'sent',
                     'sent_at' => now()
                 ]);
-
             } catch (\Exception $e) {
                 Log::error("Failed to send email to {$recipient->email}: " . $e->getMessage());
                 $recipient->update([
@@ -54,7 +51,7 @@ class EmailService
     protected function sendEmailToRecipient(EmailCampaign $campaign, EmailCampaignRecipient $recipient, $template): void
     {
         $contact = $recipient->contact;
-        
+
         // Prepare template data
         $templateData = [
             'name' => $contact->name ?? $contact->first_name . ' ' . $contact->last_name,
@@ -75,40 +72,46 @@ class EmailService
         //send email
         $email = $recipient->email;
         $email = 'nirmalgoswami247@gmail.com';
-        
-        Mail::to($email,$templateData['name'])
-        ->send(new CampaignMail(
+
+        $mail = new CampaignMail(
             $htmlContent,
             $template->text_content,
             $subject,
             $campaign->id,
             $recipient->id
-        ));
+        );
+
+        Mail::to($email, $templateData['name'])->send($mail);
 
         $recipient->update(['status' => 'queued']);
 
+        // Store message ID for webhook tracking
+        $messageId = $mail->getSwiftMessage()->getId() ?? uniqid('msg_');
+        $recipient->update([
+            'status' => 'sent',
+            'message_id' => $messageId,
+            'sent_at' => now()
+        ]);
     }
 
     public function trackEmailOpen(EmailCampaignRecipient $recipient): void
     {
-        if (!$recipient->opened_at) {
-            $recipient->update([
-                'status' => 'opened',
-                'opened_at' => now()
-            ]);
+        if ($recipient->status !== 'opened') {
+            $recipient->update(['status' => 'opened', 'opened_at' => now()]);
 
-            $this->updateCampaignStatistics($recipient->campaign);
+
+            // Update daily stats
+            $this->updateDailyStats($recipient->campaign_id, 'opened');
         }
     }
 
     public function trackEmailClick(EmailCampaignRecipient $recipient): void
     {
-        $recipient->update([
-            'status' => 'clicked',
-            'clicked_at' => now()
-        ]);
+        $recipient->update(['status' => 'clicked', 'clicked_at' => now()]);
 
-        $this->updateCampaignStatistics($recipient->campaign);
+
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'clicked');
     }
 
     public function handleWebhook(array $data): void
@@ -120,99 +123,131 @@ class EmailService
 
     protected function processWebhookEvent(array $event): void
     {
-        $messageId = $event['sg_message_id'] ?? null;
+        $messageId = $event['sg_message_id'] ?? $event['message_id'] ?? null;
         $eventType = $event['event'] ?? null;
+        $timestamp = $event['timestamp'] ?? time();
 
         if (!$messageId || !$eventType) {
+            Log::warning('Webhook event missing required fields', $event);
             return;
         }
 
         $recipient = EmailCampaignRecipient::where('message_id', $messageId)->first();
         if (!$recipient) {
+            Log::warning("Recipient not found for message ID: {$messageId}");
             return;
         }
+
+        // Prevent duplicate processing
+        $eventKey = $eventType . '_' . $timestamp;
+        $existingEvents = $recipient->tracking_data['processed_events'] ?? [];
+        if (in_array($eventKey, $existingEvents)) {
+            return; // Event already processed
+        }
+
+        $eventTime = Carbon::createFromTimestamp($timestamp);
 
         switch ($eventType) {
             case 'delivered':
                 $recipient->update([
                     'status' => 'delivered',
-                    'delivered_at' => Carbon::createFromTimestamp($event['timestamp'])
+                    'delivered_at' => $eventTime
                 ]);
+                $this->updateDailyStats($recipient->campaign_id, 'delivered');
                 break;
 
             case 'open':
                 if (!$recipient->opened_at) {
                     $recipient->update([
                         'status' => 'opened',
-                        'opened_at' => Carbon::createFromTimestamp($event['timestamp'])
+                        'opened_at' => $eventTime
                     ]);
+                    $this->updateDailyStats($recipient->campaign_id, 'opened');
                 }
                 break;
 
             case 'click':
                 $recipient->update([
                     'status' => 'clicked',
-                    'clicked_at' => Carbon::createFromTimestamp($event['timestamp'])
+                    'clicked_at' => $eventTime
                 ]);
+                $this->updateDailyStats($recipient->campaign_id, 'clicked');
                 break;
 
             case 'bounce':
                 $recipient->update([
                     'status' => 'bounced',
-                    'bounced_at' => Carbon::createFromTimestamp($event['timestamp']),
+                    'bounced_at' => $eventTime,
                     'bounce_reason' => $event['reason'] ?? 'Unknown'
                 ]);
+                $this->updateDailyStats($recipient->campaign_id, 'bounced');
                 break;
 
             case 'spamreport':
                 $recipient->update([
                     'status' => 'complained',
-                    'tracking_data' => array_merge($recipient->tracking_data ?? [], ['spam_report' => $event])
+                    'complained_at' => $eventTime
                 ]);
                 break;
 
             case 'unsubscribe':
                 $recipient->update([
                     'status' => 'unsubscribed',
-                    'tracking_data' => array_merge($recipient->tracking_data ?? [], ['unsubscribe' => $event])
+                    'unsubscribed_at' => $eventTime
                 ]);
                 break;
+
+            default:
+                Log::info("Unhandled webhook event type: {$eventType}");
+                return;
         }
 
-        $this->updateCampaignStatistics($recipient->campaign);
+        // Mark event as processed
+        $existingEvents[] = $eventKey;
+        $trackingData = $recipient->tracking_data ?? [];
+        $trackingData['processed_events'] = $existingEvents;
+        $recipient->update(['tracking_data' => $trackingData]);
+
+        Log::info("Processed webhook event: {$eventType} for recipient {$recipient->id}");
     }
 
-    protected function updateCampaignStatistics(EmailCampaign $campaign): void
+    public function trackEmailDelivery(EmailCampaignRecipient $recipient): void
     {
-        $today = Carbon::today();
-        
-        $statistic = EmailStatistic::firstOrCreate(
-            ['campaign_id' => $campaign->id, 'date' => $today],
-            ['sent_count' => 0, 'delivered_count' => 0, 'opened_count' => 0, 'clicked_count' => 0, 'bounced_count' => 0]
-        );
+        $recipient->update(['status' => 'delivered']);
 
-        $recipients = $campaign->recipients;
-        
-        $statistic->update([
-            'sent_count' => $recipients->whereNotIn('status', ['pending'])->count(),
-            'delivered_count' => $recipients->whereIn('status', ['delivered', 'opened', 'clicked'])->count(),
-            'opened_count' => $recipients->whereIn('status', ['opened', 'clicked'])->count(),
-            'clicked_count' => $recipients->where('status', 'clicked')->count(),
-            'bounced_count' => $recipients->where('status', 'bounced')->count(),
-            'complained_count' => $recipients->where('status', 'complained')->count(),
-            'unsubscribed_count' => $recipients->where('status', 'unsubscribed')->count(),
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'delivered');
+    }
+
+    public function trackEmailBounce(EmailCampaignRecipient $recipient): void
+    {
+        $recipient->update(['status' => 'bounced', 'bounced_at' => now()]);
+
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'bounced');
+    }
+    private function updateDailyStats(int $campaignId, string $event): void
+    {
+        $today = now()->format('Y-m-d');
+
+        $stat = EmailStatistic::firstOrCreate([
+            'campaign_id' => $campaignId,
+            'date' => $today
         ]);
 
-        // Calculate rates
-        $sent = $statistic->sent_count;
-        $delivered = $statistic->delivered_count;
-        $opened = $statistic->opened_count;
-
-        $statistic->update([
-            'delivery_rate' => $sent > 0 ? round(($delivered / $sent) * 100, 2) : 0,
-            'open_rate' => $delivered > 0 ? round(($opened / $delivered) * 100, 2) : 0,
-            'click_rate' => $opened > 0 ? round(($statistic->clicked_count / $opened) * 100, 2) : 0,
-            'bounce_rate' => $sent > 0 ? round(($statistic->bounced_count / $sent) * 100, 2) : 0,
-        ]);
+        switch ($event) {
+            case 'delivered':
+                $stat->increment('delivered_count');
+                break;
+            case 'opened':
+                $stat->increment('opened_count');
+                break;
+            case 'clicked':
+                $stat->increment('clicked_count');
+                break;
+            case 'bounced':
+                $stat->increment('bounced_count');
+                break;
+        }
     }
 }

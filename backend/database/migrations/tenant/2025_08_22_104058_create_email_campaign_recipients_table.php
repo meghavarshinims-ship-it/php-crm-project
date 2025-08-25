@@ -21,7 +21,8 @@ return new class extends Migration
             $table->dateTime('clicked_at')->nullable();
             $table->dateTime('bounced_at')->nullable();
             $table->text('bounce_reason')->nullable();
-            $table->json('tracking_data')->nullable(); // Additional tracking data
+            $table->string('message_id')->nullable()->index();
+            $table->json('tracking_data')->nullable();
             $table->timestamps();
 
             $table->index(['campaign_id', 'status']);
