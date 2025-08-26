@@ -16,15 +16,15 @@ return new class extends Migration {
 
             // Personal Details
             $table->string('first_name');
-            $table->string('last_name');
+            $table->string('last_name')->nullable();
             $table->string('work_email')->unique();
-            $table->string('personal_email')->unique();
-            $table->string('mobile_no');
+            $table->string('personal_email')->nullable()->unique();
+            $table->string('mobile_no')->nullable();
             $table->string('work_phone_no')->nullable();
-            $table->unsignedBigInteger('country_id');
-            $table->unsignedBigInteger('state_id');
-            $table->unsignedBigInteger('city_id');
-            $table->string('address');
+            $table->unsignedBigInteger('country_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
+            $table->unsignedBigInteger('city_id')->nullable();
+            $table->string('address')->nullable();
             $table->string('employee_id')->unique();
             $table->string('profile_picture')->nullable();
             $table->date('date_of_birth')->nullable();

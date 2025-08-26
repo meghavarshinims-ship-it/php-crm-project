@@ -53,14 +53,25 @@ class AuthController extends Controller
         $this->tenantService->switchToTenantDatabase($company);
 
         // 4. Find tenant user by email or username
-        $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+        // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
 
         if (!$tenantUser) {
-            $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
-            if ($tenantUser) {
-                $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
-                $tenantUser->email = $tenantUser->work_email;
-            }
+            $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->first();
+        }
+
+        if ($tenantUser && (class_basename($tenantUser) == class_basename(Employee::class))) {
+            $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+            $tenantUser->email = $tenantUser->work_email;
+        }
+
+        if (!$tenantUser) {
+            // $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
+            $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+            // if ($tenantUser) {
+            //     $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+            //     $tenantUser->email = $tenantUser->work_email;
+            // }
         }
 
         if (!$user && !$tenantUser) {

@@ -41,6 +41,11 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
         "profile_picture"
     ];
 
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('signature');
