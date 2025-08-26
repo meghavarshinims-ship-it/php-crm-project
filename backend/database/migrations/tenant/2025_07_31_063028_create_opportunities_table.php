@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('opportunities', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('contact_id')->nullable()->constrained('piplines')->onDelete('cascade');
+            $table->foreignId('contact_id')->nullable()->constrained('contacts')->onDelete('cascade');
             $table->string("email")->nullable();
             $table->string("phone_no")->nullable();
             $table->string("opportunity_name")->nullable();
