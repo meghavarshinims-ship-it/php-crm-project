@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Download, ListFilter, Search, Settings } from "lucide-react"
+import { Download, Search } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/select"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { AddPipelineDialog } from "./AddPipelineDialog"
+import { ManageFieldsPanel } from "./ManageFieldsPanel"
+import { FiltersPanel } from "./FiltersPanel"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 const TableToolbar = ({ selectedRowsData, type }: any) => {
@@ -84,16 +86,11 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                 />
                             </svg>
                         </Button> */}
-                        <Button variant="outline" size="icon" className='hover:bg-white hover:shadow' onClick={() => { }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
-                        {/* <FilterBlock /> */}
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
-                            <ListFilter className="w-[24px] h-[24px] text-muted-foreground" />
-                        </Button>
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
-                            <Settings className="w-[24px] h-[24px] text-muted-foreground" />
-                        </Button>
+                        <FiltersPanel />
+                        <ManageFieldsPanel />
                     </div>
                 </div>
             </div>
