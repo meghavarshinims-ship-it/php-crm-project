@@ -104,7 +104,7 @@ export function CommonTable<TData extends RowData>({
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
                                 {headerGroup.headers.map((header) => (
-                                    <TableCell key={header.id} className={`${header.id === "name" && "sticky left-0 z-10 bg-white"} bg-[#F3F4F8] group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
+                                    <TableCell key={header.id} className={`${header.id === "name" || header.id === "Opportunity Name" && "sticky left-0 z-10 bg-white"} bg-[#F3F4F8] group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -117,7 +117,7 @@ export function CommonTable<TData extends RowData>({
                         {table.getRowModel().rows.map((row) => (
                             <TableRow key={row.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id} className={`${cell.column.id === "name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
+                                    <TableCell key={cell.id} className={`${cell.column.id === "name" || cell.column.id === "Opportunity Name"  && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

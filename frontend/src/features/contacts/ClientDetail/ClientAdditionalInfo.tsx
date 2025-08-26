@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import {
     Tabs,
     TabsContent,
@@ -29,7 +29,12 @@ import pdfIcon from "@/assets/PDF.svg"
 import jpgIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
+import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
+
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
+import { format, isToday, isYesterday } from "date-fns";
+// import MediaPreview from "./dialogs/MediaPreview";
 
 const mockCalls = [
     {
@@ -139,21 +144,43 @@ const getIndianTime = (date: string) => {
         timeZone: "Asia/Kolkata",
         hour: "2-digit",
         minute: "2-digit",
-        second: "2-digit",
         hour12: true,
     });
     return istTime12
 }
 
 const formateMessageLog = (messages: any[]) => {
+    const grouped: Record<string, any[]> = {}
 
-    return messages.map((message) => ({
-        id: message.id,
-        sender: message.loggable_type === "App\\Models\\Tenant\\Contact" ? 'me' : 'client',
-        name: message.loggable.first_name,
-        text: message.message,
-        time: getIndianTime(JSON.parse(message.response).processed_at),
-        avatar: message.loggable.profile,
+    messages.forEach((message) => {
+        const processedAt = JSON.parse(message.response).processed_at
+        const time = getIndianTime(processedAt)
+
+        // Extract only the date part (without time)
+        const dateKey = format(new Date(processedAt), "MMM dd, yyyy")
+
+        const formattedMessage = {
+            id: message.id,
+            sender:
+                message.loggable_type === "App\\Models\\Tenant\\Contact"
+                    ? "me"
+                    : "client",
+            name: message.loggable.first_name,
+            text: message.message,
+            time,
+            avatar: message.loggable.profile,
+        }
+
+        if (!grouped[dateKey]) {
+            grouped[dateKey] = []
+        }
+        grouped[dateKey].push(formattedMessage)
+    })
+
+    // Convert object → array for easier rendering
+    return Object.entries(grouped).map(([date, msgs]) => ({
+        date,
+        messages: msgs,
     }))
 }
 
@@ -167,6 +194,87 @@ function LoaderComp() {
         </div>
     );
 }
+
+function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
+    const getDateLabel = (date: Date) => {
+        if (isToday(date)) return "Today";
+        if (isYesterday(date)) return "Yesterday";
+        return format(date, "dd MMM yyyy");
+    };
+
+    let lastDate = "";
+
+    return (
+        <div className="space-y-4">
+            {messages.length === 0 && initialMessages.length > 0 ? (
+                <LoaderComp />
+            ) : (
+                messages.map((msg: any) => {
+                    const msgDate = new Date(msg.timeStamp || msg.date);
+                    return msg.messages.map((msg: any) => {
+                        const isMe = msg.sender === "me";
+                        const dateLabel = getDateLabel(msgDate);
+
+                        const showDate = dateLabel !== lastDate;
+                        lastDate = dateLabel;
+                            return (
+                            <div key={msg.id} className="space-y-2">
+                                {showDate && (
+                                    <div className="flex justify-center text-xs text-gray-400 my-2">
+                                        {dateLabel}
+                                    </div>
+                                )}
+
+                                <div
+                                    className={`flex ${isMe ? "justify-end" : "justify-start"
+                                        } items-start`}
+                                >
+                                    {!isMe && (
+                                        <img
+                                            src={msg.avatar}
+                                            className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
+                                            alt={msg.name}
+                                        />
+                                    )}
+                                    <div
+                                        className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? "text-right" : "text-left"
+                                            }`}
+                                    >
+                                        {!isMe && (
+                                            <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
+                                                {msg.name}
+                                            </div>
+                                        )}
+                                        <div
+                                            className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
+                                                ? isWhatsApp
+                                                    ? "bg-[#25D366] text-white"
+                                                    : "bg-[#007AFF] text-white"
+                                                : "bg-[#F1F1F1] text-gray-900"
+                                                }`}
+                                        >
+                                            <div>{msg.text}</div>
+                                            <div
+                                                className={`text-[10px] mt-1 flex items-center ${isMe
+                                                    ? "justify-end text-white opacity-70"
+                                                    : "justify-start text-gray-400"
+                                                    }`}
+                                            >
+                                                <span>{msg.time}</span>
+                                                {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })
+                })
+            )}
+        </div>
+    );
+}
+
 function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProps) {
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
@@ -176,6 +284,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     // const [toNumber, setToNumber] = useState<string | null>(null)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
+    const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
     const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
@@ -232,6 +341,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
             setInput('');
         } else {
             toast.error('Please select from and to number!', { duration: 3000 })
+        }
+    };
+
+    const handleDeviceUploadClick = () => {
+        // Trigger hidden file input click
+        fileInputFromDeviceRef.current?.click();
+    };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files && files.length > 0) {
+            console.log("Selected file(s):", files);
+
+            // Example: upload the file to server
+            const formData = new FormData();
+            formData.append("file", files[0]);
+
+            // axios.post("/upload", formData).then(...);
         }
     };
 
@@ -318,10 +445,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 space-y-4 bg-white">
+            <div className="flex-1 overflow-y-hidden p-3 space-y-4 bg-white">
                 {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
 
-                <div className="flex justify-center text-xs text-gray-400">Today</div>
+                {/* <div className="flex justify-center text-xs text-gray-400">Today</div>
                 {messages.length === 0 && initialMessages.length > 0 ? <LoaderComp /> : messages.map((msg) => {
                     const isMe = msg.sender === 'me';
                     return (
@@ -364,7 +491,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                             </div>
                         </div>
                     );
-                })}
+                })} */}
+                <MessagesList messages={messages} initialMessages={initialMessages} isWhatsApp={isWhatsApp} />
                 {/* {messages.map((msg) => {
                     const isMe = msg.sender === 'me';
                     return (
@@ -409,6 +537,9 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     );
                 })} */}
             </div>
+            {/* <div className="sticky bottom-0 left-0 right-0 top-0 bg-gray-200 border-t border-gray-200 h-[calc(100%-1px)] z-10">
+                <MediaPreview />
+            </div> */}
 
             <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
@@ -443,7 +574,46 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
                     placeholder="Start typing..."
                 />
-                <img src="/images/ClientInfoIcons/linkIcon1.svg" alt="linkIcon" className="w-4 h-4" />
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <img
+                            src="/images/ClientInfoIcons/linkIcon1.svg"
+                            alt="linkIcon"
+                            className="w-4 h-4 cursor-pointer"
+                        />
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" side="top" align="end">
+                        <div className="flex flex-col gap-2">
+                            {/* Upload from Device */}
+                            <div
+                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                onClick={handleDeviceUploadClick}
+                            >
+                                <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                <span className="text-xs font-semibold">Upload from Device</span>
+                            </div>
+
+                            {/* Hidden File Input */}
+                            <input
+                                type="file"
+                                ref={fileInputFromDeviceRef}
+                                className="hidden"
+                                onChange={handleFileChange}
+                            />
+
+                            {/* Upload from Media Storage */}
+                            <div
+                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                onClick={() => {
+                                    console.log("Open media storage picker");
+                                }}
+                            >
+                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
+                                <span className="text-xs font-semibold">Upload from Media Storage</span>
+                            </div>
+                        </div>
+                    </PopoverContent>
+                </Popover>
                 {/* <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" /> */}
                 <button onClick={handleSend} disabled={input === ''}>
                     {loading ? (
@@ -454,7 +624,6 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                         <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
                     )}
                 </button>
-
             </div>
         </>
 
@@ -498,16 +667,9 @@ function groupEmailsByMonth(data: any) {
                 email.contact?.profile ||
                 "/images/ClientInfoIcons/avatarTest.svg",
             subject: email.subject,
-            content: email.body,
-            date: dateObj.toLocaleString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-            }),
-            tagCount: email.contact?.tags?.length || undefined,
+            content: email.body && email.body.length > 100 ? email.body.slice(0, 100) + "..." : email.body,
+            date: email.formatted_sent_at,
+            tagCount: email.attachments?.length || undefined,
             isStarred: email.is_favorite || false,
             isImportant: email.is_important || false, // if you have this field
         };
@@ -1036,7 +1198,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         try {
             const response = await getContactById(contactId)
             const data = transformFiles(response.documents)
-           setDocumentsData(data)
+            setDocumentsData(data)
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
@@ -1302,7 +1464,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         {documents.map((document: any, idx: number) => (
                                             <DocumentCard
                                                 key={idx}
-                                               file={document}
+                                                file={document}
                                                 onDelete={() => {
                                                     setDeleteDocumentId(document.id);
                                                     setOpenConfirmDeleteDocument(true);

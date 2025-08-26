@@ -19,7 +19,6 @@ function ClientDetail() {
     name: '',
     profileUrl: ''
   });
-  console.log("profileData index", profileData);
 
 
   const toggleActivity = () => setShowActivity(!showActivity);

@@ -53,6 +53,7 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
         body: "",
         attachments: []
     });
+    const [attachedFileData, setAttachedFileData] = useState([])
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -79,37 +80,68 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
     }
 
     const handleSentEmail = async () => {
-        const isEmpty = isRequestEmailObjEmpty(requestEmailObj)
+        const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
         if (isEmpty) {
-            toast.error('Please fill all the fields', { duration: 3000 })
-            return
+            toast.error("Please fill all the fields", { duration: 3000 });
+            return;
         }
 
         let cleanedEmailObj = {
             ...requestEmailObj,
             contact_id,
-            body: textRef.current?.textContent || ''
+            body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
+            attachments: [...attachedFileData], // this is an array of File objects
+        };
+
+        // remove empty cc, bcc, etc.
+        cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+        console.log(cleanedEmailObj);
+
+        // Prepare FormData
+        const formData = new FormData();
+
+        // Append normal fields
+        formData.append("to_email", cleanedEmailObj.to_email);
+        if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
+            cleanedEmailObj?.cc.forEach((item: any) => {
+                formData.append("cc[]", item);
+            });
+        }
+        if ( cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
+            cleanedEmailObj?.bcc.forEach((item: any) => {
+                formData.append("bcc[]", item);
+            });
+        }
+        // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
+        // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
+        formData.append("subject", cleanedEmailObj.subject);
+        formData.append("body", cleanedEmailObj.body);
+        formData.append("contact_id", String(cleanedEmailObj.contact_id));
+
+        // Append files (attachments[])
+        if (cleanedEmailObj.attachments?.length) {
+            cleanedEmailObj.attachments.forEach((file: any) => {
+                formData.append("attachments[]", file);
+            });
         }
 
-        // clean empty cc, bcc, attachments
-        cleanedEmailObj = cleanEmailObj(cleanedEmailObj)
-
-        setLoading(true)
+        setLoading(true);
         try {
-            await sendMail(cleanedEmailObj)
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            toast.success('Email sent successfully', { duration: 3000 })
-            setRequestEmailObj(resetObj())
+            await sendMail(formData);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            toast.success("Email sent successfully", { duration: 3000 });
+            setRequestEmailObj(resetObj());
+            setAttachedFileData([]);
             if (textRef.current) {
-                textRef.current.textContent = ""
+                textRef.current.textContent = "";
             }
         } catch (error) {
-            toast.error('Failed to send email', { duration: 3000 })
-            console.log(error)
+            toast.error("Failed to send email", { duration: 3000 });
+            console.log(error);
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
 
     return (
@@ -127,13 +159,34 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                >
+                />
+                {/* </div> */}
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
                 </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
             <div className="flex justify-end">
@@ -181,7 +234,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -268,7 +321,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -473,7 +526,6 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 }
 
 const CreationModel = ({ mode, profileData }: any) => {
-    console.log("profileData profile", profileData);
 
     const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     return (
