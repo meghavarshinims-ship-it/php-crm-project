@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Constants\Role;
 use App\Models\Company;
 use App\Models\CompanyDatabase;
+use App\Models\Tenant\Employee;
 use App\Models\User;
 use App\Models\Tenant\TenantUser;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +48,7 @@ class TenantService
                file_exists('/usr/local/cpanel');
     }
 
-    public function createCompanyWithTenant(array $companyData, array $userData): array
+    public function createCompanyWithTenant(array $companyData, array $userData, array $employeeData): array
     {
         // Generate unique identifiers first
         $slug = Str::slug($companyData['name']);
@@ -76,7 +78,7 @@ class TenantService
         }
 
         // Now do the main transaction for database records
-        $result = DB::connection('mysql')->transaction(function () use ($companyData, $userData, $slug, $identifier, $databaseName, $dbCredentials) {
+        $result = DB::connection('mysql')->transaction(function () use ($companyData, $userData, $slug, $identifier, $databaseName, $dbCredentials, $employeeData) {
 
             // Step 1: Create company - use the actual database name returned from service
             $actualDatabaseName = $dbCredentials['database'] ?? $databaseName;
@@ -135,7 +137,7 @@ class TenantService
 
         // Step 2: Setup tenant database OUTSIDE transaction (after company is created)
         try {
-            $this->setupTenantDatabaseSeparately($result['company'], $result['userData']);
+            $employee = $this->setupTenantDatabaseSeparately($result['company'], $result['userData'], $employeeData);
 
         } catch (Exception $e) {
             \Log::error('Step 2 failed OUTSIDE transaction: ' . $e->getMessage());
@@ -164,7 +166,8 @@ class TenantService
             'company' => $result['company'],
             'user' => $result['user'],
             'environment' => $this->isProduction ? 'production' : 'local',
-            'company_url' => $companyUrl
+            'company_url' => $companyUrl,
+            "employee" => $employee
         ];
     }
 
@@ -189,7 +192,7 @@ class TenantService
         }
     }
 
-    protected function setupTenantDatabaseSeparately(Company $company, array $userData): void
+    protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
     {
         // Setup tenant database connection
         $this->configureTenantConnection($company);
@@ -202,7 +205,7 @@ class TenantService
             $tenantConnection = $this->createFreshTenantConnection($company);
 
             // Use the fresh connection for all tenant operations
-            $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company) {
+            $employee = $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company, $employeeData) {
 
                 //Create company data in data
                 DB::connection('tenant')->table('companies')->insert([
@@ -230,10 +233,23 @@ class TenantService
 
                 // Seed default roles and settings using raw queries
                 $this->seedTenantDefaultsWithConnection($tenantConnection);
+
+                $lastEmployee = Employee::orderBy('id', 'desc')->first();
+                $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
+                $employeeData['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+                $roleService = app(\App\Services\RoleService::class);
+                $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+                $employeeData['role_id'] = $role->id;
+                $employeeData['permission'] = json_encode($role->permission);
+
+                return Employee::create($employeeData);
             });
 
             // Disconnect the tenant connection immediately
             $tenantConnection->disconnect();
+
+            return $employee;
 
         } catch (Exception $e) {
             \Log::error('Tenant database setup failed: ' . $e->getMessage(), [

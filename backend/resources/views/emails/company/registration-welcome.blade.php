@@ -10,6 +10,7 @@ Congratulations! Your company **{{ $company->name }}** has been successfully reg
 
 - **Company:** {{ $company->name }}
 - **Admin:** {{ $user->name }}
+- **Username:** {{ $employee->username }}
 - **Email:** {{ $user->email }}
 - **Date:** {{ $company->created_at->format('F j, Y') }}
 

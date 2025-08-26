@@ -25,41 +25,68 @@ class MessageService
     /**
      * Send a message via Twilio
      */
-    public function send($model, $type, $to, $message)
+    public function send($model, $type, $to, $message, $attachments = [])
     {
         $tenant = request()->attributes->get('requestIdentifier');
 
+        // Step 1: Create log first
+        $log = $model->messageLogs()->create([
+            'type'      => $type,
+            'to'        => $to,
+            'message'   => $message,
+            'status'    => false,
+            'response'  => null,
+            'direction' => 'outgoing',
+            'is_read'   => true,
+        ]);
+
+        // Step 2: Store attachments (if any)
+        if (!empty($attachments)) {
+            foreach ($attachments as $file) {
+                $log->addMedia($file)->toMediaCollection('attachments');
+            }
+        }
+
         try {
+            $params = [
+                'from' => config('services.twilio.from'),
+                'body' => $message,
+            ];
+
             if ($type === MessageLog::TYPE_WHATSAPP) {
-                $result = $this->twilioClient->messages->create("whatsapp:{$to}", [
-                    'from' => "whatsapp:" . config('services.twilio.whatsapp_from'),
-                    'body' => $message,
-                    // Remove statusCallback for now to avoid URL validation issues
-                    // 'statusCallback' => route('twilio.callback'),
-                ]);
-            } else {
-                $result = $this->twilioClient->messages->create($to, [
-                    'from' => config('services.twilio.from'),
-                    'body' => $message,
-                    // Remove statusCallback for now to avoid URL validation issues
-                    // 'statusCallback' => route('twilio.callback'),
-                ]);
+                $params['from'] = "whatsapp:" . config('services.twilio.whatsapp_from');
+                $to = "whatsapp:{$to}";
+
+                $mediaUrls = $log->getMedia('attachments')->map->getFullUrl()->toArray();
+                if (!empty($mediaUrls)) {
+                    $params['mediaUrl'] = $mediaUrls;
+                    // $params['mediaUrl'] = ["https://demo.twilio.com/owl.png"]; // it's for local testing
+                }
             }
 
-            return $model->messageLogs()->create([
-                'type'      => $type,
-                'to'        => $to,
-                'message'   => $message,
-                'status'    => true,
-                'response'  => json_encode([
+            if ($type === MessageLog::TYPE_MMS) {
+                $mediaUrls = $log->getMedia('attachments')->map->getFullUrl()->toArray();
+                if (!empty($mediaUrls)) {
+                    $params['mediaUrl'] = $mediaUrls;
+                    // $params['mediaUrl'] = ["https://demo.twilio.com/owl.png"]; // it's for local testing
+                }
+            }
+
+            // 🚨 For SMS → don't add mediaUrl (Twilio rejects it)
+            // $params stays simple
+
+            $result = $this->twilioClient->messages->create($to, $params);
+
+            $log->update([
+                'status'   => true,
+                'response' => json_encode([
                     'sid' => $result->sid,
                     'direction' => 'outbound',
                     'processed_at' => now()->toISOString(),
                     'processed_by' => 'api'
                 ]),
-                'direction' => 'outgoing',
-                'is_read'   => true,
             ]);
+
         } catch (\Exception $e) {
             Log::error('Failed to send message via Twilio', [
                 'error' => $e->getMessage(),
@@ -68,21 +95,18 @@ class MessageService
                 'tenant' => $tenant
             ]);
 
-            return $model->messageLogs()->create([
-                'type'      => $type,
-                'to'        => $to,
-                'message'   => $message,
-                'status'    => false,
-                'response'  => json_encode([
+            $log->update([
+                'status'   => false,
+                'response' => json_encode([
                     'error' => $e->getMessage(),
                     'direction' => 'outbound',
                     'processed_at' => now()->toISOString(),
                     'processed_by' => 'api'
                 ]),
-                'direction' => 'outgoing',
-                'is_read'   => true,
             ]);
         }
+
+        return $log;
     }
 
     /**
