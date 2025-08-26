@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class MessageLog extends Model implements AuditableContract
+class MessageLog extends Model implements AuditableContract, HasMedia
 {
-    use SoftDeletes, AuditableFieldsTrait, AuditableTrait;
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
@@ -23,8 +26,13 @@ class MessageLog extends Model implements AuditableContract
         "created_at" => "date"
     ];
 
+    protected $appends = [
+        'attachments',
+    ];
+
     public const TYPE_SMS = 'SMS';
     public const TYPE_WHATSAPP = 'WHATSAPP';
+    public const TYPE_MMS = 'MMS';
 
     public function resolveRouteBinding($value, $field = null)
     {
@@ -32,6 +40,31 @@ class MessageLog extends Model implements AuditableContract
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments');
+    }
+
+    public function getAttachmentsAttribute()
+    {
+        $data = $this->getMedia('attachments');
+
+        $attachments = [];
+
+        foreach ($data as $key => $attachment) {
+            $attachments[$key]['id'] = $attachment->id;
+            $attachments[$key]['type'] = $attachment->mime_type;
+            $attachments[$key]['file_name'] = $attachment->file_name;
+            $attachments[$key]['name'] = $attachment->name;
+            $attachments[$key]['order_column'] = $attachment->order_column;
+            $attachments[$key]['url'] = $attachment->getUrl();
+        }
+
+        return array_values(Arr::sort($attachments, function ($value) {
+            return $value['order_column'];
+        }));
     }
 
     public function loggable()

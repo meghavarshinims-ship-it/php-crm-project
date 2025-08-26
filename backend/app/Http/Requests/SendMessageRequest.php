@@ -27,7 +27,7 @@ class SendMessageRequest extends FormRequest
     {
         return [
             "type" => [
-                "required", Rule::in([MessageLog::TYPE_SMS, MessageLog::TYPE_WHATSAPP]),
+                "required", Rule::in([MessageLog::TYPE_SMS, MessageLog::TYPE_WHATSAPP, MessageLog::TYPE_MMS]),
             ],
             'contact_id' => [
                 "required", 
@@ -39,7 +39,8 @@ class SendMessageRequest extends FormRequest
             ],
             "message" => [
                 "required", "string"
-            ]
+            ],
+            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx", "max:2048"],
         ];
     }
 
@@ -48,6 +49,10 @@ class SendMessageRequest extends FormRequest
         $validator->after(function (Validator $validator) {
             $contactId = $this->contact_id;
             $type = $this->type;
+
+            if ($type === MessageLog::TYPE_SMS && $this->hasFile('attachments')) {
+                $validator->errors()->add('attachments', 'Attachments are not allowed for SMS.');
+            }
 
             if ($contactId && $type) {
                 $contact = Contact::find($contactId);

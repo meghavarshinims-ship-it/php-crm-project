@@ -25,14 +25,26 @@ class MessageLogsController extends Controller
         $validated = $request->validated();
         $contact = Contact::findOrFail($validated['contact_id']);
 
+        $attachments = $request->file('attachments', []);
+
         $log = $messageService->send(
             $contact,
             $validated['type'],
             $validated['phone_no'],
-            $validated['message']
+            $validated['message'],
+            $attachments
         );
 
-        return apiResponse(200, "Message sent successfully", $log);
+        if ($log->status == false) {
+            $statusCode = 500;
+            $message = "Failed to send message via Twilio";
+        } else {
+            $statusCode = 200;
+            $message = "Message sent successfully";
+        }
+        
+
+        return apiResponse($statusCode, $message, $log);
     }
 
     public function getMessageLogs(Request $request, Contact $contact)
