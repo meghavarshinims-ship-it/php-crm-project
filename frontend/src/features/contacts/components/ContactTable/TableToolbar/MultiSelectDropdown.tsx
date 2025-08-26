@@ -65,7 +65,7 @@ export function MultiSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
-      toast.success(`Cleared filters for "${label}"`);
+      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
       return;
     }
     // if (selected && selected.length > 0) {
@@ -74,7 +74,7 @@ export function MultiSelectDropdown({
     // }
     if (!selectedRows && selected.length > 0) {
       setSelectedFilters({ label: label || '', value: selected })
-      toast.success(`Filtered by ${label}: ${selected.join(', ')}`);
+      toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
     }
   }, [clearAll, selected, label])
 

@@ -48,12 +48,12 @@ export function SingleSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
-      toast.success(`Cleared filters for "${label}"`);
+      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
       return;
     }
     if (selected && selected.value !== '') {
       setSelectedFilters({ 'label': label || '', 'value': [String(selected.value)] })
-      toast.success(`Filtered by ${label}: ${selected.label}`);
+      toast.success(`Filtered by ${label}: ${selected.label}`, { duration: 3000 });
     }
   }, [clearAll, selected, label])
 

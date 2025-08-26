@@ -70,10 +70,9 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
             const refreshed = await getContacts()
             const data: FormattedContact[] = transformContactData(refreshed as unknown as RawContact[]);
             useContactStore.getState().setContacts(data)
-            toast.success(`Tags successfully ${mode === "add" ? "added to" : "removed from"} selected contacts`)
+            toast.success(`Tags successfully ${mode === "add" ? "added to" : "removed from"} selected contacts`, { duration: 3000 })
             setOpen(false)
         } catch (error) {
-            console.error("Tag update failed", error)
             toast.error("Failed to update tags. Please try again.")
         }
         finally {
