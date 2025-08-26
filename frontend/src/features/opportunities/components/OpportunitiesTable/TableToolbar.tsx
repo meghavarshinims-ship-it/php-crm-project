@@ -9,6 +9,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { AddOpportunityDialog } from "./AddOpportunityDialog"
+import { AddPipelineDialog } from "./AddPipelineDialog"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 const TableToolbar = ({ selectedRowsData, type }: any) => {
@@ -21,7 +23,7 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                         <Search className="w-[24px] h-[24px] text-muted-foreground" />
                     </Button>
                     <div className="flex gap-2 items-center">
-                        <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                        {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                             <svg
                                 width="14"
                                 height="14"
@@ -36,7 +38,8 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                     fill="white"
                                 />
                             </svg>
-                        </Button>
+                        </Button> */}
+                        <AddPipelineDialog />
                     </div>
                 </div>
             </div>
@@ -64,7 +67,8 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
-                        <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                        <AddOpportunityDialog />
+                        {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                             <svg
                                 width="14"
                                 height="14"
@@ -79,7 +83,7 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                     fill="white"
                                 />
                             </svg>
-                        </Button>
+                        </Button> */}
                         <Button variant="outline" size="icon" className='hover:bg-white hover:shadow' onClick={() => { }}>
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>

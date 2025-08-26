@@ -621,7 +621,13 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         </>
                     ) : (
-                        <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                        <>
+                            {input.trim() === '' ? (
+                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                            ) : (
+                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                            )}
+                        </>
                     )}
                 </button>
             </div>

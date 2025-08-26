@@ -12,6 +12,7 @@ import { useContactStore } from "@/stores/contactStore"
 import { useEffect } from "react"
 import { transformContactData } from "../table"
 import { FormattedContact, RawContact } from "@/types/contact"
+import { toast } from "sonner"
 
 type Props = {
   openDialog: boolean
@@ -20,7 +21,7 @@ type Props = {
   setSelected: React.Dispatch<React.SetStateAction<string[]>>
 }
 
-const createChangeStatus = async (status: string, id: number[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
+const createChangeStatus = async (status: string, id: number[], setSelected: React.Dispatch<React.SetStateAction<string[]>>, onSuccess: () => void) => {
   try {
     const res = await changeStatus({ status, ids: id });
     if (res.length === 0) {
@@ -29,9 +30,11 @@ const createChangeStatus = async (status: string, id: number[], setSelected: Rea
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
       setSelected([])
+      onSuccess();
     }
   } catch (error) {
     console.log(error)
+    toast.error("Failed to change status");
   }
 }
 
@@ -45,7 +48,10 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
     const ids = selectedRows.map((r) => r.id)
     if (Array.isArray(ids) && ids.length > 0) {
       const status = selected[0].toUpperCase()
-      createChangeStatus(status, ids, setSelected)
+      createChangeStatus(status, ids, setSelected, () => {
+        // toast.success(`Status changed to "${status}" for ${ids.length} contact${ids.length > 1 ? 's' : ''}`);
+      })
+      setSelectedStatus(status)
     }
   }, [selectedStatus])
 
@@ -83,10 +89,26 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
           }}>
             Cancel
           </Button>
-          <Button onClick={() => {
+          {/* <Button onClick={() => {
             setSelectedStatus(selected[0])
             setOpenDialog(false)
           }}>
+            Confirm
+          </Button> */}
+          <Button
+            onClick={() => {
+              const status = selected[0].toUpperCase();
+              const ids = selectedRows.map((r) => r.id);
+
+              setOpenDialog(false);
+
+              createChangeStatus(status, ids, setSelected, () => {
+                toast.success(`Status changed to "${status}" for ${ids.length} contact${ids.length > 1 ? 's' : ''}`);
+              });
+
+              setSelectedStatus(status);
+            }}
+          >
             Confirm
           </Button>
         </div>
