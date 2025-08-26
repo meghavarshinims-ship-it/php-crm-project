@@ -120,7 +120,7 @@ class EmailCampaignController extends Controller
 
             return apiResponse(200, "Campaign sent successfully");
         } catch (\Exception $e) {
-            return apiResponse(500, "Failed to send campaign", null, $e->getMessage());
+            return apiResponse(500, $e->getMessage(), null, $e->getMessage());
         }
     }
 

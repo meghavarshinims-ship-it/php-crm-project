@@ -12,7 +12,10 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        $requestIdentifier = $request->header('x-tenant');
+        // First check for tenant in query parameter // hack for email tracking
+        $requestIdentifier = $request->query('tenantname') ?? $request->header('x-tenant');
+
+        //$requestIdentifier = $request->header('x-tenant');
 
         // Routes to ignore tenant DB check
         $ignoreIdentifiers = ['sign-in', 'sign-up', 'forgot-password', 'reset-password'];

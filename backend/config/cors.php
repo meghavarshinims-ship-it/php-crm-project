@@ -19,7 +19,7 @@ return [
 
     ],
     'allowed_origins_patterns' => [
-        'https://archescrm.local/*',  // For subdomains
+        //'https://archescrm.local/*',  // For subdomains
     ],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],

@@ -60,13 +60,25 @@ Route::get('/test', function (Request $request) {
 });
 
    // Email tracking
-    Route::get('/email/track/open/{recipient}', function ($recipientId) {
-        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
-        if ($recipient) {
-            app(\App\Services\EmailService::class)->trackEmailOpen($recipient);
-            return response()->json(['message' => 'Email open tracked successfully']);
+   Route::get('/email/track/open/{recipient}', function ($recipientId) {
+        try {
+            $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+            if ($recipient) {
+                // Track the email open
+                app(\App\Services\EmailService::class)->trackEmailOpen($recipient);
+                \Log::info("Email opened for recipient: {$recipientId}");
+            } else {
+                \Log::warning("Recipient not found: {$recipientId}");
+            }
+        } catch (\Exception $e) {
+            \Log::error("Error tracking email open: " . $e->getMessage());
         }
-        return response()->json(['message' => 'Recipient not found'], 404);
+        
+        // Return 1x1 transparent PNG
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAoMBgA1q6nEAAAAASUVORK5CYII=');
+        return response($png, 200)
+            ->header('Content-Type', 'image/png')
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
     })->name('email.track.open');
 
     Route::get('/email/track/click/{recipient}', function ($recipientId) {
@@ -453,8 +465,6 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('email-templates', EmailTemplateController::class);
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
-
-        
 
         Route::get('/email/unsubscribe/{recipient}', function ($recipientId) {
             $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);

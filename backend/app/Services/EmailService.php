@@ -71,16 +71,16 @@ class EmailService
         ];
 
         // Render template content
-        $htmlContent = $template->renderTemplate($templateData);
+        $htmlContent = $template->renderTemplate($templateData,$recipient->id);
         $subject = $campaign->subject;
 
         // Add tracking pixel for opens
-        $trackingPixel = '<img src="' . $templateData['track_open_url'] . '" width="1" height="1" alt="" />';
-        $htmlContent .= $trackingPixel;
+        //$trackingPixel = '<img src="' . $templateData['track_open_url'] . '" width="1" height="1" alt="" />';
+        //$htmlContent .= $trackingPixel;
 
         //send email
         $email = $recipient->email;
-        $email = 'nirmalgoswami247@gmail.com';
+        $email = 'nirmalg@skadits.com';
 
         $mail = new CampaignMail(
             $htmlContent,
@@ -106,12 +106,15 @@ class EmailService
 
     public function trackEmailOpen(EmailCampaignRecipient $recipient): void
     {
+      
         if ($recipient->status !== 'opened') {
             $recipient->update(['status' => 'opened', 'opened_at' => now()]);
 
-
             // Update daily stats
             $this->updateDailyStats($recipient->campaign_id, 'opened');
+
+            //$campaign = $recipient->campaign;
+            //$campaign->increment('opened_count');
         }
     }
 
@@ -122,6 +125,22 @@ class EmailService
 
         // Update daily stats
         $this->updateDailyStats($recipient->campaign_id, 'clicked');
+    }
+
+    public function trackEmailDelivery(EmailCampaignRecipient $recipient): void
+    {
+        $recipient->update(['status' => 'delivered']);
+
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'delivered');
+    }
+
+    public function trackEmailBounce(EmailCampaignRecipient $recipient): void
+    {
+        $recipient->update(['status' => 'bounced', 'bounced_at' => now()]);
+
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'bounced');
     }
 
     public function handleWebhook(array $data): void
@@ -221,21 +240,7 @@ class EmailService
         Log::info("Processed webhook event: {$eventType} for recipient {$recipient->id}");
     }
 
-    public function trackEmailDelivery(EmailCampaignRecipient $recipient): void
-    {
-        $recipient->update(['status' => 'delivered']);
-
-        // Update daily stats
-        $this->updateDailyStats($recipient->campaign_id, 'delivered');
-    }
-
-    public function trackEmailBounce(EmailCampaignRecipient $recipient): void
-    {
-        $recipient->update(['status' => 'bounced', 'bounced_at' => now()]);
-
-        // Update daily stats
-        $this->updateDailyStats($recipient->campaign_id, 'bounced');
-    }
+    
     private function updateDailyStats(int $campaignId, string $event, int $count = 1): void
     {
         $today = now()->format('Y-m-d');
