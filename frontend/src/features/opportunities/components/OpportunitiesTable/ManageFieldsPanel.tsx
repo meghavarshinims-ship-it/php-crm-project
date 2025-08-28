@@ -41,7 +41,7 @@ function SortableField({ id, checked, onToggle }: { id: string; checked: boolean
     )
 }
 
-export function ManageFieldsPanel() {
+export function ManageFieldsPanel({ type }: any) {
     const [isOpen, setIsOpen] = useState(false)
     const [selectedFields, setSelectedFields] = useState<string[]>([
         "Opportunity Name",
@@ -95,8 +95,9 @@ export function ManageFieldsPanel() {
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => setIsOpen(true)}>
+            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-black border-1`} onClick={() => setIsOpen(true)}>
                 <Settings className="w-[24px] h-[24px] text-muted-foreground" />
+                {type === "grid" ? "Manage Fields" : ""}
             </Button>
 
             {/* Overlay */}
