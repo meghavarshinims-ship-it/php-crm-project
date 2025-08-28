@@ -14,18 +14,252 @@ import {
     SelectContent,
     SelectGroup,
     SelectItem,
-    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ChevronDown } from "lucide-react"
+import { AlertCircle, ChevronDown } from "lucide-react"
+import { useEffect, useState } from "react"
+import { createOpportunity, getContact, getTags, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses } from "@/api/Opportunity"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Checkbox } from "@/components/ui/checkbox"
+import { toast } from "sonner"
+import { AxiosError } from "axios"
+
+type Pipeline = {
+    id: number
+    name: string
+    stages?: Stage[]
+}
+
+type Stage = {
+    id: number
+    name: string
+}
+
+type Status = {
+    id: number
+    status: string
+}
+
+type Tag = {
+    id: number
+    name: string
+}
+
+type Employee = {
+    id: number
+    username: string
+    employee_id: string
+}
+
+type IndustryType = {
+    id: number
+    name: string
+}
+
+interface Contact {
+    id: number;
+    first_name: string;
+    last_name: string;
+    // Add more fields as needed
+}
 
 export function AddOpportunityDialog({ type }: any) {
+
+    const [formData, setFormData] = useState({
+        contact_name: "",
+        email: "",
+        phone: "",
+        opportunity_name: "",
+        pipeline: "",
+        contact_id: "",
+        stage: "",
+        status: "",
+        value: "",
+        owner: "",
+        followers: "",
+        business_name: "",
+        source: "",
+        tags: [] as number[],
+        industry: "",
+    })
+
+    const resetForm = () => {
+        setFormData({
+            contact_name: "",
+            email: "",
+            phone: "",
+            opportunity_name: "",
+            pipeline: "",
+            contact_id: "",
+            stage: "",
+            status: "",
+            value: "",
+            owner: "",
+            followers: "",
+            business_name: "",
+            source: "",
+            tags: [] as number[],
+            industry: "",
+        })
+        setErrors({})
+    }
+
+    const [pipelines, setPipelines] = useState<Pipeline[]>([])
+    const [stages, setStages] = useState<Stage[]>([])
+    const [statuses, setStatuses] = useState<Status[]>([])
+    const [tags, setTags] = useState<Tag[]>([])
+    const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
+    const [employees, setEmployees] = useState<Employee[]>([])
+    const [contact, setContact] = useState<Contact[]>([]);
+    const [errors, setErrors] = useState<{ [key: string]: string }>({})
+    const [loading, setLoading] = useState(false)
+
+    const validateField = (field: string, value: string) => {
+        let error = ""
+
+        if (field === "contact_name") {
+            if (!value.trim()) error = "Primary contact name is required."
+        }
+
+        if (field === "email") {
+            if (!value.trim()) {
+                error = "Email is required."
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                error = "Enter a valid email."
+            }
+        }
+
+        if (field === "phone") {
+            if (!value.trim()) {
+                error = "Phone number is required."
+            } else if (!/^\d{10}$/.test(value)) {
+                error = "Phone must be 10 digits."
+            }
+        }
+        if (field === "opportunity_name") {
+            if (!value.trim()) error = "Opportunity name is required."
+        }
+        if (field === "contact_id") {
+            if (!value.trim()) error = "contact name is required."
+        }
+
+
+        setErrors((prev) => ({ ...prev, [field]: error }))
+        return error === ""
+    }
+
+    const handleInputTrim = (value: string): string => {
+        return value.replace(/^\s+/, "")
+    }
+
+
+    const handleChange = (field: string, value: string) => {
+        const cleanValue = handleInputTrim(value)
+
+        setFormData((prev) => ({ ...prev, [field]: value }))
+        validateField(field, cleanValue)
+    }
+
+    const handleSubmit = async () => {
+        let isValid = true
+        Object.entries(formData).forEach(([field, value]) => {
+            const valid = validateField(field, value as string)
+            if (!valid) isValid = false
+        })
+
+        if (!isValid) return
+        setLoading(true)
+
+        try {
+            const res = await createOpportunity(formData)
+            console.log("Opportunity Created ", res)
+            toast.success("Opportunity added successfully")
+            resetForm()
+        } catch (error) {
+            const err = error as AxiosError<any>
+            console.error("Error creating opportunity:", err)
+
+            const responseMessage =
+                err.response?.data?.message ||
+                "Something went wrong while submitting the form."
+
+            const fieldErrors = err.response?.data?.errors
+
+            if (fieldErrors && typeof fieldErrors === "object") {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === "string")
+
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg))
+                } else {
+                    toast.error(responseMessage)
+                }
+            } else {
+                toast.error(responseMessage)
+            }
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
+        try {
+            const res = await fn();
+            setter(res);
+            // console.log(fn.name, res);
+        } catch (error) {
+            console.error(`Failed to fetch ${fn.name}:`, error);
+        }
+    };
+
+    const fetchStagesForPipeline = async (pipelineId: number) => {
+        try {
+            const res = await getOpportunityStages(pipelineId);
+            setStages(res);
+            console.log("stages", res);
+        } catch (error) {
+            console.error("Failed to fetch opportunity stages:", error);
+        }
+    };
+
+    useEffect(() => {
+        Promise.all([
+            safeFetch(getPipelines, setPipelines),
+            safeFetch(getStatuses, setStatuses),
+            safeFetch(getTags, setTags),
+            safeFetch(getIndustryTypes, setIndustryTypes),
+            safeFetch(getEmployees, setEmployees),
+            safeFetch(getContact, setContact),
+        ]);
+
+        fetchStagesForPipeline(1);
+    }, []);
+
+
     return (
-        <Dialog>
+        <Dialog
+            onOpenChange={(open) => {
+                if (!open) {
+                    resetForm()
+                }
+            }}
+        >
             <DialogTrigger asChild>
-                <Button variant="default" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <Button
+                    variant="default"
+                    size="icon"
+                    className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
+                >
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
                         <path
                             fillRule="evenodd"
                             clipRule="evenodd"
@@ -33,7 +267,7 @@ export function AddOpportunityDialog({ type }: any) {
                             fill="white"
                         />
                     </svg>
-                    {type === 'grid' ? 'Add Opportunity': ''}
+                    {type === 'grid' ? 'Add Opportunity' : ''}
                 </Button>
             </DialogTrigger>
 
@@ -41,24 +275,53 @@ export function AddOpportunityDialog({ type }: any) {
                 <div className="grid h-[95vh] grid-rows-[auto,1fr,auto]">
                     <div className="px-6 pt-6 pb-2">
                         <DialogHeader className="items-start">
-                            <DialogTitle className="text-2xl font-semibold">Add Opportunity</DialogTitle>
+                            <DialogTitle className="text-2xl font-semibold">
+                                Add Opportunity
+                            </DialogTitle>
                         </DialogHeader>
                     </div>
-                    {/* <div className="border-t" /> */}
-
+                    {loading && (
+                        <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                            <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
+                        </div>
+                    )}
                     <div className="px-6 overflow-y-auto">
                         <section className="py-2">
-                            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">Contact Details</h3>
+                            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
+                                Contact Details
+                            </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label>
-                                        Primary Contact Name<span className="text-red-500">*</span>
+                                        Primary Contact Name
+                                        <span className="text-red-500">*</span>
                                     </Label>
-                                    <Input placeholder="Enter Primary Contact Name" />
+                                    <Input
+                                        placeholder="Enter Primary Contact Name"
+                                        value={formData.contact_name}
+                                        onChange={(e) => handleChange("contact_name", e.target.value)}
+                                    />
+                                    {errors.contact_name && (
+                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.contact_name}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Primary Email</Label>
-                                    <Input placeholder="Enter Primary Email" />
+                                    <Input
+                                        placeholder="Enter Primary Email"
+                                        value={formData.email}
+                                        onChange={(e) => handleChange("email", e.target.value)}
+                                    />
+                                    {errors.email && (
+                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.email}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Primary Phone No</Label>
@@ -77,129 +340,314 @@ export function AddOpportunityDialog({ type }: any) {
                                             inputMode="numeric"
                                             placeholder="Enter Primary Phone No"
                                             className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
+                                            value={formData.phone}
+                                            // onChange={(e) => handleChange("phone", e.target.value)}
+                                            onChange={(e) => {
+                                                let digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10)
+                                                digitsOnly = handleInputTrim(digitsOnly)
+                                                handleChange("phone", digitsOnly)
+                                            }}
+
                                         />
                                     </div>
+                                    {errors.phone && (
+                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.phone}
+                                        </p>
+                                    )}
                                 </div>
-
                             </div>
                         </section>
 
-
                         <section className="py-6">
-                            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">Opportunity Details</h3>
+                            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
+                                Opportunity Details
+                            </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label>
                                         Opportunity Name<span className="text-red-500">*</span>
                                     </Label>
-                                    <Input placeholder="Enter Opportunity Name" />
+                                    <Input
+                                        placeholder="Enter Opportunity Name"
+                                        value={formData.opportunity_name}
+                                        onChange={(e) =>
+                                            handleChange("opportunity_name", e.target.value)
+                                        }
+                                    />
+                                    {errors.opportunity_name && (
+                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.opportunity_name}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Pipeline</Label>
-                                    <Select>
+                                    <Select
+                                        onValueChange={(val) => {
+                                            handleChange("pipeline", val);
+                                            if (val) {
+                                                fetchStagesForPipeline(Number(val));
+                                                // setFormData((prev) => ({ ...prev, stage: "" }));
+                                            }
+                                            // fetchStagesForPipeline(Number(val));
+                                        }}
+                                    >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Pipeline" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
-                                                <SelectLabel>Pipelines</SelectLabel>
-                                                <SelectItem value="sales">Sales</SelectItem>
-                                                <SelectItem value="marketing">Marketing</SelectItem>
+                                                {pipelines.length > 0 ? (
+                                                    pipelines.map((pipeline) => (
+                                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()}>
+                                                            {pipeline.name}
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                        No data found
+                                                    </div>
+                                                )}
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
                                 </div>
+                                <div className="space-y-2">
+                                    <Label>contact <span className="text-red-500">*</span></Label>
+                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Select contact" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                {contact.length > 0 ? (
+                                                    contact.map((contact) => (
+                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
+                                                            {contact.first_name} {contact.last_name}
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                        No data found
+                                                    </div>
+                                                )}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                    {errors.contact_name && (
+                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.contact_name}
+                                        </p>
+                                    )}
+                                </div>
 
                                 <div className="space-y-2">
                                     <Label>Stage</Label>
-                                    <Select>
+                                    <Select onValueChange={(val) => handleChange("stage", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Stage" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="new">New</SelectItem>
-                                            <SelectItem value="negotiation">Negotiation</SelectItem>
+                                            {stages.length > 0 ? (
+                                                stages.map((stage) => (
+                                                    <SelectItem key={stage.id} value={stage.id.toString()}>
+                                                        {stage.name}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                    No data found
+                                                </div>
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Status</Label>
-                                    <Select>
+                                    <Select onValueChange={(val) => handleChange("status", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Status" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="open">Open</SelectItem>
-                                            <SelectItem value="closed">Closed</SelectItem>
+                                            {statuses.length > 0 ? (
+                                                statuses.map((status) => (
+                                                    <SelectItem key={status.id} value={status.id.toString()}>
+                                                        {status.status}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                    No data found
+                                                </div>
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Value</Label>
-                                    <Input placeholder="Enter Value" />
+                                    <Input
+                                        placeholder="Enter Value"
+                                        value={formData.value}
+                                        onChange={(e) => handleChange("value", e.target.value)}
+                                    />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Owner</Label>
-                                    <Select>
+                                    <Select onValueChange={(val) => handleChange("owner", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Owner" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="john">John</SelectItem>
-                                            <SelectItem value="jane">Jane</SelectItem>
+                                            {employees.length > 0 ? (
+                                                employees.map((emp) => (
+                                                    <SelectItem key={emp.id} value={emp.employee_id.toString()}>
+                                                        {emp.username}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                    No data found
+                                                </div>
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Followers</Label>
-                                    <Select>
+                                    <Select
+                                        onValueChange={(val) => handleChange("followers", val)}
+                                    >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Followers" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="team1">Team 1</SelectItem>
-                                            <SelectItem value="team2">Team 2</SelectItem>
+                                            {employees.length > 0 ? (
+                                                employees.map((emp) => (
+                                                    <SelectItem key={emp.id} value={emp.employee_id.toString()}>
+                                                        {emp.username}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                    No data found
+                                                </div>
+                                            )
+                                            }
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Business Name</Label>
-                                    <Input placeholder="Enter Business Name" />
+                                    <Input
+                                        placeholder="Enter Business Name"
+                                        value={formData.business_name}
+                                        onChange={(e) =>
+                                            handleChange("business_name", e.target.value)
+                                        }
+                                    />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Source</Label>
-                                    <Input placeholder="Enter Source" />
+                                    <Input
+                                        placeholder="Enter Source"
+                                        value={formData.source}
+                                        onChange={(e) => handleChange("source", e.target.value)}
+                                    />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Tags</Label>
-                                    <Select>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select Tags" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="hot">Hot</SelectItem>
-                                            <SelectItem value="warm">Warm</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                className="w-full justify-between"
+                                            >
+                                                {formData.tags.length === 0
+                                                    ? <span className='text-slate-500' >Select Tags</span>
+                                                    : formData.tags.length === 1
+                                                        ? tags.find(tag => tag.id === formData.tags[0])?.name
+                                                        : `${formData.tags.length} selected`}
+                                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+
+                                        <PopoverContent
+                                            align="start"
+                                            sideOffset={4}
+                                            style={{ width: 'var(--radix-popover-trigger-width)' }}
+                                            className="p-2 max-h-[200px] overflow-y-auto"
+                                        >
+                                            {tags.length === 0 ? (
+                                                <div className="text-sm text-gray-500 p-2 text-center">
+                                                    No tags found
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col gap-2">
+                                                    {tags.map(tag => {
+                                                        const isSelected = formData.tags.includes(tag.id);
+
+                                                        const toggleTag = () => {
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                tags: isSelected
+                                                                    ? prev.tags.filter(id => id !== tag.id)
+                                                                    : [...prev.tags, tag.id],
+                                                            }));
+                                                        };
+
+                                                        return (
+                                                            <label
+                                                                key={tag.id}
+                                                                className="flex items-center space-x-2 cursor-pointer "
+                                                            >
+                                                                <Checkbox
+                                                                    checked={isSelected}
+                                                                    onCheckedChange={toggleTag}
+                                                                    className="h-5 w-5 border border-gray-300"
+                                                                />
+                                                                <span className="text-sm">{tag.name}</span>
+                                                            </label>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </PopoverContent>
+                                    </Popover>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Industry Type</Label>
-                                    <Select>
+                                    <Select
+                                        onValueChange={(val) => handleChange("industry", val)}
+                                    >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Industry Type" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="tech">Tech</SelectItem>
-                                            <SelectItem value="finance">Finance</SelectItem>
+                                            {industryTypes.length > 0 ? (
+                                                industryTypes.map((industry) => (
+                                                    <SelectItem key={industry.id} value={industry.id.toString()}>
+                                                        {industry.name}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                    No data found
+                                                </div>
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -209,9 +657,14 @@ export function AddOpportunityDialog({ type }: any) {
 
                     <div className="px-6 py-2 bg-background flex justify-end gap-3">
                         <DialogClose asChild>
-                            <Button variant="outline" className="px-6">Cancel</Button>
+                            <Button variant="outline" className="px-6" onClick={resetForm}>
+                                Cancel
+                            </Button>
                         </DialogClose>
-                        <Button className="px-6">Create</Button>
+                        <Button className="px-4 py-2 bg-primary text-white rounded-md"
+                            onClick={handleSubmit}>
+                            Create
+                        </Button>
                     </div>
                 </div>
             </DialogContent>

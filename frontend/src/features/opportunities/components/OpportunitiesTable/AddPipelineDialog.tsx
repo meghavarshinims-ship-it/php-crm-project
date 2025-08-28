@@ -5,35 +5,85 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
-import { Plus, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { CreatePiplines } from "@/api/Opportunity"
 
 type Stage = {
     id: number
     name: string
     hidePie: boolean
     hideFunnel: boolean
+    isInitial: boolean
 }
 
 export function AddPipelineDialog() {
     const [open, setOpen] = useState(false)
     const [pipelineName, setPipelineName] = useState("")
     const [stages, setStages] = useState<Stage[]>([
-        { id: 1, name: "Introduction", hidePie: false, hideFunnel: false },
-        { id: 2, name: "Demo", hidePie: true, hideFunnel: false },
+        { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
     ])
     const [visibleFunnel, setVisibleFunnel] = useState(true)
     const [visiblePie, setVisiblePie] = useState(false)
 
     const handleAddStage = () => {
-        setStages([...stages, { id: Date.now(), name: "", hidePie: false, hideFunnel: false }])
+        const newStage = {
+            id: Date.now(),
+            name: '',
+            hidePie: false,
+            hideFunnel: false,
+            isInitial: false
+        };
+        setStages([...stages, newStage]);
+        // setStages([...stages, { id: Date.now(), name: "", hidePie: false, hideFunnel: false, isInitial: true }])
     }
 
     const handleDeleteStage = (id: number) => {
         setStages(stages.filter((stage) => stage.id !== id))
     }
 
+    const handleSubmit = async () => {
+        const payload = {
+            name: pipelineName,
+            // visibleInFunnel: visibleFunnel,
+            // visibleInPie: visiblePie,
+            // stages: stages.map(stage => ({
+            // name: stage.name,
+            // hidePie: stage.hidePie,
+            // hideFunnel: stage.hideFunnel
+            // }))
+            stages: stages.map(stage => stage.name)
+        }
+
+        try {
+            const result = await CreatePiplines(payload);
+            console.log("Pipeline created:", result);
+            setOpen(false);
+            setPipelineName("");
+            setStages([
+                { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
+            ]);
+            setVisibleFunnel(true);
+            setVisiblePie(false);
+        } catch (error) {
+            console.error("Failed to create pipeline:", error);
+            // Optionally show error toast or message
+        }
+    }
+
+
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog
+            open={open}
+            onOpenChange={(open) => {
+                setOpen(open);
+                if (!open) {
+                    setStages([
+                        { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
+                    ]);
+                }
+            }}
+        >
+
             <DialogTrigger asChild>
                 <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                     <svg
@@ -52,12 +102,12 @@ export function AddPipelineDialog() {
                     </svg>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[980px] w-[50vw] rounded-2xl">
+            <DialogContent className="sm:max-w-[980px] w-[50vw] rounded-2xl max-h-[90vh]">
                 <DialogHeader>
                     <DialogTitle>Add Pipeline</DialogTitle>
                 </DialogHeader>
 
-                <div className="space-y-4">
+                <div className="space-y-4 overflow-y-auto max-h-[60vh] pr-2">
                     <div className="space-y-2">
                         <Label>Pipeline Name</Label>
                         <Input
@@ -68,8 +118,8 @@ export function AddPipelineDialog() {
                     </div>
 
                     {stages.map((stage) => (
-                        <div key={stage.id} className="flex items-start gap-4">
-                            <div className="flex-1 space-y-2">
+                        <div key={stage.id} className="flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4">
+                            <div className="flex-1 space-y-2 w-full">
                                 <Label>Stage Name</Label>
                                 <Input
                                     placeholder="Enter Stage Name"
@@ -84,49 +134,24 @@ export function AddPipelineDialog() {
                                 />
                             </div>
 
-                            <div className="flex flex-col gap-2 mt-6">
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        checked={stage.hidePie}
-                                        onCheckedChange={(checked) =>
-                                            setStages(
-                                                stages.map((s) =>
-                                                    s.id === stage.id ? { ...s, hidePie: !!checked } : s
-                                                )
-                                            )
-                                        }
-                                    />
-                                    <span className="text-sm">Hide from Pie Chart</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        checked={stage.hideFunnel}
-                                        onCheckedChange={(checked) =>
-                                            setStages(
-                                                stages.map((s) =>
-                                                    s.id === stage.id ? { ...s, hideFunnel: !!checked } : s
-                                                )
-                                            )
-                                        }
-                                    />
-                                    <span className="text-sm">Hide from Funnel Chart</span>
-                                </div>
-                            </div>
+                            {!stage.isInitial &&
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="mt-6 text-red-500 hover:text-red-600 items-center
+                                "
+                                    onClick={() => handleDeleteStage(stage.id)}
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                    Delete
+                                </Button>
+                            }
 
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="mt-6 text-red-500 hover:text-red-600"
-                                onClick={() => handleDeleteStage(stage.id)}
-                            >
-                                <Trash2 className="w-4 h-4" />
-                                Delete
-                            </Button>
                         </div>
                     ))}
 
-                    <Button variant="ghost" className="flex items-center gap-2" onClick={handleAddStage}>
-                        <Plus className="w-4 h-4" /> Add Stage
+                    <Button variant="ghost" className="flex items-center gap-2 w-full sm:w-auto" onClick={handleAddStage}>
+                        <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
                     </Button>
 
                     <div className="flex items-center gap-6 mt-4">
@@ -141,11 +166,17 @@ export function AddPipelineDialog() {
                     </div>
                 </div>
 
-                <DialogFooter className="mt-6 flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setOpen(false)}>
+                <DialogFooter className="flex flex-col sm:flex-row justify-end gap-2 w-full">
+                    <Button variant="outline"
+                        onClick={() => {
+                            setOpen(false);
+                            setStages([
+                                { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
+                            ]);
+                        }}>
                         Cancel
                     </Button>
-                    <Button onClick={() => setOpen(false)}>Submit</Button>
+                    <Button onClick={handleSubmit}>Submit</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

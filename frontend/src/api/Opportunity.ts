@@ -1,0 +1,61 @@
+import axios from 'axios'
+
+const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
+
+export const getOpportunity = async (id: number) => {
+  const { data } = await axios.get(`${API_URL}/opportunities/${id}`);
+  return data.data;
+}
+
+export const getContact = async () => {
+  const { data } = await axios.get(`${API_URL}/contacts`);
+  return data.data;
+};
+
+
+export const createOpportunity = async (opportunityData: any) => {
+  const { data } = await axios.post(`${API_URL}/opportunities`, opportunityData);
+  return data.data;
+}
+
+export const getStatuses = async () => {
+  const { data } = await axios.get(`${API_URL}/opportunity-statuses`);
+  return data.data;
+};
+
+export const getOpportunityStages = async (pipelineId: number) => {
+  const { data } = await axios.get(`${API_URL}/opportunity-stages`, {
+    params: { pipline_id: pipelineId },
+  });
+  return data.data;
+};
+
+export const getPipelines = async () => {
+  const { data } = await axios.get(`${API_URL}/piplines`);
+  return data.data;
+};
+
+export const getTags = async () => {
+  const { data } = await axios.get(`${API_URL}/tags`);
+  return data.data;
+};
+
+export const getIndustryTypes = async () => {
+  const { data } = await axios.get(`${API_URL}/industry-types`);
+  return data.data;
+};
+
+export const getEmployees = async () => {
+  const { data } = await axios.get(`${API_URL}/employees`);
+  return data.data;
+};
+
+export const CreatePiplines = async (payload: any) => {
+  try {
+    const response = await axios.post(`${API_URL}/piplines`, payload);
+    return response.data.data;
+  } catch (error) {
+    console.error('Failed to create pipeline:', error);
+    throw error;
+  }
+};
