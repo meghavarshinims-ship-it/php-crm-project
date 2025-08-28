@@ -86,7 +86,7 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                 />
                             </svg>
                         </Button> */}
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-black border-1' onClick={() => { }}>
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                         <FiltersPanel />

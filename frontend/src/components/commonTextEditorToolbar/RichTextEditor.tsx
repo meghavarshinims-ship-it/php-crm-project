@@ -129,7 +129,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     return (
         <div className='w-full flex items-center justify-between mt-2'>
-            <div className="flex flex-wrap items-center w-5/6 gap-1">
+            <div className="grid grid-cols-7 md:grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
                 {/* Bold */}
                 <Button
                     variant={activeFormats.has('bold') ? "default" : "ghost"}

@@ -1,11 +1,10 @@
-import { Command, Users2 } from 'lucide-react'
+import { Command } from 'lucide-react'
 
 
 import { type SidebarData } from '../types'
 import {
   AddEmployeeIcon,
   CalendarIcon,
-  ContactIcon,
   DashboardIcon,
   DocumentIcon,
   EmailManagementIcon,
@@ -13,11 +12,14 @@ import {
   ManageEmployeeIcon,
   ManageHomeDesignIcon,
   ManageLotIcon,
-  ManageModelHomesIcon,
-  ManageRoleIcon,
   ManageSubDivisionIcon,
   ReportsIcon,
   SettingsIcon,
+  OpportunityIcon,
+  EmailMarketingIcon,
+  ContactIcon,
+  ContactDetailsIcon,
+  SiteIcon,
 } from '@/components/icons/custom-icons'
 
 
@@ -60,12 +62,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ContactIcon,
           },
           {
-            title: "Opportunities",
-            url: `/${identifier}/opportunities`,
-            icon: Users2,
-          },
-          {
-            title: "Manage Employee",
+            title: "Employee",
             icon: ManageEmployeeIcon,
             items: [
               {
@@ -81,34 +78,29 @@ export function getSidebarData(identifier: any): SidebarData {
             ],
           },
           {
-            title: "Manage Sub Division",
+            title: "Client Details",
+            url: `/${identifier}/coming-soon?page=manage_sub_division`,
+            icon: ContactDetailsIcon,
+          },
+          {
+            title: "Opportunity",
+            url: `/${identifier}/opportunities`,
+            icon: OpportunityIcon,
+          },
+          {
+            title: "Sub Division",
             url: `/${identifier}/coming-soon?page=manage_sub_division`,
             icon: ManageSubDivisionIcon,
           },
           {
-            title: "Manage Lot",
+            title: "Lot",
             url: `/${identifier}/coming-soon?page=manage_lot`,
             icon: ManageLotIcon,
           },
           {
-            title: "Manage Home Design",
+            title: "Home Design",
             url: `/${identifier}/coming-soon?page=manage_home_design`,
             icon: ManageHomeDesignIcon,
-          },
-          {
-            title: "Manage Model Homes",
-            url: `/${identifier}/coming-soon?page=manage_model_homes`,
-            icon: ManageModelHomesIcon,
-          },
-          {
-            title: "Manage Role",
-            url: `/${identifier}/coming-soon?page=manage_role`,
-            icon: ManageRoleIcon,
-          },
-          {
-            title: "Settings",
-            url: `/${identifier}/coming-soon?page=settings`,
-            icon: SettingsIcon,
           },
           {
             title: "Reports",
@@ -116,9 +108,24 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ReportsIcon,
           },
           {
+            title: "Sites",
+            url: `/${identifier}/coming-soon?page=sites`,
+            icon: SiteIcon,
+          },
+          {
+            title: "Email Marketing",
+            url: `/${identifier}/coming-soon?page=email_marketing`,
+            icon: EmailMarketingIcon,
+          },
+          {
             title: "Email Management",
             url: `/${identifier}/coming-soon?page=email_management`,
             icon: EmailManagementIcon,
+          },
+          {
+            title: "Settings",
+            url: `/${identifier}/coming-soon?page=settings`,
+            icon: SettingsIcon,
           },
         ],
       },
