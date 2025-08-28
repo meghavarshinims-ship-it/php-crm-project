@@ -103,7 +103,9 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
               setOpenDialog(false);
 
               createChangeStatus(status, ids, setSelected, () => {
-                toast.success(`Status changed to "${status}" for ${ids.length} contact${ids.length > 1 ? 's' : ''}`);
+                toast.success(`Status changed to "${status}"`, {
+                  duration: 3000
+                });
               });
 
               setSelectedStatus(status);

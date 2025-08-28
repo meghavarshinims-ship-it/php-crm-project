@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { getOpportunitiesColumns, getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
-import { CommonTable } from '@/components/common-table/CommonTable'
-import { Card, CardContent } from '@/components/ui/card'
-import TableToolbar from './OpportunitiesTable/TableToolbar'
-import { Opportunity, Pipeline } from '@/types/opportunities'
+import { Pipeline } from '@/types/opportunities'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import SwitchView from './OpportunitiesTable/SwitchView'
+import KanbanBoard from './OpportunitiesTable/KanbanBoard'
+import { ListView } from './OpportunitiesTable/ListView'
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -222,7 +220,6 @@ const pipelineData: Pipeline[] = [
 
 
 export default function OpportunitiesTable() {
-    const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     // const [openShowAllTags, setOpenShowAllTags] = useState(false)
     // const [tagsData, setTagsData] = useState<{ id: number, name: string }[]>([])
     // const [openDelete, setOpenDelete] = useState(false)
@@ -233,27 +230,9 @@ export default function OpportunitiesTable() {
     // const selectedFilters = useContactStore((state) => state.selectedFilters)
     // const selectedStatus = useContactStore((state) => state.selectedStatus)
     // const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
-    const allSelected = opportunitiesData.length > 0 && opportunitiesData.every(d => selectedRows[d.id])
     const [tabsValue, setTabsValue] = useState("opportunities")
+    const [viewValue, setViewValue] = useState("list")
 
-    const toggleSelectAll = () => {
-        const newState = allSelected
-            ? {}
-            : Object.fromEntries((tabsValue === "opportunities" ? opportunitiesData : pipelineData).map(d => [d.id, true])) as Record<number, boolean>
-        setSelectedRows(newState)
-    }
-
-    const toggleRow = (row: Opportunity | Pipeline) => {
-        setSelectedRows((prev) => {
-            const newRows = { ...prev }
-            if (newRows[row.id]) delete newRows[row.id]
-            else newRows[row.id] = true
-            return newRows
-        })
-    }
-
-    const opportunitiesColumns = getOpportunitiesColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
-    const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
 
     // const fetchContacts = async (obj?: any) => {
     //     try {
@@ -294,31 +273,15 @@ export default function OpportunitiesTable() {
     return (
         <>
             <div className='flex justify-between items-center'>
-                <SwitchTabs setTabsValue={setTabsValue} />
-                {tabsValue === "opportunities" && <SwitchView />}
+                <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
+                {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />}
             </div>
             {
-                tabsValue === "opportunities" ?
-                    (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                        <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
-                            {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                <p className="text-sm mt-2">No contacts found.</p>
-                            </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
-                        </CardContent>
-                        {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                        {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                    </Card>) :
-                    (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                        <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
-                            {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                <p className="text-sm mt-2">No contacts found.</p>
-                            </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
-                        </CardContent>
-                        {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                        {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                    </Card>)
+                viewValue === "list" ? (
+                    <ListView tabsValue={tabsValue} opportunitiesData={opportunitiesData} pipelineData={pipelineData} />
+                ) : (
+                    <KanbanBoard type={viewValue} data={tabsValue === "opportunities" ? opportunitiesData : pipelineData} />
+                )
             }
 
 

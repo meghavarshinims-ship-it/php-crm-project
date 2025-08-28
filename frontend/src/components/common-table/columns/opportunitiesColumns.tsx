@@ -209,7 +209,22 @@ export const getOpportunitiesColumns = ({
                     </div>
                 )
             },
-        }
+        },
+        {
+            accessorKey: 'Created On',
+            header: () => (<div className="font-bold text-[#64676E]">Created On</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.created_at}</div>
+            ),
+        },
+        {
+            accessorKey: 'Updated On',
+            header: () => (<div className="font-bold text-[#64676E]">Updated On</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.updated_at}</div>
+            ),
+        },
+
     ]
 
 export const getPipelineColumns = ({
@@ -272,7 +287,7 @@ export const getPipelineColumns = ({
                 const pipeline = row.original
                 return (
                     <div className='flex items-center gap-4'>
-                        <PencilLine className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => {console.log(pipeline) }} />
+                        <PencilLine className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { console.log(pipeline) }} />
                         <Trash2 className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { }} />
                     </div>
                 )

@@ -62,11 +62,10 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      toast.success(`Contacts exported as ${format.toUpperCase()}`)
+      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
       setOpen(false);
     } catch (error) {
-      console.error("Download failed:", error);
-      toast.error(`Failed to export contacts as ${format.toUpperCase()}`)
+      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
     } finally {
       setLoading(false)
     }

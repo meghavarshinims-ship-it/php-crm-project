@@ -64,9 +64,13 @@ function AppointmentsCards({ contactId }: any) {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     async function fetchAppointments() {
-        const res = await getAppointments(contactId)
-        setAppointmentData(res)
-        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+        try {
+            const res = await getAppointments(contactId)
+            setAppointmentData(res)
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+        } catch (error) {
+
+        }
     }
     useEffect(() => {
         fetchAppointments()
@@ -141,8 +145,12 @@ function RecentActivities({ contactId }: any) {
     const [activities, setActivities] = useState([])
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     async function fetchRecentActivities() {
-        const res = await getRecentActivities(contactId)
-        setActivities(res)
+        try {
+            const res = await getRecentActivities(contactId)
+            setActivities(res)
+        } catch (error) {
+            console.log("New Error")
+        }
     }
     useEffect(() => {
         fetchRecentActivities()

@@ -20,11 +20,11 @@ import {
 } from "@/components/ui/select"
 import { ChevronDown } from "lucide-react"
 
-export function AddOpportunityDialog() {
+export function AddOpportunityDialog({ type }: any) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="default" size="icon" className="hover:bg-gray-400 hover:shadow">
+                <Button variant="default" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}>
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             fillRule="evenodd"
@@ -33,6 +33,7 @@ export function AddOpportunityDialog() {
                             fill="white"
                         />
                     </svg>
+                    {type === 'grid' ? 'Add Opportunity': ''}
                 </Button>
             </DialogTrigger>
 

@@ -32,7 +32,7 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
             ids.forEach(id => useContactStore.getState().removeContact(id))
             useContactStore.getState().setSelectedRows([])
 
-            toast.success(`Successfully deleted ${ids.length > 1 ? `${ids.length} contacts` : "1 contact"}`)
+            toast.success('Contacts deleted successfully!', { duration: 3000 })
             setOpen(false)
         } catch (error) {
             console.error("Failed to delete contacts", error)

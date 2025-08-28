@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Download, ListFilter, Search, Settings } from "lucide-react"
+import { Download, Search } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/select"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { AddPipelineDialog } from "./AddPipelineDialog"
+import { ManageFieldsPanel } from "./ManageFieldsPanel"
+import { FiltersPanel } from "./FiltersPanel"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 const TableToolbar = ({ selectedRowsData, type }: any) => {
@@ -44,7 +46,7 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                 </div>
             </div>
         )
-    } else {
+    } else if (type === 'opportunity') {
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
@@ -84,16 +86,42 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                 />
                             </svg>
                         </Button> */}
-                        <Button variant="outline" size="icon" className='hover:bg-white hover:shadow' onClick={() => { }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
-                        {/* <FilterBlock /> */}
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
-                            <ListFilter className="w-[24px] h-[24px] text-muted-foreground" />
+                        <FiltersPanel />
+                        <ManageFieldsPanel />
+                    </div>
+                </div>
+            </div>
+        )
+    } else {
+        return (
+            <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
+                <div className="flex items-center justify-between w-full">
+                    <Select>
+                        <SelectTrigger className="w-[220px] border-black border-1">
+                            <SelectValue placeholder="Select a fruit" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Fruits</SelectLabel>
+                                <SelectItem value="apple">Apple</SelectItem>
+                                <SelectItem value="banana">Banana</SelectItem>
+                                <SelectItem value="blueberry">Blueberry</SelectItem>
+                                <SelectItem value="grapes">Grapes</SelectItem>
+                                <SelectItem value="pineapple">Pineapple</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                    <div className="flex gap-2 items-center">
+                        <AddOpportunityDialog type={type} />
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-black border-1' onClick={() => { }}>
+                            <Download className="w-[24px] h-[24px] text-muted-foreground" />
+                            <span>Import</span>
                         </Button>
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
-                            <Settings className="w-[24px] h-[24px] text-muted-foreground" />
-                        </Button>
+                        <ManageFieldsPanel type={type} />
+                        <FiltersPanel type={type} />
                     </div>
                 </div>
             </div>
