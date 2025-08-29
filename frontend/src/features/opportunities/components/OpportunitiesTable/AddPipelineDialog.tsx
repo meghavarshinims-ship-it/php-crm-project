@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
-import { Trash2 } from "lucide-react"
+import { AlertCircle, Trash2 } from "lucide-react"
 import { CreatePiplines } from "@/api/Opportunity"
+import { toast } from "sonner"
+import { AxiosError } from "axios"
 
 type Stage = {
     id: number
@@ -24,6 +26,10 @@ export function AddPipelineDialog() {
     ])
     const [visibleFunnel, setVisibleFunnel] = useState(true)
     const [visiblePie, setVisiblePie] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [nameError, setNameError] = useState<string | null>(null);
+    const [stageError, setStageError] = useState<string | null>(null);
+
 
     const handleAddStage = () => {
         const newStage = {
@@ -42,6 +48,26 @@ export function AddPipelineDialog() {
     }
 
     const handleSubmit = async () => {
+        let hasError = false;
+
+        if (!pipelineName.trim()) {
+            setNameError("Pipeline name is required.");
+            hasError = true;
+        } else {
+            setNameError(null);
+        }
+
+        const hasValidStage = stages.length > 0 && stages.some(stage => stage.name.trim() !== "");
+
+        if (!hasValidStage) {
+            setStageError("At least one stage name is required.");
+            hasError = true;
+        } else {
+            setStageError(null);
+        }
+
+        if (hasError) return;
+
         const payload = {
             name: pipelineName,
             // visibleInFunnel: visibleFunnel,
@@ -53,7 +79,7 @@ export function AddPipelineDialog() {
             // }))
             stages: stages.map(stage => stage.name)
         }
-
+        setLoading(true)
         try {
             const result = await CreatePiplines(payload);
             console.log("Pipeline created:", result);
@@ -64,12 +90,33 @@ export function AddPipelineDialog() {
             ]);
             setVisibleFunnel(true);
             setVisiblePie(false);
+            toast.success("Pipeline added successfully")
         } catch (error) {
-            console.error("Failed to create pipeline:", error);
-            // Optionally show error toast or message
-        }
-    }
+            const err = error as AxiosError<any>;
+            console.error("Failed to create pipeline:", err);
 
+            const responseMessage =
+                err.response?.data?.message || "Something went wrong while submitting the form.";
+
+            const fieldErrors = err.response?.data?.errors;
+
+            if (fieldErrors && typeof fieldErrors === "object") {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === "string");
+
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg));
+                } else {
+                    toast.error(responseMessage);
+                }
+            } else {
+                toast.error(responseMessage);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <Dialog
@@ -80,6 +127,8 @@ export function AddPipelineDialog() {
                     setStages([
                         { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
                     ]);
+                    setNameError("")
+                    setStageError("")
                 }
             }}
         >
@@ -106,6 +155,12 @@ export function AddPipelineDialog() {
                 <DialogHeader>
                     <DialogTitle>Add Pipeline</DialogTitle>
                 </DialogHeader>
+                {loading && (
+                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                        <p className="mt-2 text-gray-600 text-sm">Submitting pipeline data...</p>
+                    </div>
+                )}
 
                 <div className="space-y-4 overflow-y-auto max-h-[60vh] pr-2">
                     <div className="space-y-2">
@@ -113,17 +168,28 @@ export function AddPipelineDialog() {
                         <Input
                             placeholder="Enter Pipeline Name"
                             value={pipelineName}
-                            onChange={(e) => setPipelineName(e.target.value)}
+                            onChange={(e) => {
+                                setPipelineName(e.target.value);
+                                setNameError(null);
+                            }}
+
                         />
+                        {nameError && (
+                            <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {nameError}
+                            </p>
+                        )}
                     </div>
 
-                    {stages.map((stage) => (
+                    {stages.map((stage, index) => (
                         <div key={stage.id} className="flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4">
                             <div className="flex-1 space-y-2 w-full">
                                 <Label>Stage Name</Label>
                                 <Input
                                     placeholder="Enter Stage Name"
                                     value={stage.name}
+                                    required
                                     onChange={(e) =>
                                         setStages(
                                             stages.map((s) =>
@@ -132,7 +198,41 @@ export function AddPipelineDialog() {
                                         )
                                     }
                                 />
+                                {index === 0 && stageError && (
+                                    <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                        <AlertCircle className="w-4 h-4" />
+                                        {stageError}
+                                    </p>
+                                )}
                             </div>
+                            {/* <div className="flex flex-row gap-2 mt-6">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        checked={stage.hidePie}
+                                        onCheckedChange={(checked) =>
+                                            setStages(
+                                                stages.map((s) =>
+                                                    s.id === stage.id ? { ...s, hidePie: !!checked } : s
+                                                )
+                                            )
+                                        }
+                                    />
+                                    <span className="text-xs">Hide from Pie Chart</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        checked={stage.hideFunnel}
+                                        onCheckedChange={(checked) =>
+                                            setStages(
+                                                stages.map((s) =>
+                                                    s.id === stage.id ? { ...s, hideFunnel: !!checked } : s
+                                                )
+                                            )
+                                        }
+                                    />
+                                    <span className="text-xs">Hide from Funnel Chart</span>
+                                </div>
+                            </div> */}
 
                             {!stage.isInitial &&
                                 <Button
@@ -173,6 +273,8 @@ export function AddPipelineDialog() {
                             setStages([
                                 { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
                             ]);
+                            setNameError("")
+                            setStageError("")
                         }}>
                         Cancel
                     </Button>

@@ -19,11 +19,12 @@ import {
 } from "@/components/ui/select"
 import { AlertCircle, ChevronDown } from "lucide-react"
 import { useEffect, useState } from "react"
-import { createOpportunity, getContact, getTags, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses } from "@/api/Opportunity"
+import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
 import { AxiosError } from "axios"
+import { getTags } from "@/api/contact"
 
 type Pipeline = {
     id: number
@@ -69,17 +70,17 @@ export function AddOpportunityDialog({ type }: any) {
     const [formData, setFormData] = useState({
         contact_name: "",
         email: "",
-        phone: "",
+        phone_no: "",
         opportunity_name: "",
         pipeline: "",
         contact_id: "",
-        stage: "",
-        status: "",
-        value: "",
-        owner: "",
-        followers: "",
+        opportunity_stage_id: "",
+        opportunity_status_id: "",
+        opportunity_value: "",
+        owner_id: "",
+        follower_id: "",
         business_name: "",
-        source: "",
+        opportunity_source: "",
         tags: [] as number[],
         industry: "",
     })
@@ -88,17 +89,17 @@ export function AddOpportunityDialog({ type }: any) {
         setFormData({
             contact_name: "",
             email: "",
-            phone: "",
+            phone_no: "",
             opportunity_name: "",
             pipeline: "",
             contact_id: "",
-            stage: "",
-            status: "",
-            value: "",
-            owner: "",
-            followers: "",
+            opportunity_stage_id: "",
+            opportunity_status_id: "",
+            opportunity_value: "",
+            owner_id: "",
+            follower_id: "",
             business_name: "",
-            source: "",
+            opportunity_source: "",
             tags: [] as number[],
             industry: "",
         })
@@ -115,6 +116,31 @@ export function AddOpportunityDialog({ type }: any) {
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [loading, setLoading] = useState(false)
 
+    const formatPhoneNumber = (value: string): string => {
+        const cleaned = value.replace(/\D/g, '').slice(0, 10)
+        const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/)
+
+        if (!match) return value
+
+        let formatted = ''
+        if (match[1]) formatted += `(${match[1]}`
+        if (match[1]?.length === 3) formatted += ') '
+        if (match[2]) formatted += match[2]
+        if (match[2]?.length === 3) formatted += '-'
+        if (match[3]) formatted += match[3]
+
+        return formatted
+    }
+
+    const handlePhoneChange = (value: string) => {
+        const formatted = formatPhoneNumber(value);
+        setFormData((prev) => ({ ...prev, phone_no: formatted }));
+
+        const digits = value.replace(/\D/g, '');
+        validateField("phone_no", digits);
+    };
+
+
     const validateField = (field: string, value: string) => {
         let error = ""
 
@@ -130,13 +156,15 @@ export function AddOpportunityDialog({ type }: any) {
             }
         }
 
-        if (field === "phone") {
-            if (!value.trim()) {
-                error = "Phone number is required."
-            } else if (!/^\d{10}$/.test(value)) {
-                error = "Phone must be 10 digits."
+        if (field === "phone_no") {
+            const digits = value.replace(/\D/g, '');
+            if (!digits) {
+                error = "Phone number is required.";
+            } else if (digits.length !== 10) {
+                error = "Phone must be 10 digits.";
             }
         }
+
         if (field === "opportunity_name") {
             if (!value.trim()) error = "Opportunity name is required."
         }
@@ -172,7 +200,18 @@ export function AddOpportunityDialog({ type }: any) {
         setLoading(true)
 
         try {
-            const res = await createOpportunity(formData)
+
+            const formattedPhoneNo = formatPhoneNumber(formData.phone_no);
+            const dataToSend = {
+                ...formData,
+                phone_no: formattedPhoneNo,
+                opportunity_value: formData.opportunity_value
+                    ? Number(formData.opportunity_value)
+                    : null,
+            };
+
+
+            const res = await createOpportunity(dataToSend)
             console.log("Opportunity Created ", res)
             toast.success("Opportunity added successfully")
             resetForm()
@@ -219,7 +258,7 @@ export function AddOpportunityDialog({ type }: any) {
         try {
             const res = await getOpportunityStages(pipelineId);
             setStages(res);
-            console.log("stages", res);
+            // console.log("stages", res);
         } catch (error) {
             console.error("Failed to fetch opportunity stages:", error);
         }
@@ -271,11 +310,11 @@ export function AddOpportunityDialog({ type }: any) {
                 </Button>
             </DialogTrigger>
 
-            <DialogContent className="sm:max-w-[980px] w-[50vw] p-0 overflow-hidden rounded-2xl">
+            <DialogContent className="w-[95vw] sm:w-[600px] md:w-[720px] lg:w-[900px] xl:w-[980px] p-0 overflow-hidden rounded-2xl">
                 <div className="grid h-[95vh] grid-rows-[auto,1fr,auto]">
                     <div className="px-6 pt-6 pb-2">
                         <DialogHeader className="items-start">
-                            <DialogTitle className="text-2xl font-semibold">
+                            <DialogTitle className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold">
                                 Add Opportunity
                             </DialogTitle>
                         </DialogHeader>
@@ -340,20 +379,20 @@ export function AddOpportunityDialog({ type }: any) {
                                             inputMode="numeric"
                                             placeholder="Enter Primary Phone No"
                                             className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                            value={formData.phone}
+                                            value={formData.phone_no}
                                             // onChange={(e) => handleChange("phone", e.target.value)}
-                                            onChange={(e) => {
-                                                let digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10)
-                                                digitsOnly = handleInputTrim(digitsOnly)
-                                                handleChange("phone", digitsOnly)
-                                            }}
-
+                                            // onChange={(e) => {
+                                            //     let digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10)
+                                            //     digitsOnly = handleInputTrim(digitsOnly)
+                                            //     handleChange("phone_no", digitsOnly)
+                                            // }}
+                                            onChange={(e) => handlePhoneChange(e.target.value)}
                                         />
                                     </div>
-                                    {errors.phone && (
+                                    {errors.phone_no && (
                                         <p className="flex items-center gap-1 text-sm text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
-                                            {errors.phone}
+                                            {errors.phone_no}
                                         </p>
                                     )}
                                 </div>
@@ -438,17 +477,17 @@ export function AddOpportunityDialog({ type }: any) {
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
-                                    {errors.contact_name && (
+                                    {errors.contact_id && (
                                         <p className="flex items-center gap-1 text-sm text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
-                                            {errors.contact_name}
+                                            {errors.contact_id}
                                         </p>
                                     )}
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Stage</Label>
-                                    <Select onValueChange={(val) => handleChange("stage", val)}>
+                                    <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Stage" />
                                         </SelectTrigger>
@@ -470,7 +509,7 @@ export function AddOpportunityDialog({ type }: any) {
 
                                 <div className="space-y-2">
                                     <Label>Status</Label>
-                                    <Select onValueChange={(val) => handleChange("status", val)}>
+                                    <Select onValueChange={(val) => handleChange("opportunity_status_id", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Status" />
                                         </SelectTrigger>
@@ -493,22 +532,29 @@ export function AddOpportunityDialog({ type }: any) {
                                 <div className="space-y-2">
                                     <Label>Value</Label>
                                     <Input
+                                        type="number"
+                                        step="0.01"
                                         placeholder="Enter Value"
-                                        value={formData.value}
-                                        onChange={(e) => handleChange("value", e.target.value)}
+                                        value={formData.opportunity_value}
+                                        // onChange={(e) => handleChange("opportunity_value", e.target.value)}
+                                        onChange={(e) => {
+                                            const val = e.target.value
+                                            handleChange("opportunity_value", val === "" ? "" : String(Number(val)))
+                                        }}
+
                                     />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label>Owner</Label>
-                                    <Select onValueChange={(val) => handleChange("owner", val)}>
+                                    <Select onValueChange={(val) => handleChange("owner_id", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Owner" />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {employees.length > 0 ? (
                                                 employees.map((emp) => (
-                                                    <SelectItem key={emp.id} value={emp.employee_id.toString()}>
+                                                    <SelectItem key={emp.id} value={emp.id.toString()}>
                                                         {emp.username}
                                                     </SelectItem>
                                                 ))
@@ -524,7 +570,7 @@ export function AddOpportunityDialog({ type }: any) {
                                 <div className="space-y-2">
                                     <Label>Followers</Label>
                                     <Select
-                                        onValueChange={(val) => handleChange("followers", val)}
+                                        onValueChange={(val) => handleChange("follower_id", val)}
                                     >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Followers" />
@@ -532,7 +578,7 @@ export function AddOpportunityDialog({ type }: any) {
                                         <SelectContent>
                                             {employees.length > 0 ? (
                                                 employees.map((emp) => (
-                                                    <SelectItem key={emp.id} value={emp.employee_id.toString()}>
+                                                    <SelectItem key={emp.id} value={emp.id.toString()}>
                                                         {emp.username}
                                                     </SelectItem>
                                                 ))
@@ -561,8 +607,8 @@ export function AddOpportunityDialog({ type }: any) {
                                     <Label>Source</Label>
                                     <Input
                                         placeholder="Enter Source"
-                                        value={formData.source}
-                                        onChange={(e) => handleChange("source", e.target.value)}
+                                        value={formData.opportunity_source}
+                                        onChange={(e) => handleChange("opportunity_source", e.target.value)}
                                     />
                                 </div>
 
@@ -655,7 +701,7 @@ export function AddOpportunityDialog({ type }: any) {
                         </section>
                     </div>
 
-                    <div className="px-6 py-2 bg-background flex justify-end gap-3">
+                    <div className="px-6 py-2 bg-background flex flex-col sm:flex-row justify-end gap-2 w-full">
                         <DialogClose asChild>
                             <Button variant="outline" className="px-6" onClick={resetForm}>
                                 Cancel

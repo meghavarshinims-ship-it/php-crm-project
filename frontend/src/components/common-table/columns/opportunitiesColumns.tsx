@@ -52,7 +52,10 @@ export const getOpportunitiesColumns = ({
                         />
                         <Avatar>
                             <AvatarImage src={opportunity.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[opportunity.id % fallBackColorClasses.length]}`}>
+                                {opportunity.opportunity_name.split('')[0]}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="w-full text-wrap">
                             <div className="font-bold">{opportunity.opportunity_name}</div>
@@ -77,11 +80,17 @@ export const getOpportunitiesColumns = ({
             ),
             cell: ({ row }) => {
                 const opportunity = row.original
+                const contact = opportunity?.contact;
+                const colorIndex = contact?.id % fallBackColorClasses.length;
+
                 return (
                     <div className='flex items-center gap-2'>
                         <Avatar className='w-6 h-6'>
-                            <AvatarImage src={opportunity.owner.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact_name.split('')[0]}</AvatarFallback>
+                            <AvatarImage src={opportunity?.contact?.profile} />
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[colorIndex]} text-xs`}>
+                                {contact?.first_name?.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="font-semibold text-[#64676E]">{opportunity.contact_name}</div>
                     </div>
@@ -161,11 +170,17 @@ export const getOpportunitiesColumns = ({
             ),
             cell: ({ row }) => {
                 const opportunity = row.original.owner
+                const colorIndex = opportunity.id % fallBackColorClasses.length;
                 return (
                     <div className='flex items-center gap-2'>
                         <Avatar className='w-6 h-6'>
                             <AvatarImage src={opportunity.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.first_name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback
+                                className={`font-bold ${fallBackColorClasses[colorIndex]} text-xs`}
+                            >
+                                {opportunity.first_name.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="font-semibold text-[#64676E]">{opportunity.first_name + " " + opportunity.last_name}</div>
                     </div>
@@ -251,6 +266,8 @@ export const getPipelineColumns = ({
             ),
             cell: ({ row }) => {
                 const pipeline = row.original
+                const colorIndex = pipeline.id % fallBackColorClasses.length;
+
                 return (
                     <div className="flex items-center gap-3 ml-2 w-[250px]">
                         <Checkbox
@@ -260,7 +277,10 @@ export const getPipelineColumns = ({
                         />
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[colorIndex]}`}>
+                                {pipeline.name.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="w-full text-wrap">
                             <div className="font-bold">{pipeline.name}</div>
