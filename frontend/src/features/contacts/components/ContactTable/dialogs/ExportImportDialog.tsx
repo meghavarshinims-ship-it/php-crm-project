@@ -82,12 +82,12 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       const response = await getContacts()
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
-      toast.success("Contacts imported successfully")
+      toast.success("Contacts imported successfully", { duration: 3000 })
       setOpen(false)
       setFile(null)
     } catch (error) {
       console.log(error)
-      toast.error("Failed to import contacts. Please try again.")
+      toast.error("Failed to import contacts. Please try again.", { duration: 3000 })
     } finally {
       setLoading(false)
     }

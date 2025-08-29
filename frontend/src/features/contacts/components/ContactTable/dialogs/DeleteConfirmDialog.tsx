@@ -36,7 +36,7 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
             setOpen(false)
         } catch (error) {
             console.error("Failed to delete contacts", error)
-            toast.error("Failed to delete contacts. Please try again.")
+            toast.error("Failed to delete contacts. Please try again.", { duration: 3000 })
         } finally {
             setLoading(false)
         }

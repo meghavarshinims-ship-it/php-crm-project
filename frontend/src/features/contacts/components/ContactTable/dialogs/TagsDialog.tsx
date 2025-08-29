@@ -73,7 +73,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
             toast.success(`Tags successfully ${mode === "add" ? "added to" : "removed from"} selected contacts`, { duration: 3000 })
             setOpen(false)
         } catch (error) {
-            toast.error("Failed to update tags. Please try again.")
+            toast.error("Failed to update tags. Please try again.", { duration: 3000 })
         }
         finally {
             setLoading(false)

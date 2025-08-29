@@ -343,7 +343,7 @@ function AddContact(): React.ReactElement {
       formData.append("profile_picture", file as File);
 
       await createContact(formData);
-      toast.success('Contact created successfully');
+      toast.success('Contact created successfully', { duration: 3000 });
       setIsSubmitting(false);
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
@@ -362,10 +362,10 @@ function AddContact(): React.ReactElement {
         if (messages.length > 0) {
           messages.forEach((msg) => toast.error(`${msg}`));
         } else {
-          toast.error(`${responseMessage}`);
+          toast.error(`${responseMessage}`, { duration: 3000 });
         }
       } else {
-        toast.error(`${responseMessage}`);
+        toast.error(`${responseMessage}`, { duration: 3000 });
       }
 
     } finally {

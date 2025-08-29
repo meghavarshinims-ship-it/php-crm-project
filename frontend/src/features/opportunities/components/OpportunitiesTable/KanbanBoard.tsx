@@ -126,7 +126,7 @@ function Column({ column }: { column: Column }) {
 
 // Main Board
 export default function KanbanBoard({ type, data }: any) {
-    console.log(data)
+    console.log("data", data)
     const [columns, setColumns] = useState<Column[]>([
         {
             id: "introduction",
