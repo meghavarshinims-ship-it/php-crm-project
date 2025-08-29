@@ -81,13 +81,30 @@ Route::get('/test', function (Request $request) {
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
     })->name('email.track.open');
 
-    Route::get('/email/track/click/{recipient}', function ($recipientId) {
-        $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
-        if ($recipient) {
-            app(\App\Services\EmailService::class)->trackEmailClick($recipient);
-            return response()->json(['message' => 'Email click tracked successfully']);
+    Route::get('/email/track/click/{recipient}', function ($recipientId, Request $request) {
+        try {
+            $originalUrl = $request->query('url');
+            
+            if (!$originalUrl) {
+                return response()->json(['message' => 'Missing URL parameter'], 400);
+            }
+            
+            $recipient = \App\Models\Tenant\EmailCampaignRecipient::find($recipientId);
+            if ($recipient) {
+                // Track the click
+                app(\App\Services\EmailService::class)->trackEmailClick($recipient, $originalUrl);
+                \Log::info("Email clicked for recipient: {$recipientId}, URL: {$originalUrl}");
+            } else {
+                \Log::warning("Recipient not found: {$recipientId}");
+            }
+            
+            // Redirect to original URL
+            return redirect()->away($originalUrl);
+            
+        } catch (\Exception $e) {
+            \Log::error("Error tracking email click: " . $e->getMessage());
+            return redirect()->away($request->query('url', 'https://google.com'));
         }
-        return response()->json(['message' => 'Recipient not found'], 404);
     })->name('email.track.click');
 
     Route::get('/email/track/delivery/{recipient}', function ($recipientId) {

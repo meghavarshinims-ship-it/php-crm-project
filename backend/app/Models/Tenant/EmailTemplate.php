@@ -55,6 +55,9 @@ class EmailTemplate extends Model
             $trackingUrl = route('email.track.open', ['recipient' => $recipientId]). '?tenantname=' . $identifier;
             $trackingUrl = str_replace('http://', 'https://', $trackingUrl);
 
+            // Track all links in the email
+            $content = $this->addLinkTracking($content, $recipientId, $identifier);
+
             $trackingPixel = '<img src="' . $trackingUrl . '" width="1" height="1" alt="" style="display:block !important; visibility:visible !important;" />';
             // Add pixel at the end of body tag if exists, otherwise append
             if (strpos($content, '</body>') !== false) {
@@ -67,5 +70,35 @@ class EmailTemplate extends Model
         }
 
         return $content;
+    }
+    private function addLinkTracking(string $content, int $recipientId, string $tenantIdentifier): string
+    {
+        // Find all <a> tags with href attributes
+        $pattern = '/<a\s+[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/i';
+        
+        return preg_replace_callback($pattern, function ($matches) use ($recipientId, $tenantIdentifier) {
+            $originalUrl = $matches[1];
+            $linkText = $matches[2];
+            $fullMatch = $matches[0];
+            
+            // Skip if it's already a tracking URL or unsubscribe URL
+            if (strpos($originalUrl, 'email/track/') !== false || strpos($originalUrl, 'unsubscribe') !== false) {
+                return $fullMatch;
+            }
+            
+            // Skip mailto, tel, and anchor links
+            if (strpos($originalUrl, 'mailto:') === 0 || strpos($originalUrl, 'tel:') === 0 || strpos($originalUrl, '#') === 0) {
+                return $fullMatch;
+            }
+            
+            // Create tracking URL
+            $trackingUrl = route('email.track.click', ['recipient' => $recipientId]) 
+                . '?tenantname=' . $tenantIdentifier 
+                . '&url=' . urlencode($originalUrl);
+            $trackingUrl = str_replace('https://', 'http://', $trackingUrl);
+            
+            // Replace the href with tracking URL
+            return str_replace($originalUrl, $trackingUrl, $fullMatch);
+        }, $content);
     }
 }
