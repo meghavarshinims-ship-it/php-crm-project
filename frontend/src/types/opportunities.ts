@@ -3,9 +3,18 @@ export interface Opportunity {
     opportunity_name: string
     email: string
     owner: {
+        id:number
         name: string
         avatar: string
         profile_picture: string
+        last_name: string
+        first_name: string
+    }
+    contact: {
+        id:number
+        name: string
+        avatar: string
+        profile: string
         last_name: string
         first_name: string
     }

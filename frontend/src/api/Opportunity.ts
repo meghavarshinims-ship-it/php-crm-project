@@ -2,8 +2,8 @@ import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
-export const getOpportunity = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/opportunities/${id}`);
+export const getOpportunity = async () => {
+  const { data } = await axios.get(`${API_URL}/opportunities`);
   return data.data;
 }
 
@@ -32,11 +32,6 @@ export const getOpportunityStages = async (pipelineId: number) => {
 
 export const getPipelines = async () => {
   const { data } = await axios.get(`${API_URL}/piplines`);
-  return data.data;
-};
-
-export const getTags = async () => {
-  const { data } = await axios.get(`${API_URL}/tags`);
   return data.data;
 };
 
