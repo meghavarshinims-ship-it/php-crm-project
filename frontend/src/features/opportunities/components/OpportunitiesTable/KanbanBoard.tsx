@@ -1,17 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import {
-    DndContext,
-    closestCenter,
-    DragEndEvent,
-} from "@dnd-kit/core"
-import {
-    SortableContext,
-    useSortable,
-    verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -21,7 +10,9 @@ import notesIcon from "@/assets/notesIcon.svg"
 import taskIcon from "@/assets/taskIcon.svg"
 import { Mail, MessageSquareMore, PhoneIcon } from "lucide-react"
 import TableToolbar from "./TableToolbar"
-
+import { Button } from "@/components/ui/button"
+import EditOpportunities from "../../dialogs/EditOpportunities"
+import { useParams, useRouter } from '@tanstack/react-router'
 
 type Deal = {
     id: string
@@ -30,6 +21,7 @@ type Deal = {
     value: string
     owner: { name: string; avatar: string; fallback: string }
     status: "Open" | "Lost" | "Abandon"
+    avatar: string
 }
 
 type Column = {
@@ -39,50 +31,28 @@ type Column = {
     deals: Deal[]
 }
 
-function SortableCard({ deal }: { deal: Deal }) {
-    const { attributes, listeners, setNodeRef, transform, transition } =
-        useSortable({ id: deal.id })
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    }
-
+function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDialog: any }) {
+    const router = useRouter();
+    const { identifier } = useParams({ strict: false });
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-            <Card className="p-3 mb-3 shadow-none rounded-xl border-[1.5px]">
-                <div className="flex justify-between items-start">
-                    <div className="flex flex-col gap-3">
-                        <p className="font-medium">{deal.name}</p>
-                        <p className="text-xs text-gray-500">
-                            Business Name: <span className="text-black font-semibold">{deal.business}</span>
-                        </p>
-                        <p className="text-xs text-gray-500">
-                            Value: <span className="font-semibold text-black">{deal.value}</span>
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <p className="text-xs text-gray-500">Owner: </p>
-                            <div className="flex items-center mt-1 gap-2">
-                                <Avatar className="h-6 w-6">
-                                    <AvatarImage src={deal.owner.avatar} />
-                                    <AvatarFallback>{deal.owner.fallback}</AvatarFallback>
-                                </Avatar>
-                                <span className="text-xs font-semibold text-black">
-                                    {deal.owner.name}
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <PhoneIcon className="w-5 h-5" />
-                            <MessageSquareMore className="w-5 h-5" />
-                            <Mail className="w-5 h-5" />
-                            <img src={notesIcon} alt="" className="text-black w-5 h-5" />
-                            <img src={taskIcon} alt="" className="text-black w-5 h-5" />
-                        </div>
-                    </div>
+        <div
+            draggable
+            onClick={(e) => {
+                e.stopPropagation()
+                router.history.replace(`/${identifier}/opportunities?id=${deal.id}`);
+                setOpenEditDialog(true)
+            }}
+            onDragStart={(e) => {
+                e.dataTransfer.setData("dealId", deal.id)
+            }}
+            className="transition-transform duration-200 ease-in-out"
+        >
+            <Card className="p-2 shadow-none rounded-xl border-[1.5px] hover:border-[#5D5BD4] w-[308px]">
+                <div className="relative p-3 bg-white">
+                    {/* Status Badge */}
                     <Badge
                         className={cn(
-                            "rounded-full text-[10px] px-2 py-0.5",
+                            "absolute top-2 right-2 rounded-full text-[10px] px-2 py-0.5",
                             deal.status === "Open" && "bg-blue-100 text-blue-700",
                             deal.status === "Lost" && "bg-red-100 text-red-700",
                             deal.status === "Abandon" && "bg-yellow-100 text-yellow-700"
@@ -90,20 +60,72 @@ function SortableCard({ deal }: { deal: Deal }) {
                     >
                         {deal.status}
                     </Badge>
+
+                    <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-2">
+                            <Avatar className="h-6 w-6">
+                                <AvatarImage src={deal.avatar} />
+                                <AvatarFallback>{deal.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <p className="font-medium">{deal.name}</p>
+                        </div>
+
+                        <p className="text-xs text-gray-500">
+                            Business Name: <span className="text-black font-semibold">{deal.business}</span>
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                            Value: <span className="font-semibold text-black">{deal.value}</span>
+                        </p>
+
+                        <div className="flex items-center gap-2">
+                            <p className="text-xs text-gray-500">Owner:</p>
+                            <div className="flex items-center mt-1 gap-2">
+                                <Avatar className="h-6 w-6">
+                                    <AvatarImage src={deal.owner.avatar} />
+                                    <AvatarFallback>{deal.owner.fallback}</AvatarFallback>
+                                </Avatar>
+                                <span className="text-xs font-semibold text-black">{deal.owner.name}</span>
+                            </div>
+                        </div>
+
+                        {/* Icons */}
+                        <div className="flex items-center gap-4">
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                                <PhoneIcon className="w-5 h-5" />
+                            </Button>
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                                <MessageSquareMore className="w-5 h-5" />
+                            </Button>
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                                <Mail className="w-5 h-5" />
+                            </Button>
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                                <img src={notesIcon} alt="" className="text-black w-4 h-4" />
+                            </Button>
+                            <Button variant="ghost" className="h-6 w-6 p-0">
+                                <img src={taskIcon} alt="" className="text-black w-4 h-4" />
+                            </Button>
+                        </div>
+                    </div>
                 </div>
             </Card>
         </div>
     )
 }
 
-function Column({ column }: { column: Column }) {
+function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop: any; setOpenEditDialog: any }) {
     return (
-        <Card className="w-72 p-3 bg-white shadow-none rounded-2xl h-fit overflow-y-auto max-h-[75vh]">
-            <div className="flex items-center justify-between mb-3">
+        <Card
+            className="min-w-[340px] p-3 bg-white shadow-none rounded-2xl h-fit overflow-y-auto max-h-[75vh]"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => onDrop(e, column.id)}
+        >
+            {/* Header */}
+            <div className="flex items-center justify-between sticky top-0 z-10 bg-white">
                 <div className="flex items-center gap-2 w-full">
-                    <span
-                        className={cn("h-2 w-2 rounded-full", column.color)}
-                    ></span>
+                    <span className={cn("h-2 w-2 rounded-full", column.color)}></span>
                     <div className="flex items-center justify-between w-full">
                         <h3 className="text-sm font-semibold">
                             {column.title} <span className="text-gray-400">({column.deals.length})</span>
@@ -112,21 +134,21 @@ function Column({ column }: { column: Column }) {
                     </div>
                 </div>
             </div>
-            <SortableContext
-                items={column.deals.map((d) => d.id)}
-                strategy={verticalListSortingStrategy}
-            >
+
+            {/* Cards */}
+            <div className="flex flex-col gap-3 mt-3">
                 {column.deals.map((deal) => (
-                    <SortableCard key={deal.id} deal={deal} />
+                    <DraggableCard key={deal.id} deal={deal} setOpenEditDialog={setOpenEditDialog} />
                 ))}
-            </SortableContext>
+            </div>
         </Card>
     )
 }
 
 // Main Board
 export default function KanbanBoard({ type, data }: any) {
-    console.log("data", data)
+    console.log(data)
+    const [openEditDialog, setOpenEditDialog] = useState(false)
     const [columns, setColumns] = useState<Column[]>([
         {
             id: "introduction",
@@ -140,6 +162,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$236",
                     owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
                     status: "Open",
+                    avatar: "",
                 },
                 {
                     id: "2",
@@ -148,6 +171,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$575",
                     owner: { name: "Toby King", avatar: "", fallback: "T" },
                     status: "Open",
+                    avatar: "",
                 },
             ],
         },
@@ -163,6 +187,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$236",
                     owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
                     status: "Abandon",
+                    avatar: "",
                 },
             ],
         },
@@ -178,6 +203,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$575",
                     owner: { name: "Toby King", avatar: "", fallback: "T" },
                     status: "Open",
+                    avatar: "",
                 },
                 {
                     id: "5",
@@ -186,6 +212,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$236",
                     owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
                     status: "Lost",
+                    avatar: "",
                 },
             ],
         },
@@ -201,6 +228,7 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$575",
                     owner: { name: "Toby King", avatar: "", fallback: "T" },
                     status: "Open",
+                    avatar: "",
                 },
                 {
                     id: "7",
@@ -209,49 +237,47 @@ export default function KanbanBoard({ type, data }: any) {
                     value: "$236",
                     owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
                     status: "Lost",
+                    avatar: "",
                 },
             ],
         },
     ])
-    //  const [selectedRows, setSelectedRows] = useState({})
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event
-        if (!over) return
 
-        if (active.id !== over.id) {
-            setColumns((prev) => {
-                const newCols = [...prev]
-                let activeDeal
-                for (const col of newCols) {
-                    const idx = col.deals.findIndex((d) => d.id === active.id)
-                    if (idx !== -1) {
-                        activeDeal = col.deals[idx]
-                        col.deals.splice(idx, 1)
-                        break
-                    }
+    const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+        const dealId = e.dataTransfer.getData("dealId")
+        if (!dealId) return
+
+        setColumns((prevCols) => {
+            const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }))
+
+            let draggedDeal: Deal | null = null
+            for (const col of newCols) {
+                const idx = col.deals.findIndex((d) => d.id === dealId)
+                if (idx !== -1) {
+                    draggedDeal = col.deals[idx]
+                    col.deals.splice(idx, 1)
+                    break
                 }
+            }
 
-                for (const col of newCols) {
-                    const idx = col.deals.findIndex((d) => d.id === over.id)
-                    if (idx !== -1 && activeDeal) {
-                        col.deals.splice(idx, 0, activeDeal)
-                        break
-                    }
-                }
+            if (draggedDeal) {
+                const targetCol = newCols.find((col) => col.id === targetColumnId)
+                targetCol?.deals.push(draggedDeal)
+            }
 
-                return newCols
-            })
-        }
+            return newCols
+        })
     }
 
     return (
-        <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <div>
             <TableToolbar selectedRowsData={{}} type={type} />
             <div className="flex gap-4 p-6 overflow-x-auto">
                 {columns.map((col) => (
-                    <Column key={col.id} column={col} />
+                    <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
                 ))}
             </div>
-        </DndContext>
+            <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
+        </div>
     )
 }

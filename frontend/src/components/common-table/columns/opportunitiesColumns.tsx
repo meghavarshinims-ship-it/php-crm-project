@@ -170,6 +170,7 @@ export const getOpportunitiesColumns = ({
             ),
             cell: ({ row }) => {
                 const opportunity = row.original.owner
+                if (!opportunity) return null
                 const colorIndex = opportunity.id % fallBackColorClasses.length;
                 return (
                     <div className='flex items-center gap-2'>

@@ -1182,7 +1182,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const fetchAllNotes = async () => {
         try {
-            const response = await getNotes(contactId)
+            const response = await getNotes(contactId, "contact_id")
             const formattedData = transformNotes(response)
             setNotesData(formattedData)
         } catch (error) {
@@ -1192,7 +1192,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const fetchAllTasks = async () => {
         try {
-            const response = await getTasks(contactId)
+            const response = await getTasks(contactId, "contact_id")
             const formattedData = transformTasks(response)
             setTaskData(formattedData)
         } catch (error) {
