@@ -197,8 +197,8 @@ export const addNotes = async (body: any) => {
   return data.data
 }
 
-export const getNotes = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/notes?contact_id=${id}`)
+export const getNotes = async (id: number, id_type: string) => {
+  const { data } = await axios.get(`${API_URL}/notes?${id_type}=${id}`)
   return data.data
 }
 
@@ -213,8 +213,8 @@ export const addTask = async (body: any) => {
   return data.data
 }
 
-export const getTasks = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/tasks?contact_id=${id}`)
+export const getTasks = async (id: number, id_type: string) => {
+  const { data } = await axios.get(`${API_URL}/tasks?${id_type}=${id}`)
   return data.data
 }
 
