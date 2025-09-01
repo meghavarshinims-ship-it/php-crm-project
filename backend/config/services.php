@@ -43,5 +43,10 @@ return [
     'sendgrid' => [
         'api_key' => env('SENDGRID_API_KEY'),
     ],
+    'meta' => [       
+        'token' => env('META_WHATSAPP_TOKEN'),
+        'whatsapp_from' => env('META_WHATSAPP_FROM'),
+        'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
+    ],
 
 ];

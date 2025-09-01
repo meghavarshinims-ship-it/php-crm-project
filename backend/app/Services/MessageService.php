@@ -7,6 +7,7 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\MessageLog;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
 
@@ -54,7 +55,8 @@ class MessageService
             ];
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
-                $params['from'] = "whatsapp:" . config('services.twilio.whatsapp_from');
+
+                $params['from'] = "whatsapp:" . config('services.meta.whatsapp_from');
                 $to = "whatsapp:{$to}";
 
                 $mediaUrls = $log->getMedia('attachments')->map->getFullUrl()->toArray();
@@ -75,17 +77,59 @@ class MessageService
             // 🚨 For SMS → don't add mediaUrl (Twilio rejects it)
             // $params stays simple
 
-            $result = $this->twilioClient->messages->create($to, $params);
+            if ($type === MessageLog::TYPE_WHATSAPP) {
 
-            $log->update([
-                'status'   => true,
-                'response' => json_encode([
-                    'sid' => $result->sid,
-                    'direction' => 'outbound',
-                    'processed_at' => now()->toISOString(),
-                    'processed_by' => 'api'
-                ]),
-            ]);
+                $result = $this->sendWhatsAppMessage(
+                    $model,
+                    $to,
+                    $message,
+                    $attachments
+                );
+
+                $traceId="";
+                if($result->status==true){
+                    $traceId = $result->traceId;
+
+                    $log->update([
+                        'status'   => true,
+                        'response' => json_encode([
+                            'sid' => $traceId,
+                            'direction' => 'outbound',
+                            'processed_at' => now()->toISOString(),
+                            'processed_by' => 'api'
+                        ]),
+                    ]);
+                }else{
+
+                    $log->update([
+                        'status'   => false,
+                        'response' => json_encode([
+                            'error' => $result->response['error']['message'],
+                            'direction' => 'outbound',
+                            'processed_at' => now()->toISOString(),
+                            'processed_by' => 'api'
+                        ]),
+                    ]);
+
+                }
+
+            }else{
+                $result = $this->twilioClient->messages->create($to, $params);
+                $traceId = $result->sid;
+
+                 $log->update([
+                    'status'   => true,
+                    'response' => json_encode([
+                        'sid' => $traceId,
+                        'direction' => 'outbound',
+                        'processed_at' => now()->toISOString(),
+                        'processed_by' => 'api'
+                    ]),
+                ]);
+            }
+            
+
+           
 
         } catch (\Exception $e) {
             Log::error('Failed to send message via Twilio', [
@@ -515,5 +559,167 @@ class MessageService
         }
 
         return false; // Any other direction - don't capture
+    }
+
+    public function sendWhatsAppMessage(Contact $contact, string $phoneNo, string $message, $attachments = [])
+    {
+        $phoneNumberId = config('services.meta.phone_number_id');
+        $version = config('services.meta.version', 'v22.0');
+        $accessToken = config('services.meta.token');
+
+        if (!$phoneNumberId || !$accessToken) {
+            throw new \Exception('WhatsApp API credentials not configured');
+        }
+        
+        $endpoint = "https://graph.facebook.com/{$version}/{$phoneNumberId}/messages";
+        $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
+        
+        // Check if contact has messaged us in the last 24 hours
+        $canSendText = $this->canSendCustomTextMessage($contact);
+        
+        if ($canSendText) {
+            // Send custom text message
+            $payload = [
+                'messaging_product' => 'whatsapp',
+                'recipient_type' => 'individual',
+                'to' => $cleanPhoneNo,
+                'type' => 'text',
+                'text' => [
+                    'preview_url' => false,
+                    'body' => $message
+                ]
+            ];
+            
+            Log::info('Sending WhatsApp text message (within 24h window)');
+        } else {
+            // Send template message
+            $payload = [
+                'messaging_product' => 'whatsapp',
+                'to' => $cleanPhoneNo,
+                'type' => 'template',
+                'template' => [
+                    'name' => 'hello_world',
+                    'language' => [
+                        'code' => 'en_US'
+                    ]
+                ]
+            ];
+            
+            Log::info('Sending WhatsApp template message (outside 24h window)');
+        }
+        
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+            'Content-Type' => 'application/json',
+        ])->post($endpoint, $payload);
+        
+        Log::info('WhatsApp API response', [
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+        
+        if ($response->successful()) {
+            $responseData = $response->json();
+            return (object) [
+                'traceId' => $responseData['messages'][0]['id'] ?? 'unknown',
+                'status' => true,
+                'response' => $responseData,
+            ];
+        } else {
+            return (object) [
+                'traceId' => 'failed',
+                'status' => false,
+                'response' => $response->json(),
+            ];
+        }
+    }
+
+    private function canSendCustomTextMessage(Contact $contact): bool
+    {
+        // Check if contact has sent us a message in the last 24 hours
+        $lastIncomingMessage = $contact->messageLogs()
+            ->where('type', MessageLog::TYPE_WHATSAPP)
+            ->where('direction', 'incoming')
+            ->where('created_at', '>=', now()->subHours(24))
+            ->orderBy('created_at', 'desc')
+            ->first();
+        
+        return $lastIncomingMessage !== null;
+    }
+
+    public function sendWhatsAppMessageOld(Contact $contact, string $phoneNo, string $message, $attachments = [])
+    {
+        // Meta WhatsApp API configuration
+        $phoneNumberId = config('services.meta.phone_number_id');
+        $version = config('services.meta.version', 'v22.0');
+        $accessToken = config('services.meta.token');
+
+        if (!$phoneNumberId || !$accessToken) {
+            throw new \Exception('WhatsApp API credentials not configured');
+        }
+        
+        $endpoint = "https://graph.facebook.com/{$version}/{$phoneNumberId}/messages";
+        
+        // Clean phone number (remove any non-digits and ensure proper format)
+        $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
+        
+        // For initial messages, WhatsApp Business API requires approved templates
+        // Using the hello_world template as shown in your working example
+        
+        // $payload = [
+        //     'messaging_product' => 'whatsapp',
+        //     'to' => $cleanPhoneNo,
+        //     'type' => 'template',
+        //     'template' => [
+        //         'name' => 'hello_world',
+        //         'language' => [
+        //             'code' => 'en_US'
+        //         ]
+        //     ]
+        // ];
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            "recipient_type" => "individual",
+            'to' => $cleanPhoneNo,
+            'type' => 'text',
+            "text" => [
+                "preview_url" => false,
+                "body" => $message
+            ]
+        ];
+        
+        // Log the request for debugging
+        Log::info('Sending WhatsApp message', [
+            'endpoint' => $endpoint,
+            'to' => $cleanPhoneNo,
+            'payload' => $payload
+        ]);
+        
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+            'Content-Type' => 'application/json',
+        ])->post($endpoint, $payload);
+        
+        // Log the response
+        Log::info('WhatsApp API response', [
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+        
+        if ($response->successful()) {
+            $responseData = $response->json();
+            return (object) [
+                'traceId' => $responseData['messages'][0]['id'] ?? 'unknown',
+                'status' => true,
+                'response' => $responseData,
+            ];
+        } else {
+            return (object) [
+                'traceId' => 'failed',
+                'status' => false,
+                'response' => $response->json(),
+            ];
+        }
     }
 }
