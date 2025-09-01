@@ -28,6 +28,7 @@ class ContactResource extends JsonResource
             "city_id" => $this->city_id,
             "country_id" => $this->country_id,
             "state_id" => $this->state_id,
+            "timezone_id" => $this->timezone_id,
             "zip_code" => $this->zip_code,
             "price_range_id" => $this->price_range_id,
             "financial_fit" => $this->financial_fit,
@@ -57,8 +58,10 @@ class ContactResource extends JsonResource
             "no_of_children" => $this->no_of_children,
             'documents' => $this->documents,
             "pipline_id" => $this->pipline_id, 
-            "send_whatsapp_sms" => $this->send_whatsapp_sms,
-            "send_sms" => $this->send_sms,
+            "dnd_whatsapp" => $this->dnd_whatsapp,
+            "dnd_sms" => $this->dnd_sms,
+            "dnd_call" => $this->dnd_call,
+            "dnd_mail" => $this->dnd_mail,
             "priority" => $this->priority,
             "agent_id" => $this->agent_id,
             "agent_assign_date" => $this->agent_assign_date,
@@ -91,6 +94,9 @@ class ContactResource extends JsonResource
             ),
             "state" => new StateResource(
                 $this->state
+            ),
+            "timezone" => new TimezoneResource(
+                $this->timezone
             ),
             "priceRange" => new PriceRangeResource(
                 $this->priceRange

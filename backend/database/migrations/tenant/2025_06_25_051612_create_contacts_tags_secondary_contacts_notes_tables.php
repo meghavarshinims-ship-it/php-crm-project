@@ -36,6 +36,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('country_id')->nullable();
             $table->unsignedBigInteger('state_id')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
+            $table->unsignedBigInteger('timezone_id')->nullable();
             // $table->foreignId('city_id')->nullable()->constrained()->onDelete('cascade');
             // $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
             // $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
@@ -63,8 +64,10 @@ return new class extends Migration {
             $table->boolean('currently_renting')->nullable();
             $table->string('no_of_children')->nullable();
             $table->foreignId('pipline_id')->nullable()->constrained()->onDelete('cascade');
-            $table->boolean('send_whatsapp_sms')->default(true);
-            $table->boolean('send_sms')->default(true);
+            $table->boolean('dnd_whatsapp')->default(false);
+            $table->boolean('dnd_sms')->default(false);
+            $table->boolean('dnd_call')->default(false);
+            $table->boolean('dnd_mail')->default(false);
             $table->string('priority')->default(PriorityEnum::PRIORITY_HIGH);
             $table->unsignedBigInteger('agent_id')->nullable();
             $table->dateTime("agent_assign_date")->nullable();
