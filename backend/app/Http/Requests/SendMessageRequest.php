@@ -58,12 +58,12 @@ class SendMessageRequest extends FormRequest
                 $contact = Contact::find($contactId);
 
                 if ($contact) {
-                    if ($type === MessageLog::TYPE_WHATSAPP && !$contact->send_whatsapp_sms) {
-                        $validator->errors()->add('contact_id', 'This contact is not allowed to receive WhatsApp messages.');
+                    if ($type === MessageLog::TYPE_WHATSAPP && $contact->dnd_whatsapp) {
+                        $validator->errors()->add('contact_id', 'This contact is not allowed to receive WhatsApp messages because of DND.');
                     }
 
-                    if ($type === MessageLog::TYPE_SMS && !$contact->send_sms) {
-                        $validator->errors()->add('contact_id', 'This contact is not allowed to receive SMS messages.');
+                    if (($type === MessageLog::TYPE_SMS || $type === MessageLog::TYPE_MMS) && $contact->dnd_sms) {
+                        $validator->errors()->add('contact_id', 'This contact is not allowed to receive SMS messages because of DND.');
                     }
                 }
             }

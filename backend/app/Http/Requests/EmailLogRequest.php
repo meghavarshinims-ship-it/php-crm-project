@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tenant\Contact;
 use App\Models\Tenant\Employee;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 use Illuminate\Validation\Rule;
 
 class EmailLogRequest extends FormRequest
@@ -44,6 +46,18 @@ class EmailLogRequest extends FormRequest
                 'max:2048'
             ]
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function (Validator $validator) {
+            $contactId = $this->contact_id;
+            $contact = Contact::find($contactId);
+
+            if ($contact->dnd_mail) {
+                $validator->errors()->add('contact_id', 'This contact is not allowed to receive Email because of DND.');
+            }
+        });
     }
 
     public function getEmailLogPayload()

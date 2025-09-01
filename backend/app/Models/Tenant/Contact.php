@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use App\Models\Tenant\Call;
+use App\Models\Timezone;
 
 class Contact extends Model implements HasMedia, AuditableContract
 {
@@ -235,6 +236,11 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function timezone()
+    {
+        return $this->belongsTo(Timezone::class, "timezone_id");
     }
 
     public function country()
