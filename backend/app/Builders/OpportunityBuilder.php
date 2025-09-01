@@ -64,60 +64,32 @@ class OpportunityBuilder extends Builder
             $this->whereContactName($filters->get('contact_name'));
         }
 
-        if ($filters->has('opportunity_value_min')) {
-            $this->where('opportunity_value', '>=', $filters->get('opportunity_value_min'));
+        if ($filters->has('opportunity_value')) {
+            $this->where('opportunity_value', $filters->get('opportunity_value'));
         }
 
-        if ($filters->has('opportunity_value_max')) {
-            $this->where('opportunity_value', '<=', $filters->get('opportunity_value_max'));
+        if ($filters->has('created_at')) {
+            $this->whereDate('created_at', $filters->get('created_at'));
         }
 
-        if ($filters->has('created_from')) {
-            $this->whereDate('created_at', '>=', $filters->get('created_from'));
+        if ($filters->has('updated_at')) {
+            $this->whereDate('updated_at', '>=', $filters->get('updated_at'));
         }
 
-        if ($filters->has('created_to')) {
-            $this->whereDate('created_at', '<=', $filters->get('created_to'));
+        if ($filters->has('won_at')) {
+            $this->whereDate('won_at', $filters->get('won_at'));
         }
 
-        if ($filters->has('updated_from')) {
-            $this->whereDate('updated_at', '>=', $filters->get('updated_from'));
+        if ($filters->has('lost_at')) {
+            $this->whereDate('lost_at', $filters->get('lost_at'));
         }
 
-        if ($filters->has('updated_to')) {
-            $this->whereDate('updated_at', '<=', $filters->get('updated_to'));
+        if ($filters->has('last_status_changed_at')) {
+            $this->whereDate('last_status_changed_at', $filters->get('last_status_changed_at'));
         }
 
-        if ($filters->has('opportunity_won_from')) {
-            $this->whereDate('won_at', '>=', $filters->get('opportunity_won_from'));
-        }
-
-        if ($filters->has('opportunity_won_to')) {
-            $this->whereDate('won_at', '<=', $filters->get('opportunity_won_to'));
-        }
-
-        if ($filters->has('opportunity_lost_from')) {
-            $this->whereDate('lost_at', '>=', $filters->get('opportunity_lost_from'));
-        }
-
-        if ($filters->has('opportunity_lost_to')) {
-            $this->whereDate('lost_at', '<=', $filters->get('opportunity_lost_to'));
-        }
-
-        if ($filters->has('last_status_change_from')) {
-            $this->whereDate('last_status_changed_at', '>=', $filters->get('last_status_change_from'));
-        }
-
-        if ($filters->has('last_status_change_to')) {
-            $this->whereDate('last_status_changed_at', '<=', $filters->get('last_status_change_to'));
-        }
-
-        if ($filters->has('last_stage_change_from')) {
-            $this->whereDate('last_stage_changed_at', '>=', $filters->get('last_stage_change_from'));
-        }
-
-        if ($filters->has('last_stage_change_to')) {
-            $this->whereDate('last_stage_changed_at', '<=', $filters->get('last_stage_change_to'));
+        if ($filters->has('last_stage_changed_at')) {
+            $this->whereDate('last_stage_changed_at', $filters->get('last_stage_changed_at'));
         }
 
         if ($filters->has('is_opportunity_converted')) {
@@ -128,8 +100,20 @@ class OpportunityBuilder extends Builder
             $this->wherePipline($filters->get('pipline_id'));
         }
 
+        if ($filters->has('owner_id')) {
+            $this->where("owner_id", $filters->get('owner_id'));
+        }
+
+        if ($filters->has('follower_id')) {
+            $this->where("follower_id", $filters->get('follower_id'));
+        }
+
         if ($filters->has('contact_id')) {
-            $this->wherePipline($filters->get('contact_id'));
+            $this->where("contact_id", $filters->get('contact_id'));
+        }
+
+        if ($filters->has('opportunity_status_id')) {
+            $this->where("opportunity_status_id", $filters->get('opportunity_status_id'));
         }
 
         if ($filters->has('source')) {
