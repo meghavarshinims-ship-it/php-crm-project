@@ -1,30 +1,177 @@
 import { useState } from "react"
-import { ListFilter, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Check, ListFilter, X } from "lucide-react"
+import {
+    Popover,
+    PopoverTrigger,
+    PopoverContent,
+} from "@/components/ui/popover"
+import {
+    Command,
+    CommandInput,
+    CommandList,
+    CommandGroup,
+    CommandItem,
+    CommandEmpty,
+} from "@/components/ui/command"
+import { cn } from "@/lib/utils"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { getOpportunity } from "@/api/Opportunity"
 
-export function FiltersPanel({ type }: any) {
+// label → API key
+const apiKeyMap: Record<string, string> = {
+    Owner: "owner_id",
+    Followers: "follower_id",
+    Status: "opportunity_status_id",
+    "Opportunity Source": "source",
+    "Opportunity Value": "opportunity_value",
+    "Last Stage Change Date": "last_stage_changed_at",
+    "Last Status Change Date": "last_status_changed_at",
+    "Opportunity Won On": "won_at",
+    "Opportunity Lost On": "lost_at",
+    "Created On": "created_at",
+    "Updated On": "updated_at",
+}
+
+const buildApiParams = (filters: { [key: string]: string[] }) => {
+    const params: Record<string, string | string[]> = {}
+
+    Object.entries(filters).forEach(([label, values]) => {
+        if (values.length > 0) {
+            const apiKey = apiKeyMap[label]
+            if (apiKey) {
+                params[apiKey] = values
+            }
+        }
+    })
+
+    return params
+}
+
+const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any) => {
+    const params = buildApiParams(filters)
+    try {
+        const data = await getOpportunity(params)
+        setOpportunitiesData(data)
+    } catch (error) {
+        
+    }
+}
+
+const getDefinedValues = (option: any) => {
+    if (typeof option === "string") {
+        return [option]
+    } else if (typeof option === "object" && option.name) {
+        return option.name
+    } else if (typeof option === "object" && option.username) {
+        return option.username
+    }else if (typeof option === "object" && option.status) {
+        return option.status
+    }
+}
+
+function MultiSelect({
+    label,
+    options,
+    selected,
+    onChange,
+}: {
+    label: string
+    options: string[]
+    selected: string[]
+    onChange: (val: string[]) => void
+}) {
+    const toggleOption = (val: string) => {
+        if (selected.includes(val)) {
+            onChange(selected.filter((s) => s !== val))
+        } else {
+            onChange([...selected, val])
+        }
+    }
+    return (
+        <div className="space-y-1">
+            <label className="text-sm font-medium">{label}</label>
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full justify-between text-muted-foreground">
+                        {selected.length > 0 ? selected.join(", ") : `Select ${label}`}
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="min-w-[400px] p-0 relative z-[100]">
+                    <Command>
+                        <CommandInput placeholder={`Search`} />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup>
+                                {options.map((option: any) => {
+                                    const value = typeof option === "string" ? option : option.id;
+                                return (
+                                    <CommandItem
+                                        key={value}
+                                        value={value}
+                                        onSelect={() => toggleOption(value)}
+                                        className="cursor-pointer"
+                                    >
+                                        <div
+                                            className={cn(
+                                                "mr-2 flex h-4 w-4 items-center justify-center rounded border border-gray-400",
+                                                selected.includes(value)
+                                                    ? "bg-primary text-primary-foreground"
+                                                    : "bg-white"
+                                            )}
+                                        >
+                                            {selected.includes(value) && (
+                                                <Check className="h-3 w-3" />
+                                            )}
+                                        </div>
+                                        {getDefinedValues(option)}
+                                    </CommandItem>
+                                )})}
+                            </CommandGroup>
+                        </CommandList>
+                    </Command>
+                </PopoverContent>
+            </Popover>
+        </div>
+    )
+}
+
+export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
+    const [selectedFilters, setSelectedFilters] = useState<{
+        [key: string]: string[]
+    }>({})
 
-    const filterFields = [
-        "Owner",
-        "Followers",
-        "Status",
-        "Opportunity Source",
-        "Campaign Type",
-        "Last Stage Change Date",
-        "Last Status Change Date",
-        "Opportunity Value",
-        "Created On",
-        "Updated On",
-        "Opportunity Won On",
-        "Opportunity Lost On",
-    ]
+    console.log(selectedFilters)
+    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+
+    // mapping filters → data fields
+    const filterConfig: Record<string, (item: any) => string | null | undefined> =
+    {
+        Owner: (d) => d.owner,
+        Followers: (d) => d.follower,
+        Status: (d) => d.opportunityStatus,
+        "Opportunity Source": (d) => d.opportunity_source,
+        "Opportunity Value": (d) => d.opportunity_value,
+        "Last Stage Change Date": (d) => d.last_stage_changed_at,
+        "Last Status Change Date": (d) => d.last_status_changed_at,
+        "Opportunity Won On": (d) => d.won_at,
+        "Opportunity Lost On": (d) => d.lost_at,
+        "Created On": (d) => d.created_at,
+        "Updated On": (d) => d.updated_at,
+
+    }
 
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-black border-1`} onClick={() => setIsOpen(true)}>
+            <Button
+                variant="outline"
+                size="icon"
+                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""
+                    } px-4 border-black border-1`}
+                onClick={() => setIsOpen(true)}
+            >
                 <ListFilter className="w-[24px] h-[24px] text-muted-foreground" />
                 {type === "grid" && <span>Filters</span>}
             </Button>
@@ -52,30 +199,32 @@ export function FiltersPanel({ type }: any) {
 
                 {/* Scrollable Content */}
                 <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
-                    {filterFields.map((label) => (
-                        <div key={label} className="space-y-1">
-                            <label className="text-sm font-medium">{label}</label>
-                            <Select>
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder={`Select ${label}`} />
-                                </SelectTrigger>
-                                <SelectContent className="z-[200]" position="popper" side="bottom" align="start">
-                                    <SelectItem value="option1">Option 1</SelectItem>
-                                    <SelectItem value="option2">Option 2</SelectItem>
-                                    <SelectItem value="option3">Option 3</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    ))}
+                    {Object.entries(filterConfig).map(([label, accessor]) => {
+                        const allValues = Array.from(
+                            new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
+                        ) as string[]
+
+                        return (
+                            <MultiSelect
+                                key={label}
+                                label={label}
+                                options={allValues}
+                                selected={selectedFilters[label] ?? []}
+                                onChange={(val) =>
+                                    setSelectedFilters((prev) => ({ ...prev, [label]: val }))
+                                }
+                            />
+                        )
+                    })}
                 </div>
 
-                {/* Footer (optional - if you want Apply/Reset buttons) */}
-
+                {/* Footer */}
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setIsOpen(false)}>Reset</Button>
-                    <Button onClick={() => setIsOpen(false)}>Apply</Button>
+                    <Button variant="outline" onClick={() => setSelectedFilters({})}>
+                        Reset
+                    </Button>
+                    <Button onClick={()=>{handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false)}}>Apply</Button>
                 </div>
-
             </div>
         </>
     )

@@ -34,6 +34,7 @@ import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import { format, isToday, isYesterday } from "date-fns";
+import { cn } from "@/lib/utils";
 // import MediaPreview from "./dialogs/MediaPreview";
 
 const mockCalls = [
@@ -1272,14 +1273,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     ))}
                 </TabsList>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat"? "justify-between" : "justify-end")}>
                     {activeTab === "chat" ? (
                         <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
                     ) : (
                         <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm"
+                            className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
                         >
                             <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
                             <span className="hidden sm:inline">Filters</span>

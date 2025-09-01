@@ -29,7 +29,7 @@ export const ListView = ({ tabsValue, opportunitiesData, pipelineData }: any) =>
         tabsValue === "opportunities" ?
             (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
                 <CardContent className="p-0">
-                    <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
+                    <TableToolbar selectedRowsData={selectedRows} type="opportunity" opportunitiesData={opportunitiesData} />
                     {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                         <p className="text-sm mt-2">No contacts found.</p>
                     </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
@@ -39,7 +39,7 @@ export const ListView = ({ tabsValue, opportunitiesData, pipelineData }: any) =>
             </Card>) :
             (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
                 <CardContent className="p-0">
-                    <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
+                    <TableToolbar selectedRowsData={selectedRows} type="pipeline" opportunitiesData={opportunitiesData} />
                     {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                         <p className="text-sm mt-2">No contacts found.</p>
                     </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}

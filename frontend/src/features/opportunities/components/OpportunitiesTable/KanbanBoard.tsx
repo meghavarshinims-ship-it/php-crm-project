@@ -271,7 +271,7 @@ export default function KanbanBoard({ type, data }: any) {
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} />
+            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={data} />
             <div className="flex gap-4 p-6 overflow-x-auto">
                 {columns.map((col) => (
                     <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />

@@ -6,9 +6,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import {
     DndContext,
     closestCenter,
-    PointerSensor,
-    useSensor,
-    useSensors,
+    // PointerSensor,
+    // useSensor,
+    // useSensors,
 } from "@dnd-kit/core"
 import {
     arrayMove,
@@ -19,27 +19,99 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 
 // Sortable Item Component
-function SortableField({ id, checked, onToggle }: { id: string; checked: boolean; onToggle: () => void }) {
-    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id })
+// function SortableField({ id, checked, onToggle }: { id: string; checked: boolean; onToggle: () => void }) {
+//     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id })
+//     const style = {
+//         transform: CSS.Transform.toString(transform),
+//         transition,
+//     }
+//     const bgColor = "Opportunity Name" === id ? "bg-gray-100 text-muted-foreground" : "bg-white"
+//     debugger
+//     return (
+//         <div
+//             ref={setNodeRef}
+//             style={style}
+//             {...attributes}
+//             {...("Opportunity Name" !== id) && { ...listeners }}
+//             className={`flex items-center gap-3 border rounded px-3 py-2 cursor-grab ${bgColor}`}
+//         >
+//             <GripVertical className="h-4 w-4 text-gray-400" />
+//             <Checkbox checked={checked} onCheckedChange={onToggle} disabled={"Opportunity Name" === id} />
+//             <span className="text-sm">{id}</span>
+//         </div>
+//     )
+// }
+
+function SortableField({
+    id,
+    checked,
+    onToggle,
+}: {
+    id: string
+    checked: boolean
+    onToggle: () => void
+}) {
+    const isFixed = id === "Opportunity Name"
+
+    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+        id,
+        disabled: isFixed, // disables dragging for this item
+    })
+
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
     }
+
+    const bgColor = isFixed ? "bg-gray-100 text-muted-foreground" : "bg-white"
 
     return (
         <div
             ref={setNodeRef}
             style={style}
             {...attributes}
-            {...listeners}
-            className="flex items-center gap-3 border rounded px-3 py-2 bg-white cursor-grab"
+            {...(!isFixed ? listeners : {})} // only attach listeners if not fixed
+            className={`flex items-center gap-3 border rounded px-3 py-2 ${isFixed ? "cursor-not-allowed" : "cursor-grab"
+                } ${bgColor}`}
         >
             <GripVertical className="h-4 w-4 text-gray-400" />
-            <Checkbox checked={checked} onCheckedChange={onToggle} />
+            <Checkbox checked={checked} onCheckedChange={onToggle} disabled={isFixed} />
             <span className="text-sm">{id}</span>
         </div>
     )
 }
+
+function SortableList({ items }: { items: string[] }) {
+  const [fields, setFields] = useState(items)
+
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+
+    const oldIndex = fields.indexOf(active.id)
+    const newIndex = fields.indexOf(over.id)
+
+    // ✅ Prevent moving "Opportunity Name"
+    if (fields[oldIndex] === "Opportunity Name") return
+    if (newIndex === 0) return // prevent inserting above it
+
+    setFields((prev) => arrayMove(prev, oldIndex, newIndex))
+  }
+
+  return (
+    <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={fields} strategy={verticalListSortingStrategy}>
+        {fields.map((id) => (
+            <div className="space-y-3">
+                <SortableField key={id} id={id} checked={true} onToggle={() => {}} />
+            </div>
+        ))}
+      </SortableContext>
+    </DndContext>
+  )
+}
+
+
 
 export function ManageFieldsPanel({ type }: any) {
     const [isOpen, setIsOpen] = useState(false)
@@ -79,18 +151,18 @@ export function ManageFieldsPanel({ type }: any) {
     }
 
     // DnD Setup
-    const sensors = useSensors(useSensor(PointerSensor))
+    // const sensors = useSensors(useSensor(PointerSensor))
 
-    const handleDragEnd = (event: any) => {
-        const { active, over } = event
-        if (over && active.id !== over.id) {
-            setSelectedFields((prev) => {
-                const oldIndex = prev.indexOf(active.id)
-                const newIndex = prev.indexOf(over.id)
-                return arrayMove(prev, oldIndex, newIndex)
-            })
-        }
-    }
+    // const handleDragEnd = (event: any) => {
+    //     const { active, over } = event
+    //     if (over && active.id !== over.id) {
+    //         setSelectedFields((prev) => {
+    //             const oldIndex = prev.indexOf(active.id)
+    //             const newIndex = prev.indexOf(over.id)
+    //             return arrayMove(prev, oldIndex, newIndex)
+    //         })
+    //     }
+    // }
 
     return (
         <>
@@ -129,9 +201,9 @@ export function ManageFieldsPanel({ type }: any) {
                 {/* Scrollable Content */}
                 <div className="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-120px)] pb-32">
                     {/* Fields in Table */}
-                    <div>
+                    <div className="space-y-3">
                         <h3 className="text-md font-semibold mb-3 pb-3 border-b">Fields in Table</h3>
-                        <DndContext
+                        {/* <DndContext
                             sensors={sensors}
                             collisionDetection={closestCenter}
                             onDragEnd={handleDragEnd}
@@ -151,7 +223,8 @@ export function ManageFieldsPanel({ type }: any) {
                                     ))}
                                 </div>
                             </SortableContext>
-                        </DndContext>
+                        </DndContext> */}
+                        <SortableList items={selectedFields} />
                     </div>
 
                     {/* Add Fields */}
