@@ -34,7 +34,7 @@ const createChangeStatus = async (status: string, id: number[], setSelected: Rea
     }
   } catch (error) {
     console.log(error)
-    toast.error("Failed to change status");
+    toast.error("Failed to change status", { duration: 3000 });
   }
 }
 

@@ -89,7 +89,7 @@ export function AddPipelineDialog() {
             ]);
             setVisibleFunnel(true);
             setVisiblePie(false);
-            toast.success("Pipeline added successfully")
+            toast.success("Pipeline added successfully", { duration: 3000 })
         } catch (error) {
             const err = error as AxiosError<any>;
             console.error("Failed to create pipeline:", err);
@@ -107,10 +107,10 @@ export function AddPipelineDialog() {
                 if (messages.length > 0) {
                     messages.forEach((msg) => toast.error(msg));
                 } else {
-                    toast.error(responseMessage);
+                    toast.error(responseMessage, { duration: 3000 });
                 }
             } else {
-                toast.error(responseMessage);
+                toast.error(responseMessage, { duration: 3000 });
             }
         } finally {
             setLoading(false);

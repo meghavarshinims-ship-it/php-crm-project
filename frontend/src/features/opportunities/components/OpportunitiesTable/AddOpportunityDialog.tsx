@@ -213,7 +213,7 @@ export function AddOpportunityDialog({ type }: any) {
 
             const res = await createOpportunity(dataToSend)
             console.log("Opportunity Created ", res)
-            toast.success("Opportunity added successfully")
+            toast.success("Opportunity added successfully", { duration: 3000 })
             resetForm()
         } catch (error) {
             const err = error as AxiosError<any>
@@ -233,10 +233,10 @@ export function AddOpportunityDialog({ type }: any) {
                 if (messages.length > 0) {
                     messages.forEach((msg) => toast.error(msg))
                 } else {
-                    toast.error(responseMessage)
+                    toast.error(responseMessage, { duration: 3000 })
                 }
             } else {
-                toast.error(responseMessage)
+                toast.error(responseMessage, { duration: 3000 })
             }
         } finally {
             setLoading(false)
