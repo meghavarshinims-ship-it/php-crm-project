@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +24,6 @@ class OpportunityResource extends JsonResource
             "opportunity_status_id" => $this->opportunity_status_id,
             "opportunity_value" => $this->opportunity_value,
             "owner_id" => $this->owner_id,
-            "follower_id" => $this->follower_id,
             "business_name" => $this->business_name,
             "opportunity_source" => $this->opportunity_source,
             "order" => $this->order,
@@ -51,6 +51,9 @@ class OpportunityResource extends JsonResource
             'tags' => TagResource::collection(
                 $this->tags
             ),
+            'followers' => EmployeeResource::collection(
+                $this->followers
+            ),
             "opportunityStage" => new OpportunityStageResource(
                 $this->opportunityStage
             ),
@@ -62,9 +65,6 @@ class OpportunityResource extends JsonResource
             ),
             "employee" => new EmployeeResource(
                 $this->employee
-            ),
-            "follower" => new EmployeeResource(
-                $this->follower
             ),
 
             // New relationships
@@ -86,6 +86,25 @@ class OpportunityResource extends JsonResource
             "contact" => new ContactResource(
                 $this->contact
             ),
+
+            // Derived "Days Since" fields
+            "days_since_last_stage_change" => $this->last_stage_changed_at
+                ? Carbon::parse($this->last_stage_changed_at)->startOfDay()->diffInDays(now()->startOfDay())
+                : null,
+
+            "days_since_last_status_change" => $this->last_status_changed_at
+                ? Carbon::parse($this->last_status_changed_at)->startOfDay()->diffInDays(now()->startOfDay())
+                : null,
+
+            "days_since_last_update" => $this->updated_at
+                ? Carbon::parse($this->updated_at)->startOfDay()->diffInDays(now()->startOfDay())
+                : null,
+
+            // Formatted Dates (new fields)
+            "last_status_changed_at_formatted_date" => $this->last_status_changed_at ? $this->last_status_changed_at->format("m/d/Y") : null,
+            "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at ? $this->last_stage_changed_at->format("m/d/Y") : null,
+            "created_at_formatted_date" => $this->created_at ? $this->created_at->format("m/d/Y") : null,
+            "updated_at_formatted_date" => $this->updated_at ? $this->updated_at->format("m/d/Y") : null,
         ];
     }
 }

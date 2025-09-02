@@ -61,6 +61,8 @@ return new class extends Migration {
             $table->boolean('is_signature_enabled')->default(false);
             $table->longText("signature_description")->nullable();
             $table->boolean('is_signature_quoted')->default(false);
+
+            $table->json('opportunity_listing_settings')->nullable();
         });
     }
 

@@ -50,8 +50,7 @@ class OpportunityRequest extends FormRequest
             ],
             "opportunity_stage_id" => ["nullable", Rule::exists("tenant.opportunity_stages", "id")->whereNull("deleted_at")],
             "opportunity_status_id" => ["nullable", Rule::exists("tenant.opportunity_statuses", "id")->whereNull("deleted_at")],
-            "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
-            "follower_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
+            "owner_id" => ["required", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             "business_name" => ["nullable"],
             "opportunity_value" => ["nullable", "min:0"],
             "opportunity_source" => ["nullable"],
@@ -89,6 +88,9 @@ class OpportunityRequest extends FormRequest
 
             'tags' => ["nullable", "array"],
             'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
+
+            'followers' => ["nullable", "array"],
+            'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
         ];
 
         if ($this->isMethod('PUT')) {
@@ -132,7 +134,8 @@ class OpportunityRequest extends FormRequest
         return collect($this->validated())
             ->except([
                 "tags",
-                "attachments"
+                "followers",
+                "attachments",
             ])
             ->merge([
                 "order" => $order,

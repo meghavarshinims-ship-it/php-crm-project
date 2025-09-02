@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
 use App\Http\Controllers\Api\TimezoneController;
+use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -407,6 +408,10 @@ Route::prefix('v1')->group(function () {
         // Check email
         //----------------------------------
         Route::post("check-email", CheckEmailController::class);
+
+        // Update employee opportunity settings
+        //----------------------------------
+        Route::post("employee-opportunity-settings", UpdateEmployeeOpportunitySettingsController::class);
     });
 });
 // Handle preflight requests

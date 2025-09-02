@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\ContactRequest;
 use App\Http\Controllers\Controller;
+use App\Constants\Role;
 use App\Http\Requests\DeleteContactsRequest;
 use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Requests\UpdateContactsStatusRequest;
@@ -18,9 +19,17 @@ class ContactsController extends Controller
      */
     public function index(Request $request)
     {
+        $user = $request->user();
+
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
+        $roleService = app(\App\Services\RoleService::class);
+        $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+
         $contacts = Contact::applyFilters($request->all())
+            ->when($user->role_id !== $role->id, function ($query) use ($user) {
+                $query->where("agent_id", $user->id);
+            })
             ->paginateData($limit);
 
         $contacts = ContactResource::collection($contacts);

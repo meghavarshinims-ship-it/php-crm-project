@@ -82,6 +82,12 @@ class EmployeeProfileRequest extends FormRequest
             ],
             "remove_signature" => ["nullable", "boolean"],
             "remove_profile_picture" => ["nullable", "boolean"],
+
+            'listing' => 'required|array',
+            'listing.*.field' => 'required|string',
+            'listing.*.order' => 'required|integer',
+            'listing.*.in_listing' => 'required|boolean',
+            'listing.*.fields_in_table' => 'required|boolean',
         ];
     }
 
