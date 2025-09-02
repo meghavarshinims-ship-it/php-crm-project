@@ -210,7 +210,7 @@ export function AddOpportunityDialog({ type }: any) {
                     ? Number(formData.opportunity_value)
                     : null,
             })
-                .filter(([key, value]) => {
+                .filter(([_, value]) => {
                     if (value === "" || value === null || value === undefined) return false;
                     if (Array.isArray(value) && value.length === 0) return false;
                     return true;
@@ -220,8 +220,7 @@ export function AddOpportunityDialog({ type }: any) {
                     return obj;
                 }, {} as Record<string, any>);
 
-            const res = await createOpportunity(dataToSend);
-            console.log("Opportunity Created ", res);
+            await createOpportunity(dataToSend);
 
             toast.success("Opportunity added successfully", { duration: 3000 });
             resetForm();

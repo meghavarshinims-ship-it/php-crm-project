@@ -15,14 +15,30 @@ export const ListView = ({ tabsValue, opportunitiesData, pipelineData }: any) =>
         setSelectedRows(newState)
     }
 
-    const toggleRow = (row: Opportunity | Pipeline) => {
+    // const toggleRow = (row: Opportunity | Pipeline) => {
+    //     setSelectedRows((prev) => {
+    //         const newRows = { ...prev }
+    //         if (newRows[row.id]) delete newRows[row.id]
+    //         else newRows[row.id] = true
+    //         return newRows
+    //     })
+    // }
+
+    const toggleRow = (e: React.MouseEvent, row: Opportunity | Pipeline) => {
+        // Prevent the click from bubbling to parent elements
+        e.stopPropagation();
         setSelectedRows((prev) => {
-            const newRows = { ...prev }
-            if (newRows[row.id]) delete newRows[row.id]
-            else newRows[row.id] = true
-            return newRows
-        })
-    }
+            const newRows = { ...prev };
+            if (newRows[row.id]) {
+                delete newRows[row.id];
+            } else {
+                newRows[row.id] = true;
+            }
+            return newRows;
+        });
+
+    };
+
     const opportunitiesColumns = getOpportunitiesColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
     return (

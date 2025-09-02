@@ -47,7 +47,8 @@ export const getOpportunitiesColumns = ({
                     <div className="flex items-center gap-3 ml-2 w-[250px]">
                         <Checkbox
                             checked={!!selectedRows[opportunity.id]}
-                            onCheckedChange={() => toggleRow(opportunity)}
+                            // onCheckedChange={(e) => toggleRow(e, opportunity)}
+                            onClick={(e) => {e.stopPropagation(); toggleRow(e, opportunity)}}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>
@@ -273,7 +274,8 @@ export const getPipelineColumns = ({
                     <div className="flex items-center gap-3 ml-2 w-[250px]">
                         <Checkbox
                             checked={!!selectedRows[pipeline.id]}
-                            onCheckedChange={() => toggleRow(pipeline)}
+                            // onCheckedChange={(e) => toggleRow(e,pipeline)}
+                            onClick={(e) => {e.stopPropagation(); toggleRow(e, pipeline)}}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>

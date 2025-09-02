@@ -353,7 +353,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (files && files.length > 0) {
-            console.log("Selected file(s):", files);
+            // console.log("Selected file(s):", files);
 
             // Example: upload the file to server
             const formData = new FormData();
@@ -606,7 +606,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                             <div
                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                 onClick={() => {
-                                    console.log("Open media storage picker");
+                                    // console.log("Open media storage picker");
                                 }}
                             >
                                 <img src={uploadFromMediaIcon} alt="Upload From Media" />

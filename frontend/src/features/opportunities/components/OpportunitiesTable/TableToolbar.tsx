@@ -5,7 +5,6 @@ import {
     SelectContent,
     SelectGroup,
     SelectItem,
-    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
@@ -39,10 +38,9 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
             </div>
         )
     }
-    console.log("pipelineData", pipelineData);
 
 
-    console.log(selectedRowsData)
+    console.log("selectedRowsData", selectedRowsData)
     const handleImportExport = () => {
         setOpenImportExport(!openImportExport)
     }
@@ -86,7 +84,7 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                     <div className="flex gap-2 items-center">
                         <Select>
                             <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Select a fruit" />
+                                <SelectValue placeholder="Select a pipeline" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
@@ -133,11 +131,10 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
             </div>
         )
     } else {
-        console.log("pipelineData Test", pipelineData);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
-                    <Select>
+                    {/* <Select>
                         <SelectTrigger className="w-[220px] border-black border-1">
                             <SelectValue placeholder="Select Pipeline" />
                         </SelectTrigger>
@@ -149,6 +146,26 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                                 <SelectItem value="blueberry">Blueberry</SelectItem>
                                 <SelectItem value="grapes">Grapes</SelectItem>
                                 <SelectItem value="pineapple">Pineapple</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select> */}
+                    <Select>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Select a pipeline" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                {pipelineData && pipelineData.length > 0 ? (
+                                    pipelineData.map((pipeline) => (
+                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()}>
+                                            {pipeline.name}
+                                        </SelectItem>
+                                    ))
+                                ) : (
+                                    <div className="text-muted-foreground text-sm px-4 py-2">
+                                        No pipelines found
+                                    </div>
+                                )}
                             </SelectGroup>
                         </SelectContent>
                     </Select>

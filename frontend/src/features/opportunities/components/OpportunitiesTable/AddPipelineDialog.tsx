@@ -80,8 +80,7 @@ export function AddPipelineDialog() {
         }
         setLoading(true)
         try {
-            const result = await CreatePiplines(payload);
-            console.log("Pipeline created:", result);
+            await CreatePiplines(payload);
             setOpen(false);
             setPipelineName("");
             setStages([

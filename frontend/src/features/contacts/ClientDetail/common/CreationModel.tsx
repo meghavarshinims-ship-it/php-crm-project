@@ -95,7 +95,6 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
 
         // remove empty cc, bcc, etc.
         cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
-        console.log(cleanedEmailObj);
 
         // Prepare FormData
         const formData = new FormData();

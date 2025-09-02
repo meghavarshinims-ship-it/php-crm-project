@@ -142,7 +142,6 @@ export function FiltersPanel({ type, data }: any) {
         [key: string]: string[]
     }>({})
 
-    console.log(selectedFilters)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
 
     // mapping filters → data fields

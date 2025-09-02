@@ -534,11 +534,11 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
 
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
-    const [collapsed, setCollapsed] = useState(true);
+    // const [collapsed, setCollapsed] = useState(true);
     const [collapsedAll, setCollapsedAll] = useState(true);
-    const [collapsedTwo, setCollapsedTwo] = useState(true);
-    const [collapsedThree, setCollapsedThree] = useState(true);
-    const [collapsedFour, setCollapsedFour] = useState(true);
+    // const [collapsedTwo, setCollapsedTwo] = useState(true);
+    // const [collapsedThree, setCollapsedThree] = useState(true);
+    // const [collapsedFour, setCollapsedFour] = useState(true);
     const [activeSection, setActiveSection] = useState<string | null>('contactOverview');
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -784,7 +784,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
         setIsSubmitting(true);
         try {
-            console.log('Submitting form data:', data);
+            // console.log('Submitting form data:', data);
 
             // Simulate API call delay
             await updateContactsBId(data, contactId);
@@ -853,7 +853,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         );
     }
 
-    type TabKey = "call" | "chat" | "email" | "notes" | "task";
+    type TabKey = "call" | "chat" | "email" | "notes" | "task" | 'document';
     interface IconsRowProps {
         setActiveTab: (tab: TabKey) => void;
         setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
@@ -869,6 +869,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 src="/images/clientdetail/folder.svg"
                                 alt="folder"
                                 className="w-4 h-4 cursor-pointer"
+                                onClick={() => setActiveTab("document")}
                             />
                         ) : (
                             <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
@@ -1040,7 +1041,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             title="Contact Overview"
                             sectionId="contactOverview"
                             activeSection={activeSection}
-                            isCollapsed={collapsed}
+                            isCollapsed={true}
                             // onToggle={() => setCollapsed(!collapsed)}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
@@ -1092,7 +1093,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         <CollapsibleSection
                             title="General Information"
-                            isCollapsed={collapsedTwo}
+                            isCollapsed={true}
                             // onToggle={() => setCollapsedTwo(!collapsedTwo)}
                             sectionId="generalInfo"
                             activeSection={activeSection}
@@ -1112,7 +1113,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         <CollapsibleSection
                             title="Additional Information"
-                            isCollapsed={collapsedThree}
+                            isCollapsed={true}
                             // onToggle={() => setCollapsedThree(!collapsedThree)}
                             sectionId="additionalInfo"
                             activeSection={activeSection}
@@ -1125,7 +1126,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         <CollapsibleSection
                             title="Realtor Details"
-                            isCollapsed={collapsedFour}
+                            isCollapsed={true}
                             // onToggle={() => setCollapsedFour(!collapsedFour)}
                             sectionId="realtorDetails"
                             activeSection={activeSection}

@@ -120,6 +120,7 @@ export default function OpportunitiesTable() {
                 <KanbanBoard
                     type={viewValue}
                     data={tabsValue === "opportunities" ? opportunitiesData : pipelineData}
+                    pipelineData={pipelineData}
                     opportunitiesData={opportunitiesData}
                 />
             )}

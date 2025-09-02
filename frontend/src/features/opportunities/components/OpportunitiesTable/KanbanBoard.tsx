@@ -146,8 +146,7 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
 }
 
 // Main Board
-export default function KanbanBoard({ type, data }: any) {
-    console.log(data)
+export default function KanbanBoard({ type, data, pipelineData, opportunitiesData }: any) {
     function mapApiDataToColumns(apiData: any[]): Column[] {
         const stageMap: { [key: string]: Column } = {}
 
@@ -205,7 +204,6 @@ export default function KanbanBoard({ type, data }: any) {
         if (data) {
             const mappedColumns = mapApiDataToColumns(data)
             setColumns(mappedColumns)
-            console.log("data", data);
         }
     }, [data])
 
@@ -332,7 +330,7 @@ export default function KanbanBoard({ type, data }: any) {
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={data} pipelineData={data} />
+            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={opportunitiesData} pipelineData={pipelineData} />
             <div className="flex gap-4 p-6 overflow-x-auto">
                 {columns.map((col) => (
                     <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />

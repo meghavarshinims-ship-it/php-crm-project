@@ -149,7 +149,7 @@ function RecentActivities({ contactId }: any) {
             const res = await getRecentActivities(contactId)
             setActivities(res)
         } catch (error) {
-            console.log("New Error")
+            // console.log("New Error")
         }
     }
     useEffect(() => {

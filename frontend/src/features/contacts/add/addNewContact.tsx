@@ -437,8 +437,8 @@ function AddContact(): React.ReactElement {
     control: form.control,
     name: 'isPreferredRealtor',
   })
-  console.log(relationshipOptions, 'relationshipOptions');
-  console.log(communitiesOptions, 'communitiesOptions');
+  // console.log(relationshipOptions, 'relationshipOptions');
+  // console.log(communitiesOptions, 'communitiesOptions');
 
   return (
     <>
