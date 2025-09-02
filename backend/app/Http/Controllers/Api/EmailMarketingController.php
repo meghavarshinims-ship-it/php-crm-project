@@ -17,6 +17,7 @@ class EmailMarketingController extends Controller
        
         $request->validate([
             'campaign_id' => 'nullable|exists:email_campaigns,id',
+            'template_id' => 'nullable|exists:email_templates,id',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'period' => 'nullable|in:7d,30d,90d,all'
@@ -66,6 +67,7 @@ class EmailMarketingController extends Controller
 
             $overallStats = [
                 'total_campaigns' => $campaigns->count(),
+                'total_templates_used' => $campaigns->pluck('template_id')->unique()->count(),
                 'total_sent' => $totalSent,
                 'total_delivered' => $totalDelivered,
                 'total_opened' => $totalOpened,
@@ -114,6 +116,9 @@ class EmailMarketingController extends Controller
                 ];
             });
 
+            // Template performance statistics
+           $templateStats = $this->getTemplateStatistics($campaigns);
+
             // Get engagement summary data
             $engagementSummary = $this->getEngagementSummaryData($campaigns);
 
@@ -126,11 +131,69 @@ class EmailMarketingController extends Controller
                 'overall_stats' => $overallStats,
                 'daily_stats' => $dailyStats,
                 'campaign_stats' => $campaignStats,
+                'template_stats' => $templateStats,
             ]);
 
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to fetch statistics", null, $e->getMessage());
         }
+    }
+    protected function getTemplateStatistics($campaigns): array
+    {
+        // Group campaigns by template
+        $templateGroups = $campaigns->groupBy('template_id');
+        
+        $templateStats = [];
+        
+        foreach ($templateGroups as $templateId => $templateCampaigns) {
+            $template = $templateCampaigns->first()->template;
+            
+            $totalSent = $templateCampaigns->sum('sent_count');
+            $totalDelivered = $templateCampaigns->sum('delivered_count');
+            $totalOpened = $templateCampaigns->sum('opened_count');
+            $totalClicked = $templateCampaigns->sum('clicked_count');
+            $totalBounced = $templateCampaigns->sum('bounced_count');
+            
+            $templateStats[] = [
+                'template_id' => $templateId,
+                'template_name' => $template->name ?? 'Unknown Template',
+                'template_subject' => $template->subject ?? '',
+                'template_category' => $template->category ?? 'Uncategorized',
+                'campaigns_count' => $templateCampaigns->count(),
+                'total_sent' => $totalSent,
+                'total_delivered' => $totalDelivered,
+                'total_opened' => $totalOpened,
+                'total_clicked' => $totalClicked,
+                'total_bounced' => $totalBounced,
+                'delivery_rate' => $totalSent > 0 ? round(($totalDelivered / $totalSent) * 100, 2) : 0,
+                'open_rate' => $totalDelivered > 0 ? round(($totalOpened / $totalDelivered) * 100, 2) : 0,
+                'click_rate' => $totalOpened > 0 ? round(($totalClicked / $totalOpened) * 100, 2) : 0,
+                'bounce_rate' => $totalSent > 0 ? round(($totalBounced / $totalSent) * 100, 2) : 0,
+                'avg_open_rate' => $templateCampaigns->avg('open_rate'),
+                'avg_click_rate' => $templateCampaigns->avg('click_rate'),
+                'best_performing_campaign' => [
+                    'id' => $templateCampaigns->sortByDesc('open_rate')->first()->id,
+                    'name' => $templateCampaigns->sortByDesc('open_rate')->first()->name,
+                    'open_rate' => $templateCampaigns->sortByDesc('open_rate')->first()->open_rate,
+                ],
+                'recent_campaigns' => $templateCampaigns->sortByDesc('created_at')->take(3)->map(function ($campaign) {
+                    return [
+                        'id' => $campaign->id,
+                        'name' => $campaign->name,
+                        'sent_at' => $campaign->sent_at,
+                        'open_rate' => $campaign->open_rate,
+                        'click_rate' => $campaign->click_rate,
+                    ];
+                })->values(),
+            ];
+        }
+        
+        // Sort by performance (open rate descending)
+        usort($templateStats, function ($a, $b) {
+            return $b['open_rate'] <=> $a['open_rate'];
+        });
+        
+        return $templateStats;
     }
 
     protected function getEngagementSummaryData($campaigns): array
