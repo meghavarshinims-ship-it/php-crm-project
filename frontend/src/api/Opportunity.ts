@@ -1,5 +1,4 @@
 import axios from 'axios'
-
 const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
 // export const getOpportunity = async () => {
@@ -16,6 +15,15 @@ export const getOpportunity = async (params: any) => {
   })
   return data.data
 }
+
+export const getOpportunityById = async (id: string | number) => {
+  const { data } = await axios.get(`${API_URL}/opportunities/${id}`)
+  return data.data
+}
+export const updateOpportunity = async (  id: number | string,  payload: any) => {
+  const { data } = await axios.post(`${API_URL}/opportunities/${id}`, payload);
+  return data;
+};
 
 export const getContact = async () => {
   const { data } = await axios.get(`${API_URL}/contacts`);
