@@ -20,7 +20,11 @@ export interface Opportunity {
     }
     status: string
     contact_name: string
-    industry_type: string
+    industryType: {
+    id: number
+    name: string
+}
+
     opportunity_value: string
     profile_picture: string
     opportunityStatus: {

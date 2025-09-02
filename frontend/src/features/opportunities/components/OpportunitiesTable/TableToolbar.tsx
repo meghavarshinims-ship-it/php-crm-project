@@ -17,13 +17,36 @@ import ExportImportDialog from "../../dialogs/ExportImportDialog"
 import { useState } from "react"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
+type TableToolbarProps = {
+    selectedRowsData: Record<number, boolean>
+    type: string
+    pipelineData?: {
+        id: number
+        name: string
+        stages: { id: number; name: string }[]
+    }[]
+    opportunitiesData?: any[];
+}
 
-const TableToolbar = ({ selectedRowsData, type, opportunitiesData }: any) => {
+const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData }: TableToolbarProps) => {
     const [openImportExport, setOpenImportExport] = useState(false)
+
+
+    if (type === "pipeline" && pipelineData === undefined) {
+        return (
+            <div className="w-full p-4 text-muted-foreground text-sm text-center">
+                Loading pipeline data...
+            </div>
+        )
+    }
+    console.log("pipelineData", pipelineData);
+
+
     console.log(selectedRowsData)
     const handleImportExport = () => {
         setOpenImportExport(!openImportExport)
     }
+
     if (type === 'pipeline') {
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
@@ -67,12 +90,17 @@ const TableToolbar = ({ selectedRowsData, type, opportunitiesData }: any) => {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectLabel>Fruits</SelectLabel>
-                                    <SelectItem value="apple">Apple</SelectItem>
-                                    <SelectItem value="banana">Banana</SelectItem>
-                                    <SelectItem value="blueberry">Blueberry</SelectItem>
-                                    <SelectItem value="grapes">Grapes</SelectItem>
-                                    <SelectItem value="pineapple">Pineapple</SelectItem>
+                                    {pipelineData && pipelineData.length > 0 ? (
+                                        pipelineData.map((pipeline) => (
+                                            <SelectItem key={pipeline.id} value={pipeline.id.toString()}>
+                                                {pipeline.name}
+                                            </SelectItem>
+                                        ))
+                                    ) : (
+                                        <div className="text-muted-foreground text-sm px-4 py-2">
+                                            No pipelines found
+                                        </div>
+                                    )}
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -94,22 +122,24 @@ const TableToolbar = ({ selectedRowsData, type, opportunitiesData }: any) => {
                             </svg>
                         </Button> */}
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-black border-1' onClick={() => { handleImportExport() }}>
-                            <Download className="w-[24px] h-[24px] text-muted-foreground"  />
+                            <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />
                         <ManageFieldsPanel />
                     </div>
                 </div>
                 <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
+
             </div>
         )
     } else {
+        console.log("pipelineData Test", pipelineData);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
                     <Select>
                         <SelectTrigger className="w-[220px] border-black border-1">
-                            <SelectValue placeholder="Select a fruit" />
+                            <SelectValue placeholder="Select Pipeline" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -148,6 +148,67 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
 // Main Board
 export default function KanbanBoard({ type, data }: any) {
     console.log(data)
+    function mapApiDataToColumns(apiData: any[]): Column[] {
+        const stageMap: { [key: string]: Column } = {}
+
+        const stageColors: Record<string, string> = {
+            "Introduction": "bg-blue-500",
+            "Demo": "bg-yellow-500",
+            "Proposal Sent": "bg-red-800",
+            "Deal": "bg-green-500",
+            // fallback color
+            "default": "bg-gray-400",
+        }
+
+        apiData.forEach((item) => {
+            const stageName = item.opportunityStage?.name || "Unknown"
+            const statusName = item.opportunityStatus?.status || "Open"
+
+            // Convert status to match the allowed enum values
+            const normalizedStatus = (statusName.toLowerCase().includes("abandon"))
+                ? "Abandon"
+                : (statusName.toLowerCase().includes("lost"))
+                    ? "Lost"
+                    : "Open"
+
+            const deal: Deal = {
+                id: String(item.id),
+                name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
+                business: item.business_name || item.contact?.business_name || "Unknown",
+                value: `$${item.opportunity_value || "0.00"}`,
+                owner: {
+                    name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
+                    avatar: item.owner?.profile_picture || "",
+                    fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
+                },
+                status: normalizedStatus as "Open" | "Lost" | "Abandon",
+                avatar: "", // use contact profile if available
+            }
+
+            // Group deals by stage name
+            if (!stageMap[stageName]) {
+                stageMap[stageName] = {
+                    id: stageName.toLowerCase().replace(/\s+/g, "-"),
+                    title: stageName,
+                    color: stageColors[stageName] || stageColors["default"],
+                    deals: [],
+                }
+            }
+
+            stageMap[stageName].deals.push(deal)
+        })
+
+        return Object.values(stageMap)
+    }
+
+    useEffect(() => {
+        if (data) {
+            const mappedColumns = mapApiDataToColumns(data)
+            setColumns(mappedColumns)
+            console.log("data", data);
+        }
+    }, [data])
+
     const [openEditDialog, setOpenEditDialog] = useState(false)
     const [columns, setColumns] = useState<Column[]>([
         {
@@ -271,7 +332,7 @@ export default function KanbanBoard({ type, data }: any) {
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={data} />
+            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={data} pipelineData={data} />
             <div className="flex gap-4 p-6 overflow-x-auto">
                 {columns.map((col) => (
                     <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />

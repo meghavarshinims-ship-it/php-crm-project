@@ -92,7 +92,7 @@ export const getOpportunitiesColumns = ({
                                 {contact?.first_name?.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="font-semibold text-[#64676E]">{opportunity.contact_name}</div>
+                        <div className="font-semibold text-[#64676E]">{opportunity?.contact.first_name}</div>
                     </div>
                 )
             },
@@ -113,7 +113,7 @@ export const getOpportunitiesColumns = ({
             ),
         },
         {
-            accessorKey: 'Industry Type',
+            accessorKey: 'IndustryType',
             header: () => (
                 <div
                     className="font-bold text-[#64676E] cursor-pointer"
@@ -124,7 +124,7 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.industry_type}</div>
+                <div className="font-semibold text-[#64676E]">{row.original.industryType?.name || '-'}</div>
             ),
         },
         {

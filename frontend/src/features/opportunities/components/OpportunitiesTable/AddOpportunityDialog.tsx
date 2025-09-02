@@ -82,7 +82,7 @@ export function AddOpportunityDialog({ type }: any) {
         business_name: "",
         opportunity_source: "",
         tags: [] as number[],
-        industry: "",
+        industry_type_id: "",
     })
 
     const resetForm = () => {
@@ -101,7 +101,7 @@ export function AddOpportunityDialog({ type }: any) {
             business_name: "",
             opportunity_source: "",
             tags: [] as number[],
-            industry: "",
+            industry_type_id: "",
         })
         setErrors({})
     }
@@ -115,6 +115,7 @@ export function AddOpportunityDialog({ type }: any) {
     const [contact, setContact] = useState<Contact[]>([]);
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [loading, setLoading] = useState(false)
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const formatPhoneNumber = (value: string): string => {
         const cleaned = value.replace(/\D/g, '').slice(0, 10)
@@ -200,21 +201,31 @@ export function AddOpportunityDialog({ type }: any) {
         setLoading(true)
 
         try {
+            const formattedPhoneNo = formData.phone_no ? formatPhoneNumber(formData.phone_no) : "";
 
-            const formattedPhoneNo = formatPhoneNumber(formData.phone_no);
-            const dataToSend = {
+            const dataToSend = Object.entries({
                 ...formData,
                 phone_no: formattedPhoneNo,
                 opportunity_value: formData.opportunity_value
                     ? Number(formData.opportunity_value)
                     : null,
-            };
+            })
+                .filter(([key, value]) => {
+                    if (value === "" || value === null || value === undefined) return false;
+                    if (Array.isArray(value) && value.length === 0) return false;
+                    return true;
+                })
+                .reduce((obj, [key, value]) => {
+                    obj[key] = value;
+                    return obj;
+                }, {} as Record<string, any>);
 
+            const res = await createOpportunity(dataToSend);
+            console.log("Opportunity Created ", res);
 
-            const res = await createOpportunity(dataToSend)
-            console.log("Opportunity Created ", res)
-            toast.success("Opportunity added successfully", { duration: 3000 })
-            resetForm()
+            toast.success("Opportunity added successfully", { duration: 3000 });
+            resetForm();
+            setIsDialogOpen(false);
         } catch (error) {
             const err = error as AxiosError<any>
             console.error("Error creating opportunity:", err)
@@ -280,7 +291,9 @@ export function AddOpportunityDialog({ type }: any) {
 
     return (
         <Dialog
+            open={isDialogOpen}
             onOpenChange={(open) => {
+                setIsDialogOpen(open);
                 if (!open) {
                     resetForm()
                 }
@@ -290,6 +303,7 @@ export function AddOpportunityDialog({ type }: any) {
                 <Button
                     variant="default"
                     size="icon"
+                    onClick={() => setIsDialogOpen(true)}
                     className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                 >
                     <svg
@@ -677,7 +691,7 @@ export function AddOpportunityDialog({ type }: any) {
                                 <div className="space-y-2">
                                     <Label>Industry Type</Label>
                                     <Select
-                                        onValueChange={(val) => handleChange("industry", val)}
+                                        onValueChange={(val) => handleChange("industry_type_id", val)}
                                     >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Industry Type" />
