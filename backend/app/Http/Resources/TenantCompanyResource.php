@@ -29,6 +29,7 @@ class TenantCompanyResource extends JsonResource
             "state_id" => $this->state_id,
             "city_id" => $this->city_id,
             "timezone_id" => $this->timezone_id,
+            "zip_code" => $this->zip_code,
             "first_name" => $this->first_name,
             "last_name" => $this->last_name,
             "representative_email" => $this->representative_email,

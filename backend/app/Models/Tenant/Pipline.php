@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenant;
 
+use App\Builders\PiplineBuilder;
 use App\Http\Requests\PiplineRequest;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,11 @@ class Pipline extends Model implements AuditableContract
     protected $guarded = [
         "id"
     ];
+
+    public function newEloquentBuilder($builder)
+    {
+        return new PiplineBuilder($builder);
+    }
 
     public function stages()
     {

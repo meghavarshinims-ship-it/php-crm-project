@@ -34,6 +34,7 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
         'permissions' => 'array',
         "is_signature_enabled" => "boolean",
         "is_signature_quoted" => "boolean",
+        "opportunity_listing_settings" => "array"
     ];
 
     protected $appends = [
@@ -45,6 +46,17 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
         'password',
         'remember_token',
     ];
+
+    protected static function booted()
+    {
+        static::created(function ($employee) {
+            // Assign default listing settings if not already set
+            if (empty($employee->opportunity_listing_settings)) {
+                $employee->opportunity_listing_settings = config('opportunity_listing');
+                $employee->save();
+            }
+        });
+    }
 
     public function registerMediaCollections(): void
     {
