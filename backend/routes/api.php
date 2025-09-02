@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -402,6 +403,10 @@ Route::prefix('v1')->group(function () {
         // Delete Opportunity Attachments
         //----------------------------------
         Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
+
+        // Check email
+        //----------------------------------
+        Route::post("check-email", CheckEmailController::class);
     });
 });
 // Handle preflight requests

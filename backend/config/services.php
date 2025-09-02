@@ -41,4 +41,11 @@ return [
         'whatsapp_from' => env('TWILIO_FROM_WHATSAPP'),
     ],
 
+    "check_email" => [
+        "key" => env("MAILBOXLAYER_API")
+    ],
+
+    'abstract' => [
+        'key' => env('ABSTRACT_API_KEY'),
+    ],
 ];
