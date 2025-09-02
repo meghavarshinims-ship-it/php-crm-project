@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 // import { Pipeline } from '@/types/opportunities'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import SwitchView from './OpportunitiesTable/SwitchView'
@@ -27,31 +27,35 @@ export default function OpportunitiesTable() {
     // const [opportunitiesData, setOpportunitiesData] = useState([]);
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [opps, pipes] = await Promise.all([
+                getOpportunity({}),
+                getPipelines()
+            ]);
+            setOpportunitiesData(opps);
+            setPipelineData(pipes);
+
+        } catch (err) {
+            setError("Failed to fetch data.");
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                setLoading(true);
-                const [opps, pipes] = await Promise.all([
-                    getOpportunity({}),
-                    getPipelines()
-                ]);
-                setOpportunitiesData(opps);
-                setPipelineData(pipes);
-
-            } catch (err) {
-                setError("Failed to fetch data.");
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchData();
     }, []);
+
+    useMemo(() => {
+        fetchData();
+    }, [isAnyThingChangedInOpportunities]);
 
 
     // const fetchContacts = async (obj?: any) => {

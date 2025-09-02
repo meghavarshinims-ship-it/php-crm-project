@@ -22,7 +22,7 @@ import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import { ChevronDown, Search, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { getNotes, getTasks } from "@/api/contact";
-import { useContactStore } from "@/stores/contactStore";
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -993,10 +993,9 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [activeTab, setActiveTab] = useState<TabKey>("tasks")
     const [searchTasks, setSearchTasks] = useState("")
     const [searchNotes, setSearchNotes] = useState("")
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const [opportunityData, setOpportunityData] = useState<any>(null);
 
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     const fetchAllNotes = async () => {
         try {
@@ -1014,6 +1013,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
             const formattedData = transformTasks(response)
             const filteredTasks = formattedData.filter((task: any) => {
                 const search = searchTasks.toLowerCase();
+                setTaskData(filteredTasks)
                 return (
                     task.title.toLowerCase().includes(search) ||
                     task.user.toLowerCase().includes(search) ||
@@ -1021,7 +1021,6 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                     task.status.toLowerCase().includes(search)
                 );
             });
-            setTaskData(filteredTasks)
         } catch (error) {
 
         }
@@ -1034,7 +1033,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     useMemo(() => {
         fetchAllNotes()
         fetchAllTasks()
-    }, [isAnyThingChangedInContactDetails])
+    }, [isAnyThingChangedInOpportunities])
 
     useEffect(() => {
         if (id && open) {

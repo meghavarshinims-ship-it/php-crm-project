@@ -14,6 +14,8 @@ import { ManageFieldsPanel } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
 import { useState } from "react"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { Input } from "@/components/ui/input"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -27,8 +29,17 @@ type TableToolbarProps = {
     opportunitiesData?: any[];
 }
 
+const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
+    console.log(value)
+    setSelectedPipeline(value)
+}
 const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData }: TableToolbarProps) => {
     const [openImportExport, setOpenImportExport] = useState(false)
+    const [searchOpportunities, setSearchOpportunities] = useState('')
+    const [showSearchBar, setShowSearchBar] = useState(false)
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
 
     if (type === "pipeline" && pipelineData === undefined) {
@@ -49,9 +60,12 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
-                    <Button variant="outline">
-                        <Search className="w-[24px] h-[24px] text-muted-foreground" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={() => setShowSearchBar(!showSearchBar)}>
+                            <Search className="w-[24px] h-[24px] text-muted-foreground" />
+                        </Button>
+                        {showSearchBar && <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />}
+                    </div>
                     <div className="flex gap-2 items-center">
                         {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
                             <svg
@@ -82,7 +96,10 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                         <Search className="w-[24px] h-[24px] text-muted-foreground" />
                     </Button>
                     <div className="flex gap-2 items-center">
-                        <Select>
+                        <Select onValueChange={(value) => {
+                            handlePipelineChange(value, setSelectedPipeline);
+                            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+                        }}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Select a pipeline" />
                             </SelectTrigger>
@@ -149,7 +166,10 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                             </SelectGroup>
                         </SelectContent>
                     </Select> */}
-                    <Select>
+                    <Select onValueChange={(value) => {
+                        handlePipelineChange(value, setSelectedPipeline);
+                        setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+                    }}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
                         </SelectTrigger>

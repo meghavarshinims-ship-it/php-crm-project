@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -13,6 +13,11 @@ import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useParams, useRouter } from '@tanstack/react-router'
+import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
+import { toast } from "sonner"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
+
 
 type Deal = {
     id: string
@@ -117,7 +122,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
 function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop: any; setOpenEditDialog: any }) {
     return (
         <Card
-            className="min-w-[340px] p-3 bg-white shadow-none rounded-2xl h-fit overflow-y-auto max-h-[75vh]"
+            className="min-w-[340px] p-3 bg-white shadow-none rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh]"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => onDrop(e, column.id)}
@@ -136,7 +141,7 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
             </div>
 
             {/* Cards */}
-            <div className="flex flex-col gap-3 mt-3">
+            <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.map((deal) => (
                     <DraggableCard key={deal.id} deal={deal} setOpenEditDialog={setOpenEditDialog} />
                 ))}
@@ -145,68 +150,71 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
     )
 }
 
-// Main Board
-export default function KanbanBoard({ type, data, pipelineData, opportunitiesData }: any) {
-    function mapApiDataToColumns(apiData: any[]): Column[] {
-        const stageMap: { [key: string]: Column } = {}
+function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string }[]): Column[] {
+    const stageColors: Record<string, string> = {
+        "Introduction": "bg-blue-500",
+        "Demo": "bg-yellow-500",
+        "Proposal Sent": "bg-red-800",
+        "Deal": "bg-green-500",
+        "default": "bg-gray-400",
+    }
 
-        const stageColors: Record<string, string> = {
-            "Introduction": "bg-blue-500",
-            "Demo": "bg-yellow-500",
-            "Proposal Sent": "bg-red-800",
-            "Deal": "bg-green-500",
-            // fallback color
-            "default": "bg-gray-400",
+    // Step 1: Create stageMap from stages API
+    const stageMap: { [key: string]: Column } = {}
+    stages.forEach((stage) => {
+        stageMap[stage.name] = {
+            id: String(stage.id),
+            title: stage.name,
+            color: stageColors[stage.name] || stageColors["default"],
+            deals: [],
         }
+    })
 
-        apiData.forEach((item) => {
-            const stageName = item.opportunityStage?.name || "Unknown"
-            const statusName = item.opportunityStatus?.status || "Open"
+    // Step 2: Fill deals into stageMap
+    apiData.forEach((item) => {
+        const stageName = item.opportunityStage?.name || "Unknown"
+        const statusName = item.opportunityStatus?.status || "Open"
 
-            // Convert status to match the allowed enum values
-            const normalizedStatus = (statusName.toLowerCase().includes("abandon"))
+        const normalizedStatus =
+            statusName.toLowerCase().includes("abandon")
                 ? "Abandon"
-                : (statusName.toLowerCase().includes("lost"))
+                : statusName.toLowerCase().includes("lost")
                     ? "Lost"
                     : "Open"
 
-            const deal: Deal = {
-                id: String(item.id),
-                name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-                business: item.business_name || item.contact?.business_name || "Unknown",
-                value: `$${item.opportunity_value || "0.00"}`,
-                owner: {
-                    name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
-                    avatar: item.owner?.profile_picture || "",
-                    fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
-                },
-                status: normalizedStatus as "Open" | "Lost" | "Abandon",
-                avatar: "", // use contact profile if available
-            }
-
-            // Group deals by stage name
-            if (!stageMap[stageName]) {
-                stageMap[stageName] = {
-                    id: stageName.toLowerCase().replace(/\s+/g, "-"),
-                    title: stageName,
-                    color: stageColors[stageName] || stageColors["default"],
-                    deals: [],
-                }
-            }
-
-            stageMap[stageName].deals.push(deal)
-        })
-
-        return Object.values(stageMap)
-    }
-
-    useEffect(() => {
-        if (data) {
-            const mappedColumns = mapApiDataToColumns(data)
-            setColumns(mappedColumns)
+        const deal: Deal = {
+            id: String(item.id),
+            name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
+            business: item.business_name || item.contact?.business_name || "Unknown",
+            value: `$${item.opportunity_value || "0.00"}`,
+            owner: {
+                name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
+                avatar: item.owner?.profile_picture || "",
+                fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
+            },
+            status: normalizedStatus as "Open" | "Lost" | "Abandon",
+            avatar: "", // use contact profile if available
         }
-    }, [data])
 
+        // Add deal only if stage exists, else create fallback "Unknown"
+        if (!stageMap[stageName]) {
+            stageMap[stageName] = {
+                id: item.opportunityStage?.id || -1,
+                title: stageName,
+                color: stageColors["default"],
+                deals: [],
+            }
+        }
+
+        stageMap[stageName].deals.push(deal)
+    })
+
+    // Step 3: Return all stages in order
+    return Object.values(stageMap)
+}
+// Main Board
+export default function KanbanBoard({ type, data, pipelineData, opportunitiesData }: any) {
+    const [loading, setLoading] = useState(true)
     const [openEditDialog, setOpenEditDialog] = useState(false)
     const [columns, setColumns] = useState<Column[]>([
         {
@@ -233,100 +241,167 @@ export default function KanbanBoard({ type, data, pipelineData, opportunitiesDat
                     avatar: "",
                 },
             ],
-        },
-        {
-            id: "demo",
-            title: "Demo",
-            color: "bg-yellow-500",
-            deals: [
-                {
-                    id: "3",
-                    name: "Lincoln Dias",
-                    business: "CRM",
-                    value: "$236",
-                    owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
-                    status: "Abandon",
-                    avatar: "",
-                },
-            ],
-        },
-        {
-            id: "proposal",
-            title: "Proposal Sent",
-            color: "bg-red-800",
-            deals: [
-                {
-                    id: "4",
-                    name: "Abram Ekstrom",
-                    business: "Finance",
-                    value: "$575",
-                    owner: { name: "Toby King", avatar: "", fallback: "T" },
-                    status: "Open",
-                    avatar: "",
-                },
-                {
-                    id: "5",
-                    name: "Lincoln Dias",
-                    business: "CRM",
-                    value: "$236",
-                    owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
-                    status: "Lost",
-                    avatar: "",
-                },
-            ],
-        },
-        {
-            id: "Deal",
-            title: "Deal",
-            color: "bg-green-500",
-            deals: [
-                {
-                    id: "6",
-                    name: "Abram Ekstrom",
-                    business: "Finance",
-                    value: "$575",
-                    owner: { name: "Toby King", avatar: "", fallback: "T" },
-                    status: "Open",
-                    avatar: "",
-                },
-                {
-                    id: "7",
-                    name: "Lincoln Dias",
-                    business: "CRM",
-                    value: "$236",
-                    owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
-                    status: "Lost",
-                    avatar: "",
-                },
-            ],
-        },
+        }
     ])
+    const [allStages, setAllStages] = useState<{ id: number; name: string }[]>([])
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
 
+    useEffect(() => {
+        const fetchAllStages = async () => {
+            try {
+                const response = await getOpportunityStages(pipelineData.id);
+                setAllStages(response)
+                if (data) {
+                    const mappedColumns = mapApiDataToColumns(data, response)
+                    setColumns(mappedColumns)
+                }
+            } catch (error) {
+                console.error("Error fetching stages:", error)
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchAllStages()
+    }, [data])
+
+    useMemo(() => {
+        const fetchAllStages = async () => {
+            try {
+                const response = await getPipelinesById(selectedPipeline);
+                setAllStages(response)
+                if (data) {
+                    const mappedColumns = mapApiDataToColumns(data, response)
+                    setColumns(mappedColumns)
+                }
+            } catch (error) {
+                console.error("Error fetching stages:", error)
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchAllStages()
+    }, [isAnyThingChangedInOpportunities])
+
+    if (loading) {
+        return <CommonLoader message="Loading..." />
+    }
+
+    // const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+    //     const dealId = e.dataTransfer.getData("dealId");
+    //     if (!dealId) return;
+
+    //     setColumns((prevCols) => {
+    //         const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }));
+
+    //         let draggedDeal: Deal | null = null;
+    //         for (const col of newCols) {
+    //             const idx = col.deals.findIndex((d) => d.id === dealId);
+    //             if (idx !== -1) {
+    //                 draggedDeal = col.deals[idx];
+    //                 col.deals.splice(idx, 1);
+    //                 break;
+    //             }
+    //         }
+
+    //         if (draggedDeal) {
+    //             const targetCol = newCols.find((col) => col.id === targetColumnId);
+    //             targetCol?.deals.push(draggedDeal);
+
+    //             if (targetCol) {
+    //                 const request = {
+    //                     opportunity_stage_id: targetCol.id,
+    //                     order: targetCol.deals.map((d, i) => ({ id: Number(d.id), order: i + 1 })),
+    //                 }
+    //                 reorderOpportunity(request).then(() => {
+    //                     toast.success('Reordered successfully', { duration: 3000 })
+    //                     const draggedOppData = data.find((e: any) => String(e.id) === dealId)
+    //                     if (draggedOppData) {
+    //                         let properData = structuredClone(draggedOppData)
+    //                         properData.opportunity_stage_id = targetCol.id
+    //                         properData['_method'] = 'PUT'
+    //                         const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name
+    //                         updateOpportunity(Number(dealId), properData).then(() => {
+    //                             toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 })
+    //                             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+    //                         }).catch(() => {
+    //                             toast.error(`Failed to move to ${stageName}`, { duration: 3000 })
+    //                         })
+    //                     }
+
+    //                 }).catch(() => {
+    //                     toast.error('Failed to reorder', { duration: 3000 })
+    //                 });
+    //             }
+    //         }
+
+    //         return newCols;
+    //     });
+    // };
     const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
-        const dealId = e.dataTransfer.getData("dealId")
-        if (!dealId) return
+        const dealId = e.dataTransfer.getData("dealId");
+        if (!dealId) return;
 
         setColumns((prevCols) => {
-            const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }))
+            const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }));
 
-            let draggedDeal: Deal | null = null
+            let draggedDeal: Deal | null = null;
+            let sourceColumnId: string | null = null;
+
+            // Find the source column and remove the dragged deal
             for (const col of newCols) {
-                const idx = col.deals.findIndex((d) => d.id === dealId)
+                const idx = col.deals.findIndex((d) => d.id === dealId);
                 if (idx !== -1) {
-                    draggedDeal = col.deals[idx]
-                    col.deals.splice(idx, 1)
-                    break
+                    draggedDeal = col.deals[idx];
+                    sourceColumnId = col.id;
+                    col.deals.splice(idx, 1);
+                    break;
                 }
             }
 
-            if (draggedDeal) {
-                const targetCol = newCols.find((col) => col.id === targetColumnId)
-                targetCol?.deals.push(draggedDeal)
+            const targetCol = newCols.find((col) => col.id === targetColumnId);
+            targetCol?.deals.push(draggedDeal as Deal);
+
+            if (targetCol) {
+                const request = {
+                    opportunity_stage_id: targetCol.id,
+                    order: targetCol.deals.map((d, i) => ({ id: Number(d.id), order: i + 1 })),
+                };
+
+                reorderOpportunity(request)
+                    .then(() => {
+                        toast.success("Reordered successfully", { duration: 3000 });
+
+                        const draggedOppData = data.find((e: any) => String(e.id) === dealId);
+                        if (draggedOppData) {
+                            let properData = structuredClone(draggedOppData);
+                            properData.opportunity_stage_id = targetCol.id;
+                            properData["_method"] = "PUT";
+
+                            const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name;
+                            if (!draggedDeal || sourceColumnId === targetColumnId) {
+                                return newCols
+                            }
+                            updateOpportunity(Number(dealId), properData)
+                                .then(() => {
+                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
+                                    setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
+                                })
+                                .catch(() => {
+                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
+                                });
+
+                        }
+                    })
+                    .catch(() => {
+                        toast.error("Failed to reorder", { duration: 3000 });
+                    });
             }
 
-            return newCols
-        })
-    }
+            return newCols;
+        });
+    };
 
     return (
         <div>

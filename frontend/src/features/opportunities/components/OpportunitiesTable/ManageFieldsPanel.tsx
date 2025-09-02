@@ -142,12 +142,13 @@ export function ManageFieldsPanel({ type }: any) {
             "Days Since Last Stage Change Date (+04)",
             "Days Since Last Status Change Date (+04)",
             "Days Since Last Update (+04)",
-        ],
-        "Primary Contact Details": [
             "Business Name",
-            "Next Task Due Date (+04)",
-            "Days Till Next Task Due Date (+04)",
         ],
+        // "Primary Contact Details": [
+        //     "Business Name",
+        //     "Next Task Due Date (+04)",
+        //     "Days Till Next Task Due Date (+04)",
+        // ],
     }
 
     // DnD Setup
