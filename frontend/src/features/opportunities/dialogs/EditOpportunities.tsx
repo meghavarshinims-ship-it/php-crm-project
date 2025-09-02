@@ -19,11 +19,21 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { Search, Trash2 } from "lucide-react";
+import { ChevronDown, Search, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { getNotes, getTasks } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FormControl, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import { Controller, FormProvider, useForm } from "react-hook-form";
+import { getOpportunityById, updateOpportunity } from "@/api/Opportunity";
+import { toast } from "sonner";
+import { AxiosError } from "axios";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes";
 const tabs: { value: TabKey; label: string }[] = [
@@ -259,6 +269,717 @@ function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
     );
 }
 
+const DatePickerInput = ({
+    control,
+    name,
+    label,
+    placeholder = "Pick a date",
+}: {
+    control: any;
+    name: string;
+    label?: string;
+    placeholder?: string;
+}) => {
+    return (
+        <Controller
+            control={control}
+            name={name}
+            render={({ field }) => {
+                const dateValue: Date | undefined =
+                    field.value instanceof Date
+                        ? field.value
+                        : typeof field.value === "string" && field.value !== ""
+                            ? new Date(field.value)
+                            : undefined;
+
+                return (
+                    <FormItem className="flex flex-col">
+                        {label && <FormLabel>{label}</FormLabel>}
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                        variant="outline"
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !dateValue && "text-muted-foreground"
+                                        )}
+                                    >
+                                        {dateValue ? format(dateValue, "PPP") : <span>{placeholder}</span>}
+                                        <img
+                                            src="/images/clientdetail/calenderIcon.svg"
+                                            alt="calendar icon"
+                                            className="ml-auto h-4 w-4 "
+                                        />
+                                    </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar mode="single" selected={dateValue} onSelect={field.onChange} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                    </FormItem>
+                );
+            }}
+        />
+    );
+};
+
+// type FormValues = {
+//     expectedClosingDate?: Date;
+//     estimatedMoveInDate?: Date;
+//     intendedClosingDay?: Date;
+//     notesModifiedDate?: Date;
+//     tags: number[];
+//     attachment?: string
+// };
+
+type FormValues = {
+    primaryContactName: string;
+    primaryEmail: string;
+    primaryPhoneNo: string;
+    additionalContacts: string[];
+    opportunityName: string;
+    pipelineId: number | null;
+    stageId: number | null;
+    statusId: number | null;
+    opportunityValue: string;
+    ownerId: number | null;
+    followerId: number | null;
+    businessName: string;
+    opportunitySource: string;
+    tags: number[];
+    industryTypeId: number | null;
+    followUpId: number | null;
+    expectedClosingDate: string | null;
+    estimatedMoveInDate: string | null;
+    industry: string | null;
+    priority: string | null;
+    interestedId: number | null;
+    intendedClosingDay: string | null;
+    notesModifiedDate: string | null;
+    attachment?: File | null;
+};
+
+type OpportunityDetailProps = {
+    data: any;
+};
+function normalizeOpportunityData(apiData: any): FormValues {
+    if (!apiData) {
+        return {
+            primaryContactName: "",
+            primaryEmail: "",
+            primaryPhoneNo: "",
+            additionalContacts: [],
+            opportunityName: "",
+            pipelineId: null,
+            stageId: null,
+            statusId: null,
+            opportunityValue: "",
+            ownerId: null,
+            followerId: null,
+            businessName: "",
+            opportunitySource: "",
+            tags: [],
+            industryTypeId: null,
+            followUpId: null,
+            expectedClosingDate: null,
+            estimatedMoveInDate: null,
+            industry: null,
+            priority: null,
+            interestedId: null,
+            intendedClosingDay: null,
+            notesModifiedDate: null,
+            attachment: null,
+        };
+    }
+
+    return {
+        primaryContactName: apiData?.contact
+            ? `${apiData.contact.first_name} ${apiData.contact.last_name}`
+            : "",
+        primaryEmail: apiData?.email ?? "",
+        primaryPhoneNo: apiData?.phone_no ?? "",
+        additionalContacts: [],
+
+        opportunityName: apiData?.opportunity_name ?? "",
+        pipelineId: apiData?.pipline_id ?? null,
+        stageId: apiData?.opportunity_stage_id ?? null,
+        statusId: apiData?.opportunity_status_id ?? null,
+        opportunityValue: apiData?.opportunity_value ?? "",
+        ownerId: apiData?.owner?.id ?? null,
+        followerId: apiData?.follower?.id ?? null,
+        businessName: apiData?.business_name ?? "",
+        opportunitySource: apiData?.opportunity_source ?? "",
+
+        tags: apiData?.tags?.map((t: any) => t.id) ?? [],
+
+        industryTypeId: apiData?.industryType?.id ?? null,
+        followUpId: apiData?.followUp?.id ?? null,
+        expectedClosingDate: apiData?.expected_closing_date ?? null,
+        estimatedMoveInDate: apiData?.contact?.estimated_move_in ?? null,
+        industry: apiData?.industry?.name ?? null,
+        priority: apiData?.priority ?? null,
+        interestedId: apiData?.interested?.id ?? null,
+        intendedClosingDay: apiData?.intended_closing_day ?? null,
+        notesModifiedDate: apiData?.notes_modified_date ?? null,
+        attachment: null,
+    };
+}
+
+
+export function OpportunityDetail({ data }: OpportunityDetailProps) {
+    const [loading, setLoading] = useState(false);
+
+    const form = useForm<FormValues>({
+        // defaultValues: {
+        //     tags: [],
+        //     ...data,
+        // },
+        defaultValues: normalizeOpportunityData(data),
+    });
+    // console.log("oppp", data);
+
+    const { control, watch, setValue, reset, handleSubmit } = form;
+    const selectedTags = watch("tags");
+    useEffect(() => {
+        // if (data) reset(normalizeOpportunityData(data));
+        if (data) {
+            setLoading(true);
+            const normalizedData = normalizeOpportunityData(data);
+            reset(normalizedData);
+            setLoading(false);
+        }
+    }, [data, reset]);
+
+    const toggleTag = (tagId: number) => {
+        const newTags = selectedTags.includes(tagId)
+            ? selectedTags.filter((id) => id !== tagId)
+            : [...selectedTags, tagId];
+        setValue("tags", newTags);
+    };
+    function mapFormToPayload(values: FormValues) {
+        const payload: any = {
+            opportunity_name: values.opportunityName,
+            opportunity_value: values.opportunityValue,
+            pipline_id: values.pipelineId,
+            opportunity_stage_id: values.stageId,
+            opportunity_status_id: values.statusId,
+            owner_id: values.ownerId,
+            follower_id: values.followerId,
+            business_name: values.businessName,
+            opportunity_source: values.opportunitySource,
+            tag_ids: values.tags,
+            industry_type_id: values.industryTypeId,
+            follow_up_id: values.followUpId,
+            expected_closing_date: values.expectedClosingDate,
+            industry: values.industry,
+            priority: values.priority,
+            interested_id: values.interestedId,
+            intended_closing_day: values.intendedClosingDay,
+            notes_modified_date: values.notesModifiedDate,
+            _method: "PUT",
+            contact_id: data?.contact?.id
+        };
+
+        if (values.attachment) {
+            const formData = new FormData();
+            Object.entries(payload).forEach(([key, value]) => {
+                if (value !== null && value !== undefined) {
+                    if (Array.isArray(value)) {
+                        value.forEach(v => formData.append(`${key}[]`, v));
+                    } else {
+                        formData.append(key, value as any);
+                    }
+                }
+            });
+            formData.append("attachment", values.attachment);
+            return formData;
+        }
+
+        return payload;
+    }
+    const onSubmit = async (values: FormValues) => {
+        try {
+            setLoading(true);
+            const payload = mapFormToPayload(values);
+            await updateOpportunity(data.id, payload);
+            // alert("Opportunity updated successfully ✅");
+            console.log("Opportunity updated successfully ");
+            toast.success("Opportunity updated successfully", { duration: 3000 });
+
+        } catch (error) {
+            const err = error as AxiosError<any>;
+            console.error("Update failed:", err);
+
+            const responseMessage =
+                err.response?.data?.message ||
+                "Something went wrong while updating the opportunity.";
+
+            const fieldErrors = err.response?.data?.errors;
+
+            if (fieldErrors && typeof fieldErrors === "object") {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === "string");
+
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg));
+                } else {
+                    toast.error(responseMessage, { duration: 3000 });
+                }
+            } else {
+                toast.error(responseMessage, { duration: 3000 });
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <FormProvider {...form}>
+            <form onSubmit={handleSubmit(onSubmit)}>
+                <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
+                    Contact Details
+                </h3>
+                {loading && (
+                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                        <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
+                    </div>
+                )}
+                <div className="grid grid-cols-2 gap-4 p-2">
+                    <div>
+                        <Controller
+                            control={control}
+                            name="primaryContactName"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">
+                                        Primary Contact Name<span className="text-red-500">*</span>
+                                    </Label>
+                                    <Input
+                                        {...field}
+                                        placeholder="Enter Primary Contact Name"
+                                        className="border-2"
+                                    />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div>
+                        <Controller
+                            control={control}
+                            name="primaryEmail"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">Primary Email</Label>
+                                    <Input
+                                        {...field}
+                                        placeholder="Enter Primary Email"
+                                        className="border-1"
+                                    />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Controller
+                            control={control}
+                            name="primaryPhoneNo"
+                            render={({ field }) => (
+                                <div className="space-y-2">
+                                    <Label>Primary Phone No</Label>
+                                    <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
+                                        <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
+                                            <img
+                                                src="/images/clientdetail/flagIcon.svg"
+                                                alt="US Flag"
+                                                className="w-5 h-5 object-contain"
+                                            />
+                                            <ChevronDown className="w-3 h-3 text-gray-500" />
+                                        </div>
+                                        <input
+                                            {...field}
+                                            type="tel"
+                                            inputMode="numeric"
+                                            placeholder="Enter Primary Phone No"
+                                            className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Additional Contacts (Max:10)</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder="Add Additional Contacts" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    <SelectItem value="contact1">John Doe</SelectItem>
+                                    <SelectItem value="contact2">Jane Smith</SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1 mt-6">
+                    Opportunity Details
+                </h3>
+                <div className="grid grid-cols-2 gap-4 p-2">
+
+                    <div>
+                        <Controller
+                            control={control}
+                            name="opportunityName"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">Opportunity Name</Label>
+                                    <Input {...field} placeholder="Enter Opportunity Name" />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Pipeline</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.pipeline ? "Select Pipeline" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.pipeline ? (
+                                    <SelectItem value={String(data.pipeline.id)}>
+                                        {data.pipeline.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Stage</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.opportunityStage ? "Select Stage" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.opportunityStage ? (
+                                    <SelectItem value={String(data.opportunityStage.id)}>
+                                        {data.opportunityStage.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Status</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.opportunityStatus ? "Select Status" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.opportunityStatus ? (
+                                    <SelectItem value={String(data.opportunityStatus.id)}>
+                                        {data.opportunityStatus.status}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Controller
+                            control={control}
+                            name="opportunityValue"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">Opportunity Value</Label>
+                                    <Input {...field} type="number" step="0.01" />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Owner</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.owner ? "Select Owner" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.owner ? (
+                                    <SelectItem value={String(data.owner.id)}>
+                                        {data.owner.first_name} {data.owner.last_name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Followers</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.follower ? "Select Follower" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.follower ? (
+                                    <SelectItem value={String(data.follower.id)}>
+                                        {data.follower.first_name} {data.follower.last_name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Controller
+                            control={control}
+                            name="businessName"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">Business Name</Label>
+                                    <Input {...field} />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div>
+                        <Controller
+                            control={control}
+                            name="opportunitySource"
+                            render={({ field }) => (
+                                <div>
+                                    <Label className="text-sm mb-2">Opportunity Source</Label>
+                                    <Input {...field} />
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label>Tags</Label>
+                        {data?.tags?.length > 0 ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button type="button" variant="outline" className="w-full justify-between">
+                                        {selectedTags.length === 0 ? (
+                                            <span className="text-slate-500">Select Tags</span>
+                                        ) : selectedTags.length === 1 ? (
+                                            data.tags.find((tag: any) => tag.id === selectedTags[0])?.name
+                                        ) : (
+                                            `${selectedTags.length} selected`
+                                        )}
+                                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    align="start"
+                                    sideOffset={4}
+                                    style={{ width: "var(--radix-popover-trigger-width)" }}
+                                    className="p-2 max-h-[200px] overflow-y-auto"
+                                >
+                                    <div className="flex flex-col gap-2">
+                                        {data.tags.map((tag: any) => (
+                                            <label key={tag.id} className="flex items-center space-x-2 cursor-pointer">
+                                                <Checkbox
+                                                    checked={selectedTags.includes(tag.id)}
+                                                    onCheckedChange={() => toggleTag(tag.id)}
+                                                    className="h-5 w-5 border border-gray-300"
+                                                />
+                                                <span className="text-sm">{tag.name}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        ) : (
+                            <p className="text-sm text-gray-500">No Data Found</p>
+                        )}
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Industry Type</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.industryType ? "Select Industry Type" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.industryType ? (
+                                    <SelectItem value={String(data.industryType.id)}>
+                                        {data.industryType.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Follow Up</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.followUp ? "Select Follow Up" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.followUp ? (
+                                    <SelectItem value={String(data.followUp.id)}>
+                                        {data.followUp.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Expected Closing Date</Label>
+                        <DatePickerInput control={control} name="expectedClosingDate" />
+                    </div>
+                    <div>
+                        <Label className="text-sm mb-2">Estimated Move In Date</Label>
+                        <DatePickerInput control={control} name="estimatedMoveInDate" />
+                    </div>
+                    <div>
+                        <Label className="text-sm mb-2">Industry</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.industry ? "Select Industry" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.industry ? (
+                                    <SelectItem value={String(data.industry.id)}>
+                                        {data.industry.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div>
+                        <Label className="text-sm mb-2">Priority</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.priority ? "Select Priority" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.priority ? (
+                                    <SelectItem value={String(data.priority)}>{data.priority}</SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Interested</Label>
+                        <Select>
+                            <SelectTrigger className="w-full border-1">
+                                <SelectValue placeholder={data?.interested ? "Select Interested" : "No Data Found"} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {data?.interested ? (
+                                    <SelectItem value={String(data.interested.id)}>
+                                        {data.interested.name}
+                                    </SelectItem>
+                                ) : (
+                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div>
+                        <Label className="text-sm mb-2">Intended Day of Closing</Label>
+                        <DatePickerInput control={control} name="intendedClosingDay" />
+                    </div>
+
+                    <div>
+                        <Label className="text-sm mb-2">Notes Modified Date</Label>
+                        <DatePickerInput control={control} name="notesModifiedDate" />
+                    </div>
+                </div>
+
+                <div className="col-span-2">
+                    <Label className="text-sm mb-2">Add Attachment</Label>
+                    <Controller
+                        control={control}
+                        name="attachment"
+                        render={({ field }) => (
+                            <div
+                                className="border-2 border-dashed border-black rounded-lg p-6 text-center items-center text-sm text-gray-500 cursor-pointer bg-white hover:bg-gray-50"
+                                onClick={() => document.getElementById("fileInput")?.click()}
+                            >
+                                <input
+                                    id="fileInput"
+                                    type="file"
+                                    accept=".png,.jpg,.jpeg,.pdf"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        if (e.target.files && e.target.files[0]) {
+                                            field.onChange(e.target.files[0]); // store in react-hook-form
+                                        }
+                                    }}
+                                />
+                                <img src="/images/Opportunity/upload.svg" alt="upload" className="mx-auto mb-2" />
+                                <p>
+                                    {field.value
+                                        ? field.value.name
+                                        : "Click to upload or drag and drop"}
+                                </p>
+                                <p className="text-xs">PNG, JPG (max. 800x400px) or PDF</p>
+                            </div>
+                        )}
+                    />
+                </div>
+
+
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-6">
+                    <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+                        <p>
+                            Created By: <span className="text-[#455DE4]">Brandon Aminoff</span>
+                        </p>
+                        <p>
+                            Created On: <span className="text-black">Jul 15 2025, 05:34pm (GMT +04)</span>
+                        </p>
+                    </div>
+                    <div className="flex gap-4 mt-4 sm:mt-0">
+                        <Button className="px-10 py-5" variant="outline">
+                            Cancel
+                        </Button>
+                        <Button className="px-10 py-5" type="submit" disabled={loading}>
+                            {loading ? "Updating..." : "Update"}
+                        </Button>
+                    </div>
+                </div>
+            </form>
+        </FormProvider>
+    );
+}
 const EditOpportunities = ({ open, setOpen }: Props) => {
     const { id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
     const [loading, setLoading] = useState(false)
@@ -274,6 +995,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [searchNotes, setSearchNotes] = useState("")
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const [opportunityData, setOpportunityData] = useState<any>(null);
+
 
     const fetchAllNotes = async () => {
         try {
@@ -313,6 +1036,12 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
         fetchAllTasks()
     }, [isAnyThingChangedInContactDetails])
 
+    useEffect(() => {
+        if (id && open) {
+            getOpportunityById(id).then(setOpportunityData).catch(console.error);
+        }
+    }, [id, open]);
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[925px] border-none h-auto rounded-3xl">
@@ -344,7 +1073,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                             msOverflowStyle: 'none',
                         }}>
                             <TabsContent value="opportunity details" className="flex flex-col gap-4 h-full w-full">
-
+                                <OpportunityDetail data={opportunityData} />
                             </TabsContent>
                             <TabsContent value="manage appointment" className="flex flex-col gap-4 w-full">
                                 <div className="grid grid-cols-2 gap-4">
