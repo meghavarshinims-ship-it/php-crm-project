@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Pipeline } from '@/types/opportunities'
+// import { Pipeline } from '@/types/opportunities'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import SwitchView from './OpportunitiesTable/SwitchView'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
 import { ListView } from './OpportunitiesTable/ListView'
 import { getOpportunity, getPipelines } from '@/api/Opportunity'
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -23,7 +24,9 @@ export default function OpportunitiesTable() {
     // const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
     const [tabsValue, setTabsValue] = useState("opportunities")
     const [viewValue, setViewValue] = useState("list")
-    const [opportunitiesData, setOpportunitiesData] = useState([]);
+    // const [opportunitiesData, setOpportunitiesData] = useState([]);
+    const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
+    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -33,13 +36,11 @@ export default function OpportunitiesTable() {
             try {
                 setLoading(true);
                 const [opps, pipes] = await Promise.all([
-                    getOpportunity(),
+                    getOpportunity({}),
                     getPipelines()
                 ]);
                 setOpportunitiesData(opps);
                 setPipelineData(pipes);
-                // console.log("opps", opps);
-                // console.log("pipes", pipes);
 
             } catch (err) {
                 setError("Failed to fetch data.");
@@ -119,6 +120,7 @@ export default function OpportunitiesTable() {
                 <KanbanBoard
                     type={viewValue}
                     data={tabsValue === "opportunities" ? opportunitiesData : pipelineData}
+                    opportunitiesData={opportunitiesData}
                 />
             )}
 

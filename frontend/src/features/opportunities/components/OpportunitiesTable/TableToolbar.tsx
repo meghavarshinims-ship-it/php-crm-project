@@ -13,10 +13,17 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { AddPipelineDialog } from "./AddPipelineDialog"
 import { ManageFieldsPanel } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
+import ExportImportDialog from "../../dialogs/ExportImportDialog"
+import { useState } from "react"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
-const TableToolbar = ({ selectedRowsData, type }: any) => {
+
+const TableToolbar = ({ selectedRowsData, type, opportunitiesData }: any) => {
+    const [openImportExport, setOpenImportExport] = useState(false)
     console.log(selectedRowsData)
+    const handleImportExport = () => {
+        setOpenImportExport(!openImportExport)
+    }
     if (type === 'pipeline') {
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
@@ -86,13 +93,14 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                                 />
                             </svg>
                         </Button> */}
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-black border-1' onClick={() => { }}>
-                            <Download className="w-[24px] h-[24px] text-muted-foreground" />
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-black border-1' onClick={() => { handleImportExport() }}>
+                            <Download className="w-[24px] h-[24px] text-muted-foreground"  />
                         </Button>
-                        <FiltersPanel />
+                        <FiltersPanel type={type} data={opportunitiesData} />
                         <ManageFieldsPanel />
                     </div>
                 </div>
+                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
             </div>
         )
     } else {
@@ -116,14 +124,15 @@ const TableToolbar = ({ selectedRowsData, type }: any) => {
                     </Select>
                     <div className="flex gap-2 items-center">
                         <AddOpportunityDialog type={type} />
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-black border-1' onClick={() => { }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-black border-1' onClick={() => handleImportExport()}>
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
-                            <span>Import</span>
+                            <span>Export</span>
                         </Button>
                         <ManageFieldsPanel type={type} />
-                        <FiltersPanel type={type} />
+                        <FiltersPanel type={type} data={opportunitiesData} />
                     </div>
                 </div>
+                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
             </div>
         )
     }

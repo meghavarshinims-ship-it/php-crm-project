@@ -2,9 +2,19 @@ import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
-export const getOpportunity = async () => {
-  const { data } = await axios.get(`${API_URL}/opportunities`);
-  return data.data;
+// export const getOpportunity = async () => {
+//   const { data } = await axios.get(`${API_URL}/opportunities`);
+//   return data.data;
+// }
+
+export const getOpportunity = async (params: any) => {
+  const { data } = await axios.get(`${API_URL}/opportunities`, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    params,
+  })
+  return data.data
 }
 
 export const getContact = async () => {
@@ -54,3 +64,8 @@ export const CreatePiplines = async (payload: any) => {
     throw error;
   }
 };
+
+export const downloadOpportunity = async (body: any, config?: any) => {
+  const { data } = await axios.post(`${API_URL}/export-opportunities`, body, config)
+  return data
+}
