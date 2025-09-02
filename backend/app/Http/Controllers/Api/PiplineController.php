@@ -17,7 +17,8 @@ class PiplineController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $piplines = Pipline::paginate($limit);
+        $piplines = Pipline::applyFilters($request->all())
+            ->paginateData($limit);
 
         $piplines = PiplineResource::collection($piplines);
 

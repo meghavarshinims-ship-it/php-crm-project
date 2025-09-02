@@ -17,10 +17,10 @@ class OpportunityBuilder extends Builder
         return $this->paginate($limit);
     }
 
-    public function whereContactName($contactName)
+    public function whereOpportunityName($opportunityName)
     {
-        return $this->where(function ($query) use ($contactName) {
-            $query->where('contact_name', 'LIKE', '%' . $contactName . '%');
+        return $this->where(function ($query) use ($opportunityName) {
+            $query->where('opportunity_name', 'LIKE', '%' . $opportunityName . '%');
         });
     }
 
@@ -38,6 +38,13 @@ class OpportunityBuilder extends Builder
     {
         return $this->where(function ($query) use ($source) {
             $query->where('source', 'LIKE', '%' . $source . '%');
+        });
+    }
+
+    public function whereOpportunitySource($opportunitySource)
+    {
+        return $this->where(function ($query) use ($opportunitySource) {
+            $query->where('opportunity_source', 'LIKE', '%' . $opportunitySource . '%');
         });
     }
 
@@ -60,8 +67,8 @@ class OpportunityBuilder extends Builder
     {
         $filters = collect($filters);
 
-        if ($filters->has('contact_name')) {
-            $this->whereContactName($filters->get('contact_name'));
+        if ($filters->has('opportunity_name')) {
+            $this->whereOpportunityName($filters->get('opportunity_name'));
         }
 
         if ($filters->has('opportunity_value')) {
@@ -114,6 +121,10 @@ class OpportunityBuilder extends Builder
 
         if ($filters->has('opportunity_status_id')) {
             $this->where("opportunity_status_id", $filters->get('opportunity_status_id'));
+        }
+
+        if ($filters->has('opportunity_source')) {
+            $this->whereOpportunitySource($filters->get('opportunity_source'));
         }
 
         if ($filters->has('source')) {
