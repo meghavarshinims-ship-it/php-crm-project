@@ -25,6 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 type Pipeline = {
     id: number
@@ -116,6 +117,8 @@ export function AddOpportunityDialog({ type }: any) {
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [loading, setLoading] = useState(false)
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
 
     const formatPhoneNumber = (value: string): string => {
         const cleaned = value.replace(/\D/g, '').slice(0, 10)
@@ -221,7 +224,7 @@ export function AddOpportunityDialog({ type }: any) {
                 }, {} as Record<string, any>);
 
             await createOpportunity(dataToSend);
-
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
             resetForm();
             setIsDialogOpen(false);

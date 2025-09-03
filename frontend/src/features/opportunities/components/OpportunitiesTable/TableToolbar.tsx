@@ -13,7 +13,7 @@ import { AddPipelineDialog } from "./AddPipelineDialog"
 import { ManageFieldsPanel } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import { useState } from "react"
+import React, { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Input } from "@/components/ui/input"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
@@ -21,25 +21,22 @@ import { Input } from "@/components/ui/input"
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
     type: string
-    pipelineData?: {
-        id: number
-        name: string
-        stages: { id: number; name: string }[]
-    }[]
-    opportunitiesData?: any[];
+    setSearchedValue: (value: any) => void
 }
 
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
     console.log(value)
     setSelectedPipeline(value)
 }
-const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData }: TableToolbarProps) => {
+const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: TableToolbarProps) => {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [searchOpportunities, setSearchOpportunities] = useState('')
-    const [showSearchBar, setShowSearchBar] = useState(false)
+    const [searchPipelines, setSearchPipelines] = useState('')
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
-    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
-    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
+    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+    // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
+    // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
 
     if (type === "pipeline" && pipelineData === undefined) {
@@ -61,10 +58,10 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
-                        <Button variant="outline" onClick={() => setShowSearchBar(!showSearchBar)}>
+                        <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchPipelines} onChange={(e) => setSearchPipelines(e.target.value)} />
+                        <Button variant="outline" onClick={() => setSearchedValue({name: searchPipelines})}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
-                        {showSearchBar && <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />}
                     </div>
                     <div className="flex gap-2 items-center">
                         {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow' onClick={() => { }}>
@@ -93,15 +90,15 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
-                        <Button variant="outline" onClick={() => setShowSearchBar(!showSearchBar)}>
+                        <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />
+                        <Button variant="outline" onClick={() => setSearchedValue({"opportunity_name": searchOpportunities})}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
-                        {showSearchBar && <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />}
                     </div>
                     <div className="flex gap-2 items-center">
                         <Select onValueChange={(value) => {
                             handlePipelineChange(value, setSelectedPipeline);
-                            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+                            // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
                         }}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Select a pipeline" />
@@ -171,7 +168,7 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                     </Select> */}
                     <Select onValueChange={(value) => {
                         handlePipelineChange(value, setSelectedPipeline);
-                        setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+                        // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
                     }}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
@@ -198,7 +195,7 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                             <span>Export</span>
                         </Button>
-                        <ManageFieldsPanel type={type} />
+                        {/* <ManageFieldsPanel type={type} /> */}
                         <FiltersPanel type={type} data={opportunitiesData} />
                     </div>
                 </div>
@@ -206,6 +203,6 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
             </div>
         )
     }
-}
+})
 
 export default TableToolbar

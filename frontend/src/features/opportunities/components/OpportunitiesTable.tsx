@@ -27,9 +27,12 @@ export default function OpportunitiesTable() {
     // const [opportunitiesData, setOpportunitiesData] = useState([]);
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+    const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
+    // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    const [pipelineData, setPipelineData] = useState([]);
+    // const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +41,7 @@ export default function OpportunitiesTable() {
             setLoading(true);
             const [opps, pipes] = await Promise.all([
                 getOpportunity({}),
-                getPipelines()
+                getPipelines({})
             ]);
             setOpportunitiesData(opps);
             setPipelineData(pipes);
