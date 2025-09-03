@@ -111,8 +111,12 @@ class OpportunityBuilder extends Builder
             $this->where("owner_id", $filters->get('owner_id'));
         }
 
-        if ($filters->has('follower_id')) {
-            $this->where("follower_id", $filters->get('follower_id'));
+        if ($filters->has('followers_id')) {
+            $followerIds = (array) $filters->get('followers_id');
+
+            $this->whereHas('followers', function ($q) use ($followerIds) {
+                $q->whereIn('follower_id', $followerIds);
+            });
         }
 
         if ($filters->has('contact_id')) {
