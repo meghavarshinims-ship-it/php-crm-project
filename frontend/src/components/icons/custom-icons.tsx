@@ -18,6 +18,10 @@ import manageRoleSvg from '@/assets/Manage Role.svg'
 import manageSubDivisionSvg from '@/assets/Manage Sub Division.svg'
 import reportsSvg from '@/assets/Reports.svg'
 import settingSvg from '@/assets/Settings.svg'
+import chargeBulbSvg from '@/assets/chargeBulb.svg'
+import emailMarketingSvg from '@/assets/emailMarketingIcon.svg'
+import ContactDetailsSvg from '@/assets/ContactDetails.svg'
+import SiteIconSvg from '@/assets/SiteIcon.svg'
 
 
 // Export all icon components
@@ -79,4 +83,20 @@ export const ReportsIcon: React.ElementType = (props: any) => (
 
 export const SettingsIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={settingSvg} {...props} />
+)
+
+export const OpportunityIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={chargeBulbSvg} {...props} />
+)
+
+export const EmailMarketingIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={emailMarketingSvg} {...props} />
+)
+
+export const ContactDetailsIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ContactDetailsSvg} {...props} />
+)
+
+export const SiteIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SiteIconSvg} {...props} />
 )

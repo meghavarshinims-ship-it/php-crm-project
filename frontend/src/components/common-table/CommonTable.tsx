@@ -19,6 +19,9 @@ import {
 import { DataTablePagination } from './pagination/DataTablePagination'
 import { Button } from '../ui/button'
 import { useContactStore } from '@/stores/contactStore'
+import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
+import { useRouter } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
@@ -31,8 +34,8 @@ interface CommonTableProps<TData extends RowData> {
 // }
 
 // function CustomFooter<T>({ table }: CustomFooterProps<T>) {
-    // const totalPages = table.getPageCount()
-    // const currentPage = table.getState().pagination.pageIndex + 1
+// const totalPages = table.getPageCount()
+// const currentPage = table.getState().pagination.pageIndex + 1
 function CustomFooter() {
     const globalPageState = useContactStore((state) => state.page)
     const metaData = useContactStore((state) => state.metaData)
@@ -83,9 +86,13 @@ function CustomFooter() {
 
 export function CommonTable<TData extends RowData>({
     columns,
-    data,
+    data
 }: CommonTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([])
+    const [openEditDialog, setOpenEditDialog] = useState(false)
+    const router = useRouter();
+    const { identifier } = useParams({ strict: false });
+
 
     const table = useReactTable({
         data,
@@ -96,6 +103,11 @@ export function CommonTable<TData extends RowData>({
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     })
+
+    const handleOpenEditDialog = (id: any) => {
+        setOpenEditDialog(true)
+        router.history.replace(`/${identifier}/opportunities?id=${id}`);
+    }
     return (
         <div className="space-y-4">
             <div className="rounded-md border">
@@ -104,7 +116,7 @@ export function CommonTable<TData extends RowData>({
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
                                 {headerGroup.headers.map((header) => (
-                                    <TableCell key={header.id} className={`${header.id === "name" && "sticky left-0 z-10 bg-white"} bg-[#F3F4F8] group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
+                                    <TableCell key={header.id} className={`${header.id === "name" || header.id === "Opportunity Name" && "sticky left-0 z-10 bg-white"} bg-[#F3F4F8] group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -115,9 +127,11 @@ export function CommonTable<TData extends RowData>({
                     </TableHeader>
                     <TableBody>
                         {table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
+                            <TableRow key={row.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
+                                onClick={(event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id) : null }}
+                            >
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id} className={`${cell.column.id === "name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
+                                    <TableCell key={cell.id} className={`${cell.column.id === "name" || cell.column.id === "Opportunity Name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}
@@ -127,6 +141,7 @@ export function CommonTable<TData extends RowData>({
                 </Table>
             </div>
             <DataTablePagination table={table} children={<CustomFooter />} />
+            {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id === "Opportunity Name" && <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />}
         </div>
     )
 }

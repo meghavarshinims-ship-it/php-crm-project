@@ -14,6 +14,7 @@ import { FaChevronDown } from 'react-icons/fa'
 import clearSvg from '@/assets/clearFilter.svg'
 import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
 import { useContactStore } from '@/stores/contactStore'
+import { toast } from 'sonner';
 
 interface Option {
   label: string
@@ -46,7 +47,7 @@ export function MultiSelectDropdown({
   const clearAll = clearAllFiltersObj?.clearAllFilters;
   const setClearAll = clearAllFiltersObj?.setClearAllFilters;
   const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
-  const setSelectedStatus  = useContactStore((state) => state.setSelectedStatus)
+  const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
 
   //   useEffect(() => {
   //   if (clearAllFiltersObj?.clearAllFilters) {
@@ -64,10 +65,16 @@ export function MultiSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
+      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
       return;
     }
-    if (selected && selected.length > 0) {
-      setSelectedFilters({ 'label': label || '', 'value': selected })
+    // if (selected && selected.length > 0) {
+    //   setSelectedFilters({ 'label': label || '', 'value': selected })
+    //   toast.success(`Filtered by ${label}: ${selected.join(', ')}`);
+    // }
+    if (!selectedRows && selected.length > 0) {
+      setSelectedFilters({ label: label || '', value: selected })
+      toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
     }
   }, [clearAll, selected, label])
 
@@ -90,6 +97,7 @@ export function MultiSelectDropdown({
   const clearSelected = (event: React.MouseEvent) => {
     event.stopPropagation()
     setSelected([])
+    // toast.success(`Cleared filters for "${label}"`);
   }
 
   const filtered = options.filter((opt) =>

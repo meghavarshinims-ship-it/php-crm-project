@@ -3,15 +3,28 @@ export interface Opportunity {
     opportunity_name: string
     email: string
     owner: {
+        id:number
         name: string
         avatar: string
         profile_picture: string
         last_name: string
         first_name: string
     }
+    contact: {
+        id:number
+        name: string
+        avatar: string
+        profile: string
+        last_name: string
+        first_name: string
+    }
     status: string
     contact_name: string
-    industry_type: string
+    industryType: {
+    id: number
+    name: string
+}
+
     opportunity_value: string
     profile_picture: string
     opportunityStatus: {
@@ -26,6 +39,8 @@ export interface Opportunity {
         id: number
         name: string
     }[]
+    created_at: string
+    updated_at: string
 }
 export interface Pipeline {
     id: number

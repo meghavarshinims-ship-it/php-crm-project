@@ -13,6 +13,7 @@ import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog from './dialogs/ExportImportDialog'
 import { createTag, getPriorities, getRealtors, getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
+import { toast } from 'sonner';
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const [ openTags, setOpenTags ] = useState(false)
@@ -107,18 +108,18 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }, [])
 
     useEffect(() => {
-      const createTagReq = async (tag: { name: string }) => {
+    const createTagReq = async (tag: { name: string }) => {
         try {
-            if (tag.name !== '') {
-                const response = await createTag(tag.name)
-                setTags([...tags, { id: response.id, name: response.name }])
-            }
-        } catch (error) {
-            
+        if (tag.name !== '') {
+            const response = await createTag(tag.name)
+            setTags([...tags, { id: response.id, name: response.name }])
+            toast.success('Tag added successfully!', { duration: 3000 })
         }
-      }
-      createTagReq(tag)
-      
+        } catch (error) {
+        toast.error('Failed to add tag.', { duration: 3000 })
+        }
+    }
+    createTagReq(tag)
     }, [tag])
     
     
