@@ -120,3 +120,8 @@ export const getPipelinesById = async (id: number) => {
   const { data } = await axios.get(`${API_URL}/piplines/${id}`);
   return data.data;
 };
+
+export const updateOpportunityTableReorder = async (body: any) => {
+  const { data } = await axios.post(`${API_URL}/employee-opportunity-settings`, body)
+  return data.data
+}

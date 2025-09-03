@@ -75,6 +75,7 @@ export const ListView = ({ tabsValue }: any) => {
 
 
     const opportunitiesColumns = getOpportunitiesColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
+    // const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, fieldsConfig)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
     return (
         tabsValue === "opportunities" ?

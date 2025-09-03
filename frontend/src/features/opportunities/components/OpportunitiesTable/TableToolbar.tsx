@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/select"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { AddPipelineDialog } from "./AddPipelineDialog"
-import { ManageFieldsPanel } from "./ManageFieldsPanel"
+import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
 import React, { useState } from "react"
@@ -37,7 +37,7 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-
+    const { fieldsConfig, updateFieldsConfiguration } = useFieldsConfiguration()
 
     if (type === "pipeline" && pipelineData === undefined) {
         return (
@@ -59,7 +59,7 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                         <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchPipelines} onChange={(e) => setSearchPipelines(e.target.value)} />
-                        <Button variant="outline" onClick={() => setSearchedValue({name: searchPipelines})}>
+                        <Button variant="outline" onClick={() => setSearchedValue({ name: searchPipelines })}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                     </div>
@@ -91,7 +91,7 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                         <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />
-                        <Button variant="outline" onClick={() => setSearchedValue({"opportunity_name": searchOpportunities})}>
+                        <Button variant="outline" onClick={() => setSearchedValue({ "opportunity_name": searchOpportunities })}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                     </div>
@@ -140,7 +140,11 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />
-                        <ManageFieldsPanel />
+                        {/* <ManageFieldsPanel /> */}
+                        <ManageFieldsPanel
+                            currentFieldsConfig={fieldsConfig}
+                            onFieldsUpdate={updateFieldsConfiguration}
+                        />
                     </div>
                 </div>
                 <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
