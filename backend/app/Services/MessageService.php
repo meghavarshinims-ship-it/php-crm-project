@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
+use App\Services\WhatsAppTokenService;
 
 class MessageService
 {
@@ -565,7 +566,13 @@ class MessageService
     {
         $phoneNumberId = config('services.meta.phone_number_id');
         $version = config('services.meta.version', 'v22.0');
+        
         $accessToken = config('services.meta.token');
+        
+        // Use the token service to get a valid token
+        //$tokenService = new WhatsAppTokenService();
+        //$accessToken = $tokenService->getValidToken();
+
 
         if (!$phoneNumberId || !$accessToken) {
             throw new \Exception('WhatsApp API credentials not configured');
@@ -576,6 +583,7 @@ class MessageService
         
         // Check if contact has messaged us in the last 24 hours
         $canSendText = $this->canSendCustomTextMessage($contact);
+       // $canSendText = true;
         
         if ($canSendText) {
             // Send custom text message
@@ -620,10 +628,12 @@ class MessageService
         
         if ($response->successful()) {
             $responseData = $response->json();
+            $whatsappMessageId = $responseData['messages'][0]['id'] ?? 'unknown';
             return (object) [
-                'traceId' => $responseData['messages'][0]['id'] ?? 'unknown',
+                'traceId' => $whatsappMessageId,
                 'status' => true,
                 'response' => $responseData,
+                'whatsapp_message_id' => $whatsappMessageId
             ];
         } else {
             return (object) [
@@ -644,82 +654,7 @@ class MessageService
             ->orderBy('created_at', 'desc')
             ->first();
         
-        return $lastIncomingMessage !== null;
+        return $lastIncomingMessage !== null; // Returns false if no records found
     }
 
-    public function sendWhatsAppMessageOld(Contact $contact, string $phoneNo, string $message, $attachments = [])
-    {
-        // Meta WhatsApp API configuration
-        $phoneNumberId = config('services.meta.phone_number_id');
-        $version = config('services.meta.version', 'v22.0');
-        $accessToken = config('services.meta.token');
-
-        if (!$phoneNumberId || !$accessToken) {
-            throw new \Exception('WhatsApp API credentials not configured');
-        }
-        
-        $endpoint = "https://graph.facebook.com/{$version}/{$phoneNumberId}/messages";
-        
-        // Clean phone number (remove any non-digits and ensure proper format)
-        $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
-        
-        // For initial messages, WhatsApp Business API requires approved templates
-        // Using the hello_world template as shown in your working example
-        
-        // $payload = [
-        //     'messaging_product' => 'whatsapp',
-        //     'to' => $cleanPhoneNo,
-        //     'type' => 'template',
-        //     'template' => [
-        //         'name' => 'hello_world',
-        //         'language' => [
-        //             'code' => 'en_US'
-        //         ]
-        //     ]
-        // ];
-
-        $payload = [
-            'messaging_product' => 'whatsapp',
-            "recipient_type" => "individual",
-            'to' => $cleanPhoneNo,
-            'type' => 'text',
-            "text" => [
-                "preview_url" => false,
-                "body" => $message
-            ]
-        ];
-        
-        // Log the request for debugging
-        Log::info('Sending WhatsApp message', [
-            'endpoint' => $endpoint,
-            'to' => $cleanPhoneNo,
-            'payload' => $payload
-        ]);
-        
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $accessToken,
-            'Content-Type' => 'application/json',
-        ])->post($endpoint, $payload);
-        
-        // Log the response
-        Log::info('WhatsApp API response', [
-            'status' => $response->status(),
-            'body' => $response->body()
-        ]);
-        
-        if ($response->successful()) {
-            $responseData = $response->json();
-            return (object) [
-                'traceId' => $responseData['messages'][0]['id'] ?? 'unknown',
-                'status' => true,
-                'response' => $responseData,
-            ];
-        } else {
-            return (object) [
-                'traceId' => 'failed',
-                'status' => false,
-                'response' => $response->json(),
-            ];
-        }
-    }
 }

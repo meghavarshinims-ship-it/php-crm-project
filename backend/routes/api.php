@@ -428,6 +428,10 @@ Route::prefix('v1')->group(function () {
         
     });
 });
+
+Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
+
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);
