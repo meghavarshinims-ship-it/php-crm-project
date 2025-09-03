@@ -105,4 +105,16 @@ class EmailCampaign extends Model
         $sent = $this->sent_count;
         return $sent > 0 ? round(($this->bounced_count / $sent) * 100, 2) : 0;
     }
+    public function getUnsubscribedCountAttribute(): int
+    {
+        return $this->recipients()->where('status', 'unsubscribed')->count();
+    }
+
+    public function getUnsubscribeRateAttribute(): float
+    {
+        $sent = $this->sent_count;
+        $unsubscribed = $this->unsubscribed_count;
+        
+        return $sent > 0 ? round(($unsubscribed / $sent) * 100, 2) : 0;
+    }
 }

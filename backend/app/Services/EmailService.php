@@ -142,6 +142,19 @@ class EmailService
         // Update daily stats
         $this->updateDailyStats($recipient->campaign_id, 'bounced');
     }
+    public function trackEmailUnsubscribe(EmailCampaignRecipient $recipient): void
+    {
+        $recipient->update([
+            'status' => 'unsubscribed', 
+            'unsubscribed_at' => now()
+        ]);
+
+        // Update daily stats
+        $this->updateDailyStats($recipient->campaign_id, 'unsubscribed');
+        
+        Log::info("Email unsubscribe tracked for recipient: {$recipient->id}");
+    }
+
 
     public function handleWebhook(array $data): void
     {
@@ -271,6 +284,9 @@ class EmailService
                 break;
             case 'bounced':
                 $stat->increment('bounced_count', $count);
+                break;
+            case 'unsubscribed': 
+                $stat->increment('unsubscribed_count', $count);
                 break;
         }
     }

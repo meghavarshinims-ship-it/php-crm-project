@@ -7,13 +7,14 @@ use App\Models\Tenant\EmailTemplate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\EmailTemplateRequest;
+use App\Models\Tenant\EmailTemplatePart;
 use Illuminate\Http\Request;
 
 class EmailTemplateController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = EmailTemplate::with(['createdBy']);
+         $query = EmailTemplate::with(['createdBy', 'header', 'footer']);
 
         if ($request->category) {
             $query->where('category', $request->category);
@@ -38,6 +39,10 @@ class EmailTemplateController extends Controller
             'text_content' => $request->text_content,
             'variables' => $request->variables,
             'category' => $request->category,
+            'header_id' => $request->header_id,
+            'footer_id' => $request->footer_id,
+            'use_default_header' => $request->boolean('use_default_header', true),
+            'use_default_footer' => $request->boolean('use_default_footer', true),
             'created_by' => Auth::id(),
         ]);
 
@@ -93,5 +98,24 @@ class EmailTemplateController extends Controller
             ->pluck('category');
 
         return apiResponse(200, "Categories fetched successfully", $categories);
+    }
+    public function getHeadersAndFooters(): JsonResponse
+    {
+        $headers = EmailTemplatePart::where('type', 'header')
+            ->where('is_active', true)
+            ->orderBy('is_default', 'desc')
+            ->orderBy('name')
+            ->get(['id', 'name', 'is_default', 'description']);
+
+        $footers = EmailTemplatePart::where('type', 'footer')
+            ->where('is_active', true)
+            ->orderBy('is_default', 'desc')
+            ->orderBy('name')
+            ->get(['id', 'name', 'is_default', 'description']);
+
+        return apiResponse(200, "Headers and footers fetched successfully", [
+            'headers' => $headers,
+            'footers' => $footers
+        ]);
     }
 }

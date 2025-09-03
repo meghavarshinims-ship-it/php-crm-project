@@ -64,6 +64,7 @@ class EmailMarketingController extends Controller
             $totalOpened = $campaigns->sum('opened_count');
             $totalClicked = $campaigns->sum('clicked_count');
             $totalBounced = $campaigns->sum('bounced_count');
+            $totalUnsubscribed = $campaigns->sum('unsubscribed_count');
 
             $overallStats = [
                 'total_campaigns' => $campaigns->count(),
@@ -73,10 +74,12 @@ class EmailMarketingController extends Controller
                 'total_opened' => $totalOpened,
                 'total_clicked' => $totalClicked,
                 'total_bounced' => $totalBounced,
+                'total_unsubscribed' => $totalUnsubscribed,
                 'delivery_rate' => $totalSent > 0 ? round(($totalDelivered / $totalSent) * 100, 2) : 0,
                 'open_rate' => $totalDelivered > 0 ? round(($totalOpened / $totalDelivered) * 100, 2) : 0,
                 'click_rate' => $totalOpened > 0 ? round(($totalClicked / $totalOpened) * 100, 2) : 0,
                 'bounce_rate' => $totalSent > 0 ? round(($totalBounced / $totalSent) * 100, 2) : 0,
+                'unsubscribe_rate' => $totalSent > 0 ? round(($totalUnsubscribed / $totalSent) * 100, 2) : 0,
             ];
 
             // Get daily statistics for charts
@@ -95,6 +98,7 @@ class EmailMarketingController extends Controller
                         'opened' => $stats->sum('opened_count'),
                         'clicked' => $stats->sum('clicked_count'),
                         'bounced' => $stats->sum('bounced_count'),
+                        'unsubscribed' => $stats->sum('unsubscribed_count'),
                     ];
                 })
                 ->values();
@@ -113,6 +117,7 @@ class EmailMarketingController extends Controller
                     'open_rate' => $campaign->open_rate,
                     'click_rate' => $campaign->click_rate,
                     'bounce_rate' => $campaign->bounce_rate,
+                    'unsubscribe_rate' => $campaign->unsubscribe_rate,
                 ];
             });
 
@@ -153,6 +158,7 @@ class EmailMarketingController extends Controller
             $totalOpened = $templateCampaigns->sum('opened_count');
             $totalClicked = $templateCampaigns->sum('clicked_count');
             $totalBounced = $templateCampaigns->sum('bounced_count');
+            $totalUnsubscribed = $templateCampaigns->sum('unsubscribed_count'); 
             
             $templateStats[] = [
                 'template_id' => $templateId,
@@ -165,12 +171,14 @@ class EmailMarketingController extends Controller
                 'total_opened' => $totalOpened,
                 'total_clicked' => $totalClicked,
                 'total_bounced' => $totalBounced,
+                'total_unsubscribed' => $totalUnsubscribed,
                 'delivery_rate' => $totalSent > 0 ? round(($totalDelivered / $totalSent) * 100, 2) : 0,
                 'open_rate' => $totalDelivered > 0 ? round(($totalOpened / $totalDelivered) * 100, 2) : 0,
                 'click_rate' => $totalOpened > 0 ? round(($totalClicked / $totalOpened) * 100, 2) : 0,
                 'bounce_rate' => $totalSent > 0 ? round(($totalBounced / $totalSent) * 100, 2) : 0,
                 'avg_open_rate' => $templateCampaigns->avg('open_rate'),
                 'avg_click_rate' => $templateCampaigns->avg('click_rate'),
+                'avg_unsubscribe_rate' => $templateCampaigns->avg('unsubscribe_rate'),
                 'best_performing_campaign' => [
                     'id' => $templateCampaigns->sortByDesc('open_rate')->first()->id,
                     'name' => $templateCampaigns->sortByDesc('open_rate')->first()->name,
@@ -183,6 +191,7 @@ class EmailMarketingController extends Controller
                         'sent_at' => $campaign->sent_at,
                         'open_rate' => $campaign->open_rate,
                         'click_rate' => $campaign->click_rate,
+                        'unsubscribe_rate' => $campaign->unsubscribe_rate,
                     ];
                 })->values(),
             ];
