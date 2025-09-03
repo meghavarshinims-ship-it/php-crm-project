@@ -51,7 +51,25 @@ class BusinessProfileController extends Controller
         $masterCompany->businessRegions()->sync($request->business_regions);
         $employee->update($request->getEmployeePayload());
         $tenantCompany->update($request->getCompanyPayload());
-        $tenantCompany->businessRegions()->sync($request->business_regions);
+
+        // 🔥 Handle pivot manually because of UUID
+        // First, clear old regions
+        \DB::connection('tenant')
+            ->table('company_business_region')
+            ->where('company_id', $tenantCompany->id)
+            ->delete();
+
+        // Then, insert the new ones
+        foreach ($request->business_regions as $regionId) {
+            \DB::connection('tenant')
+                ->table('company_business_region')
+                ->insert([
+                    'company_id' => (string) $tenantCompany->id, // UUID stored as string
+                    'business_region_id' => $regionId,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+        }
 
         $data = [
             "company" => new TenantCompanyResource($tenantCompany),
@@ -85,7 +103,7 @@ class BusinessProfileController extends Controller
         }
 
         unset($data["remove_logo"]);
-        
+
         $tenantCompany->update($data);
 
         $masterCompany->update([
