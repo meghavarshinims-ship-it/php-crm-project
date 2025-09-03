@@ -213,7 +213,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
     return Object.values(stageMap)
 }
 // Main Board
-export default function KanbanBoard({ type, data, pipelineData, opportunitiesData }: any) {
+export default function KanbanBoard({ type, data }: any) {
     const [loading, setLoading] = useState(true)
     const [openEditDialog, setOpenEditDialog] = useState(false)
     const [columns, setColumns] = useState<Column[]>([
@@ -251,7 +251,7 @@ export default function KanbanBoard({ type, data, pipelineData, opportunitiesDat
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
-                const response = await getOpportunityStages(pipelineData.id);
+                const response = await getOpportunityStages(selectedPipeline);
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
@@ -264,7 +264,7 @@ export default function KanbanBoard({ type, data, pipelineData, opportunitiesDat
             }
         }
         fetchAllStages()
-    }, [data])
+    }, [data, selectedPipeline])
 
     useMemo(() => {
         const fetchAllStages = async () => {
@@ -406,7 +406,7 @@ export default function KanbanBoard({ type, data, pipelineData, opportunitiesDat
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} opportunitiesData={opportunitiesData} pipelineData={pipelineData} />
+            <TableToolbar selectedRowsData={{}} type={type} setSearchedValue={() => { }} />
             <div className="flex gap-4 p-6 overflow-x-auto">
                 {columns.map((col) => (
                     <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
