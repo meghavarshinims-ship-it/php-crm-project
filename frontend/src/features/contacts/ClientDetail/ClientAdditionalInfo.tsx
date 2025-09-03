@@ -18,7 +18,7 @@ import {
     UploadIcon
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
-import { getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, sendMessage } from "@/api/contact";
+import { getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -33,60 +33,65 @@ import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
+import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
 import { format, isToday, isYesterday } from "date-fns";
 import { cn } from "@/lib/utils";
 // import MediaPreview from "./dialogs/MediaPreview";
 
-const mockCalls = [
-    {
-        number: "(251) 555-0192",
-        type: "Personal No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(939) 555-0192",
-        type: "Work No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(334) 555-0192",
-        type: "Work No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(808) 555-0192",
-        type: "Personal No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(334) 555-0192",
-        type: "Work No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(808) 555-0192",
-        type: "Personal No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(334) 555-0192",
-        type: "Work No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-    {
-        number: "(808) 555-0192",
-        type: "Personal No",
-        date: "Jan 11, 2025 4:07 am",
-        duration: "10:25",
-    },
-]
+
+type CallRecord = {
+    id: number;
+    contact: {
+        phone_no: string | null;
+    };
+    formatted_created_at: string;
+    formatted_duration: string;
+};
+
+type TransformedCall = {
+    id: string;
+    number: string;
+    type: string;
+    date: string;
+    duration: string;
+};
+
+function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
+    return rawData.reduce((acc, item) => {
+        // Convert formatted_created_at into Date object
+        const dateObj = new Date(item.formatted_created_at);
+
+        // Group key like "Sep, 2025"
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        });
+
+        // Format date like "Sep 02, 2025"
+        const formattedDate = dateObj.toLocaleString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+        });
+
+        // Build transformed call object
+        const call: TransformedCall = {
+            id: String(item.id),
+            number: item.contact?.phone_no || "",
+            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
+            date: formattedDate,
+            duration: item.formatted_duration,
+        };
+
+        // Push into grouped object
+        if (!acc[monthYear]) {
+            acc[monthYear] = [];
+        }
+        acc[monthYear].push(call);
+
+        return acc;
+    }, {} as Record<string, TransformedCall[]>);
+}
 
 type CallCardProps = {
     number: string;
@@ -218,7 +223,7 @@ function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
 
                         const showDate = dateLabel !== lastDate;
                         lastDate = dateLabel;
-                            return (
+                        return (
                             <div key={msg.id} className="space-y-2">
                                 {showDate && (
                                     <div className="flex justify-center text-xs text-gray-400 my-2">
@@ -1089,10 +1094,13 @@ type IconConfig = {
 
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
-    const [showTextChat, setShowTextChat] = useState(true);
+    const [showTextChat, setShowTextChat] = useState(true)
+    const [callLogsData, setCallLogsData] = useState<any>([])
+    const [contactDataById, setContactDataById] = useState<any>([])
     const [emailLogsData, setEmailLogsData] = useState([])
     const [messageLogsData, setMessageLogsData] = useState<any[]>([])
     const [notesData, setNotesData] = useState<any[]>([])
@@ -1102,10 +1110,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
     const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
     const [openConfirmDeleteDocument, setOpenConfirmDeleteDocument] = useState(false);
+    const [openConfirmDeleteCallLog, setOpenConfirmDeleteCallLog] = useState(false);
     const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0);
     const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
     const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0);
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
+    const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
+    const [openDialPopover, setOpenDialPopover] = useState(false);
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -1160,6 +1171,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "document", label: "Document", icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 
+    const fetchCallLogs = async () => {
+        try {
+            const response = await getCallLogs(contactId)
+            const data = transformCalls(response, contactDataById)
+            setCallLogsData(data)
+        } catch (error) {
+
+        }
+    }
 
     const fetchEmailLogs = async () => {
         try {
@@ -1204,10 +1224,27 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const fetchContactById = async () => {
         try {
             const response = await getContactById(contactId)
+            setContactDataById(response)
             const data = transformFiles(response.documents)
             setDocumentsData(data)
         } catch (error) {
             console.error('Error fetching contact:', error);
+        }
+    };
+
+    const handleMakeCall = async (toNumber: string,) => {
+        const request = {
+            contact_id: contactId,
+            to_number: toNumber,
+            record_call: true,
+            twiml_url: null
+        }
+        try {
+            await makeCall(request);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success('Call started successfully!', { duration: 3000 })
+        } catch (error) {
+            toast.error('Failed to start call!', { duration: 3000 })
         }
     };
 
@@ -1221,6 +1258,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         fetchAllNotes()
         fetchAllTasks()
         fetchContactById()
+        fetchCallLogs()
     }, [])
     useMemo(() => {
         fetchEmailLogs()
@@ -1232,6 +1270,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         fetchAllNotes()
         fetchAllTasks()
         fetchContactById()
+        fetchCallLogs()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
@@ -1273,7 +1312,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     ))}
                 </TabsList>
 
-                <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat"? "justify-between" : "justify-end")}>
+                <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat" ? "justify-between" : "justify-end")}>
                     {activeTab === "chat" ? (
                         <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
                     ) : (
@@ -1314,25 +1353,66 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             </Button>
                         </div>
                     ) : (
-                        !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => {
-                            if (rightButton.text !== 'Dial Now') {
-                                setShowCreationModel(true)
-                            }
-                        }}>
-                            {rightButton.type === "image" ? (
-                                <img
-                                    src={rightButton.icon as string}
-                                    alt={rightButton.text}
-                                    className="w-4 h-4 invert brightness-0 contrast-200"
-                                />
-                            ) : (
-                                rightButton.icon
-                            )}
-                            {rightButton.text}
-                        </Button> : (
-                            <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                Discard
-                            </Button>
+                        rightButton.text !== 'Dial Now' ? (
+                            !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => {
+                                if (rightButton.text === 'Dial Now') {
+                                    setOpenDialPopover(true)
+                                } else {
+                                    setShowCreationModel(true)
+                                }
+                            }}>
+                                {rightButton.type === "image" ? (
+                                    <img
+                                        src={rightButton.icon as string}
+                                        alt={rightButton.text}
+                                        className="w-4 h-4 invert brightness-0 contrast-200"
+                                    />
+                                ) : (
+                                    rightButton.icon
+                                )}
+                                {rightButton.text}
+                            </Button> : (
+                                <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
+                                    Discard
+                                </Button>
+                            )
+                        ) : (
+                            <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
+                                <PopoverTrigger asChild>
+                                    <Button className="bg-[#5d5bd4] text-white flex items-center gap-2">
+                                        {rightButton.type === "image" ? (
+                                            <img
+                                                src={rightButton.icon as string}
+                                                alt={rightButton.text}
+                                                className="w-4 h-4 invert brightness-0 contrast-200"
+                                            />
+                                        ) : (
+                                            rightButton.icon
+                                        )}
+                                        {rightButton.text}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" side="bottom" align="end">
+                                    <div className="flex flex-col gap-2">
+                                        <div
+                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                            onClick={() => handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))}
+                                        >
+                                            <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                                            <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
+                                        </div>
+                                        <hr className="mx-4 my-0" />
+                                        <div
+                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                            onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
+                                        >
+                                            <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                                            <span className="text-xs font-semibold">{contactDataById.office_no}</span>
+                                        </div>
+
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
                         )
                     )}
                 </div>
@@ -1343,22 +1423,39 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     msOverflowStyle: 'none',
                 }}>
                     <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
-                        <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4>
+                        {/* <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4> */}
 
-                        {mockCalls.length === 0 ? (
-                            <p>No call history found.</p>
+                        {callLogsData.length === 0 ? (
+                            <div className="text-center text-sm text-gray-500 py-6">
+                                No call history found.
+                            </div>
                         ) : (
-                            mockCalls.map((call, idx) => (
-                                <CallCard
-                                    key={idx}
-                                    number={call.number}
-                                    type={call.type}
-                                    date={call.date}
-                                    duration={call.duration}
-                                    onDelete={() => console.log("Delete", call.number)}
-                                />
+                            Object.entries(callLogsData).map(([month, logs]: any) => (
+                                <div key={month} className="space-y-3">
+                                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                                    {logs.length > 0 ? (
+                                        logs.map((call: any, idx: number) => (
+                                            <CallCard
+                                                key={idx}
+                                                number={call.number}
+                                                type={call.type}
+                                                date={call.date}
+                                                duration={call.duration}
+                                                onDelete={() =>{
+                                                    setDeleteCallLogId(call.id);
+                                                    setOpenConfirmDeleteCallLog(true);
+                                                }}
+                                            />
+                                        ))
+                                    ) : (
+                                        <div className="text-center text-sm text-gray-500">
+                                            No notes for this month
+                                        </div>
+                                    )}
+                                </div>
                             ))
                         )}
+                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">

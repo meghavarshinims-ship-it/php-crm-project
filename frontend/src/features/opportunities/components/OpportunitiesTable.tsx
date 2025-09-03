@@ -27,6 +27,7 @@ export default function OpportunitiesTable() {
     // const [opportunitiesData, setOpportunitiesData] = useState([]);
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+    // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);

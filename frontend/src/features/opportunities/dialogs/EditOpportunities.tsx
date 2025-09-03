@@ -996,6 +996,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [opportunityData, setOpportunityData] = useState<any>(null);
 
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
 
     const fetchAllNotes = async () => {
         try {
@@ -1045,7 +1046,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[925px] border-none h-auto rounded-3xl">
                 <DialogHeader>
-                    <DialogTitle>Edit Hexagon ITs</DialogTitle>
+                    <DialogTitle>{'Edit' + selectedPipeline}</DialogTitle>
                 </DialogHeader>
                 <div className="rounded-xl p-2 h-full min-h-[365px] flex flex-col">
                     <Tabs onValueChange={(value) => {
@@ -1198,6 +1199,60 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
                             </TabsContent>
                             <TabsContent value="notes" className="flex flex-col gap-4 h-full w-full">
+                                <div className="flex items-center justify-between m-2">
+                                    <div className="relative">
+                                        <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchNotes} onChange={(e) => setSearchNotes(e.target.value)} />
+                                        {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
+                                    </div>
+                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                        <img
+                                            src={"/images/ClientInfoIcons/notes.svg"}
+                                            alt={"Add Notes"}
+                                            className="w-4 h-4 invert brightness-0 contrast-200"
+                                        />
+                                        Add Notes
+                                    </Button>) : (
+                                        <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
+                                            Discard
+                                        </Button>)}
+                                </div>
+                                <div className="flex-1  pr-1" >
+                                    <div className="flex flex-col gap-4">
+                                        {showCreationModel && <CreationModel mode={activeTab} />}
+                                        <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
+                                            {Object.keys(notesData).length === 0 ? (
+                                                <div className="text-center text-sm text-gray-500 py-6">
+                                                    No notes available
+                                                </div>
+                                            ) : (
+                                                Object.entries(notesData).map(([month, notes]) => (
+                                                    <div key={month} className="space-y-3">
+                                                        <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                                                        {notes.length > 0 ? (
+                                                            notes.map((note: any) => (
+                                                                <NoteCard
+                                                                    key={note.id}
+                                                                    {...note}
+                                                                    onDelete={() => {
+                                                                        setDeleteNotesId(note.id);
+                                                                        setOpenConfirmDeleteNotes(true);
+                                                                    }}
+                                                                />
+                                                            ))
+                                                        ) : (
+                                                            <div className="text-center text-sm text-gray-500">
+                                                                No notes for this month
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
+                            </TabsContent>
+                            <TabsContent value="calls" className="flex flex-col gap-4 h-full w-full">
                                 <div className="flex items-center justify-between m-2">
                                     <div className="relative">
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchNotes} onChange={(e) => setSearchNotes(e.target.value)} />

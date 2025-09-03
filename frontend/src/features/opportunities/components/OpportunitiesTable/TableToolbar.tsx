@@ -92,9 +92,12 @@ const TableToolbar = ({ selectedRowsData, type, pipelineData, opportunitiesData 
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
-                    <Button variant="outline">
-                        <Search className="w-[24px] h-[24px] text-muted-foreground" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={() => setShowSearchBar(!showSearchBar)}>
+                            <Search className="w-[24px] h-[24px] text-muted-foreground" />
+                        </Button>
+                        {showSearchBar && <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />}
+                    </div>
                     <div className="flex gap-2 items-center">
                         <Select onValueChange={(value) => {
                             handlePipelineChange(value, setSelectedPipeline);

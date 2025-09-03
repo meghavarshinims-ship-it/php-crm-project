@@ -238,7 +238,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                                     value = handleInputTrim ? handleInputTrim(value) : value.trimStart();
 
                                     const digitsOnly = value.replace(/\D/g, "").slice(0, 10); // limit to 10 digits
-                                    field.onChange(digitsOnly); // store only raw digits
+                                    field.onChange(formatPhoneNumber(digitsOnly)); // store only raw digits
                                 }}
                                 className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
                             />
@@ -632,8 +632,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                 // Prefill form fields
                 form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
-                form.setValue('personalNo', contact.phone_no || '');
-                form.setValue('workNo', contact.home_phone_no || '');
+                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('personalEmail', contact.email || '');
                 form.setValue('workEmail', contact.business_email || '');
                 form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
@@ -756,8 +756,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('first_name', contact.first_name || '');
                 form.setValue('last_name', contact.last_name || '');
                 form.setValue('email', contact.email || '');
-                form.setValue('phone_no', contact.phone_no || '');
-                form.setValue('office_no', contact.office_no || '');
+                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('home_phone_no', contact.home_phone_no || '');
                 form.setValue('status', contact.status || '');
 
@@ -1047,8 +1047,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         >
                             <FormInput control={form.control} name="username" label="User Name" placeholder="Enter User Name" />
                             <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} />
-                            <PhoneInput control={form.control} name="personalNo" label="Personal No" placeholder="Enter Mobile No" />
-                            <PhoneInput control={form.control} name="workNo" label="Work No" placeholder="Enter Mobile No" />
+                            <PhoneInput control={form.control} name="phone_no" label="Personal No" placeholder="Enter Mobile No" />
+                            <PhoneInput control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" />
 
                             <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
                             <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />

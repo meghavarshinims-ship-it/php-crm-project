@@ -378,6 +378,7 @@ export default function KanbanBoard({ type, data, pipelineData, opportunitiesDat
                             let properData = structuredClone(draggedOppData);
                             properData.opportunity_stage_id = targetCol.id;
                             properData["_method"] = "PUT";
+                            delete properData.tags
 
                             const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name;
                             if (!draggedDeal || sourceColumnId === targetColumnId) {

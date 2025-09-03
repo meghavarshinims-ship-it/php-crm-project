@@ -8,6 +8,7 @@ import { AlertCircle, Trash2 } from "lucide-react"
 import { CreatePiplines } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { AxiosError } from "axios"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 type Stage = {
     id: number
@@ -18,6 +19,8 @@ type Stage = {
 }
 
 export function AddPipelineDialog() {
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [open, setOpen] = useState(false)
     const [pipelineName, setPipelineName] = useState("")
     const [stages, setStages] = useState<Stage[]>([
@@ -88,6 +91,7 @@ export function AddPipelineDialog() {
             ]);
             setVisibleFunnel(true);
             setVisiblePie(false);
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Pipeline added successfully", { duration: 3000 })
         } catch (error) {
             const err = error as AxiosError<any>;
