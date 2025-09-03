@@ -77,3 +77,13 @@ export const downloadOpportunity = async (body: any, config?: any) => {
   const { data } = await axios.post(`${API_URL}/export-opportunities`, body, config)
   return data
 }
+
+export const reorderOpportunity = async (body: any) => {
+  const { data } = await axios.post(`${API_URL}/opportunities-reorder`, body)
+  return data.data
+}
+
+export const getPipelinesById = async (id: number) => {
+  const { data } = await axios.get(`${API_URL}/piplines/${id}`);
+  return data.data;
+};

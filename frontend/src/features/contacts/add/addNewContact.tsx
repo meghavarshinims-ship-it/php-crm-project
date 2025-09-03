@@ -360,7 +360,7 @@ function AddContact(): React.ReactElement {
           .filter((msg): msg is string => typeof msg === 'string');
 
         if (messages.length > 0) {
-          messages.forEach((msg) => toast.error(`${msg}`));
+          messages.forEach((msg) => toast.error(`${msg}`, { duration: 3000 }));
         } else {
           toast.error(`${responseMessage}`, { duration: 3000 });
         }

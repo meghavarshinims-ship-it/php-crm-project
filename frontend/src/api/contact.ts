@@ -235,3 +235,19 @@ export const deleteDocument = async (id: number, body: any) => {
   });
   return data.data;
 };
+
+// -- Calls
+export const getCallLogs = async (body: any) => {
+  const { data } = await axios.get(`${API_URL}/calls`, body)
+  return data.data
+}
+
+export const makeCall = async (body: any) => {
+  const { data } = await axios.post(`${API_URL}/calls/make`, body)
+  return data.data
+}
+
+export const deleteCallLog = async (id: number) => {
+  const { data } = await axios.delete(`${API_URL}/calls/${id}`)
+  return data.data
+}

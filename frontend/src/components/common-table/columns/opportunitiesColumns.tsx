@@ -72,7 +72,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Contact',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Contact
@@ -85,7 +85,7 @@ export const getOpportunitiesColumns = ({
                 const colorIndex = contact?.id % fallBackColorClasses.length;
 
                 return (
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-2 min-w-[100px] w-auto'>
                         <Avatar className='w-6 h-6'>
                             <AvatarImage src={opportunity?.contact?.profile} />
                             {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
@@ -102,7 +102,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Stage',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Stage
@@ -110,14 +110,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunityStage.name}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunityStage.name}</div>
             ),
         },
         {
             accessorKey: 'IndustryType',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Industry Type
@@ -125,14 +125,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.industryType?.name || '-'}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.industryType?.name || '-'}</div>
             ),
         },
         {
             accessorKey: 'Status',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Status
@@ -140,14 +140,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunityStatus.status}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunityStatus?.status}</div>
             ),
         },
         {
             accessorKey: 'Opportunity Value',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Opportunity Value
@@ -155,16 +155,16 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunity_value}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunity_value}</div>
             ),
         },
         {
             accessorKey: 'Opportunity Owner',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 min-w-[100px] w-auto">
                         Opportunity Owner
                     </div>
                 </div>
@@ -184,7 +184,7 @@ export const getOpportunitiesColumns = ({
                                 {opportunity.first_name.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="font-semibold text-[#64676E]">{opportunity.first_name + " " + opportunity.last_name}</div>
+                        <div className="font-semibold text-[#64676E]">{opportunity?.first_name || '' + " " + opportunity?.last_name || ''}</div>
                     </div>
                 )
             },

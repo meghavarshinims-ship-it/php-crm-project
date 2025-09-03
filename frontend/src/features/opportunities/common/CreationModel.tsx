@@ -7,25 +7,26 @@ import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import {addNotes, addTask } from "@/api/contact";
-import { useContactStore } from "@/stores/contactStore";
 import { toast } from 'sonner'
 import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 
 
 const NotesModel = ({ opportunity_id }: { opportunity_id: number }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
         try {
             await addNotes({ opportunity_id, note })
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -77,8 +78,8 @@ const TaskModel = ({ opportunity_id, profileData }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
 
@@ -102,7 +103,7 @@ const TaskModel = ({ opportunity_id, profileData }: TaskModelProps) => {
                 start_date: taskReq.start_date,
                 due_date: taskReq.due_date
             })
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
