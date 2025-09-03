@@ -65,7 +65,7 @@ class BusinessProfileController extends Controller
     {
         $tenantCompany = Company::first();
 
-        $masterCompany = MasterCompany::find($tenantCompany->id);
+        $masterCompany = MasterCompany::find($tenantCompany->company_id);
 
         $data = $request->validated();
 
