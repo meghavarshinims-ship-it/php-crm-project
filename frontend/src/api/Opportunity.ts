@@ -52,6 +52,21 @@ export const getPipelines = async () => {
   const { data } = await axios.get(`${API_URL}/piplines`);
   return data.data;
 };
+export const getByIdPipelines = async (id: number | string) => {
+  const { data } = await axios.get(`${API_URL}/piplines/${id}`);
+  return data.data;
+};
+
+export const updatePipeline = async (id: number | string, payload: any) => {
+  const { data } = await axios.put(`${API_URL}/piplines/${id}`, payload);
+  return data;
+};
+export const DeletePipeline = async (id: number | string, payload: any) => {
+  const { data } = await axios.delete(`${API_URL}/opportunity-stages/${id}`, {
+    data: payload,
+  });
+  return data;
+};
 
 export const getIndustryTypes = async () => {
   const { data } = await axios.get(`${API_URL}/industry-types`);
@@ -62,6 +77,19 @@ export const getEmployees = async () => {
   const { data } = await axios.get(`${API_URL}/employees`);
   return data.data;
 };
+export const getFollowUps = async () => {
+  const { data } = await axios.get(`${API_URL}/follow-ups`);
+  return data.data;
+};
+export const getInterested = async () => {
+  const { data } = await axios.get(`${API_URL}/interested`);
+  return data.data;
+};
+export const getIndustries = async () => {
+  const { data } = await axios.get(`${API_URL}/industries`);
+  return data.data;
+};
+
 
 export const CreatePiplines = async (payload: any) => {
   try {

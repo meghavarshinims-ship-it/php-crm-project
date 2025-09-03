@@ -3,6 +3,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { PencilLine, Trash2 } from 'lucide-react'
+import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
+import { useState } from 'react'
+import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 
 const fallBackColorClasses = [
     'bg-[#7474CF] text-white',
@@ -48,7 +51,7 @@ export const getOpportunitiesColumns = ({
                         <Checkbox
                             checked={!!selectedRows[opportunity.id]}
                             // onCheckedChange={(e) => toggleRow(e, opportunity)}
-                            onClick={(e) => {e.stopPropagation(); toggleRow(e, opportunity)}}
+                            onClick={(e) => { e.stopPropagation(); toggleRow(e, opportunity) }}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>
@@ -110,7 +113,7 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunityStage.name}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original?.opportunityStage?.name}</div>
             ),
         },
         {
@@ -275,7 +278,7 @@ export const getPipelineColumns = ({
                         <Checkbox
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
-                            onClick={(e) => {e.stopPropagation(); toggleRow(e, pipeline)}}
+                            onClick={(e) => { e.stopPropagation(); toggleRow(e, pipeline) }}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>
@@ -308,10 +311,36 @@ export const getPipelineColumns = ({
             ),
             cell: ({ row }) => {
                 const pipeline = row.original
+                const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
+                const [selectedPipelineToDelete, setSelectedPipelineToDelete] = useState<Pipeline | null>(null);
+                const openDeleteDialog = () => {
+                    setSelectedPipelineToDelete(pipeline);
+                    setIsDeleteDialogOpen(true);
+                };
+
                 return (
                     <div className='flex items-center gap-4'>
-                        <PencilLine className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { console.log(pipeline) }} />
-                        <Trash2 className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { }} />
+                        <AddPipelineDialog
+                            isEdit={true}
+                            editData={pipeline}
+                            trigger={
+                                <PencilLine
+                                    className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-blue-600 transition-colors'
+                                />
+                            }
+                        />
+                        <Trash2
+                            className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
+                            onClick={openDeleteDialog}
+                        />
+                        <DeletePipline
+                            isOpen={isDeleteDialogOpen}
+                            onOpenChange={setIsDeleteDialogOpen}
+                            pipeline={selectedPipelineToDelete}
+                            onDeleteSuccess={() => {
+                                setIsDeleteDialogOpen(false);
+                            }}
+                        />
                     </div>
                 )
             },
