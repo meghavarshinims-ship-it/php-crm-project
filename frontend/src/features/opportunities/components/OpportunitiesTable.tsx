@@ -61,43 +61,6 @@ export default function OpportunitiesTable() {
         fetchData();
     }, [isAnyThingChangedInOpportunities]);
 
-
-    // const fetchContacts = async (obj?: any) => {
-    //     try {
-    //         const response = await getContacts(obj)
-    //         if (Array.isArray(response)) {
-    //             const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-    //             setContactData(data)
-    //         }
-    //     } catch (error) {
-    //         console.log('Error fetching contacts:', error)
-    //     }
-    // }
-
-    // useEffect(() => {
-    //     if (selectedFilters?.label === 'Change Status') return
-    //     if (selectedFilters === null && selectedStatus !== null) {
-    //         fetchContacts()
-    //     } else {
-    //         const paramsName = getParams(selectedFilters?.label || '', selectedFilters?.value[0] || '');
-    //         const selectedValue = Array.isArray(selectedFilters?.value)
-    //             ? selectedFilters.value.join(',')
-    //             : selectedFilters?.value
-
-    //         fetchContacts({ [paramsName]: selectedValue });
-    //     }
-    // }, [selectedFilters, selectedStatus])
-
-    // useEffect(() => {
-    //     if (!selectedRows || contactData.length < 0) return
-    //     const selectedContacts = contactData.filter((contact) => selectedRows[contact.id]);
-    //     setSelectedRowsState(selectedContacts);
-    // }, [selectedRows, contactData]);
-
-    // useEffect(() => {
-    //   fetchContacts()
-    // }, [])
-
     return (
         <>
             <div className='flex justify-between items-center'>

@@ -1994,14 +1994,12 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [openConfirmDeleteCallLog, setOpenConfirmDeleteCallLog] = useState(false);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
-    // const [pipelineData, setPipelineData] = useState<any[]>([]);
 
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
-    // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
 
     const fetchAllNotes = async () => {
         try {
+            if(id === undefined) return
             const response = await getNotes(id, "opportunity_id")
             const formattedData = transformNotes(response)
             setNotesData(formattedData)
@@ -2012,6 +2010,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllTasks = async () => {
         try {
+            if(id === undefined) return
             const response = await getTasks(id, "opportunity_id")
             const formattedData = transformTasks(response)
             const filteredTasks = formattedData.filter((task: any) => {
@@ -2028,14 +2027,6 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
         }
     }
-    // const fetchPipelinesById = async () => {
-    //     try {
-    //         const response = await getPipelinesById(selectedPipeline)
-    //         setPipelineData(response)
-    //     } catch (error) {
-    //         console.error('Error fetching pipelines:', error)
-    //     }
-    // }
     const handleMakeCall = async (toNumber: string,) => {
         const request = {
             contact_id: id,
@@ -2045,7 +2036,6 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
         }
         try {
             await makeCall(request);
-            // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success('Call started successfully!', { duration: 3000 })
         } catch (error) {
             toast.error('Failed to start call!', { duration: 3000 })
@@ -2054,6 +2044,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchCallLogs = async () => {
         try {
+            if(id === undefined) return
             const response = await getCallLogs(id)
             const data = transformCalls(response, opportunityData)
             setCallLogsData(data)
@@ -2063,6 +2054,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     }
     const fetchEmailLogs = async () => {
         try {
+            if(id === undefined) return
             const response = await getMailLogs(id)
             const data = groupEmailsByMonth(response)
             setEmailLogsData(data)
@@ -2073,6 +2065,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchMessagesLogs = async (type?: any) => {
         try {
+            if(id === undefined) return
             const response = await getMessagesLogs(id, type)
             const data = formateMessageLog(response)
             setMessageLogsData(data)
@@ -2102,23 +2095,10 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
             fetchMessagesLogs("WHATSAPP")
         }
     }, [showTextChat, isAnyThingChangedInOpportunities])
-    // useMemo(() => {
-    //     fetchAllNotes()
-    //     fetchAllTasks()
-    //     fetchCallLogs()
-    //     fetchEmailLogs()
-    //     if (showTextChat) {
-    //         fetchMessagesLogs("SMS")
-    //     } else {
-    //         fetchMessagesLogs("WHATSAPP")
-    //     }
-    // }, [isAnyThingChangedInOpportunities, showTextChat])
 
     useEffect(() => {
         if (id && open) {
             getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
-            // fetchPipelinesById()
-
         }
     }, [id, open]);
 

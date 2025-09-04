@@ -3,12 +3,12 @@ import { Contact } from '@/types/contact'
 
 // const API_URL = 'http://localhost/crm/backend/public/api/v1' //For development
 // const API_URL = 'https://api.archesconstructioncrm.com/api/v1' //For production
-const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
+// const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
 // Add Contact page 
 
 export const getContacts = async (params?: Record<string, string> | URLSearchParams): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts`, {
+  const { data } = await axios.get<{ data: Contact[] }>(`/contacts`, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -18,7 +18,7 @@ export const getContacts = async (params?: Record<string, string> | URLSearchPar
 }
 
 export const getContactsMetaData = async () => {
-  const { data } = await axios.get<{ meta: any, links: any }>(`${API_URL}/contacts`)
+  const { data } = await axios.get<{ meta: any, links: any }>(`/contacts`)
   return {
     'meta': data.meta,
     'links': data.links
@@ -26,12 +26,12 @@ export const getContactsMetaData = async () => {
 }
 
 export const getContactById = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/contacts/${id}`);
+  const { data } = await axios.get(`/contacts/${id}`);
   return data.data;
 }
 
 export const updateContactsBId = async (payload: any, id: number) => {
-  const { data } = await axios.put(`${API_URL}/contacts/${id}`, payload, {
+  const { data } = await axios.put(`/contacts/${id}`, payload, {
     headers: {
       "Content-Type": "application/json",
     },
@@ -40,109 +40,109 @@ export const updateContactsBId = async (payload: any, id: number) => {
 }
 
 export const getHomeRequirements = async () => {
-  const { data } = await axios.get(`${API_URL}/home-requirements`);
+  const { data } = await axios.get(`/home-requirements`);
   return data.data;
 }
 
 export const getContactsByPage = async (page: number): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`${API_URL}/contacts?page=${page}`)
+  const { data } = await axios.get<{ data: Contact[] }>(`/contacts?page=${page}`)
   return data.data
 }
 
 export const createContact = async (formData: FormData): Promise<Contact> => {
-  const { data } = await axios.post<{ data: Contact }>(`${API_URL}/contacts`, formData)
+  const { data } = await axios.post<{ data: Contact }>(`/contacts`, formData)
   return data.data
 }
 
 export const getCountries = async () => {
-  const { data } = await axios.get(`${API_URL}/countries`)
+  const { data } = await axios.get(`/countries`)
   return data.data
 }
 
 export const getStatesByCountry = async (countryId: number) => {
-  const { data } = await axios.get(`${API_URL}/states/${countryId}`)
+  const { data } = await axios.get(`/states/${countryId}`)
   return data.data
 }
 
 export const getCitiesByState = async (stateId: number) => {
-  const { data } = await axios.get(`${API_URL}/cities/${stateId}`)
+  const { data } = await axios.get(`/cities/${stateId}`)
   return data.data
 }
 
 export const getPriceRanges = async () => {
-  const { data } = await axios.get(`${API_URL}/price-ranges`)
+  const { data } = await axios.get(`/price-ranges`)
   return data.data
 }
 
 export const getCommunities = async () => {
-  const { data } = await axios.get(`${API_URL}/communities`)
+  const { data } = await axios.get(`/communities`)
   return data.data
 }
 
 export const getRegions = async () => {
-  const { data } = await axios.get(`${API_URL}/regions`)
+  const { data } = await axios.get(`/regions`)
   return data.data
 }
 
 export const getTags = async () => {
-  const { data } = await axios.get(`${API_URL}/tags`)
+  const { data } = await axios.get(`/tags`)
   return data.data
 }
 
 export const getHomeDesigns = async () => {
-  const { data } = await axios.get(`${API_URL}/home-designs`)
+  const { data } = await axios.get(`/home-designs`)
   return data.data
 }
 
 export const getRealtors = async () => {
-  const { data } = await axios.get(`${API_URL}/realtors`)
+  const { data } = await axios.get(`/realtors`)
   return data.data
 }
 
 export const getRelationships = async () => {
-  const { data } = await axios.get(`${API_URL}/relationships`)
+  const { data } = await axios.get(`/relationships`)
   return data.data
 }
 
 // Contact Table
 
 export const changeStatus = async (body: { status: string, ids: number[] }) => {
-  const { data } = await axios.post(`${API_URL}/contacts-status`, body)
+  const { data } = await axios.post(`/contacts-status`, body)
   return data.data
 }
 
 export const getPriorities = async () => {
-  const { data } = await axios.get(`${API_URL}/priorities`)
+  const { data } = await axios.get(`/priorities`)
   return data.data
 }
 
 export const createTag = async (name: string) => {
-  const { data } = await axios.post(`${API_URL}/tags`, { name })
+  const { data } = await axios.post(`/tags`, { name })
   return data.data
 }
 
 export const updateContact = async (id: number, body: any) => {
-  const { data } = await axios.put(`${API_URL}/contacts/${id}`, body)
+  const { data } = await axios.put(`/contacts/${id}`, body)
   return data.data
 }
 
 export const updateContactTags = async (body: any, url: string = 'contacts-tags') => {
-  const { data } = await axios.post(`${API_URL}/${url}`, body);
+  const { data } = await axios.post(`/${url}`, body);
   return data.data;
 }
 
 export const deleteContacts = async (body: { ids: number[] }) => {
-  const { data } = await axios.post(`${API_URL}/delete-contacts`, body);
+  const { data } = await axios.post(`/delete-contacts`, body);
   return data.data;
 }
 
 export const downloadContacts = async (body: any, config?: any) => {
-  const { data } = await axios.post(`${API_URL}/export-contacts`, body, config)
+  const { data } = await axios.post(`/export-contacts`, body, config)
   return data
 }
 
 export const uploadContacts = async (formData: FormData) => {
-  const { data } = await axios.post(`${API_URL}/import-contacts`, formData)
+  const { data } = await axios.post(`/import-contacts`, formData)
   return data
 }
 
@@ -150,87 +150,87 @@ export const uploadContacts = async (formData: FormData) => {
 
 // -- Appointment
 export const addAppointment = async (body: any) => {
-  const { data } = await axios.post(`${API_URL}/appointments`, body)
+  const { data } = await axios.post(`/appointments`, body)
   return data.data
 }
 
 export const getAppointments = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/appointments?contact_id=${id}`)
+  const { data } = await axios.get(`/appointments?contact_id=${id}`)
   return data.data
 }
 
 export const getRecentActivities = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/activities/${id}`)
+  const { data } = await axios.get(`/activities/${id}`)
   return data.data
 }
 
 // -- Email
 export const sendMail = async (formData: any) => {
-  const { data } = await axios.post(`${API_URL}/email-logs`, formData)
+  const { data } = await axios.post(`/email-logs`, formData)
   return data.data
 }
 
 export const getMailLogs = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/email-logs?contact_id=${id}`)
+  const { data } = await axios.get(`/email-logs?contact_id=${id}`)
   return data.data
 }
 
 export const deleteMailLog = async (id: number) => {
-  const { data } = await axios.delete(`${API_URL}/email-logs/${id}`)
+  const { data } = await axios.delete(`/email-logs/${id}`)
   return data.data
 }
 
 // -- Message
 export const getMessagesLogs = async (id: number, type: string) => {
-  const { data } = await axios.get(`${API_URL}/message-logs/${id}?type=${type}`)
+  const { data } = await axios.get(`/message-logs/${id}?type=${type}`)
   return data.data
 }
 
 export const sendMessage = async (body: any) => {
-  const { data } = await axios.post(`${API_URL}/message-log`, body)
+  const { data } = await axios.post(`/message-log`, body)
   return data.data
 }
 
 // -- Notes
 export const addNotes = async (body: any) => {
-  const { data } = await axios.post(`${API_URL}/notes`, body)
+  const { data } = await axios.post(`/notes`, body)
   return data.data
 }
 
 export const getNotes = async (id: number, id_type: string) => {
-  const { data } = await axios.get(`${API_URL}/notes?${id_type}=${id}`)
+  const { data } = await axios.get(`/notes?${id_type}=${id}`)
   return data.data
 }
 
 export const deleteNote = async (id: number) => {
-  const { data } = await axios.delete(`${API_URL}/notes/${id}`)
+  const { data } = await axios.delete(`/notes/${id}`)
   return data.data
 }
 
 // -- Task
 export const addTask = async (body: any) => {
-  const { data } = await axios.post(`${API_URL}/tasks`, body)
+  const { data } = await axios.post(`/tasks`, body)
   return data.data
 }
 
 export const getTasks = async (id: number, id_type: string) => {
-  const { data } = await axios.get(`${API_URL}/tasks?${id_type}=${id}`)
+  const { data } = await axios.get(`/tasks?${id_type}=${id}`)
   return data.data
 }
 
 export const deleteTask = async (id: number) => {
-  const { data } = await axios.delete(`${API_URL}/tasks/${id}`)
+  const { data } = await axios.delete(`/tasks/${id}`)
   return data.data
 }
 
 // -- Document
 export const addDocument = async (body: any, id: number) => {
-  const { data } = await axios.post(`${API_URL}/contact-documents/${id}`, body)
+  const { data } = await axios.post(`/contact-documents/${id}`, body)
   return data.data
 }
 
 export const deleteDocument = async (id: number, body: any) => {
-  const { data } = await axios.delete(`${API_URL}/contact-documents/${id}`, {
+  const { data } = await axios.delete(`/contact-documents/${id}`, {
     data: body,
   });
   return data.data;
@@ -238,16 +238,16 @@ export const deleteDocument = async (id: number, body: any) => {
 
 // -- Calls
 export const getCallLogs = async (body: any) => {
-  const { data } = await axios.get(`${API_URL}/calls`, body)
+  const { data } = await axios.get(`/calls`, body)
   return data.data
 }
 
 export const makeCall = async (body: any) => {
-  const { data } = await axios.post(`${API_URL}/calls/make`, body)
+  const { data } = await axios.post(`/calls/make`, body)
   return data.data
 }
 
 export const deleteCallLog = async (id: number) => {
-  const { data } = await axios.delete(`${API_URL}/calls/${id}`)
+  const { data } = await axios.delete(`/calls/${id}`)
   return data.data
 }
