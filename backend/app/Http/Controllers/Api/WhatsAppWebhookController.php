@@ -52,7 +52,7 @@ class WhatsAppWebhookController extends Controller
         // $payload = json_encode($body);
 
         // $appSecret = config('services.meta.app_secret');
-        // //$signature = 'sha256=' . hash_hmac('sha256', $payload, $appSecret);
+       
         // $signature = 'sha256=' . hash_hmac('sha256', $request->getContent(), $appSecret);
 
         // echo "Use this signature in x-hub-signature-256 header:\n";
@@ -72,6 +72,8 @@ class WhatsAppWebhookController extends Controller
                 foreach ($body['entry'] as $entry) {
                     $this->processWebhookEntry($entry);
                 }
+            }elseif (isset($body['field']) && $body['field'] === 'messages' && isset($body['value'])) {
+                $this->processMessageChange($body['value']);
             }
 
             return response()->json(['status' => 'success'], 200);
