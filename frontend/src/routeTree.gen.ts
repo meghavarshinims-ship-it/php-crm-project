@@ -46,6 +46,7 @@ import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$i
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
+import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
 import { Route as IdentifierClerkauthSignInImport } from './routes/$identifier/clerk/(auth)/sign-in'
@@ -277,6 +278,13 @@ const IdentifierAuthenticatedAppsIndexRoute =
   IdentifierAuthenticatedAppsIndexImport.update({
     id: '/apps/',
     path: '/apps/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedBusinessProfileIndexRoute =
+  IdentifierAuthenticatedBusinessProfileIndexImport.update({
+    id: '/Business-Profile/',
+    path: '/Business-Profile/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -583,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierClerkAuthenticatedUserManagementImport
       parentRoute: typeof IdentifierClerkAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/Business-Profile/': {
+      id: '/$identifier/_authenticated/Business-Profile/'
+      path: '/Business-Profile'
+      fullPath: '/$identifier/Business-Profile'
+      preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/apps/': {
       id: '/$identifier/_authenticated/apps/'
       path: '/apps'
@@ -698,6 +713,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedEmployeesAddRoute: typeof IdentifierAuthenticatedEmployeesAddRoute
+  IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -721,6 +737,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedEmployeesAddRoute:
       IdentifierAuthenticatedEmployeesAddRoute,
+    IdentifierAuthenticatedBusinessProfileIndexRoute:
+      IdentifierAuthenticatedBusinessProfileIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedChatsIndexRoute:
@@ -860,6 +878,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -902,6 +921,7 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -950,6 +970,7 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -997,6 +1018,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
+    | '/$identifier/Business-Profile'
     | '/$identifier/apps'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
@@ -1038,6 +1060,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
+    | '/$identifier/Business-Profile'
     | '/$identifier/apps'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
@@ -1084,6 +1107,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-in'
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
+    | '/$identifier/_authenticated/Business-Profile/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
@@ -1166,6 +1190,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/employees/add",
+        "/$identifier/_authenticated/Business-Profile/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
@@ -1310,6 +1335,10 @@ export const routeTree = rootRoute
     "/$identifier/clerk/_authenticated/user-management": {
       "filePath": "$identifier/clerk/_authenticated/user-management.tsx",
       "parent": "/$identifier/clerk/_authenticated"
+    },
+    "/$identifier/_authenticated/Business-Profile/": {
+      "filePath": "$identifier/_authenticated/Business-Profile/index.tsx",
+      "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/apps/": {
       "filePath": "$identifier/_authenticated/apps/index.tsx",

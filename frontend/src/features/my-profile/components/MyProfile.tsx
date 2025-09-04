@@ -4,11 +4,13 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAuth } from '@/context/AuthContext';
 import { useContactStore } from "@/stores/contactStore";
 import { calender, language, profile } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from 'sonner';
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -32,7 +34,7 @@ const MyProfile = () => {
     const [calendars, setCalendars] = useState<calender[]>([]);
     const [selectedCalendar, setSelectedCalendar] = useState<calender | null>(null);
     const [password, setPassword] = useState("");
-    const [profileData, setProfileData] = useState<profile | null>(null);
+    const [profileData, setProfileData] = useState<any | null>(null);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const page = useContactStore((state) => state.page)
@@ -42,6 +44,8 @@ const MyProfile = () => {
     const [languageAccordion, setLanguageAccordion] = useState<string | undefined>("");
     const [securityAccordion, setSecurityAccordion] = useState<string | undefined>("");
     const [signatureAccordion, setSignatureAccordion] = useState<string | undefined>("");
+    const { user } = useAuth()
+    const [loading, setLoading] = useState(false)
 
     const userData = localStorage.getItem('user_data') as any;
     const user_details = JSON.parse(userData);
@@ -49,23 +53,26 @@ const MyProfile = () => {
 
     useEffect(() => {
         const user_id = user_details?.id;
-        if (user_id) {
+        const user_role = user?.role;
+
+        if (user_role) {
             getLoginEmployee(user_id).then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
                 }
             });
         }
-
     }, []);
 
     const onUserDetails = (user_details: any) => {
         setProfileData(user_details);
-        setFirstName(user_details.first_name || "");
+        setFirstName(user_details.first_name || user_details.name || "");
         setLastName(user_details.last_name || "");
-        setEmail(user_details.personal_email || "");
-        setPhone(user_details.mobile_no || "");
-        settelePhone(user_details.work_phone_no || "");
+        setEmail(user_details.personal_email || user_details.work_email || "");
+        let formattedPhone = formatPhoneValue(user_details.mobile_no.toString());
+        setPhone(formattedPhone || "");
+        let formattedTelephone = formatPhoneValue(user_details.work_phone_no.toString());
+        settelePhone(formattedTelephone || "");
         setSelectedImage(user_details.profile_picture);
         setSignature(user_details.signature_description || "");
         setToggleSignatureEnabled(user_details.is_signature_enabled || false);
@@ -79,9 +86,6 @@ const MyProfile = () => {
         })
     }
 
-
-
-
     const getAllApis = async () => {
         getProfilePage(page).then((res) => {
             useContactStore.setState({ contacts: res as unknown as profile[] });
@@ -91,10 +95,10 @@ const MyProfile = () => {
             setLanguages(langs);
         });
 
-
         getAllCalendars().then((fetchedCalendars) => {
             setCalendars(fetchedCalendars);
         });
+
     }
 
 
@@ -105,6 +109,8 @@ const MyProfile = () => {
 
 
     const handleUpdateProfile = async () => {
+
+        setLoading(true)
         if (!profileData) {
             return;
         }
@@ -122,15 +128,15 @@ const MyProfile = () => {
         formData.append("mobile_no", phone);
         formData.append("work_phone_no", telephone);
 
-        if (selectedImage?.file) {
+        if (selectedImage.file) {
             formData.append("profile_picture", selectedImage.file);
             formData.append("remove_profile_picture", "0");
         } else if (selectedImage === null) {
-
             formData.append("remove_profile_picture", "1");
         } else {
             formData.append("remove_profile_picture", "0");
         }
+
         formData.append(
             "language_id",
             selectedLanguage?.id ? String(selectedLanguage.id) : ""
@@ -157,17 +163,23 @@ const MyProfile = () => {
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
 
+
         try {
             const updated = await updateProfile(formData);
-            onUserDetails(updated);
-            setIsChangingPassword(false)
-            setAccountAccordion('');
-            setLanguageAccordion('');
-            setSecurityAccordion('');
-            setSignatureAccordion('');
-        } catch (err: any) {
-            console.error("API Error:", err.response?.status, err.response?.data);
+            setProfileData(updated);
+            if (updated) {
+                toast.success('Business Profile Updated', {
+                    duration: 3000
+                })
+            }
 
+        } catch (err: any) {
+            toast.error('Failed to Update Business Profile', {
+                duration: 3000
+            })
+        }
+        finally {
+            setLoading(false)
         }
     };
 
@@ -188,7 +200,9 @@ const MyProfile = () => {
     };
 
     const handleRemove = () => {
-        setSelectedImage({ file: null, preview: null });
+        setProfileData((prev: any) => ({
+            ...prev,
+        }));
     };
 
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -199,51 +213,45 @@ const MyProfile = () => {
     };
 
 
+    const formatPhoneValue = (value: any) => {
+        // Remove all non-numeric characters
+        value = value.replace(/\D/g, '');
+
+        if (value.length > 10) value = value.slice(0, 10); // Limit to 10 digits
+
+        let formatted = value;
+        if (value.length > 6) {
+            // Format as (XXX) XXX-XXXX
+            formatted = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6)}`;
+        } else if (value.length > 3) {
+            // Format as (XXX) XXX
+            formatted = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+        } else if (value.length > 0) {
+            // Format as (XXX
+            formatted = `(${value}`;
+        }
+        // Check if the phone number is valid (length 10)
+
+        return formatted;
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.replace(/\D/g, "");
-
-        if (value.length > 10) value = value.slice(0, 10);
-        let formatted = value;
-        if (value.length > 6) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(
-                6
-            )}`;
-        } else if (value.length > 3) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3)}`;
-        } else if (value.length > 0) {
-            formatted = `(${value}`;
-        }
-
-        setPhone(formatted);
-        if (value.length !== 10 && value.length > 0) {
+        if (value.length != 10 && value.length > 0) {
             setPhoneError(true);
         } else {
             setPhoneError(false);
         }
+        setPhone(formatPhoneValue(value));
     };
     const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.replace(/\D/g, "");
-
-        if (value.length > 10) value = value.slice(0, 10);
-
-        let formatted = value;
-        if (value.length > 6) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(
-                6
-            )}`;
-        } else if (value.length > 3) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3)}`;
-        } else if (value.length > 0) {
-            formatted = `(${value}`;
-        }
-
-        settelePhone(formatted);
-        if (value.length !== 10 && value.length > 0) {
+        if (value.length != 10 && value.length > 0) {
             setTelePhoneError(true);
         } else {
             setTelePhoneError(false);
         }
+        settelePhone(formatPhoneValue(value));
     };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
@@ -329,7 +337,7 @@ const MyProfile = () => {
                 <AccordionItem value="account-details">
                     <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-base font-medium text-[#030712] font-['IBM_Plex_Sans']">Account details</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Account details</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
@@ -390,7 +398,7 @@ const MyProfile = () => {
                 <AccordionItem value="language-date">
                     <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-base font-medium text-[#030712] font-['IBM_Plex_Sans']">Language and Event Detail</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Language and Event Detail</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
@@ -454,7 +462,7 @@ const MyProfile = () => {
                 <AccordionItem value="security">
                     <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-base font-medium text-[#030712] font-['IBM_Plex_Sans']">Account Security</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Account Security</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
@@ -462,7 +470,7 @@ const MyProfile = () => {
                             {!currentPassword ? (
                                 <div className="flex justify-between items-center">
                                     <div className="relative w-full max-w-md">
-                                        <label className="block text-md font-medium text-[#030712] font-['IBM_Plex_Sans'] mb-1">
+                                        <label className="block text-sm font-medium text-[#030712] font-['IBM_Plex_Sans'] mb-1">
                                             Password
                                         </label>
                                         <div className="relative">
@@ -489,8 +497,11 @@ const MyProfile = () => {
                                     </div>
                                     <Button
                                         onClick={() => setIsChangingPassword(true)}
-                                        className="bg-[#F8FAFC] border text-[#64748B] h-10 ml-4 mt-4"
+                                        className="block text-sm font-medium text-[#030712] font-['IBM_Plex_Sans'] flex items-center gap-2 bg-[#F8FAFC] border text-[#64748B] h-10 ml-3 mt-4 
+                                                    hover:bg-[#F8FAFC] hover:text-[#64748B] hover:border 
+                                                    focus:outline-none active:bg-[#F8FAFC]"
                                     >
+                                        <Eye className="w-4 h-4" />
                                         Change Password
                                     </Button>
                                 </div>
@@ -602,7 +613,7 @@ const MyProfile = () => {
                 <AccordionItem value="signature">
                     <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-base font-medium text-[#030712] font-['IBM_Plex_Sans']">Signature</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Signature</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
@@ -653,17 +664,25 @@ const MyProfile = () => {
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
-
-            {/* Submit */}
+            {/* Update button with call */}
             <div className="mt-6 flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white px-6 py-3 text-sm rounded" onClick={handleUpdateProfile}>Update Profile</Button>
+                <Button className="bg-[#5D5BD4] text-white px-6 py-3 text-sm rounded" onClick={handleUpdateProfile}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Updating...
+                        </>
+                    ) : (
+                        'Update Profile'
+                    )}
+                </Button>
             </div>
         </div >
+
     );
 };
 
 export default MyProfile;
-
 
 
 

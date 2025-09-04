@@ -124,8 +124,14 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: "Settings",
-            url: `/${identifier}/coming-soon?page=settings`,
             icon: SettingsIcon,
+            items: [
+              {
+                title: "Business Profile",
+                url: `/${identifier}/business-profile`,
+                icon: AddEmployeeIcon,
+              },
+            ],
           },
         ],
       },

@@ -47,7 +47,6 @@ export function ProfileDropdown() {
   }
 
   const handleProfile = async () => {
-    console.log("Navigating to profile page...", identifier);
 
     try {
       navigate({ to: `/${identifier}/my-profile` })
@@ -59,8 +58,6 @@ export function ProfileDropdown() {
   if (!user) {
     return null
   }
-  // console.log("Rendering ProfileDropdown for user:", user);
-  // console.log("Rendering ProfileDropdown for role:", role);
 
   return (
     <DropdownMenu modal={false}>
@@ -101,20 +98,16 @@ export function ProfileDropdown() {
           {/* Commented out menu items */}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {user?.role?.name === 'Employee' && (
-          <>
-            <DropdownMenuItem
-              onClick={handleProfile}
-              className="text-dark-600 focus:text-dark-600 focus:bg-gray-50"
-            >
-              My Profile
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
 
-        )
+        <DropdownMenuItem
+          onClick={handleProfile}
+          className="text-dark-600 focus:text-dark-600 focus:bg-gray-50"
+        >
+          My Profile
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
 
-        }
+
         <DropdownMenuItem
           onClick={handleLogout}
           className="text-red-600 focus:text-red-600 focus:bg-red-50"
