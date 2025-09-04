@@ -21,9 +21,11 @@ import {
   ContactDetailsIcon,
   SiteIcon,
 } from '@/components/icons/custom-icons'
+import { useAuth } from '@/context/AuthContext'
 
 
 export function getSidebarData(identifier: any): SidebarData {
+  const { user } = useAuth()
   return {
     user: {
       name: 'satnaing',
@@ -126,11 +128,15 @@ export function getSidebarData(identifier: any): SidebarData {
             title: "Settings",
             icon: SettingsIcon,
             items: [
-              {
-                title: "Business Profile",
-                url: `/${identifier}/business-profile`,
-                icon: AddEmployeeIcon,
-              },
+              ...(user?.role === "super_admin" || user?.role?.name === "Super Administrator"
+                ? [
+                  {
+                    title: "Business Profile",
+                    url: `/${identifier}/business-profile`,
+                    icon: AddEmployeeIcon,
+                  },
+                ]
+                : []),
             ],
           },
         ],
