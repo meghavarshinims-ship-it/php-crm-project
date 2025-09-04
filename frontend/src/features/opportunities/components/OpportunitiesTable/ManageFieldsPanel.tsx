@@ -14,6 +14,10 @@ import { CSS } from "@dnd-kit/utilities"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { updateOpportunityTableReorder } from "@/api/Opportunity"
+import { toast } from "sonner"
+import { getOpportunitiesColumns } from "@/components/common-table/columns/opportunitiesColumns"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { Checkbox } from "@/components/ui/checkbox"
 
 // Field mapping for display names to API field names
 const FIELD_MAPPING: any = {
@@ -263,7 +267,27 @@ export function ManageFieldsPanel({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
                     <h2 className="text-lg font-semibold">Manage Fields</h2>
-                    <button onClick={() => setIsOpen(false)}>
+                    <button onClick={() => {
+                        setIsOpen(false); setSelectedFields(() => {
+                            if (currentFieldsConfig.length > 0) {
+                                return currentFieldsConfig
+                                    .filter(field => field.fields_in_table)
+                                    .sort((a, b) => a.order - b.order)
+                                    .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
+                            }
+                            return [
+                                "Opportunity Name",
+                                "Contact",
+                                "Stage",
+                                "Opportunity Value",
+                                "Status",
+                                "Opportunity Owner",
+                                "Tags",
+                                "Created On (+04)",
+                                "Updated On (+04)",
+                            ]
+                        })
+                    }}>
                         <X className="h-5 w-5" />
                     </button>
                 </div>
@@ -307,10 +331,9 @@ export function ManageFieldsPanel({
                                                 className="flex items-center gap-3 text-sm cursor-pointer hover:bg-gray-50 p-2 rounded-md transition-colors"
                                                 onClick={() => toggleField(field)}
                                             >
-                                                <Input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     // checked={selectedFields.includes(field)}
-                                                    onChange={() => toggleField(field)}
+                                                    onCheckedChange={() => toggleField(field)}
                                                     className="w-4 h-4"
                                                 />
                                                 {field}
@@ -325,7 +348,27 @@ export function ManageFieldsPanel({
 
                 {/* Footer */}
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-                    <Button variant="outline" onClick={() => setIsOpen(false)} className="px-8 py-6">
+                    <Button variant="outline" onClick={() => {
+                        setIsOpen(false); setSelectedFields(() => {
+                            if (currentFieldsConfig.length > 0) {
+                                return currentFieldsConfig
+                                    .filter(field => field.fields_in_table)
+                                    .sort((a, b) => a.order - b.order)
+                                    .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
+                            }
+                            return [
+                                "Opportunity Name",
+                                "Contact",
+                                "Stage",
+                                "Opportunity Value",
+                                "Status",
+                                "Opportunity Owner",
+                                "Tags",
+                                "Created On (+04)",
+                                "Updated On (+04)",
+                            ]
+                        })
+                    }} className="px-8 py-6">
                         Cancel
                     </Button>
                     <Button className="px-8 py-6" onClick={handleApply}>
@@ -341,40 +384,19 @@ export function ManageFieldsPanel({
 export function useFieldsConfiguration() {
     const [fieldsConfig, setFieldsConfig] = useState([])
     const [isLoading, setIsLoading] = useState(false)
+    const setReorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.setReorderedOpportunitiesTableHeaders)
 
     const updateFieldsConfiguration = async (requestData: any) => {
         setIsLoading(true)
-        // try {
-        //     const response = await fetch('/api/opportunities/fields', {
-        //         method: 'POST',
-        //         headers: {
-        //             'Content-Type': 'application/json',
-        //         },
-        //         body: JSON.stringify(requestData),
-        //     })
-
-        //     if (!response.ok) {
-        //         throw new Error(`HTTP error! status: ${response.status}`)
-        //     }
-
-        //     const result = await response.json()
-        //     setFieldsConfig(result.listing || requestData.listing)
-
-        //     // You can add success notification here
-        //     console.log('Fields configuration updated successfully!')
-
-        //     return result
-        // } catch (error) {
-        //     console.error('Error updating fields configuration:', error)
-        //     throw error
-        // } finally {
-        //     setIsLoading(false)
-        // }
         try {
             setIsLoading(false)
-            return await updateOpportunityTableReorder(requestData)
+            const response = await updateOpportunityTableReorder(requestData)
+            toast.success('Fields configuration updated successfully!', { duration: 3000 })
+            setFieldsConfig(response?.opportunity_listing_settings?.listing)
+            setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
+            return response?.opportunity_listing_settings?.listing
         } catch (error) {
-            
+
         }
     }
 
@@ -384,4 +406,50 @@ export function useFieldsConfiguration() {
         updateFieldsConfiguration,
         isLoading
     }
+}
+
+export function getOpportunitiesColumnsFromConfig(
+    baseProps: any,
+    fieldsConfig: any[] = []
+) {
+    const baseColumns = getOpportunitiesColumns(baseProps)
+
+    if (fieldsConfig.length === 0) {
+        return baseColumns
+    }
+
+    // Filter and sort columns based on configuration
+    const activeFields = fieldsConfig
+        .filter(field => field.fields_in_table)
+        .sort((a, b) => a.order - b.order)
+
+    // Map configuration to actual columns
+    return activeFields.map(fieldConfig => {
+        const displayName = REVERSE_FIELD_MAPPING[fieldConfig.field] || fieldConfig.field
+
+        // Find the matching base column
+        const baseColumn = baseColumns.find((col: any) =>
+            col.accessorKey === displayName ||
+            col.accessorKey === fieldConfig.field
+        )
+
+        if (baseColumn) {
+            return baseColumn
+        }
+
+        // Return a default column for unmapped fields
+        return {
+            accessorKey: fieldConfig.field,
+            header: () => (
+                <div className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto">
+                    {displayName}
+                </div>
+            ),
+            cell: ({ row }: any) => (
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">
+                    {row.original[fieldConfig.field] || '-'}
+                </div>
+            ),
+        }
+    })
 }

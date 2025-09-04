@@ -23,7 +23,7 @@ const apiKeyMap: Record<string, string> = {
     Owner: "owner_id",
     Followers: "follower_id",
     Status: "opportunity_status_id",
-    "Opportunity Source": "source",
+    "Opportunity Source": "opportunity_source",
     "Opportunity Value": "opportunity_value",
     "Last Stage Change Date": "last_stage_changed_at",
     "Last Status Change Date": "last_status_changed_at",

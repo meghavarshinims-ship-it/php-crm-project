@@ -6,6 +6,8 @@ interface OpportunitiesState {
     selectedPipeline: any
     isAnyThingChangedInOpportunities: boolean
     searchedValue: any
+    reorderedOpportunitiesTableHeaders: any
+    setReorderedOpportunitiesTableHeaders: (value: any) => void
     setSearchedValue: (value: any) => void
     setSelectedPipeline: (pipeline: any) => void
     setOpportunities: (opportunities: any[]) => void
@@ -18,6 +20,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>()((set) => ({
     pipelineData: [],
     selectedPipeline: null,
     searchedValue: '',
+    reorderedOpportunitiesTableHeaders: [],
+    setReorderedOpportunitiesTableHeaders: (value: any) => set({ reorderedOpportunitiesTableHeaders: value }),
     setSearchedValue: (value: any) => set({ searchedValue: value }),
     setSelectedPipeline: (pipeline: any) => set({ selectedPipeline: pipeline }),
     isAnyThingChangedInOpportunities: false,

@@ -16,6 +16,8 @@ import ExportImportDialog from "../../dialogs/ExportImportDialog"
 import React, { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Input } from "@/components/ui/input"
+import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
+import { toast } from "sonner"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -25,7 +27,6 @@ type TableToolbarProps = {
 }
 
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
-    console.log(value)
     setSelectedPipeline(value)
 }
 const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: TableToolbarProps) => {
@@ -35,15 +36,14 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+    const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    const { fieldsConfig, updateFieldsConfiguration } = useFieldsConfiguration()
+    const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
 
-    if (type === "pipeline" && pipelineData === undefined) {
+    if (isLoading) {
         return (
-            <div className="w-full p-4 text-muted-foreground text-sm text-center">
-                Loading pipeline data...
-            </div>
+            <CommonLoader message="Loading.." />
         )
     }
 
@@ -59,7 +59,10 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                         <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchPipelines} onChange={(e) => setSearchPipelines(e.target.value)} />
-                        <Button variant="outline" onClick={() => setSearchedValue({ name: searchPipelines })}>
+                        <Button variant="outline" onClick={() => {
+                            if (searchPipelines.length === 0) return toast.warning('Please enter search value', { duration: 2000 })
+                            setSearchedValue({ name: searchPipelines });
+                        }}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                     </div>
@@ -91,7 +94,10 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                         <Input placeholder="Search" className="text-muted-foreground w-[200px]" value={searchOpportunities} onChange={(e) => setSearchOpportunities(e.target.value)} />
-                        <Button variant="outline" onClick={() => setSearchedValue({ "opportunity_name": searchOpportunities })}>
+                        <Button variant="outline" onClick={() => {
+                            if (searchOpportunities.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
+                            setSearchedValue({ "opportunity_name": searchOpportunities });
+                        }}>
                             <Search className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                     </div>
@@ -142,7 +148,7 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                         <FiltersPanel type={type} data={opportunitiesData} />
                         {/* <ManageFieldsPanel /> */}
                         <ManageFieldsPanel
-                            currentFieldsConfig={fieldsConfig}
+                            currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                             onFieldsUpdate={updateFieldsConfiguration}
                         />
                     </div>

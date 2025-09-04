@@ -2,36 +2,32 @@ import { Card, CardContent } from '@/components/ui/card'
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import TableToolbar from './TableToolbar'
-import { getOpportunitiesColumns, getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
+import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
 import { useEffect, useState } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
-import { getOpportunity, getPipelines } from '@/api/Opportunity'
-import { toast } from 'sonner'
+import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportunity'
+// import { toast } from 'sonner'
+import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
+import CommonLoader from '@/components/common-table/commonLoader/CommonLoader'
 export const ListView = ({ tabsValue }: any) => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunities = useOpportunitiesStore((state) => state.setOpportunities)
+    const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
+    const setReorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.setReorderedOpportunitiesTableHeaders)
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const allSelected = opportunitiesData.length > 0 && opportunitiesData.every((d: any) => selectedRows[d.id])
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
     const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
+    const [loading, setLoading] = useState(true);
     const toggleSelectAll = () => {
         const newState = allSelected
             ? {}
             : Object.fromEntries((tabsValue === "opportunities" ? opportunitiesData : pipelineData).map((d: any) => [d.id, true])) as Record<number, boolean>
         setSelectedRows(newState)
     }
-
-    // const toggleRow = (row: Opportunity | Pipeline) => {
-    //     setSelectedRows((prev) => {
-    //         const newRows = { ...prev }
-    //         if (newRows[row.id]) delete newRows[row.id]
-    //         else newRows[row.id] = true
-    //         return newRows
-    //     })
-    // }
 
     const toggleRow = (e: React.MouseEvent, row: Opportunity | Pipeline) => {
         // Prevent the click from bubbling to parent elements
@@ -49,33 +45,61 @@ export const ListView = ({ tabsValue }: any) => {
     };
 
     const fetchOpportunities = async () => {
-        let req: any = selectedPipeline === 0 ? {} : { pipline_id: selectedPipeline };
-        req = Object.keys(req).length === 0 && (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name"))? searchedValue : req
+        setLoading(true);
+        // let req: any = selectedPipeline === 0 ? {} : { pipline_id: selectedPipeline };
+        // req = Object.keys(req).length === 0 && (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) ? searchedValue : req
+        let req: any = {};
+        if (selectedPipeline !== 0) {
+            req = { pipline_id: selectedPipeline };
+        } else if (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) {
+            req = searchedValue;
+        }
+        
         try {
             if (searchedValue.hasOwnProperty("name")) {
                 const response = await getPipelines(req);
                 setPipelineData(response);
-                toast.success('Pipelines fetched successfully!', { duration: 3000 })
+                // toast.success('Pipelines fetched successfully!', { duration: 3000 })
             } else {
                 const response = await getOpportunity(req);
                 setOpportunities(response);
-                toast.success('Opportunities fetched successfully!', { duration: 3000 })
+                // toast.success('Opportunities fetched successfully!', { duration: 3000 })
             }
         } catch (error) {
             console.error('Failed to fetch opportunities:', error);
+        } finally {
+            setLoading(false);
         }
     };
+    const fetchCurrentEmployeeDetails = async () => {
+        try {
+            setLoading(true);
+            const rawUserData = localStorage.getItem('user_data');
+            const userData = rawUserData ? JSON.parse(rawUserData) : {id: 0};
+            const response = await getCurrentEmployee(userData.id);
+            setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
+        } catch (error) {
+            
+        } finally {
+            setLoading(false);
+        }
+    }
     useEffect(() => {
         fetchOpportunities();
-    }, [selectedPipeline, searchedValue])
+    }, [searchedValue, selectedPipeline])
+
 
     useEffect(() => {
         fetchOpportunities();
+        fetchCurrentEmployeeDetails();
     }, [])
 
+    if (loading) {
+        return <CommonLoader message='Loading...'/>
+    }
 
-    const opportunitiesColumns = getOpportunitiesColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
-    // const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, fieldsConfig)
+
+    const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
     return (
         tabsValue === "opportunities" ?
