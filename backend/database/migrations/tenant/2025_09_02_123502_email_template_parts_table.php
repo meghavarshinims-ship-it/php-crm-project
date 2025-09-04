@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->text('description')->nullable();
             $table->json('settings')->nullable()->comment('logo_url, social_links, etc');
-            $table->foreignId('created_by')->constrained('users');
+            $table->foreignId('created_by')->nullable();
             $table->timestamps();
             
             $table->index(['type', 'is_active']);

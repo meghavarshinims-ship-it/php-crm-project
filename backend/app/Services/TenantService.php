@@ -201,6 +201,9 @@ class TenantService
             // Run tenant migrations first
             $this->runTenantMigrations($company->database_name);
 
+            // Seed default roles and settings using raw queries
+            $this->seedTenantDefaultsWithConnection();
+
             // Create a completely separate connection for tenant operations
             $tenantConnection = $this->createFreshTenantConnection($company);
 
@@ -231,8 +234,7 @@ class TenantService
                     'updated_at' => now()
                 ]);
 
-                // Seed default roles and settings using raw queries
-                $this->seedTenantDefaultsWithConnection($tenantConnection);
+               
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
@@ -245,6 +247,8 @@ class TenantService
 
                 return Employee::create($employeeData);
             });
+
+            
 
             // Disconnect the tenant connection immediately
             $tenantConnection->disconnect();
@@ -348,7 +352,7 @@ class TenantService
         }
     }
 
-    protected function seedTenantDefaultsWithConnection($connection): void
+    protected function seedTenantDefaultsWithConnection(): void
     {
         try {
             // Run the tenant seeder using Artisan and specify the database connection
