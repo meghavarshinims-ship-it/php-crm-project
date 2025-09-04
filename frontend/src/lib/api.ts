@@ -126,22 +126,22 @@ export const api = {
 
     // Login user
     login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('v1/auth/login', credentials),
+      axios.post('/auth/login', credentials),
 
     // Logout user
     logout: (): Promise<AxiosResponse> =>
-      axios.post('v1/auth/logout'),
+      axios.post('/auth/logout'),
 
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
-      axios.post('v1/companies/register', data),
+      axios.post('/companies/register', data),
   },
 
   // Company endpoints
   company: {
     // Check if subdomain is available
     checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
-      axios.get(`v1/companies/check-identifier/${subdomain}`),
+      axios.get(`/companies/check-identifier/${subdomain}`),
   },
 
   // Generic API call helper
