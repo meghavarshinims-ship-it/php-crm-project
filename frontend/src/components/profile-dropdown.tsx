@@ -59,7 +59,7 @@ export function ProfileDropdown() {
   if (!user) {
     return null
   }
-  console.log("Rendering ProfileDropdown for user:", user);
+  // console.log("Rendering ProfileDropdown for user:", user);
   // console.log("Rendering ProfileDropdown for role:", role);
 
   return (

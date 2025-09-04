@@ -5,11 +5,16 @@ import { useRef, useState } from "react";
 import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
+import uploadIcon from "@/assets/cloudUploadDocs.svg"
+import pdfIcon from "@/assets/PDF.svg"
+import jpgIcon from "@/assets/JPEG.svg"
+import pngIcon from "@/assets/PNG.svg"
+import csvIcon from "@/assets/CSV.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
-import { addNotes, addTask, sendMail } from "@/api/contact";
+import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import { toast } from 'sonner'
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -48,6 +53,7 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
         body: "",
         attachments: []
     });
+    const [attachedFileData, setAttachedFileData] = useState([])
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -74,37 +80,67 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
     }
 
     const handleSentEmail = async () => {
-        const isEmpty = isRequestEmailObjEmpty(requestEmailObj)
+        const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
         if (isEmpty) {
-            toast.error('Please fill all the fields', { duration: 3000 })
-            return
+            toast.error("Please fill all the fields", { duration: 3000 });
+            return;
         }
 
         let cleanedEmailObj = {
             ...requestEmailObj,
             contact_id,
-            body: textRef.current?.textContent || ''
+            body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
+            attachments: [...attachedFileData], // this is an array of File objects
+        };
+
+        // remove empty cc, bcc, etc.
+        cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+
+        // Prepare FormData
+        const formData = new FormData();
+
+        // Append normal fields
+        formData.append("to_email", cleanedEmailObj.to_email);
+        if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
+            cleanedEmailObj?.cc.forEach((item: any) => {
+                formData.append("cc[]", item);
+            });
+        }
+        if ( cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
+            cleanedEmailObj?.bcc.forEach((item: any) => {
+                formData.append("bcc[]", item);
+            });
+        }
+        // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
+        // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
+        formData.append("subject", cleanedEmailObj.subject);
+        formData.append("body", cleanedEmailObj.body);
+        formData.append("contact_id", String(cleanedEmailObj.contact_id));
+
+        // Append files (attachments[])
+        if (cleanedEmailObj.attachments?.length) {
+            cleanedEmailObj.attachments.forEach((file: any) => {
+                formData.append("attachments[]", file);
+            });
         }
 
-        // clean empty cc, bcc, attachments
-        cleanedEmailObj = cleanEmailObj(cleanedEmailObj)
-
-        setLoading(true)
+        setLoading(true);
         try {
-            await sendMail(cleanedEmailObj)
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            toast.success('Email sent successfully', { duration: 3000 })
-            setRequestEmailObj(resetObj())
+            await sendMail(formData);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            toast.success("Email sent successfully", { duration: 3000 });
+            setRequestEmailObj(resetObj());
+            setAttachedFileData([]);
             if (textRef.current) {
-                textRef.current.textContent = ""
+                textRef.current.textContent = "";
             }
         } catch (error) {
-            toast.error('Failed to send email', { duration: 3000 })
-            console.log(error)
+            toast.error("Failed to send email", { duration: 3000 });
+            console.log(error);
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
 
     return (
@@ -122,17 +158,38 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                >
+                />
+                {/* </div> */}
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
                 </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
             <div className="flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" onClick={() => handleSentEmail()} disabled={loading}>
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -176,7 +233,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -185,7 +242,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <TextEditorToolbar targetRef={textRef} />
             </div>
             <div className="flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" disabled={loading} onClick={handleAddNote}>
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -263,7 +320,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="resize-none border-none shadow-none h-32 p-2 outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -318,7 +375,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                         </PopoverContent>
                     </Popover>
                 </div>
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-10" disabled={loading} onClick={handleAddTask}>
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -333,8 +390,141 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     )
 }
 
+const getFileIcons = (file: string) => {
+    if (file.endsWith('.pdf')) {
+        return pdfIcon
+    } else if (file.endsWith('.png')) {
+        return pngIcon
+    } else if (file.endsWith('.jpg')) {
+        return jpgIcon
+    } else if (file.endsWith('.csv')) {
+        return csvIcon
+    }
+}
+const DocumentModel = ({ contact_id }: { contact_id: number }) => {
+    const fileRef = useRef<HTMLInputElement | null>(null)
+    const [file, setFile] = useState<File | null>(null)
+    const [isDragging, setIsDragging] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = e.target.files?.[0]
+        if (selected) {
+            setFile(selected)
+        }
+    }
+
+    const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault()
+        setIsDragging(false)
+        const droppedFile = e.dataTransfer.files?.[0]
+        if (droppedFile) {
+            setFile(droppedFile)
+        }
+    }
+
+    const handleAddDocument = async () => {
+        const formData = new FormData();
+        if (!file) {
+            return toast.error('Please select a file', { duration: 3000 })
+        }
+        setLoading(true)
+        try {
+            formData.append("documents[]", file);
+            await addDocument(formData, contact_id)
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success('Document added successfully', { duration: 3000 })
+            if (fileRef.current) {
+                fileRef.current.value = ''
+            }
+            setFile(null)
+        } catch (error) {
+            toast.error('Failed to add document', { duration: 3000 })
+            console.log(error)
+        } finally {
+            setLoading(false)
+        }
+    }
+    return (
+        <div className="p-4 flex flex-col gap-4">
+            <p className="font-semibold text-sm rounded-lg">Add Attachment</p>
+            <div className="rounded-md p-2">
+                {/* Upload Box with Drag-and-Drop */}
+                <label
+                    htmlFor="fileInput"
+                    onDragOver={(e) => {
+                        e.preventDefault()
+                        setIsDragging(true)
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={handleDrop}
+                    className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer bg-[#f7f7fd] text-center text-sm space-y-1 transition ${isDragging ? 'border-indego-500 bg-blue-200' : 'border-black'
+                        }`}
+                >
+                    <div className="p-1.5 bg-white rounded-lg border-[1.5px] border-[#5D5BD4] mb-2">
+                        {/* <UploadCloud className="w-6 h-6 text-[#5D5BD4]" /> */}
+                        <img src={uploadIcon} alt="upload" className="w-4 h-4" />
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <p className="font-medium">Click to upload</p>
+                        <p className="text-gray-500">or drag and drop</p>
+                    </div>
+                    <p className="text-gray-400 text-xs">PNG, JPG (max. 800x400px) Or PDF</p>
+                    <input
+                        id="fileInput"
+                        type="file"
+                        accept=".csv,.pdf,.png,.jpg"
+                        className="hidden"
+                        onChange={handleFileChange}
+                        ref={fileRef}
+                    />
+                </label>
+
+                {/* File Preview */}
+                {file && (
+                    <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded-lg shadow-sm">
+                        <div className="flex items-center gap-3">
+                            <div className="text-sm flex items-center gap-2">
+                                {/* <FileIcon className="w-6 h-6 text-gray-400" /> */}
+                                <img src={getFileIcons(file.name)} alt="" />
+                                <div className="">
+                                    <p className="font-medium">{file.name}</p>
+                                    <p className="text-xs text-gray-500">
+                                        {(file.size / 1024).toFixed(0)} KB – 100% uploaded
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <button onClick={() => {
+                            if (fileRef.current) {
+                                fileRef.current.value = ''
+                            }
+                            setFile(null)
+                        }} className="text-sm text-gray-400 hover:underline">
+                            <Trash2 className="w-4 h-4 hover:text-red-500" />
+                        </button>
+                    </div>
+                )}
+            </div>
+            <div className="flex justify-end">
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddDocument}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                    ) : (
+                        'Add Document'
+                    )}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
 const CreationModel = ({ mode, profileData }: any) => {
-    console.log("profileData profile", profileData);
 
     const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     return (
@@ -342,6 +532,7 @@ const CreationModel = ({ mode, profileData }: any) => {
             {mode === "email" && <EmailModel contact_id={id} />}
             {mode === "notes" && <NotesModel contact_id={id} />}
             {mode === "task" && <TaskModel contact_id={id} profileData={profileData} />}
+            {mode === "document" && <DocumentModel contact_id={id} />}
         </Card>
     )
 }

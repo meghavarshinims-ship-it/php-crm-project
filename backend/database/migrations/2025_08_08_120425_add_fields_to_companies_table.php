@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignId('country_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('state_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('timezone_id')->nullable()->constrained()->onDelete('cascade');
+            $table->string('zip_code')->nullable();
 
             // $table->string('first_name')->nullable();
             // $table->string('last_name')->nullable();

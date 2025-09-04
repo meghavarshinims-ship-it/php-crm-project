@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog"
 import { useContactStore } from "@/stores/contactStore"
 import { deleteContacts } from "@/api/contact"
+import { toast } from "sonner"
+import { useState } from "react"
 
 type Props = {
     open: boolean
@@ -17,9 +19,11 @@ type Props = {
 }
 
 const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
+    const [loading, setLoading] = useState(false)
     const selectedContacts = useContactStore((state) => state.selectedRows)
 
     const handleDelete = async () => {
+        setLoading(true)
         try {
             const ids = selectedContacts.map(contact => contact.id)
             await deleteContacts({ ids })
@@ -28,9 +32,13 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
             ids.forEach(id => useContactStore.getState().removeContact(id))
             useContactStore.getState().setSelectedRows([])
 
+            toast.success('Contacts deleted successfully!', { duration: 3000 })
             setOpen(false)
         } catch (error) {
             console.error("Failed to delete contacts", error)
+            toast.error("Failed to delete contacts. Please try again.", { duration: 3000 })
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -43,14 +51,22 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                         Are you sure you want to delete {selectedContacts.length > 1 ? selectedContacts.length : "this"} contact{selectedContacts.length > 1 ? "s" : ""}?
                     </DialogDescription>
                 </DialogHeader>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button onClick={handleDelete} variant="destructive">
-                        Delete
-                    </Button>
-                </DialogFooter>
+
+                {loading ? (
+                    <div className="text-center py-6">
+                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
+                        <p className="mt-2 text-gray-600 text-sm">Deleting contact{selectedContacts.length > 1 ? "s" : ""}...</p>
+                    </div>
+                ) : (
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleDelete} variant="destructive">
+                            Delete
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     )

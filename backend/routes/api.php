@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\API\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -51,6 +52,7 @@ use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
+use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -426,6 +428,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
         
+        // Check email
+        //----------------------------------
+        Route::post("check-email", CheckEmailController::class);
+
+        // Update employee opportunity settings
+        //----------------------------------
+        Route::post("employee-opportunity-settings", UpdateEmployeeOpportunitySettingsController::class);
     });
 });
 

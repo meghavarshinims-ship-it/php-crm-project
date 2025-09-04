@@ -21,7 +21,6 @@ return new class extends Migration
             $table->foreignId('opportunity_status_id')->nullable()->constrained()->onDelete('cascade');
             $table->decimal('opportunity_value', 15, 2)->default(0);
             $table->unsignedBigInteger('owner_id')->nullable();
-            $table->unsignedBigInteger('follower_id')->nullable();
             $table->unsignedBigInteger('employee_id')->nullable();
             $table->string("business_name")->nullable();
             $table->string("opportunity_source")->nullable();
@@ -48,14 +47,21 @@ return new class extends Migration
             $table->defaultAuditColumns();
 
             $table->foreign('owner_id')->references('id')->on('employees')->onDelete('cascade');
-            $table->foreign('follower_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
         });
         
-         Schema::create('opportunity_tag', function (Blueprint $table) {
+        Schema::create('opportunity_tag', function (Blueprint $table) {
             $table->id();
             $table->foreignId('opportunity_id')->constrained()->onDelete('cascade');
             $table->foreignId('tag_id')->constrained()->onDelete('cascade');
+            $table->timestamps();
+        });
+
+        Schema::create('opportunity_follower', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('opportunity_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('follower_id')->nullable();
+            $table->foreign('follower_id')->references('id')->on('employees')->onDelete('cascade');
             $table->timestamps();
         });
     }
@@ -67,5 +73,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('opportunities');
         Schema::dropIfExists('opportunity_tag');
+        Schema::dropIfExists('opportunity_follower');
     }
 };

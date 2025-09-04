@@ -19,7 +19,6 @@ function ClientDetail() {
     name: '',
     profileUrl: ''
   });
-  console.log("profileData index", profileData);
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
@@ -27,7 +26,7 @@ function ClientDetail() {
   return (
     <>
       <Header fixed>
-        <h2 className='text-1xl font-bold tracking-tight'>Contact Details</h2>
+        <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
         {/* <Search /> */}
         <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
@@ -35,7 +34,7 @@ function ClientDetail() {
       </Header>
       <Main className='pt-0'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden mt-3">
+          <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 
             <div className="col-span-full flex justify-between items-center mb-4 lg:hidden">
               <AlignJustify />
@@ -64,7 +63,7 @@ function ClientDetail() {
                 <div className="flex justify-end p-4 border-b">
                   <X className="cursor-pointer hover:text-red-600" onClick={toggleActivity} />
                 </div>
-                <div className="flex-1 overflow-y-auto p-4">
+                <div className="flex-1 overflow-y-auto p-4 h-[calc(100vh-100px)]">
                   <ClientActivity />
                 </div>
               </div>

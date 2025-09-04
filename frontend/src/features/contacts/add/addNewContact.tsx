@@ -4,7 +4,7 @@ import { Form, } from '@/components/ui/form'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { useForm, FieldError, ControllerRenderProps, useWatch } from 'react-hook-form'
-import { AlertCircle, Upload } from 'lucide-react'
+import { AlertCircle, Loader2, Upload } from 'lucide-react'
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -27,6 +27,8 @@ import { Contact } from "@/types/contact"
 import type { Option } from '@/types/api';
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
+import { toast } from 'sonner' // or 'react-toastify'
+import { AxiosError } from 'axios';
 
 
 function AddContact(): React.ReactElement {
@@ -55,6 +57,8 @@ function AddContact(): React.ReactElement {
   const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
   const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -172,7 +176,6 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           statesRes,
-          // citiesRes,
           priceRangeRes,
           communitiesRes,
           regionsRes,
@@ -183,7 +186,6 @@ function AddContact(): React.ReactElement {
         ] = await Promise.all([
           getCountries(),
           getStatesByCountry(1),
-          getCitiesByState(0),
           getPriceRanges(),
           getCommunities(),
           getRegions(),
@@ -194,15 +196,13 @@ function AddContact(): React.ReactElement {
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        // setAllCities(citiesRes.map((c: Option) => ({ label: c.name, value: String(c.id), stateId: c.stateId })));
-
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
         setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(relationshipsRes.map((rel: any) => ({ label: rel.name, value: rel.name })));
+        setRelationshipOptions(relationshipsRes.map((rel: string) => ({ label: rel, value: rel })));
       } catch (err) {
         console.error('Failed to load form options:', err);
       }
@@ -249,6 +249,7 @@ function AddContact(): React.ReactElement {
   }
 
   const onSubmit = async (data: Contact): Promise<void> => {
+    setIsSubmitting(true);
     try {
       const formData = new FormData()
       formData.append('first_name', data.firstName)
@@ -342,10 +343,33 @@ function AddContact(): React.ReactElement {
       formData.append("profile_picture", file as File);
 
       await createContact(formData);
+      toast.success('Contact created successfully', { duration: 3000 });
+      setIsSubmitting(false);
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
-    } catch (err) {
-      console.error('Form submission failed:', err)
+    } catch (error) {
+      const err = error as AxiosError<any>;
+      console.error('Form submission failed:', err);
+
+      const responseMessage = err.response?.data?.message || 'Something went wrong while submitting the form.';
+      const fieldErrors = err.response?.data?.errors;
+
+      if (fieldErrors && typeof fieldErrors === 'object') {
+        const messages = Object.values(fieldErrors)
+          .flat()
+          .filter((msg): msg is string => typeof msg === 'string');
+
+        if (messages.length > 0) {
+          messages.forEach((msg) => toast.error(`${msg}`, { duration: 3000 }));
+        } else {
+          toast.error(`${responseMessage}`, { duration: 3000 });
+        }
+      } else {
+        toast.error(`${responseMessage}`, { duration: 3000 });
+      }
+
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -413,335 +437,344 @@ function AddContact(): React.ReactElement {
     control: form.control,
     name: 'isPreferredRealtor',
   })
+  // console.log(relationshipOptions, 'relationshipOptions');
+  // console.log(communitiesOptions, 'communitiesOptions');
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
-          <section>
-            <h1 className="text-lg font-semibold mb-2">Primary Contact</h1>
-            <Separator className="mb-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              <div className="md:col-span-1 lg:col-span-1 flex flex-col sm:flex-col md:flex-row gap-4 items-center text-center sm:text-center md:text-left lg:text-left lg:h-16">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage
-                    src={profileImage}
-                    alt="Profile left"
-                  />
-                </Avatar>
-                <div className="relative">
-                  <p className="font-semibold text-xs">Profile Picture</p>
-                  <p className="text-xs text-muted-foreground xl:whitespace-nowrap">Image size should be 512×512px</p>
-                  <p className="text-xs text-muted-foreground xl:whitespace-nowrap mb-1">No bigger than 2MB</p>
-                  <div className="flex gap-2 items-center justify-center lg:justify-start md:justify-start sm:justify-center">
-                    {!hasCustomImage && <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Upload className="w-4 h-4 mr-1" />
-                      Upload
-                    </Button>}
-                    {hasCustomImage && (
-                      <Button
+    <>
+      {isSubmitting && (
+        <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+          <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
+        </div>
+      )}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
+            <section>
+              <h1 className="text-lg font-semibold mb-2">Primary Contact</h1>
+              <Separator className="mb-4" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="md:col-span-1 lg:col-span-1 flex flex-col sm:flex-col md:flex-row gap-4 items-center text-center sm:text-center md:text-left lg:text-left lg:h-16">
+                  <Avatar className="w-16 h-16">
+                    <AvatarImage
+                      src={profileImage}
+                      alt="Profile left"
+                    />
+                  </Avatar>
+                  <div className="relative">
+                    <p className="font-semibold text-xs">Profile Picture</p>
+                    <p className="text-xs text-muted-foreground xl:whitespace-nowrap">Image size should be 512×512px</p>
+                    <p className="text-xs text-muted-foreground xl:whitespace-nowrap mb-1">No bigger than 2MB</p>
+                    <div className="flex gap-2 items-center justify-center lg:justify-start md:justify-start sm:justify-center">
+                      {!hasCustomImage && <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={removeProfilePicture}
+                        onClick={() => fileInputRef.current?.click()}
                       >
-                        Remove
-                      </Button>
+                        <Upload className="w-4 h-4 mr-1" />
+                        Upload
+                      </Button>}
+                      {hasCustomImage && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={removeProfilePicture}
+                        >
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    {form.formState.errors.profilePicture && (
+                      <CustomFormMessage error={form.formState.errors.profilePicture} isFileUpload={true} />
                     )}
                   </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  {form.formState.errors.profilePicture && (
-                    <CustomFormMessage error={form.formState.errors.profilePicture} isFileUpload={true} />
-                  )}
                 </div>
-              </div>
 
-              <InputField
-                name="firstName"
-                label="First Name *"
-                placeholder="Enter First Name"
-                form={form}
-                rules={{
-                  required: { value: true, message: "First name is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'First name can only contain letters and spaces'
+                <InputField
+                  name="firstName"
+                  label="First Name *"
+                  placeholder="Enter First Name"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "First name is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="lastName"
-                label="Last Name *"
-                placeholder="Enter Last Name"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Last name is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'Last name can only contain letters and spaces'
+                <InputField
+                  name="lastName"
+                  label="Last Name *"
+                  placeholder="Enter Last Name"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Last name is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'Last name can only contain letters and spaces'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <SelectField
-                name="gender"
-                label="Gender"
-                placeholder="Select Gender"
-                options={[
-                  { value: 'male', label: 'Male' },
-                  { value: 'female', label: 'Female' },
-                  { value: 'other', label: 'Other' }
-                ]}
-                form={form}
-              />
+                <SelectField
+                  name="gender"
+                  label="Gender"
+                  placeholder="Select Gender"
+                  options={[
+                    { value: 'male', label: 'Male' },
+                    { value: 'female', label: 'Female' },
+                    { value: 'other', label: 'Other' }
+                  ]}
+                  form={form}
+                />
 
-              <InputField
-                name="nickName"
-                label="Nick Name"
-                placeholder="Enter Nick Name"
-                form={form}
-                handleInputTrim={handleInputTrim}
-              />
+                <InputField
+                  name="nickName"
+                  label="Nick Name"
+                  placeholder="Enter Nick Name"
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="email"
-                label="Email *"
-                placeholder="Enter Email"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Email is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                        return 'Enter a valid email.'
+                <InputField
+                  name="email"
+                  label="Email *"
+                  placeholder="Enter Email"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Email is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                          return 'Enter a valid email.'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="cellPhone"
-                label="Cell Phone *"
-                placeholder="Enter Cell Phone"
-                // type="number"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Cell phone is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                        return 'Cell phone must be 10 digits.'
+                <InputField
+                  name="cellPhone"
+                  label="Cell Phone *"
+                  placeholder="Enter Cell Phone"
+                  // type="number"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Cell phone is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
+                          return 'Cell phone must be 10 digits.'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="password"
-                label="Password *"
-                placeholder="Enter Password"
-                type="password"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Password is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(value)) {
-                        return 'Password must meet requirements'
+                <InputField
+                  name="password"
+                  label="Password *"
+                  placeholder="Enter Password"
+                  type="password"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Password is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(value)) {
+                          return 'Password must meet requirements'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                passwordError={passwordError}
-                onPasswordChange={handlePasswordChange}
-                onTogglePassword={handleTogglePasswordVisibility}
-                isPasswordVisible={isPasswordVisible}
-              />
+                  }}
+                  passwordError={passwordError}
+                  onPasswordChange={handlePasswordChange}
+                  onTogglePassword={handleTogglePasswordVisibility}
+                  isPasswordVisible={isPasswordVisible}
+                />
 
-              <InputField
-                name="homePhone"
-                label="Home Phone *"
-                placeholder="Enter Home Phone"
-                // type="number"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Home phone is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                        return 'Home phone must be 10 digits.'
+                <InputField
+                  name="homePhone"
+                  label="Home Phone *"
+                  placeholder="Enter Home Phone"
+                  // type="number"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Home phone is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
+                          return 'Home phone must be 10 digits.'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="address"
-                label="Address"
-                placeholder="Enter Address"
-                form={form}
-                handleInputTrim={handleInputTrim}
-              />
+                <InputField
+                  name="address"
+                  label="Address"
+                  placeholder="Enter Address"
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <InputField
-                name="officeNo"
-                label="Office No *"
-                placeholder="Enter Office No"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Office number is required" },
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                <InputField
+                  name="officeNo"
+                  label="Office No *"
+                  placeholder="Enter Office No"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Office number is required" },
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <SelectField
-                name="country"
-                label="Country"
-                placeholder="Select Country"
-                options={countries}
-                form={form}
-                onValueChange={(val) => {
-                  setSelectedCountryId(Number(val));
-                  form.setValue('country', val);
-                  form.setValue('state', '');
-                  form.setValue('city', '');
-                }}
-              />
+                <SelectField
+                  name="country"
+                  label="Country"
+                  placeholder="Select Country"
+                  options={countries}
+                  form={form}
+                  onValueChange={(val) => {
+                    setSelectedCountryId(Number(val));
+                    form.setValue('country', val);
+                    form.setValue('state', '');
+                    form.setValue('city', '');
+                  }}
+                />
 
-              <SelectField
-                name="state"
-                label="State"
-                // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
-                placeholder="Select State"
-                options={allStates}
-                form={form}
-                onValueChange={(val) => {
-                  setSelectedStateId(Number(val));
-                  form.setValue('state', val);
-                  form.setValue('city', '');
-                }}
-              // disabled={!selectedCountryId || states.length === 0}
-              />
+                <SelectField
+                  name="state"
+                  label="State"
+                  // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
+                  placeholder="Select State"
+                  options={allStates}
+                  form={form}
+                  onValueChange={(val) => {
+                    setSelectedStateId(Number(val));
+                    form.setValue('state', val);
+                    form.setValue('city', '');
+                  }}
+                // disabled={!selectedCountryId || states.length === 0}
+                />
 
-              <SelectField
-                name="city"
-                label="City"
-                // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
-                placeholder="Select City"
-                options={cities}
-                form={form}
-              // disabled={!selectedStateId || cities.length === 0}
-              />
-              <InputField
-                name="zipCode"
-                label="Zip Code"
-                placeholder="Enter Zip Code"
-                type="number"
-                form={form}
-                rules={{
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                        return 'Zip code must be 5 digits.'
+                <SelectField
+                  name="city"
+                  label="City"
+                  // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
+                  placeholder="Select City"
+                  options={cities}
+                  form={form}
+                // disabled={!selectedStateId || cities.length === 0}
+                />
+                <InputField
+                  name="zipCode"
+                  label="Zip Code"
+                  placeholder="Enter Zip Code"
+                  type="number"
+                  form={form}
+                  rules={{
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                          return 'Zip code must be 5 digits.'
+                        }
+                        return true
                       }
-                      return true
                     }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-              <SelectField
-                name="priceRange"
-                label="Price Range"
-                placeholder="Select Price Range"
-                options={priceRanges}
-                form={form}
-              />
+                <SelectField
+                  name="priceRange"
+                  label="Price Range"
+                  placeholder="Select Price Range"
+                  options={priceRanges}
+                  form={form}
+                />
 
-              <MultiSelectField
-                name="preferredCommunities"
-                label="Preferred Communities"
-                placeholder="Select Communities"
-                options={communitiesOptions}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-              />
+                <MultiSelectField
+                  name="preferredCommunities"
+                  label="Preferred Communities"
+                  placeholder="Select Communities"
+                  options={communitiesOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
 
-              <MultiSelectField
-                name="tag"
-                label="Tag"
-                placeholder="Select Tag"
-                options={tagsOptions}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-              />
+                <MultiSelectField
+                  name="tag"
+                  label="Tag"
+                  placeholder="Select Tag"
+                  options={tagsOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
 
-              <MultiSelectField
-                name="preferredCities"
-                label="Preferred Cities"
-                placeholder="Select Cities"
-                options={cities}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-              />
+                <MultiSelectField
+                  name="preferredCities"
+                  label="Preferred Cities"
+                  placeholder="Select Cities"
+                  options={cities}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
 
-              <MultiSelectField
-                name="preferredRegion"
-                label="Preferred Region *"
-                placeholder="Select Region"
-                options={regionsOptions}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-              />
+                <MultiSelectField
+                  name="preferredRegion"
+                  label="Preferred Region *"
+                  placeholder="Select Region"
+                  options={regionsOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
 
-              <MultiSelectField
-                name="preferredHomeDesign"
-                label="Preferred Home Design"
-                placeholder="Select Home Designs"
-                options={homeDesignOptions}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-              />
+                <MultiSelectField
+                  name="preferredHomeDesign"
+                  label="Preferred Home Design"
+                  placeholder="Select Home Designs"
+                  options={homeDesignOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
 
-              {/* <SelectField
+                {/* <SelectField
                 name="financialFit"
                 label="Financial fit"
                 placeholder="Select Status"
@@ -753,284 +786,296 @@ function AddContact(): React.ReactElement {
                 form={form}
               /> */}
 
-              <SelectField
-                name="priority"
-                label="Priority"
-                placeholder="Select Priority"
-                options={priorityOptions}
-                form={form}
-              />
+                <SelectField
+                  name="priority"
+                  label="Priority"
+                  placeholder="Select Priority"
+                  options={priorityOptions}
+                  form={form}
+                />
 
-              <SelectField
-                name="status"
-                label="Status *"
-                placeholder="Select Price Range"
-                options={statusOptions}
-                form={form}
-              />
+                <SelectField
+                  name="status"
+                  label="Status*"
+                  placeholder="Select Price Range"
+                  options={statusOptions}
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Status is required" }
+                  }}
+                />
 
-              <CheckboxField
-                name="financialFit"
-                label="Financial Fit"
-                form={form}
-              />
+                <CheckboxField
+                  name="financialFit"
+                  label="Financial Fit"
+                  form={form}
+                />
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
+              <Separator className="mb-4" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <InputField
+                  name="secondaryFirstName"
+                  label="First Name *"
+                  placeholder="Enter First Name"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Secondary first name is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'First name only letters & spaces.'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <InputField
+                  name="secondaryLastName"
+                  label="Last Name *"
+                  placeholder="Enter Last Name"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Secondary last name is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'Last name can only letters & spaces'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <SelectField
+                  name="secondaryRelationship"
+                  label="Relationship"
+                  placeholder="Select Relationship"
+                  options={relationshipOptions}
+                  form={form}
+                />
+
+                <InputField
+                  name="secondaryEmail"
+                  label="Email *"
+                  placeholder="Enter Email"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Secondary email is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                          return 'Please enter a valid email address'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <InputField
+                  name="secondaryPhone"
+                  label="Cell Phone *"
+                  placeholder="Enter Cell Phone"
+                  // type="number"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "Secondary phone is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
+                          return 'Phone number must be exactly 10 digits'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
+              <Separator className="mb-4" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-center">
+                <CheckboxField
+                  name="isPreferredRealtor"
+                  label="Is Preferred Realtor"
+                  form={form}
+                  onChangeExtra={handlePreferredRealtorChange}
+                />
+
+                <SelectField
+                  name="realtor"
+                  label="Realtor"
+                  placeholder="Select Realtor"
+                  options={realtorOptions}
+                  form={form}
+                />
+
+                <InputField
+                  name="realtorFirstName"
+                  label="First Name *"
+                  placeholder="Enter First Name"
+                  form={form}
+                  rules={{
+                    validate: {
+                      required: (value: unknown) => {
+                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
+                          return 'Realtor first name is required'
+                        }
+                        return true
+                      },
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-start">
+                <InputField
+                  name="realtorLastName"
+                  label="Last Name *"
+                  placeholder="Enter Last Name"
+                  form={form}
+                  rules={{
+                    validate: {
+                      required: (value: unknown) => {
+                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
+                          return 'Realtor last name is required'
+                        }
+                        return true
+                      },
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'Last name can only contain letters and spaces'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <InputField
+                  name="brokerage"
+                  label="Brokerage"
+                  placeholder="Enter Brokerage"
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <InputField
+                  name="realtorEmail"
+                  label="Email *"
+                  placeholder="Enter Email"
+                  form={form}
+                  rules={{
+                    validate: {
+                      required: (value: unknown) => {
+                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
+                          return 'Realtor email is required'
+                        }
+                        return true
+                      },
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                          return 'Please enter a valid email address'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-6 items-start">
+                <InputField
+                  name="realtorPhone"
+                  label="Phone No *"
+                  placeholder="Enter Phone No"
+                  // type="number"
+                  form={form}
+                  rules={{
+                    validate: {
+                      required: (value: unknown) => {
+                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
+                          return 'Realtor phone number is required'
+                        }
+                        return true
+                      },
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
+                          return 'Phone number must be exactly 10 digits'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
+                <InputField
+                  name="comment"
+                  label="Comment"
+                  placeholder="Enter Comment"
+                  form={form}
+                  as="textarea"
+                  handleInputTrim={handleInputTrim}
+                  className="lg:col-span-2"
+                />
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-lg font-semibold mb-2">Smart Move Advantage</h2>
+              <Separator className="mb-4" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <CheckboxField
+                  name="SellThrough"
+                  label="Sell through"
+                  form={form}
+                />
+
+                <CheckboxField
+                  name="LeaseThrough"
+                  label="Lease through"
+                  form={form}
+                />
+              </div>
+            </section>
+
+            <div className="flex justify-end gap-2 pt-6">
+              <Button type="button" variant="outline">Cancel</Button>
+              {/* <Button type="submit">Submit</Button> */}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  'Submit'
+                )}
+              </Button>
+
             </div>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
-            <Separator className="mb-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              <InputField
-                name="secondaryFirstName"
-                label="First Name *"
-                placeholder="Enter First Name"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Secondary first name is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'First name only letters & spaces.'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <InputField
-                name="secondaryLastName"
-                label="Last Name *"
-                placeholder="Enter Last Name"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Secondary last name is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'Last name can only letters & spaces'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <SelectField
-                name="secondaryRelationship"
-                label="Relationship"
-                placeholder="Select Relationship"
-                options={relationshipOptions}
-                form={form}
-              />
-
-              <InputField
-                name="secondaryEmail"
-                label="Email *"
-                placeholder="Enter Email"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Secondary email is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                        return 'Please enter a valid email address'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <InputField
-                name="secondaryPhone"
-                label="Cell Phone *"
-                placeholder="Enter Cell Phone"
-                // type="number"
-                form={form}
-                rules={{
-                  required: { value: true, message: "Secondary phone is required" },
-                  validate: {
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                        return 'Phone number must be exactly 10 digits'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
-            <Separator className="mb-4" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-center">
-              <CheckboxField
-                name="isPreferredRealtor"
-                label="Is Preferred Realtor"
-                form={form}
-                onChangeExtra={handlePreferredRealtorChange}
-              />
-
-              <SelectField
-                name="realtor"
-                label="Realtor"
-                placeholder="Select Realtor"
-                options={realtorOptions}
-                form={form}
-              />
-
-              <InputField
-                name="realtorFirstName"
-                label="First Name *"
-                placeholder="Enter First Name"
-                form={form}
-                rules={{
-                  validate: {
-                    required: (value: unknown) => {
-                      if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                        return 'Realtor first name is required'
-                      }
-                      return true
-                    },
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'First name can only contain letters and spaces'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-start">
-              <InputField
-                name="realtorLastName"
-                label="Last Name *"
-                placeholder="Enter Last Name"
-                form={form}
-                rules={{
-                  validate: {
-                    required: (value: unknown) => {
-                      if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                        return 'Realtor last name is required'
-                      }
-                      return true
-                    },
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                        return 'Last name can only contain letters and spaces'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <InputField
-                name="brokerage"
-                label="Brokerage"
-                placeholder="Enter Brokerage"
-                form={form}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <InputField
-                name="realtorEmail"
-                label="Email *"
-                placeholder="Enter Email"
-                form={form}
-                rules={{
-                  validate: {
-                    required: (value: unknown) => {
-                      if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                        return 'Realtor email is required'
-                      }
-                      return true
-                    },
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                        return 'Please enter a valid email address'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-6 items-start">
-              <InputField
-                name="realtorPhone"
-                label="Phone No *"
-                placeholder="Enter Phone No"
-                // type="number"
-                form={form}
-                rules={{
-                  validate: {
-                    required: (value: unknown) => {
-                      if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                        return 'Realtor phone number is required'
-                      }
-                      return true
-                    },
-                    pattern: (value: unknown) => {
-                      if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                        return 'Phone number must be exactly 10 digits'
-                      }
-                      return true
-                    }
-                  }
-                }}
-                handleInputTrim={handleInputTrim}
-              />
-
-              <InputField
-                name="comment"
-                label="Comment"
-                placeholder="Enter Comment"
-                form={form}
-                as="textarea"
-                handleInputTrim={handleInputTrim}
-                className="lg:col-span-2"
-              />
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold mb-2">Smart Move Advantage</h2>
-            <Separator className="mb-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              <CheckboxField
-                name="SellThrough"
-                label="Sell through"
-                form={form}
-              />
-
-              <CheckboxField
-                name="LeaseThrough"
-                label="Lease through"
-                form={form}
-              />
-            </div>
-          </section>
-
-          <div className="flex justify-end gap-2 pt-6">
-            <Button type="button" variant="outline">Cancel</Button>
-            <Button type="submit">Submit</Button>
           </div>
-        </div>
-      </form>
-    </Form>
+        </form>
+      </Form>
+    </>
   )
 }
 

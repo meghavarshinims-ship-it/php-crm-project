@@ -29,6 +29,7 @@ return new class extends Migration
             $table->unsignedBigInteger('state_id')->nullable();
             $table->unsignedBigInteger('city_id')->nullable();
             $table->unsignedBigInteger('timezone_id')->nullable();
+            $table->string('zip_code')->nullable();
 
             // $table->string('first_name')->nullable();
             // $table->string('last_name')->nullable();

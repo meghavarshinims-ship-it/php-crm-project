@@ -28,6 +28,8 @@ export default function ContactTable() {
     const selectedStatus = useContactStore((state) => state.selectedStatus)
     const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
+    const [isLoading, setIsLoading] = useState(true);
+
 
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -49,6 +51,7 @@ export default function ContactTable() {
 
     const fetchContacts = async (obj?: any) => {
         try {
+            setIsLoading(true);
             const response = await getContacts(obj)
             if (Array.isArray(response)) {
                 const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
@@ -56,6 +59,8 @@ export default function ContactTable() {
             }
         } catch (error) {
             console.log('Error fetching contacts:', error)
+        } finally {
+            setIsLoading(false);
         }
     }
 
@@ -80,15 +85,22 @@ export default function ContactTable() {
     }, [selectedRows, contactData]);
 
     useEffect(() => {
-      fetchContacts()
+        fetchContacts()
     }, [])
-    
+
     return (
         <Card className="w-full rounded-xl shadow-sm py-[-1px]">
             <CardContent className="p-0">
                 <TableToolbar selectedRowsData={selectedRows} />
                 {contactData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                    <p className="text-sm mt-2">No contacts found.</p>
+                    {isLoading ? (
+                        <div className="text-center">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
+                            <p className="mt-2 text-gray-600 text-sm">Loading contact data...</p>
+                        </div>
+                    ) : (
+                        <p className="text-sm mt-2">No contacts found.</p>
+                    )}
                 </div> : <CommonTable<Contact> columns={columns} data={contactData} />}
             </CardContent>
             <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />

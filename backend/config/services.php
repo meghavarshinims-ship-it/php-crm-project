@@ -51,4 +51,11 @@ return [
         'webhook_verify_token' => env('META_WEBHOOK_VERIFY_TOKEN'),
     ],
 
+    "check_email" => [
+        "key" => env("MAILBOXLAYER_API")
+    ],
+
+    'abstract' => [
+        'key' => env('ABSTRACT_API_KEY'),
+    ],
 ];

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
 import { Check } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
+import { toast } from 'sonner';
 
 interface Option {
   label: string
@@ -39,7 +40,7 @@ export function SingleSelectDropdown({
 
 
   const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
-  const setSelectedStatus  = useContactStore((state) => state.setSelectedStatus)
+  const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
 
   useEffect(() => {
     if (clearAll === true) {
@@ -47,10 +48,12 @@ export function SingleSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
+      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
       return;
     }
     if (selected && selected.value !== '') {
       setSelectedFilters({ 'label': label || '', 'value': [String(selected.value)] })
+      toast.success(`Filtered by ${label}: ${selected.label}`, { duration: 3000 });
     }
   }, [clearAll, selected, label])
 

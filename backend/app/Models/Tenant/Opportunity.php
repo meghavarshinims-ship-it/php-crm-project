@@ -25,7 +25,13 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
     protected $casts = [
         'date' => 'date',
-        "time" => "datetime:H:i"
+        'time' => 'datetime:H:i',
+        'won_at' => 'datetime',
+        'lost_at' => 'datetime',
+        'last_status_changed_at' => 'datetime',
+        'last_stage_changed_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public static function booted()
@@ -94,6 +100,11 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         return $this->belongsToMany(Tag::class, 'opportunity_tag', "opportunity_id", "tag_id");
     }
 
+    public function followers()
+    {
+        return $this->belongsToMany(Employee::class, 'opportunity_follower', "opportunity_id", "follower_id");
+    }
+
     public function opportunityStage()
     {
         return $this->belongsTo(opportunityStage::class);
@@ -112,11 +123,6 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     public function employee()
     {
         return $this->belongsTo(Employee::class);
-    }
-
-    public function follower()
-    {
-        return $this->belongsTo(Employee::class, "follower_id");
     }
 
     // New relationships
@@ -156,6 +162,8 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
         $opportunity->tags()->sync($request->tags);
 
+        $opportunity->followers()->sync($request->followers);
+
         return $opportunity;
     }
 
@@ -178,6 +186,8 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         }
 
         $this->tags()->sync($request->tags);
+
+        $this->followers()->sync($request->followers);
 
         return $this;
     }

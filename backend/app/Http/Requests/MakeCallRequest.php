@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tenant\Contact;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class MakeCallRequest extends FormRequest
 {
@@ -29,5 +31,17 @@ class MakeCallRequest extends FormRequest
             'twiml_url' => 'nullable|url',
             'notes' => 'nullable|string|max:1000',
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function (Validator $validator) {
+            $contactId = $this->contact_id;
+            $contact = Contact::find($contactId);
+
+            if ($contact->dnd_call) {
+                $validator->errors()->add('contact_id', 'This contact is not allowed to receive Calls because of DND.');
+            }
+        });
     }
 }

@@ -3,6 +3,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { PencilLine, Trash2 } from 'lucide-react'
+import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
+import { useState } from 'react'
+import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 
 const fallBackColorClasses = [
     'bg-[#7474CF] text-white',
@@ -47,12 +50,16 @@ export const getOpportunitiesColumns = ({
                     <div className="flex items-center gap-3 ml-2 w-[250px]">
                         <Checkbox
                             checked={!!selectedRows[opportunity.id]}
-                            onCheckedChange={() => toggleRow(opportunity)}
+                            // onCheckedChange={(e) => toggleRow(e, opportunity)}
+                            onClick={(e) => { e.stopPropagation(); toggleRow(e, opportunity) }}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>
                             <AvatarImage src={opportunity.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[opportunity.id % fallBackColorClasses.length]}`}>
+                                {opportunity.opportunity_name.split('')[0]}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="w-full text-wrap">
                             <div className="font-bold">{opportunity.opportunity_name}</div>
@@ -68,7 +75,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Contact',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Contact
@@ -77,13 +84,19 @@ export const getOpportunitiesColumns = ({
             ),
             cell: ({ row }) => {
                 const opportunity = row.original
+                const contact = opportunity?.contact;
+                const colorIndex = contact?.id % fallBackColorClasses.length;
+
                 return (
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-2 min-w-[100px] w-auto'>
                         <Avatar className='w-6 h-6'>
-                            <AvatarImage src={opportunity.owner.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact_name.split('')[0]}</AvatarFallback>
+                            <AvatarImage src={opportunity?.contact?.profile} />
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[colorIndex]} text-xs`}>
+                                {contact?.first_name?.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
-                        <div className="font-semibold text-[#64676E]">{opportunity.contact_name}</div>
+                        <div className="font-semibold text-[#64676E]">{opportunity?.contact.first_name}</div>
                     </div>
                 )
             },
@@ -92,7 +105,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Stage',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Stage
@@ -100,14 +113,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunityStage.name}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original?.opportunityStage?.name}</div>
             ),
         },
         {
-            accessorKey: 'Industry Type',
+            accessorKey: 'IndustryType',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Industry Type
@@ -115,14 +128,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.industry_type}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.industryType?.name || '-'}</div>
             ),
         },
         {
             accessorKey: 'Status',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Status
@@ -130,14 +143,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunityStatus.status}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunityStatus?.status}</div>
             ),
         },
         {
             accessorKey: 'Opportunity Value',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Opportunity Value
@@ -145,29 +158,36 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.opportunity_value}</div>
+                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">{row.original.opportunity_value}</div>
             ),
         },
         {
             accessorKey: 'Opportunity Owner',
             header: () => (
                 <div
-                    className="font-bold text-[#64676E] cursor-pointer"
+                    className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto"
                 >
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 min-w-[100px] w-auto">
                         Opportunity Owner
                     </div>
                 </div>
             ),
             cell: ({ row }) => {
                 const opportunity = row.original.owner
+                if (!opportunity) return null
+                const colorIndex = opportunity.id % fallBackColorClasses.length;
                 return (
                     <div className='flex items-center gap-2'>
                         <Avatar className='w-6 h-6'>
                             <AvatarImage src={opportunity.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.first_name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback
+                                className={`font-bold ${fallBackColorClasses[colorIndex]} text-xs`}
+                            >
+                                {opportunity.first_name.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
-                        <div className="font-semibold text-[#64676E]">{opportunity.first_name + " " + opportunity.last_name}</div>
+                        <div className="font-semibold text-[#64676E]">{opportunity?.first_name || '' + " " + opportunity?.last_name || ''}</div>
                     </div>
                 )
             },
@@ -209,7 +229,22 @@ export const getOpportunitiesColumns = ({
                     </div>
                 )
             },
-        }
+        },
+        {
+            accessorKey: 'Created On',
+            header: () => (<div className="font-bold text-[#64676E]">Created On</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.created_at}</div>
+            ),
+        },
+        {
+            accessorKey: 'Updated On',
+            header: () => (<div className="font-bold text-[#64676E]">Updated On</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.updated_at}</div>
+            ),
+        },
+
     ]
 
 export const getPipelineColumns = ({
@@ -236,16 +271,22 @@ export const getPipelineColumns = ({
             ),
             cell: ({ row }) => {
                 const pipeline = row.original
+                const colorIndex = pipeline.id % fallBackColorClasses.length;
+
                 return (
                     <div className="flex items-center gap-3 ml-2 w-[250px]">
                         <Checkbox
                             checked={!!selectedRows[pipeline.id]}
-                            onCheckedChange={() => toggleRow(pipeline)}
+                            // onCheckedChange={(e) => toggleRow(e,pipeline)}
+                            onClick={(e) => { e.stopPropagation(); toggleRow(e, pipeline) }}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback>
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold ${fallBackColorClasses[colorIndex]}`}>
+                                {pipeline.name.charAt(0)}
+                            </AvatarFallback>
                         </Avatar>
                         <div className="w-full text-wrap">
                             <div className="font-bold">{pipeline.name}</div>
@@ -270,10 +311,36 @@ export const getPipelineColumns = ({
             ),
             cell: ({ row }) => {
                 const pipeline = row.original
+                const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
+                const [selectedPipelineToDelete, setSelectedPipelineToDelete] = useState<Pipeline | null>(null);
+                const openDeleteDialog = () => {
+                    setSelectedPipelineToDelete(pipeline);
+                    setIsDeleteDialogOpen(true);
+                };
+
                 return (
                     <div className='flex items-center gap-4'>
-                        <PencilLine className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => {console.log(pipeline) }} />
-                        <Trash2 className='cursor-pointer w-5 h-5 text-muted-foreground' onClick={() => { }} />
+                        <AddPipelineDialog
+                            isEdit={true}
+                            editData={pipeline}
+                            trigger={
+                                <PencilLine
+                                    className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-blue-600 transition-colors'
+                                />
+                            }
+                        />
+                        <Trash2
+                            className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
+                            onClick={openDeleteDialog}
+                        />
+                        <DeletePipline
+                            isOpen={isDeleteDialogOpen}
+                            onOpenChange={setIsDeleteDialogOpen}
+                            pipeline={selectedPipelineToDelete}
+                            onDeleteSuccess={() => {
+                                setIsDeleteDialogOpen(false);
+                            }}
+                        />
                     </div>
                 )
             },

@@ -30,9 +30,10 @@ interface ToolbarProps {
     targetRef: React.RefObject<HTMLDivElement | null>;
     disabled?: boolean;
     onContentChange?: () => void;
+    setFile?: any
 }
 
-export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled = false, onContentChange }) => {
+export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled = false, onContentChange, setFile }) => {
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [showLinkDialog, setShowLinkDialog] = useState(false);
     const [linkUrl, setLinkUrl] = useState("");
@@ -43,6 +44,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     const handleInsert = () => {
         if (imageUrl.trim()) {
+            console.log(imageUrl)
             // exec("insertImage", imageUrl.trim())
             exec("insertText", `📎 ${imageUrl.trim()}`);
             setImageUrl("")
@@ -99,14 +101,15 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
         const input = document.createElement("input");
         input.type = "file";
         input.accept = "*/*";
+        input.multiple = true;
+
         input.onchange = (e) => {
-            const file = (e.target as HTMLInputElement).files?.[0];
-            if (file) {
-                // For demo purposes, we'll just insert the file name
-                // In a real app, you'd upload the file and get a URL
-                exec("insertText", `📎 ${file.name}`);
+            const files = (e.target as HTMLInputElement).files;
+            if (files) {
+                setFile((prev: File[]) => [...prev, ...Array.from(files)])
             }
         };
+
         input.click();
     };
 
@@ -126,7 +129,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     return (
         <div className='w-full flex items-center justify-between mt-2'>
-            <div className="flex flex-wrap items-center w-5/6 gap-1">
+            <div className="grid grid-cols-7 md:grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
                 {/* Bold */}
                 <Button
                     variant={activeFormats.has('bold') ? "default" : "ghost"}

@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Models\BusinessRegion;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
 
 class TenantCompanyResource extends JsonResource
 {
@@ -14,6 +16,13 @@ class TenantCompanyResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $businessRegionIds = DB::connection('tenant')
+            ->table('company_business_region')
+            ->where('company_id', $this->id) // UUID
+            ->pluck('business_region_id');
+
+        $businessRegions = BusinessRegion::whereIn('id', $businessRegionIds)->get();
+
         return [
             "id" => $this->id,
             "company_id" => $this->company_id,
@@ -29,6 +38,7 @@ class TenantCompanyResource extends JsonResource
             "state_id" => $this->state_id,
             "city_id" => $this->city_id,
             "timezone_id" => $this->timezone_id,
+            "zip_code" => $this->zip_code,
             "first_name" => $this->first_name,
             "last_name" => $this->last_name,
             "representative_email" => $this->representative_email,
@@ -64,9 +74,7 @@ class TenantCompanyResource extends JsonResource
             "businessRegistrationType" => new BusinessRegistrationTypeResource(
                 $this->businessRegistrationType
             ),
-            'businessRegions' => BusinessRegionResource::collection(
-                $this->businessRegions
-            ),
+            "businessRegions" => BusinessRegionResource::collection($businessRegions),
         ];
     }
 }

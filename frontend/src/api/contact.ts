@@ -25,7 +25,7 @@ export const getContactsMetaData = async () => {
   }
 }
 
-export const getContactsBId = async (id: number) => {
+export const getContactById = async (id: number) => {
   const { data } = await axios.get(`${API_URL}/contacts/${id}`);
   return data.data;
 }
@@ -197,8 +197,8 @@ export const addNotes = async (body: any) => {
   return data.data
 }
 
-export const getNotes = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/notes?contact_id=${id}`)
+export const getNotes = async (id: number, id_type: string) => {
+  const { data } = await axios.get(`${API_URL}/notes?${id_type}=${id}`)
   return data.data
 }
 
@@ -213,12 +213,41 @@ export const addTask = async (body: any) => {
   return data.data
 }
 
-export const getTasks = async (id: number) => {
-  const { data } = await axios.get(`${API_URL}/tasks?contact_id=${id}`)
+export const getTasks = async (id: number, id_type: string) => {
+  const { data } = await axios.get(`${API_URL}/tasks?${id_type}=${id}`)
   return data.data
 }
 
 export const deleteTask = async (id: number) => {
   const { data } = await axios.delete(`${API_URL}/tasks/${id}`)
+  return data.data
+}
+
+// -- Document
+export const addDocument = async (body: any, id: number) => {
+  const { data } = await axios.post(`${API_URL}/contact-documents/${id}`, body)
+  return data.data
+}
+
+export const deleteDocument = async (id: number, body: any) => {
+  const { data } = await axios.delete(`${API_URL}/contact-documents/${id}`, {
+    data: body,
+  });
+  return data.data;
+};
+
+// -- Calls
+export const getCallLogs = async (body: any) => {
+  const { data } = await axios.get(`${API_URL}/calls`, body)
+  return data.data
+}
+
+export const makeCall = async (body: any) => {
+  const { data } = await axios.post(`${API_URL}/calls/make`, body)
+  return data.data
+}
+
+export const deleteCallLog = async (id: number) => {
+  const { data } = await axios.delete(`${API_URL}/calls/${id}`)
   return data.data
 }

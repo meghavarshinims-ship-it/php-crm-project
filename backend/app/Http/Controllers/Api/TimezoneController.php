@@ -17,7 +17,8 @@ class TimezoneController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $timezones = Timezone::paginate($limit);
+        $timezones = Timezone::applyFilters($request->all())
+            ->paginateData($limit);
 
         $timezones = TimezoneResource::collection($timezones);
 
