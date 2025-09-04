@@ -21,7 +21,8 @@ class NotesController extends Controller
             ->when($request->contact_id, function ($q, $contactId) {
                 $q->where('contact_id', $contactId);
             })
-            ->when($request->opportunity_id && !$request->contact_id, function ($q, $opportunityId) {
+            // $request->opportunity_id && !$request->contact_id
+            ->when($request->opportunity_id, function ($q, $opportunityId) {
                 $q->where('opportunity_id', $opportunityId);
             });
 

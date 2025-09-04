@@ -25,11 +25,13 @@ class NoteRequest extends FormRequest
     {
         return [
             "contact_id" => [
-                "required_without:opportunity_id",
+                // "required_without:opportunity_id",
+                "nullable",
                 Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")
             ],
             "opportunity_id" => [
-                "required_without:contact_id",
+                // "required_without:contact_id",
+                "nullable",
                 Rule::exists("tenant.opportunities", "id")->whereNull("deleted_at")
             ],
             "note" => [
