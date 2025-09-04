@@ -375,14 +375,21 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                     <img
                         src="/images/clientdetail/clientprofile.jpg"
                         className="w-8 h-8 rounded-full"
                         alt="profile"
                     />
                     <span className="text-sm font-medium">Jerry Helfer</span>
+                </div> */}
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
+                        U
+                    </div>
+                    <span className="text-sm font-medium">{isWhatsApp ? '8105231859' : '9019095749'}</span>
                 </div>
+
                 <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
                     {/* From */}
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
@@ -1441,7 +1448,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 type={call.type}
                                                 date={call.date}
                                                 duration={call.duration}
-                                                onDelete={() =>{
+                                                onDelete={() => {
                                                     setDeleteCallLogId(call.id);
                                                     setOpenConfirmDeleteCallLog(true);
                                                 }}

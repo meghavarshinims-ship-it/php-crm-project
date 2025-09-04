@@ -34,7 +34,6 @@ export default function OpportunitiesTable() {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     // const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
 
     const fetchData = async () => {
         try {
@@ -47,7 +46,7 @@ export default function OpportunitiesTable() {
             setPipelineData(pipes);
 
         } catch (err) {
-            setError("Failed to fetch data.");
+            // setError("Failed to fetch data.");
             console.error(err);
         } finally {
             setLoading(false);
@@ -79,8 +78,6 @@ export default function OpportunitiesTable() {
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                     <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                 </div>
-            ) : error ? (
-                <p className="text-center text-red-500 mt-8">{error}</p>
             ) : viewValue === "list" ? (
                 <ListView
                     tabsValue={tabsValue}

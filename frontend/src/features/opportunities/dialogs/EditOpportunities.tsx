@@ -1197,26 +1197,42 @@ function normalizeOpportunityData(apiData: any): FormValues {
 
     return {
         primaryContactName: apiData?.contact
-            ? `${apiData.contact.first_name} ${apiData.contact.last_name}`
+            ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim()
             : "",
         primaryEmail: apiData?.email ?? "",
         primaryPhoneNo: apiData?.phone_no ?? "",
-        additionalContacts: [],
+        additionalContacts: apiData?.additional_contacts?.map((c: any) => c.id) ?? [],
 
         opportunityName: apiData?.opportunity_name ?? "",
-        pipelineId: apiData?.pipline_id ?? null,
-        stageId: apiData?.opportunity_stage_id ?? null,
-        statusId: apiData?.opportunity_status_id ?? null,
+        pipelineId: apiData?.pipeline?.id ?? apiData?.pipline_id ?? null,
+        // stageId: apiData?.stage?.id ?? apiData?.opportunity_stage_id ?? null,
+        stageId: (
+            apiData?.stage?.id ??
+            apiData?.opportunity_stage_id ??
+            apiData?.opportunityStage?.id ??
+            null
+        ),
+
+        // statusId: apiData?.status?.id ?? apiData?.opportunity_status_id ?? null,
+        statusId: (apiData?.status?.id ??
+            apiData?.opportunity_status_id ??
+            apiData?.opportunityStatus?.id ??
+            null),
+
         opportunityValue: apiData?.opportunity_value ?? "",
         ownerId: apiData?.owner?.id ?? null,
-        followerId: apiData?.follower?.id ?? null,
+        // followerId: apiData?.follower?.id ?? null,
+        followerId: (apiData?.follower?.id ??
+            (Array.isArray(apiData.followers) && apiData.followers.length > 0
+                ? apiData.followers[0].id
+                : null)),
         businessName: apiData?.business_name ?? "",
         opportunitySource: apiData?.opportunity_source ?? "",
 
         tags: apiData?.tags?.map((t: any) => t.id) ?? [],
 
-        industryTypeId: apiData?.industryType?.id ?? null,
-        followUpId: apiData?.followUp?.id ?? null,
+        industryTypeId: apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
+        followUpId: apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
         expectedClosingDate: apiData?.expected_closing_date ?? null,
         estimatedMoveInDate: apiData?.contact?.estimated_move_in ?? null,
         industry: apiData?.industry?.name ?? null,
@@ -1241,14 +1257,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [followUps, setFollowUps] = useState<any[]>([]);
     const [industries, setIndustries] = useState<any[]>([]);
     const [interestedList, setInterestedList] = useState<any[]>([]);
+    const [selectDataLoading, setSelectDataLoading] = useState(true);
 
 
     const fetchSelectData = async () => {
         try {
+            setSelectDataLoading(true);
             const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes] = await Promise.all([
                 getPipelines(),
                 getStatuses(),
-                getEmployees(),// here we should take onwer and follower
+                getEmployees(),
                 getContact(),
                 getTags(),
                 getIndustryTypes(),
@@ -1267,50 +1285,78 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             setInterestedList(interestedRes);
         } catch (err) {
             console.error("Failed fetching select data: ", err);
+        } finally {
+            setSelectDataLoading(false);
         }
     };
 
 
-    // 3. useEffect to fetch select options on dialog open
     useEffect(() => {
         fetchSelectData();
     }, [open]);
 
 
     const form = useForm<FormValues>({
-        // defaultValues: {
-        //     tags: [],
-        //     ...data,
-        // },
+
         defaultValues: normalizeOpportunityData(data),
     });
-    // console.log("oppp", data);
-
     const { control, watch, setValue, reset, handleSubmit } = form;
 
     const pipelineId = watch("pipelineId");
+
     useEffect(() => {
         if (pipelineId) {
             getOpportunityStages(pipelineId)
-                .then((res) => setStages(res))
+                .then((res) => {
+                    // If current opportunityStage not in res, add it manually
+                    const currentStageId = data?.opportunityStage?.id;
+                    let updatedStages = res || [];
+
+                    if (
+                        currentStageId &&
+                        !updatedStages.find((stage: Stage) => stage.id === currentStageId)
+                    ) {
+                        updatedStages = [...updatedStages,
+                        { id: currentStageId, name: data.opportunityStage.name || "Current Stage" }
+                        ];
+                    }
+
+                    setStages(updatedStages);
+                })
                 .catch(() => setStages([]));
         } else {
             setStages([]);
         }
-    }, [pipelineId]);
+    }, [pipelineId, data?.opportunityStage]);
+
 
     const selectedTags = watch("tags");
     const additionalContactsSelected = watch("additionalContacts");
 
+
+    // useEffect(() => {
+    //     if (data && Object.keys(data).length > 0) {
+    //         setLoading(true);
+    //         if (!selectDataLoading) {
+    //             const normalizedData = normalizeOpportunityData(data);
+    //             reset(normalizedData);
+    //             setLoading(false);
+    //         }
+    //     }
+    // }, [data, reset, selectDataLoading]);
     useEffect(() => {
-        // if (data) reset(normalizeOpportunityData(data));
-        if (data) {
-            setLoading(true);
-            const normalizedData = normalizeOpportunityData(data);
-            reset(normalizedData);
+        setLoading(true);
+        if (
+            data &&
+            !selectDataLoading &&
+            stages.length > 0 &&
+            Object.keys(data).length > 0
+        ) {
+            reset(normalizeOpportunityData(data))
             setLoading(false);
         }
-    }, [data, reset]);
+    }, [data, reset, selectDataLoading, stages])
+
 
     const toggleTag = (tagId: number) => {
         const newTags = selectedTags.includes(tagId)
@@ -1418,7 +1464,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
-                        <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
+                        <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
                 )}
                 <div className="grid grid-cols-2 gap-4 p-2">
@@ -1584,7 +1630,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                             control={control}
                             name="stageId"
                             render={({ field }) => (
-                                <Select onValueChange={(val) => field.onChange(Number(val))} value={String(field.value ?? "")}>
+                                <Select
+                                    onValueChange={(val) => field.onChange(Number(val))}
+                                    value={field.value !== null && field.value !== undefined ? String(field.value) : ""}
+                                >
                                     <SelectTrigger className="w-full border-1">
                                         <SelectValue placeholder="Select Stage" />
                                     </SelectTrigger>
@@ -1596,9 +1645,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                                 </SelectItem>
                                             ))
                                         ) : (
-                                            <SelectItem value="no-data" disabled>
-                                                No Data Found
-                                            </SelectItem>
+                                            <SelectItem value="no-data" disabled>No Data Found</SelectItem>
                                         )}
                                     </SelectContent>
                                 </Select>
@@ -1862,18 +1909,25 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     </div>
                     <div>
                         <Label className="text-sm mb-2">Priority</Label>
-                        <Select>
-                            <SelectTrigger className="w-full border-1">
-                                <SelectValue placeholder={data?.priority ? "Select Priority" : "No Data Found"} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {data?.priority ? (
-                                    <SelectItem value={String(data.priority)}>{data.priority}</SelectItem>
-                                ) : (
-                                    <SelectItem value="no-data" disabled>No Data Found</SelectItem>
-                                )}
-                            </SelectContent>
-                        </Select>
+                        <Controller
+                            control={control}
+                            name="priority"
+                            render={({ field }) => (
+                                <Select
+                                    value={String(field.value ?? "")}
+                                    onValueChange={field.onChange}
+                                >
+                                    <SelectTrigger className="w-full border-1">
+                                        <SelectValue placeholder="Select Priority" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="A-HIGH">A-HIGH</SelectItem>
+                                        <SelectItem value="B-MEDIUM">B-MEDIUM</SelectItem>
+                                        <SelectItem value="C-LOW">C-LOW</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        />
                     </div>
 
                     <div>
@@ -1999,7 +2053,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllNotes = async () => {
         try {
-            if(id === undefined) return
+            if (id === undefined) return
             const response = await getNotes(id, "opportunity_id")
             const formattedData = transformNotes(response)
             setNotesData(formattedData)
@@ -2010,7 +2064,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllTasks = async () => {
         try {
-            if(id === undefined) return
+            if (id === undefined) return
             const response = await getTasks(id, "opportunity_id")
             const formattedData = transformTasks(response)
             const filteredTasks = formattedData.filter((task: any) => {
@@ -2044,7 +2098,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchCallLogs = async () => {
         try {
-            if(id === undefined) return
+            if (id === undefined) return
             const response = await getCallLogs(id)
             const data = transformCalls(response, opportunityData)
             setCallLogsData(data)
@@ -2054,7 +2108,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     }
     const fetchEmailLogs = async () => {
         try {
-            if(id === undefined) return
+            if (id === undefined) return
             const response = await getMailLogs(id)
             const data = groupEmailsByMonth(response)
             setEmailLogsData(data)
@@ -2065,7 +2119,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchMessagesLogs = async (type?: any) => {
         try {
-            if(id === undefined) return
+            if (id === undefined) return
             const response = await getMessagesLogs(id, type)
             const data = formateMessageLog(response)
             setMessageLogsData(data)

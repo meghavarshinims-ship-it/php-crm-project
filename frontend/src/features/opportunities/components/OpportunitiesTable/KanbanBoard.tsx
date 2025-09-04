@@ -221,26 +221,7 @@ export default function KanbanBoard({ type, data }: any) {
             id: "introduction",
             title: "Introduction",
             color: "bg-blue-500",
-            deals: [
-                {
-                    id: "1",
-                    name: "Lincoln Dias",
-                    business: "CRM",
-                    value: "$236",
-                    owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
-                    status: "Open",
-                    avatar: "",
-                },
-                {
-                    id: "2",
-                    name: "Abram Ekstrom",
-                    business: "Finance",
-                    value: "$575",
-                    owner: { name: "Toby King", avatar: "", fallback: "T" },
-                    status: "Open",
-                    avatar: "",
-                },
-            ],
+            deals: [],
         }
     ])
     const [allStages, setAllStages] = useState<{ id: number; name: string }[]>([])
@@ -407,11 +388,18 @@ export default function KanbanBoard({ type, data }: any) {
     return (
         <div>
             <TableToolbar selectedRowsData={{}} type={type} setSearchedValue={() => { }} />
-            <div className="flex gap-4 p-6 overflow-x-auto">
-                {columns.map((col) => (
-                    <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                ))}
-            </div>
+            {columns.length === 0 || columns.every(col => col.deals.length === 0) ? (
+                // Show this when no deals found
+                <Card className="w-full rounded-xl shadow-sm py-10 flex justify-center items-center">
+                    <p className="text-gray-500 text-lg">No data found.</p>
+                </Card>
+            ) : (
+                <div className="flex gap-4 p-6 overflow-x-auto">
+                    {columns.map((col) => (
+                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                    ))}
+                </div>
+            )}
             <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     )
