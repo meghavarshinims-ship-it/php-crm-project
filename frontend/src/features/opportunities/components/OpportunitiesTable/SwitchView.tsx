@@ -5,7 +5,7 @@ import { List, LayoutGrid } from "lucide-react"
 export default function SwitchView({ setViewValue }: { setViewValue: (value: string) => void }) {
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     return (
-        <Tabs defaultValue="list" className="w-fit mb-4">
+        <Tabs defaultValue="grid" className="w-fit mb-4">
             <TabsList className="bg-white rounded-2xl p-1 flex items-center">
                 <TabsTrigger
                     value="list"

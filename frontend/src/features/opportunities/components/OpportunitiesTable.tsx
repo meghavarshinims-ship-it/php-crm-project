@@ -23,30 +23,24 @@ export default function OpportunitiesTable() {
     // const selectedStatus = useContactStore((state) => state.selectedStatus)
     // const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
     const [tabsValue, setTabsValue] = useState("opportunities")
-    const [viewValue, setViewValue] = useState("list")
+    const [viewValue, setViewValue] = useState("grid")
     // const [opportunitiesData, setOpportunitiesData] = useState([]);
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
-    // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-    // const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    // const [pipelineData, setPipelineData] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [opps, pipes] = await Promise.all([
-                getOpportunity({}),
-                getPipelines({})
-            ]);
+            const opps = await getOpportunity({});
+            const pipes = await getPipelines({});
             setOpportunitiesData(opps);
             setPipelineData(pipes);
 
         } catch (err) {
-            // setError("Failed to fetch data.");
             console.error(err);
         } finally {
             setLoading(false);
@@ -66,13 +60,6 @@ export default function OpportunitiesTable() {
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
                 {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />}
             </div>
-            {/* {
-                viewValue === "list" ? (
-                    <ListView tabsValue={tabsValue} opportunitiesData={opportunitiesData} pipelineData={pipelineData} />
-                ) : (
-                    <KanbanBoard type={viewValue} data={tabsValue === "opportunities" ? opportunitiesData : pipelineData} />
-                )
-            } */}
             {loading ? (
                 <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>

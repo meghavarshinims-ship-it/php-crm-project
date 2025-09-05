@@ -22,7 +22,7 @@ import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import { CheckCheck, ChevronDown, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { getCallLogs, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage } from "@/api/contact";
-import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
+// import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,6 +34,8 @@ import { getOpportunityById, updateOpportunity, getContact, getEmployees, getInd
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
+import { useRouter } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 
 
 type Pipeline = {
@@ -613,7 +615,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     minute: '2-digit',
                 }),
             };
-            setMessages((prev) => [...prev, newMessage]);
+            // setMessages((prev) => [...prev, newMessage]);
+            setMessages((prev) => {
+                const date = new Date(); // assume newMessage has date
+                const existingDateGroup = prev.find((group) => group.date === date);
+
+                if (existingDateGroup) {
+                    // Add to existing group
+                    return prev.map((group) =>
+                        group.date === date
+                            ? { ...group, messages: [...group.messages, newMessage] }
+                            : group
+                    );
+                } else {
+                    // Create new group
+                    return [...prev, { date, messages: [newMessage] }];
+                }
+            });
+
             setIsLoading(true);
             try {
                 await sendMessage(request)
@@ -656,12 +675,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <img
-                        src="/images/clientdetail/clientprofile.jpg"
-                        className="w-8 h-8 rounded-full"
-                        alt="profile"
-                    />
-                    <span className="text-sm font-medium">Jerry Helfer</span>
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
+                        U
+                    </div>
+                    <span className="text-sm font-medium">{isWhatsApp ? '8105231859' : '9019095749'}</span>
                 </div>
                 <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
                     {/* From */}
@@ -731,7 +748,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-hidden p-3 space-y-4 bg-white">
+            <div className="flex-1 overflow-y-hidden p-3 space-y-4 bg-white min-h-[30vh]">
                 {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
 
                 {/* <div className="flex justify-center text-xs text-gray-400">Today</div>
@@ -940,6 +957,7 @@ type EmailHistoryProps = {
     activeTab?: string
     showCreationModel?: boolean;
     setOpenConfirmDelete: any
+    refreshData: any
 }
 
 function groupEmailsByMonth(data: any) {
@@ -976,7 +994,7 @@ function groupEmailsByMonth(data: any) {
     }, {});
 }
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete }: EmailHistoryProps) {
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, refreshData }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0);
@@ -984,7 +1002,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
     if (isEmpty) {
         return (
             <div>
-                {showCreationModel && <CreationModel mode={activeTab} />}
+                {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
                     No email history available.
                 </div>
@@ -994,7 +1012,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} />}
+            {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} />}
             {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
@@ -1349,7 +1367,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         if (
             data &&
             !selectDataLoading &&
-            stages.length > 0 &&
             Object.keys(data).length > 0
         ) {
             reset(normalizeOpportunityData(data))
@@ -1462,7 +1479,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     Contact Details
                 </h3>
                 {loading && (
-                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                         <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
@@ -2025,7 +2042,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     );
 }
 const EditOpportunities = ({ open, setOpen }: Props) => {
-    const { id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
+    const { id, contact_id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
     const [loading, setLoading] = useState(false)
     const [showCreationModel, setShowCreationModel] = useState(false)
     const [notesData, setNotesData] = useState<any[]>([])
@@ -2048,13 +2065,19 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [openConfirmDeleteCallLog, setOpenConfirmDeleteCallLog] = useState(false);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+    const [reloadFlag, setReloadFlag] = useState(0);
+    const router = useRouter();
+    const { identifier } = useParams({ strict: false });
 
-    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const refreshData = () => setReloadFlag((prev) => prev + 1);
+
+
+    // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     const fetchAllNotes = async () => {
         try {
-            if (id === undefined) return
-            const response = await getNotes(id, "opportunity_id")
+            if (contact_id === undefined) return
+            const response = await getNotes(contact_id, "contact_id")
             const formattedData = transformNotes(response)
             setNotesData(formattedData)
         } catch (error) {
@@ -2064,26 +2087,27 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllTasks = async () => {
         try {
-            if (id === undefined) return
-            const response = await getTasks(id, "opportunity_id")
+            if (contact_id === undefined) return
+            const response = await getTasks(contact_id, "contact_id")
             const formattedData = transformTasks(response)
-            const filteredTasks = formattedData.filter((task: any) => {
-                const search = searchTasks.toLowerCase();
-                setTaskData(filteredTasks)
-                return (
-                    task.title.toLowerCase().includes(search) ||
-                    task.user.toLowerCase().includes(search) ||
-                    task.date.toLowerCase().includes(search) ||
-                    task.status.toLowerCase().includes(search)
-                );
-            });
+            // const filteredTasks = formattedData[Object.keys(formattedData)[0]].filter((task: any) => {
+            //     const search = searchTasks.toLowerCase();
+            //     setTaskData(filteredTasks)
+            //     return (
+            //         task.title.toLowerCase().includes(search) ||
+            //         task.user.toLowerCase().includes(search) ||
+            //         task.date.toLowerCase().includes(search) ||
+            //         task.status.toLowerCase().includes(search)
+            //     );
+            // });
+            setTaskData(formattedData)
         } catch (error) {
 
         }
     }
-    const handleMakeCall = async (toNumber: string,) => {
+    const handleMakeCall = async (toNumber: string, refreshData: () => void) => {
         const request = {
-            contact_id: id,
+            contact_id: contact_id,
             to_number: toNumber,
             record_call: true,
             twiml_url: null
@@ -2091,6 +2115,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
         try {
             await makeCall(request);
             toast.success('Call started successfully!', { duration: 3000 })
+            refreshData()
         } catch (error) {
             toast.error('Failed to start call!', { duration: 3000 })
         }
@@ -2098,8 +2123,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchCallLogs = async () => {
         try {
-            if (id === undefined) return
-            const response = await getCallLogs(id)
+            if (contact_id === undefined) return
+            const response = await getCallLogs(contact_id)
             const data = transformCalls(response, opportunityData)
             setCallLogsData(data)
         } catch (error) {
@@ -2108,8 +2133,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     }
     const fetchEmailLogs = async () => {
         try {
-            if (id === undefined) return
-            const response = await getMailLogs(id)
+            if (contact_id === undefined) return
+            const response = await getMailLogs(contact_id)
             const data = groupEmailsByMonth(response)
             setEmailLogsData(data)
         } catch (error) {
@@ -2119,8 +2144,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchMessagesLogs = async (type?: any) => {
         try {
-            if (id === undefined) return
-            const response = await getMessagesLogs(id, type)
+            if (contact_id === undefined) return
+            const response = await getMessagesLogs(contact_id, type)
             const data = formateMessageLog(response)
             setMessageLogsData(data)
         } catch (error) {
@@ -2139,25 +2164,53 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     };
 
     useEffect(() => {
-        fetchAllNotes()
-        fetchAllTasks()
-        fetchCallLogs()
-        fetchEmailLogs()
         if (showTextChat) {
             fetchMessagesLogs("SMS")
         } else {
             fetchMessagesLogs("WHATSAPP")
         }
-    }, [showTextChat, isAnyThingChangedInOpportunities])
+    }, [showTextChat])
 
+    // useEffect(() => {
+    //     if (id && open) {
+    //         getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
+    //     }
+    //     fetchAllNotes()
+    //     fetchAllTasks()
+    //     fetchCallLogs()
+    //     fetchEmailLogs()
+    //     if (showTextChat) {
+    //         fetchMessagesLogs("SMS")
+    //     } else {
+    //         fetchMessagesLogs("WHATSAPP")
+    //     }
+    // }, [id, open])
     useEffect(() => {
         if (id && open) {
-            getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
+            getOpportunityById(id)
+                .then((response) => setOpportunityData(response))
+                .catch(console.error);
+
+            fetchAllNotes();
+            fetchAllTasks();
+            fetchCallLogs();
+            fetchEmailLogs();
+            if (showTextChat) {
+                fetchMessagesLogs("SMS");
+            } else {
+                fetchMessagesLogs("WHATSAPP");
+            }
         }
-    }, [id, open]);
+    }, [id, open, reloadFlag]);
+
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(isOpen) => {
+            if (!isOpen) {
+                router.history.replace(`/${identifier}/opportunities`);
+            }
+            setOpen(isOpen)
+        }}>
             <DialogContent className="sm:max-w-[925px] border-none h-auto rounded-3xl">
                 <DialogHeader>
                     {/* <DialogTitle>{'Edit ' + (pipelineData[0]?.name || '')}</DialogTitle> */}
@@ -2283,35 +2336,41 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 <div className="flex-1  pr-1" >
                                     <div className="flex flex-col gap-4">
 
-                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: '', profileUrl: '' }} />}
+                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: '', profileUrl: '' }} refreshData={refreshData} />}
 
                                         <div className="space-y-6">
                                             {Object.keys(taskData).length === 0 ? (
                                                 <div className="text-center text-sm text-gray-500 py-6">
                                                     No tasks available
                                                 </div>
-                                            ) : (Object.entries(taskData).map(([monthYear, tasks]) => (
-                                                <div key={monthYear}>
-                                                    <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                                    {tasks.map((task: any, idx: number) => (
-                                                        <TaskCard
-                                                            key={idx}
-                                                            title={task.title}
-                                                            user={task.user}
-                                                            date={task.date}
-                                                            status={task.status}
-                                                            onDelete={() => {
-                                                                setDeleteTaskId(task.id);
-                                                                setOpenConfirmDeleteTask(true);
-                                                            }}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            )))}
+                                            ) : (Object.entries(taskData).map(([monthYear, tasks]) => {
+                                                const filteredTasks = tasks.filter((task: any) =>
+                                                    task.title.toLowerCase().includes(searchTasks.toLowerCase())
+                                                );
+
+                                                if (filteredTasks.length === 0) return null;
+                                                return (
+                                                    <div key={monthYear}>
+                                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                                        {tasks.map((task: any, idx: number) => (
+                                                            <TaskCard
+                                                                key={idx}
+                                                                title={task.title}
+                                                                user={task.user}
+                                                                date={task.date}
+                                                                status={task.status}
+                                                                onDelete={() => {
+                                                                    setDeleteTaskId(task.id);
+                                                                    setOpenConfirmDeleteTask(true);
+                                                                }}
+                                                            />
+                                                        ))}
+                                                    </div>)
+                                            }))}
                                         </div>
                                     </div>
                                 </div>
-                                <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
+                                <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={refreshData} />
                             </TabsContent>
                             <TabsContent value="notes" className="flex flex-col gap-4 h-full w-full">
                                 <div className="flex items-center justify-between m-2">
@@ -2333,7 +2392,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 </div>
                                 <div className="flex-1  pr-1" >
                                     <div className="flex flex-col gap-4">
-                                        {showCreationModel && <CreationModel mode={activeTab} />}
+                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: '', profileUrl: '' }} refreshData={refreshData} />}
                                         <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
                                             {Object.keys(notesData).length === 0 ? (
                                                 <div className="text-center text-sm text-gray-500 py-6">
@@ -2365,7 +2424,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         </div>
                                     </div>
                                 </div>
-                                <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
+                                <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={refreshData} />
                             </TabsContent>
                             <TabsContent value="calls" className="flex flex-col gap-4 h-full w-full">
                                 <div className="flex items-center justify-between m-2">
@@ -2384,7 +2443,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                             <div className="flex flex-col gap-2">
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                                    onClick={() => handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""))}
+                                                    onClick={() => handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)}
                                                 >
                                                     <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
                                                     <span className="text-xs font-semibold">{opportunityData?.contact?.phone_no}</span>
@@ -2392,7 +2451,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                                 <hr className="mx-4 my-0" />
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                                    onClick={() => handleMakeCall("+91" + opportunityData?.contact?.office_no?.replace(/\D/g, ""))}
+                                                    onClick={() => handleMakeCall("+91" + opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)}
                                                 >
                                                     <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
                                                     <span className="text-xs font-semibold">{opportunityData?.contact?.office_no}</span>
@@ -2438,14 +2497,14 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         </div>
                                     </div>
                                 </div>
-                                <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} />
+                                <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={refreshData} />
                             </TabsContent>
                             <TabsContent value="text" className="flex flex-col gap-4 h-full w-full">
-                                <div className="flex items-center justify-between m-2">
-                                    <div className="relative">
+                                <div className="flex items-center justify-end m-2">
+                                    {/* <div className="relative">
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchNotes} onChange={(e) => setSearchNotes(e.target.value)} />
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
-                                    </div>
+                                    </div> */}
                                     <div className="flex items-center gap-2">
                                         <Button
                                             size="sm"
@@ -2479,20 +2538,19 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                                 <ChatSection
                                                     isWhatsApp={false}
                                                     initialMessages={messageLogsData}
-                                                    contactId={id}
+                                                    contactId={contact_id}
                                                 />
                                             )}
                                             {showWhatsAppChat && (
                                                 <ChatSection
                                                     isWhatsApp={true}
                                                     initialMessages={messageLogsData}
-                                                    contactId={id}
+                                                    contactId={contact_id}
                                                 />
                                             )}
                                         </div>
                                     </div>
                                 </div>
-                                <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} />
                             </TabsContent>
                             <TabsContent value="email" className="flex flex-col gap-4 h-full w-full">
                                 <div className="flex items-center justify-between m-2">
@@ -2513,8 +2571,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 <div className="flex-1  pr-1" >
                                     <div className="flex flex-col gap-4">
                                         <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
-                                            <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
-                                            <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
+                                            <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} refreshData={refreshData} />
+                                            <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                                         </div>
                                     </div>
                                 </div>

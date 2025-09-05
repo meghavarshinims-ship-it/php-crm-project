@@ -18,9 +18,10 @@ type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteMailId: number | string
+    refreshData: () => void
 }
 
-const ConfirmDeleteMailLog = ({ open, setOpen, deleteMailId }: Props) => {
+const ConfirmDeleteMailLog = ({ open, setOpen, deleteMailId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -33,6 +34,7 @@ const ConfirmDeleteMailLog = ({ open, setOpen, deleteMailId }: Props) => {
             toast.success('Mail log deleted successfully', {
                 duration: 3000
             })
+            refreshData();
         } catch (error) {
             toast.error('Failed to delete mail log', {
                 duration: 3000

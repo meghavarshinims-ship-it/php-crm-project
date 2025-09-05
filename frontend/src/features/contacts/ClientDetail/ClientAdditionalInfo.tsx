@@ -333,7 +333,23 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     minute: '2-digit',
                 }),
             };
-            setMessages((prev) => [...prev, newMessage]);
+            // setMessages((prev) => [...prev, newMessage]);
+            setMessages((prev) => {
+                const date = new Date(); // assume newMessage has date
+                const existingDateGroup = prev.find((group) => group.date === date);
+
+                if (existingDateGroup) {
+                    // Add to existing group
+                    return prev.map((group) =>
+                        group.date === date
+                            ? { ...group, messages: [...group.messages, newMessage] }
+                            : group
+                    );
+                } else {
+                    // Create new group
+                    return [...prev, { date, messages: [newMessage] }];
+                }
+            });
             setIsLoading(true);
             try {
                 await sendMessage(request)
@@ -1462,7 +1478,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 </div>
                             ))
                         )}
-                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} />
+                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={() => { }} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
@@ -1486,7 +1502,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
-                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
