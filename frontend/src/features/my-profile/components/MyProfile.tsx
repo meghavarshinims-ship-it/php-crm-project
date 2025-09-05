@@ -1,12 +1,11 @@
-import { getAllCalendars, getAllLanguages, getLoginEmployee, getProfilePage, updateProfile } from '@/api/profile';
+import { getAllCalendars, getAllLanguages, getLoginEmployee, updateProfile } from '@/api/profile';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from '@/context/AuthContext';
-import { useContactStore } from "@/stores/contactStore";
-import { calender, language, profile } from "@/types/profile";
+import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -37,26 +36,23 @@ const MyProfile = () => {
     const [profileData, setProfileData] = useState<any | null>(null);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
-    const page = useContactStore((state) => state.page)
     const [signature, setSignature] = useState("");
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string }>({});
-    const [accountAccordion, setAccountAccordion] = useState<string | undefined>("");
-    const [languageAccordion, setLanguageAccordion] = useState<string | undefined>("");
-    const [securityAccordion, setSecurityAccordion] = useState<string | undefined>("");
-    const [signatureAccordion, setSignatureAccordion] = useState<string | undefined>("");
+    const [accountAccordion, setAccountAccordion] = useState<string | undefined>("account-details");
+    const [languageAccordion, setLanguageAccordion] = useState<string | undefined>("language-date");
+    const [securityAccordion, setSecurityAccordion] = useState<string | undefined>("security");
+    const [signatureAccordion, setSignatureAccordion] = useState<string | undefined>("signature");
     const { user } = useAuth()
+
     const [loading, setLoading] = useState(false)
 
-    const userData = localStorage.getItem('user_data') as any;
-    const user_details = JSON.parse(userData);
 
 
     useEffect(() => {
-        const user_id = user_details?.id;
         const user_role = user?.role;
 
         if (user_role) {
-            getLoginEmployee(user_id).then((res) => {
+            getLoginEmployee().then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
                 }
@@ -69,27 +65,24 @@ const MyProfile = () => {
         setFirstName(user_details.first_name || user_details.name || "");
         setLastName(user_details.last_name || "");
         setEmail(user_details.personal_email || user_details.work_email || "");
-        let formattedPhone = formatPhoneValue(user_details.mobile_no.toString());
+        let formattedPhone = formatPhoneValue(user_details?.mobile_no?.toString());
         setPhone(formattedPhone || "");
-        let formattedTelephone = formatPhoneValue(user_details.work_phone_no.toString());
+        let formattedTelephone = formatPhoneValue(user_details?.work_phone_no?.toString());
         settelePhone(formattedTelephone || "");
-        setSelectedImage(user_details.profile_picture);
-        setSignature(user_details.signature_description || "");
-        setToggleSignatureEnabled(user_details.is_signature_enabled || false);
+        setSelectedImage(user_details?.profile_picture);
+        setSignature(user_details?.signature_description || "");
+        setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
         setSelectedCalendar({
-            id: user_details.calendar_id ? Number(user_details.calendar_id) : 0,
-            name: user_details.preferred_calendar || "Default Calendar",
+            id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
+            name: user_details?.preferred_calendar || "Default Calendar",
         });
         setSelectedLanguage({
-            id: user_details.language_id ? Number(user_details.language_id) : 0,
-            name: user_details.language_id,
+            id: user_details?.language_id ? Number(user_details?.language_id) : 0,
+            name: user_details?.language_id,
         })
     }
 
     const getAllApis = async () => {
-        getProfilePage(page).then((res) => {
-            useContactStore.setState({ contacts: res as unknown as profile[] });
-        });
 
         getAllLanguages().then((langs) => {
             setLanguages(langs);
@@ -112,10 +105,13 @@ const MyProfile = () => {
 
         setLoading(true)
         if (!profileData) {
+            setLoading(false)
             return;
         }
         if (!validateEmail(email)) {
             setEmailError("Email id is requried");
+            setLoading(false)
+
             return;
         }
 
@@ -137,12 +133,17 @@ const MyProfile = () => {
             formData.append("remove_profile_picture", "0");
         }
 
-        formData.append(
+        if(selectedLanguage?.id){
+           formData.append(
             "language_id",
             selectedLanguage?.id ? String(selectedLanguage.id) : ""
-        );
-
-        formData.append("calendar_id", selectedCalendar?.id ? String(selectedCalendar.id) : "");
+        );  
+        }
+       
+        if(selectedCalendar?.id){
+          formData.append("calendar_id", selectedCalendar?.id ? String(selectedCalendar.id) : "");  
+        }
+        
 
 
         if (currentPassword) formData.append("current_password", String(currentPassword));
@@ -155,7 +156,6 @@ const MyProfile = () => {
             formData.append("signature_description", signature ?? "");
             formData.append("is_signature_enabled", "1");
         } else {
-            formData.append("signature_description", "");
             formData.append("is_signature_enabled", "0");
         }
 
@@ -214,44 +214,40 @@ const MyProfile = () => {
 
 
     const formatPhoneValue = (value: any) => {
-        // Remove all non-numeric characters
         value = value.replace(/\D/g, '');
 
-        if (value.length > 10) value = value.slice(0, 10); // Limit to 10 digits
+        if (value.length > 10) value = value.slice(0, 10);
 
         let formatted = value;
         if (value.length > 6) {
-            // Format as (XXX) XXX-XXXX
             formatted = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6)}`;
         } else if (value.length > 3) {
-            // Format as (XXX) XXX
             formatted = `(${value.slice(0, 3)}) ${value.slice(3)}`;
         } else if (value.length > 0) {
-            // Format as (XXX
             formatted = `(${value}`;
         }
-        // Check if the phone number is valid (length 10)
-
         return formatted;
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.replace(/\D/g, "");
-        if (value.length != 10 && value.length > 0) {
-            setPhoneError(true);
-        } else {
-            setPhoneError(false);
+
+        if (value.length > 10) {
+            value = value.slice(0, 10);
         }
+        setPhoneError(value.length > 0 && value.length !== 10);
+
         setPhone(formatPhoneValue(value));
     };
     const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.replace(/\D/g, "");
-        if (value.length != 10 && value.length > 0) {
-            setTelePhoneError(true);
-        } else {
-            setTelePhoneError(false);
+        if (value.length > 10) {
+            value = value.slice(0, 10);
         }
+        setTelePhoneError(value.length > 0 && value.length !== 10);
+
         settelePhone(formatPhoneValue(value));
+
     };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
@@ -335,12 +331,13 @@ const MyProfile = () => {
             {/* Accordion: Account Details */}
             <Accordion type="single" collapsible value={accountAccordion} onValueChange={setAccountAccordion} className="mb-0">
                 <AccordionItem value="account-details">
-                    <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
+                    <AccordionTrigger className={`no-underline hover:no-underline focus:no-underline border-b border-gray-300 transition-all duration-200 pr-2 ${accountAccordion !== "account-details" ? "shadow-md" : ""
+                        }`}>
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Account details</span>
+                            <span className="text-lg font-medium text-[#030712] ps-2 font-['IBM_Plex_Sans']">Account details</span>
                         </div>
                     </AccordionTrigger>
-                    <AccordionContent>
+                    <AccordionContent className='mt-3'>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-8 md:gap-12 lg:gap-12 mt-0">
                             {/* Email */}
                             <div className="mt-0">
@@ -396,12 +393,13 @@ const MyProfile = () => {
             {/* Accordion: Language and Date */}
             <Accordion type="single" collapsible value={languageAccordion} onValueChange={setLanguageAccordion} className="mb-0">
                 <AccordionItem value="language-date">
-                    <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
+                    <AccordionTrigger className={`no-underline hover:no-underline focus:no-underline border-b border-gray-300 transition-all duration-200 pr-2 ${languageAccordion !== "language-date" ? "shadow-md" : ""
+                        }`}>
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Language and Event Detail</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans'] ps-2">Language and Event Detail</span>
                         </div>
                     </AccordionTrigger>
-                    <AccordionContent>
+                    <AccordionContent className='mt-3'>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:gap-5 lg:gap-20 mt-3">
                             <div className="mb-3">
                                 <label className="block text-sm font-medium text-[#030712] font-['IBM_Plex_Sans'] mb-1">
@@ -460,12 +458,13 @@ const MyProfile = () => {
             {/* Accordion: Password */}
             <Accordion type="single" collapsible value={securityAccordion} onValueChange={setSecurityAccordion} className="mb-0">
                 <AccordionItem value="security">
-                    <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
+                    <AccordionTrigger className={`no-underline hover:no-underline focus:no-underline border-b border-gray-300 transition-all duration-200 pr-2 ${securityAccordion !== "security" ? "shadow-md" : ""
+                        }`}>
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Account Security</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans'] ps-2">Account Security</span>
                         </div>
                     </AccordionTrigger>
-                    <AccordionContent>
+                    <AccordionContent className='mt-3'>
                         <div className="space-y-4 mt-6">
                             {!currentPassword ? (
                                 <div className="flex justify-between items-center">
@@ -611,12 +610,13 @@ const MyProfile = () => {
             {/* Accordion: Signature */}
             <Accordion type="single" collapsible value={signatureAccordion} onValueChange={setSignatureAccordion} className="mb-0">
                 <AccordionItem value="signature">
-                    <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
+                    <AccordionTrigger className={`no-underline hover:no-underline focus:no-underline border-b border-gray-300 transition-all duration-200 pr-2 ${signatureAccordion !== "signature" ? "shadow-md" : ""
+                        }`}>
                         <div className="flex justify-between items-center w-full">
-                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans']">Signature</span>
+                            <span className="text-lg font-medium text-[#030712] font-['IBM_Plex_Sans'] ps-2">Signature</span>
                         </div>
                     </AccordionTrigger>
-                    <AccordionContent>
+                    <AccordionContent className='mt-3'>
                         <div className="mt-4 space-y-4">
                             <div className="flex items-center space-x-3">
                                 <button
@@ -683,6 +683,5 @@ const MyProfile = () => {
 };
 
 export default MyProfile;
-
 
 
