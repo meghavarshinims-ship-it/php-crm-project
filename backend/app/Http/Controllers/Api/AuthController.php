@@ -90,6 +90,9 @@ class AuthController extends Controller
         // 6. Generate token for tenant user
         $token = $tenantUser->createToken('auth-token')->plainTextToken;
 
+        // Load role with permissions
+        $tenantUser->load(['role.permissions']);
+
         // 7. Set the tenant database connection dynamically
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
@@ -103,8 +106,15 @@ class AuthController extends Controller
                     'id' => $tenantUser->id,
                     'name' => $tenantUser->name,
                     'email' => $tenantUser->email,
-                    'role' => $tenantUser->role,
-                    'permissions' => $tenantUser->permissions
+                    'role' => $tenantUser->role ? [
+                        'id' => $tenantUser->role->id,
+                        'name' => $tenantUser->role->name,
+                        'slug' => $tenantUser->role->slug,
+                        //'permissions' => $tenantUser->role->permissions->pluck('name')->toArray()
+                    ] : null,
+                    'permissions' => $tenantUser->getPermissions(),
+                    // 'menu_access' => $this->getMenuAccess($user),
+                    // 'feature_access' => $this->getFeatureAccess($user)
                 ],
                 'company' => [
                     'id' => $company->id,
@@ -404,5 +414,148 @@ class AuthController extends Controller
 
         // Standardized response format
         return apiResponse(200, "Profile updated successfully", $user->fresh());
+    }
+    /**
+     * Get menu items user can access
+     */
+    private function getMenuAccess($user): array
+    {
+        // Super admin gets all menus
+        if ($user->isSuperAdmin()) {
+            return [
+                'dashboard' => true,
+                'calendar' => true,
+                'contacts' => true,
+                'employees' => true,
+                'opportunities' => true,
+                'reports' => true,
+                'sites' => true,
+                'email_marketing' => true,
+                'media_storage' => true,
+                'reputation' => true,
+                'settings' => true,
+                'master_data' => true
+            ];
+        }
+
+        // For other roles, check permissions
+        return [
+            'dashboard' => $user->canAccess('dashboard'),
+            'calendar' => $user->canAccess('calendar'),
+            'contacts' => $user->canAccess('contacts'),
+            'employees' => $user->canAccess('employees'),
+            'opportunities' => $user->canAccess('opportunities'),
+            'reports' => $user->canAccess('reports'),
+            'sites' => $user->canAccess('sites'),
+            'email_marketing' => $user->canAccess('email_marketing'),
+            'media_storage' => $user->canAccess('media_storage'),
+            'reputation' => $user->canAccess('reputation'),
+            'settings' => $user->canAccess('settings'),
+            'master_data' => $user->canAccess('master_data')
+        ];
+    }
+
+    /**
+     * Get feature-level access permissions
+     */
+    private function getFeatureAccess($user): array
+    {
+        // Super admin gets all features
+        if ($user->isSuperAdmin()) {
+            return [
+                'contacts' => [
+                    'view' => true,
+                    'create' => true,
+                    'edit' => true,
+                    'delete' => true,
+                    'import' => true,
+                    'export' => true,
+                    'send_messages' => true,
+                    'make_calls' => true
+                ],
+                'employees' => [
+                    'view' => true,
+                    'create' => true,
+                    'edit' => true,
+                    'delete' => true,
+                    'terminate' => true
+                ],
+                'opportunities' => [
+                    'view' => true,
+                    'create' => true,
+                    'edit' => true,
+                    'delete' => true,
+                    'import' => true,
+                    'export' => true,
+                    'reorder' => true
+                ],
+                'email_marketing' => [
+                    'view' => true,
+                    'create' => true,
+                    'edit' => true,
+                    'delete' => true,
+                    'send' => true,
+                    'templates' => true
+                ],
+                'settings' => [
+                    'view' => true,
+                    'edit' => true,
+                    'business_profile' => true,
+                    'employee_profile' => true
+                ],
+                'master_data' => [
+                    'view' => true,
+                    'edit' => true
+                ]
+            ];
+        }
+
+        // For other roles, check individual permissions
+        return [
+            'contacts' => [
+                'view' => $user->canAccess('contacts', 'view'),
+                'create' => $user->canAccess('contacts', 'create'),
+                'edit' => $user->canAccess('contacts', 'edit'),
+                'delete' => $user->canAccess('contacts', 'delete'),
+                'import' => $user->canAccess('contacts', 'import'),
+                'export' => $user->canAccess('contacts', 'export'),
+                'send_messages' => $user->canAccess('contacts', 'send_messages'),
+                'make_calls' => $user->canAccess('contacts', 'make_calls')
+            ],
+            'employees' => [
+                'view' => $user->canAccess('employees', 'view'),
+                'create' => $user->canAccess('employees', 'create'),
+                'edit' => $user->canAccess('employees', 'edit'),
+                'delete' => $user->canAccess('employees', 'delete'),
+                'terminate' => $user->canAccess('employees', 'terminate')
+            ],
+            'opportunities' => [
+                'view' => $user->canAccess('opportunities', 'view'),
+                'create' => $user->canAccess('opportunities', 'create'),
+                'edit' => $user->canAccess('opportunities', 'edit'),
+                'delete' => $user->canAccess('opportunities', 'delete'),
+                'import' => $user->canAccess('opportunities', 'import'),
+                'export' => $user->canAccess('opportunities', 'export'),
+                'reorder' => $user->canAccess('opportunities', 'reorder')
+            ],
+            'email_marketing' => [
+                'view' => $user->canAccess('email_marketing', 'view'),
+                'create' => $user->canAccess('email_marketing', 'create'),
+                'edit' => $user->canAccess('email_marketing', 'edit'),
+                'delete' => $user->canAccess('email_marketing', 'delete'),
+                'send' => $user->canAccess('email_marketing', 'send'),
+                'templates' => $user->canAccess('email_marketing', 'templates')
+            ],
+            'settings' => [
+                'view' => $user->canAccess('settings', 'view'),
+                'edit' => $user->canAccess('settings', 'edit'),
+                'business_profile' => $user->canAccess('settings', 'business_profile'),
+                'employee_profile' => $user->canAccess('settings', 'employee_profile')
+            ],
+            'master_data' => [
+                'view' => $user->canAccess('master_data', 'view'),
+                'edit' => $user->canAccess('master_data', 'edit')
+            ]
+        ];
     }
 }

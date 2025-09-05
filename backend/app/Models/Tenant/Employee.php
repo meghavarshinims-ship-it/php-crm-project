@@ -89,11 +89,6 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
         return $this->belongsTo(State::class);
     }
     
-    public function role()
-    {
-      return $this->belongsTo(Role::class, 'role_id');
-    }
-
     public function contacts()
     {
         return $this->belongsToMany(Contact::class, 'contact_employee');
@@ -115,4 +110,41 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
 
         return $profilePicture ? url("storage/{$profilePicture}") : null;
     }
+    
+    public function role()
+    {
+      return $this->belongsTo(Role::class,'role_id');
+    }
+    public function isSuperAdmin(): bool
+    {
+        return $this->role && $this->role->isSuperAdmin();
+    }
+    /**
+     * Check if employee has specific permission
+     */
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->role ? $this->role->hasPermission($permission) : false;
+    }
+
+    /**
+     * Get employee's permissions
+     */
+    public function getPermissions(): array
+    {
+        return $this->role ? $this->role->getPermissionsList() : [];
+    }
+
+    /**
+     * Check if employee can access specific module
+     */
+    public function canAccess(string $module, string $action = 'view'): bool
+    {
+        return $this->hasPermission("{$module}.{$action}");
+    }
+    
 }

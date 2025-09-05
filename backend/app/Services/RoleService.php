@@ -11,7 +11,7 @@ class RoleService
      */
     public function getRoleBySlug(string $slug): ?Role
     {
-        return Role::where('slug', $slug)->first();
+        return Role::on('tenant')->where('slug', $slug)->first();
     }
 
     /**
@@ -19,7 +19,7 @@ class RoleService
      */
     public function getPermissionById(int $roleId)
     {
-        $role = Role::find($roleId);
+        $role = Role::on('tenant')->find($roleId);
         return $role ? $role->permission : null;
     }
 

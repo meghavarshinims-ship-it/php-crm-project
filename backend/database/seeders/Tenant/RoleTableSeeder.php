@@ -14,7 +14,6 @@ class RoleTableSeeder extends Seeder
                 'name' => 'Super Administrator',
                 'slug' => 'super_admin',
                 'description' => 'Full system access',
-                'permissions' => json_encode(['*']),
                 'created_at' => now(),
                 'updated_at' => now()
             ],
@@ -22,7 +21,6 @@ class RoleTableSeeder extends Seeder
                 'name' => 'Employee',
                 'slug' => 'employee',
                 'description' => 'Employee access',
-                'permissions' => json_encode(['*']),
                 'created_at' => now(),
                 'updated_at' => now()
             ]

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             SocialReferenceSeeder::class,
             HomeRequirementSeeder::class,
             DefaultEmailTemplatePartsSeeder::class,
+            PermissionsSeeder::class,
         ]);
     }
 }
