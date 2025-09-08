@@ -386,7 +386,15 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
 
     useEffect(() => {
         // setMessages(initialMessages);
-        setMessages([...initialMessages].reverse());
+        setMessages(
+            [...initialMessages]
+                .reverse() // reverse groups (by date)
+                .map((group: any) => ({
+                    ...group,
+                    messages: [...group.messages].reverse(), // reverse messages inside
+                }))
+        );
+
     }, [initialMessages]);
     return (
         <>

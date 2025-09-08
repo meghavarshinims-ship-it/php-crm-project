@@ -146,7 +146,6 @@ const TableToolbar = React.memo(({ selectedRowsData, type }: TableToolbarProps) 
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />
-                        {/* <ManageFieldsPanel /> */}
                         <ManageFieldsPanel
                             currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                             onFieldsUpdate={updateFieldsConfiguration}

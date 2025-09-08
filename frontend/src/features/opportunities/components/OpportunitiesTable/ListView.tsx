@@ -48,7 +48,7 @@ export const ListView = ({ tabsValue }: any) => {
         // let req: any = selectedPipeline === 0 ? {} : { pipline_id: selectedPipeline };
         // req = Object.keys(req).length === 0 && (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) ? searchedValue : req
         let req: any = {};
-        if (selectedPipeline !== 0) {
+        if (selectedPipeline !== 0 && !searchedValue.hasOwnProperty("name") && !searchedValue.hasOwnProperty("opportunity_name")) {
             req = { pipline_id: selectedPipeline };
         } else if (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) {
             req = searchedValue;
