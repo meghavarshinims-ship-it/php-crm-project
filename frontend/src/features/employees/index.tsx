@@ -1,14 +1,15 @@
 import { PageHeader } from "@/components/ui/page-header"
 import EmployeesProvider from "./context/employees-context"
 import { Main } from "@/components/layout/main"
-import { EmployeesPrimaryButtons } from "./components/employees-primary-buttons"
-import { EmployeesTable } from './components/employees-table'
-import { userListSchema } from './data/schema'
-import { users } from './data/users'
-import { columns } from './components/employees-columns'
+// import { EmployeesPrimaryButtons } from "./components/employees-primary-buttons"
+// import { EmployeesTable } from './components/employees-table'
+// import { userListSchema } from './data/schema'
+// import { users } from './data/users'
+// import { columns } from './components/employees-columns'
 import { EmployeesDialogs } from './components/employees-dialogs'
+import EmployeeLIst from "../employees/EmployeeList"
 export default function Employees() {
-  const userList = userListSchema.parse(users)
+  // const userList = userListSchema.parse(users)
   return (
     <EmployeesProvider>
       <PageHeader>Employees</PageHeader>
@@ -20,10 +21,11 @@ export default function Employees() {
               Manage your users and their roles here.
             </p> */}
           </div>
-          <EmployeesPrimaryButtons />
+          {/* <EmployeesPrimaryButtons /> */}
         </div>
-        <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <EmployeesTable data={userList} columns={columns} />
+        <div className='flex-1 overflow-auto px-4 lg:flex-row lg:space-y-0 lg:space-x-12'>
+          {/* <EmployeesTable data={userList} columns={columns} /> */}
+          <EmployeeLIst />
         </div>
       </Main>
       <EmployeesDialogs />

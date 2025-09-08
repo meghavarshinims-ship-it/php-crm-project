@@ -8,7 +8,7 @@ import {
   DashboardIcon,
   // DocumentIcon,
   // EmailManagementIcon,
-  EmployeeListIcon,
+  // EmployeeListIcon,
   ManageEmployeeIcon,
   // ManageHomeDesignIcon,
   // ManageLotIcon,
@@ -18,7 +18,7 @@ import {
   OpportunityIcon,
   // EmailMarketingIcon,
   ContactIcon,
-  // ContactDetailsIcon,
+  ContactDetailsIcon,
   // SiteIcon,
 } from '@/components/icons/custom-icons'
 import { useAuth } from '@/context/AuthContext'
@@ -65,25 +65,30 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: "Employee",
+            url: `/${identifier}/employees`,
             icon: ManageEmployeeIcon,
-            items: [
-              {
-                title: "Add Employee",
-                url: `/${identifier}/employees/add`,
-                icon: AddEmployeeIcon,
-              },
-              {
-                title: "Employee List",
-                url: `/${identifier}/employees`,
-                icon: EmployeeListIcon,
-              },
-            ],
           },
           // {
-          //   title: "Client Details",
-          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
-          //   icon: ContactDetailsIcon,
+          //   title: "Employee",
+          //   icon: ManageEmployeeIcon,
+          //   items: [
+          //     {
+          //       title: "Add Employee",
+          //       url: `/${identifier}/employees/add`,
+          //       icon: AddEmployeeIcon,
+          //     },
+          //     {
+          //       title: "Employee List",
+          //       url: `/${identifier}/employees`,
+          //       icon: EmployeeListIcon,
+          //     },
+          //   ],
           // },
+          {
+            title: "Client Details",
+            url: `/${identifier}/coming-soon?page=manage_sub_division`,
+            icon: ContactDetailsIcon,
+          },
           {
             title: "Opportunity",
             url: `/${identifier}/opportunities`,
