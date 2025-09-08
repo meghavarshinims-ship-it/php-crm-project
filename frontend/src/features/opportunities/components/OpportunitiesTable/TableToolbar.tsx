@@ -48,7 +48,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
     }
 
 
-    console.log("selectedRowsData", selectedRowsData)
+    console.log(selectedRowsData)
     const handleImportExport = () => {
         setOpenImportExport(!openImportExport)
     }

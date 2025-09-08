@@ -4,22 +4,22 @@ import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
 import {
   AddEmployeeIcon,
-  CalendarIcon,
+  // CalendarIcon,
   DashboardIcon,
-  DocumentIcon,
-  EmailManagementIcon,
+  // DocumentIcon,
+  // EmailManagementIcon,
   EmployeeListIcon,
   ManageEmployeeIcon,
-  ManageHomeDesignIcon,
-  ManageLotIcon,
-  ManageSubDivisionIcon,
-  ReportsIcon,
+  // ManageHomeDesignIcon,
+  // ManageLotIcon,
+  // ManageSubDivisionIcon,
+  // ReportsIcon,
   SettingsIcon,
   OpportunityIcon,
-  EmailMarketingIcon,
+  // EmailMarketingIcon,
   ContactIcon,
-  ContactDetailsIcon,
-  SiteIcon,
+  // ContactDetailsIcon,
+  // SiteIcon,
 } from '@/components/icons/custom-icons'
 import { useAuth } from '@/context/AuthContext'
 
@@ -48,16 +48,16 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/`,
             icon: DashboardIcon,
           },
-          {
-            title: "Document",
-            url: `/${identifier}/coming-soon?page=document`,
-            icon: DocumentIcon,
-          },
-          {
-            title: "Calendar",
-            url: `/${identifier}/coming-soon?page=calendar`,
-            icon: CalendarIcon,
-          },
+          // {
+          //   title: "Document",
+          //   url: `/${identifier}/coming-soon?page=document`,
+          //   icon: DocumentIcon,
+          // },
+          // {
+          //   title: "Calendar",
+          //   url: `/${identifier}/coming-soon?page=calendar`,
+          //   icon: CalendarIcon,
+          // },
           {
             title: "Contact",
             url: `/${identifier}/contacts`,
@@ -79,51 +79,51 @@ export function getSidebarData(identifier: any): SidebarData {
               },
             ],
           },
-          {
-            title: "Client Details",
-            url: `/${identifier}/coming-soon?page=manage_sub_division`,
-            icon: ContactDetailsIcon,
-          },
+          // {
+          //   title: "Client Details",
+          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
+          //   icon: ContactDetailsIcon,
+          // },
           {
             title: "Opportunity",
             url: `/${identifier}/opportunities`,
             icon: OpportunityIcon,
           },
-          {
-            title: "Sub Division",
-            url: `/${identifier}/coming-soon?page=manage_sub_division`,
-            icon: ManageSubDivisionIcon,
-          },
-          {
-            title: "Lot",
-            url: `/${identifier}/coming-soon?page=manage_lot`,
-            icon: ManageLotIcon,
-          },
-          {
-            title: "Home Design",
-            url: `/${identifier}/coming-soon?page=manage_home_design`,
-            icon: ManageHomeDesignIcon,
-          },
-          {
-            title: "Reports",
-            url: `/${identifier}/coming-soon?page=reports`,
-            icon: ReportsIcon,
-          },
-          {
-            title: "Sites",
-            url: `/${identifier}/coming-soon?page=sites`,
-            icon: SiteIcon,
-          },
-          {
-            title: "Email Marketing",
-            url: `/${identifier}/coming-soon?page=email_marketing`,
-            icon: EmailMarketingIcon,
-          },
-          {
-            title: "Email Management",
-            url: `/${identifier}/coming-soon?page=email_management`,
-            icon: EmailManagementIcon,
-          },
+          // {
+          //   title: "Sub Division",
+          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
+          //   icon: ManageSubDivisionIcon,
+          // },
+          // {
+          //   title: "Lot",
+          //   url: `/${identifier}/coming-soon?page=manage_lot`,
+          //   icon: ManageLotIcon,
+          // },
+          // {
+          //   title: "Home Design",
+          //   url: `/${identifier}/coming-soon?page=manage_home_design`,
+          //   icon: ManageHomeDesignIcon,
+          // },
+          // {
+          //   title: "Reports",
+          //   url: `/${identifier}/coming-soon?page=reports`,
+          //   icon: ReportsIcon,
+          // },
+          // {
+          //   title: "Sites",
+          //   url: `/${identifier}/coming-soon?page=sites`,
+          //   icon: SiteIcon,
+          // },
+          // {
+          //   title: "Email Marketing",
+          //   url: `/${identifier}/coming-soon?page=email_marketing`,
+          //   icon: EmailMarketingIcon,
+          // },
+          // {
+          //   title: "Email Management",
+          //   url: `/${identifier}/coming-soon?page=email_management`,
+          //   icon: EmailManagementIcon,
+          // },
           {
             title: "Settings",
             icon: SettingsIcon,
