@@ -24,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
            // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
 
+        // Register named middleware instead
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+        ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -222,28 +222,26 @@ class TenantService
                     'updated_at' => now(),
                 ]);
 
+                $roleService = app(\App\Services\RoleService::class);
+                $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+
                 // Create super admin in tenant database using the specific connection
                 $tenantConnection->table('users')->insert([
                     'name' => $userData['name'],
                     'email' => $userData['email'],
                     'password' => Hash::make($userData['password']),
-                    'role' => 'super_admin',
+                    'role_id' => $role->id,
                     'is_active' => true,
-                    'permissions' => json_encode(['*']),
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
-
-               
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
                 $employeeData['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
-                $roleService = app(\App\Services\RoleService::class);
-                $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+                
                 $employeeData['role_id'] = $role->id;
-                $employeeData['permission'] = json_encode($role->permission);
 
                 return Employee::create($employeeData);
             });
