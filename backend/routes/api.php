@@ -52,6 +52,8 @@ use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
+use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 
 Route::get('/test', function (Request $request) {
@@ -435,6 +437,19 @@ Route::prefix('v1')->group(function () {
         // Update employee opportunity settings
         //----------------------------------
         Route::post("employee-opportunity-settings", UpdateEmployeeOpportunitySettingsController::class);
+
+        // Google drive endpoints
+        //----------------------------------
+        Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
+        Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
+        
+        Route::get('/drive-status', [GoogleDriveController::class, 'status']);
+        Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
+        Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
+        Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
+        Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
+        Route::get('/drive-view/{path}', [GoogleDriveController::class, 'viewFile']);
+        Route::get('/drive-download/{path}', [GoogleDriveController::class, 'downloadFile']);
     });
 });
 
