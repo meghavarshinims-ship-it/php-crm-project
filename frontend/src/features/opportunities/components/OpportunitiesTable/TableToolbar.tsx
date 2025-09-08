@@ -13,7 +13,7 @@ import { AddPipelineDialog } from "./AddPipelineDialog"
 import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import React, { useState } from "react"
+import { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Input } from "@/components/ui/input"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
@@ -28,7 +28,7 @@ type TableToolbarProps = {
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
     setSelectedPipeline(value)
 }
-const TableToolbar = React.memo(({ selectedRowsData, type }: TableToolbarProps) => {
+const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [searchOpportunities, setSearchOpportunities] = useState('')
     const [searchPipelines, setSearchPipelines] = useState('')
@@ -212,6 +212,6 @@ const TableToolbar = React.memo(({ selectedRowsData, type }: TableToolbarProps) 
             </div>
         )
     }
-})
+}
 
 export default TableToolbar

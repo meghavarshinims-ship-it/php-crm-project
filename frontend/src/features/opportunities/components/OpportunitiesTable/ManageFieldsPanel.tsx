@@ -1,16 +1,5 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { X, GripVertical, Settings } from "lucide-react"
-// import {
-//     DndContext,
-//     closestCenter,
-// } from "@dnd-kit/core"
-// import {
-//     arrayMove,
-//     SortableContext,
-//     useSortable,
-//     verticalListSortingStrategy,
-// } from "@dnd-kit/sortable"
-// import { CSS } from "@dnd-kit/utilities"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { updateOpportunityTableReorder } from "@/api/Opportunity"
@@ -56,94 +45,6 @@ const REVERSE_FIELD_MAPPING = Object.fromEntries(
     Object.entries(FIELD_MAPPING).map(([key, value]) => [value, key])
 )
 
-// Sortable Field Component
-// function SortableField({
-//     id,
-//     checked,
-//     onToggle,
-// }: {
-//     id: string
-//     checked: boolean
-//     onToggle: () => void
-// }) {
-//     const isFixed = id === "Opportunity Name"
-
-//     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-//         id,
-//         disabled: isFixed,
-//     })
-
-//     const style = {
-//         transform: CSS.Transform.toString(transform),
-//         transition,
-//     }
-
-//     const bgColor = isFixed ? "bg-gray-100 text-muted-foreground" : "bg-white"
-
-//     return (
-//         <div
-//             ref={setNodeRef}
-//             style={style}
-//             {...attributes}
-//             {...(!isFixed ? listeners : {})}
-//             className={`flex items-center gap-3 rounded px-3 py-2 ${isFixed ? "cursor-not-allowed" : "cursor-grab"
-//                 } ${bgColor}`}
-//         >
-//             <GripVertical className="h-4 w-4 text-gray-400" />
-//             <Checkbox
-//                 checked={checked}
-//                 onCheckedChange={onToggle}
-//                 disabled={isFixed}
-//                 className="w-4 h-4 border-gray-400 data-[state=checked]:bg-[#5D5BD4] data-[state=checked]:text-white"
-//             />
-//             <span className="text-sm">{id}</span>
-//         </div>
-//     )
-// }
-
-// function SortableList({
-//     items,
-//     onReorder,
-//     selectedFields,
-//     onToggle
-// }: {
-//     items: string[]
-//     onReorder: (newOrder: string[]) => void
-//     selectedFields: string[]
-//     onToggle: (field: string) => void
-// }) {
-//     const handleDragEnd = (event: any) => {
-//         const { active, over } = event
-//         if (!over || active.id === over.id) return
-
-//         const oldIndex = items.indexOf(active.id)
-//         const newIndex = items.indexOf(over.id)
-
-//         // Prevent moving "Opportunity Name"
-//         if (items[oldIndex] === "Opportunity Name") return
-//         if (newIndex === 0) return // prevent inserting above it
-
-//         const newItems = arrayMove(items, oldIndex, newIndex)
-//         onReorder(newItems)
-//     }
-
-//     return (
-//         <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-//             <SortableContext items={items} strategy={verticalListSortingStrategy}>
-//                 <div className="space-y-3">
-//                     {items.map((id) => (
-//                         <SortableField
-//                             key={id}
-//                             id={id}
-//                             checked={selectedFields.includes(id)}
-//                             onToggle={() => onToggle(id)}
-//                         />
-//                     ))}
-//                 </div>
-//             </SortableContext>
-//         </DndContext>
-//     )
-// }
 function SortableList({
     items,
     onReorder,
@@ -234,9 +135,9 @@ export function ManageFieldsPanel({
     const [selectedFields, setSelectedFields] = useState<string[]>(() => {
         if (currentFieldsConfig.length > 0) {
             return currentFieldsConfig
-                .filter(field => field.fields_in_table)
-                .sort((a, b) => a.order - b.order)
-                .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
+                .filter((field) => field.fields_in_table)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) // ✅ safe sort
+                .map((field) => REVERSE_FIELD_MAPPING[field.field] || field.field);
         } else {
             return [
                 "Opportunity Name",
@@ -248,18 +149,18 @@ export function ManageFieldsPanel({
                 "Tags",
                 "Created On (+04)",
                 "Updated On (+04)",
-            ]
+            ];
         }
-    })
+    });
 
     const [addFields, setAddFields] = useState<any>(() => {
         if (currentFieldsConfig.length > 0) {
             return {
-                "Other Details": [...currentFieldsConfig
-                    .filter(field => !field.fields_in_table)
-                    .sort((a, b) => a.order - b.order)
-                    .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)]
-            }
+                "Other Details": currentFieldsConfig
+                    .filter((field) => !field.fields_in_table)
+                    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) // ✅ safe sort
+                    .map((field) => REVERSE_FIELD_MAPPING[field.field] || field.field)
+            };
         } else {
             return {
                 "Other Details": [
@@ -271,9 +172,26 @@ export function ManageFieldsPanel({
                     "Days Since Last Update (+04)",
                     "Business Name",
                 ],
-            }
+            };
         }
-    })
+    });
+
+    useEffect(() => {
+        if (currentFieldsConfig.length > 0) {
+            setAddFields({
+                "Other Details": currentFieldsConfig
+                    .filter((field) => !field.fields_in_table)
+                    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) // ✅ safe sort
+                    .map((field) => REVERSE_FIELD_MAPPING[field.field] || field.field)
+            })
+            setSelectedFields(currentFieldsConfig
+                .filter((field) => field.fields_in_table)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) // ✅ safe sort
+                .map((field) => REVERSE_FIELD_MAPPING[field.field] || field.field))
+        }
+    }, [currentFieldsConfig])
+
+
 
     const toggleField = (field: string) => {
         if (field === "Opportunity Name") return // Don't allow toggling required field
@@ -305,45 +223,6 @@ export function ManageFieldsPanel({
         }
         return acc
     }, {} as Record<string, string[]>)
-
-    // const handleApply = async () => {
-    //     // Get all available fields (selected + unselected)
-    //     const allAvailableFields = [
-    //         ...selectedFields,
-    //         ...Object.values(addFields).flat().filter(field => !selectedFields.includes(field))
-    //     ]
-
-
-    //     // Prepare API request format
-    //     const requestData = {
-    //         listing: allAvailableFields.map((fieldName) => {
-    //             const apiFieldName = FIELD_MAPPING[fieldName] || fieldName.toLowerCase().replace(/\s+/g, '_').replace(/\(\+04\)/g, '')
-    //             const isInTable = selectedFields.includes(fieldName)
-    //             const order = isInTable ? selectedFields.indexOf(fieldName) + 1 : allAvailableFields.indexOf(fieldName) + 1
-
-    //             return {
-    //                 field: apiFieldName,
-    //                 order: order,
-    //                 in_listing: true,
-    //                 fields_in_table: isInTable
-    //             }
-    //         })
-    //     }
-
-    //     if (onFieldsUpdate) {
-    //         try {
-    //             await onFieldsUpdate(requestData)
-    //             setIsOpen(false)
-    //         } catch (error) {
-    //             console.error('Error updating fields:', error)
-    //             // Handle error (show toast, etc.)
-    //         }
-    //     } else {
-    //         // If no callback provided, just close the panel
-    //         console.log('No onFieldsUpdate callback provided')
-    //         setIsOpen(false)
-    //     }
-    // }
 
     const handleApply = async () => {
         // Get all available fields (selected + unselected)
@@ -436,18 +315,19 @@ export function ManageFieldsPanel({
                                     .filter(field => field.fields_in_table)
                                     .sort((a, b) => a.order - b.order)
                                     .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
+                            } else {
+                                return [
+                                    "Opportunity Name",
+                                    "Contact",
+                                    "Stage",
+                                    "Opportunity Value",
+                                    "Status",
+                                    "Opportunity Owner",
+                                    "Tags",
+                                    "Created On (+04)",
+                                    "Updated On (+04)",
+                                ]
                             }
-                            return [
-                                "Opportunity Name",
-                                "Contact",
-                                "Stage",
-                                "Opportunity Value",
-                                "Status",
-                                "Opportunity Owner",
-                                "Tags",
-                                "Created On (+04)",
-                                "Updated On (+04)",
-                            ]
                         })
                     }}>
                         <X className="h-5 w-5" />
