@@ -1349,7 +1349,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         if (
             data &&
             !selectDataLoading &&
-            stages.length > 0 &&
             Object.keys(data).length > 0
         ) {
             reset(normalizeOpportunityData(data))
