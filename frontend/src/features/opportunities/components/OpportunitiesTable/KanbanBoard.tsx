@@ -27,6 +27,7 @@ type Deal = {
     owner: { name: string; avatar: string; fallback: string }
     status: "Open" | "Lost" | "Abandon"
     avatar: string
+    contact_id: string
 }
 
 type Column = {
@@ -44,7 +45,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
             draggable
             onClick={(e) => {
                 e.stopPropagation()
-                router.history.replace(`/${identifier}/opportunities?id=${deal.id}`);
+                router.history.replace(`/${identifier}/opportunities?id=${deal.id}&contact_id=${deal.contact_id}`);
                 setOpenEditDialog(true)
             }}
             onDragStart={(e) => {
@@ -151,13 +152,13 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
 }
 
 function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string }[]): Column[] {
-    const stageColors: Record<string, string> = {
-        "Introduction": "bg-blue-500",
-        "Demo": "bg-yellow-500",
-        "Proposal Sent": "bg-red-800",
-        "Deal": "bg-green-500",
-        "default": "bg-gray-400",
-    }
+    const stageColors: string[] = [
+        "bg-blue-500",
+        "bg-yellow-500",
+        "bg-red-800",
+        "bg-green-500",
+        "bg-gray-400",
+    ]
 
     // Step 1: Create stageMap from stages API
     const stageMap: { [key: string]: Column } = {}
@@ -165,7 +166,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
         stageMap[stage.name] = {
             id: String(stage.id),
             title: stage.name,
-            color: stageColors[stage.name] || stageColors["default"],
+            color: stageColors[stage.id % 5],
             deals: [],
         }
     })
@@ -194,6 +195,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             },
             status: normalizedStatus as "Open" | "Lost" | "Abandon",
             avatar: "", // use contact profile if available
+            contact_id: item.contact_id
         }
 
         // Add deal only if stage exists, else create fallback "Unknown"
@@ -201,7 +203,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             stageMap[stageName] = {
                 id: item.opportunityStage?.id || -1,
                 title: stageName,
-                color: stageColors["default"],
+                color: stageColors[item.opportunityStage?.id % 5],
                 deals: [],
             }
         }
@@ -216,33 +218,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
 export default function KanbanBoard({ type, data }: any) {
     const [loading, setLoading] = useState(true)
     const [openEditDialog, setOpenEditDialog] = useState(false)
-    const [columns, setColumns] = useState<Column[]>([
-        {
-            id: "introduction",
-            title: "Introduction",
-            color: "bg-blue-500",
-            deals: [
-                {
-                    id: "1",
-                    name: "Lincoln Dias",
-                    business: "CRM",
-                    value: "$236",
-                    owner: { name: "Dakota Garcia", avatar: "", fallback: "D" },
-                    status: "Open",
-                    avatar: "",
-                },
-                {
-                    id: "2",
-                    name: "Abram Ekstrom",
-                    business: "Finance",
-                    value: "$575",
-                    owner: { name: "Toby King", avatar: "", fallback: "T" },
-                    status: "Open",
-                    avatar: "",
-                },
-            ],
-        }
-    ])
+    const [columns, setColumns] = useState<Column[]>([])
     const [allStages, setAllStages] = useState<{ id: number; name: string }[]>([])
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
@@ -288,57 +264,6 @@ export default function KanbanBoard({ type, data }: any) {
         return <CommonLoader message="Loading..." />
     }
 
-    // const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
-    //     const dealId = e.dataTransfer.getData("dealId");
-    //     if (!dealId) return;
-
-    //     setColumns((prevCols) => {
-    //         const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }));
-
-    //         let draggedDeal: Deal | null = null;
-    //         for (const col of newCols) {
-    //             const idx = col.deals.findIndex((d) => d.id === dealId);
-    //             if (idx !== -1) {
-    //                 draggedDeal = col.deals[idx];
-    //                 col.deals.splice(idx, 1);
-    //                 break;
-    //             }
-    //         }
-
-    //         if (draggedDeal) {
-    //             const targetCol = newCols.find((col) => col.id === targetColumnId);
-    //             targetCol?.deals.push(draggedDeal);
-
-    //             if (targetCol) {
-    //                 const request = {
-    //                     opportunity_stage_id: targetCol.id,
-    //                     order: targetCol.deals.map((d, i) => ({ id: Number(d.id), order: i + 1 })),
-    //                 }
-    //                 reorderOpportunity(request).then(() => {
-    //                     toast.success('Reordered successfully', { duration: 3000 })
-    //                     const draggedOppData = data.find((e: any) => String(e.id) === dealId)
-    //                     if (draggedOppData) {
-    //                         let properData = structuredClone(draggedOppData)
-    //                         properData.opportunity_stage_id = targetCol.id
-    //                         properData['_method'] = 'PUT'
-    //                         const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name
-    //                         updateOpportunity(Number(dealId), properData).then(() => {
-    //                             toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 })
-    //                             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
-    //                         }).catch(() => {
-    //                             toast.error(`Failed to move to ${stageName}`, { duration: 3000 })
-    //                         })
-    //                     }
-
-    //                 }).catch(() => {
-    //                     toast.error('Failed to reorder', { duration: 3000 })
-    //                 });
-    //             }
-    //         }
-
-    //         return newCols;
-    //     });
-    // };
     const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
         const dealId = e.dataTransfer.getData("dealId");
         if (!dealId) return;
@@ -406,12 +331,19 @@ export default function KanbanBoard({ type, data }: any) {
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} setSearchedValue={() => { }} />
-            <div className="flex gap-4 p-6 overflow-x-auto">
-                {columns.map((col) => (
-                    <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                ))}
-            </div>
+            <TableToolbar selectedRowsData={{}} type={type} />
+            {columns.length === 0 || columns.every(col => col.deals.length === 0) ? (
+                // Show this when no deals found
+                <Card className="w-full rounded-xl shadow-sm py-10 flex justify-center items-center">
+                    <p className="text-gray-500 text-lg">No data found.</p>
+                </Card>
+            ) : (
+                <div className="flex gap-4 p-6 overflow-x-auto">
+                    {columns.map((col) => (
+                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                    ))}
+                </div>
+            )}
             <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     )

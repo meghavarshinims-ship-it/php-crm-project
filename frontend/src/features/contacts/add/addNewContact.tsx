@@ -3,7 +3,7 @@ import { Separator } from '@/components/ui/separator'
 import { Form, } from '@/components/ui/form'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { useForm, FieldError, ControllerRenderProps, useWatch } from 'react-hook-form'
+import { useForm, FieldError } from 'react-hook-form'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -12,11 +12,11 @@ import {
   getCitiesByState,
   getPriceRanges,
   createContact,
-  getCommunities,
-  getRegions,
+  // getCommunities,
+  // getRegions,
   getTags,
-  getHomeDesigns,
-  getRealtors,
+  // getHomeDesigns,
+  // getRealtors,
   getRelationships,
 } from '@/api/contact';
 import { InputField } from '../form/InputField'
@@ -36,8 +36,8 @@ function AddContact(): React.ReactElement {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [profileImage, setProfileImage] = useState<string>("/images/formAvatar.png")
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
-  const [passwordError, setPasswordError] = useState<string | null>(null)
+  // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  // const [passwordError, setPasswordError] = useState<string | null>(null)
   const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
@@ -51,13 +51,14 @@ function AddContact(): React.ReactElement {
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
 
   const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
-  const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
-  const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
+  // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
+  // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
   const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
-  const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
-  const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
+  // const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
+  // const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isCitiesLoading, setIsCitiesLoading] = useState(false);
 
 
   const navigate = useNavigate()
@@ -177,31 +178,31 @@ function AddContact(): React.ReactElement {
           countriesRes,
           statesRes,
           priceRangeRes,
-          communitiesRes,
-          regionsRes,
+          // communitiesRes,
+          // regionsRes,
           tagsRes,
-          homeDesignsRes,
-          realtorsRes,
+          // homeDesignsRes,
+          // realtorsRes,
           relationshipsRes,
         ] = await Promise.all([
           getCountries(),
           getStatesByCountry(1),
           getPriceRanges(),
-          getCommunities(),
-          getRegions(),
+          // getCommunities(),
+          // getRegions(),
           getTags(),
-          getHomeDesigns(),
-          getRealtors(),
+          // getHomeDesigns(),
+          // getRealtors(),
           getRelationships(),
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
-        setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
-        setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
-        setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setRelationshipOptions(relationshipsRes.map((rel: string) => ({ label: rel, value: rel })));
       } catch (err) {
         console.error('Failed to load form options:', err);
@@ -231,14 +232,19 @@ function AddContact(): React.ReactElement {
     if (!selectedStateId) return;
     const fetchCities = async () => {
       try {
+        setIsCitiesLoading(true);
         const res = await getCitiesByState(selectedStateId);
         setCities(res.map((c: Option) => ({ label: c.name, value: String(c.id) })));
       } catch (err) {
-        console.error('Failed to load cities:', err);
+        console.error("Failed to load cities:", err);
+        setCities([]);
+      } finally {
+        setIsCitiesLoading(false);
       }
     };
     fetchCities();
   }, [selectedStateId]);
+
 
   useEffect(() => {
     form.register('profilePicture');
@@ -292,14 +298,14 @@ function AddContact(): React.ReactElement {
       formData.append('secondaryContact[relationship]', data.secondaryRelationship)
 
       // Realtor Info
-      formData.append('realtorInfo[first_name]', data.realtorFirstName)
-      formData.append('realtorInfo[last_name]', data.realtorLastName)
-      formData.append('realtorInfo[email]', data.realtorEmail)
-      formData.append('realtorInfo[phone_no]', data.realtorPhone)
-      formData.append('realtorInfo[is_preferred_realtor]', data.isPreferredRealtor ? '1' : '0')
-      formData.append('realtorInfo[comment]', data.comment)
-      formData.append('realtorInfo[brokerage]', data.brokerage)
-      formData.append('realtorInfo[realtor_id]', data.realtor)
+      // formData.append('realtorInfo[first_name]', data.realtorFirstName)
+      // formData.append('realtorInfo[last_name]', data.realtorLastName)
+      // formData.append('realtorInfo[email]', data.realtorEmail)
+      // formData.append('realtorInfo[phone_no]', data.realtorPhone)
+      // formData.append('realtorInfo[is_preferred_realtor]', data.isPreferredRealtor ? '1' : '0')
+      // formData.append('realtorInfo[comment]', data.comment)
+      // formData.append('realtorInfo[brokerage]', data.brokerage)
+      // formData.append('realtorInfo[realtor_id]', data.realtor)
 
       // Optional: Loop through arrays if backend expects them
       data.preferredCities.forEach(id => {
@@ -310,34 +316,18 @@ function AddContact(): React.ReactElement {
         formData.append('tags[]', id)
       })
 
-      data.preferredCommunities.forEach(id => {
-        formData.append('communities[]', id)
-      })
-      data.preferredRegion.forEach(id => {
-        formData.append('regions[]', id)
-      })
-      data.preferredHomeDesign.forEach(id => {
-        formData.append('homeDesigns[]', id)
-      })
+      // data.preferredCommunities.forEach(id => {
+      //   formData.append('communities[]', id)
+      // })
+      // data.preferredRegion.forEach(id => {
+      //   formData.append('regions[]', id)
+      // })
+      // data.preferredHomeDesign.forEach(id => {
+      //   formData.append('homeDesigns[]', id)
+      // })
 
       formData.append('sell_through', data.SellThrough ? '1' : '0')
       formData.append('lease_through', data.LeaseThrough ? '1' : '0')
-
-      //     form.reset()
-      //     if (!showPreferredFields) {
-      //       form.resetField('realtorFirstName')
-      //       form.resetField('realtorLastName')
-      //       form.resetField('realtorEmail')
-      //       form.resetField('realtorPhone')
-      //     }
-      //     setProfileImage("https://www.svgrepo.com/show/382109/male-avatar-boy-face-man-user-7.svg")
-      //     setHasCustomImage(false)
-      //     setPasswordError(null)
-      //     if (fileInputRef.current) fileInputRef.current.value = ''
-
-      //   } catch (error) {
-      //     console.error('Error submitting contact:', error)
-      //   }
 
       const file = data.profilePicture;
       formData.append("profile_picture", file as File);
@@ -385,33 +375,33 @@ function AddContact(): React.ReactElement {
     )
   }
 
-  const handleTogglePasswordVisibility = (): void => {
-    setIsPasswordVisible(prev => !prev)
-  }
+  // const handleTogglePasswordVisibility = (): void => {
+  //   setIsPasswordVisible(prev => !prev)
+  // }
 
-  const handlePasswordChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    field: ControllerRenderProps<Contact, "password">
-  ): void => {
-    const value = e.target.value.replace(/\s/g, '')
-    field.onChange(value)
+  // const handlePasswordChange = (
+  //   e: React.ChangeEvent<HTMLInputElement>,
+  //   field: ControllerRenderProps<Contact, "password">
+  // ): void => {
+  //   const value = e.target.value.replace(/\s/g, '')
+  //   field.onChange(value)
 
-    form.clearErrors('password')
+  //   form.clearErrors('password')
 
-    if (value === '') {
-      setPasswordError('Password is required')
-    } else if (!/[A-Z]/.test(value)) {
-      setPasswordError('Needs 1 uppercase letter')
-    } else if (!/[!@#$%^&*]/.test(value)) {
-      setPasswordError('Needs 1 special character.')
-    } else if (!/\d/.test(value)) {
-      setPasswordError('Needs 1 number.')
-    } else if (value.length < 8) {
-      setPasswordError('Min 8 characters.')
-    } else {
-      setPasswordError(null)
-    }
-  }
+  //   if (value === '') {
+  //     setPasswordError('Password is required')
+  //   } else if (!/[A-Z]/.test(value)) {
+  //     setPasswordError('Needs 1 uppercase letter')
+  //   } else if (!/[!@#$%^&*]/.test(value)) {
+  //     setPasswordError('Needs 1 special character.')
+  //   } else if (!/\d/.test(value)) {
+  //     setPasswordError('Needs 1 number.')
+  //   } else if (value.length < 8) {
+  //     setPasswordError('Min 8 characters.')
+  //   } else {
+  //     setPasswordError(null)
+  //   }
+  // }
 
   const handleInputTrim = (value: string): string => {
     const trimmedValue = value.replace(/^\s+/, '')
@@ -423,20 +413,20 @@ function AddContact(): React.ReactElement {
     return trimmedValue
   }
 
-  const handlePreferredRealtorChange = (val: boolean): void => {
-    form.setValue('isPreferredRealtor', val)
-    if (!val) {
-      form.resetField('realtorFirstName')
-      form.resetField('realtorLastName')
-      form.resetField('realtorEmail')
-      form.resetField('realtorPhone')
-    }
-  }
+  // const handlePreferredRealtorChange = (val: boolean): void => {
+  //   form.setValue('isPreferredRealtor', val)
+  //   if (!val) {
+  //     form.resetField('realtorFirstName')
+  //     form.resetField('realtorLastName')
+  //     form.resetField('realtorEmail')
+  //     form.resetField('realtorPhone')
+  //   }
+  // }
 
-  const showPreferredFields = useWatch({
-    control: form.control,
-    name: 'isPreferredRealtor',
-  })
+  // const showPreferredFields = useWatch({
+  //   control: form.control,
+  //   name: 'isPreferredRealtor',
+  // })
   // console.log(relationshipOptions, 'relationshipOptions');
   // console.log(communitiesOptions, 'communitiesOptions');
 
@@ -550,13 +540,13 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
-                <InputField
+                {/* <InputField
                   name="nickName"
                   label="Nick Name"
                   placeholder="Enter Nick Name"
                   form={form}
                   handleInputTrim={handleInputTrim}
-                />
+                /> */}
 
                 <InputField
                   name="email"
@@ -597,7 +587,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 />
 
-                <InputField
+                {/* <InputField
                   name="password"
                   label="Password *"
                   placeholder="Enter Password"
@@ -618,16 +608,16 @@ function AddContact(): React.ReactElement {
                   onPasswordChange={handlePasswordChange}
                   onTogglePassword={handleTogglePasswordVisibility}
                   isPasswordVisible={isPasswordVisible}
-                />
+                /> */}
 
                 <InputField
                   name="homePhone"
-                  label="Home Phone *"
+                  label="Home Phone "
                   placeholder="Enter Home Phone"
                   // type="number"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Home phone is required" },
+                    // required: { value: true, message: "Home phone is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
@@ -695,6 +685,7 @@ function AddContact(): React.ReactElement {
                   placeholder="Select City"
                   options={cities}
                   form={form}
+                  loading={isCitiesLoading}
                 // disabled={!selectedStateId || cities.length === 0}
                 />
                 <InputField
@@ -724,7 +715,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
-                <MultiSelectField
+                {/* <MultiSelectField
                   name="preferredCommunities"
                   label="Preferred Communities"
                   placeholder="Select Communities"
@@ -732,7 +723,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> */}
 
                 <MultiSelectField
                   name="tag"
@@ -744,7 +735,7 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                 />
 
-                <MultiSelectField
+                {/* <MultiSelectField
                   name="preferredCities"
                   label="Preferred Cities"
                   placeholder="Select Cities"
@@ -752,9 +743,9 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> */}
 
-                <MultiSelectField
+                {/* <MultiSelectField
                   name="preferredRegion"
                   label="Preferred Region *"
                   placeholder="Select Region"
@@ -762,9 +753,9 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> */}
 
-                <MultiSelectField
+                {/* <MultiSelectField
                   name="preferredHomeDesign"
                   label="Preferred Home Design"
                   placeholder="Select Home Designs"
@@ -772,7 +763,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> */}
 
                 {/* <SelectField
                 name="financialFit"
@@ -819,11 +810,11 @@ function AddContact(): React.ReactElement {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <InputField
                   name="secondaryFirstName"
-                  label="First Name *"
+                  label="First Name"
                   placeholder="Enter First Name"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Secondary first name is required" },
+                    // required: { value: true, message: "Secondary first name is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
@@ -838,11 +829,11 @@ function AddContact(): React.ReactElement {
 
                 <InputField
                   name="secondaryLastName"
-                  label="Last Name *"
+                  label="Last Name"
                   placeholder="Enter Last Name"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Secondary last name is required" },
+                    // required: { value: true, message: "Secondary last name is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
@@ -865,11 +856,11 @@ function AddContact(): React.ReactElement {
 
                 <InputField
                   name="secondaryEmail"
-                  label="Email *"
+                  label="Email"
                   placeholder="Enter Email"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Secondary email is required" },
+                    // required: { value: true, message: "Secondary email is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
@@ -884,12 +875,12 @@ function AddContact(): React.ReactElement {
 
                 <InputField
                   name="secondaryPhone"
-                  label="Cell Phone *"
+                  label="Cell Phone"
                   placeholder="Enter Cell Phone"
                   // type="number"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Secondary phone is required" },
+                    // required: { value: true, message: "Secondary phone is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
@@ -904,7 +895,7 @@ function AddContact(): React.ReactElement {
               </div>
             </section>
 
-            <section>
+            {/* <section>
               <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
               <Separator className="mb-4" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-center">
@@ -1040,7 +1031,7 @@ function AddContact(): React.ReactElement {
                   className="lg:col-span-2"
                 />
               </div>
-            </section>
+            </section> */}
 
             <section>
               <h2 className="text-lg font-semibold mb-2">Smart Move Advantage</h2>
