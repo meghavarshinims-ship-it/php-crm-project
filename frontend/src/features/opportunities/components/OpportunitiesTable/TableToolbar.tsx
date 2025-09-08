@@ -23,6 +23,8 @@ import { toast } from "sonner"
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
     type: string
+    opportunitiesData?: any[]
+    pipelineData?: any[]
 }
 
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {

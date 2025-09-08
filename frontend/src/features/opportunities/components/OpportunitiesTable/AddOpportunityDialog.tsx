@@ -73,7 +73,7 @@ export function AddOpportunityDialog({ type }: any) {
         email: "",
         phone_no: "",
         opportunity_name: "",
-        pipeline: "",
+        pipline_id: "",
         contact_id: "",
         opportunity_stage_id: "",
         opportunity_status_id: "",
@@ -92,7 +92,7 @@ export function AddOpportunityDialog({ type }: any) {
             email: "",
             phone_no: "",
             opportunity_name: "",
-            pipeline: "",
+            pipline_id: "",
             contact_id: "",
             opportunity_stage_id: "",
             opportunity_status_id: "",
@@ -495,7 +495,7 @@ export function AddOpportunityDialog({ type }: any) {
                                     <Label>Pipeline</Label>
                                     <Select
                                         onValueChange={(val) => {
-                                            handleChange("pipeline", val);
+                                            handleChange("pipline_id", val);
                                             if (val) {
                                                 fetchStagesForPipeline(Number(val));
                                                 // setFormData((prev) => ({ ...prev, stage: "" }));
