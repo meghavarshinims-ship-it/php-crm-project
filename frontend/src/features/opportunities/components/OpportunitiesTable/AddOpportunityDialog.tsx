@@ -374,7 +374,7 @@ export function AddOpportunityDialog({ type }: any) {
                         </DialogHeader>
                     </div>
                     {loading && (
-                        <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                        <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
                             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                             <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
                         </div>

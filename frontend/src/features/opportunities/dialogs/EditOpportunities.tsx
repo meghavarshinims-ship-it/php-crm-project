@@ -157,11 +157,12 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
                             <div className="flex items-center gap-2">
-                                <img
-                                    src={avatar}
-                                    alt="avatar"
-                                    className="rounded-full w-5 h-5"
-                                />
+                                <Avatar className='h-8 w-8'>
+                                    <AvatarImage src={avatar} alt={avatar || 'User'} />
+                                    <AvatarFallback>
+                                        {user ? user.charAt(0).toUpperCase() : 'U'}
+                                    </AvatarFallback>
+                                </Avatar>
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
