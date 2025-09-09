@@ -107,7 +107,7 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
     public function opportunityStage()
     {
-        return $this->belongsTo(opportunityStage::class);
+        return $this->belongsTo(OpportunityStage::class);
     }
 
     public function opportunityStatus()
@@ -173,10 +173,10 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
         $contact = Contact::find($request->contact_id);
 
-        $contact->update([
-            "email" => $request->email ?? $contact->email,
-            "phone_no" => $request->phone_no ?? $contact->phone_no
-        ]);
+        // $contact->update([
+        //     "email" => $request->email ?? $contact->email,
+        //     "phone_no" => $request->phone_no ?? $contact->phone_no
+        // ]);
 
         if ($request->hasFile('attachments') && is_array($request->attachments)) {
             foreach ($request->attachments as $key => $attachment) {
