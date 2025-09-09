@@ -644,7 +644,7 @@ class MessageService
         }
     }
 
-    private function canSendCustomTextMessage(Contact $contact): bool
+    public function canSendCustomTextMessage(Contact $contact): bool
     {
         // Check if contact has sent us a message in the last 24 hours
         $lastIncomingMessage = $contact->messageLogs()

@@ -31,12 +31,13 @@ class WhatsAppTemplateController extends Controller
         try {
             $templates = WhatsAppTemplate::orderBy('created_at', 'desc')->get();
 
-            return $this->apiResponse(true, 'Templates retrieved successfully', $templates);
+            return apiResponse(200, 'Templates retrieved successfully', $templates);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(false, 'Error retrieving templates', null, $e->getMessage());
+            return apiResponse(500, 'Error retrieving templates', ['error' => $e->getMessage()]);
         }
     }
+
     /**
      * Get only approved templates (Facebook approved)
      */
@@ -62,13 +63,60 @@ class WhatsAppTemplateController extends Controller
                 ];
             });
 
-            return $this->apiResponse(true, 'Approved templates retrieved successfully', [
+            return apiResponse(200, 'Approved templates retrieved successfully', [
                 'templates' => $templateData,
                 'total' => $approvedTemplates->count()
             ]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(false, 'Error retrieving approved templates', null, $e->getMessage());
+            return apiResponse(500, 'Error retrieving approved templates', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Get approved templates by category
+     */
+    public function getApprovedTemplatesByCategory(Request $request): JsonResponse
+    {
+        try {
+            $category = $request->query('category');
+            $language = $request->query('language', 'en_US');
+
+            $query = WhatsAppTemplate::where('status', WhatsAppTemplate::STATUS_APPROVED)
+                ->where('language', $language);
+
+            if ($category) {
+                $query->where('category', strtoupper($category));
+            }
+
+            $templates = $query->orderBy('name')
+                ->get(['id', 'name', 'language', 'category', 'components', 'template_id', 'status', 'created_at']);
+
+            $templateData = $templates->map(function ($template) {
+                return [
+                    'id' => $template->id,
+                    'name' => $template->name,
+                    'language' => $template->language,
+                    'category' => $template->category,
+                    'template_id' => $template->template_id,
+                    'status' => $template->status,
+                    'created_at' => $template->created_at,
+                    'components_count' => count($template->components),
+                    'has_variables' => $this->hasVariables($template->components),
+                    'preview_text' => $this->getPreviewText($template->components),
+                    'variables' => $this->extractVariables($template->components)
+                ];
+            });
+
+            return apiResponse(200, 'Approved templates retrieved successfully', [
+                'templates' => $templateData,
+                'total' => $templates->count(),
+                'category' => $category,
+                'language' => $language
+            ]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Error retrieving approved templates by category', ['error' => $e->getMessage()]);
         }
     }
 
@@ -81,31 +129,13 @@ class WhatsAppTemplateController extends Controller
             $result = $this->storeService->createTemplate($request->validated());
 
             if ($result['success']) {
-                return $this->apiResponse(
-                    true, 
-                    $result['message'], 
-                    $result['data'], 
-                    null, 
-                    201
-                );
+                return apiResponse(201, $result['message'], $result['data']);
             }
 
-            return $this->apiResponse(
-                false, 
-                $result['message'], 
-                null, 
-                $result['error'] ?? null, 
-                400
-            );
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'An unexpected error occurred', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'An unexpected error occurred', ['error' => $e->getMessage()]);
         }
     }
 
@@ -115,10 +145,10 @@ class WhatsAppTemplateController extends Controller
     public function show(WhatsAppTemplate $template): JsonResponse
     {
         try {
-            return $this->apiResponse(true, 'Template retrieved successfully', $template);
+            return apiResponse(200, 'Template retrieved successfully', $template);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(false, 'Error retrieving template', null, $e->getMessage());
+            return apiResponse(500, 'Error retrieving template', ['error' => $e->getMessage()]);
         }
     }
 
@@ -131,25 +161,13 @@ class WhatsAppTemplateController extends Controller
             $result = $this->storeService->updateTemplate($template, $request->validated());
 
             if ($result['success']) {
-                return $this->apiResponse(true, $result['message'], $result['data']);
+                return apiResponse(200, $result['message'], $result['data']);
             }
 
-            return $this->apiResponse(
-                false, 
-                $result['message'], 
-                null, 
-                $result['error'] ?? null, 
-                400
-            );
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'An unexpected error occurred', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'An unexpected error occurred', ['error' => $e->getMessage()]);
         }
     }
 
@@ -162,25 +180,13 @@ class WhatsAppTemplateController extends Controller
             $result = $this->storeService->deleteTemplate($template);
 
             if ($result['success']) {
-                return $this->apiResponse(true, $result['message']);
+                return apiResponse(200, $result['message']);
             }
 
-            return $this->apiResponse(
-                false, 
-                $result['message'], 
-                null, 
-                $result['error'] ?? null, 
-                400
-            );
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'An unexpected error occurred', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'An unexpected error occurred', ['error' => $e->getMessage()]);
         }
     }
 
@@ -191,7 +197,7 @@ class WhatsAppTemplateController extends Controller
     {
         try {
             if (!$template->template_id) {
-                return $this->apiResponse(false, 'Template not submitted to WhatsApp yet', null, null, 422);
+                return apiResponse(422, 'Template not submitted to WhatsApp yet');
             }
 
             $result = $this->templateService->getTemplateStatus($template->template_id);
@@ -204,25 +210,13 @@ class WhatsAppTemplateController extends Controller
                     'status' => $whatsappData['status'] ?? $template->status
                 ]);
 
-                return $this->apiResponse(true, 'Template status retrieved successfully', $whatsappData);
+                return apiResponse(200, 'Template status retrieved successfully', $whatsappData);
             }
 
-            return $this->apiResponse(
-                false, 
-                $result['message'], 
-                null, 
-                $result['error'] ?? null, 
-                400
-            );
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'Error getting template status', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'Error getting template status', ['error' => $e->getMessage()]);
         }
     }
 
@@ -234,11 +228,11 @@ class WhatsAppTemplateController extends Controller
         try {
             // Simple validation without Validator
             if (!$request->has('to')) {
-                return $this->apiResponse(false, 'Phone number is required', null, null, 422);
+                return apiResponse(422, 'Phone number is required');
             }
 
             if ($template->status !== WhatsAppTemplate::STATUS_APPROVED) {
-                return $this->apiResponse(false, 'Template must be approved before sending', null, null, 422);
+                return apiResponse(422, 'Template must be approved before sending');
             }
 
             $result = $this->templateService->sendTemplateMessage(
@@ -249,25 +243,13 @@ class WhatsAppTemplateController extends Controller
             );
 
             if ($result['success']) {
-                return $this->apiResponse(true, $result['message'], $result['data']);
+                return apiResponse(200, $result['message'], $result['data']);
             }
 
-            return $this->apiResponse(
-                false, 
-                $result['message'], 
-                null, 
-                $result['error'] ?? null, 
-                400
-            );
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'Error sending template message', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'Error sending template message', ['error' => $e->getMessage()]);
         }
     }
 
@@ -280,13 +262,7 @@ class WhatsAppTemplateController extends Controller
             $result = $this->templateService->getAllTemplates();
 
             if (!$result['success']) {
-                return $this->apiResponse(
-                    false, 
-                    $result['message'], 
-                    null, 
-                    $result['error'] ?? null, 
-                    400
-                );
+                return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
             }
 
             $whatsappTemplates = $result['data']['data'] ?? [];
@@ -305,21 +281,16 @@ class WhatsAppTemplateController extends Controller
                 }
             }
 
-            return $this->apiResponse(true, "Synced {$syncedCount} templates", [
+            return apiResponse(200, "Synced {$syncedCount} templates", [
                 'synced_count' => $syncedCount,
                 'total_whatsapp_templates' => count($whatsappTemplates)
             ]);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(
-                false, 
-                'Error syncing templates', 
-                null, 
-                $e->getMessage(), 
-                500
-            );
+            return apiResponse(500, 'Error syncing templates', ['error' => $e->getMessage()]);
         }
     }
+
     /**
      * Get template details for sending (only approved)
      */
@@ -327,7 +298,7 @@ class WhatsAppTemplateController extends Controller
     {
         try {
             if ($template->status !== WhatsAppTemplate::STATUS_APPROVED) {
-                return $this->apiResponse(false, 'Template is not approved for sending', null, null, 422);
+                return apiResponse(422, 'Template is not approved for sending');
             }
 
             $templateData = [
@@ -343,10 +314,10 @@ class WhatsAppTemplateController extends Controller
                 'usage_instructions' => $this->getUsageInstructions($template->components)
             ];
 
-            return $this->apiResponse(true, 'Template details retrieved successfully', $templateData);
+            return apiResponse(200, 'Template details retrieved successfully', $templateData);
 
         } catch (\Exception $e) {
-            return $this->apiResponse(false, 'Error retrieving template details', null, $e->getMessage());
+            return apiResponse(500, 'Error retrieving template details', ['error' => $e->getMessage()]);
         }
     }
 
@@ -501,31 +472,5 @@ class WhatsAppTemplateController extends Controller
         }
         
         return $instructions;
-    }
-
-    /**
-     * Standard API response format
-     */
-    private function apiResponse(
-        bool $success, 
-        string $message, 
-        $data = null, 
-        $error = null, 
-        int $statusCode = 200
-    ): JsonResponse {
-        $response = [
-            'success' => $success,
-            'message' => $message
-        ];
-
-        if ($data !== null) {
-            $response['data'] = $data;
-        }
-
-        if ($error !== null) {
-            $response['error'] = $error;
-        }
-
-        return response()->json($response, $statusCode);
     }
 }

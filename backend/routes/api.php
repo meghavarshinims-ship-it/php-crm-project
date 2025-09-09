@@ -171,6 +171,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
+        
+        Route::get('/contacts/{contact}/can-send-custom-message', [App\Http\Controllers\Api\MessageLogsController::class, 'canSendCustomMessage']);
+
         // Delete message logs
         //----------------------------------
         Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
@@ -448,6 +451,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['permission:whatsapp.send'])->group(function () {
             Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
         });
+        
 
         
     });
