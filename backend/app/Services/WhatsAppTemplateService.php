@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Tenant\WhatsAppTemplate;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class WhatsAppTemplateService
+{
+    protected string $accessToken;
+    protected string $businessAccountId;
+    protected string $baseUrl = 'https://graph.facebook.com/v23.0';
+
+    public function __construct()
+    {
+        $this->accessToken = config('services.meta.token');
+        $this->businessAccountId = config('services.meta.business_account_id');
+    }
+
+    /**
+     * Create template in WhatsApp Cloud API
+     */
+    public function createTemplate(WhatsAppTemplate $template): array
+    {
+        $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
+
+        $payload = [
+            'name' => $template->name,
+            'language' => $template->language,
+            'category' => $template->category,
+            'components' => $template->components
+        ];
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                // Update template with WhatsApp template ID
+                $template->update([
+                    'template_id' => $data['id'] ?? null,
+                    'status' => WhatsAppTemplate::STATUS_PENDING
+                ]);
+
+                Log::info('WhatsApp template created successfully', [
+                    'template_id' => $template->id,
+                    'whatsapp_template_id' => $data['id'] ?? null
+                ]);
+
+                return [
+                    'success' => true,
+                    'data' => $data,
+                    'message' => 'Template submitted for approval'
+                ];
+            }
+
+            Log::error('Failed to create WhatsApp template', [
+                'response' => $response->json(),
+                'status' => $response->status()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Failed to create template',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error creating WhatsApp template', [
+                'error' => $e->getMessage(),
+                'template_id' => $template->id
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'An error occurred while creating template',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get template status from WhatsApp Cloud API
+     */
+    public function getTemplateStatus(string $templateId): array
+    {
+        $url = "{$this->baseUrl}/{$templateId}";
+
+        try {
+            $response = Http::withToken($this->accessToken)->get($url);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json()
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => 'Failed to get template status',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error getting template status',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Delete template from WhatsApp Cloud API
+     */
+    public function deleteTemplate(string $templateId, string $templateName): array
+    {
+        $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->delete($url, [
+                    'name' => $templateName
+                ]);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'message' => 'Template deleted successfully'
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => 'Failed to delete template',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error deleting template',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get all templates from WhatsApp Cloud API
+     */
+    public function getAllTemplates(): array
+    {
+        $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
+
+        try {
+            $response = Http::withToken($this->accessToken)->get($url);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json()
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => 'Failed to get templates',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error getting templates',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Send template message
+     */
+    public function sendTemplateMessage(string $to, string $templateName, array $parameters = []): array
+    {
+        $phoneNumberId = config('services.whatsapp.phone_number_id');
+        $url = "{$this->baseUrl}/{$phoneNumberId}/messages";
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => $to,
+            'type' => 'template',
+            'template' => [
+                'name' => $templateName,
+                'language' => [
+                    'code' => 'en_US'
+                ]
+            ]
+        ];
+
+        // Add parameters if provided
+        if (!empty($parameters)) {
+            $payload['template']['components'] = $parameters;
+        }
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json(),
+                    'message' => 'Template message sent successfully'
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => 'Failed to send template message',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error sending template message',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+}
