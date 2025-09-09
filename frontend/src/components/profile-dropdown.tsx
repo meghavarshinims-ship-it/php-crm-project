@@ -16,12 +16,11 @@ import {
   ChevronDown
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { Badge } from '@/components/ui/badge'
 import { useParams } from '@tanstack/react-router'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
-  const { user, company, logout } = useAuth()
+  const { user, logout } = useAuth()
   // const { role } = user as any
   const navigate = useNavigate()
 
@@ -80,18 +79,6 @@ export function ProfileDropdown() {
             <p className='text-muted-foreground text-xs leading-none'>
               {user.email}
             </p>
-            <div className="flex items-center gap-1 mt-1">
-              {user.role && (
-                <Badge variant="secondary" className="text-xs px-1 py-0">
-                  {user?.role?.name}
-                </Badge>
-              )}
-              {company && (
-                <span className="text-xs text-muted-foreground">
-                  @ {company.name}
-                </span>
-              )}
-            </div>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuGroup>
