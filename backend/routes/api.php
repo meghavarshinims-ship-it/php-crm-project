@@ -441,7 +441,7 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::middleware(['permission:whatsapp.edit'])->group(function () {
-            Route::put('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
+            Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
         });
 
         Route::middleware(['permission:whatsapp.delete'])->group(function () {

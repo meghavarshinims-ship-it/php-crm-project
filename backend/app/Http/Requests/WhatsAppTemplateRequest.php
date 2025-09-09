@@ -22,13 +22,17 @@ class WhatsAppTemplateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $templateId = $this->route('template')?->id ?? null;
+
         $rules = [
             'name' => [
                 'required',
                 'string',
                 'max:512',
                 'regex:/^[a-z0-9_]+$/',
-                'unique:tenant.whatsapp_templates,name'
+                $templateId
+                    ? 'unique:tenant.whatsapp_templates,name,' . $templateId
+                    : 'unique:tenant.whatsapp_templates,name'
             ],
             'language' => 'string',
             'category' => 'required|in:MARKETING,UTILITY,AUTHENTICATION',
@@ -53,12 +57,8 @@ class WhatsAppTemplateRequest extends FormRequest
             'components.*.example.body_text' => 'sometimes|array',
         ];
 
-        // For update requests, make name unique except for current template
-        if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
-            $templateId = $this->route('template')?->id;
-            $rules['name'][4] = 'unique:whatsapp_templates,name,' . $templateId;
-        }
-
+        
+       
         return $rules;
     }
 
