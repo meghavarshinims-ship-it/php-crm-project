@@ -32,18 +32,10 @@ class OpportunityRequest extends FormRequest
             "email" => [
                 "required",
                 "email:rfc,dns",
-                Rule::unique("tenant.opportunities", "email")->whereNull("deleted_at"),
-                Rule::unique('tenant.contacts',  "email")
-                    ->whereNull("deleted_at")
-                    ->ignore($this->contact_id),
             ],
             "phone_no" => [
                 "nullable",
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-                Rule::unique("tenant.opportunities", "phone_no")->whereNull("deleted_at"),
-                Rule::unique('tenant.contacts', "phone_no")
-                    ->whereNull("deleted_at")
-                    ->ignore($this->contact_id),
             ],
             "opportunity_name" => [
                 "required"
@@ -97,20 +89,11 @@ class OpportunityRequest extends FormRequest
             $rules['email'] = [
                 'nullable',
                 'email:rfc,dns',
-                Rule::unique('tenant.opportunities')
-                    ->ignore($this->route('opportunity')->id),
-                Rule::unique('tenant.contacts',  "email")
-                    ->ignore($this->contact_id),
             ];
 
             $rules['phone_no'] = [
                 "nullable",
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-                Rule::unique("tenant.opportunities", "phone_no")
-                    ->whereNull("deleted_at")
-                    ->ignore($this->route('opportunity')->id),
-                Rule::unique('tenant.contacts', "phone_no")
-                    ->ignore($this->contact_id),
             ];
 
             $rules["attachments.*"] = [
