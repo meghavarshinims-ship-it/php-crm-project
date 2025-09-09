@@ -28,7 +28,8 @@ class EmployeeService
     {
         $employee = Employee::find($id);
 
-        $employee->load(["calendar","language"]);
+        $employee->load(["calendar","language",'role','country','city','state']);
+        
 
         return $employee;
     }
@@ -90,7 +91,7 @@ class EmployeeService
 
             SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
 
-            return $employee->load(['role']); // Add other relations as needed
+            return $employee->load(["calendar","language",'role','country','city','state']);
         });
     }
 
@@ -119,7 +120,7 @@ class EmployeeService
 
 
 
-            return $employee->load(['role']); // Add other relations as needed
+            return $employee->load(["calendar","language",'role','country','city','state']);
         });
     }
 

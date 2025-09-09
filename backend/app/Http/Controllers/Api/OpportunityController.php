@@ -23,16 +23,18 @@ class OpportunityController extends Controller
 
         $roleService = app(\App\Services\RoleService::class);
         $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+        
+        // dd($role);
 
         $opportunities = Opportunity::applyFilters($request->all())
-            ->when($user->role_id !== $role->id, function ($query) use ($user) {
-                $query->where(function ($q) use ($user) {
-                    $q->where("owner_id", $user->id) // owner
-                        ->orWhereHas("followers", function ($followerQuery) use ($user) {
-                            $followerQuery->where("employees.id", $user->id); // follower
-                        });
-                });
-            })
+            // ->when($user->role_id !== $role->id, function ($query) use ($user) {
+            //     $query->where(function ($q) use ($user) {
+            //         $q->where("owner_id", $user->id) // owner
+            //             ->orWhereHas("followers", function ($followerQuery) use ($user) {
+            //                 $followerQuery->where("employees.id", $user->id); // follower
+            //             });
+            //     });
+            // })
             ->paginateData($limit);
 
         $opportunities = OpportunityResource::collection($opportunities);
