@@ -13,9 +13,8 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
-use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
-use App\Http\Controllers\API\CommunityController;
+use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
@@ -52,14 +51,17 @@ use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
-use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
         'message' => 'API works',
+
     ]);
 });
+
+
+
 
 Route::prefix('v1')->group(function () {
 
@@ -69,275 +71,364 @@ Route::prefix('v1')->group(function () {
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
+    //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    // Protected routes
+    
+
+    // after login
     Route::middleware('auth:sanctum')->group(function () {
-        
-        // Auth routes (no specific permissions needed)
+        // Auth routes
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
 
-        // Common Routes (accessible to all authenticated users)
+        // Employees Routes
+        Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
+        Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
+        Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
+        Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
+        Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
+
+        //Contacts Routes
+        // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
+        // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
+        // Route::put('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'update']);
+        // Route::delete('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'destroy']);
+        // Route::get('/contacts/{id}', [\App\Http\Controllers\Api\ContactController::class, 'show']);
+        // Route::post('contacts/{contact}/attachments', [\App\Http\Controllers\Api\ContactController::class, 'addAttachment']);
+        // Route::delete('contact-attachments/{attachment}', [\App\Http\Controllers\Api\ContactController::class, 'deleteAttachment']);
+        // Route::post('contacts/{contact}/tasks', [\App\Http\Controllers\Api\ContactController::class, 'createTask']);
+        // Route::put('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'updateTask']);
+        // Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
+        // Route::post('contact-tasks/{task}/complete', [\App\Http\Controllers\Api\ContactController::class, 'markTaskCompleted']);
+        // Route::post('contacts/{contact}/send-sms', [\App\Http\Controllers\Api\ContactController::class, 'sendSms']);
+
+        // Common Routes
+        //----------------------------------
         Route::controller(CommonController::class)->group(function () {
+
+            // Get Countries
+            //----------------------------------
             Route::get('/countries', 'getCountries');
+
+            // Get States
+            //----------------------------------
             Route::get('/states/{country_id}', 'getStates');
+
+            // Get Cities
+            //----------------------------------
             Route::get('/cities/{state_id}', 'getCities');
+
+            // Get Price Ranges
+            //----------------------------------
             Route::get('/price-ranges', 'getPriceRanges');
+
+            // Get Realtors
+            //----------------------------------
             Route::get('/realtors', 'getRealtors');
+
+            // Get Community plan styles
+            //----------------------------------
             Route::get('/plan-styles', 'getPlanStyles');
+
+            // Get Contact home styles
+            //----------------------------------
             Route::get('/home-styles', 'getHomeStyles');
+
+            // Get Contact Social References
+            //----------------------------------
             Route::get('/social-references', 'getSocialReferences');
+
+            // Get Community plan styles
+            //----------------------------------
             Route::get('/collection-types', 'getCollectionTypeForCommunityFiles');
+
+            // Get Relationships for secondary contacts
+            //----------------------------------
             Route::get('/relationships', 'getRelationships');
+
+            // Get Priorities for contacts
+            //----------------------------------
             Route::get('/priorities', 'getPriorities');
-            Route::middleware('permission:master_data.edit')->post('/realtors', 'saveRealtors');
+
+            // Save Realtors
+            //----------------------------------
+            Route::post('/realtors', 'saveRealtors');
         });
 
-        // Employees Module
-        Route::middleware('permission:employees.view')->group(function () {
-            Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
-            Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
-        });
-        Route::middleware('permission:employees.create')->post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
-        Route::middleware('permission:employees.edit')->put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
-        Route::middleware('permission:employees.delete')->delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
-        Route::middleware('permission:employees.terminate')->put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
+        // Audit Logs
+        //----------------------------------
+        Route::get("activities/{contact}", AuditsController::class);
 
-        // Calendar Module
-        Route::middleware('permission:calendar.view')->group(function () {
-            Route::get('/calendars', [CalendarController::class, 'index']);
-            Route::get('/calendars/{id}', [CalendarController::class, 'show']);
-        });
-        Route::middleware('permission:calendar.create')->post('/calendars', [CalendarController::class, 'store']);
-        Route::middleware('permission:calendar.edit')->put('/calendars/{id}', [CalendarController::class, 'update']);
-        Route::middleware('permission:calendar.delete')->delete('/calendars/{id}', [CalendarController::class, 'destroy']);
+        // Send message
+        //----------------------------------
+        Route::post("message-log", [MessageLogsController::class, "send"]);
 
-        // Contacts Module
-        Route::middleware('permission:contacts.view')->group(function () {
-            Route::get('/contacts', [ContactsController::class, 'index']);
-            Route::get('/contacts/{id}', [ContactsController::class, 'show']);
-            Route::get("activities/{contact}", AuditsController::class);
-            Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
-            Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
-        });
-        
-        Route::middleware('permission:contacts.create')->group(function () {
-            Route::post('/contacts', [ContactsController::class, 'store']);
-        });
-        
-        Route::middleware('permission:contacts.edit')->group(function () {
-            Route::put('/contacts/{id}', [ContactsController::class, 'update']);
-            Route::post("contacts-tags", [ContactTagsController::class, "updateContactTags"]);
-            Route::post("remove-contacts-tags", [ContactTagsController::class, "removeContactTags"]);
-            Route::post("contacts-status", [ContactsController::class, "updateContactsStatus"]);
-            Route::post("contact-profile-picture/{contact}", [ContactsController::class, "updateProfilePicture"]);
-            Route::post("contact-documents/{contact}", [ContactDocumentsController::class, "addDocuments"]);
-            Route::delete("contact-documents/{contact}", [ContactDocumentsController::class, "removeDocuments"]);
-        });
-        
-        Route::middleware('permission:contacts.delete')->group(function () {
-            Route::post("delete-contacts", [ContactsController::class, "deleteContacts"]);
-        });
-        
-        Route::middleware('permission:contacts.import')->group(function () {
-            Route::post('import-contacts', [ContactImportController::class, 'import']);
-            Route::get('download-contact-demo', [ContactImportController::class, 'downloadDemo']);
-        });
-        
-        Route::middleware('permission:contacts.export')->group(function () {
-            Route::post("export-contacts", ContactsExportController::class);
-        });
-        
-        Route::middleware('permission:contacts.send_messages')->group(function () {
-            Route::post("message-log", [MessageLogsController::class, "send"]);
-            Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
-            Route::patch("message-logs/{messageLog}/read", [MessageLogsController::class, "markAsRead"]);
-            Route::patch("message-logs/mark-read", [MessageLogsController::class, "markMultipleAsRead"]);
-        });
-        
-        Route::middleware('permission:contacts.make_calls')->group(function () {
-            Route::prefix('calls')->group(function () {
-                Route::get('/', [CallController::class, 'getCalls']);
-                Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-                Route::get('/{call}/recording', [CallController::class, 'getRecording']);
-                Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
-                Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
-            });
-        });
+        // get message logs
+        //----------------------------------
+        Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
-        // Opportunities Module
-        Route::middleware('permission:opportunities.view')->group(function () {
-            Route::get('/opportunities', [OpportunityController::class, 'index']);
-            Route::get('/opportunities/{id}', [OpportunityController::class, 'show']);
-            Route::get("opportunity-stages", [OpportunityStageController::class, 'index']);
-            Route::get("opportunity-statuses", [OpportunityStatusController::class, 'index']);
-        });
-        
-        Route::middleware('permission:opportunities.create')->group(function () {
-            Route::post('/opportunities', [OpportunityController::class, 'store']);
-            Route::post("opportunity-statuses", [OpportunityStatusController::class, 'store']);
-        });
-        
-        Route::middleware('permission:opportunities.edit')->group(function () {
-            Route::put('/opportunities/{id}', [OpportunityController::class, 'update']);
-            Route::post('/opportunities-reorder', [OpportunityController::class, 'reorderOpportunities']);
-            Route::put("opportunity-statuses/{id}", [OpportunityStatusController::class, 'update']);
-            Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
-        });
-        
-        Route::middleware('permission:opportunities.delete')->group(function () {
-            Route::delete('/opportunities/{id}', [OpportunityController::class, 'destroy']);
-            Route::delete("opportunity-statuses/{id}", [OpportunityStatusController::class, 'destroy']);
-        });
-        
-        Route::middleware('permission:opportunities.import')->group(function () {
-            Route::post('import-opportunities', [OpportunityImportController::class, 'import']);
-            Route::get('download-opportunity-demo', [OpportunityImportController::class, 'downloadDemo']);
-        });
-        
-        Route::middleware('permission:opportunities.export')->group(function () {
-            Route::post("export-opportunities", OpportunititesExportController::class);
-        });
+        // Delete message logs
+        //----------------------------------
+        Route::delete("message-logs/{messageLog}", [MessageLogsController::class, "deleteMessageLog"]);
 
-        // Sites/Communities Module
-        Route::middleware('permission:sites.view')->group(function () {
-            Route::get('/communities', [CommunityController::class, 'index']);
-            Route::get('/communities/{id}', [CommunityController::class, 'show']);
-            Route::get('/community-types', [CommunityTypeController::class, 'index']);
-        });
-        
-        Route::middleware('permission:sites.create')->group(function () {
-            Route::post('/communities', [CommunityController::class, 'store']);
-            Route::post('/community-types', [CommunityTypeController::class, 'store']);
-        });
-        
-        Route::middleware('permission:sites.edit')->group(function () {
-            Route::put('/communities/{id}', [CommunityController::class, 'update']);
-            Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
-            Route::put('/community-types/{id}', [CommunityTypeController::class, 'update']);
-        });
-        
-        Route::middleware('permission:sites.delete')->group(function () {
-            Route::delete('/communities/{id}', [CommunityController::class, 'destroy']);
-            Route::delete('/community-types/{id}', [CommunityTypeController::class, 'destroy']);
-        });
-        
-        Route::middleware('permission:sites.export')->group(function () {
-            Route::post("export-communities", CommunityExportController::class);
-        });
+        // Mark message as read
+        Route::patch("message-logs/{messageLog}/read", [MessageLogsController::class, "markAsRead"]);
 
-        // Email Marketing Module
-        Route::middleware('permission:email_marketing.view')->group(function () {
-            Route::get('/email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
-            Route::get('/email-campaigns', [EmailCampaignController::class, 'index']);
-            Route::get('/email-campaigns/{id}', [EmailCampaignController::class, 'show']);
-        });
-        
-        Route::middleware('permission:email_marketing.create')->group(function () {
-            Route::post('/email-campaigns', [EmailCampaignController::class, 'store']);
-        });
-        
-        Route::middleware('permission:email_marketing.edit')->group(function () {
-            Route::put('/email-campaigns/{id}', [EmailCampaignController::class, 'update']);
-        });
-        
-        Route::middleware('permission:email_marketing.delete')->group(function () {
-            Route::delete('/email-campaigns/{id}', [EmailCampaignController::class, 'destroy']);
-        });
-        
-        Route::middleware('permission:email_marketing.send')->group(function () {
-            Route::post('/email-campaigns/{emailCampaign}/send', [EmailCampaignController::class, 'send']);
-        });
-        
-        Route::middleware('permission:email_marketing.templates')->group(function () {
-            Route::apiResource('email-template-parts', EmailTemplatePartController::class);
-            Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
-            Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
-            Route::apiResource('email-templates', EmailTemplateController::class);
-            Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
-            Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
-        });
+        // Mark multiple messages as read
+        Route::patch("message-logs/mark-read", [MessageLogsController::class, "markMultipleAsRead"]);
 
-        // Tasks Module
-        Route::middleware('permission:tasks.view')->group(function () {
-            Route::get('/tasks', [TasksController::class, 'index']);
-            Route::get('/tasks/{id}', [TasksController::class, 'show']);
-        });
-        Route::middleware('permission:tasks.create')->post('/tasks', [TasksController::class, 'store']);
-        Route::middleware('permission:tasks.edit')->put('/tasks/{id}', [TasksController::class, 'update']);
-        Route::middleware('permission:tasks.delete')->delete('/tasks/{id}', [TasksController::class, 'destroy']);
+        // Get message statistics for a contact
+        Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
 
-        // Notes Module
-        Route::middleware('permission:notes.view')->group(function () {
-            Route::get('/notes', [NotesController::class, 'index']);
-            Route::get('/notes/{id}', [NotesController::class, 'show']);
-        });
-        Route::middleware('permission:notes.create')->post('/notes', [NotesController::class, 'store']);
-        Route::middleware('permission:notes.edit')->put('/notes/{id}', [NotesController::class, 'update']);
-        Route::middleware('permission:notes.delete')->delete('/notes/{id}', [NotesController::class, 'destroy']);
-
-        // Appointments Module
-        Route::middleware('permission:appointments.view')->group(function () {
-            Route::get('/appointments', [AppointmentController::class, 'index']);
-            Route::get('/appointments/{id}', [AppointmentController::class, 'show']);
-        });
-        Route::middleware('permission:appointments.create')->post('/appointments', [AppointmentController::class, 'store']);
-        Route::middleware('permission:appointments.edit')->put('/appointments/{id}', [AppointmentController::class, 'update']);
-        Route::middleware('permission:appointments.delete')->delete('/appointments/{id}', [AppointmentController::class, 'destroy']);
-
-        // Settings & Profile
-        Route::middleware('permission:settings.employee_profile')->group(function () {
-            Route::get("employee-profile", [EmployeeProfileController::class, "getEmployeeProfile"]);
-            Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
-            Route::post("employee-opportunity-settings", UpdateEmployeeOpportunitySettingsController::class);
-        });
-        
-        Route::middleware('permission:settings.business_profile')->group(function () {
-            Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
-            Route::post("business-profile", [BusinessProfileController::class, "updateBusinessProfile"]);
-            Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
-        });
-
-        // Master Data (requires master_data.view permission)
-        Route::middleware('permission:master_data.view')->group(function () {
-            Route::apiResource("tags", TagsController::class);
-            Route::apiResource("regions", RegionController::class);
-            Route::apiResource("statuses", StatusController::class);
-            Route::apiResource("model-homes", ModelHomeController::class);
-            Route::apiResource("product-type-categories", ProductTypeCategoryController::class);
-            Route::apiResource("home-designs", HomeDeisgnController::class);
-            Route::apiResource("piplines", PiplineController::class);
-            Route::apiResource("languages", LanguageController::class);
-            Route::apiResource("business-types", BusinessTypeController::class);
-            Route::apiResource("business-industries", BusinessIndustryController::class);
-            Route::apiResource("business-regions", BusinessRegionController::class);
-            Route::apiResource("business-registration-types", BusinessRegistrationTypeController::class);
-            Route::apiResource("timezones", TimezoneController::class);
-            Route::apiResource("home-requirements", HomeRequirementController::class);
-            Route::apiResource("industry-types", IndustryTypeController::class);
-            Route::apiResource("industries", IndustryController::class);
-            Route::apiResource("interested", InterestedController::class);
-            Route::apiResource("follow-ups", FollowUpController::class);
-        });
-
-        // Email logs (contacts permission required)
-        Route::middleware('permission:contacts.view')->group(function () {
-            Route::apiResource("email-logs", EmailLogController::class);
-            Route::post("check-email", CheckEmailController::class);
-        });
-
-        // Webhook callbacks (no permission required - external systems)
+        // Twilio Webhook for incoming messages
         Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"])->name("twilio.callback");
-        Route::post('/calls/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-        Route::post('/calls/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-        Route::post('/calls/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+
+        // Tags
+        //----------------------------------
+        Route::apiResource("tags", TagsController::class);
+
+        // Regions
+        //----------------------------------
+        Route::apiResource("regions", RegionController::class);
+
+        // Statuses
+        //----------------------------------
+        Route::apiResource("statuses", StatusController::class);
+
+        // Model Homes
+        //----------------------------------
+        Route::apiResource("model-homes", ModelHomeController::class);
+
+        // Product Type Categories
+        //----------------------------------
+        Route::apiResource("product-type-categories", ProductTypeCategoryController::class);
+
+        // Community Types
+        //----------------------------------
+        Route::apiResource("community-types", CommunityTypeController::class);
+
+        // Communities
+        //----------------------------------
+        Route::apiResource("communities", CommunityController::class);
+
+        // Update Communities files
+        //----------------------------------
+        Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
+
+        // Export Communities
+        //----------------------------------
+        Route::post("export-communities", CommunityExportController::class);
+
+        // Export Contacts
+        //----------------------------------
+        Route::post("export-contacts", ContactsExportController::class);
+
+        // Download Demo Import File
+        //----------------------------------
+        Route::get('download-contact-demo', [ContactImportController::class, 'downloadDemo']);
+
+        // Home Designs
+        //----------------------------------
+        Route::apiResource("home-designs", HomeDeisgnController::class);
+
+        // Import contacts
+        //----------------------------------
+        Route::post('import-contacts', [ContactImportController::class, 'import']);
+
+        // Piplines
+        //----------------------------------
+        Route::apiResource("piplines", PiplineController::class);
+
+        // Appointments
+        //----------------------------------
+        Route::apiResource("appointments", AppointmentController::class);
+
+        // Notes
+        //----------------------------------
+        Route::apiResource("notes", NotesController::class);
+
+        // Tasks
+        //----------------------------------
+        Route::apiResource("tasks", TasksController::class);
+
+        // Contacts Routes
+        //----------------------------------
+        Route::apiResource("contacts", ContactsController::class)->except("destroy");
+
+        // Add Contact Documents
+        //----------------------------------
+        Route::post("contact-documents/{contact}", [ContactDocumentsController::class, "addDocuments"]);
+
+        // Delete Contact Documents
+        //----------------------------------
+        Route::delete("contact-documents/{contact}", [ContactDocumentsController::class, "removeDocuments"]);
+
+        // Update Contacts Tags
+        //----------------------------------
+        Route::post("contacts-tags", [ContactTagsController::class, "updateContactTags"]);
+
+        // Remove Contacts Tags
+        //----------------------------------
+        Route::post("remove-contacts-tags", [ContactTagsController::class, "removeContactTags"]);
+
+        // Update Contacts Status
+        //----------------------------------
+        Route::post("contacts-status", [ContactsController::class, "updateContactsStatus"]);
+
+        // Delete Contacts
+        //----------------------------------
+        Route::post("delete-contacts", [ContactsController::class, "deleteContacts"]);
+
+        // Update Contact Profile picture
+        //----------------------------------
+        Route::post("contact-profile-picture/{contact}", [ContactsController::class, "updateProfilePicture"]);
+
+        // Calls endpoints
+        //----------------------------------
+        Route::prefix('calls')->group(function () {
+            Route::get('/', [CallController::class, 'getCalls']);
+            Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
+            Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+            Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+            Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+            Route::get('/{call}/recording', [CallController::class, 'getRecording']);
+            Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
+            Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
+        });
+
+        // Email endpoints
+        //----------------------------------
+        Route::apiResource("email-logs", EmailLogController::class);
+
+        // opportunity Stages
+        //----------------------------------
+        Route::apiResource("opportunity-stages", OpportunityStageController::class)
+            ->except(["store", "update"]);
+
+        // opportunity Statuses
+        //----------------------------------
+        Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
+
+        // Opportunities
+        //----------------------------------    
+        Route::apiResource("opportunities", OpportunityController::class);
+
+        // Update Opportunity
+        //----------------------------------
+        // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
+
+        // Reorder Opportunities
+        //----------------------------------
+        Route::post('/opportunities-reorder', [OpportunityController::class, 'reorderOpportunities']);
+
+        // Export Opportunities
+        //----------------------------------
+        Route::post("export-opportunities", OpportunititesExportController::class);
+
+        // Import contacts
+        //----------------------------------
+        Route::post('import-opportunities', [OpportunityImportController::class, 'import']);
+
+        // Download Opportunity Demo Import File
+        //----------------------------------
+        Route::get('download-opportunity-demo', [OpportunityImportController::class, 'downloadDemo']);
+
+        // Calendars
+        //----------------------------------
+        Route::apiResource("calendars", CalendarController::class);
+
+        // Languages
+        //----------------------------------
+        Route::apiResource("languages", LanguageController::class);
+
+        // Get Employee Profile
+        //----------------------------------
+        Route::get("employee-profile", [EmployeeProfileController::class, "getEmployeeProfile"]);
+
+        // Update Employee Profile
+        //----------------------------------
+        Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
+
+        // Business Types
+        //----------------------------------
+        Route::apiResource("business-types", BusinessTypeController::class);
+
+        // Business Industries
+        //----------------------------------
+        Route::apiResource("business-industries", BusinessIndustryController::class);
+
+        // Business Regions
+        //----------------------------------
+        Route::apiResource("business-regions", BusinessRegionController::class);
+
+        // Business Registration Types
+        //----------------------------------
+        Route::apiResource("business-registration-types", BusinessRegistrationTypeController::class);
+
+        // Timezones
+        //----------------------------------
+        Route::apiResource("timezones", TimezoneController::class);
+
+        // Get Business Profile
+        //----------------------------------
+        Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+
+        // Update Business Profile
+        //----------------------------------
+        Route::post("business-profile", [BusinessProfileController::class, "updateBusinessProfile"]);
+
+        // Update Business Logo
+        //----------------------------------
+        Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
+
+        // Home Requirements
+        //----------------------------------
+        Route::apiResource("home-requirements", HomeRequirementController::class);
+
+        // Industry Types
+        //----------------------------------
+        Route::apiResource("industry-types", IndustryTypeController::class);
+
+        // Industries
+        //----------------------------------
+        Route::apiResource("industries", IndustryController::class);
+
+        // Interested
+        //----------------------------------
+        Route::apiResource("interested", InterestedController::class);
+
+        // Follow Ups
+        //----------------------------------
+        Route::apiResource("follow-ups", FollowUpController::class);
+
+        // Delete Opportunity Attachments
+        //----------------------------------
+        Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
+
+        // Email Marketing Statistics
+        Route::get('/email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+
+        // Email Campaigns
+        Route::apiResource('email-campaigns', EmailCampaignController::class);
+        Route::post('/email-campaigns/{emailCampaign}/send', [EmailCampaignController::class, 'send']);
+
+        Route::apiResource('email-template-parts', EmailTemplatePartController::class);
+        Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
+        Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
+
+        // Email Templates  
+        Route::apiResource('email-templates', EmailTemplateController::class);
+        Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
+        Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+
+        
     });
 });
 
-// External webhooks (no authentication required)
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
 

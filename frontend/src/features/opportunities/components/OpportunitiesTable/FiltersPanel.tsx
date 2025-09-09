@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { getOpportunity } from "@/api/Opportunity"
+import { toast } from "sonner"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -53,8 +54,9 @@ const handleFilterChange = async (filters: { [key: string]: string[] }, setOppor
     try {
         const data = await getOpportunity(params)
         setOpportunitiesData(data)
+        toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
-        
+        toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
     }
 }
 
@@ -219,10 +221,10 @@ export function FiltersPanel({ type, data }: any) {
 
                 {/* Footer */}
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setSelectedFilters({})}>
+                    <Button variant="outline" onClick={() => setSelectedFilters({})} className="px-8 py-6">
                         Reset
                     </Button>
-                    <Button onClick={()=>{handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false)}}>Apply</Button>
+                    <Button onClick={()=>{handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false)}} disabled={Object.keys(selectedFilters).length === 0} className="px-8 py-6">Apply</Button>
                 </div>
             </div>
         </>

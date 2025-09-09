@@ -29,6 +29,7 @@ interface Props {
   onValueChange?: (val: string) => void
   //   disabled?: boolean;
   rules?: any
+  loading?: boolean
 }
 
 export const SelectField = ({
@@ -38,6 +39,7 @@ export const SelectField = ({
   options,
   form,
   rules,
+  loading,
   onValueChange,
 }: Props) => {
   return (
@@ -69,7 +71,12 @@ export const SelectField = ({
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  {options.length > 0 ? (
+                  {loading ? (
+                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                      <p className="mt-2 text-gray-600 text-sm">Loading...</p>
+                    </div>
+                  ) : options.length > 0 ? (
                     options.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}

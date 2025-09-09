@@ -13,7 +13,7 @@ import { AddPipelineDialog } from "./AddPipelineDialog"
 import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import React, { useState } from "react"
+import { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Input } from "@/components/ui/input"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
@@ -23,13 +23,12 @@ import { toast } from "sonner"
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
     type: string
-    setSearchedValue: (value: any) => void
 }
 
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
     setSelectedPipeline(value)
 }
-const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: TableToolbarProps) => {
+const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [searchOpportunities, setSearchOpportunities] = useState('')
     const [searchPipelines, setSearchPipelines] = useState('')
@@ -39,6 +38,7 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
     const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
+    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
 
     if (isLoading) {
@@ -146,7 +146,6 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
                             <Download className="w-[24px] h-[24px] text-muted-foreground" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />
-                        {/* <ManageFieldsPanel /> */}
                         <ManageFieldsPanel
                             currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                             onFieldsUpdate={updateFieldsConfiguration}
@@ -213,6 +212,6 @@ const TableToolbar = React.memo(({ selectedRowsData, type, setSearchedValue }: T
             </div>
         )
     }
-})
+}
 
 export default TableToolbar

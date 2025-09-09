@@ -73,6 +73,10 @@ class Pipline extends Model implements AuditableContract
                     $stage->update([
                         "name" => $requestStage["name"]
                     ]);
+                } else {
+                    $this->stages()->create([
+                        "name" =>  $requestStage["name"]
+                    ]);
                 }
             }
         }
