@@ -111,10 +111,26 @@ const MyProfile = () => {
             setLoading(false)
             return;
         }
-        if (!validateEmail(email)) {
-            setEmailError("Email id is requried");
-            setLoading(false)
+        let isValid = true;
 
+        // validate email
+        if (!validateEmail(email)) {
+            setEmailError("Email id is required");
+            isValid = false;
+        } else {
+            setEmailError("");
+        }
+
+        // validate first name
+        const isFirstNameValid = validateField("firstName", firstName);
+        if (!isFirstNameValid) isValid = false;
+
+        // validate last name
+        const isLastNameValid = validateField("lastName", lastName);
+        if (!isLastNameValid) isValid = false;
+
+        if (!isValid) {
+            setLoading(false);
             return;
         }
 
@@ -256,8 +272,10 @@ const MyProfile = () => {
     const validateField = (field: "firstName" | "lastName", value: string) => {
         if (!value.trim()) {
             setErrors((prev) => ({ ...prev, [field]: `${field === "firstName" ? "First" : "Last"} name is required` }));
+            return false;
         } else {
             setErrors((prev) => ({ ...prev, [field]: "" }));
+            return true;
         }
     };
 
@@ -309,7 +327,10 @@ const MyProfile = () => {
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs font-funnel !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                         value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
+                        onChange={(e) => {
+                            setFirstName(e.target.value);
+                            validateField("firstName", e.target.value);
+                        }}
                         onBlur={() => {
                             validateField("firstName", firstName);
                             setIsFocusedFname(false);
@@ -336,7 +357,10 @@ const MyProfile = () => {
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
                         value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
+                        onChange={(e) => {
+                            setLastName(e.target.value);
+                            validateField("lastName", e.target.value);
+                        }}
                         onBlur={() => {
                             validateField("lastName", lastName);
                             setIsFocusedLname(false);
@@ -368,7 +392,7 @@ const MyProfile = () => {
                     </label>
                     <Input
                         type="email"
-                        placeholder="Email address"
+                        placeholder="Enter Email"
                         value={email}
                         onChange={handleEmailChange}
                         className={`w-full text-xs sm:text-sm rounded-lg border font-funnel border-gray-300
@@ -393,7 +417,7 @@ const MyProfile = () => {
                     </label>
                     <Input
                         type="tel"
-                        placeholder="(901) 258-9375"
+                        placeholder="Enter Mobile Number"
                         value={phone}
                         onChange={handleChange}
                         className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300
@@ -420,7 +444,7 @@ const MyProfile = () => {
                     </label>
                     <Input
                         type="tel"
-                        placeholder="(901) 258-9375"
+                        placeholder="Enter Telephone Number"
                         value={telephone}
                         onChange={handleTelephoneChange}
                         className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300
