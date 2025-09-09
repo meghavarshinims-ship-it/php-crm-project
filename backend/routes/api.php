@@ -425,6 +425,30 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
+        Route::middleware('permission:settings.whatsapp')->group(function () {
+            Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
+            Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
+            Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
+            Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
+            Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
+        });
+
+        Route::middleware('permission:whatsapp.create')->group(function () {
+            Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
+        });
+
+        Route::middleware(['permission:whatsapp.edit'])->group(function () {
+            Route::put('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
+        });
+
+        Route::middleware(['permission:whatsapp.delete'])->group(function () {
+            Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
+        });
+
+        Route::middleware(['permission:whatsapp.send'])->group(function () {
+            Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
+        });
+
         
     });
 });
