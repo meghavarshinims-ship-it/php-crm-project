@@ -20,7 +20,6 @@ export const ListView = ({ tabsValue }: any) => {
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const allSelected = opportunitiesData.length > 0 && opportunitiesData.every((d: any) => selectedRows[d.id])
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
-    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
     const [loading, setLoading] = useState(true);
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -49,12 +48,12 @@ export const ListView = ({ tabsValue }: any) => {
         // let req: any = selectedPipeline === 0 ? {} : { pipline_id: selectedPipeline };
         // req = Object.keys(req).length === 0 && (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) ? searchedValue : req
         let req: any = {};
-        if (selectedPipeline !== 0) {
+        if (selectedPipeline !== 0 && !searchedValue.hasOwnProperty("name") && !searchedValue.hasOwnProperty("opportunity_name")) {
             req = { pipline_id: selectedPipeline };
         } else if (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) {
             req = searchedValue;
         }
-        
+
         try {
             if (searchedValue.hasOwnProperty("name")) {
                 const response = await getPipelines(req);
@@ -75,11 +74,11 @@ export const ListView = ({ tabsValue }: any) => {
         try {
             setLoading(true);
             const rawUserData = localStorage.getItem('user_data');
-            const userData = rawUserData ? JSON.parse(rawUserData) : {id: 0};
+            const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
             const response = await getCurrentEmployee(userData.id);
             setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
         } catch (error) {
-            
+
         } finally {
             setLoading(false);
         }
@@ -94,34 +93,37 @@ export const ListView = ({ tabsValue }: any) => {
         fetchCurrentEmployeeDetails();
     }, [])
 
-    if (loading) {
-        return <CommonLoader message='Loading...'/>
-    }
-
 
     const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
     return (
-        tabsValue === "opportunities" ?
-            (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                <CardContent className="p-0">
-                    <TableToolbar selectedRowsData={selectedRows} type="opportunity" setSearchedValue={setSearchedValue} />
-                    {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                        <p className="text-sm mt-2">No opportunities found.</p>
-                    </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
-                </CardContent>
-                {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-            </Card>) :
-            (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                <CardContent className="p-0">
-                    <TableToolbar selectedRowsData={selectedRows} type="pipeline" setSearchedValue={setSearchedValue} />
-                    {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                        <p className="text-sm mt-2">No pipeline found.</p>
-                    </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
-                </CardContent>
-                {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-            </Card>)
+        <div className='relative'>
+            {loading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
+                    <CommonLoader message="Loading..." />
+                </div>
+            )}
+            {tabsValue === "opportunities" ?
+                (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                    <CardContent className="p-0">
+                        <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
+                        {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                            <p className="text-sm mt-2">No opportunities found.</p>
+                        </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
+                    </CardContent>
+                    {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
+                    {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
+                </Card>) :
+                (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                    <CardContent className="p-0">
+                        <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
+                        {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                            <p className="text-sm mt-2">No pipeline found.</p>
+                        </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
+                    </CardContent>
+                    {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
+                    {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
+                </Card>)}
+        </div>
     )
 }

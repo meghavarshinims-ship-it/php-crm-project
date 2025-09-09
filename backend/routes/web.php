@@ -133,4 +133,10 @@ Route::middleware([\App\Http\Middleware\IdentifyTenant::class])->group(function 
         app(\App\Services\EmailService::class)->handleWebhook($request->all());
         return response()->json(['message' => 'Webhook processed']);
     });
+
+    // Gmail webhook
+    Route::post('/webhooks/gmail', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
+
+    // SendGrid inbound parse webhook
+    Route::post('/webhooks/sendgrid/inbound', [App\Http\Controllers\Api\SendGridWebhookController::class, 'handleInboundEmail']);
 });

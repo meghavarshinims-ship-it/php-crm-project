@@ -6,7 +6,7 @@ import MyProfile from './components/MyProfile'
 export default function MyProfiles() {
     return (
         <EmployeesProvider>
-            <PageHeader>My Profile</PageHeader>
+            <PageHeader>User Profile</PageHeader>
             <Main className='pt-3'>
                 <MyProfile />
             </Main>

@@ -49,6 +49,7 @@ return [
         'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
         'app_secret' => env('META_APP_SECRET'),
         'webhook_verify_token' => env('META_WEBHOOK_VERIFY_TOKEN'),
+        'business_account_id' => env('META_BUSINESS_ACCOUNT_ID'),
     ],
 
     "check_email" => [

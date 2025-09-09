@@ -333,7 +333,23 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     minute: '2-digit',
                 }),
             };
-            setMessages((prev) => [...prev, newMessage]);
+            // setMessages((prev) => [...prev, newMessage]);
+            setMessages((prev) => {
+                const date = new Date(); // assume newMessage has date
+                const existingDateGroup = prev.find((group) => group.date === date);
+
+                if (existingDateGroup) {
+                    // Add to existing group
+                    return prev.map((group) =>
+                        group.date === date
+                            ? { ...group, messages: [...group.messages, newMessage] }
+                            : group
+                    );
+                } else {
+                    // Create new group
+                    return [...prev, { date, messages: [newMessage] }];
+                }
+            });
             setIsLoading(true);
             try {
                 await sendMessage(request)
@@ -370,19 +386,34 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
 
     useEffect(() => {
         // setMessages(initialMessages);
-        setMessages([...initialMessages].reverse());
+        setMessages(
+            [...initialMessages]
+                .reverse() // reverse groups (by date)
+                .map((group: any) => ({
+                    ...group,
+                    messages: [...group.messages].reverse(), // reverse messages inside
+                }))
+        );
+
     }, [initialMessages]);
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                     <img
                         src="/images/clientdetail/clientprofile.jpg"
                         className="w-8 h-8 rounded-full"
                         alt="profile"
                     />
                     <span className="text-sm font-medium">Jerry Helfer</span>
+                </div> */}
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
+                        U
+                    </div>
+                    <span className="text-sm font-medium">{isWhatsApp ? '8105231859' : '9019095749'}</span>
                 </div>
+
                 <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
                     {/* From */}
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
@@ -1441,7 +1472,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 type={call.type}
                                                 date={call.date}
                                                 duration={call.duration}
-                                                onDelete={() =>{
+                                                onDelete={() => {
                                                     setDeleteCallLogId(call.id);
                                                     setOpenConfirmDeleteCallLog(true);
                                                 }}
@@ -1455,7 +1486,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 </div>
                             ))
                         )}
-                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} />
+                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={() => { }} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
@@ -1479,7 +1510,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
-                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>

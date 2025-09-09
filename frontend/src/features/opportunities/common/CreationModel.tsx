@@ -12,25 +12,22 @@ import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 
 
-const NotesModel = ({ opportunity_id }: { opportunity_id: number }) => {
+const NotesModel = ({ contact_id, refreshData }: { contact_id: number, refreshData: () => void }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
-    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
         try {
-            await addNotes({ opportunity_id, note })
-            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+            await addNotes({ contact_id, note })
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
             }
+            refreshData();
         } catch (error) {
             toast.error('Failed to add note', { duration: 3000 })
             console.log(error)
@@ -70,16 +67,15 @@ const NotesModel = ({ opportunity_id }: { opportunity_id: number }) => {
 }
 
 type TaskModelProps = {
-    opportunity_id: number;
+    contact_id: number;
     profileData: any;
+    refreshData: () => void
 };
 
-const TaskModel = ({ opportunity_id, profileData }: TaskModelProps) => {
+const TaskModel = ({ profileData, contact_id, refreshData }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
-    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
 
@@ -98,12 +94,11 @@ const TaskModel = ({ opportunity_id, profileData }: TaskModelProps) => {
         try {
             await addTask({
                 title: taskReq.title,
-                opportunity_id,
+                contact_id,
                 description: note,
                 start_date: taskReq.start_date,
                 due_date: taskReq.due_date
             })
-            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -112,6 +107,7 @@ const TaskModel = ({ opportunity_id, profileData }: TaskModelProps) => {
                 taskReq.start_date = ''
                 taskReq.due_date = ''
             }
+            refreshData();
         } catch (error) {
             toast.error('Failed to add task', { duration: 3000 })
             console.log(error)
@@ -222,7 +218,7 @@ type RequestMailPayload = {
     body: string,
     attachments: string[]
 }
-const EmailModel = ({ contact_id }: { contact_id: number }) => {
+const EmailModel = ({ contact_id, refreshData }: { contact_id: number, refreshData: () => void }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -317,6 +313,7 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
             if (textRef.current) {
                 textRef.current.textContent = "";
             }
+            refreshData();
         } catch (error) {
             toast.error("Failed to send email", { duration: 3000 });
             console.log(error);
@@ -387,14 +384,14 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
     )
 }
 
-const CreationModel = ({ mode, profileData }: any) => {
+const CreationModel = ({ mode, profileData, refreshData }: any) => {
 
-    const { id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
+    const { contact_id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
     return (
         <Card>
-            {mode === "notes" && <NotesModel opportunity_id={id} />}
-            {mode === "tasks" && <TaskModel opportunity_id={id} profileData={profileData} />}
-            {mode === "email" && <EmailModel contact_id={id} />}
+            {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} />}
+            {mode === "tasks" && <TaskModel  profileData={profileData} contact_id={contact_id} refreshData={refreshData} />}
+            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} />}
         </Card>
     )
 }

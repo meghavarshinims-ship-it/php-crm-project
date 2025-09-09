@@ -13,9 +13,8 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
-use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
-use App\Http\Controllers\API\CommunityController;
+use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
@@ -174,6 +173,9 @@ Route::prefix('v1')->group(function () {
         // get message logs
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
+
+        
+        Route::get('/contacts/{contact}/can-send-custom-message', [App\Http\Controllers\Api\MessageLogsController::class, 'canSendCustomMessage']);
 
         // Delete message logs
         //----------------------------------
@@ -429,10 +431,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
-        
-        // Check email
-        //----------------------------------
-        Route::post("check-email", CheckEmailController::class);
+        Route::middleware('permission:settings.whatsapp')->group(function () {
+            Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
+            Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
+            Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
+            Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
+            Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
+        });
 
         // Update employee opportunity settings
         //----------------------------------
@@ -454,6 +459,25 @@ Route::prefix('v1')->group(function () {
         Route::get('/drive-trash', [GoogleDriveController::class, 'listTrash']);
         Route::post('/drive-restore/{id}', [GoogleDriveController::class, 'restore']);
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
+
+        Route::middleware('permission:whatsapp.create')->group(function () {
+            Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
+        });
+
+        Route::middleware(['permission:whatsapp.edit'])->group(function () {
+            Route::put('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
+        });
+
+        Route::middleware(['permission:whatsapp.delete'])->group(function () {
+            Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
+        });
+
+        Route::middleware(['permission:whatsapp.send'])->group(function () {
+            Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
+        });
+        
+
+        
     });
 });
 

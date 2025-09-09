@@ -32,7 +32,7 @@ return new class extends Migration {
             // Work Details
             $table->string('job_title');
             $table->unsignedBigInteger('role_id')->nullable();
-            $table->json('permissions')->nullable();
+            
 
 
             // Pay Details
