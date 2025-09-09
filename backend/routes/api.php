@@ -14,7 +14,7 @@ use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
 use App\Http\Controllers\Api\CommonController;
-use App\Http\Controllers\API\CommunityController;
+use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
 use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
