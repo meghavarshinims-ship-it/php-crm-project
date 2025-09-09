@@ -13,6 +13,7 @@ import { useEffect } from "react"
 import { transformContactData } from "../table"
 import { FormattedContact, RawContact } from "@/types/contact"
 import { toast } from "sonner"
+import clearSvg from '@/assets/clearFilter.svg'
 
 type Props = {
   openDialog: boolean
@@ -65,13 +66,11 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
               setOpenDialog(false)
               setSelectedStatus(null)
             }}
-            className="absolute right-4 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+            className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
             aria-label="Close"
             variant="ghost"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-x-lg" viewBox="0 0 16 16">
-              <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
-            </svg>
+            <img src={clearSvg} alt="" className='h-4 w-4 ' />
           </Button>
         </DialogClose>
 
@@ -110,6 +109,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
 
               setSelectedStatus(status);
             }}
+            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
           >
             Confirm
           </Button>

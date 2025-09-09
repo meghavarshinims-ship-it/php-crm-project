@@ -17,6 +17,7 @@ import { useContactStore } from "@/stores/contactStore"
 import { FormattedContact, RawContact } from "@/types/contact"
 import { transformContactData } from "../table"
 import { toast } from "sonner"
+import clearSvg from '@/assets/clearFilter.svg'
 
 type Props = {
     open: boolean
@@ -83,7 +84,17 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <form onSubmit={(e) => e.preventDefault()}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
+                    <DialogClose asChild>
+                        <Button
+                             onClick={() => setOpen(false)}
+                            className="absolute right-2 top-2 rounded-sm ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+                            aria-label="Close"
+                            variant="ghost"
+                        >
+                            <img src={clearSvg} alt="" className='h-4 w-4' />
+                        </Button>
+                    </DialogClose>
                     <DialogHeader>
                         <DialogTitle className="mt-2 mb-2">
                             {mode === "add" ? "Add Tags" : "Remove Tags"}
@@ -132,6 +143,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                                             id="remove-all"
                                             checked={checkRemoveAllTag}
                                             onCheckedChange={(checked) => setCheckRemoveAllTag(!!checked)}
+                                            className="data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                                         />
                                         <div className="grid gap-2">
                                             <Label htmlFor="remove-all">Remove all tags</Label>
@@ -156,7 +168,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                                         Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button onClick={addRemoveTagsFunctionality}>
+                                <Button onClick={addRemoveTagsFunctionality} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
                                     {mode === "add" ? "Add" : "Remove"} Tags
                                 </Button>
                             </DialogFooter>

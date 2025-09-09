@@ -48,7 +48,7 @@ export function SingleSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
-      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
+      toast.success(`Cleared filters`, { duration: 3000 });
       return;
     }
     if (selected && selected.value !== '') {
@@ -64,7 +64,8 @@ export function SingleSelectDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="w-auto flex justify-between font-normal border-[1.5px] border-[#334155]"
+          className="w-auto flex justify-between font-normal border-[1.5px] border-gray-300"
+          style={{borderRadius: '5px'}}
         >
           <span className="truncate">
             {selected ? selected.label : placeholder}

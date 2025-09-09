@@ -370,7 +370,7 @@ export const BusinessProfile = () => {
                                 >
                                     Remove <Trash2 className="h-4 w-4" />
                                 </Button>
-                                <Button onClick={handleButtonClick} className="w-full sm:w-32 bg-[#444CE7] font-funnel text-xs sm:text-xs md:text-xs">
+                                <Button onClick={handleButtonClick} className="w-full sm:w-32 bg-[var(--crm-btn-color)] font-funnel text-xs sm:text-xs md:text-xs">
                                     Upload <Upload className="h-4 w-4" />
                                 </Button>
                             </div>

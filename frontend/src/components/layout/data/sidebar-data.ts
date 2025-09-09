@@ -18,7 +18,7 @@ import {
   OpportunityIcon,
   // EmailMarketingIcon,
   ContactIcon,
-  ContactDetailsIcon,
+  // ContactDetailsIcon,
   // SiteIcon,
 } from '@/components/icons/custom-icons'
 import { useAuth } from '@/context/AuthContext'
@@ -84,11 +84,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //     },
           //   ],
           // },
-          {
-            title: "Client Details",
-            url: `/${identifier}/coming-soon?page=manage_sub_division`,
-            icon: ContactDetailsIcon,
-          },
+          // {
+          //   title: "Client Details",
+          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
+          //   icon: ContactDetailsIcon,
+          // },
           {
             title: "Opportunity",
             url: `/${identifier}/opportunities`,

@@ -460,7 +460,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                                 <Checkbox
                                                     checked={selectedValues.includes(option.value)}
                                                     onCheckedChange={() => toggleValue(option.value)}
-                                                    className="border border-gray-300"
+                                                    className="border border-gray-300 data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                                                 />
                                                 <span>{option.label}</span>
                                             </label>

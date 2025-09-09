@@ -7,7 +7,6 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
@@ -15,6 +14,7 @@ import clearSvg from '@/assets/clearFilter.svg'
 import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from 'sonner';
+import { Search } from 'lucide-react'
 
 interface Option {
   label: string
@@ -65,7 +65,7 @@ export function MultiSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
-      toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
+      // toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
       return;
     }
     // if (selected && selected.length > 0) {
@@ -117,22 +117,28 @@ export function MultiSelectDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className={`${widthClass ?? 'w-[160px]'} justify-between border-[1.5px] border-[#334155]`}
+          className={`${widthClass ?? 'w-[160px]'} justify-between border-[1.5px] border-gray-300`}
+          style={{ borderRadius: '5px' }}
           disabled={disableBtn}
         >
-          <span className="truncate">{label ? `${label} | ` : ''}{display}</span>
+          <span className="truncate text-muted-foreground">{label ? `${label} | ` : ''}<span className='font-semibold text-black'>{display}</span></span>
           <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
           <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' onClick={clearSelected} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[160px] p-3 space-y-2">
+      <PopoverContent className={`${widthClass} p-3 space-y-2`}>
         <h4 className="text-sm font-medium">{label}</h4>
-        {!hideInput && <Input
-          placeholder="Search.."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="text-sm"
-        />}
+        {!hideInput &&
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+            <input
+              type="text"
+              placeholder="Search"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-auto"
+            />
+          </div>}
         <div className="max-h-[150px] overflow-y-auto space-y-1">
           {filtered.map((opt) => (
             <div
@@ -140,7 +146,7 @@ export function MultiSelectDropdown({
               className="flex items-center gap-2 p-1 hover:bg-muted/30 rounded cursor-pointer"
               onClick={() => generalToggle(String(opt.value))}
             >
-              <Checkbox checked={selected.includes(String(opt.value))} />
+              <Checkbox checked={selected.includes(String(opt.value))} className='data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]' />
               <span className="text-sm">{opt.label}</span>
             </div>
           ))}

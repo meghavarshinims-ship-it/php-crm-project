@@ -10,7 +10,7 @@ export const getParams = (label: string, value: string) => {
     let paramsName = '';
     switch (label) {
         case 'Priority':
-            paramsName = 'priorities';
+            paramsName = 'priorites';
             break;
         case 'Change Status':
             paramsName = 'status';
