@@ -255,4 +255,29 @@ class MessageLogsController extends Controller
 
         return apiResponse(200, "Message statistics retrieved successfully", $stats);
     }
+    /**
+     * Check if contact can receive custom WhatsApp message (within 24h window)
+     */
+    public function canSendCustomMessage(Contact $contact) 
+    {
+        try {
+            $canSend = $this->messageService->canSendCustomTextMessage($contact);
+
+            $message = $canSend 
+                ? 'Contact can receive custom WhatsApp messages (within 24h window)'
+                : 'Contact requires template message (outside 24h window)';
+
+            return apiResponse(200, $message, $canSend);
+
+        } catch (\Exception $e) {
+            Log::error('Error checking if contact can send custom message', [
+                'contact_id' => $contact->id,
+                'error' => $e->getMessage()
+            ]);
+
+            return apiResponse(500, 'Error checking message sending capability', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
 }

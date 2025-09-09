@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-// import { Calendar as CalendarIcon } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
@@ -15,10 +15,8 @@ import { Upload, Trash2 } from "lucide-react"
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
 
-    const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null }>({
-        file: null,
-        preview: null,
-    });
+    const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null } | null>(null);
+
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState("");
@@ -33,7 +31,6 @@ const MyProfile = () => {
     const [selectedLanguage, setSelectedLanguage] = useState<language | null>(null);
     const [calendars, setCalendars] = useState<calender[]>([]);
     const [selectedCalendar, setSelectedCalendar] = useState<calender | null>(null);
-    // const [password, setPassword] = useState("");
     const [profileData, setProfileData] = useState<any | null>(null);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -72,7 +69,11 @@ const MyProfile = () => {
         setPhone(formattedPhone || "");
         let formattedTelephone = formatPhoneValue(user_details?.work_phone_no?.toString());
         settelePhone(formattedTelephone || "");
-        setSelectedImage(user_details?.profile_picture);
+        if (user_details?.profile_picture) {
+            setSelectedImage({ file: null, preview: user_details.profile_picture });
+        } else {
+            setSelectedImage(null);
+        }
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
         setSelectedCalendar({
@@ -113,19 +114,15 @@ const MyProfile = () => {
         }
         let isValid = true;
 
-        // validate email
         if (!validateEmail(email)) {
             setEmailError("Email id is required");
             isValid = false;
         } else {
             setEmailError("");
         }
-
-        // validate first name
         const isFirstNameValid = validateField("firstName", firstName);
         if (!isFirstNameValid) isValid = false;
 
-        // validate last name
         const isLastNameValid = validateField("lastName", lastName);
         if (!isLastNameValid) isValid = false;
 
@@ -143,10 +140,10 @@ const MyProfile = () => {
         formData.append("mobile_no", phone);
         formData.append("work_phone_no", telephone);
 
-        if (selectedImage.file) {
+        if (selectedImage?.file) {
             formData.append("profile_picture", selectedImage.file);
             formData.append("remove_profile_picture", "0");
-        } else if (selectedImage === null) {
+        } else if (!selectedImage) {
             formData.append("remove_profile_picture", "1");
         } else {
             formData.append("remove_profile_picture", "0");
@@ -187,13 +184,18 @@ const MyProfile = () => {
             const updated = await updateProfile(formData);
             setProfileData(updated);
             if (updated) {
-                toast.success('Business Profile Updated', {
-                    duration: 3000
-                })
+                setProfileData((prev: any) => ({
+                    ...prev,
+                    ...updated,
+                }));
+
+                toast.success("User Profile Updated", {
+                    duration: 3000,
+                });
             }
 
         } catch (err: any) {
-            toast.error('Failed to Update Business Profile', {
+            toast.error('Failed to Update User Profile', {
                 duration: 3000
             })
         }
@@ -219,9 +221,7 @@ const MyProfile = () => {
     };
 
     const handleRemove = () => {
-        setProfileData((prev: any) => ({
-            ...prev,
-        }));
+        setSelectedImage(null);
     };
 
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -290,13 +290,20 @@ const MyProfile = () => {
         <div className="p-4 sm:p-6">
             {/* Image Upload */}
             <div className="mb-5 flex flex-col sm:flex-row sm:items-start sm:space-x-6 space-y-4 sm:space-y-0">
-                <img
-                    src={selectedImage?.preview || profileData?.profile_picture || '/default-avatar.png'}
+                <Avatar className="w-20 h-20 sm:w-[80px] sm:h-[80px]">
+                    <AvatarImage
+                        src={selectedImage?.preview || undefined}
+                        alt="Profile"
+                        className="object-cover"
+                    />
+                    <AvatarFallback>
+                        <AvatarFallback>
+                            {profileData?.first_name?.charAt(0).toUpperCase()}
+                            {profileData?.last_name?.charAt(0).toUpperCase()}
+                        </AvatarFallback>
 
-
-                    alt="Profile"
-                    className="w-20 h-20 sm:w-[80px] sm:h-[80px] rounded-full object-cover mx-auto sm:mx-0"
-                />
+                    </AvatarFallback>
+                </Avatar>
                 <div className="flex flex-col space-y-3 ms-5 mt-3">
                     <div className="flex flex-col sm:flex-row gap-3">
                         <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
@@ -312,7 +319,7 @@ const MyProfile = () => {
             </div>
 
             {/* Name Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-12">                    {/* First Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">                    {/* First Name */}
                 <div className="w-full">
                     <label
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
@@ -321,7 +328,7 @@ const MyProfile = () => {
                         First Name
                     </label>
                     <Input
-                        placeholder="Enter Firstname"
+                        placeholder="Enter First name"
                         className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs font-funnel !placeholder:text-xs
@@ -352,7 +359,7 @@ const MyProfile = () => {
                         Last Name
                     </label>
                     <Input
-                        placeholder="Enter Lastname"
+                        placeholder="Enter Last name"
                         className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 font-funnel
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
@@ -377,9 +384,9 @@ const MyProfile = () => {
             <Separator className="my-6 bg-gray-300 h-[1px]" />
 
             {/* Accordion: Account Details */}
-            <h2 className='block text-md font-funnel font-medium text-[#030712] mb-1'>Account Detail</h2>
-            <Separator className="my-6" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-3 sm:gap-8 md:gap-4 lg:gap-12 mt-0">
+            <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
+            <Separator className="my-4" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6">
                 {/* Email */}
 
                 <div className="mt-0">
@@ -464,8 +471,8 @@ const MyProfile = () => {
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Language and Date */}
             <h2 className='block text-md font-medium font-funnel text-[#030712] mt-8'>Language and Event Detail</h2>
-            <Separator className="my-6" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-12 mt-3">
+            <Separator className="my-4" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
                 <div className="mb-3">
                     <label
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
@@ -537,10 +544,10 @@ const MyProfile = () => {
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Password */}
             <h2 className='block text-base font-medium font-funnel text-[#030712] mt-8'>Account Security</h2>
-            <Separator className="my-6" />
-            <div className="mt-6">
+            <Separator className="my-4" />
+            <div className="mt-4">
                 {/* Password fields in a grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 md:gap-12 lg:gap-12 mt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 md:gap-12 lg:gap-6 mt-0">
                     {/* Current Password */}
                     <div className="relative">
                         <label
@@ -721,5 +728,3 @@ const MyProfile = () => {
 };
 
 export default MyProfile;
-
-
