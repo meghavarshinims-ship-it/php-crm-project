@@ -18,9 +18,10 @@ type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteCallLogId: number | string
+    refreshData: () => void
 }
 
-const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId }: Props) => {
+const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -33,6 +34,7 @@ const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId }: Props) => {
             toast.success('call log deleted successfully', {
                 duration: 3000
             })
+            refreshData();
         } catch (error) {
             toast.error('Failed to delete call log', {
                 duration: 3000

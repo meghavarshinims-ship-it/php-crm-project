@@ -29,6 +29,10 @@ export const getContact = async () => {
   const { data } = await axios.get(`/contacts`);
   return data.data;
 };
+export const getContactById = async (id: number) => {
+  const { data } = await axios.get(`/contacts/${id}`);
+  return data.data;
+};
 
 
 export const createOpportunity = async (opportunityData: any) => {
@@ -67,7 +71,7 @@ export const updatePipeline = async (id: number | string, payload: any) => {
   return data;
 };
 export const DeletePipeline = async (id: number | string, payload: any) => {
-  const { data } = await axios.delete(`/opportunity-stages/${id}`, {
+  const { data } = await axios.delete(`/piplines/${id}`, {
     data: payload,
   });
   return data;

@@ -91,6 +91,82 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
         setStages(stages.filter((stage) => stage.id !== id))
     }
 
+    // const handleSubmit = async () => {
+    //     let hasError = false;
+
+    //     if (!pipelineName.trim()) {
+    //         setNameError("Pipeline name is required.");
+    //         hasError = true;
+    //     } else {
+    //         setNameError(null);
+    //     }
+
+    //     const hasValidStage = stages.length > 0 && stages.some(stage => stage.name.trim() !== "");
+
+    //     if (!hasValidStage) {
+    //         setStageError("At least one stage name is required.");
+    //         hasError = true;
+    //     } else {
+    //         setStageError(null);
+    //     }
+
+    //     if (hasError) return;
+
+    //     const payload = {
+    //         name: pipelineName,
+    //         // stages: stages.map(stage => stage.name).filter(name => name.trim() !== "")
+    //         // stages: stages
+    //         //     .filter(stage => stage.name.trim() !== "")
+    //         //     .map(stage => ({
+    //         //         id: stage.id,
+    //         //         name: stage.name.trim()
+    //         //     }))
+    //         stages: stages
+    //             .filter(stage => stage.name.trim() !== "")
+    //             .map(stage => ({
+    //                 id: stage.id,  // always send an id (0 for new stages)
+    //                 name: stage.name.trim()
+    //             }))
+    //     }
+
+    //     setLoading(true)
+    //     try {
+    //         if (isEdit && editData) {
+    //             await updatePipeline(editData.id, payload);
+    //             toast.success("Pipeline updated successfully", { duration: 3000 });
+    //         } else {
+    //             await CreatePiplines(payload);
+    //             toast.success("Pipeline added successfully", { duration: 3000 });
+    //         }
+    //         setOpen(false);
+    //         resetForm();
+    //         setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+    //     } catch (error) {
+    //         const err = error as AxiosError<any>;
+    //         console.error(`Failed to ${isEdit ? 'update' : 'create'} pipeline:`, err);
+
+    //         const responseMessage =
+    //             err.response?.data?.message || "Something went wrong while submitting the form.";
+
+    //         const fieldErrors = err.response?.data?.errors;
+
+    //         if (fieldErrors && typeof fieldErrors === "object") {
+    //             const messages = Object.values(fieldErrors)
+    //                 .flat()
+    //                 .filter((msg): msg is string => typeof msg === "string");
+
+    //             if (messages.length > 0) {
+    //                 messages.forEach((msg) => toast.error(msg));
+    //             } else {
+    //                 toast.error(responseMessage, { duration: 3000 });
+    //             }
+    //         } else {
+    //             toast.error(responseMessage, { duration: 3000 });
+    //         }
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
     const handleSubmit = async () => {
         let hasError = false;
 
@@ -101,9 +177,9 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
             setNameError(null);
         }
 
-        const hasValidStage = stages.length > 0 && stages.some(stage => stage.name.trim() !== "");
+        const validStages = stages.filter(stage => stage.name.trim() !== "");
 
-        if (!hasValidStage) {
+        if (validStages.length === 0) {
             setStageError("At least one stage name is required.");
             hasError = true;
         } else {
@@ -112,24 +188,21 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
 
         if (hasError) return;
 
-        const payload = {
-            name: pipelineName,
-            // stages: stages.map(stage => stage.name).filter(name => name.trim() !== "")
-            // stages: stages
-            //     .filter(stage => stage.name.trim() !== "")
-            //     .map(stage => ({
-            //         id: stage.id,
-            //         name: stage.name.trim()
-            //     }))
-            stages: stages
-                .filter(stage => stage.name.trim() !== "")
-                .map(stage => ({
-                    id: stage.id,  // always send an id (0 for new stages)
-                    name: stage.name.trim()
-                }))
-        }
+        const payload = isEdit
+            ? {
+                name: pipelineName.trim(),
+                stages: validStages.map(stage => ({
+                    id: stage.id,
+                    name: stage.name.trim(),
+                })),
+            }
+            : {
+                name: pipelineName.trim(),
+                stages: validStages.map(stage => stage.name.trim()),
+            };
 
-        setLoading(true)
+        setLoading(true);
+
         try {
             if (isEdit && editData) {
                 await updatePipeline(editData.id, payload);
@@ -138,9 +211,10 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
                 await CreatePiplines(payload);
                 toast.success("Pipeline added successfully", { duration: 3000 });
             }
+
             setOpen(false);
             resetForm();
-            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
         } catch (error) {
             const err = error as AxiosError<any>;
             console.error(`Failed to ${isEdit ? 'update' : 'create'} pipeline:`, err);

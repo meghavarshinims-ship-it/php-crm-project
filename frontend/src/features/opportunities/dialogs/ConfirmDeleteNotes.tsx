@@ -18,9 +18,10 @@ type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteNotesId: number | string
+    refreshData: () => void
 }
 
-const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId }: Props) => {
+const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -33,6 +34,7 @@ const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId }: Props) => {
             toast.success('Notes deleted successfully', {
                 duration: 3000
             })
+            refreshData();
         } catch (error) {
             toast.error('Failed to delete Notes', {
                 duration: 3000

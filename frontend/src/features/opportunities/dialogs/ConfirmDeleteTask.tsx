@@ -18,9 +18,10 @@ type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteTaskId: number | string
+    refreshData: () => void
 }
 
-const ConfirmDeleteTask = ({ open, setOpen, deleteTaskId }: Props) => {
+const ConfirmDeleteTask = ({ open, setOpen, deleteTaskId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -33,6 +34,7 @@ const ConfirmDeleteTask = ({ open, setOpen, deleteTaskId }: Props) => {
             toast.success('Task deleted successfully', {
                 duration: 3000
             })
+            refreshData();
         } catch (error) {
             toast.error('Failed to delete task', {
                 duration: 3000
