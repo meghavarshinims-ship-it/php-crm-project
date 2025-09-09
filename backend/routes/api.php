@@ -443,6 +443,7 @@ Route::prefix('v1')->group(function () {
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
         Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
         
+        Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
@@ -450,6 +451,9 @@ Route::prefix('v1')->group(function () {
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
         Route::get('/drive-view/{path}', [GoogleDriveController::class, 'viewFile']);
         Route::get('/drive-download/{path}', [GoogleDriveController::class, 'downloadFile']);
+        Route::get('/drive-trash', [GoogleDriveController::class, 'listTrash']);
+        Route::post('/drive-restore/{id}', [GoogleDriveController::class, 'restore']);
+        Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
     });
 });
 

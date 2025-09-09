@@ -9,6 +9,7 @@ use App\Models\Tenant\GoogleDriveIntegration;
 use App\Services\TenantStorageResolver;
 use Google\Client as GoogleClient;
 use Google\Service\Drive;
+use Google\Service\Drive\DriveFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
@@ -24,10 +25,7 @@ class GoogleDriveController extends Controller
 
     public function setProvider(Request $request)
     {
-        $request->validate(['provider' => "
-            required,
-            in:GOOGLE_DRIVE,FILESENTRY,NONE"
-        ]);
+        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
 
         $s = MediaStorageSetting::first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
@@ -38,10 +36,7 @@ class GoogleDriveController extends Controller
             $s->status = 'connected';
             $s->connected_at = now();
         }
-        // if ($request->provider === 'filesentry' && FileSentryIntegration::first()) {
-        //     $s->status = 'connected';
-        //     $s->connected_at = now();
-        // }
+        
         if ($request->provider === 'NONE') {
             $s->disconnected_at = now();
         }
@@ -50,17 +45,72 @@ class GoogleDriveController extends Controller
         return response()->json(['message' => 'Provider set', 'status' => $this->resolver->status()]);
     }
 
-    public function list(Request $request)
+    public function listFiles(Request $request)
     {
-        $disk   = $this->resolver->disk();
-        $folder = $request->input('folder', '/'); // for Google: folderId or '/' for root
+        $status = $this->resolver->status();
+        
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            // Google Drive specific implementation
+            [$client, $drive] = $this->googleClientFromTenant();
+            
+            $folderId = $request->input('folder', 'root');
+            $search = $request->input('search', '');
+            $pageSize = (int) $request->input('per_page', 50);
+            $pageToken = $request->input('pageToken');
+            
+            // Build query for Google Drive
+            $query = "'{$folderId}' in parents and trashed = false";
+            if ($search) {
+                $query .= " and name contains '{$search}'";
+            }
+            
+            $params = [
+                'q' => $query,
+                'pageSize' => $pageSize,
+                'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+                'orderBy' => 'name'
+            ];
+            
+            if ($pageToken) {
+                $params['pageToken'] = $pageToken;
+            }
+            
+            $result = $drive->files->listFiles($params);
+            $files = $result->getFiles();
+            
+            // Format files for consistent response
+            $formattedFiles = array_map(function($file) {
+                return [
+                    'type' => strpos($file->getMimeType(), 'folder') !== false ? 'dir' : 'file',
+                    'path' => $file->getId(),
+                    'name' => $file->getName(),
+                    'size' => $file->getSize(),
+                    'timestamp' => $file->getModifiedTime(),
+                    'mimetype' => $file->getMimeType(),
+                    'url' => $file->getWebContentLink(),
+                    'webViewLink' => $file->getWebViewLink(),
+                    'thumbnailLink' => $file->getThumbnailLink()
+                ];
+            }, iterator_to_array($files));
+            
+            return response()->json([
+                'data' => $formattedFiles,
+                'total' => count($files),
+                'nextPageToken' => $result->getNextPageToken(),
+                'page' => $request->input('page', 1),
+                'per_page' => $pageSize,
+            ]);
+        }
+        
+        // Default implementation for other providers
+        $disk = $this->resolver->disk();
+        $folder = $request->input('folder', '/');
         $search = $request->input('search', '');
-        $sort   = $request->input('sort', 'name'); // name|date|size
-        $order  = $request->input('order', 'asc');
-        $page   = (int) $request->input('page', 1);
-        $limit  = (int) $request->input('per_page', 50);
+        $sort = $request->input('sort', 'name');
+        $order = $request->input('order', 'asc');
+        $page = (int) $request->input('page', 1);
+        $limit = (int) $request->input('per_page', 50);
 
-        // listContents($folder, $deep = false) — we keep shallow for UI-level folder navigation
         $items = collect($disk->listContents($folder === '/' ? '' : $folder, false));
 
         if ($search) {
@@ -84,9 +134,36 @@ class GoogleDriveController extends Controller
 
     public function createFolder(Request $request)
     {
+        $status = $this->resolver->status();
+        
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            // Google Drive specific implementation
+            $request->validate([
+                'name' => 'required|string',
+                'parent_id' => 'nullable|string',
+            ]);
+
+            [$client, $drive] = $this->googleClientFromTenant();
+            
+            $fileMetadata = new DriveFile([
+                'name' => $request->name,
+                'mimeType' => 'application/vnd.google-apps.folder',
+                'parents' => [$request->input('parent_id', 'root')]
+            ]);
+            
+            $folder = $drive->files->create($fileMetadata);
+            
+            return response()->json([
+                'message' => 'Folder created',
+                'id' => $folder->id,
+                'name' => $folder->name
+            ]);
+        }
+        
+        // Default implementation for other providers
         $request->validate([
             'name' => 'required|string',
-            'parent' => 'nullable|string', // id or path depending on provider
+            'parent' => 'nullable|string',
         ]);
 
         $disk = $this->resolver->disk();
@@ -99,50 +176,122 @@ class GoogleDriveController extends Controller
 
     public function upload(Request $request)
     {
+        $status = $this->resolver->status();
+        
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            // Google Drive specific implementation
+            $request->validate([
+                'file' => 'required|file|max:51200',
+                'parent_id' => 'nullable|string',
+            ]);
+
+            [$client, $drive] = $this->googleClientFromTenant();
+            
+            $file = $request->file('file');
+            $parentId = $request->input('parent_id', 'root');
+            
+            $fileMetadata = new DriveFile([
+                'name' => $file->getClientOriginalName(),
+                'parents' => [$parentId]
+            ]);
+            
+            $content = file_get_contents($file->getRealPath());
+            $uploadedFile = $drive->files->create($fileMetadata, [
+                'data' => $content,
+                'mimeType' => $file->getMimeType(),
+                'uploadType' => 'multipart',
+                'fields' => 'id, name, mimeType, size, webContentLink'
+            ]);
+            
+            return response()->json([
+                'message' => 'Uploaded',
+                'id' => $uploadedFile->getId(),
+                'name' => $uploadedFile->getName(),
+                'url' => $uploadedFile->getWebContentLink()
+            ]);
+        }
+        
+        // Default implementation for other providers
         $request->validate([
-            'file'   => 'required|file|max:51200', // 50MB sample
+            'file' => 'required|file|max:51200',
             'folder' => 'nullable|string',
         ]);
 
         $disk = $this->resolver->disk();
         $folder = $request->input('folder', '');
 
-        $storedPath = $disk->putFile($folder, $request->file('file')); // returns provider key/id
+        $storedPath = $disk->putFile($folder, $request->file('file'));
         return response()->json(['message' => 'Uploaded', 'path' => $storedPath]);
     }
 
     public function delete($id)
     {
-        $disk = $this->resolver->disk();
-
-        // For Drive we’ll “trash” instead of hard delete:
         $status = $this->resolver->status();
+        
         if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             [$client, $drive] = $this->googleClientFromTenant();
-            $drive->files->update($id, new \Google\Service\Drive\DriveFile(['trashed' => true]));
+            $drive->files->update($id, new DriveFile(['trashed' => true]));
             return response()->json(['message' => 'Moved to trash']);
         }
 
         // FileSentry/S3 — hard delete
+        $disk = $this->resolver->disk();
         $disk->delete($id);
         return response()->json(['message' => 'Deleted']);
     }
 
-    public function view($id)
+    public function viewFile($id)
     {
+        $status = $this->resolver->status();
+        
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            [$client, $drive] = $this->googleClientFromTenant();
+            
+            // Get file metadata
+            $file = $drive->files->get($id, ['fields' => 'name, mimeType, webContentLink']);
+            
+            // For Google Drive, redirect to the webContentLink
+            if ($file->getWebContentLink()) {
+                return redirect($file->getWebContentLink());
+            }
+            
+            // Fallback: download the file content
+            $response = $drive->files->get($id, ['alt' => 'media']);
+            return response($response->getBody()->getContents(), 200)
+                ->header('Content-Type', $file->getMimeType());
+        }
+        
+        // Default implementation for other providers
         $disk = $this->resolver->disk();
         $mime = method_exists($disk, 'mimeType') ? $disk->mimeType($id) : 'application/octet-stream';
         $contents = $disk->read($id);
         return response($contents, 200)->header('Content-Type', $mime);
     }
 
-    public function download($id)
+    public function downloadFile($id)
     {
+        $status = $this->resolver->status();
+        
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            [$client, $drive] = $this->googleClientFromTenant();
+            
+            // Get file metadata
+            $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
+            $filename = $file->getName();
+            
+            // Download file content
+            $response = $drive->files->get($id, ['alt' => 'media']);
+            $content = $response->getBody()->getContents();
+            
+            return response($content, 200)
+                ->header('Content-Type', $file->getMimeType())
+                ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+        }
+        
+        // Default implementation for other providers
         $disk = $this->resolver->disk();
-
-        // some custom-built disks don’t support ->download(), so stream manually
-        $stream = $disk->readStream($id);
         $filename = Str::of($id)->afterLast('/')->value();
+        $stream = $disk->readStream($id);
 
         return Response::stream(function () use ($stream) {
             fpassthru($stream);
@@ -155,39 +304,65 @@ class GoogleDriveController extends Controller
     public function listTrash(Request $request)
     {
         $status = $this->resolver->status();
+        
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             return response()->json(['data' => [], 'total' => 0]);
         }
 
         [$client, $drive] = $this->googleClientFromTenant();
         $pageSize = (int) $request->input('per_page', 50);
-        $q = "trashed = true";
-        $result = $drive->files->listFiles([
-            'q' => $q,
+        $pageToken = $request->input('pageToken');
+        
+        $params = [
+            'q' => "trashed = true",
             'pageSize' => $pageSize,
-            'fields' => 'files(id, name, mimeType, trashed, size, modifiedTime)',
-        ]);
+            'fields' => 'files(id, name, mimeType, size, modifiedTime), nextPageToken',
+        ];
+        
+        if ($pageToken) {
+            $params['pageToken'] = $pageToken;
+        }
+        
+        $result = $drive->files->listFiles($params);
+        $files = $result->getFiles();
+        
+        // Format files for consistent response
+        $formattedFiles = array_map(function($file) {
+            return [
+                'id' => $file->getId(),
+                'name' => $file->getName(),
+                'mimetype' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'modifiedTime' => $file->getModifiedTime()
+            ];
+        }, iterator_to_array($files));
 
-        return response()->json(['data' => $result->getFiles(), 'total' => count($result->getFiles())]);
+        return response()->json([
+            'data' => $formattedFiles,
+            'total' => count($files),
+            'nextPageToken' => $result->getNextPageToken()
+        ]);
     }
 
     public function restore($id)
     {
         $status = $this->resolver->status();
+        
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             return response()->json(['message' => 'Not supported'], 422);
         }
 
         [$client, $drive] = $this->googleClientFromTenant();
-        $drive->files->update($id, new \Google\Service\Drive\DriveFile(['trashed' => false]));
+        $drive->files->update($id, new DriveFile(['trashed' => false]));
         return response()->json(['message' => 'Restored']);
     }
 
     public function hardDelete($id)
     {
         $status = $this->resolver->status();
+        
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            return $this->delete($id); // for S3 already hard-deletes
+            return $this->delete($id);
         }
 
         [$client, $drive] = $this->googleClientFromTenant();
