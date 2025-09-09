@@ -10,71 +10,68 @@ use App\Models\City;
 
 class SyncCountryCityStateCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'sync-country-city-state';
+    protected $description = 'Fetch countries, states, and cities and insert them into the master MySQL database (fresh import)';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Fetch countries, states, and cities and insert them into the master mysql database';
-
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
-        $this->info('🚀 Starting country, state, city sync...');
+        $this->info('🚀 Starting fresh country, state, city sync...');
 
-        // 🔧 Increase execution time limit
-        ini_set('max_execution_time', 600); // 10 minutes
+        ini_set('max_execution_time', 0); // unlimited execution time
 
-        // 📝 Countries to import
-        $countries = [
-            [
-                'name' => 'India',
-                'iso_code' => 'IN',
-            ],
-        ];
+        // 🔹 Truncate existing data
+        // City::truncate();
+        // State::truncate();
+        // Country::truncate();
+        // $this->info('🗑️ Existing data truncated');
 
-        foreach ($countries as $countryData) {
-            $country = Country::firstOrCreate(
-                ['name' => $countryData['name']],
-                ['iso_code' => $countryData['iso_code']]
-            );
+        // 🔹 Fetch all countries
+        $response = Http::timeout(60)->get('https://countriesnow.space/api/v0.1/countries/iso');
+
+        if ($response->failed()) {
+            $this->error('❌ Failed to fetch countries');
+            return;
+        }
+
+        $countriesData = $response->json('data');
+
+        foreach ($countriesData as $countryData) {
+            $country = Country::where("name", "India")->first();
+            if ($country) {
+                continue;
+            }
+            // For checking country it's for existing data if we are resetting means we have to command the country check code
+
+            $country = Country::create([
+                'name' => $countryData['name'],
+                'iso_code' => $countryData['Iso2'] ?? null,
+            ]);
 
             $this->info('✅ Imported country: ' . $country->name);
 
-            $response = Http::timeout(30)->post('https://countriesnow.space/api/v0.1/countries/states', [
+            // 🔹 Fetch states of this country
+            $stateResponse = Http::timeout(60)->post('https://countriesnow.space/api/v0.1/countries/states', [
                 'country' => $countryData['name'],
             ]);
 
-            if ($response->failed()) {
+            if ($stateResponse->failed()) {
                 $this->error('❌ Failed to fetch states for ' . $countryData['name']);
                 continue;
             }
 
-            $statesData = $response->json('data.states');
+            $statesData = $stateResponse->json('data.states') ?? [];
 
             foreach ($statesData as $stateItem) {
-                $state = State::firstOrCreate(
-                    [
-                        'country_id' => $country->id,
-                        'name' => $stateItem['name'],
-                    ],
-                    [
-                        'iso_code' => null,
-                    ]
-                );
+                $state = State::create([
+                    'country_id' => $country->id,
+                    'name' => $stateItem['name'],
+                    'iso_code' => null,
+                ]);
 
                 $this->info('  🔄 Imported state: ' . $state->name);
 
-                $cityResponse = Http::timeout(30)->post('https://countriesnow.space/api/v0.1/countries/state/cities', [
+                // 🔹 Fetch cities of this state
+                $cityResponse = Http::timeout(60)->post('https://countriesnow.space/api/v0.1/countries/state/cities', [
                     'country' => $countryData['name'],
                     'state' => $stateItem['name'],
                 ]);
@@ -88,7 +85,7 @@ class SyncCountryCityStateCommand extends Command
 
                 if (is_array($cities)) {
                     foreach ($cities as $cityName) {
-                        City::firstOrCreate([
+                        City::create([
                             'state_id' => $state->id,
                             'name' => $cityName,
                         ]);
@@ -99,6 +96,6 @@ class SyncCountryCityStateCommand extends Command
             }
         }
 
-        $this->info('🎉 Country, State, City import completed successfully!');
+        $this->info('🎉 Fresh Country, State, City import completed successfully!');
     }
 }
