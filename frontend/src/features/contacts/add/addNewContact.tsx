@@ -258,44 +258,37 @@ function AddContact(): React.ReactElement {
     setIsSubmitting(true);
     try {
       const formData = new FormData()
-      formData.append('first_name', data.firstName)
-      formData.append('last_name', data.lastName)
-      formData.append('gender', data.gender.toUpperCase())
-      formData.append('nick_name', data.nickName)
-      formData.append('email', data.email)
-      formData.append('phone_no', formatPhone(data.cellPhone))
-      formData.append('home_phone_no', formatPhone(data.homePhone))
-      formData.append('office_no', data.officeNo)
-      formData.append('address', data.address)
-      formData.append('zip_code', data.zipCode)
-      if (data.city) {
-        formData.append('city_id', data.city)
-      }
+      if (data.firstName) formData.append('first_name', data.firstName);
+      if (data.lastName) formData.append('last_name', data.lastName);
+      if (data.gender) formData.append('gender', data.gender.toUpperCase());
+      if (data.nickName) formData.append('nick_name', data.nickName);
+      if (data.email) formData.append('email', data.email);
+      if (data.cellPhone) formData.append('phone_no', formatPhone(data.cellPhone));
+      if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
+      if (data.officeNo) formData.append('office_no', data.officeNo);
+      if (data.address) formData.append('address', data.address);
+      if (data.zipCode) formData.append('zip_code', data.zipCode);
+      if (data.city) formData.append('city_id', data.city);
+      if (data.state) formData.append('state_id', data.state);
+      if (selectedCountryId) formData.append('country_id', selectedCountryId.toString());
+      if (data.priceRange) formData.append('price_range_id', data.priceRange.toString());
 
-      if (data.state) {
-        formData.append('state_id', data.state)
-      }
+      formData.append('financial_fit', data.financialFit ? "1" : "0");
 
-      if (selectedCountryId) {
-        formData.append('country_id', selectedCountryId.toString())
-      }
-
-      if (data.priceRange) {
-        formData.append('price_range_id', data.priceRange.toString())
-      }
-      formData.append('financial_fit', data.financialFit ? "1" : "0")
-      formData.append('status', data.status)
-      formData.append('priority', data.priority)
+      if (data.status) formData.append('status', data.status);
+      if (data.priority) formData.append('priority', data.priority);
+      if (data.password) formData.append('password', data.password);
 
       formData.append('password', data.password)
 
 
       // Secondary Contact
-      formData.append('secondaryContact[first_name]', data.secondaryFirstName)
-      formData.append('secondaryContact[last_name]', data.secondaryLastName)
-      formData.append('secondaryContact[email]', data.secondaryEmail)
-      formData.append('secondaryContact[mobile_no]', data.secondaryPhone)
-      formData.append('secondaryContact[relationship]', data.secondaryRelationship)
+      if (data.secondaryFirstName) formData.append('secondaryContact[first_name]', data.secondaryFirstName);
+      if (data.secondaryLastName) formData.append('secondaryContact[last_name]', data.secondaryLastName);
+      if (data.secondaryEmail) formData.append('secondaryContact[email]', data.secondaryEmail);
+      if (data.secondaryPhone) formData.append('secondaryContact[mobile_no]', data.secondaryPhone);
+      if (data.secondaryRelationship) formData.append('secondaryContact[relationship]', data.secondaryRelationship);
+
 
       // Realtor Info
       // formData.append('realtorInfo[first_name]', data.realtorFirstName)
@@ -312,10 +305,13 @@ function AddContact(): React.ReactElement {
         formData.append('cities[]', id)
       })
 
-      data.tag.forEach(id => {
-        formData.append('tags[]', id)
-      })
+      // data.tag.forEach(id => {
+      //   formData.append('tags[]', id)
+      // })
 
+      if (Array.isArray(data.tag) && data.tag.length) {
+        data.tag.forEach(id => formData.append('tags[]', id));
+      }
       // data.preferredCommunities.forEach(id => {
       //   formData.append('communities[]', id)
       // })
@@ -330,7 +326,9 @@ function AddContact(): React.ReactElement {
       formData.append('lease_through', data.LeaseThrough ? '1' : '0')
 
       const file = data.profilePicture;
-      formData.append("profile_picture", file as File);
+      if (file) {
+        formData.append("profile_picture", data.profilePicture as File);
+      }
 
       await createContact(formData);
       toast.success('Contact created successfully', { duration: 3000 });
@@ -694,16 +692,16 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Zip Code"
                   type="number"
                   form={form}
-                  rules={{
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                          return 'Zip code must be 5 digits.'
-                        }
-                        return true
-                      }
-                    }
-                  }}
+                  // rules={{
+                  //   validate: {
+                  //     pattern: (value: unknown) => {
+                  //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                  //         return 'Zip code must be 5 digits.'
+                  //       }
+                  //       return true
+                  //     }
+                  //   }
+                  // }}
                   handleInputTrim={handleInputTrim}
                 />
 
@@ -801,8 +799,8 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 />
-              </div>
-            </section>
+              </div >
+            </section >
 
             <section>
               <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
@@ -1063,9 +1061,9 @@ function AddContact(): React.ReactElement {
               </Button>
 
             </div>
-          </div>
-        </form>
-      </Form>
+          </div >
+        </form >
+      </Form >
     </>
   )
 }
