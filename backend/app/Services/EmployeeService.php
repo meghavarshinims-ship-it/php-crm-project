@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Constants\Pagination;
 use App\Constants\Role;
+use App\Models\Tenant\Language;
 
 class EmployeeService
 {
@@ -62,6 +63,7 @@ class EmployeeService
             $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
             $data['role_id'] = $role->id;
             $data['permission'] = json_encode($role->permission);
+            $data["language_id"] = Language::first()->id;
 
             $employee = Employee::create($data);
 

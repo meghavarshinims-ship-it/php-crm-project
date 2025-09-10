@@ -55,7 +55,7 @@ class EmployeeProfileRequest extends FormRequest
                 "min:5",
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ],
-            "language_id" => ["nullable", Rule::exists("tenant.languages", "id")->whereNull("deleted_at")],
+            // "language_id" => ["nullable", Rule::exists("tenant.languages", "id")->whereNull("deleted_at")],
             "calendar_id" => ["nullable", Rule::exists("tenant.calendars", "id")->whereNull("deleted_at")],
             "current_password" => [
                 "nullable",
