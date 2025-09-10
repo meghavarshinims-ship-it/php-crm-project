@@ -66,6 +66,8 @@ Route::get('/test', function (Request $request) {
 
 
 
+
+
 Route::prefix('v1')->group(function () {
 
     // Company registration
@@ -446,7 +448,6 @@ Route::prefix('v1')->group(function () {
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
-        Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
         
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
@@ -480,6 +481,8 @@ Route::prefix('v1')->group(function () {
         
     });
 });
+
+Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);

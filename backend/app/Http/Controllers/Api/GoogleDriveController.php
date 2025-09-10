@@ -58,17 +58,21 @@ class GoogleDriveController extends Controller
             $pageSize = (int) $request->input('per_page', 50);
             $pageToken = $request->input('pageToken');
             
+            // Sorting parameters
+            $sortBy = $request->input('sort_by', 'name'); // name, date, size
+            $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
+            
             // Build query for Google Drive
             $query = "'{$folderId}' in parents and trashed = false";
             if ($search) {
                 $query .= " and name contains '{$search}'";
             }
             
+            
             $params = [
                 'q' => $query,
                 'pageSize' => $pageSize,
                 'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
-                'orderBy' => 'name'
             ];
             
             if ($pageToken) {
@@ -76,60 +80,145 @@ class GoogleDriveController extends Controller
             }
             
             $result = $drive->files->listFiles($params);
-            $files = $result->getFiles();
+            $files = iterator_to_array($result->getFiles());
             
-            // Format files for consistent response
-            $formattedFiles = array_map(function($file) {
-                return [
-                    'type' => strpos($file->getMimeType(), 'folder') !== false ? 'dir' : 'file',
+            // Count files and folders
+            $totalFiles = 0;
+            $totalFolders = 0;
+            $formattedFiles = [];
+            
+            // Process each file/folder
+            foreach ($files as $file) {
+                $isFolder = strpos($file->getMimeType(), 'folder') !== false;
+                
+                if ($isFolder) {
+                    $totalFolders++;
+                } else {
+                    $totalFiles++;
+                }
+                
+                $fileData = [
+                    'type' => $isFolder ? 'dir' : 'file',
                     'path' => $file->getId(),
                     'name' => $file->getName(),
-                    'size' => $file->getSize(),
+                    'size' => $file->getSize() ? (int)$file->getSize() : 0,
+                    'size_formatted' => $this->formatFileSize($file->getSize()),
                     'timestamp' => $file->getModifiedTime(),
+                    'date_formatted' => $this->formatDate($file->getModifiedTime()),
                     'mimetype' => $file->getMimeType(),
                     'url' => $file->getWebContentLink(),
                     'webViewLink' => $file->getWebViewLink(),
-                    'thumbnailLink' => $file->getThumbnailLink()
+                    'thumbnailLink' => $file->getThumbnailLink(),
+                    'is_folder' => $isFolder
                 ];
-            }, iterator_to_array($files));
+                
+                // If it's a folder, get the asset count immediately
+                if ($isFolder) {
+                    try {
+                        $countQuery = "'{$file->getId()}' in parents and trashed = false";
+                        $countResult = $drive->files->listFiles([
+                            'q' => $countQuery,
+                            'fields' => 'files(id)',
+                            'pageSize' => 1000
+                        ]);
+                        
+                        $assetCount = count(iterator_to_array($countResult->getFiles()));
+                        $fileData['asset_count'] = $assetCount;
+                        $fileData['assets_text'] = sprintf('%02d Assets', $assetCount);
+                        
+                    } catch (\Exception $e) {
+                        \Log::error('Error getting asset count for folder ' . $file->getName() . ': ' . $e->getMessage());
+                        $fileData['asset_count'] = 0;
+                        $fileData['assets_text'] = '00 Assets';
+                    }
+                }
+                
+                $formattedFiles[] = $fileData;
+            }
+            
+            // Apply custom sorting to all files
+            $this->applySorting($formattedFiles, $sortBy, $sortDirection);
             
             return response()->json([
                 'data' => $formattedFiles,
-                'total' => count($files),
+                'total' => count($formattedFiles),
+                'total_files' => $totalFiles,
+                'total_folders' => $totalFolders,
+                'folder_counts' => [], // Legacy field, now counts are in folder objects directly
                 'nextPageToken' => $result->getNextPageToken(),
                 'page' => $request->input('page', 1),
                 'per_page' => $pageSize,
+                'sort_by' => $sortBy,
+                'sort_direction' => $sortDirection,
+                'current_folder' => $folderId
             ]);
         }
         
-        // Default implementation for other providers
-        $disk = $this->resolver->disk();
-        $folder = $request->input('folder', '/');
-        $search = $request->input('search', '');
-        $sort = $request->input('sort', 'name');
-        $order = $request->input('order', 'asc');
-        $page = (int) $request->input('page', 1);
-        $limit = (int) $request->input('per_page', 50);
+        // Add other providers (local storage, etc.) here
+        return response()->json(['error' => 'Provider not supported'], 400);
+    }
 
-        $items = collect($disk->listContents($folder === '/' ? '' : $folder, false));
+    /**
+     * Apply custom sorting to the files array
+     */
+    private function applySorting(&$files, $sortBy, $sortDirection)
+    {
+        $collection = collect($files);
+        
+        $sortedCollection = $collection->sortBy(function($item) use ($sortBy) {
+            switch ($sortBy) {
+                case 'name':
+                    return $item['name'];
+                    
+                case 'date':
+                    return strtotime($item['timestamp']);
+                    
+                case 'size':
+                    // For folders, use asset_count, for files use actual size
+                    return $item['is_folder'] ? ($item['asset_count'] ?? 0) : $item['size'];
+                    
+                default:
+                    return $item['name'];
+            }
+        }, SORT_REGULAR, $sortDirection === 'desc');
+        
+        $files = $sortedCollection->values()->all();
+    }
 
-        if ($search) {
-            $q = mb_strtolower($search);
-            $items = $items->filter(fn($i) => str_contains(mb_strtolower($i['name']), $q));
+    /**
+     * Format file size in human readable format
+     */
+    private function formatFileSize($bytes)
+    {
+        if (!$bytes || $bytes == 0) {
+            return '0 B';
         }
-
-        $items = match ($sort) {
-            'date' => $items->sortBy('timestamp', SORT_REGULAR, $order === 'desc'),
-            'size' => $items->sortBy('fileSize', SORT_REGULAR, $order === 'desc'),
-            default => $items->sortBy('name', SORT_REGULAR, $order === 'desc'),
-        };
-
-        return response()->json([
-            'data' => $items->forPage($page, $limit)->values()->all(),
-            'total' => $items->count(),
-            'page' => $page,
-            'per_page' => $limit,
-        ]);
+        
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+        
+        $bytes /= pow(1024, $pow);
+        
+        return round($bytes, 2) . ' ' . $units[$pow];
+    }
+    
+    /**
+     * Format date in readable format
+     */
+    private function formatDate($dateString)
+    {
+        if (!$dateString) {
+            return null;
+        }
+        
+        try {
+            $date = new \DateTime($dateString);
+            return $date->format('M j, Y'); // e.g., "Jun 25, 2025"
+        } catch (\Exception $e) {
+            return $dateString;
+        }
     }
 
     public function createFolder(Request $request)
@@ -252,7 +341,7 @@ class GoogleDriveController extends Controller
             
             // For Google Drive, redirect to the webContentLink
             if ($file->getWebContentLink()) {
-                return redirect($file->getWebContentLink());
+                return $file->getWebContentLink();
             }
             
             // Fallback: download the file content

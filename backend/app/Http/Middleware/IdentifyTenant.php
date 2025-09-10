@@ -12,6 +12,10 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
+        if ($request->is('api/google-callback')) {
+            return $next($request);
+        }
+        
         // First check for tenant in query parameter // hack for email tracking
         $requestIdentifier = $request->query('tenantname') ?? $request->header('x-tenant');
 
