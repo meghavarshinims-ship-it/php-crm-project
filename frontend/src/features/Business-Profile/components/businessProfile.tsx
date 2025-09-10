@@ -1,14 +1,16 @@
 import { getAllCountries, getAllState, getAllTime, getAllBusinessType, getSuperAdmindetils, updateBusiness, getAllBusinessIndustry, getAllBusinessRegIdTypes, getAllBusinessRegions, updateBusinessLogo, getAllCity, } from "@/api/businessProfile";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Copy, Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Upload, Trash2 } from "lucide-react"
+import { ChevronDown } from "lucide-react"
+
 
 
 export const BusinessProfile = () => {
@@ -22,7 +24,6 @@ export const BusinessProfile = () => {
     const [selectedCountry, setSelectedCountry] = useState<any>("");
     const [selectedState, setSelectedState] = useState<any>("");
     const [selectedCity, setSelectedCity] = useState<string>("");
-    const [domain, setDomain] = useState("");
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [selectedBusinessType, setSelectedBusinessType] = useState<string>("");
     const [selectedBusinessIndustry, setSelectedBusinessIndustry] = useState<string>("");
@@ -45,6 +46,10 @@ export const BusinessProfile = () => {
     const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
     const [emailError, setEmailError] = useState("");
     const [phoneError, setPhoneError] = useState("");
+    const [error, setError] = useState("");
+
+    const [websiteError, setWebsiteError] = useState<boolean>(false);
+
     const [selectedImage, setSelectedImage] = useState<{
         file: File | null;
         preview: string | null;
@@ -108,8 +113,6 @@ export const BusinessProfile = () => {
         }
     }, [selectedCountry, selectedState]);
     const handleUpdateProfile = async () => {
-        console.log('Submitting Phone:', business?.company?.phone);
-        console.log("business.company.friendly_business_name", business.company.friendly_business_name)
         if (!business) return;
         setLoading(true);
 
@@ -150,14 +153,31 @@ export const BusinessProfile = () => {
         }
 
         // Phone
+        const phoneRegex = /^\(\d{3}\) \d{3}-\d{4}$/;
         if (!business.company.phone?.trim()) {
             setPhoneError("Phone is required");
             isValid = false;
+        } else if (!phoneRegex.test(business.company.phone)) {
+            setPhoneError("Enter a valid phone number, e.g., (123) 456-7890");
         } else {
             setPhoneError("");
         }
 
-        // Stop if any validation failed
+
+        const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/;
+        if (!selectedWorkPhone?.trim()) {
+
+            setError("Phone is required");
+            isValid = false;
+        } else if (!phoneCoRegex.test(selectedWorkPhone)) {
+
+            setError("Enter a valid phone number, e.g., (123) 456-7890");
+            isValid = false;
+        } else {
+
+            setError("");
+        }
+
         if (!isValid) {
             setLoading(false);
             return;
@@ -225,19 +245,7 @@ export const BusinessProfile = () => {
         if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`;
         return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
     };
-    const handleAddDomain = async () => {
-        if (!domain) return;
-        const res = await fetch("/api/domains", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ domain }),
-        });
-        if (res.ok) {
-            alert("Domain added successfully!");
-        } else {
-            alert("Failed to add domain");
-        }
-    };
+
     const handleFriendlyNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setBusiness((prev: any) => ({
@@ -285,18 +293,47 @@ export const BusinessProfile = () => {
             setPhoneError("");
         }
     };
+
+    const websiteRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
+    const handleWebsiteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setBusiness((prev: any) => ({
+            ...prev,
+            company: {
+                ...prev.company,
+                business_website: value,
+            },
+        }));
+
+        setWebsiteError(value.length > 0 && !websiteRegex.test(value));
+
+    }
+
+    const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/;
+
+    const handlePhoneCoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+
+        setSelectedWorkPhone(value);
+
+        if (!phoneCoRegex.test(value)) {
+            setError("Enter a valid phone number with country code");
+        } else {
+            setError("");
+        }
+    };
     return (
         <>
             {/* Genral Information */}
-            <Card className="bg-muted p-3 mt-2">
+            <div className="p-3 mt-2">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-                    <CardTitle className="text-md font-funnel text-[#535862]">
+                    <CardTitle className="text-md font-funnel text-[#111322]">
                         Account Security
                     </CardTitle>
-                    <div className="flex rounded bg-background font-funnel border border-blue-500 text-sm text-muted-foreground mt-2 md:mt-0">
-                        <span className="px-2 py-1 text-xs ">Location ID:</span>
-                        <code className=" px-2 py-1 text-xs">
+                    <div className="flex rounded bg-background font-funnel border border-muted text-sm text-muted-foreground mt-2 md:mt-0">
+                        <span className="px-2 py-1 text-xs text-[#111322]">Location ID:</span>
+                        <code className=" px-2 py-1 text-[#444CE7] underline text-xs">
                             {business?.company?.id}
                         </code>
                         <Button
@@ -319,7 +356,7 @@ export const BusinessProfile = () => {
                             alt="Profile"
                         />
                         <div className="mt-3">
-                            <Label className="text-sm font-medium font-funnel text-[#535862]">Business Logo</Label>
+                            <Label className="text-sm font-bold font-funnel text-[#111322]">Business Logo</Label>
                             <p className="text-xs mt-1 font-funnel text-muted-foreground">
                                 We support PNGs, JPEGs and GIFs under 2MB
                             </p>
@@ -342,11 +379,11 @@ export const BusinessProfile = () => {
                     {/* Right Column - Form Fields */}
                     <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 lg:border-l lg:border-gray-300 lg:pl-8">
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Friendly Business Name</Label>
+                            <Label className="text-sm font-funnel">Friendly Business Name</Label>
                             <Input
                                 placeholder="Enter Friendly Business Name"
-                                className={`placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50`}
+                                className={`font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                       focus-visible:bg-blue-50`}
                                 value={business?.company?.friendly_business_name ?? ""}
                                 onChange={handleFriendlyNameChange}
                             />
@@ -355,9 +392,9 @@ export const BusinessProfile = () => {
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Legal Business Name</Label>
-                            <Input placeholder="Legal Business Name" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50"
+                            <Label className="text-sm font-funnel">Legal Business Name</Label>
+                            <Input placeholder="Legal Business Name" className="font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                       focus-visible:bg-blue-50"
                                 value={business?.company?.name ?? ""}
                                 onChange={(e) => {
                                     const value = e.target.value;
@@ -381,12 +418,12 @@ export const BusinessProfile = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Email</Label>
+                            <Label className="text-sm font-funnel">Business Email</Label>
                             <Input
                                 type="email"
                                 placeholder="Enter Business Email"
-                                className={`placeholder:text-xs font-funnel ${emailError ? "border-red-500" : ""} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50`}
+                                className={`font-funnel ${emailError ? "border-red-500" : ""} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                            focus-visible:bg-blue-50`}
                                 value={business?.company?.email ?? ""}
                                 onChange={handleEmailChange}
                             />
@@ -395,12 +432,12 @@ export const BusinessProfile = () => {
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Phone</Label>
+                            <Label className="text-sm font-funnel">Business Phone</Label>
                             <Input
                                 placeholder="Enter Business Phone"
-                                value={(business?.company?.phone ?? "")}
-                                className={`placeholder:text-xs font-funnel ${phoneError ? "border-red-500" : ""} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50`}
+                                value={formatPhone(business?.company?.phone ?? "")}
+                                className={`font-funnel ${phoneError ? "border-red-500" : ""} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                            focus-visible:bg-blue-50`}
                                 onChange={handlePhoneChange}
                             />
                             {phoneError && (
@@ -408,41 +445,24 @@ export const BusinessProfile = () => {
                             )}
                         </div>
 
-                        <div className="col-span-1 md:col-span-2 space-y-2">
-                            <Label className="text-xs font-funnel">Branded Domain</Label>
-                            <div className="flex flex-col sm:flex-row gap-2">
-                                <Input
-                                    placeholder="Enter Branded Domain"
-                                    value={domain}
-                                    onChange={(e) => setDomain(e.target.value)}
-                                    className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50"
-                                />
-                                <Button variant="outline" className="sm:w-auto font-funnel flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-blue-500 text-blue-500 
-             text-sm font-medium hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1" onClick={handleAddDomain}>
-                                    + Add Domain
-                                </Button>
-                            </div>
-                        </div>
-
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Website</Label>
-                            <Input placeholder="Enter Business Website" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50"
+                            <Label className="text-sm font-funnel">Business Website</Label>
+                            <Input placeholder="Enter Business Website"
+                                className={`font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                           focus-visible:bg-blue-50`}
                                 value={business?.company?.business_website}
-                                onChange={(e) =>
-                                    setBusiness((prev: any) => ({
-                                        ...prev,
-                                        company: {
-                                            ...prev.company,
-                                            business_website: e.target.value,
-                                        },
-                                    }))
-                                } />
+                                onChange={handleWebsiteChange}
+                            />
+                            {websiteError && (
+                                <p className="text-red-500 text-sm mt-1">
+                                    Please enter a valid website URL
+                                </p>
+                            )}
+
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Niche</Label>
-                            <Input placeholder="Enter Business Niche" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                            <Label className="text-sm font-funnel">Business Niche</Label>
+                            <Input placeholder="Enter Business Niche" className="font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
                                 value={business?.company?.business_niche}
                                 onChange={(e) =>
@@ -457,18 +477,18 @@ export const BusinessProfile = () => {
                         </div>
                     </div>
                 </CardContent>
-            </Card>
+            </div>
             {/* Business Physical Address */}
             <div className="w-full p-6">
                 <Separator />
                 <div className="py-6 space-y-6">
-                    <h3 className="text-md font-funnel text-[#535862]">Business Physical Address</h3>
+                    <h3 className="text-md font-funnel text-[#111322]">Business Physical Address</h3>
 
                     {/* Row 1 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="space-y-2 md:col-span-1">
-                            <Label className="text-xs font-funnel">Street Address</Label>
-                            <Input id="street" placeholder="Enter Street Address" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                            <Label className="text-sm font-funnel">Street Address</Label>
+                            <Input id="street" placeholder="Enter Street Address" className="font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
                                 value={business?.company?.address}
                                 onChange={(e) =>
@@ -482,57 +502,8 @@ export const BusinessProfile = () => {
                                 } />
                         </div>
 
-
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Country</Label>
-                            <Select
-                                value={selectedCountry}
-                                onValueChange={(value) => setSelectedCountry(value)}
-                            >
-                                <SelectTrigger className={`w-full font-funnel rounded-lg border border-gray-300
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 
-      focus-visible:border-blue-500 focus-visible:bg-blue-50`}>
-                                    <SelectValue placeholder="Select Country" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {countries.map((country) => (
-                                        <SelectItem key={country.id} value={country.id.toString()}>
-                                            {country.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label className="text-xs font-funnel">State / Prov / Region</Label>
-                            <Select
-                                value={selectedState}
-                                onValueChange={(value) => setSelectedState(value)}
-                            >
-                                <SelectTrigger className={`w-full font-funnel rounded-lg border border-gray-300
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 
-      focus-visible:border-blue-500 focus-visible:bg-blue-50`}>
-                                    <SelectValue placeholder="Select State" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {states.map((state) => (
-                                        <SelectItem key={state.id} value={state.id.toString()}>
-                                            {state.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-
-                    </div>
-
-                    {/* Row 2 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-
-                        <div className="space-y-2">
-                            <Label className="text-xs font-funnel">City</Label>
+                            <Label className="text-sm font-funnel">City</Label>
                             <Select
                                 value={selectedCity}
                                 onValueChange={(value) => setSelectedCity(value)}
@@ -552,9 +523,10 @@ export const BusinessProfile = () => {
                             </Select>
                         </div>
 
+
                         <div className="space-y-2">
-                            <Label htmlFor="postal">Postal/Zip code</Label>
-                            <Input id="postal" placeholder="Enter Postal/Zip code" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                            <Label className="text-sm font-funnel">Postal/Zip code</Label>
+                            <Input id="postal" placeholder="Enter Postal/Zip code" className="font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
                                 value={business?.company?.zip_code}
                                 onChange={(e) =>
@@ -567,12 +539,65 @@ export const BusinessProfile = () => {
                                     }))
                                 } />
                         </div>
+
+
+
+
+
+                    </div>
+
+                    {/* Row 2 */}
+                    <div className="grid grid-cols-1 lg:grid-cols-4 md:grid-cols-2 gap-4">
+
+                        <div className="space-y-2">
+                            <Label className="text-sm font-funnel">State / Prov / Region</Label>
+                            <Select
+                                value={selectedState}
+                                onValueChange={(value) => setSelectedState(value)}
+                            >
+                                <SelectTrigger className={`w-full font-funnel rounded-lg border border-gray-300
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 
+      focus-visible:border-blue-500 focus-visible:bg-blue-50`}>
+                                    <SelectValue placeholder="Select State" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {states.map((state) => (
+                                        <SelectItem key={state.id} value={state.id.toString()}>
+                                            {state.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-sm font-funnel">Country</Label>
+                            <Select
+                                value={selectedCountry}
+                                onValueChange={(value) => setSelectedCountry(value)}
+                            >
+                                <SelectTrigger className={`w-full font-funnel rounded-lg border border-gray-300
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 
+      focus-visible:border-blue-500 focus-visible:bg-blue-50`}>
+                                    <SelectValue placeholder="Select Country" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {countries.map((country) => (
+                                        <SelectItem key={country.id} value={country.id.toString()}>
+                                            {country.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+
                     </div>
 
                     {/* Row 3 */}
-                    <div className='grid grid-cols-1 md:grid-cols-4 gap-4'>
+                    <div className='grid grid-cols-1 md:grid-cols-4 sm:grid-cols-2 gap-4'>
                         <div className="space-y-2 ">
-                            <Label className="text-xs font-funnel">Time Zone</Label>
+                            <Label className="text-sm font-funnel">Time Zone</Label>
 
                             <Select
                                 value={selectedTimeZone}
@@ -602,12 +627,12 @@ export const BusinessProfile = () => {
             <div className="w-full p-6 pt-0">
                 <Separator />
                 <div className="py-6 space-y-6">
-                    <h3 className="text-md font-funnel text-[#535862]">Authorized Representative</h3>
+                    <h3 className="text-md font-funnel text-[#111322]">Authorized Representative</h3>
 
                     {/* Row 1 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-4 md:grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">First Name</Label>
+                            <Label className="text-sm font-funnel">First Name</Label>
 
                             <Input
                                 className="w-full font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
@@ -618,7 +643,7 @@ export const BusinessProfile = () => {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Last Name</Label>
+                            <Label className="text-sm font-funnel">Last Name</Label>
 
                             <Input
                                 className="w-full font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
@@ -631,9 +656,9 @@ export const BusinessProfile = () => {
                     </div>
 
                     {/* Row 2 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-4 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Representative Email</Label>
+                            <Label className="text-sm font-funnel">Representative Email</Label>
                             <Input
                                 className="w-full font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
@@ -643,7 +668,7 @@ export const BusinessProfile = () => {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Job Position</Label>
+                            <Label className="text-sm font-funnel">Job Position</Label>
                             <Input
                                 className="w-full font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
@@ -652,15 +677,37 @@ export const BusinessProfile = () => {
                                 onChange={(e) => setSelectedJobPosition(e.target.value)}
                             />
                         </div>
+
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Phone Number (With Country Code)</Label>
-                            <Input
-                                className="w-full font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50"
-                                placeholder="Phone Number (With Country Code)"
-                                value={formatPhone(selectedWorkPhone)}
-                                onChange={(e) => setSelectedWorkPhone(e.target.value)}
-                            />
+                            <Label className="text-sm font-funnel">Phone Number (With Country Code)</Label>
+                            <div
+                                className={`flex items-center border rounded-md overflow-hidden bg-white 
+          ${error ? "border-red-500" : "border-[#D1D5DB]"} 
+          focus-within:ring-2 focus-within:ring-blue-500`}
+                            >
+                                {/* Country code selector */}
+                                <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
+                                    <img
+                                        src="/images/clientdetail/flagIcon.svg"
+                                        alt="US Flag"
+                                        className="w-5 h-5 object-contain"
+                                    />
+                                    <ChevronDown className="w-3 h-3 text-gray-500" />
+                                </div>
+
+                                {/* Phone input */}
+                                <input
+                                    type="tel"
+                                    inputMode="numeric"
+                                    placeholder="Enter Primary Phone No"
+                                    className="w-full font-funnel px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none border-none"
+                                    value={formatPhone(selectedWorkPhone)}
+                                    onChange={handlePhoneCoChange}
+                                />
+                            </div>
+
+                            {/* Validation error */}
+                            {error && <p className="text-xs text-red-500 font-funnel">{error}</p>}
                         </div>
                     </div>
                 </div>
@@ -670,12 +717,12 @@ export const BusinessProfile = () => {
             <div className="w-full p-6 pt-0">
                 <Separator />
                 <div className="py-6 space-y-6">
-                    <h3 className="text-md font-funnel text-[#535862]">Business Information</h3>
+                    <h3 className="text-md font-funnel text-[#111322]">Business Information</h3>
 
                     {/* Row 1 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         <div className="space-y-2 md:col-span-1">
-                            <Label className="text-xs font-funnel">Business Type</Label>
+                            <Label className="text-sm font-funnel">Business Type</Label>
                             <Select
                                 value={selectedBusinessType}
                                 onValueChange={(value) => setSelectedBusinessType(value)}
@@ -696,7 +743,7 @@ export const BusinessProfile = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Industry</Label>
+                            <Label className="text-sm font-funnel">Business Industry</Label>
                             <Select
                                 value={selectedBusinessIndustry}
                                 onValueChange={(value) => setSelectedBusinessIndustry(value)}
@@ -718,9 +765,9 @@ export const BusinessProfile = () => {
                     </div>
 
                     {/* Row 2 */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Registration ID Type</Label>
+                            <Label className="text-sm font-funnel">Business Registration ID Type</Label>
                             <Select
                                 value={selectedBusinessReg}
                                 onValueChange={(value) => setSelectedBusinessReg(value)}
@@ -740,8 +787,8 @@ export const BusinessProfile = () => {
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-xs font-funnel">Business Registration Number</Label>
-                            <Input id="country" placeholder="Business Registration Number" className="placeholder:text-xs font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                            <Label className="text-sm font-funnel">Business Registration Number</Label>
+                            <Input id="country" placeholder="Business Registration Number" className="font-funnel focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50"
                                 value={businessRegistrationNo}
                                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
@@ -765,23 +812,13 @@ export const BusinessProfile = () => {
                                         type="checkbox"
                                         checked={selectedRegions.includes((region.id).toString())}
                                         onChange={() => handleToggleRegion(region.id)}
-                                        className="w-4 h-4"
+                                        className="w-4 h-4 "
                                     />
                                     <span className="text-sm font-funnel text-gray-800">{region.name}</span>
                                 </label>
                             ))}
                         </div>
                     </div>
-
-                    {/* <div>
-                        Extra Option
-                        <label className="flex items-center gap-1 cursor-pointer">
-                            <input type="checkbox" className="w-4 h-4" />
-                            <span className="text-sm text-gray-800">
-                                My Business is not registered
-                            </span>
-                        </label>
-                    </div> */}
                 </div>
             </div>
             {/* Update button with call */}

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Tenant\FileSentryIntegration;
+use App\Models\Tenant\GoogleDriveIntegration;
+use App\Models\Tenant\MediaStorageSetting;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Arr;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
+class TenantStorageResolver
+{
+    public function status(): array
+    {
+        $setting = MediaStorageSetting::first();
+
+        if (!$setting || $setting->provider === 'none' || $setting->status !== 'connected') {
+            return ['connected' => false, 'provider' => $setting->provider ?? 'none'];
+        }
+
+        return ['connected' => true,  'provider' => $setting->provider];
+    }
+
+    public function disk()
+    {
+        $setting = MediaStorageSetting::first();
+
+        if (!$setting || $setting->status !== 'connected') {
+            throw new HttpResponseException(response()->json([
+                'status'  => 'not_connected',
+                'message' => 'No storage provider connected for this tenant.',
+            ], 422));
+        }
+
+        if ($setting->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            $conf = GoogleDriveIntegration::firstOrFail();
+
+            return Storage::build([
+                'driver'       => 'google',
+                'clientId'     => $conf->client_id,
+                'clientSecret' => $conf->client_secret,      // decrypted accessor
+                'refreshToken' => $conf->refresh_token,      // decrypted accessor
+                'folderId'     => $setting->root_folder_id ?: $conf->root_folder_id,
+            ]);
+        }
+
+        // if ($setting->provider === 'filesentry') {
+        //     $conf = FileSentryIntegration::firstOrFail();
+
+        //     return Storage::build([
+        //         'driver' => 's3',
+        //         'key'    => $conf->access_key,
+        //         'secret' => $conf->secret_key,
+        //         'region' => $conf->region ?: 'auto',
+        //         'bucket' => $conf->bucket,
+        //         'endpoint' => $conf->endpoint,
+        //         'use_path_style_endpoint' => $conf->use_path_style,
+        //         'root' => $setting->root_path ?: $conf->root_path, // optional prefix under bucket
+        //         'throw' => true,
+        //     ]);
+        // }
+
+        throw new HttpResponseException(response()->json([
+            'status' => 'not_connected',
+            'message' => 'Unsupported provider.',
+        ], 422));
+    }
+}

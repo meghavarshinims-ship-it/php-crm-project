@@ -16,7 +16,7 @@ class ContactTagsController extends Controller
             $contact = Contact::find($item['id']);
             $old = $contact->tags()->pluck('tag_id')->toArray();
             $contact?->tags()->sync($item['tags']);
-            auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
+            auditRelationChange($contact, 'updated', 'tags', $old, $request->tags);
         }
 
         return apiResponse(200, "Tags updated successfully");
@@ -27,7 +27,7 @@ class ContactTagsController extends Controller
         Contact::whereIn('id', $request->ids)->each(function ($contact) {
             $old = $contact->tags()->pluck('tag_id')->toArray();
             $contact->tags()->detach();
-            auditRelationChange($this, 'updated', 'tags', $old, []);
+            auditRelationChange($contact, 'updated', 'tags', $old, []);
         });
 
         return apiResponse(200, "Tags updated successfully");
