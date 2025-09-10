@@ -434,6 +434,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
             Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
             Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
+
+            Route::post('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'store']);
+            Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
+            Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
+            Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+            
         });
 
         Route::middleware('permission:whatsapp.create')->group(function () {
@@ -451,6 +457,8 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['permission:whatsapp.send'])->group(function () {
             Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
         });
+
+       
 
     });
 });
