@@ -78,7 +78,7 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
         }
         return pages;
     };
-    console.log("metaData", page);
+    // console.log("metaData", page);
 
     return (
         <div className="flex items-center justify-between px-4 py-3 text-sm">

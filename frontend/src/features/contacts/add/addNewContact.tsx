@@ -799,8 +799,8 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 />
-              </div>
-            </section>
+              </div >
+            </section >
 
             <section>
               <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
@@ -1061,9 +1061,9 @@ function AddContact(): React.ReactElement {
               </Button>
 
             </div>
-          </div>
-        </form>
-      </Form>
+          </div >
+        </form >
+      </Form >
     </>
   )
 }

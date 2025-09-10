@@ -14,6 +14,7 @@ import {
 import { CustomFormMessage } from "./FormMessage"
 import type { Contact } from "@/types/contact"
 import type { UseFormReturn, FieldError } from "react-hook-form"
+import { useState } from "react"
 
 interface Option {
   label: string
@@ -42,6 +43,11 @@ export const SelectField = ({
   loading,
   onValueChange,
 }: Props) => {
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const filteredOptions = options.filter(opt =>
+    opt.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   return (
     <FormField
       control={form.control}
@@ -71,13 +77,21 @@ export const SelectField = ({
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>
+                  <div className="px-4 py-2 sticky top-0 bg-white z-10">
+                    <input
+                      className="w-full border rounded p-1 text-sm"
+                      placeholder="Search..."
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                    />
+                  </div>
                   {loading ? (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                       <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
-                  ) : options.length > 0 ? (
-                    options.map((opt) => (
+                  ) : filteredOptions.length > 0 ? (
+                    filteredOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}
                       </SelectItem>

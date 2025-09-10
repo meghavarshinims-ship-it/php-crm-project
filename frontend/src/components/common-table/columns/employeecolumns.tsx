@@ -1,120 +1,3 @@
-// import { Checkbox } from '@/components/ui/checkbox'
-// import { EllipsisVertical } from 'lucide-react'
-// import { ColumnDef } from '@tanstack/react-table'
-
-// interface Employee {
-//   id: string
-//   name: string
-//   email: string
-//   jobTitle: string
-//   city: string
-//   avatar: string
-// }
-
-// const fallBackColorClasses = [
-//   'bg-[#D6E7FF] text-blue-700',
-//   'bg-[#FBD6EB] text-pink-700',
-//   'bg-[#DFE0E2] text-gray-700'
-// ]
-
-// export const getEmployeeColumns = ({
-//   selectedRows,
-//   toggleRow,
-//   allSelected,
-//   toggleSelectAll,
-//   setShowDropdown,
-//   showDropdown
-// }: any): ColumnDef<Employee>[] => [
-//   {
-//     accessorKey: 'id',
-//     header: () => (
-//       <div className="flex items-center">
-//         <Checkbox
-//           checked={allSelected}
-//           onCheckedChange={toggleSelectAll}
-//           className="border border-gray-300"
-//         />
-//         <span className="ml-3 text-gray-900 font-semibold text-sm">
-//           Employee ID
-//         </span>
-//       </div>
-//     ),
-//     cell: ({ row }) => {
-//       const employee = row.original
-//       return (
-//         <div className="flex items-center gap-3">
-//           <Checkbox
-//             checked={!!selectedRows[employee.id]}
-//             onClick={e => { e.stopPropagation(); toggleRow(employee) }}
-//             className="border border-gray-300"
-//           />
-//           <span className="text-[#64748B] text-md">{employee.id}</span>
-//         </div>
-//       )
-//     }
-//   },
-//   {
-//     accessorKey: 'name',
-//     header: () => (
-//       <span className="text-gray-900 font-semibold text-sm">Name</span>
-//     ),
-//     cell: ({ row }) => {
-//       const employee = row.original
-//       const colorIndex = parseInt(employee.id.replace(/\D+/g, '')) % fallBackColorClasses.length
-//       return (
-//         <div className="flex items-center gap-3">
-//           <img src={employee.avatar} alt="avatar" className="rounded-full w-8 h-8 object-cover" />
-//           <div>
-//             <div className="font-semibold text-gray-900">{employee.name}</div>
-//             <div className="text-sm text-gray-500">{employee.email}</div>
-//           </div>
-//         </div>
-//       )
-//     }
-//   },
-//   {
-//     accessorKey: 'jobTitle',
-//     header: () => (
-//       <span className="text-gray-900 font-semibold text-sm">Job Title</span>
-//     ),
-//     cell: ({ row }) => (
-//       <span className="font-semibold text-sm text-[#64748B]">{row.original.jobTitle}</span>
-//     )
-//   },
-//   {
-//     accessorKey: 'city',
-//     header: () => (
-//       <span className="text-gray-900 font-semibold text-sm">City</span>
-//     ),
-//     cell: ({ row }) => (
-//       <span className="font-semibold text-sm text-[#64748B]">{row.original.city}</span>
-//     )
-//   },
-//   {
-//     accessorKey: 'action',
-//     header: () => (
-//       <span className="text-gray-900 font-semibold text-sm">Action</span>
-//     ),
-//     cell: ({ row }) => (
-//       <div className="relative">
-//         <button
-//           onClick={() => setShowDropdown(showDropdown === row.original.id ? null : row.original.id)}
-//           className="p-1 hover:bg-gray-100 rounded"
-//         >
-//           <EllipsisVertical className="h-4 w-4" />
-//         </button>
-//         {showDropdown === row.original.id && (
-//           <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
-//             <button className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 first:rounded-t-lg">View Details</button>
-//             <button className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50">Edit</button>
-//             <button className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 last:rounded-b-lg">Delete</button>
-//           </div>
-//         )}
-//       </div>
-//     )
-//   }
-// ]
-
 import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { EllipsisVertical } from 'lucide-react'
@@ -125,7 +8,10 @@ import { Button } from '@/components/ui/button'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 // import linkIcon from '@/assets/Employee/linkIcon.svg'
 import cancelicon from '@/assets/Employee/cancelicon.svg'
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
+import { toast } from 'sonner'
 
 export interface Employee {
     id: number
@@ -146,12 +32,12 @@ export const getEmployeeColumns = ({
         {
             accessorKey: 'id',
             header: () => (
-                <div className="pl-2 text-[#64676E] font-bold">Employee ID</div>
+                <div className="pl-2 font-semibold w-[100px]">Employee ID</div>
             ),
             cell: ({ row }) => {
                 const emp = row.original
                 return (
-                    <div className="flex items-center gap-2 pl-2">
+                    <div className="flex items-center gap-4 pl-2">
                         <Checkbox
                             checked={!!selectedRows[emp.id]}
                             onClick={e => {
@@ -160,16 +46,16 @@ export const getEmployeeColumns = ({
                             }}
                             className="scale-125 border-[1.5px] border-[#E2E4E9]"
                         />
-                        <span className="font-bold text-[#64748B]">{`ID${emp.id}`}</span>
+                        <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span>
                     </div>
                 )
             },
-            size: 140,
+            // size: 80,
         },
         {
             accessorKey: 'Name',
             header: () => (
-                <div className="text-[#64676E] font-bold">Name</div>
+                <div className="font-semibold w-[150px]">Name</div>
             ),
             cell: ({ row }) => {
                 const emp = row.original
@@ -192,26 +78,26 @@ export const getEmployeeColumns = ({
                     </div>
                 )
             },
-            size: 250,
+            size: 180,
         },
         {
             accessorKey: 'job_title',
             header: () => (
-                <div className="font-bold text-[#64676E]">Job Title</div>
+                <div className="font-semibold w-[100px]">Job Title</div>
             ),
             cell: ({ row }) => <div>{row.original.job_title}</div>,
         },
         {
             accessorKey: 'city',
             header: () => (
-                <div className="font-bold text-[#64676E]">City</div>
+                <div className="font-semibold w-[100px]">City</div>
             ),
             cell: ({ row }) => <div>{row.original.city}</div>,
         },
         // {
         //     id: 'action',
         //     header: () => (
-        //         <div className="font-bold text-[#64676E]">Action</div>
+        //         <div className="font-semibold w-[100px]">Action</div>
         //     ),
         //     cell: ({ row }) => {
         //         const emp = row.original
@@ -232,27 +118,29 @@ export const getEmployeeColumns = ({
         //     },
         // }
         {
-            id: 'action',
-            header: () => (
-                <div className="font-bold text-[#64676E]">Action</div>
-            ),
-            cell: ({ row }) => {
-                const emp = row.original
-                const [open, setOpen] = useState(false)
+            id: "action",
+            header: () => <div className="font-semibold">Action</div>,
+            cell: ({ row }: any) => {
+                const emp = row.original;
+                const [open, setOpen] = useState(false);
+                const { identifier } = useParams({ strict: false });
+                const navigate = useNavigate();
 
-                // Define your handlers here
                 const onEdit = () => {
-                    setOpen(false)
-                    // your edit logic
-                    console.log('Edit', emp)
-                }
+                    setOpen(true);
+                    navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
+                };
 
-                const onTerminate = () => {
-                    setOpen(false)
-                    // your terminate logic
-                    console.log('Terminate', emp)
-                }
-
+                const onTerminate = async () => {
+                    setOpen(false);
+                    try {
+                        await terminateEmployee(emp.id);
+                        toast.success('Employee terminated successfully!');
+                    } catch (error) {
+                        toast.error('Termination failed!');
+                        console.error("Termination failed", error);
+                    }
+                };
                 // const onActivationLink = () => {
                 //     setOpen(false)
                 //     // your activation link logic
@@ -273,17 +161,17 @@ export const getEmployeeColumns = ({
                                     <EllipsisVertical className="w-4 h-4" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto pl-0 right-0 absolute">
+                            <PopoverContent className="w-[155px] p-0 right-0 absolute" align='end'>
                                 <div className="flex flex-col gap-2 w-full">
                                     <button
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold"
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
                                         onClick={onEdit}
                                     >
                                         <img src={EditIcon} alt="editIcon" />
                                         Edit
                                     </button>
                                     <button
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold"
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
                                         onClick={onTerminate}
                                     >
                                         <img src={cancelicon} alt="cancelIcon" />

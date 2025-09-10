@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -17,6 +17,17 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import {
+    getCountries,
+    getStatesByCountry,
+    getCitiesByState,
+} from "@/api/contact";
+import { toast } from "sonner";
+import { createEmployee, getEmployeeById, updateEmployee } from "@/api/Employee";
+import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
+import { useParams } from "@tanstack/react-router";
+import { AxiosError } from "axios";
+// import { useSearch } from "@tanstack/react-router";
 
 interface DatePickerFieldProps {
     label: string;
@@ -26,9 +37,6 @@ interface DatePickerFieldProps {
     placeholder?: string;
 }
 
-// type FormDataType = {
-//     [key: string]: string;
-// };
 export function DatePickerField({
     label,
     value,
@@ -37,7 +45,6 @@ export function DatePickerField({
     placeholder = "Pick a date",
 }: DatePickerFieldProps) {
     const dateValue = value ? new Date(value) : undefined;
-
     return (
         <div className="space-y-2">
             <Label>{label}</Label>
@@ -50,11 +57,7 @@ export function DatePickerField({
                             !dateValue && "text-muted-foreground"
                         )}
                     >
-                        {dateValue ? (
-                            format(dateValue, "PPP")
-                        ) : (
-                            <span>{placeholder}</span>
-                        )}
+                        {dateValue ? format(dateValue, "PPP") : <span>{placeholder}</span>}
                         <img
                             src="/images/clientdetail/calenderIcon.svg"
                             alt="calendar icon"
@@ -84,9 +87,21 @@ export function DatePickerField({
         </div>
     );
 }
-export default function AddNewEmployee() {
+
+
+export default function EmployeeForm({ type = "add" }: { type: string }) {
+
+    let params: any;
+    let employeeId: any;
+    if (type === "edit") {
+        params = useParams({ from: "/$identifier/_authenticated/employees/edit/$employeeId" });
+        employeeId = params.employeeId ? Number(params.employeeId) : null;
+    }
+
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     const [formData, setFormData] = useState({
-        user_name: "",
+        username: "",
         password: "",
         first_name: "",
         last_name: "",
@@ -109,60 +124,291 @@ export default function AddNewEmployee() {
         emergency_last_name: "",
         emergency_email: "",
         emergency_mobile_no: "",
-        emergency_relationship: ""
+        emergency_relationship: "",
+        profile_picture: "",
     });
 
-    // const [errors, setErrors] = useState({});
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [loadingStatic, setLoadingStatic] = useState(true);
+
+    // Options for selects
+    const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
+    const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+    const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
+
+    // Selected ids for dynamic fetching
+    const [selectedCountryId, setSelectedCountryId] = useState<string>("");
+    const [selectedStateId, setSelectedStateId] = useState<string>("");
+    const [profileFile, setProfileFile] = useState<File | null>(null); // actual file for API
+    // const [preview, setPreview] = useState<string | null>(null)
+    const [currentEmployeeId, setCurrentEmployeeId] = useState<number | null>(employeeId);
+
+    useEffect(() => {
+        setCurrentEmployeeId(employeeId);
+    }, [employeeId]);
+
+    // Load static options (countries)
+    useEffect(() => {
+        const fetchStaticOptions = async () => {
+            try {
+                const countriesRes = await getCountries();
+                setCountries(
+                    countriesRes.map((c: { id: number; name: string }) => ({
+                        label: c.name,
+                        value: String(c.id),
+                    }))
+                );
+            } catch (err) {
+                toast.error("Failed to load countries.");
+            } finally {
+                setLoadingStatic(false);
+            }
+        };
+        fetchStaticOptions();
+    }, []);
+
+    // Load states dynamically when country changes
+    useEffect(() => {
+        if (!selectedCountryId) {
+            setStates([]);
+            setCities([]);
+            setFormData((prev) => ({ ...prev, state: "", city: "" }));
+            return;
+        }
+        const fetchStates = async () => {
+            try {
+                const res = await getStatesByCountry(Number(selectedCountryId));
+                setStates(
+                    res.map((s: { id: number; name: string }) => ({
+                        label: s.name,
+                        value: String(s.id),
+                    }))
+                );
+                setCities([]);
+                setFormData((prev) => ({ ...prev, state: "", city: "" }));
+            } catch {
+                toast.error("Failed to load states.");
+            }
+        };
+        fetchStates();
+    }, [selectedCountryId]);
+
+    // Load cities dynamically when state changes
+    useEffect(() => {
+        if (!selectedStateId) {
+            setCities([]);
+            setFormData((prev) => ({ ...prev, city: "" }));
+            return;
+        }
+        const fetchCities = async () => {
+            try {
+                const res = await getCitiesByState(Number(selectedStateId));
+                setCities(
+                    res.map((c: { id: number; name: string }) => ({
+                        label: c.name,
+                        value: String(c.id),
+                    }))
+                );
+                setFormData((prev) => ({ ...prev, city: "" }));
+            } catch {
+                toast.error("Failed to load cities.");
+            }
+        };
+        fetchCities();
+    }, [selectedStateId]);
+
+    // Fetch employee if edit mode
+    // useEffect(() => {
+    //     if (currentEmployeeId) {
+    //         setLoading(true);
+    //         getEmployeeById(currentEmployeeId)
+    //             .then((emp) => {
+    //                 const empData = {
+    //                     username: emp.username || "",
+    //                     password: "",
+    //                     first_name: emp.first_name || "",
+    //                     last_name: emp.last_name || "",
+    //                     work_email: emp.work_email || "",
+    //                     personal_email: emp.personal_email || "",
+    //                     mobile_no: emp.mobile_no || "",
+    //                     work_phone_no: emp.work_phone_no || "",
+    //                     employee_id: emp.employee_id || "",
+    //                     country: emp.country_id ? String(emp.country_id) : "",
+    //                     state: emp.state_id ? String(emp.state_id) : "",
+    //                     city: emp.city_id ? String(emp.city_id) : "",
+    //                     address: emp.address || "",
+    //                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
+    //                     job_title: emp.job_title || "",
+    //                     employee_role: emp.job_title || "",
+    //                     salary_type: emp.salary_type || "",
+    //                     current_pay: emp.current_pay || "",
+    //                     salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
+    //                     emergency_first_name: emp.emergency_first_name || "",
+    //                     emergency_last_name: emp.emergency_last_name || "",
+    //                     emergency_email: emp.emergency_email || "",
+    //                     emergency_mobile_no: emp.emergency_mobile_no || "",
+    //                     emergency_relationship: emp.emergency_relationship || "",
+    //                     profile_picture: emp.profile_picture || "",
+    //                 };
+    //                 setFormData(empData);
+    //                 if (emp.country_id) setSelectedCountryId(String(emp.country_id));
+    //                 if (emp.state_id) setSelectedStateId(String(emp.state_id));
+    //                 setLoading(false);
+    //             }).catch(() => {
+    //                 toast.error("Failed to load employee data.");
+    //                 setLoading(false);
+    //             });
+    //     } else {
+    //         resetForm();
+    //     }
+    // }, [currentEmployeeId]);
+    useEffect(() => {
+        if (currentEmployeeId) {
+            setLoading(true);
+            getEmployeeById(currentEmployeeId)
+                .then((emp) => {
+                    const empData = {
+                        username: emp.username || "",
+                        password: "", // password left blank for edits
+                        first_name: emp.first_name || "",
+                        last_name: emp.last_name || "",
+                        work_email: emp.work_email || "",
+                        personal_email: emp.personal_email || "",
+                        mobile_no: emp.mobile_no || "",
+                        work_phone_no: emp.work_phone_no || "",
+                        employee_id: emp.employee_id || "",
+                        country: emp.country_id ? String(emp.country_id) : "",
+                        state: emp.state_id ? String(emp.state_id) : "",
+                        city: emp.city_id ? String(emp.city_id) : "",
+                        address: emp.address || "",
+                        dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
+                        job_title: emp.job_title || "",
+                        employee_role: emp.employee_role || "",
+                        salary_type: emp.salary_type || "",
+                        current_pay: emp.current_pay || "",
+                        salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
+                        emergency_first_name: emp.emergency_first_name || "",
+                        emergency_last_name: emp.emergency_last_name || "",
+                        emergency_email: emp.emergency_email || "",
+                        emergency_mobile_no: emp.emergency_mobile_no || "",
+                        emergency_relationship: emp.emergency_relationship || "",
+                        profile_picture: emp.profile_picture || "",
+                    };
+                    setFormData(empData);
+                    setLoading(false);
+                }).catch(() => {
+                    toast.error("Failed to load employee data.");
+                    setLoading(false);
+                });
+        } else {
+            resetForm();
+        }
+    }, [currentEmployeeId]);
+
+
+    useEffect(() => {
+        if (formData.country && countries.length && selectedCountryId !== formData.country) {
+            setSelectedCountryId(formData.country);
+        }
+    }, [formData.country, countries, selectedCountryId]);
+
+    useEffect(() => {
+        if (formData.state && states.length && selectedStateId !== formData.state) {
+            setSelectedStateId(formData.state);
+        }
+    }, [formData.state, states, selectedStateId]);
+
+    useEffect(() => {
+        if (cities.length) {
+            const cityExists = cities.some((c) => c.value === formData.city);
+            if (!cityExists) {
+                setFormData((prev) => ({ ...prev, city: "" }));
+            }
+        } else {
+            setFormData((prev) => ({ ...prev, city: "" }));
+        }
+    }, [cities, formData.city]);
+
+
+
+    // Validation with descriptive messages
+    const validateField = (field: string, value: string): boolean => {
+        let error = "";
+        if (
+            [
+                "username",
+                "first_name",
+                "last_name",
+                "work_email",
+                "personal_email",
+                "employee_id",
+                "country",
+                "state",
+                "city",
+            ].includes(field)
+        ) {
+            if (!value.trim()) error = "This field is required.";
+        }
+        if (
+            field.endsWith("email") &&
+            value &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ) {
+            error = "Please enter a valid email address.";
+        }
+        if (
+            (field.endsWith("mobile_no") || field === "work_phone_no") &&
+            value &&
+            value.replace(/\D/g, "").length !== 10
+        ) {
+            error = "Please enter a 10-digit phone number.";
+        }
+        setErrors((prev) => ({ ...prev, [field]: error }));
+        return !error;
+    };
+
+    const validateForm = (): boolean => {
+        let isValid = true;
+        Object.entries(formData).forEach(([field, value]) => {
+            if (!validateField(field, value)) isValid = false;
+        });
+        return isValid;
+    };
+
+    const handleChange = (field: string, value: string) => {
+        setFormData((prev) => ({ ...prev, [field]: value }));
+        validateField(field, value);
+    };
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setFormData((prev) => ({
-                ...prev,
-                profile_picture: reader.result as string,
-            }));
-        };
-        reader.readAsDataURL(file);
+        if (!['image/jpeg', 'image/png'].includes(file.type)) {
+            toast.error('Please upload a valid JPEG or PNG image');
+            return;
+        }
+
+        setProfileFile(file);
+
+        const previewUrl = URL.createObjectURL(file);
+        // setPreview(previewUrl);
+
+        setFormData((prev) => ({
+            ...prev,
+            profile_picture: previewUrl,
+        }));
     };
-    // remove image
+
     // const removeProfilePicture = () => {
     //     setFormData((prev) => ({ ...prev, profile_picture: "" }));
     //     if (fileInputRef.current) fileInputRef.current.value = "";
     // };
-    // Validation
-    const validateField = (field: string, value: string): boolean => {
-        let error = "";
-        if (
-            [
-                "user_name", "first_name", "last_name", "work_email",
-                "personal_email", "employee_id", "country", "state", "city"
-            ].includes(field) && !value.trim()
-        ) {
-            error = "Required.";
-        }
-        if (field.endsWith("email") && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-            error = "Enter a valid email.";
-        }
-        if ((field.endsWith("mobile_no") || field === "work_phone_no") && value && value.replace(/\D/g, "").length !== 10) {
-            error = "Enter 10 digit number.";
-        }
-        // setErrors(prev => ({ ...prev, [field]: error }));
-        return !error;
-    };
-
-    const handleChange = (field: string, value: string): void => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-        validateField(field, value);
-    };
 
     const resetForm = () => {
         setFormData({
-            user_name: "",
+            username: "",
             password: "",
             first_name: "",
             last_name: "",
@@ -185,70 +431,165 @@ export default function AddNewEmployee() {
             emergency_last_name: "",
             emergency_email: "",
             emergency_mobile_no: "",
-            emergency_relationship: ""
+            emergency_relationship: "",
+            profile_picture: "",
         });
-        // setErrors({});
+        setErrors({});
     };
-
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        let isValid = true;
-        Object.entries(formData).forEach(([field, value]) => {
-            if (!validateField(field, value)) isValid = false;
-        });
-        if (!isValid) return;
-        setLoading(true);
-        // Simulate API call, handle response...
-        setLoading(false);
-        resetForm();
-        // Optionally, show success toast or redirect.
-    };
-    // const getDateValue = (dateStr: string) => {
-    //     return dateStr ? new Date(dateStr) : undefined;
-    // };
-    return (
-        <form className="space-y-6 py-4" onSubmit={handleSubmit}>
-            {/* <h1 className="text-2xl font-bold ">Add Employee</h1> */}
 
-            <section className=" px-2">
-                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">Login Details</h2>
+        if (!validateForm()) return;
+        setLoading(true);
+
+        try {
+            if (employeeId) {
+                const allFields = {
+                    username: formData.username,
+                    password: formData.password,
+                    first_name: formData.first_name,
+                    last_name: formData.last_name,
+                    work_email: formData.work_email,
+                    personal_email: formData.personal_email,
+                    mobile_no: formData.mobile_no,
+                    work_phone_no: formData.work_phone_no,
+                    country_id: formData.country ? Number(formData.country) : undefined,
+                    state_id: formData.state ? Number(formData.state) : undefined,
+                    city: formData.city,
+                    city_id: formData.city ? Number(formData.city) : undefined,
+                    address: formData.address,
+                    date_of_birth: formData.dob,
+                    job_title: formData.job_title,
+                    employee_role: formData.employee_role,
+                    salary_type: formData.salary_type,
+                    current_pay: formData.current_pay ? Number(formData.current_pay) : undefined,
+                    salary_effective_date: formData.salary_effective_date,
+                    emergency_first_name: formData.emergency_first_name,
+                    emergency_last_name: formData.emergency_last_name,
+                    emergency_email: formData.emergency_email,
+                    emergency_mobile_no: formData.emergency_mobile_no,
+                    emergency_relationship: formData.emergency_relationship,
+                    profile_picture: formData.profile_picture,
+                };
+
+                const payloadObj = Object.fromEntries(
+                    Object.entries(allFields).filter(
+                        ([_, value]) =>
+                            value !== undefined &&
+                            value !== null &&
+                            value !== ""
+                    )
+                );
+
+                await updateEmployee(employeeId, payloadObj);
+                toast.success("Employee updated successfully!");
+            } else {
+                const formDataPayload = new FormData();
+
+                Object.entries(formData).forEach(([key, value]) => {
+                    if (value !== "" && value !== null && value !== undefined && key !== 'profile_picture') {
+                        formDataPayload.append(key, value);
+                    }
+                });
+
+                if (formData.country) formDataPayload.append("country_id", String(Number(formData.country)));
+                if (formData.state) formDataPayload.append("state_id", String(Number(formData.state)));
+                if (formData.city) formDataPayload.append("city_id", String(Number(formData.city)));
+
+                if (profileFile) {
+                    formDataPayload.append("profile_picture", profileFile);
+                }
+
+                await createEmployee(formDataPayload);
+                toast.success("Employee created successfully!");
+                resetForm();
+            }
+        } catch (err: any) {
+            const error = err as AxiosError<any>;
+            console.error('Form submission failed:', error);
+
+            const responseMessage = error.response?.data?.message || 'Something went wrong while submitting the form.';
+            const fieldErrors = error.response?.data?.errors;
+
+            if (fieldErrors && typeof fieldErrors === 'object') {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === 'string');
+
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg, { duration: 3000 }));
+                } else {
+                    toast.error(responseMessage, { duration: 3000 });
+                }
+            } else {
+                toast.error(responseMessage, { duration: 3000 });
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+    const submitButtonLabel = loading
+        ? "Saving..."
+        : currentEmployeeId
+            ? "Update"
+            : "Submit";
+
+    if (loadingStatic) return <CommonLoader />;
+
+    return (
+        <form className="space-y-6 py-4" onSubmit={handleSubmit} noValidate>
+            <section className="px-2">
+                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
+                    Login Details
+                </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <Label>User Name<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter User Name" value={formData.user_name} onChange={e => handleChange("user_name", e.target.value)} />
-                        {/* {errors.user_name && 
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                        {errors.user_name}
-                        </p>
-                        }  */}
+                        <Label>
+                            User Name<span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                            placeholder="Enter User Name"
+                            value={formData.username}
+                            onChange={(e) => handleChange("username", e.target.value)}
+                            aria-invalid={!!errors.username}
+                            aria-describedby="username-error"
+                        />
+                        {errors.username && (
+                            <p
+                                id="username-error"
+                                className="flex items-center gap-1 text-xs text-destructive mt-1"
+                            >
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.username}
+                            </p>
+                        )}
                     </div>
                     <div className="space-y-2">
                         <Label>Password</Label>
-                        <Input type="password" placeholder="Enter Password Name" value={formData.password} onChange={e => handleChange("password", e.target.value)} />
-                        {/* {errors.password &&  */}
-                        {/* <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.password}
-                        </p> */}
-                        {/* } */}
+                        <Input
+                            type="password"
+                            placeholder={employeeId ? "Enter new Password (optional)" : "Enter Password"}
+                            value={formData.password}
+                            onChange={(e) => handleChange("password", e.target.value)}
+                        />
                     </div>
                 </div>
             </section>
 
-            <section className="  px-2">
-                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">Personal Details</h2>
+            <section className="px-2">
+                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
+                    Personal Details
+                </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="flex flex-col md:flex-row gap-4 items-center md:items-start">
-                        {/* Avatar with overlay icons */}
                         <div className="relative w-16 h-16">
                             <Avatar className="w-16 h-16 rounded-full border bg-[#FFCC8A]">
                                 <AvatarImage
-                                    src={"/images/formAvatar.png"}
+                                    src={formData.profile_picture || "/images/formAvatar.png"}
                                     alt="Profile"
                                 />
                             </Avatar>
 
-                            {/* {!formData.profile_picture ? ( */}
-                            {/* Edit (pencil) icon → upload */}
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
@@ -256,27 +597,19 @@ export default function AddNewEmployee() {
                             >
                                 <Pencil className="w-4 h-4 text-gray-600" />
                             </button>
-                            {/* ) : ( */}
-                            {/* Cancel (X) icon → remove */}
-                            {/* <button
-                                    type="button"
-                                    onClick={removeProfilePicture}
-                                    className="absolute -top-1 -right-1 bg-white rounded-full p-1 shadow"
-                                >
-                                    <X className="w-4 h-4 text-gray-600" />
-                                </button>
-                            )} */}
                         </div>
 
-                        {/* Name + Email */}
                         <div className="text-center md:text-left">
-                            <p className="text-sm font-medium">Stephanie Sharkey</p>
+                            <p className="text-sm font-medium">
+                                {formData.first_name || formData.last_name
+                                    ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
+                                    : "Full Name"}
+                            </p>
                             <p className="text-xs text-muted-foreground">
-                                s.t.sharkey@outlook.com
+                                {formData.work_email || formData.personal_email || "Email Address"}
                             </p>
                         </div>
 
-                        {/* Hidden File Input */}
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -285,140 +618,201 @@ export default function AddNewEmployee() {
                             className="hidden"
                         />
                     </div>
+
+                    {[
+                        { label: "Employee ID", field: "employee_id", required: false },
+                        { label: "First Name", field: "first_name", required: true },
+                        { label: "Last Name", field: "last_name", required: true },
+                        { label: "Work Email", field: "work_email", required: true },
+                        { label: "Personal Email", field: "personal_email", required: true },
+                        { label: "Mobile No", field: "mobile_no", required: true },
+                        { label: "Work Phone No", field: "work_phone_no", required: false },
+                    ].map(({ label, field, required }) => (
+                        <div className="space-y-2" key={field}>
+                            <Label>
+                                {label}
+                                {required && <span className="text-destructive">*</span>}
+                            </Label>
+                            <Input
+                                placeholder={`Enter ${label}`}
+                                value={formData[field as keyof typeof formData]}
+                                onChange={(e) => handleChange(field, e.target.value)}
+                                aria-invalid={!!errors[field]}
+                                aria-describedby={`${field}-error`}
+                            />
+                            {errors[field] && (
+                                <p
+                                    id={`${field}-error`}
+                                    className="flex items-center gap-1 text-xs text-destructive mt-1"
+                                >
+                                    <AlertCircle className="w-4 h-4" />
+                                    {errors[field]}
+                                </p>
+                            )}
+                        </div>
+                    ))}
+
+
                     <div className="space-y-2">
-                        <Label>Employee ID</Label>
-                        <Input placeholder="Enter Employee ID" value={formData.employee_id} onChange={e => handleChange("employee_id", e.target.value)} />
-                        {/* {errors.employee_id &&  */}
-                        {/* <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.employee_id}
-                        </p> */}
-                        {/* } */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>First Name<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter First Name" value={formData.first_name} onChange={e => handleChange("first_name", e.target.value)} />
-                        {/* {errors.first_name &&  */}
-                        {/* <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.first_name}
-                        </p> */}
-                        {/* } */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Last Name<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter Last Name" value={formData.last_name} onChange={e => handleChange("last_name", e.target.value)} />
-                        {/* {errors.last_name &&
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.last_name}
-                        </p>
-                        } */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Work Email<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter Work Email" value={formData.work_email} onChange={e => handleChange("work_email", e.target.value)} />
-                        {/* {errors.work_email && 
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.work_email}
-                        </p>
-                         }  */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Personal Email<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter Personal Email" value={formData.personal_email} onChange={e => handleChange("personal_email", e.target.value)} />
-                        {/* {errors.personal_email 
-                        && <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.personal_email}
-                        </p>
-                        } */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Mobile No<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter Mobile No" value={formData.mobile_no} onChange={e => handleChange("mobile_no", e.target.value)} />
-                        {/* {errors.mobile_no && 
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.mobile_no}
-                        </p>
-                         }  */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Work Phone No</Label>
-                        <Input placeholder="Enter Work Phone No" value={formData.work_phone_no} onChange={e => handleChange("work_phone_no", e.target.value)} />
-                        {/* {errors.work_phone_no && 
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1"><AlertCircle className="w-4 h-4" />
-                            {errors.work_phone_no}
-                        </p>
-                        } */}
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Country<span className="text-destructive">*</span></Label>
-                        <Select onValueChange={val => handleChange("country", val)}>
+                        <Label>
+                            Country<span className="text-destructive">*</span>
+                        </Label>
+                        <Select
+                            value={formData.country}
+                            onValueChange={(val) => {
+                                handleChange("country", val);
+                                setSelectedCountryId(val);
+                            }}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Country" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="India">India</SelectItem>
-                                    <SelectItem value="USA">USA</SelectItem>
-                                    <SelectItem value="UK">UK</SelectItem>
+                                    {countries.map((c) => (
+                                        <SelectItem key={c.value} value={c.value}>
+                                            {c.label}
+                                        </SelectItem>
+                                    ))}
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
+                        {errors.country && (
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.country}
+                            </p>
+                        )}
                     </div>
+
                     <div className="space-y-2">
-                        <Label>State<span className="text-destructive">*</span></Label>
-                        <Select onValueChange={val => handleChange("state", val)}>
+                        <Label>
+                            State<span className="text-destructive">*</span>
+                        </Label>
+                        <Select
+                            value={formData.state}
+                            onValueChange={(val) => {
+                                handleChange("state", val);
+                                setSelectedStateId(val);
+                            }}
+                            disabled={!states.length}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select State" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="Tamil Nadu">Tamil Nadu</SelectItem>
-                                    <SelectItem value="California">California</SelectItem>
+                                    {states.map((s) => (
+                                        <SelectItem key={s.value} value={s.value}>
+                                            {s.label}
+                                        </SelectItem>
+                                    ))}
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
+                        {errors.state && (
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.state}
+                            </p>
+                        )}
                     </div>
+
                     <div className="space-y-2">
-                        <Label>City<span className="text-destructive">*</span></Label>
-                        <Select onValueChange={val => handleChange("city", val)}>
+                        <Label>
+                            City<span className="text-destructive">*</span>
+                        </Label>
+                        <Select
+                            value={formData.city}
+                            onValueChange={(val) => handleChange("city", val)}
+                            disabled={!cities.length}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select City" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="Chennai">Chennai</SelectItem>
-                                    <SelectItem value="San Francisco">San Francisco</SelectItem>
+                                    {cities.map((c) => (
+                                        <SelectItem key={c.value} value={c.value}>
+                                            {c.label}
+                                        </SelectItem>
+                                    ))}
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
+                        {errors.city && (
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.city}
+                            </p>
+                        )}
                     </div>
+
                     <DatePickerField
                         placeholder="Select Date of Birth"
                         label="Date of Birth"
                         value={formData.dob}
                         onChange={(val) => handleChange("dob", val)}
-                    // error={errors.dob}
+                        error={errors.dob}
                     />
-                    {/* <div className="space-y-2">
-                        <Label>Date of Birth</Label>
-                        <Input type="date" placeholder="Select Date of Birth" value={formData.dob} onChange={e => handleChange("dob", e.target.value)} />
-                    </div> */}
+
                     <div className="space-y-2">
-                        <Label>Address<span className="text-destructive">*</span></Label>
-                        <Textarea placeholder="Enter Address" value={formData.address} className="resize-none rounded-md " onChange={e => handleChange("address", e.target.value)} />
+                        <Label>
+                            Address<span className="text-destructive">*</span>
+                        </Label>
+                        <Textarea
+                            placeholder="Enter Address"
+                            value={formData.address}
+                            onChange={(e) => handleChange("address", e.target.value)}
+                            className="resize-none rounded-md"
+                            aria-invalid={!!errors.address}
+                            aria-describedby="address-error"
+                        />
+                        {errors.address && (
+                            <p
+                                id="address-error"
+                                className="flex items-center gap-1 text-xs text-destructive mt-1"
+                            >
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.address}
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>
 
-            <section className="  px-2">
-                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">Work Details</h2>
+            <section className="px-2">
+                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
+                    Work Details
+                </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <Label>Job Title<span className="text-destructive">*</span></Label>
-                        <Input placeholder="Enter Job Title" value={formData.job_title} onChange={e => handleChange("job_title", e.target.value)} />
+                        <Label>
+                            Job Title<span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                            placeholder="Enter Job Title"
+                            value={formData.job_title}
+                            onChange={(e) => handleChange("job_title", e.target.value)}
+                            aria-invalid={!!errors.job_title}
+                            aria-describedby="job_title-error"
+                        />
+                        {errors.job_title && (
+                            <p
+                                id="job_title-error"
+                                className="flex items-center gap-1 text-xs text-destructive mt-1"
+                            >
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.job_title}
+                            </p>
+                        )}
                     </div>
                     <div className="space-y-2">
                         <Label>Employee Role</Label>
-                        <Select onValueChange={val => handleChange("employee_role", val)}>
+                        <Select
+                            value={formData.employee_role}
+                            onValueChange={(val) => handleChange("employee_role", val)}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Employee Role" />
                             </SelectTrigger>
@@ -434,12 +828,17 @@ export default function AddNewEmployee() {
                 </div>
             </section>
 
-            <section className=" px-2">
-                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">Pay Details</h2>
+            <section className="px-2">
+                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
+                    Pay Details
+                </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                         <Label>Salary Type</Label>
-                        <Select onValueChange={val => handleChange("salary_type", val)}>
+                        <Select
+                            value={formData.salary_type}
+                            onValueChange={(val) => handleChange("salary_type", val)}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Salary Type" />
                             </SelectTrigger>
@@ -453,51 +852,74 @@ export default function AddNewEmployee() {
                     </div>
                     <div className="space-y-2">
                         <Label>Current Pay</Label>
-                        <Input placeholder="Enter Current Pay" value={formData.current_pay} onChange={e => handleChange("current_pay", e.target.value)} />
+                        <Input
+                            placeholder="Enter Current Pay"
+                            value={formData.current_pay}
+                            onChange={(e) => handleChange("current_pay", e.target.value)}
+                        />
                     </div>
-                    {/* <div className="space-y-2">
-                        <Label>Salary Effective Date</Label>
-                        <Input type="date" placeholder="Select Salary Effective Date" value={formData.salary_effective_date} onChange={e => handleChange("salary_effective_date", e.target.value)} />
-                    </div> */}
+
                     <DatePickerField
                         placeholder="Select Salary Effective Date"
                         label="Salary Effective Date"
                         value={formData.salary_effective_date}
                         onChange={(val) => handleChange("salary_effective_date", val)}
-                    // error={errors.salary_effective_date}
                     />
                 </div>
             </section>
 
-            <section className=" px-2">
-                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">Emergency Contact</h2>
+            <section className="px-2">
+                <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
+                    Emergency Contact
+                </h2>
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <Label>First Name</Label>
-                        <Input placeholder="Enter First Name" value={formData.emergency_first_name} onChange={e => handleChange("emergency_first_name", e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Last Name</Label>
-                        <Input placeholder="Enter Last Name" value={formData.emergency_last_name} onChange={e => handleChange("emergency_last_name", e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Email</Label>
-                        <Input placeholder="Enter Email" value={formData.emergency_email} onChange={e => handleChange("emergency_email", e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Mobile No</Label>
-                        <Input placeholder="Enter Mobile No" value={formData.emergency_mobile_no} onChange={e => handleChange("emergency_mobile_no", e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Relationship</Label>
-                        <Input placeholder="Enter Relationship" value={formData.emergency_relationship} onChange={e => handleChange("emergency_relationship", e.target.value)} />
-                    </div>
+                    {[
+                        { label: "First Name", field: "emergency_first_name" },
+                        { label: "Last Name", field: "emergency_last_name" },
+                        { label: "Email", field: "emergency_email" },
+                        { label: "Mobile No", field: "emergency_mobile_no" },
+                        { label: "Relationship", field: "emergency_relationship" },
+                    ].map(({ label, field }) => (
+                        <div className="space-y-2" key={field}>
+                            <Label>{label}</Label>
+                            <Input
+                                placeholder={`Enter ${label}`}
+                                value={formData[field as keyof typeof formData]}
+                                onChange={(e) => handleChange(field, e.target.value)}
+                                aria-invalid={!!errors[field]}
+                                aria-describedby={`${field}-error`}
+                            />
+                            {errors[field] && (
+                                <p
+                                    id={`${field}-error`}
+                                    className="flex items-center gap-1 text-xs text-destructive mt-1"
+                                >
+                                    <AlertCircle className="w-4 h-4" />
+                                    {errors[field]}
+                                </p>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </section>
 
             <div className="flex justify-end gap-4">
-                <Button type="button" variant="outline" className="px-6" onClick={resetForm}>Cancel</Button>
-                <Button type="submit" className="px-4 py-2 bg-primary text-white rounded-md" disabled={loading}>Submit</Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="px-6"
+                    onClick={resetForm}
+                    disabled={loading}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    type="submit"
+                    className="px-4 py-2 bg-primary text-white rounded-md"
+                    disabled={loading}
+                >
+                    {submitButtonLabel}
+                </Button>
             </div>
         </form>
     );

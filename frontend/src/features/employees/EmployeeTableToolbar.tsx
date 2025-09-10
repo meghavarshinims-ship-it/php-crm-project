@@ -1,77 +1,17 @@
-// import { Button } from "@/components/ui/button"
-// import { ChevronRight, Search } from "lucide-react"
-// import { Input } from "@/components/ui/input"
-// import React, { useState } from "react"
-// import { IconFilter2 } from '@tabler/icons-react'
-// import { toast } from "sonner"
-// import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu' // example import
-
-// type TableToolbarProps = {
-//     selectedRowsData: Record<number, boolean>
-//     setSearchedValue: (value: any) => void
-// }
-
-// const EmployeeTableToolbar = React.memo(({ selectedRowsData, setSearchedValue }: TableToolbarProps) => {
-//     const [search, setSearch] = useState('')
-//     return (
-//         <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
-//             <div className="flex items-center gap-2">
-//                 {/* <Input placeholder="Search Employee" className="text-muted-foreground w-[200px]" value={search} onChange={(e) => setSearch(e.target.value)} /> */}
-//                 <div className="relative">
-//                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-//                     <input
-//                         type="text"
-//                         placeholder="Olivia Rhye"
-//                         // value={searchTerm}
-//                         // onChange={(e) => setSearchTerm(e.target.value)}
-//                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg  w-64 "
-//                     />
-//                 </div>
-//                 <DropdownMenu>
-//                     <DropdownMenuTrigger asChild>
-//                         <Button variant="outline">status</Button>
-//                     </DropdownMenuTrigger>
-//                     <DropdownMenuContent>
-
-//                         <DropdownMenuItem onClick={() => { }}>All</DropdownMenuItem>
-//                         <DropdownMenuItem onClick={() => { }}>Active</DropdownMenuItem>
-//                         <DropdownMenuItem onClick={() => { }}>Inactive</DropdownMenuItem>
-//                     </DropdownMenuContent>
-//                     <ChevronRight className="h-4 w-4 transform rotate-90" />
-//                 </DropdownMenu>
-//                 {/* <Button variant="outline" onClick={() => {
-//                     if (search.length === 0) return toast.warning('Please enter search value', { duration: 2000 })
-//                     setSearchedValue({ name: search })
-//                 }}>
-//                     <Search className="w-[24px] h-[24px] text-muted-foreground" />
-//                 </Button> */}
-//             </div>
-//             <div className="flex gap-2 items-center">
-//                 <button className="p-2 border bg-[#444CE7] text-white rounded-lg ">
-//                     <img src="/public/images/Employee/AddIcon.svg" alt="AddIcon" />
-//                 </button>
-//                 <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 ">
-//                     <img src="/public/images/Employee/exportArrow.svg" alt="ExportIcon" />
-//                 </button>
-//                 <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 ">
-//                     <IconFilter2 className="h-4 w-4" />
-//                 </button>
-//             </div>
-//         </div>
-//     )
-// })
-
-// export default EmployeeTableToolbar
 import { Button } from "@/components/ui/button"
 import { ChevronDown, Search } from "lucide-react"
 import React, { useState, useEffect, useRef } from "react"
 import { useEmployeeStore } from '@/stores/employeeStore'
-import { IconFilter2 } from '@tabler/icons-react'
+// import { IconFilter2 } from '@tabler/icons-react'
 import { useNavigate, useParams } from "@tanstack/react-router"
 
 const statusList = ["All", "Active", "Inactive"]
 
-const EmployeeTableToolbar = React.memo(() => {
+type Props = {
+    onExportClick?: () => void;
+};
+
+const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore()
     const [searchInput, setSearchInput] = useState(searchedValue)
     const [statusMenuOpen, setStatusMenuOpen] = useState(false)
@@ -80,7 +20,7 @@ const EmployeeTableToolbar = React.memo(() => {
     const { identifier } = useParams({ strict: false })
 
     const handleAddemployee = () => {
-        navigate({ to: `/${identifier}/employees/add` })
+        navigate({ to: `/${identifier}/employees/Addemployee/add` })
     }
 
     useEffect(() => {
@@ -101,7 +41,13 @@ const EmployeeTableToolbar = React.memo(() => {
                         type="text"
                         placeholder="Search Employee"
                         value={searchInput}
-                        onChange={e => setSearchInput(e.target.value)}
+                        onChange={e => {
+                            const value = e.target.value;
+                            setSearchInput(value);
+                            if (value === "") {
+                                setSearchedValue("");
+                            }
+                        }}
                         onKeyDown={e => {
                             if (e.key === "Enter") setSearchedValue(searchInput)
                         }}
@@ -114,7 +60,7 @@ const EmployeeTableToolbar = React.memo(() => {
                         className="flex items-center"
                         onClick={() => setStatusMenuOpen((prev) => !prev)}
                     >
-                        {statusFilter}
+                        {statusFilter === "All" ? "Status" : statusFilter}
                         <ChevronDown className="h-4 w-4 ml-2" />
                     </Button>
                     {statusMenuOpen && (
@@ -136,57 +82,22 @@ const EmployeeTableToolbar = React.memo(() => {
                 <button className="p-2 border bg-[#444CE7] text-white rounded-lg" onClick={handleAddemployee}>
                     <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
                 </button>
-                <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <button
+                    onClick={() => {
+                        console.log('Export clicked, opening dialog');
+                        onExportClick && onExportClick();
+                    }}
+                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                    aria-label="Export employees"
+                    title="Export employees"
+                >
                     <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
                 </button>
-                <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                {/* <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                     <IconFilter2 className="h-4 w-4" />
-                </button>
+                </button> */}
             </div>
         </div>
     )
 });
 export default EmployeeTableToolbar;
-
-
-// import { Button } from "@/components/ui/button"
-// import { Search } from "lucide-react"
-// import { Input } from "@/components/ui/input"
-// import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu' // example import
-
-// const statusOptions = [
-//     'All', 'Active', 'Inactive', // Add more as needed
-// ];
-
-// const EmployeeTableToolbar = React.memo(({ selectedRowsData, setSearchedValue, status, setStatus, onExport }) => {
-//     const [search, setSearch] = useState('');
-
-//     return (
-//         <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
-//             <div className="flex items-center gap-2">
-//                 <Input
-//                     placeholder="Search Employee"
-//                     className="text-muted-foreground w-[200px]"
-//                     value={search}
-//                     onChange={(e) => setSearch(e.target.value)}
-//                 />
-//                 <Button variant="outline" onClick={() => setSearchedValue({ name: search })}>
-//                     <Search className="w-[24px] h-[24px] text-muted-foreground" />
-//                 </Button>
-//                 <DropdownMenu>
-//                     <DropdownMenuTrigger asChild>
-//                         <Button variant="outline">{status}</Button>
-//                     </DropdownMenuTrigger>
-//                     <DropdownMenuContent>
-//                         {statusOptions.map(opt => (
-//                             <DropdownMenuItem key={opt} onClick={() => setStatus(opt)}>{opt}</DropdownMenuItem>
-//                         ))}
-//                     </DropdownMenuContent>
-//                 </DropdownMenu>
-//             </div>
-//             <div className="flex gap-2 items-center">
-//                 <Button variant="outline" onClick={onExport}>Export</Button>
-//             </div>
-//         </div>
-//     )
-// })

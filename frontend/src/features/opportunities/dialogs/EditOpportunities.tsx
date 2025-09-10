@@ -1362,6 +1362,56 @@ function normalizeOpportunityData(apiData: any): FormValues {
     };
 }
 
+function EmployeeSelectPopover({ employees, field }: { employees: any[], field: any }) {
+    const [selectedEmployee, setSelectedEmployee] = useState<number | null>(field.value ?? null)
+
+    const toggleEmployee = (empId: number) => {
+        if (selectedEmployee === empId) {
+            setSelectedEmployee(null)
+            field.onChange(null)
+        } else {
+            setSelectedEmployee(empId)
+            field.onChange(empId)
+        }
+    }
+
+    return (
+        <Popover>
+            <PopoverTrigger asChild>
+                <Button type="button" variant="outline" className="w-full justify-between">
+                    {selectedEmployee
+                        ? `${employees.find((emp) => emp.id === selectedEmployee)?.first_name ?? ""} ${employees.find((emp) => emp.id === selectedEmployee)?.last_name ?? ""}`
+                        : <span className="text-slate-500">Select Follower</span>}
+                </Button>
+            </PopoverTrigger>
+
+            <PopoverContent
+                align="start"
+                sideOffset={4}
+                style={{ width: "var(--radix-popover-trigger-width)" }}
+                className="p-2 max-h-[200px] overflow-y-auto"
+            >
+                <div className="flex flex-col gap-2">
+                    {employees.length > 0 ? (
+                        employees.map((emp) => (
+                            <label key={emp.id} className="flex items-center space-x-2 cursor-pointer">
+                                <Checkbox
+                                    checked={selectedEmployee === emp.id}
+                                    onCheckedChange={() => toggleEmployee(emp.id)}
+                                    className="h-5 w-5 border border-gray-300"
+                                />
+                                <span className="text-sm">{emp.first_name} {emp.last_name}</span>
+                            </label>
+                        ))
+                    ) : (
+                        <p className="text-sm text-gray-500">No Data Found</p>
+                    )}
+                </div>
+            </PopoverContent>
+        </Popover>
+    )
+}
+
 
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [loading, setLoading] = useState(false);
@@ -1845,24 +1895,25 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                             control={control}
                             name="followerId"
                             render={({ field }) => (
-                                <Select onValueChange={(val) => field.onChange(Number(val))} value={String(field.value ?? "")}>
-                                    <SelectTrigger className="w-full border-1">
-                                        <SelectValue placeholder="Select Follower" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {employees.length > 0 ? (
-                                            employees.map((emp) => (
-                                                <SelectItem key={emp.id} value={String(emp.id)}>
-                                                    {emp.first_name} {emp.last_name}
-                                                </SelectItem>
-                                            ))
-                                        ) : (
-                                            <SelectItem value="no-data" disabled>
-                                                No Data Found
-                                            </SelectItem>
-                                        )}
-                                    </SelectContent>
-                                </Select>
+                                // <Select onValueChange={(val) => field.onChange(Number(val))} value={String(field.value ?? "")}>
+                                //     <SelectTrigger className="w-full border-1">
+                                //         <SelectValue placeholder="Select Follower" />
+                                //     </SelectTrigger>
+                                //     <SelectContent>
+                                //         {employees.length > 0 ? (
+                                //             employees.map((emp) => (
+                                //                 <SelectItem key={emp.id} value={String(emp.id)}>
+                                //                     {emp.first_name} {emp.last_name}
+                                //                 </SelectItem>
+                                //             ))
+                                //         ) : (
+                                //             <SelectItem value="no-data" disabled>
+                                //                 No Data Found
+                                //             </SelectItem>
+                                //         )}
+                                //     </SelectContent>
+                                // </Select>
+                                <EmployeeSelectPopover employees={employees} field={field} />
                             )}
                         />
                     </div>
@@ -2186,8 +2237,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllNotes = async () => {
         try {
-            if (contact_id === undefined) return
-            const response = await getNotes(contact_id, "contact_id")
+            // if (contact_id === undefined) return
+            const response = await getNotes(id, "opportunity_id")
             const formattedData = transformNotes(response)
             setNotesData(formattedData)
         } catch (error) {
@@ -2197,8 +2248,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
 
     const fetchAllTasks = async () => {
         try {
-            if (contact_id === undefined) return
-            const response = await getTasks(contact_id, "contact_id")
+            // if (contact_id === undefined) return
+            const response = await getTasks(id, "opportunity_id")
             const formattedData = transformTasks(response)
             // const filteredTasks = formattedData[Object.keys(formattedData)[0]].filter((task: any) => {
             //     const search = searchTasks.toLowerCase();
@@ -2446,7 +2497,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 <div className="flex-1  pr-1" >
                                     <div className="flex flex-col gap-4">
 
-                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: '', profileUrl: '' }} refreshData={refreshData} />}
+                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: opportunityData?.contact?.first_name + " " + opportunityData?.contact?.last_name, profileUrl: opportunityData?.contact?.profile }} refreshData={refreshData} />}
 
                                         <div className="space-y-6">
                                             {Object.keys(taskData).length === 0 ? (
@@ -2503,7 +2554,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                 </div>
                                 <div className="flex-1  pr-1" >
                                     <div className="flex flex-col gap-4">
-                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: '', profileUrl: '' }} refreshData={refreshData} />}
+                                        {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: opportunityData?.contact?.first_name + " " + opportunityData?.contact?.last_name, profileUrl: opportunityData?.contact?.profile }} refreshData={refreshData} />}
                                         <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
                                             {/* {Object.keys(notesData).length === 0 ? (
                                                 <div className="text-center text-sm text-gray-500 py-6">
