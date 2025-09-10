@@ -1,8 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-import { on } from 'events'
-import { MoreVertical, FileVideo, FileImage, File } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -19,6 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { File, FileImage, FileVideo, MoreVertical } from 'lucide-react'
+import { useState } from 'react'
 import { FileItem } from '../types'
 import { FilePreviewModal } from './file-preview'
 
