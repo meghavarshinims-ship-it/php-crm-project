@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
+use App\Http\Controllers\Api\EmployeesExportController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -96,7 +97,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
-
+        Route::post("export-employees", EmployeesExportController::class);
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
