@@ -1,0 +1,68 @@
+import { FileItem } from '../types'
+
+export const mockFiles: FileItem[] = [
+  {
+    id: '1',
+    name: 'Activity.mp4',
+    type: 'Video',
+    format: 'MP4',
+    size: '210MB',
+    thumbnail: '/office-meeting-video.jpg',
+  },
+  {
+    id: '2',
+    name: 'Office.jpeg',
+    type: 'Image',
+    format: 'JPEG',
+    size: '1250*2500',
+    thumbnail: '/modern-office-interior.png',
+  },
+  {
+    id: '3',
+    name: 'NewPoster.png',
+    type: 'Image',
+    format: 'PNG',
+    size: '800*800',
+    thumbnail: '/mountain-landscape-poster.png',
+  },
+  {
+    id: '4',
+    name: 'Marketing.jpeg',
+    type: 'Image',
+    format: 'JPEG',
+    size: '1250*2500',
+    thumbnail: '/marketing-materials-desk.jpg',
+  },
+  {
+    id: '5',
+    name: 'Image.png',
+    type: 'Video',
+    format: 'PNG',
+    size: '100*100',
+    thumbnail: '/team-collaboration.png',
+  },
+  {
+    id: '6',
+    name: 'Meeting.png',
+    type: 'Video',
+    format: 'PNG',
+    size: '100*100',
+    thumbnail: '/business-meeting-presentation.jpg',
+  },
+  {
+    id: '7',
+    name: 'Desk.jpeg',
+    type: 'Video',
+    format: 'JPEG',
+    size: '1082*950',
+    thumbnail: '/workspace-desk-setup.jpg',
+  },
+  {
+    id: '8',
+    name: 'Intro.mp4',
+    type: 'Video',
+    format: 'MP4',
+    size: '125MB',
+    thumbnail: '/professional-workspace-overview.jpg',
+  },
+]

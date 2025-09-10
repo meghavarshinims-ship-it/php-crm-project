@@ -1,11 +1,10 @@
 import React from 'react'
-import { SvgIconWrapper } from './svg-icon-wrapper'
-
 // Import SVG files as URLs
 
 import addEmployeeSvg from '@/assets/Add Employee.svg'
 import calendarSvg from '@/assets/Calendar.svg'
 import contactSvg from '@/assets/Contact.svg'
+import ContactDetailsSvg from '@/assets/ContactDetails.svg'
 import dashboardSvg from '@/assets/Dashboard.svg'
 import documentSvg from '@/assets/Document.svg'
 import emailManagementSvg from '@/assets/Email Management.svg'
@@ -18,11 +17,13 @@ import manageRoleSvg from '@/assets/Manage Role.svg'
 import manageSubDivisionSvg from '@/assets/Manage Sub Division.svg'
 import reportsSvg from '@/assets/Reports.svg'
 import settingSvg from '@/assets/Settings.svg'
+import SiteIconSvg from '@/assets/SiteIcon.svg'
 import chargeBulbSvg from '@/assets/chargeBulb.svg'
 import emailMarketingSvg from '@/assets/emailMarketingIcon.svg'
-import ContactDetailsSvg from '@/assets/ContactDetails.svg'
-import SiteIconSvg from '@/assets/SiteIcon.svg'
-
+import DirectorySvg from '@/assets/folder-icon.svg'
+import GoogleDriveSvg from '@/assets/google-drive.svg'
+import NoFilesSvg from '@/assets/no-file.svg'
+import { SvgIconWrapper } from './svg-icon-wrapper'
 
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
@@ -99,4 +100,20 @@ export const ContactDetailsIcon: React.ElementType = (props: any) => (
 
 export const SiteIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={SiteIconSvg} {...props} />
+)
+
+export const MediaStorageIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={emailManagementSvg} {...props} />
+)
+
+export const GoogleDriveIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={GoogleDriveSvg} {...props} />
+)
+
+export const DirectoryIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={DirectorySvg} {...props} />
+)
+
+export const NoFilesIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={NoFilesSvg} {...props} />
 )

@@ -1,7 +1,5 @@
 import { Command } from 'lucide-react'
-
-
-import { type SidebarData } from '../types'
+import { useAuth } from '@/context/AuthContext'
 import {
   AddEmployeeIcon,
   CalendarIcon,
@@ -20,9 +18,9 @@ import {
   ContactIcon,
   ContactDetailsIcon,
   SiteIcon,
+  MediaStorageIcon,
 } from '@/components/icons/custom-icons'
-import { useAuth } from '@/context/AuthContext'
-
+import { type SidebarData } from '../types'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user } = useAuth()
@@ -37,105 +35,111 @@ export function getSidebarData(identifier: any): SidebarData {
         name: 'Arches CRM',
         logo: Command,
         plan: 'Vite + ShadcnUI',
-      }
+      },
     ],
     navGroups: [
       {
         title: 'General',
         items: [
           {
-            title: "Dashboard",
+            title: 'Dashboard',
             url: `/${identifier}/`,
             icon: DashboardIcon,
           },
           {
-            title: "Document",
+            title: 'Document',
             url: `/${identifier}/coming-soon?page=document`,
             icon: DocumentIcon,
           },
           {
-            title: "Calendar",
+            title: 'Calendar',
             url: `/${identifier}/coming-soon?page=calendar`,
             icon: CalendarIcon,
           },
           {
-            title: "Contact",
+            title: 'Media Storage',
+            url: `/${identifier}/media-storage`,
+            icon: MediaStorageIcon,
+          },
+          {
+            title: 'Contact',
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
           },
           {
-            title: "Employee",
+            title: 'Employee',
             icon: ManageEmployeeIcon,
             items: [
               {
-                title: "Add Employee",
+                title: 'Add Employee',
                 url: `/${identifier}/employees/add`,
                 icon: AddEmployeeIcon,
               },
               {
-                title: "Employee List",
+                title: 'Employee List',
                 url: `/${identifier}/employees`,
                 icon: EmployeeListIcon,
               },
             ],
           },
           {
-            title: "Client Details",
+            title: 'Client Details',
             url: `/${identifier}/coming-soon?page=manage_sub_division`,
             icon: ContactDetailsIcon,
           },
           {
-            title: "Opportunity",
+            title: 'Opportunity',
             url: `/${identifier}/opportunities`,
             icon: OpportunityIcon,
           },
           {
-            title: "Sub Division",
+            title: 'Sub Division',
             url: `/${identifier}/coming-soon?page=manage_sub_division`,
             icon: ManageSubDivisionIcon,
           },
           {
-            title: "Lot",
+            title: 'Lot',
             url: `/${identifier}/coming-soon?page=manage_lot`,
             icon: ManageLotIcon,
           },
           {
-            title: "Home Design",
+            title: 'Home Design',
             url: `/${identifier}/coming-soon?page=manage_home_design`,
             icon: ManageHomeDesignIcon,
           },
           {
-            title: "Reports",
+            title: 'Reports',
             url: `/${identifier}/coming-soon?page=reports`,
             icon: ReportsIcon,
           },
           {
-            title: "Sites",
+            title: 'Sites',
             url: `/${identifier}/coming-soon?page=sites`,
             icon: SiteIcon,
           },
           {
-            title: "Email Marketing",
+            title: 'Email Marketing',
             url: `/${identifier}/coming-soon?page=email_marketing`,
             icon: EmailMarketingIcon,
           },
           {
-            title: "Email Management",
+            title: 'Email Management',
             url: `/${identifier}/coming-soon?page=email_management`,
             icon: EmailManagementIcon,
           },
           {
-            title: "Settings",
+            title: 'Settings',
             icon: SettingsIcon,
             items: [
-              ...(user?.role === "super_admin" || user?.role?.name === "Super Administrator"
+              ...(user?.role === 'super_admin' ||
+              user?.role?.name === 'Super Administrator'
                 ? [
-                  {
-                    title: "Business Profile",
-                    url: `/${identifier}/business-profile`,
-                    icon: AddEmployeeIcon,
-                  },
-                ]
+                    {
+                      title: 'Business Profile',
+                      url: `/${identifier}/business-profile`,
+                      icon: AddEmployeeIcon,
+                    },
+                  ]
                 : []),
             ],
           },
