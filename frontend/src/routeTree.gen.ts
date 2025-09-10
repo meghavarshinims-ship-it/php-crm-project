@@ -40,6 +40,7 @@ import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
+import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
@@ -236,6 +237,13 @@ const IdentifierAuthenticatedMyProfileIndexRoute =
   IdentifierAuthenticatedMyProfileIndexImport.update({
     id: '/my-profile/',
     path: '/my-profile/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedMediaStorageIndexRoute =
+  IdentifierAuthenticatedMediaStorageIndexImport.update({
+    id: '/media-storage/',
+    path: '/media-storage/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -640,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/media-storage/': {
+      id: '/$identifier/_authenticated/media-storage/'
+      path: '/media-storage'
+      fullPath: '/$identifier/media-storage'
+      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/my-profile/': {
       id: '/$identifier/_authenticated/my-profile/'
       path: '/my-profile'
@@ -720,6 +735,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
@@ -751,6 +767,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
       IdentifierAuthenticatedHelpCenterIndexRoute,
+    IdentifierAuthenticatedMediaStorageIndexRoute:
+      IdentifierAuthenticatedMediaStorageIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
@@ -885,6 +903,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -928,6 +947,7 @@ export interface FileRoutesByTo {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -977,6 +997,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -1025,6 +1046,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
@@ -1067,6 +1089,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
@@ -1114,6 +1137,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
+    | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
@@ -1197,6 +1221,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
+        "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/tasks/",
@@ -1362,6 +1387,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/help-center/": {
       "filePath": "$identifier/_authenticated/help-center/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/media-storage/": {
+      "filePath": "$identifier/_authenticated/media-storage/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/my-profile/": {

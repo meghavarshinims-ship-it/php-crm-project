@@ -1,0 +1,93 @@
+import clsx from 'clsx'
+import { FolderPlus, Grid3X3, List, Plus, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+
+export const MediaStorageControls = ({
+  sortBy,
+  onSort,
+  viewMode,
+  onViewModeChange,
+  onAddFile,
+  onAddFolder,
+  onDeleteSelected,
+}: {
+  sortBy: string
+  onSort: (value: string) => void
+  viewMode: 'grid' | 'list'
+  onViewModeChange: (mode: 'grid' | 'list') => void
+  onAddFile?: () => void
+  onAddFolder?: () => void
+  onDeleteSelected?: () => void
+}) => (
+  <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
+    <Select value={sortBy} onValueChange={onSort}>
+      <SelectTrigger className='w-full md:w-48'>
+        <SelectValue placeholder='Sort by' />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value='name-asc'>Name: A to Z</SelectItem>
+        <SelectItem value='name-desc'>Name: Z to A</SelectItem>
+        <SelectItem value='date-newest'>Date: Newest</SelectItem>
+        <SelectItem value='date-oldest'>Date: Oldest</SelectItem>
+        <SelectItem value='size-largest'>Size: Largest</SelectItem>
+        <SelectItem value='size-smallest'>Size: Smallest</SelectItem>
+      </SelectContent>
+    </Select>
+
+    <div className='flex items-center gap-2'>
+      <Button onClick={onAddFile} className='bg-primary'>
+        <Plus className='mr-2 h-4 w-4' />
+        Add File
+      </Button>
+      <Button variant='outline' onClick={onAddFolder}>
+        <FolderPlus className='mr-2 h-4 w-4' />
+        Add Folder
+      </Button>
+      <Button variant='outline' onClick={onDeleteSelected}>
+        <Trash2 className='mr-2 h-4 w-4' />
+        Trash
+      </Button>
+
+      <div className='bg-white'>
+        {/* <Button variant='outline' size='icon' onClick={onViewModeChange}>
+          <List className='h-4 w-4' />
+        </Button>
+        <Button variant='outline' size='icon' onClick={onViewModeChange}>
+          <Grid3X3 className='h-4 w-4' />
+        </Button> */}
+
+        <ToggleGroup
+          type='single'
+          value={viewMode}
+          onValueChange={(value) =>
+            value && onViewModeChange(value as 'grid' | 'list')
+          }
+          className='overflow-hidden rounded-2xl shadow-sm'
+        >
+          <ToggleGroupItem
+            value='list'
+            aria-label='List view'
+            className={clsx('px-4 py-2', viewMode === 'list' && 'bg-primary')}
+          >
+            <List className='h-4 w-4' />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value='grid'
+            aria-label='Grid view'
+            className={clsx('px-4 py-2', viewMode === 'grid' && 'bg-primary')}
+          >
+            <Grid3X3 className='h-4 w-4' />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+    </div>
+  </div>
+)

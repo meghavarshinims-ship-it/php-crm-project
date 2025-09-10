@@ -87,12 +87,12 @@ export const SelectField = ({
                       No data found
                     </div>
                   )}
-                </SelectContent>
-              </Select>
+                </SelectContent >
+              </Select >
               <CustomFormMessage error={error as FieldError} />
-            </div>
-          </FormControl>
-        </FormItem>
+            </div >
+          </FormControl >
+        </FormItem >
       )}
     />
   )
