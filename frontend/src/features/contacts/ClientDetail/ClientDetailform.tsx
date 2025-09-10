@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, MessageSquareMore, Folder, Tag, ChevronDown, Upload, Pencil } from 'lucide-react';
+import { Mail, Phone, Folder, Tag, ChevronDown, Upload, Pencil, MessageSquareMore } from 'lucide-react';
 import { useForm, Control, FieldPath } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -14,6 +14,7 @@ import { getContactById, getHomeRequirements, updateContactsBId } from '@/api/co
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
+// import MessageSquareMore from '@/assets/Contact/MessageIcon.svg'
 
 interface ContactFormValues {
     username: string;
@@ -837,9 +838,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // ];
 
     const colorClasses = [
-        'bg-[#F1F5F9] text-[#0F172A]',
-        'bg-[#ECFEFF] text-[#0E7490]',
-        'bg-[#FFE4E6] text-[#E11D48]',
+        'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+        'bg-[#FAFAFF] text-[#5925DC]',
+        'bg-[#FFFAF5] text-[#C4320A]',
     ]
 
     if (isLoading) {
@@ -863,7 +864,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         return (
             <>
                 {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
-                    <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
+                    <div key={i} className='bg-[#F9F9FF] p-3 rounded-md'>
                         {Icon === Folder ? (
                             <img
                                 src="/images/clientdetail/folder.svg"
@@ -872,7 +873,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 onClick={() => setActiveTab("document")}
                             />
                         ) : (
-                            <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
+                            <Icon className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]" onClick={() => {
                                 switch (Icon) {
                                     case Mail:
                                         setActiveTab("email");
@@ -1124,26 +1125,26 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="howManyChildren" label="How Many Children?" placeholder="Enter number of children" />
                         </CollapsibleSection>
 
-                        <CollapsibleSection
+                        {/* <CollapsibleSection
                             title="Realtor Details"
                             isCollapsed={true}
                             // onToggle={() => setCollapsedFour(!collapsedFour)}
                             sectionId="realtorDetails"
                             activeSection={activeSection}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
-                        >
-                            <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
-                            <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
+                        > */}
+                            {/* <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
+                            <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" /> */}
                             {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
-                            <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
+                            {/* <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
-                            <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
-                        </CollapsibleSection>
+                            <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" /> */}
+                        {/* </CollapsibleSection> */}
                     </div>
                     <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
                         <Button
                             onClick={form.handleSubmit(onSubmit)}
-                            className="w-full"
+                            className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
                             {isSubmitting ? 'Updating...' : 'Update Client Details'}

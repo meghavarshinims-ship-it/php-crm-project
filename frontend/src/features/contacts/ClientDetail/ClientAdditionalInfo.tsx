@@ -1314,15 +1314,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full">
+                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full bg-white">
                     {tabs.map(({ value, label, icon, isImage }) => (
                         <TabsTrigger
                             key={value}
                             value={value}
                             className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
-                 data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
-                 data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
-                 rounded-md p-2 transition-all data-[state=active]:col-span-2"
+                 data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white 
+                 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
+                 rounded-md p-2 transition-all data-[state=active]:col-span-2 border-1 border-gray-300"
                         >
                             {isImage ? (
                                 <img

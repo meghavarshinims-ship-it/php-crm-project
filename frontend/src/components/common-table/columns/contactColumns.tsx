@@ -4,9 +4,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Edit, Trash, MoreVertical } from 'lucide-react'
+import { MoreVertical, Trash2 } from 'lucide-react'
 import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
+import EditIcon from '@/assets/Employee/EditIcon.svg'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -164,7 +165,7 @@ export const getContactColumns = ({
         const agent = row.original.agent
         return (
           <div className="flex items-center gap-2">
-            <Avatar className="w-6 h-6">
+            <Avatar className="w-5 h-5">
               {/* <AvatarImage src={agent.avatar} /> */}
               <AvatarImage src="" />
               <AvatarFallback>{agent.name[0]}</AvatarFallback>
@@ -206,18 +207,19 @@ export const getContactColumns = ({
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 right-0 absolute">
+              <PopoverContent className="w-auto h-auto p-0 right-0 absolute">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
                     toggleRow(contact);
                     navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
                     }}>
-                    <Edit className="w-4 h-4" />
-                    <span className="text-sm font-bold">Details</span>
+                    <img src={EditIcon} alt="" className='w-6 h-6' />
+                    <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
                   </div>
-                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => setOpenDelete(true)}>
-                    <Trash className="w-4 h-4" />
-                    <span className="text-sm font-bold">Delete</span>
+                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                    setOpenDelete(true); toggleRow(contact);}}>
+                    <Trash2 className="w-5 h-5" />
+                    <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
                   </div>
                 </div>
               </PopoverContent>

@@ -26,6 +26,7 @@ import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 
 type Pipeline = {
     id: number
@@ -63,10 +64,11 @@ interface Contact {
     id: number;
     first_name: string;
     last_name: string;
+    tags: Tag[];
     // Add more fields as needed
 }
 
-export function AddOpportunityDialog({ type }: any) {
+export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
     const [formData, setFormData] = useState({
         contact_name: "",
@@ -221,6 +223,7 @@ export function AddOpportunityDialog({ type }: any) {
                     ...prev,
                     email: contactDetails.email || "",
                     phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
+                    tags: contact.tags.map(t => t.id),
                 }));
                 validateField("email", contactDetails.email || "");
                 validateField("phone_no", contactDetails.phone_no || "");
@@ -328,6 +331,19 @@ export function AddOpportunityDialog({ type }: any) {
         fetchStagesForPipeline(1);
     }, []);
 
+    useEffect(() => {
+        if (stageId) {
+             setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }));
+        }
+        (async function(){
+            if (pipeline && pipeline.id !== 0) {
+                await fetchStagesForPipeline(pipeline.id);
+                setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }));
+            }
+        })()
+    }, [stageId, pipeline])
+   
+
 
     return (
         <Dialog
@@ -340,6 +356,9 @@ export function AddOpportunityDialog({ type }: any) {
             }}
         >
             <DialogTrigger asChild>
+                {type === "column" ? (
+                    <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" />
+                ): (
                 <Button
                     variant="default"
                     size="icon"
@@ -362,6 +381,7 @@ export function AddOpportunityDialog({ type }: any) {
                     </svg>
                     {type === 'grid' ? 'Add Opportunity' : ''}
                 </Button>
+                )}
             </DialogTrigger>
 
             <DialogContent className="w-[95vw] sm:w-[600px] md:w-[720px] lg:w-[960px] xl:w-[1040px] p-0 overflow-hidden rounded-2xl">
@@ -502,6 +522,8 @@ export function AddOpportunityDialog({ type }: any) {
                                             }
                                             // fetchStagesForPipeline(Number(val));
                                         }}
+                                        value={formData.pipline_id.toString() || ""}
+                                        // disabled={!!pipeline}
                                     >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Pipeline" />
@@ -555,7 +577,10 @@ export function AddOpportunityDialog({ type }: any) {
 
                                 <div className="space-y-2">
                                     <Label>Stage</Label>
-                                    <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}>
+                                    <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}
+                                        value={formData.opportunity_stage_id || ""}
+                                        // disabled={!!stageId}
+                                        >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Stage" />
                                         </SelectTrigger>
