@@ -177,11 +177,11 @@ export default function MediaStorage() {
                 to: '/$identifier/media-storage',
                 //@ts-ignore
                 search: (old) => ({
-                  order: old?.order,
                   page: old?.page,
                   per_page: old?.per_page,
                   search: old?.search,
-                  sort: old?.sort,
+                  sort_by: old?.sort_by,
+                  sort_direction: old?.sort_direction,
                   folder: folder.id,
                 }),
               })
@@ -206,11 +206,11 @@ export default function MediaStorage() {
                 to: '/$identifier/media-storage',
                 //@ts-ignore
                 search: (old) => ({
-                  order: old?.order,
                   page: old?.page,
                   per_page: old?.per_page,
                   search: old?.search,
-                  sort: old?.sort,
+                  sort_by: old?.sort_by,
+                  sort_direction: old?.sort_direction,
                   folder: old?.folder,
                   pageToken: token,
                   prevPageToken: old?.pageToken || -1,
@@ -223,11 +223,11 @@ export default function MediaStorage() {
                 to: '/$identifier/media-storage',
                 //@ts-ignore
                 search: (old) => ({
-                  order: old?.order,
                   page: old?.page,
                   per_page: perPage,
                   search: old?.search,
-                  sort: old?.sort,
+                  sort_by: old?.sort_by,
+                  sort_direction: old?.sort_direction,
                   folder: old?.folder,
                 }),
                 replace: true,
