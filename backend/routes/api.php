@@ -441,6 +441,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
             Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
             Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
+
+            Route::post('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'store']);
+            Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
+            Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
+            Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+            
         });
 
         // Update employee opportunity settings
@@ -470,7 +476,7 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::middleware(['permission:whatsapp.edit'])->group(function () {
-            Route::put('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
+            Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
         });
 
         Route::middleware(['permission:whatsapp.delete'])->group(function () {
@@ -480,9 +486,9 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['permission:whatsapp.send'])->group(function () {
             Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
         });
-        
 
-        
+       
+
     });
 });
 
@@ -490,6 +496,10 @@ Route::get('google-callback', [GoogleConnectController::class, 'callback'])->nam
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
+
+//email template status webhook
+Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
+Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
 // Handle preflight requests
 Route::options('{any}', function () {
