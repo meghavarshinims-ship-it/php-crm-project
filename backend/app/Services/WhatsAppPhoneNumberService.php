@@ -5,7 +5,8 @@ namespace App\Services;
 use App\Models\Tenant\WhatsAppPhoneNumber;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Http\Request;
+use App\Constants\Pagination;
 class WhatsAppPhoneNumberService
 {
     protected string $accessToken;
@@ -275,5 +276,9 @@ class WhatsAppPhoneNumberService
                 'error' => $e->getMessage()
             ];
         }
+    }
+    public function listPhoneNumbers(Request $request)
+    {
+        return WhatsAppPhoneNumber::orderBy('id', 'desc')->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 }
