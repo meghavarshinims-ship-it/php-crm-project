@@ -460,6 +460,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/drive-trash', [GoogleDriveController::class, 'listTrash']);
         Route::post('/drive-restore/{id}', [GoogleDriveController::class, 'restore']);
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
+        Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
+        Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
 
         Route::middleware('permission:whatsapp.create')->group(function () {
             Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);

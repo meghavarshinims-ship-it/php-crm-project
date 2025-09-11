@@ -475,4 +475,61 @@ class GoogleDriveController extends Controller
         $service = new Drive($client);
         return [$client, $service];
     }
+    
+    public function getConnectedAccountEmail()
+    {
+        $status = $this->resolver->status();
+    
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json(['message' => 'Not connected to Google Drive'], 422);
+        }
+    
+        [$client, $drive] = $this->googleClientFromTenant();
+    
+        // Fetch account info
+        $about = $drive->about->get(['fields' => 'user(emailAddress,displayName,photoLink)']);
+    
+        return response()->json([
+            'email' => $about->getUser()->getEmailAddress(),
+            'display_name' => $about->getUser()->getDisplayName(),
+            'photo' => $about->getUser()->getPhotoLink(),
+        ]);
+    }
+    
+    public function rename(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+    
+        $status = $this->resolver->status();
+    
+        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            [$client, $drive] = $this->googleClientFromTenant();
+    
+            $updatedFile = $drive->files->update(
+                $id,
+                new \Google\Service\Drive\DriveFile(['name' => $request->name]),
+                ['fields' => 'id, name']
+            );
+    
+            return response()->json([
+                'message' => 'File renamed',
+                'id' => $updatedFile->getId(),
+                'name' => $updatedFile->getName(),
+            ]);
+        }
+    
+        // Default for local/filesentry
+        $disk = $this->resolver->disk();
+        $pathInfo = pathinfo($id);
+        $newPath = ($pathInfo['dirname'] !== '.' ? $pathInfo['dirname'].'/' : '') . $request->name;
+    
+        if ($disk->exists($id)) {
+            $disk->move($id, $newPath);
+            return response()->json(['message' => 'File renamed', 'path' => $newPath]);
+        }
+    
+        return response()->json(['error' => 'File not found'], 404);
+    }
 }
