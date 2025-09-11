@@ -142,4 +142,21 @@ class EmployeeService
         $employee->is_active = 0;
         $employee->save();
     }
+
+    /**
+     * Search employees by name or email.
+    */
+    public function searchEmployees(Request $request)
+    {
+        $query = $request->get('q', '');
+
+        return Employee::with(['role', 'city', 'state', 'country'])
+            ->where(function ($q) use ($query) {
+                $q->where('first_name', 'LIKE', "%{$query}%")
+                ->orWhere('last_name', 'LIKE', "%{$query}%")
+                ->orWhere('work_email', 'LIKE', "%{$query}%");
+            })
+            ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
+    }
+
 }
