@@ -75,6 +75,7 @@ class WhatsAppTemplateStoreService
         }
     }
 
+    
     /**
      * Update existing template
      */
@@ -83,13 +84,15 @@ class WhatsAppTemplateStoreService
         try {
             // Check if template can be updated
             if ($template->status === WhatsAppTemplate::STATUS_APPROVED) {
-                return [
-                    'success' => false,
-                    'message' => 'Cannot update approved template'
-                ];
+                Log::info('Attempting to update approved template', [
+                    'template_id' => $template->id,
+                    'template_name' => $template->name
+                ]);
+                
+                // For approved templates, we can still update them but they'll go back to pending
             }
 
-            // Update template
+            // Prepare update data for Facebook
             $updateData = array_filter([
                 'name' => $data['name'] ?? null,
                 'language' => $data['language'] ?? null,
@@ -99,23 +102,96 @@ class WhatsAppTemplateStoreService
                 return $value !== null;
             });
 
-            $template->update($updateData);
+            // If template has Facebook template_id, update on Facebook first
+            if ($template->template_id) {
+                $templateData = [
+                    'name' => $data['name'] ?? $template->name,
+                    'language' => $data['language'] ?? $template->language,
+                    'category' => $data['category'] ?? $template->category,
+                    'components' => $data['components'] ?? $template->components
+                ];
 
-            Log::info('WhatsApp template updated', [
+                $facebookResult = $this->templateService->editTemplate($template->template_id, $templateData);
+
+                if ($facebookResult['success']) {
+                    // Only update locally if Facebook update was successful
+                    $localUpdateData = $updateData;
+                    $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING; // Reset to pending since it's resubmitted
+                    
+                    $template->update($localUpdateData);
+
+                    Log::info('Template updated on Facebook and locally', [
+                        'template_id' => $template->id,
+                        'facebook_template_id' => $template->template_id,
+                        'updated_fields' => array_keys($updateData)
+                    ]);
+
+                    return [
+                        'success' => true,
+                        'message' => 'Template updated on Facebook and locally. Resubmitted for approval.',
+                        'data' => $template->fresh()
+                    ];
+                }
+
+                // If Facebook update failed, don't update locally
+                Log::error('Failed to update template on Facebook, not updating locally', [
+                    'template_id' => $template->id,
+                    'facebook_error' => $facebookResult['error'] ?? 'Unknown error'
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Failed to update template on Facebook: ' . ($facebookResult['message'] ?? 'Unknown error'),
+                    'error' => $facebookResult['error'] ?? null
+                ];
+            }
+
+            // If no Facebook template_id, try to create new template on Facebook first
+            $templateData = [
+                'name' => $data['name'] ?? $template->name,
+                'language' => $data['language'] ?? $template->language,
+                'category' => $data['category'] ?? $template->category,
+                'components' => $data['components'] ?? $template->components
+            ];
+
+            $facebookResult = $this->templateService->createTemplate((object) $templateData);
+
+            if ($facebookResult['success']) {
+                // Only update locally if Facebook submission was successful
+                $localUpdateData = $updateData;
+                $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING;
+                
+                $template->update($localUpdateData);
+
+                Log::info('Template submitted to Facebook and updated locally', [
+                    'template_id' => $template->id,
+                    'updated_fields' => array_keys($updateData)
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Template updated and submitted to Facebook for approval',
+                    'data' => $template->fresh()
+                ];
+            }
+
+            // If Facebook submission failed, don't update locally
+            Log::error('Failed to submit updated template to Facebook, not updating locally', [
                 'template_id' => $template->id,
-                'updated_fields' => array_keys($updateData)
+                'facebook_error' => $facebookResult['error'] ?? 'Unknown error'
             ]);
 
             return [
-                'success' => true,
-                'message' => 'Template updated successfully',
-                'data' => $template->fresh()
+                'success' => false,
+                'message' => 'Failed to submit updated template to Facebook: ' . ($facebookResult['message'] ?? 'Unknown error'),
+                'error' => $facebookResult['error'] ?? null
             ];
 
         } catch (\Exception $e) {
             Log::error('Error updating WhatsApp template', [
                 'template_id' => $template->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
 
             return [
