@@ -6,6 +6,7 @@ use App\Constants\Role;
 use App\Models\Company;
 use App\Models\CompanyDatabase;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Filesentry;
 use App\Models\User;
 use App\Models\Tenant\TenantUser;
 use Illuminate\Support\Facades\DB;
@@ -235,6 +236,8 @@ class TenantService
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
+
+                Filesentry::register($employeeData['username'], $company->email, request()->password);
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
