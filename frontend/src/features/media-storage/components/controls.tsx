@@ -47,10 +47,10 @@ export const MediaStorageControls = ({
         <SelectContent>
           <SelectItem value='name-asc'>Name: A to Z</SelectItem>
           <SelectItem value='name-desc'>Name: Z to A</SelectItem>
-          <SelectItem value='date-newest'>Date: Newest</SelectItem>
-          <SelectItem value='date-oldest'>Date: Oldest</SelectItem>
-          <SelectItem value='size-largest'>Size: Largest</SelectItem>
-          <SelectItem value='size-smallest'>Size: Smallest</SelectItem>
+          <SelectItem value='timestamp-asc'>Date: Newest</SelectItem>
+          <SelectItem value='timestamp-desc'>Date: Oldest</SelectItem>
+          <SelectItem value='size-desc'>Size: Largest</SelectItem>
+          <SelectItem value='size-asc'>Size: Smallest</SelectItem>
         </SelectContent>
       </Select>
 

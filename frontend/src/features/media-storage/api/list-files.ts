@@ -4,8 +4,8 @@ import { DriveResponse } from '../types'
 export type ListFilesParams = {
   folder?: string
   search?: string
-  sort?: string
-  order?: 'asc' | 'desc'
+  sort_by?: string
+  sort_direction?: 'asc' | 'desc'
   page?: number
   per_page?: number
   pageToken?: string | undefined | null

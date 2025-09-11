@@ -79,7 +79,20 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   }, [debouncedSearchValue, router])
 
   const onSearch = (query: string) => setSearch(query)
-  const handleSort = (value: string) => setSortBy(value)
+  const handleSort = (value: string) => {
+    setSortBy(value)
+    const [sort_by, sort_direction] = value.split('-')
+    router.navigate({
+      from: '/$identifier/media-storage',
+      // @ts-ignore
+      search: (prev) => ({
+        ...prev,
+        sort_by: sort_by,
+        sort_direction: sort_direction,
+      }),
+    })
+  }
+
   const handleChangeViewMode = (mode: ViewMode) => setViewMode(mode)
   const handleChangeDrive = (value: string) => {
     console.log(value)
