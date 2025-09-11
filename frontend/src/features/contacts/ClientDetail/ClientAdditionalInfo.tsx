@@ -18,7 +18,7 @@ import {
     UploadIcon
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
-import { getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage } from "@/api/contact";
+import { getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage, updateEmailLog } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -29,6 +29,9 @@ import pdfIcon from "@/assets/PDF.svg"
 import jpgIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
+import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
+import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 
@@ -577,7 +580,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
             {/* <div className="sticky bottom-0 left-0 right-0 top-0 bg-gray-200 border-t border-gray-200 h-[calc(100%-1px)] z-10">
                 <MediaPreview />
             </div> */}
-
+            
             <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                     <PopoverTrigger asChild>
@@ -710,11 +713,18 @@ function groupEmailsByMonth(data: any) {
                 email.contact?.profile ||
                 "/images/ClientInfoIcons/avatarTest.svg",
             subject: email.subject,
-            content: email.body && email.body.length > 100 ? email.body.slice(0, 100) + "..." : email.body,
+            content: email.body,
             date: email.formatted_sent_at,
             tagCount: email.attachments?.length || undefined,
             isStarred: email.is_favorite || false,
-            isImportant: email.is_important || false, // if you have this field
+            isImportant: email.is_important || false,
+            emails: {
+                to: email.to_email,
+                cc: email.cc,
+                bcc: email.bcc
+            },
+            email: email?.contact?.email,
+            contactId: email?.contact?.id
         };
 
         // Add into the correct month-year group
@@ -725,6 +735,245 @@ function groupEmailsByMonth(data: any) {
 
         return acc;
     }, {});
+}
+
+const handlePrint = (printContent: any) => {
+    if (!printContent) return;
+
+    const printWindow = window.open("", "_blank", "width=800,height=600");
+    if (printWindow) {
+        printWindow.document.write(`
+  <html>
+    <head>
+      <title>Print</title>
+      <style>
+        /* You can add Tailwind classes or custom styles here */
+        body { font-family: sans-serif; padding: 20px; }
+      </style>
+    </head>
+    <body>
+      ${printContent.innerHTML}
+    </body>
+  </html>
+`);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+}
+
+
+function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) => void }) {
+    const [expanded, setExpanded] = useState(false);
+    const emailCardRef = useRef<HTMLDivElement>(null);
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const handleEmailStar = async (id: any, isStarred: number) => {
+        try {
+            await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success(`Email marked as ${isStarred === 1 ? 'favorite' : 'normal'}.`, { duration: 3000 })
+        } catch (error) {
+            toast.error('Failed to star email!', { duration: 3000 })
+        }
+    }
+
+    return (
+        <div
+            key={email.id}
+            className="flex flex-col gap-2 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white cursor-pointer"
+            onClick={() => setExpanded((prev) => !prev)}
+        >
+            {/* Top Section */}
+            <div className="flex flex-row gap-2 items-start justify-between p-4 w-full">
+                <div className="flex flex-col gap-1 w-full">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                            <img
+                                src={email.avatar}
+                                alt={email.author || "Avatar"}
+                                width={24}
+                                height={24}
+                                className="rounded-full shrink-0"
+                            />
+                            <span className="truncate">{email.author}</span>
+
+                            {email.isStarred ? (
+                                <img
+                                    src="/images/ClientInfoIcons/fullstar.svg"
+                                    alt="Important"
+                                    className="w-4 h-4"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEmailStar(email.id, 0);
+                                    }}
+                                />
+                            ) : (<img
+                                src="/images/ClientInfoIcons/emptystar.svg"
+                                alt="Starred"
+                                className="w-4 h-4"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEmailStar(email.id, 1);
+                                }}
+                            />)}
+                            {email.tagCount && (
+                                <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                                    <img
+                                        src="/images/ClientInfoIcons/linkicon.svg"
+                                        alt="Linked Tags"
+                                        className="w-3 h-3"
+                                    />
+                                    {email.tagCount.toString().padStart(2, "0")}
+                                </span>
+                            )}
+                        </div>
+
+                        <span className="text-xs text-[#535862]">{email.date}</span>
+                    </div>
+                    {!expanded && (
+                        <>
+                            <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
+                                {email.subject}
+                            </p>
+                            <p
+                                className={`text-sm text-gray-600 ${expanded ? "" : "line-clamp-2 sm:line-clamp-none"
+                                    }`}
+                            >
+                                {email.content && email.content.length > 100 ? email.content.slice(0, 100) + "..." : email.content}
+                            </p>
+
+                        </>
+                    )}
+                </div>
+
+                <button
+                    className="text-gray-400 hover:text-red-500"
+                    onClick={(e) => {
+                        e.stopPropagation(); // prevent expand toggle
+                        onDelete?.(email.id);
+                    }}
+                >
+                    <Trash2 className="w-4 h-4" />
+                </button>
+            </div>
+
+            {/* Expanded Section */}
+            {/* {expanded && (
+                <div className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3 my-5">
+                            <span className="text-lg">{email.subject}</span>
+                            <img src={ShiftRightIcon} alt="" className="w-4 h-4" />
+                        </div>
+                        <img src={PrinterIcon} alt="" className="w-6 h-6" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <img src={email.avatar} alt={email.author || "Avatar"} className="w-8 h-8 rounded-full" />
+                        <div className="flex flex-col">
+                            <div>
+                                <span className="font-extrabold">{email.author}</span>
+                                <span className="text-gray-500"> &lt;{email.email}&gt;</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-gray-500 font-semibold">to me</span>
+                                <Popover>
+                                    <PopoverTrigger>
+                                        <img src={DownArrow} alt="" className="w-3 h-3 mt-1" />
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto">
+                                        <span className="text-gray-500 font-semibold ">to: 
+                                            <span>{email?.emails?.to_email}</span>
+                                        </span>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                        </div>
+                    </div>
+                    <p className="my-5">{email.content} Lorem ipsum dolor sit amet, consectetur adipisicing elit. Tempora corrupti nesciunt beatae! Illum praesentium facilis non consequuntur asperiores beatae laborum quis nihil quibusdam temporibus consequatur, adipisci deserunt soluta magnam reprehenderit.</p>
+                </div>
+            )} */}
+
+            {expanded && (
+                <div
+                    className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]"
+                    onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3 my-5">
+                            <span className="text-lg">{email.subject}</span>
+                            <img src={ShiftRightIcon} alt="" className="w-4 h-4" />
+                        </div>
+                        <img src={PrinterIcon} alt="" className="w-6 h-6" onClick={(e) => {
+                            e.stopPropagation();
+                            handlePrint(emailCardRef.current);
+                        }} />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <img
+                            src={email.avatar}
+                            alt={email.author || "Avatar"}
+                            className="w-8 h-8 rounded-full"
+                        />
+                        <div className="flex flex-col" ref={emailCardRef}>
+                            <div>
+                                <span className="font-extrabold">{email.author}</span>
+                                <span className="text-gray-500 font-semibold"> &lt;{email.email}&gt;</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <span className="text-gray-500 font-semibold">to me</span>
+
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            className="p-0 bg-transparent border-none cursor-pointer"
+                                            onClick={(e) => e.stopPropagation()} // ✅ avoid bubbling
+                                        >
+                                            <img src={DownArrow} alt="" className="w-3 h-3 mt-1" />
+                                        </button>
+                                    </PopoverTrigger>
+
+                                    <PopoverContent
+                                        className="w-auto"
+                                        onClick={(e) => e.stopPropagation()} // ✅ prevent closing parent on click inside
+                                        align="start"
+                                    >
+                                        <span className="text-gray-500 font-semibold flex flex-col">
+                                            <div className="flex items-center gap-2">
+                                                to: <span className="text-black font-normal">{email?.emails?.to}</span>
+                                            </div>
+
+                                            {email.emails?.cc && (
+                                                <div className="flex items-center gap-2">
+                                                    cc: <span className="text-black font-normal">{email?.emails?.cc}</span>
+                                                </div>
+                                            )}
+                                            {email.emails?.bcc && (
+                                                <div className="flex items-center gap-2">
+                                                    bcc: <span className="text-black font-normal">{email?.emails?.bcc}</span>
+                                                </div>
+                                            )}
+                                        </span>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                            <p className="my-5">
+                                {email.content}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* <p className="my-5">
+                        {email.content}
+                    </p> */}
+                </div>
+            )}
+
+        </div>
+    );
 }
 
 function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete }: EmailHistoryProps) {
@@ -750,68 +999,80 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                     {emails.map((email: any) => (
-                        <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
-                            <div className="flex flex-col gap-1 w-full">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                                        <img
-                                            src={email.avatar}
-                                            alt={email.author || "Avatar"}
-                                            width={24}
-                                            height={24}
-                                            className="rounded-full shrink-0"
-                                        />
-                                        <span className="truncate">{email.author}</span>
+                        // <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white cursor-pointer"
+                        //     onClick={() => {
+                        //         console.log(email);
+                        //     }}
+                        // >
+                        //     <div className="flex flex-col gap-1 w-full">
+                        //         <div className="flex items-center justify-between">
+                        //             <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                        //                 <img
+                        //                     src={email.avatar}
+                        //                     alt={email.author || "Avatar"}
+                        //                     width={24}
+                        //                     height={24}
+                        //                     className="rounded-full shrink-0"
+                        //                 />
+                        //                 <span className="truncate">{email.author}</span>
 
-                                        {email.isStarred && (
-                                            <img
-                                                src="/images/ClientInfoIcons/emptystar.svg"
-                                                alt="Starred"
-                                                className="w-4 h-4"
-                                            />
-                                        )}
-                                        {email.isImportant && (
-                                            <img
-                                                src="/images/ClientInfoIcons/fullstar.svg"
-                                                alt="Important"
-                                                className="w-4 h-4"
-                                            />
-                                        )}
-                                        {email.tagCount && (
-                                            <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                                <img
-                                                    src="/images/ClientInfoIcons/linkicon.svg"
-                                                    alt="Linked Tags"
-                                                    className="w-3 h-3"
-                                                />
-                                                {email.tagCount.toString().padStart(2, "0")}
-                                            </span>
-                                        )}
-                                    </div>
+                        //                 {email.isStarred && (
+                        //                     <img
+                        //                         src="/images/ClientInfoIcons/emptystar.svg"
+                        //                         alt="Starred"
+                        //                         className="w-4 h-4"
+                        //                     />
+                        //                 )}
+                        //                 {email.isImportant && (
+                        //                     <img
+                        //                         src="/images/ClientInfoIcons/fullstar.svg"
+                        //                         alt="Important"
+                        //                         className="w-4 h-4"
+                        //                     />
+                        //                 )}
+                        //                 {email.tagCount && (
+                        //                     <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                        //                         <img
+                        //                             src="/images/ClientInfoIcons/linkicon.svg"
+                        //                             alt="Linked Tags"
+                        //                             className="w-3 h-3"
+                        //                         />
+                        //                         {email.tagCount.toString().padStart(2, "0")}
+                        //                     </span>
+                        //                 )}
+                        //             </div>
 
-                                    <span className="text-xs text-[#535862]">
-                                        {email.date}
-                                    </span>
-                                </div>
+                        //             <span className="text-xs text-[#535862]">
+                        //                 {email.date}
+                        //             </span>
+                        //         </div>
 
-                                <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
-                                    {email.subject}
-                                </p>
-                                <p className="text-sm text-gray-600 line-clamp-2 sm:line-clamp-none">
-                                    {email.content}
-                                </p>
-                            </div>
-                            <button
-                                className="text-gray-400 hover:text-red-500"
-                                onClick={() => {
-                                    setOpenConfirmDelete(true);
-                                    onDelete?.(email.id)
-                                }
-                                }
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        </div>
+                        //         <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
+                        //             {email.subject}
+                        //         </p>
+                        //         <p className="text-sm text-gray-600 line-clamp-2 sm:line-clamp-none">
+                        //             {email.content}
+                        //         </p>
+                        //     </div>
+                        //     <button
+                        //         className="text-gray-400 hover:text-red-500"
+                        //         onClick={() => {
+                        //             setOpenConfirmDelete(true);
+                        //             onDelete?.(email.id)
+                        //         }
+                        //         }
+                        //     >
+                        //         <Trash2 className="w-4 h-4" />
+                        //     </button>
+                        // </div>
+                        <EmailCard
+                            key={email.id}
+                            email={email}
+                            onDelete={() => {
+                                setOpenConfirmDelete(true);
+                                onDelete?.(email.id);
+                            }}
+                        />
                     ))}
                 </div>
             ))}

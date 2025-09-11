@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, Folder, Tag, ChevronDown, Upload, Pencil, MessageSquareMore } from 'lucide-react';
+import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig } from 'lucide-react';
 import { useForm, Control, FieldPath } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -15,6 +15,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 // import MessageSquareMore from '@/assets/Contact/MessageIcon.svg'
+// import Folder from '@/assets/Contact/FolderIcon.svg'
+// import Tag from '@/assets/Contact/TagsIcon.svg'
 
 interface ContactFormValues {
     username: string;
@@ -267,7 +269,7 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                 <FormItem>
                     <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
                     <FormControl>
-                        <div>
+                        {/* <div>
                             <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
                                 <button
                                     type="button"
@@ -306,7 +308,40 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                             {selectedFile && (
                                 <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
                             )}
-                        </div>
+                        </div> */}
+                        <>
+                            <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                <img src="/src/assets/Contact/uploadFolderInFormIcon.svg" alt=".." />
+                                <div className='flex items-center gap-1'>
+                                    <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+                                    <span className="hidden sm:inline text-xs whitespace-nowrap">
+                                        <span className="text-gray-500">to Upload or drag and drop</span>
+                                    </span>
+                                    <span className="sm:hidden">
+                                        Click to Upload
+                                    </span>
+                                </div>
+                            </Button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                className="hidden"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                        setSelectedFile(file);
+                                        field.onChange(file);
+                                    }
+                                }}
+                            />
+
+                            {selectedFile && (
+                                <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
+                            )}
+                        </>
                     </FormControl>
                 </FormItem>
             )}
@@ -900,6 +935,62 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         );
     };
 
+    // interface IconsRowProps {
+    //     setActiveTab: (tab: TabKey) => void;
+    //     setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
+    // }
+
+    // const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
+    //     const icons = [
+    //         {
+    //             type: "component" as const,
+    //             Icon: Mail,
+    //             onClick: () => setActiveTab("email"),
+    //         },
+    //         {
+    //             type: "component" as const,
+    //             Icon: Phone,
+    //             onClick: () => setActiveTab("call"),
+    //         },
+    //         {
+    //             type: "component" as const,
+    //             Icon: <MessageSquareMore />,
+    //             onClick: () => setActiveTab("chat"),
+    //         },
+    //         {
+    //             type: "image" as const,
+    //             src: "/images/clientdetail/folder.svg",
+    //             alt: "folder",
+    //             onClick: () => setActiveTab("document"),
+    //         },
+    //         {
+    //             type: "component" as const,
+    //             Icon: Tag,
+    //             onClick: () => setOpenShowAllTags(true),
+    //         },
+    //     ];
+
+    //     return (
+    //         <>
+    //             {icons.map((item, i) => (
+    //                 <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
+    //                     {item.type === "component" ? (
+
+    //                        {...item.Icon}
+    //                     ) : (
+    //                         <img
+    //                             src={item.src}
+    //                             alt={item.alt}
+    //                             className="w-4 h-4 cursor-pointer"
+    //                             onClick={item.onClick}
+    //                         />
+    //                     )}
+    //                 </div>
+    //             ))}
+    //         </>
+    //     );
+    // };
+
     // const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     //     const file = e.target.files?.[0];
     //     if (!file) return;
@@ -1051,8 +1142,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <PhoneInput control={form.control} name="phone_no" label="Personal No" placeholder="Enter Mobile No" />
                             <PhoneInput control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" />
 
-                            <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
-                            <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />
+                            <div className='relative'>
+                                <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
+                                <span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] hidden'>Verify</span>
+                                <CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />
+                            </div>
+                            <div className='relative'>
+                                <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />
+                                <span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)]'>Verify</span>
+                                <CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4 hidden' />
+                            </div>
                             <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
                             <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />
                             <FormSelect
@@ -1133,10 +1232,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             activeSection={activeSection}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         > */}
-                            {/* <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
+                        {/* <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
                             <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" /> */}
-                            {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
-                            {/* <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
+                        {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
+                        {/* <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" /> */}
                         {/* </CollapsibleSection> */}

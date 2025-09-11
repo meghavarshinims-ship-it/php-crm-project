@@ -180,6 +180,11 @@ export const deleteMailLog = async (id: number) => {
   return data.data
 }
 
+export const updateEmailLog = async (id: number, body: any) => {
+  const { data } = await axios.put(`/email-logs/${id}`, body)
+  return data.data
+}
+
 // -- Message
 export const getMessagesLogs = async (id: number, type: string) => {
   const { data } = await axios.get(`/message-logs/${id}?type=${type}`)
