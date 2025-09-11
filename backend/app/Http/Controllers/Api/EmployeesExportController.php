@@ -33,6 +33,7 @@ class EmployeesExportController extends Controller
             return [
                 "employee_id" => $employee->employee_id ?? '',
                 "name" => $employee->first_name . ' ' . $employee->last_name ?? '',
+                "email" => $employee->personal_email ?? '',
                 "job_title" => $employee->job_title ?? '',
                 "city" => $employee->city->name ?? '',
             ];
