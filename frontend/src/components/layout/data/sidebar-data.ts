@@ -2,22 +2,22 @@ import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
   AddEmployeeIcon,
-  CalendarIcon,
+  // CalendarIcon,
   DashboardIcon,
-  DocumentIcon,
-  EmailManagementIcon,
-  EmployeeListIcon,
+  // DocumentIcon,
+  // EmailManagementIcon,
+  // EmployeeListIcon,
   ManageEmployeeIcon,
-  ManageHomeDesignIcon,
-  ManageLotIcon,
-  ManageSubDivisionIcon,
-  ReportsIcon,
+  // ManageHomeDesignIcon,
+  // ManageLotIcon,
+  // ManageSubDivisionIcon,
+  // ReportsIcon,
   SettingsIcon,
   OpportunityIcon,
-  EmailMarketingIcon,
+  // EmailMarketingIcon,
   ContactIcon,
-  ContactDetailsIcon,
-  SiteIcon,
+  // ContactDetailsIcon,
+  // SiteIcon,
   MediaStorageIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
@@ -46,16 +46,16 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/`,
             icon: DashboardIcon,
           },
-          {
-            title: 'Document',
-            url: `/${identifier}/coming-soon?page=document`,
-            icon: DocumentIcon,
-          },
-          {
-            title: 'Calendar',
-            url: `/${identifier}/coming-soon?page=calendar`,
-            icon: CalendarIcon,
-          },
+          // {
+          //   title: "Document",
+          //   url: `/${identifier}/coming-soon?page=document`,
+          //   icon: DocumentIcon,
+          // },
+          // {
+          //   title: "Calendar",
+          //   url: `/${identifier}/coming-soon?page=calendar`,
+          //   icon: CalendarIcon,
+          // },
           {
             title: 'Media Storage',
             url: `/${identifier}/media-storage`,
@@ -67,66 +67,71 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ContactIcon,
           },
           {
-            title: 'Employee',
+            title: "Employee",
+            url: `/${identifier}/employees`,
             icon: ManageEmployeeIcon,
-            items: [
-              {
-                title: 'Add Employee',
-                url: `/${identifier}/employees/add`,
-                icon: AddEmployeeIcon,
-              },
-              {
-                title: 'Employee List',
-                url: `/${identifier}/employees`,
-                icon: EmployeeListIcon,
-              },
-            ],
           },
-          {
-            title: 'Client Details',
-            url: `/${identifier}/coming-soon?page=manage_sub_division`,
-            icon: ContactDetailsIcon,
-          },
+          // {
+          //   title: "Employee",
+          //   icon: ManageEmployeeIcon,
+          //   items: [
+          //     {
+          //       title: "Add Employee",
+          //       url: `/${identifier}/employees/add`,
+          //       icon: AddEmployeeIcon,
+          //     },
+          //     {
+          //       title: "Employee List",
+          //       url: `/${identifier}/employees`,
+          //       icon: EmployeeListIcon,
+          //     },
+          //   ],
+          // },
+          // {
+          //   title: 'Client Details',
+          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
+          //   icon: ContactDetailsIcon,
+          // },
           {
             title: 'Opportunity',
             url: `/${identifier}/opportunities`,
             icon: OpportunityIcon,
           },
-          {
-            title: 'Sub Division',
-            url: `/${identifier}/coming-soon?page=manage_sub_division`,
-            icon: ManageSubDivisionIcon,
-          },
-          {
-            title: 'Lot',
-            url: `/${identifier}/coming-soon?page=manage_lot`,
-            icon: ManageLotIcon,
-          },
-          {
-            title: 'Home Design',
-            url: `/${identifier}/coming-soon?page=manage_home_design`,
-            icon: ManageHomeDesignIcon,
-          },
-          {
-            title: 'Reports',
-            url: `/${identifier}/coming-soon?page=reports`,
-            icon: ReportsIcon,
-          },
-          {
-            title: 'Sites',
-            url: `/${identifier}/coming-soon?page=sites`,
-            icon: SiteIcon,
-          },
-          {
-            title: 'Email Marketing',
-            url: `/${identifier}/coming-soon?page=email_marketing`,
-            icon: EmailMarketingIcon,
-          },
-          {
-            title: 'Email Management',
-            url: `/${identifier}/coming-soon?page=email_management`,
-            icon: EmailManagementIcon,
-          },
+          // {
+          //   title: "Sub Division",
+          //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
+          //   icon: ManageSubDivisionIcon,
+          // },
+          // {
+          //   title: "Lot",
+          //   url: `/${identifier}/coming-soon?page=manage_lot`,
+          //   icon: ManageLotIcon,
+          // },
+          // {
+          //   title: "Home Design",
+          //   url: `/${identifier}/coming-soon?page=manage_home_design`,
+          //   icon: ManageHomeDesignIcon,
+          // },
+          // {
+          //   title: "Reports",
+          //   url: `/${identifier}/coming-soon?page=reports`,
+          //   icon: ReportsIcon,
+          // },
+          // {
+          //   title: "Sites",
+          //   url: `/${identifier}/coming-soon?page=sites`,
+          //   icon: SiteIcon,
+          // },
+          // {
+          //   title: "Email Marketing",
+          //   url: `/${identifier}/coming-soon?page=email_marketing`,
+          //   icon: EmailMarketingIcon,
+          // },
+          // {
+          //   title: "Email Management",
+          //   url: `/${identifier}/coming-soon?page=email_management`,
+          //   icon: EmailManagementIcon,
+          // },
           {
             title: 'Settings',
             icon: SettingsIcon,

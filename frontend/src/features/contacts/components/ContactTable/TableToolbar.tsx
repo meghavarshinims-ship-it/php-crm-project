@@ -1,7 +1,7 @@
 import { MultiSelectDropdown } from './TableToolbar/MultiSelectDropdown'
 import { SingleSelectDropdown } from './TableToolbar/SingleSelectDropdown'
 import { Button } from '@/components/ui/button'
-import MultiSelect from './TableToolbar/HomeFilter'
+// import MultiSelect from './TableToolbar/HomeFilter'
 import { FilterBlock } from './TableToolbar/ContactFilter'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useNavigate } from '@tanstack/react-router'
@@ -11,14 +11,14 @@ import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog from './dialogs/ExportImportDialog'
-import { createTag, getPriorities, getRealtors, getTags } from '@/api/contact'
+import { createTag, getPriorities, /*getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from 'sonner';
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const [ openTags, setOpenTags ] = useState(false)
     const [ openDelete, setOpenDelete ] = useState(false)
-    const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
+    // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
     const [ priorities, setPriorities ] = useState<{ label: string; value: number | string }[]>([])
     const [ openImportExport, setOpenImportExport ] = useState(false)
     const [ mode, setMode ] = useState('add')
@@ -32,10 +32,10 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         navigate({ to: `/${identifier}/contacts/addContact` })
     }
 
-    type Realtor = {
-        name: string
-        id: number
-    }
+    // type Realtor = {
+    //     name: string
+    //     id: number
+    // }
     type Priority = string
 
     const changeStatusOptions = [
@@ -70,14 +70,14 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         clearAllFilters,
         setClearAllFilters
     }
-    const prepareRealtorData = (data: Realtor[]) => {
-        return data.map((realtor: Realtor) => {
-            return {
-                label: realtor.name,
-                value: realtor.id
-            }
-        })
-    }
+    // const prepareRealtorData = (data: Realtor[]) => {
+    //     return data.map((realtor: Realtor) => {
+    //         return {
+    //             label: realtor.name,
+    //             value: realtor.id
+    //         }
+    //     })
+    // }
     const preparePrioritiesData = (data: Priority[]) => {
         return data.map((priority: Priority) => {
             const value = priority.split('-')[0] + ' - ' + priority.split('-')[1]
@@ -89,13 +89,13 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }
     useEffect(() => {
       const fetchDropdownData = async () => {
-        const realtors = await getRealtors()
+        // const realtors = await getRealtors()
         const priorities = await getPriorities()
         const tags = await getTags()
-        if (realtors.length > 0) {
-            const prepared = prepareRealtorData(realtors)
-            setRealtors(prepared)
-        }
+        // if (realtors.length > 0) {
+        //     const prepared = prepareRealtorData(realtors)
+        //     setRealtors(prepared)
+        // }
         if (priorities.length > 0) {
             const prepared = preparePrioritiesData(priorities)
             setPriorities(prepared)
@@ -130,7 +130,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
                 <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj}/>
                 <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj}/>
-                <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/>
+                {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                 <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj}/>
                 <Button
                     variant="ghost"
@@ -203,7 +203,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     </svg>
                 </Button>
 
-                <MultiSelect />
+                {/* <MultiSelect /> */}
 
                 <FilterBlock />
                 <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} tagsData={tags} />

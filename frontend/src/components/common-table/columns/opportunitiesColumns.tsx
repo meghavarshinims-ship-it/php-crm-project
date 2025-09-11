@@ -96,7 +96,7 @@ export const getOpportunitiesColumns = ({
                                 {contact?.first_name?.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="font-semibold text-[#64676E]">{opportunity?.contact.first_name}</div>
+                        <div className="font-semibold text-[#64676E]">{opportunity?.contact?.first_name}</div>
                     </div>
                 )
             },
@@ -251,7 +251,8 @@ export const getPipelineColumns = ({
     selectedRows,
     toggleRow,
     allSelected,
-    toggleSelectAll
+    toggleSelectAll,
+    refreshData
 }: any): ColumnDef<Pipeline>[] => [
         {
             accessorKey: 'Name',
@@ -328,6 +329,7 @@ export const getPipelineColumns = ({
                                     className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-blue-600 transition-colors'
                                 />
                             }
+                            refreshData={refreshData}
                         />
                         <Trash2
                             className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
@@ -339,6 +341,7 @@ export const getPipelineColumns = ({
                             pipeline={selectedPipelineToDelete}
                             onDeleteSuccess={() => {
                                 setIsDeleteDialogOpen(false);
+                                refreshData();
                             }}
                         />
                     </div>

@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 
 
-const NotesModel = ({ contact_id, refreshData }: { contact_id: number, refreshData: () => void }) => {
+const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
 
@@ -22,7 +22,7 @@ const NotesModel = ({ contact_id, refreshData }: { contact_id: number, refreshDa
         const note = textRef.current?.textContent || ''
         setLoading(true)
         try {
-            await addNotes({ contact_id, note })
+            await addNotes({ contact_id, note, opportunity_id: opportunityId })
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -69,10 +69,11 @@ const NotesModel = ({ contact_id, refreshData }: { contact_id: number, refreshDa
 type TaskModelProps = {
     contact_id: number;
     profileData: any;
-    refreshData: () => void
+    refreshData: () => void;
+    opportunityId: any;
 };
 
-const TaskModel = ({ profileData, contact_id, refreshData }: TaskModelProps) => {
+const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
@@ -91,10 +92,28 @@ const TaskModel = ({ profileData, contact_id, refreshData }: TaskModelProps) => 
         }
         const note = textRef.current?.textContent || ''
         setLoading(true)
+        if (taskReq.start_date && taskReq.due_date) {
+            if (new Date(taskReq.start_date) > new Date(taskReq.due_date)) {
+                toast.error("Start date cannot be later than Due date", { duration: 3000 })
+                setLoading(false)
+                return
+            }
+            if (new Date(taskReq.start_date) < new Date()) {
+                toast.error("Start date cannot be earlier than current date", { duration: 3000 })
+                setLoading(false)
+                return
+
+            }
+        } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
+            toast.error("Please select start date and due date", { duration: 3000 })
+            setLoading(false)
+            return
+        }
         try {
             await addTask({
                 title: taskReq.title,
                 contact_id,
+                opportunity_id: opportunityId,
                 description: note,
                 start_date: taskReq.start_date,
                 due_date: taskReq.due_date
@@ -151,7 +170,10 @@ const TaskModel = ({ profileData, contact_id, refreshData }: TaskModelProps) => 
                     <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
                         <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                             <PopoverTrigger asChild>
-                                <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                                <div className="flex items-center gap-2">
+                                    <p className="text-xs text-gray-500">Start Date</p>
+                                    <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                                </div>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                                 <Calendar
@@ -168,7 +190,10 @@ const TaskModel = ({ profileData, contact_id, refreshData }: TaskModelProps) => 
                     </div>
                     <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
                         <PopoverTrigger asChild>
-                            <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
+                            <div className="flex items-center gap-2">
+                                <p className="text-xs text-gray-500">Due Date</p>
+                                <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
+                            </div>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                             <Calendar
@@ -218,7 +243,7 @@ type RequestMailPayload = {
     body: string,
     attachments: string[]
 }
-const EmailModel = ({ contact_id, refreshData }: { contact_id: number, refreshData: () => void }) => {
+const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -268,6 +293,7 @@ const EmailModel = ({ contact_id, refreshData }: { contact_id: number, refreshDa
         let cleanedEmailObj = {
             ...requestEmailObj,
             contact_id,
+            opportunity_id: opportunityId,
             body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
             attachments: [...attachedFileData], // this is an array of File objects
         };
@@ -295,6 +321,7 @@ const EmailModel = ({ contact_id, refreshData }: { contact_id: number, refreshDa
         formData.append("subject", cleanedEmailObj.subject);
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
+        formData.append("opportunity_id", String(cleanedEmailObj.opportunity_id));
 
         // Append files (attachments[])
         if (cleanedEmailObj.attachments?.length) {
@@ -386,12 +413,12 @@ const EmailModel = ({ contact_id, refreshData }: { contact_id: number, refreshDa
 
 const CreationModel = ({ mode, profileData, refreshData }: any) => {
 
-    const { contact_id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
+    const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
     return (
         <Card>
-            {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} />}
-            {mode === "tasks" && <TaskModel  profileData={profileData} contact_id={contact_id} refreshData={refreshData} />}
-            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} />}
+            {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
         </Card>
     )
 }

@@ -16,12 +16,13 @@ import {
     TableCell,
     TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination } from './pagination/DataTablePagination'
+// import { DataTablePagination } from './pagination/DataTablePagination'
 import { Button } from '../ui/button'
 import { useContactStore } from '@/stores/contactStore'
 import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
 import { useRouter } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
+import { DataTableNewPagination } from './pagination/DataTableNewPagination'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
@@ -140,7 +141,8 @@ export function CommonTable<TData extends RowData>({
                     </TableBody>
                 </Table>
             </div>
-            <DataTablePagination table={table} children={<CustomFooter />} />
+            {/* <DataTablePagination table={table} children={<CustomFooter />} /> */}
+            <DataTableNewPagination table={table} children={<CustomFooter />} />
             {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id === "Opportunity Name" && <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />}
         </div>
     )

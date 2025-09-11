@@ -13,6 +13,7 @@ export interface FileItem {
   dimensions?: string
   thumbnail: string
   updatedOn?: string
+  url?: string
 }
 
 export interface FileManagerProps {
@@ -44,6 +45,7 @@ export interface DriveItem {
   url: string | null
   webViewLink: string | null
   thumbnailLink: string | null
+  asset_count?: number
 }
 
 export interface DriveResponse {
@@ -54,4 +56,18 @@ export interface DriveResponse {
   nextPageToken: string | null
   page: number
   per_page: number
+}
+
+export interface TrashFile {
+  id: string
+  name: string
+  mimetype: string
+  size: string | null
+  modifiedTime: string
+}
+
+export interface TrashFilesResponse {
+  data: TrashFile[]
+  total: number
+  nextPageToken: string | null
 }
