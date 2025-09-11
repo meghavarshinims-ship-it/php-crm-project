@@ -83,6 +83,65 @@ class WhatsAppTemplateService
     }
 
     /**
+     * Edit/Update template in WhatsApp Cloud API
+     */
+    public function editTemplate(string $templateId, array $templateData): array
+    {
+        $url = "{$this->baseUrl}/{$templateId}";
+    
+        $payload = [
+            'name' => $templateData['name'],
+            'language' => $templateData['language'],
+            'category' => $templateData['category'],
+            'components' => $templateData['components']
+        ];
+    
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->post($url, $payload); 
+    
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                Log::info('WhatsApp template updated successfully', [
+                    'template_id' => $templateId,
+                    'whatsapp_response' => $data
+                ]);
+    
+                return [
+                    'success' => true,
+                    'data' => $data,
+                    'message' => 'Template updated and resubmitted for approval'
+                ];
+            }
+    
+            Log::error('Failed to update WhatsApp template', [
+                'template_id' => $templateId,
+                'response' => $response->json(),
+                'status' => $response->status()
+            ]);
+    
+            return [
+                'success' => false,
+                'message' => 'Failed to update template on Facebook',
+                'error' => $response->json()
+            ];
+    
+        } catch (\Exception $e) {
+            Log::error('Error updating WhatsApp template', [
+                'error' => $e->getMessage(),
+                'template_id' => $templateId
+            ]);
+    
+            return [
+                'success' => false,
+                'message' => 'An error occurred while updating template on Facebook',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
      * Get template status from WhatsApp Cloud API
      */
     public function getTemplateStatus(string $templateId): array
