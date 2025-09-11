@@ -1,3 +1,4 @@
+import { NoFilesIcon } from '@/components/icons/custom-icons'
 import { FileItem } from '../types'
 import { FileCard } from './file-card'
 import { FilesTable } from './files-table'
@@ -23,6 +24,13 @@ export const FilesSection = ({
           <FileCard key={file.id} file={file} onSelect={onFileSelect} />
         ))}
       </div>
+
+      {files.length === 0 && (
+        <div className='flex w-full flex-col items-center justify-center'>
+          <NoFilesIcon size={200} />
+          <p className='text-center text-gray-500'>No files found.</p>
+        </div>
+      )}
     </section>
   )
 }

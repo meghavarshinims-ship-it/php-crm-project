@@ -1,8 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { on } from 'events'
-import { MoreVertical, FileVideo, FileImage, File } from 'lucide-react'
+import {
+  Download,
+  File,
+  FileImage,
+  FileVideo,
+  MoreVertical,
+  PencilLine,
+  Trash2,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -12,6 +20,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import {
   Table,
   TableBody,
   TableCell,
@@ -19,8 +32,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useMediaStorage } from '../context/media-storage-context'
+import { useDeleteFile } from '../hooks/useDeleteFile'
+import { useRenameFile } from '../hooks/useRenameFile'
 import { FileItem } from '../types'
 import { FilePreviewModal } from './file-preview'
+import { RenameDialog } from './rename-dialog'
 
 type Props = {
   files: FileItem[]
@@ -95,10 +112,19 @@ const FileIcon = ({
 }
 
 export function FilesTable({ files }: Props) {
+  const { handleDownloadFile } = useMediaStorage()
+
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const [selectAll, setSelectAll] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
+
+  const [isRenameOpen, setIsRenameOpen] = useState(false)
+  const [isLoading, setLoading] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<FileItem | null>(null)
+
+  const { mutateAsync: rename } = useRenameFile()
+  const { mutateAsync: deleteFile } = useDeleteFile()
 
   const handleSelectAll = (checked: boolean) => {
     setSelectAll(checked)
@@ -121,6 +147,24 @@ export function FilesTable({ files }: Props) {
   const handleFilePreview = (file: FileItem) => {
     setPreviewFile(file)
     setIsPreviewOpen(true)
+  }
+
+  const handleRename = async (newName: string) => {
+    if (!selectedFile) return
+    try {
+      setLoading(true)
+      await rename({ id: selectedFile.id, name: newName })
+      setIsRenameOpen(false)
+      toast.success('File renamed successfully!', { duration: 3000 })
+    } catch (error) {
+      console.log('Rename error:', error)
+      toast.error('Failed to rename file. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      setLoading(false)
+      setSelectedFile(null)
+    }
   }
 
   return (
@@ -157,54 +201,18 @@ export function FilesTable({ files }: Props) {
           </TableHeader>
           <TableBody>
             {files.map((file, index) => (
-              <TableRow
+              <FileRow
                 key={file.id}
-                className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}
-              >
-                <TableCell>
-                  <Checkbox
-                    checked={selectedFiles.includes(file.id)}
-                    onCheckedChange={(checked) =>
-                      handleSelectFile(file.id, checked as boolean)
-                    }
-                  />
-                </TableCell>
-                <TableCell>
-                  <div className='flex items-center gap-3'>
-                    <FileIcon type={file.type} thumbnail={file.thumbnail} />
-                    <button
-                      onClick={() => handleFilePreview(file)}
-                      className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
-                    >
-                      {file.name}
-                    </button>
-                  </div>
-                </TableCell>
-                <TableCell className='text-gray-600'>
-                  {file.updatedOn}
-                </TableCell>
-                <TableCell className='text-gray-600'>{file.size}</TableCell>
-                <TableCell className='text-gray-600'>
-                  {file.dimensions || '-'}
-                </TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant='ghost' size='sm' className='h-8 w-8 p-0'>
-                        <MoreVertical className='h-4 w-4' />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align='end'>
-                      <DropdownMenuItem>Download</DropdownMenuItem>
-                      <DropdownMenuItem>Rename</DropdownMenuItem>
-                      <DropdownMenuItem>Share</DropdownMenuItem>
-                      <DropdownMenuItem className='text-red-600'>
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
+                file={file}
+                index={index}
+                selectedFiles={selectedFiles}
+                handleSelectFile={handleSelectFile}
+                handleFilePreview={handleFilePreview}
+                setSelectedFile={setSelectedFile}
+                setIsRenameOpen={setIsRenameOpen}
+                handleDownloadFile={handleDownloadFile}
+                deleteFile={deleteFile}
+              />
             ))}
           </TableBody>
         </Table>
@@ -261,6 +269,132 @@ export function FilesTable({ files }: Props) {
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
       />
+      {!!selectedFile && (
+        <RenameDialog
+          open={isRenameOpen}
+          onOpenChange={setIsRenameOpen}
+          currentFileName={selectedFile.name}
+          onRename={handleRename}
+          isLoading={isLoading}
+        />
+      )}
     </div>
   )
+}
+
+interface FileRowProps {
+  file: FileItem
+  index: number
+  selectedFiles: string[]
+  handleSelectFile: (id: string, checked: boolean) => void
+  handleFilePreview: (file: FileItem) => void
+  setSelectedFile: (file: FileItem) => void
+  setIsRenameOpen: (open: boolean) => void
+  handleDownloadFile: (id: string, name: string) => Promise<void>
+  deleteFile: (id: string) => Promise<void>
+}
+
+export function FileRow({
+  file,
+  index,
+  selectedFiles,
+  handleSelectFile,
+  handleFilePreview,
+  setSelectedFile,
+  setIsRenameOpen,
+  handleDownloadFile,
+  deleteFile,
+}: FileRowProps) {
+  const [actionsOpen, setActionsOpen] = useState(false)
+
+  return (
+    <TableRow className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
+      <TableCell>
+        <Checkbox
+          checked={selectedFiles.includes(file.id)}
+          onCheckedChange={(checked) =>
+            handleSelectFile(file.id, checked as boolean)
+          }
+        />
+      </TableCell>
+      <TableCell>
+        <div className='flex items-center gap-3'>
+          {/* Assuming FileIcon is typed properly elsewhere */}
+          <FileIcon type={file.type} thumbnail={file.thumbnail} />
+          <button
+            onClick={() => handleFilePreview(file)}
+            className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+          >
+            {file.name}
+          </button>
+        </div>
+      </TableCell>
+      <TableCell className='text-gray-600'>{file.updatedOn}</TableCell>
+      <TableCell className='text-gray-600'>{file.size}</TableCell>
+      <TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>
+      <TableCell>
+        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+          <PopoverTrigger asChild>
+            <Button variant='ghost' size='sm' className='h-8 w-8 p-0'>
+              <MoreVertical className='h-4 w-4' />
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent align='end' side='bottom' className='w-40 p-0'>
+            <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={() => {
+                setSelectedFile(file)
+                setIsRenameOpen(true)
+              }}
+            >
+              <PencilLine className='h-4 w-4' />
+              Rename
+            </button>
+            <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={async () => {
+                setActionsOpen(false)
+                await handleDownloadFile(file.id, file.name)
+              }}
+            >
+              <Download className='h-4 w-4' />
+              Download
+            </button>
+            <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={async () => {
+                try {
+                  await deleteFile(file.id)
+                  toast.success('File moved to trash', { duration: 3000 })
+                } catch (err) {
+                  console.error(err)
+                  toast.error('Failed to move file to trash', {
+                    duration: 3000,
+                  })
+                } finally {
+                  setActionsOpen(false)
+                }
+              }}
+            >
+              <Trash2 className='h-4 w-4' />
+              Move to trash
+            </button>
+          </PopoverContent>
+        </Popover>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+interface FileRowProps {
+  file: FileItem
+  index: number
+  selectedFiles: string[]
+  handleSelectFile: (id: string, checked: boolean) => void
+  handleFilePreview: (file: FileItem) => void
+  setSelectedFile: (file: FileItem) => void
+  setIsRenameOpen: (open: boolean) => void
+  handleDownloadFile: (id: string, name: string) => Promise<void>
+  deleteFile: (id: string) => Promise<void>
 }

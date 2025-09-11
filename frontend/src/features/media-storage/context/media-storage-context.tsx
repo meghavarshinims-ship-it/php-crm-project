@@ -6,9 +6,13 @@ import {
   useEffect,
 } from 'react'
 import { useRouter, useSearch } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
+import { useDownloadFile } from '../hooks/useDownload'
 import { useDriveStatus } from '../hooks/useDriveStatus'
 import { useListFiles } from '../hooks/useListFiles'
+import { useUploadFile } from '../hooks/useUploadFile'
 
 type ViewMode = 'grid' | 'list'
 
@@ -22,10 +26,15 @@ interface MediaStorageContextValue {
   sortBy: string
   viewMode: ViewMode
 
+  isLoading?: boolean
+
   onSearch: (query: string) => void
   handleSort: (value: string) => void
   handleChangeViewMode: (mode: ViewMode) => void
   handleChangeDrive: (value: string) => void
+  handleCreateFolder: (name: string) => Promise<void>
+  handleUploadFiles: (files: FileList) => Promise<void>
+  handleDownloadFile: (id: string, fileName: string) => Promise<void>
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
@@ -40,6 +49,12 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   // --- API State via React Query ---
   const driveStatus = useDriveStatus()
+  const { mutateAsync: createFolder, isPending: loadingCreateFolder } =
+    useCreateFolder()
+  const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
+  const { mutateAsync: download, isPending: loadingDownload } =
+    useDownloadFile()
+
   const files = useListFiles(queryParams)
 
   // --- UI State ---
@@ -70,6 +85,49 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     console.log(value)
   }
 
+  const handleCreateFolder = async (name: string) => {
+    try {
+      await createFolder({
+        name,
+        parentId: queryParams.folder ?? 'root',
+      })
+      toast.success('Folder created successfully!', { duration: 3000 })
+    } catch (error) {
+      toast.error('Failed to create folder. Please try again.', {
+        duration: 3000,
+      })
+    }
+  }
+
+  const handleUploadFiles = async (files: FileList) => {
+    for (const file of files) {
+      try {
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('parent_id', queryParams.folder ?? 'root')
+        await upload(formData)
+        toast.success(`${file.name} uploaded successfully!`, { duration: 3000 })
+      } catch (error) {
+        toast.error(`Error while uploading file ${file.name}`, {
+          duration: 3000,
+        })
+      }
+    }
+  }
+
+  const handleDownloadFile = async (id: string, fileName: string) => {
+    try {
+      toast.success(`Downloading "${fileName}"...`, { duration: 3000 })
+      await download({
+        id,
+        name: fileName,
+      })
+      toast.success(`File downloaded successfully!`, { duration: 3000 })
+    } catch (error) {
+      toast.error(`Error while downloading file`, { duration: 3000 })
+    }
+  }
+
   const value: MediaStorageContextValue = {
     // API
     driveStatus: driveStatus,
@@ -79,10 +137,14 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     search,
     sortBy,
     viewMode,
+    isLoading: loadingCreateFolder || uploadingFile || loadingDownload,
     onSearch,
     handleSort,
     handleChangeViewMode,
     handleChangeDrive,
+    handleCreateFolder,
+    handleUploadFiles,
+    handleDownloadFile,
   }
 
   return (
