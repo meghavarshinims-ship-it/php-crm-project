@@ -1913,7 +1913,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                 //         )}
                                 //     </SelectContent>
                                 // </Select>
-                               <EmployeeSelectPopover employees={employees} field={field} />
+                                <EmployeeSelectPopover employees={employees} field={field} />
                             )}
                         />
                     </div>

@@ -1,5 +1,5 @@
-import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
+import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import ContactTable from './components/ContactTable'
 
@@ -11,8 +11,5 @@ export default function Contacts() {
           <ContactTable/>
         </Main>
     </EmployeesProvider>
-    
   )
 }
-
-

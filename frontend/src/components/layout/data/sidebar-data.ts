@@ -1,7 +1,5 @@
 import { Command } from 'lucide-react'
-
-
-import { type SidebarData } from '../types'
+import { useAuth } from '@/context/AuthContext'
 import {
   AddEmployeeIcon,
   // CalendarIcon,
@@ -20,9 +18,9 @@ import {
   ContactIcon,
   // ContactDetailsIcon,
   // SiteIcon,
+  MediaStorageIcon,
 } from '@/components/icons/custom-icons'
-import { useAuth } from '@/context/AuthContext'
-
+import { type SidebarData } from '../types'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user } = useAuth()
@@ -37,14 +35,14 @@ export function getSidebarData(identifier: any): SidebarData {
         name: 'Arches CRM',
         logo: Command,
         plan: 'Vite + ShadcnUI',
-      }
+      },
     ],
     navGroups: [
       {
         title: 'General',
         items: [
           {
-            title: "Dashboard",
+            title: 'Dashboard',
             url: `/${identifier}/`,
             icon: DashboardIcon,
           },
@@ -59,7 +57,12 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: CalendarIcon,
           // },
           {
-            title: "Contact",
+            title: 'Media Storage',
+            url: `/${identifier}/media-storage`,
+            icon: MediaStorageIcon,
+          },
+          {
+            title: 'Contact',
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
           },
@@ -130,17 +133,18 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: EmailManagementIcon,
           // },
           {
-            title: "Settings",
+            title: 'Settings',
             icon: SettingsIcon,
             items: [
-              ...(user?.role === "super_admin" || user?.role?.name === "Super Administrator"
+              ...(user?.role === 'super_admin' ||
+              user?.role?.name === 'Super Administrator'
                 ? [
-                  {
-                    title: "Business Profile",
-                    url: `/${identifier}/business-profile`,
-                    icon: AddEmployeeIcon,
-                  },
-                ]
+                    {
+                      title: 'Business Profile',
+                      url: `/${identifier}/business-profile`,
+                      icon: AddEmployeeIcon,
+                    },
+                  ]
                 : []),
             ],
           },

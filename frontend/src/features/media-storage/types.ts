@@ -1,0 +1,73 @@
+export interface Folder {
+  id: string
+  name: string
+  assetCount: number
+}
+
+export interface FileItem {
+  id: string
+  name: string
+  type: 'Video' | 'Image' | 'Document' | 'Audio'
+  format: string
+  size: string
+  dimensions?: string
+  thumbnail: string
+  updatedOn?: string
+  url?: string
+}
+
+export interface FileManagerProps {
+  folders?: Folder[]
+  files?: FileItem[]
+  onSearch?: (query: string) => void
+  onSort?: (sortBy: string) => void
+  onAddFile?: () => void
+  onAddFolder?: () => void
+  onDeleteSelected?: () => void
+  onFileSelect?: (file: FileItem) => void
+  onFolderSelect?: (folder: Folder) => void
+}
+
+export type ViewMode = 'grid' | 'list'
+
+export type DriveStatusResponse = {
+  connected: boolean
+  provider: string
+}
+
+export interface DriveItem {
+  type: 'dir' | 'file'
+  path: string
+  name: string
+  size: number | null
+  timestamp: string // ISO date string
+  mimetype: string | null
+  url: string | null
+  webViewLink: string | null
+  thumbnailLink: string | null
+  asset_count?: number
+}
+
+export interface DriveResponse {
+  data: DriveItem[]
+  total: number
+  total_files: number
+  total_folders: number
+  nextPageToken: string | null
+  page: number
+  per_page: number
+}
+
+export interface TrashFile {
+  id: string
+  name: string
+  mimetype: string
+  size: string | null
+  modifiedTime: string
+}
+
+export interface TrashFilesResponse {
+  data: TrashFile[]
+  total: number
+  nextPageToken: string | null
+}

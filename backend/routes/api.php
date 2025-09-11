@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
+use App\Http\Controllers\Api\EmployeesExportController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -62,6 +63,8 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+
+
 
 
 
@@ -94,7 +97,8 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
-
+        Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
+        Route::post("export-employees", EmployeesExportController::class);
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
@@ -446,7 +450,6 @@ Route::prefix('v1')->group(function () {
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
-        Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
         
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
@@ -459,6 +462,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/drive-trash', [GoogleDriveController::class, 'listTrash']);
         Route::post('/drive-restore/{id}', [GoogleDriveController::class, 'restore']);
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
+        Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
+        Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
 
         Route::middleware('permission:whatsapp.create')->group(function () {
             Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
@@ -480,6 +485,8 @@ Route::prefix('v1')->group(function () {
         
     });
 });
+
+Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);

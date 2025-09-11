@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Constants\Pagination;
 use App\Constants\Role;
+use App\Models\Tenant\Language;
 
 class EmployeeService
 {
@@ -62,6 +63,7 @@ class EmployeeService
             $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
             $data['role_id'] = $role->id;
             $data['permission'] = json_encode($role->permission);
+            $data["language_id"] = Language::first()->id;
 
             $employee = Employee::create($data);
 
@@ -75,21 +77,23 @@ class EmployeeService
 
             // Send welcome email
             $user = User::where('email', $email)->first();
+            if($user){
+                 $company = $user->company;
 
-            $company = $user->company;
+                $companyObj = new \stdClass();
+                $companyObj->id = $company->id;
+                $companyObj->name = $company->name;
+                $companyObj->companyUrl = $company->identifierUrl;
 
-            $companyObj = new \stdClass();
-            $companyObj->id = $company->id;
-            $companyObj->name = $company->name;
-            $companyObj->companyUrl = $company->identifierUrl;
+                $employeeObj = new \stdClass();
+                $employeeObj->id = $employee->id;
+                $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
+                $employeeObj->username = $employee->username;
+                $employeeObj->email = $employee->work_email;
 
-            $employeeObj = new \stdClass();
-            $employeeObj->id = $employee->id;
-            $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
-            $employeeObj->username = $employee->username;
-            $employeeObj->email = $employee->work_email;
-
-            SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
+                SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
+            }
+            
 
             return $employee->load(["calendar","language",'role','country','city','state']);
         });
@@ -138,4 +142,21 @@ class EmployeeService
         $employee->is_active = 0;
         $employee->save();
     }
+
+    /**
+     * Search employees by name or email.
+    */
+    public function searchEmployees(Request $request)
+    {
+        $query = $request->get('q', '');
+
+        return Employee::with(['role', 'city', 'state', 'country'])
+            ->where(function ($q) use ($query) {
+                $q->where('first_name', 'LIKE', "%{$query}%")
+                ->orWhere('last_name', 'LIKE', "%{$query}%")
+                ->orWhere('work_email', 'LIKE', "%{$query}%");
+            })
+            ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
+    }
+
 }

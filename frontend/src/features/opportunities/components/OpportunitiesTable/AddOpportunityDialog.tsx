@@ -17,8 +17,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { AlertCircle, ChevronDown } from "lucide-react"
-import { useEffect, useState } from "react"
+import { AlertCircle, ChevronDown, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -122,6 +122,119 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([]);
+    const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false);
+    const contactInputRef = useRef<HTMLInputElement>(null);
+    const contactDropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (contactDropdownRef.current && !contactDropdownRef.current.contains(event.target as Node)) {
+                setIsContactDropdownOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const handleContactNameChange = (value: string) => {
+        setFormData(prev => ({
+            ...prev,
+            contact_name: value,
+            contact_id: ""
+        }));
+
+        if (contact && contact.length > 0) {
+            const filtered = contact.filter(c => {
+                if (!c.first_name && !c.last_name) return false;
+                const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim();
+                return fullName.toLowerCase().includes(value.toLowerCase().trim());
+            });
+            setContactSuggestions(filtered);
+        } else {
+            setContactSuggestions([]);
+        }
+
+        setIsContactDropdownOpen(true);
+        validateField("contact_name", value);
+    };
+
+    const handleSelectContact = async (contact: Contact) => {
+        const fullName = `${contact.first_name} ${contact.last_name}`;
+        setFormData((prev) => ({
+            ...prev,
+            contact_name: fullName,
+            contact_id: contact.id.toString(),
+        }));
+        setContactSuggestions([]);
+        setIsContactDropdownOpen(false);
+
+        try {
+            const contactDetails = await getContactById(contact.id);
+            if (contactDetails) {
+                setFormData((prev) => ({
+                    ...prev,
+                    email: contactDetails.email || "",
+                    phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
+                    tags: contact.tags.map(t => t.id),
+                }));
+                validateField("email", contactDetails.email || "");
+                validateField("phone_no", contactDetails.phone_no || "");
+            }
+        } catch (error) {
+            console.error("Failed to fetch contact details:", error);
+            toast.error("Failed to fetch contact details.");
+        }
+    };
+
+    const handleContactInputFocus = () => {
+        setIsContactDropdownOpen(true);
+
+        if (!contact || contact.length === 0) {
+            setContactSuggestions([]);
+            return;
+        }
+
+        if (formData.contact_name.trim() !== "") {
+            const filtered = contact.filter(c => {
+                if (!c.first_name && !c.last_name) return false;
+                const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim();
+                return fullName.toLowerCase().includes(formData.contact_name.toLowerCase().trim());
+            });
+            setContactSuggestions(filtered);
+        } else {
+            setContactSuggestions(contact);
+        }
+    };
+
+
+    const handleContactInputBlur = () => {
+        setTimeout(() => {
+            if (!contactDropdownRef.current?.contains(document.activeElement)) {
+                setIsContactDropdownOpen(false);
+            }
+        }, 150);
+    };
+
+    const clearContactSelection = () => {
+        setFormData(prev => ({
+            ...prev,
+            contact_name: '',
+            contact_id: '',
+            email: '',
+            phone_no: ''
+        }));
+        setContactSuggestions([]);
+        setIsContactDropdownOpen(false);
+        contactInputRef.current?.focus();
+    };
+
+    const toggleContactDropdown = () => {
+        if (!isContactDropdownOpen) {
+            setContactSuggestions(contact);
+        }
+        setIsContactDropdownOpen(!isContactDropdownOpen);
+    };
 
     const formatPhoneNumber = (value: string): string => {
         const cleaned = value.replace(/\D/g, '').slice(0, 10)
@@ -195,44 +308,43 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         validateField(field, cleanValue)
     }
 
-    const handleContactNameChange = (value: string) => {
-        setFormData(prev => ({
-            ...prev,
-            contact_name: value,
-            contact_id: ""
-        }));
+    // const handleContactNameChange = (value: string) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         contact_name: value,
+    //         contact_id: ""
+    //     }));
 
-        const filtered = contact.filter(c =>
-            `${c.first_name} ${c.last_name}`.toLowerCase().includes(value.toLowerCase())
-        );
-        setContactSuggestions(filtered);
-        validateField("contact_name", value);
-    };
-    const handleSelectContact = async (contact: Contact) => {
-        setFormData((prev) => ({
-            ...prev,
-            contact_name: `${contact.first_name} ${contact.last_name}`,
-            contact_id: contact.id.toString(),
-        }));
-        setContactSuggestions([]);
+    //     const filtered = contact.filter(c =>
+    //         `${c.first_name} ${c.last_name}`.toLowerCase().includes(value.toLowerCase())
+    //     );
+    //     setContactSuggestions(filtered);
+    //     validateField("contact_name", value);
+    // };
+    // const handleSelectContact = async (contact: Contact) => {
+    //     setFormData((prev) => ({
+    //         ...prev,
+    //         contact_name: `${contact.first_name} ${contact.last_name}`,
+    //         contact_id: contact.id.toString(),
+    //     }));
+    //     setContactSuggestions([]);
 
-        try {
-            const contactDetails = await getContactById(contact.id);
-            if (contactDetails) {
-                setFormData((prev) => ({
-                    ...prev,
-                    email: contactDetails.email || "",
-                    phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
-                    tags: contact.tags.map(t => t.id),
-                }));
-                validateField("email", contactDetails.email || "");
-                validateField("phone_no", contactDetails.phone_no || "");
-            }
-        } catch (error) {
-            console.error("Failed to fetch contact details:", error);
-            toast.error("Failed to fetch contact details.");
-        }
-    };
+    //     try {
+    //         const contactDetails = await getContactById(contact.id);
+    //         if (contactDetails) {
+    //             setFormData((prev) => ({
+    //                 ...prev,
+    //                 email: contactDetails.email || "",
+    //                 phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
+    //             }));
+    //             validateField("email", contactDetails.email || "");
+    //             validateField("phone_no", contactDetails.phone_no || "");
+    //         }
+    //     } catch (error) {
+    //         console.error("Failed to fetch contact details:", error);
+    //         toast.error("Failed to fetch contact details.");
+    //     }
+    // };
 
     const handleSubmit = async () => {
         let isValid = true
@@ -333,17 +445,15 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
     useEffect(() => {
         if (stageId) {
-             setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }));
+            setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }));
         }
-        (async function(){
+        (async function () {
             if (pipeline && pipeline.id !== 0) {
                 await fetchStagesForPipeline(pipeline.id);
                 setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }));
             }
         })()
     }, [stageId, pipeline])
-   
-
 
     return (
         <Dialog
@@ -358,29 +468,29 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             <DialogTrigger asChild>
                 {type === "column" ? (
                     <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" />
-                ): (
-                <Button
-                    variant="default"
-                    size="icon"
-                    onClick={() => setIsDialogOpen(true)}
-                    className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
-                >
-                    <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
+                ) : (
+                    <Button
+                        variant="default"
+                        size="icon"
+                        onClick={() => setIsDialogOpen(true)}
+                        className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                     >
-                        <path
-                            fillRule="evenodd"
-                            clipRule="evenodd"
-                            d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
-                            fill="white"
-                        />
-                    </svg>
-                    {type === 'grid' ? 'Add Opportunity' : ''}
-                </Button>
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 14 14"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                fillRule="evenodd"
+                                clipRule="evenodd"
+                                d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
+                                fill="white"
+                            />
+                        </svg>
+                        {type === 'grid' ? 'Add Opportunity' : ''}
+                    </Button>
                 )}
             </DialogTrigger>
 
@@ -405,18 +515,49 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 Contact Details
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
+                                {/* <div className="relative space-y-2"> 
                                     <Label>
                                         Primary Contact Name
                                         <span className="text-red-500">*</span>
                                     </Label>
+                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Select contact" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                {contact.length > 0 ? (
+                                                    contact.map((contact) => (
+                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
+                                                            {contact.first_name} {contact.last_name}
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                        No data found
+                                                    </div>
+                                                )}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
                                     <Input
                                         placeholder="Enter Primary Contact Name"
                                         value={formData.contact_name}
                                         onChange={(e) => handleContactNameChange(e.target.value)}
+                                        autoComplete="off"
+                                        className="w-full" // Ensures input is full width
+                                        onFocus={() => {
+                                            if (formData.contact_name.trim() !== "") {
+                                                setContactSuggestions(
+                                                    contact.filter(c =>
+                                                        `${c.first_name} ${c.last_name}`.toLowerCase().includes(formData.contact_name.toLowerCase())
+                                                    )
+                                                );
+                                            }
+                                        }}
                                     />
                                     {contactSuggestions.length > 0 && formData.contact_name.trim() !== "" && (
-                                        <ul className="absolute z-10 bg-white border border-gray-300 rounded-md max-h-40 overflow-y-auto mt-1">
+                                        <ul className="absolute w-full bg-white border border-gray-300 rounded max-h-40 overflow-y-auto z-10 shadow-lg">
                                             {contactSuggestions.map((contact) => (
                                                 <li
                                                     key={contact.id}
@@ -426,7 +567,98 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                                     {contact.first_name} {contact.last_name}
                                                 </li>
                                             ))}
+                                            {!contactSuggestions.some(
+                                                (c) =>
+                                                    `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
+                                            ) && (
+                                                    <li className="px-3 py-2 text-sm text-gray-500">
+                                                        Add new contact: "<span className="font-semibold">{formData.contact_name}</span>"
+                                                    </li>
+                                                )}
                                         </ul>
+                                    )}
+                                    {errors.contact_name && (
+                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.contact_name}
+                                        </p>
+                                    )}
+                                </div> */}
+                                <div className="relative space-y-2" ref={contactDropdownRef}>
+                                    <Label>
+                                        Primary Contact Name
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <div className="relative">
+                                        <Input
+                                            ref={contactInputRef}
+                                            placeholder="Search or select contact"
+                                            value={formData.contact_name}
+                                            onChange={(e) => handleContactNameChange(e.target.value)}
+                                            onFocus={handleContactInputFocus}
+                                            onBlur={handleContactInputBlur}
+                                            autoComplete="off"
+                                            className="w-full pr-20"
+                                        />
+
+                                        <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                            {(formData.contact_name || formData.contact_id) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={clearContactSelection}
+                                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                                >
+                                                    <X className="w-4 h-4" />
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={toggleContactDropdown}
+                                                className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                            >
+                                                <ChevronDown className={`w-4 h-4 transition-transform ${isContactDropdownOpen ? 'rotate-180' : ''}`} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {isContactDropdownOpen && (
+                                        <div className="absolute w-full bg-white border border-gray-300 rounded max-h-40 overflow-y-auto z-50 shadow-lg">
+                                            {contactSuggestions.length > 0 ? (
+                                                <>
+                                                    {contactSuggestions.map((contactItem) => {
+                                                        const fullName = `${contactItem.first_name} ${contactItem.last_name}`;
+                                                        const isSelected = formData.contact_id === contactItem.id.toString();
+
+                                                        return (
+                                                            <div
+                                                                key={contactItem.id}
+                                                                onClick={() => handleSelectContact(contactItem)}
+                                                                className={`px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm border-l-2 ${isSelected
+                                                                    ? 'bg-blue-50 border-blue-500 text-blue-700'
+                                                                    : 'border-transparent'
+                                                                    }`}
+                                                            >
+                                                                {fullName}
+                                                            </div>
+                                                        );
+                                                    })}
+
+                                                    {formData.contact_name.trim() &&
+                                                        !contactSuggestions.some(
+                                                            (c) => `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
+                                                        ) && (
+                                                            <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
+                                                                Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
+                                                            </div>
+                                                        )}
+                                                </>
+                                            ) : (
+                                                <div className="px-3 py-2 text-sm text-gray-500">
+                                                    {formData.contact_name.trim() ? 'No contacts found' : 'No contacts available'}
+                                                </div>
+                                            )}
+                                        </div>
                                     )}
 
                                     {errors.contact_name && (
@@ -436,6 +668,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                         </p>
                                     )}
                                 </div>
+
+
                                 <div className="space-y-2">
                                     <Label>Primary Email</Label>
                                     <Input
@@ -523,7 +757,6 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             // fetchStagesForPipeline(Number(val));
                                         }}
                                         value={formData.pipline_id.toString() || ""}
-                                        // disabled={!!pipeline}
                                     >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Pipeline" />
@@ -579,9 +812,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                     <Label>Stage</Label>
                                     <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}
                                         value={formData.opportunity_stage_id || ""}
-                                        // disabled={!!stageId}
-                                        >
-                                        <SelectTrigger className="w-full">
+                                    // disabled={!!stageId}
+                                    >                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Stage" />
                                         </SelectTrigger>
                                         <SelectContent>

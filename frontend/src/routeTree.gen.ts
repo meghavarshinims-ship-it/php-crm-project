@@ -40,6 +40,7 @@ import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
+import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
@@ -54,9 +55,10 @@ import { Route as IdentifierAuthenticatedSettingsNotificationsImport } from './r
 import { Route as IdentifierAuthenticatedSettingsDisplayImport } from './routes/$identifier/_authenticated/settings/display'
 import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './routes/$identifier/_authenticated/settings/appearance'
 import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
-import { Route as IdentifierAuthenticatedEmployeesAddImport } from './routes/$identifier/_authenticated/employees/add'
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
+import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
+import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 
 // Create Virtual Routes
 
@@ -239,6 +241,13 @@ const IdentifierAuthenticatedMyProfileIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedMediaStorageIndexRoute =
+  IdentifierAuthenticatedMediaStorageIndexImport.update({
+    id: '/media-storage/',
+    path: '/media-storage/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedHelpCenterIndexRoute =
   IdentifierAuthenticatedHelpCenterIndexImport.update({
     id: '/help-center/',
@@ -335,13 +344,6 @@ const IdentifierAuthenticatedSettingsAccountRoute =
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedEmployeesAddRoute =
-  IdentifierAuthenticatedEmployeesAddImport.update({
-    id: '/employees/add',
-    path: '/employees/add',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedContactsClientDetailRoute =
   IdentifierAuthenticatedContactsClientDetailImport.update({
     id: '/contacts/clientDetail',
@@ -353,6 +355,20 @@ const IdentifierAuthenticatedContactsAddContactRoute =
   IdentifierAuthenticatedContactsAddContactImport.update({
     id: '/contacts/addContact',
     path: '/contacts/addContact',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedEmployeesEditEmployeeIdRoute =
+  IdentifierAuthenticatedEmployeesEditEmployeeIdImport.update({
+    id: '/employees/edit/$employeeId',
+    path: '/employees/edit/$employeeId',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedEmployeesAddemployeeAddRoute =
+  IdentifierAuthenticatedEmployeesAddemployeeAddImport.update({
+    id: '/employees/Addemployee/add',
+    path: '/employees/Addemployee/add',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -535,13 +551,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedContactsClientDetailImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/employees/add': {
-      id: '/$identifier/_authenticated/employees/add'
-      path: '/employees/add'
-      fullPath: '/$identifier/employees/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesAddImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/settings/account': {
       id: '/$identifier/_authenticated/settings/account'
       path: '/account'
@@ -640,6 +649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/media-storage/': {
+      id: '/$identifier/_authenticated/media-storage/'
+      path: '/media-storage'
+      fullPath: '/$identifier/media-storage'
+      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/my-profile/': {
       id: '/$identifier/_authenticated/my-profile/'
       path: '/my-profile'
@@ -673,6 +689,20 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/$identifier/users'
       preLoaderRoute: typeof IdentifierAuthenticatedUsersIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/employees/Addemployee/add': {
+      id: '/$identifier/_authenticated/employees/Addemployee/add'
+      path: '/employees/Addemployee/add'
+      fullPath: '/$identifier/employees/Addemployee/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/employees/edit/$employeeId': {
+      id: '/$identifier/_authenticated/employees/edit/$employeeId'
+      path: '/employees/edit/$employeeId'
+      fullPath: '/$identifier/employees/edit/$employeeId'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
   }
@@ -712,7 +742,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
-  IdentifierAuthenticatedEmployeesAddRoute: typeof IdentifierAuthenticatedEmployeesAddRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -720,10 +749,13 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
+  IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
 }
 
 const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
@@ -735,8 +767,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsAddContactRoute,
     IdentifierAuthenticatedContactsClientDetailRoute:
       IdentifierAuthenticatedContactsClientDetailRoute,
-    IdentifierAuthenticatedEmployeesAddRoute:
-      IdentifierAuthenticatedEmployeesAddRoute,
     IdentifierAuthenticatedBusinessProfileIndexRoute:
       IdentifierAuthenticatedBusinessProfileIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
@@ -751,6 +781,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
       IdentifierAuthenticatedHelpCenterIndexRoute,
+    IdentifierAuthenticatedMediaStorageIndexRoute:
+      IdentifierAuthenticatedMediaStorageIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
@@ -759,6 +791,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedTasksIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
       IdentifierAuthenticatedUsersIndexRoute,
+    IdentifierAuthenticatedEmployeesAddemployeeAddRoute:
+      IdentifierAuthenticatedEmployeesAddemployeeAddRoute,
+    IdentifierAuthenticatedEmployeesEditEmployeeIdRoute:
+      IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
   }
 
 const IdentifierAuthenticatedRouteRouteWithChildren =
@@ -870,7 +906,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -885,11 +920,14 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
 }
 
 export interface FileRoutesByTo {
@@ -913,7 +951,6 @@ export interface FileRoutesByTo {
   '/$identifier/503': typeof Identifiererrors503Route
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -928,11 +965,14 @@ export interface FileRoutesByTo {
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
 }
 
 export interface FileRoutesById {
@@ -962,7 +1002,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/_authenticated/employees/add': typeof IdentifierAuthenticatedEmployeesAddRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/_authenticated/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -977,11 +1016,14 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
 }
 
 export interface FileRouteTypes {
@@ -1010,7 +1052,6 @@ export interface FileRouteTypes {
     | '/$identifier/'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
-    | '/$identifier/employees/add'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
@@ -1025,11 +1066,14 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
     | '/$identifier/tasks'
     | '/$identifier/users'
+    | '/$identifier/employees/Addemployee/add'
+    | '/$identifier/employees/edit/$employeeId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1052,7 +1096,6 @@ export interface FileRouteTypes {
     | '/$identifier/503'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
-    | '/$identifier/employees/add'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
@@ -1067,11 +1110,14 @@ export interface FileRouteTypes {
     | '/$identifier/contacts'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
     | '/$identifier/tasks'
     | '/$identifier/users'
+    | '/$identifier/employees/Addemployee/add'
+    | '/$identifier/employees/edit/$employeeId'
   id:
     | '__root__'
     | '/'
@@ -1099,7 +1145,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/'
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
-    | '/$identifier/_authenticated/employees/add'
     | '/$identifier/_authenticated/settings/account'
     | '/$identifier/_authenticated/settings/appearance'
     | '/$identifier/_authenticated/settings/display'
@@ -1114,11 +1159,14 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
+    | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
+    | '/$identifier/_authenticated/employees/Addemployee/add'
+    | '/$identifier/_authenticated/employees/edit/$employeeId'
   fileRoutesById: FileRoutesById
 }
 
@@ -1189,7 +1237,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/",
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
-        "/$identifier/_authenticated/employees/add",
         "/$identifier/_authenticated/Business-Profile/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/chats/",
@@ -1197,10 +1244,13 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
+        "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/tasks/",
-        "/$identifier/_authenticated/users/"
+        "/$identifier/_authenticated/users/",
+        "/$identifier/_authenticated/employees/Addemployee/add",
+        "/$identifier/_authenticated/employees/edit/$employeeId"
       ]
     },
     "/$identifier/clerk": {
@@ -1304,10 +1354,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/contacts/clientDetail.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/employees/add": {
-      "filePath": "$identifier/_authenticated/employees/add.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/settings/account": {
       "filePath": "$identifier/_authenticated/settings/account.tsx",
       "parent": "/$identifier/_authenticated/settings"
@@ -1364,6 +1410,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/help-center/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/media-storage/": {
+      "filePath": "$identifier/_authenticated/media-storage/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/my-profile/": {
       "filePath": "$identifier/_authenticated/my-profile/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1382,6 +1432,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/users/": {
       "filePath": "$identifier/_authenticated/users/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/employees/Addemployee/add": {
+      "filePath": "$identifier/_authenticated/employees/Addemployee/add.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/employees/edit/$employeeId": {
+      "filePath": "$identifier/_authenticated/employees/edit/$employeeId.tsx",
       "parent": "/$identifier/_authenticated"
     }
   }

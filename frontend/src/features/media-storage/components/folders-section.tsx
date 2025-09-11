@@ -1,0 +1,19 @@
+import { Folder } from '../types'
+import { FolderCard } from './folder-card'
+
+export const FoldersSection = ({
+  folders,
+  onFolderSelect,
+}: {
+  folders: Folder[]
+  onFolderSelect?: (folder: Folder) => void
+}) => (
+  <section>
+    <h2 className='mb-4 text-lg font-semibold'>Folders</h2>
+    <div className='grid grid-cols-4 gap-4'>
+      {folders.map((folder) => (
+        <FolderCard key={folder.id} folder={folder} onSelect={onFolderSelect} />
+      ))}
+    </div>
+  </section>
+)

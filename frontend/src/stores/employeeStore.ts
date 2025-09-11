@@ -1,14 +1,16 @@
 import { create } from 'zustand';
 interface Employee {
-  id: number;
-  employeeId: string;
-  first_name: string;
-  last_name: string;
-  personal_email: string;
-  job_title: string;
-  city: string;
-  profile_picture?: string;
-  status?: string;
+    id: number;
+    profile_picture: string | null;
+    personal_email: string;
+    job_title: string;
+    first_name: string;
+    last_name: string;
+    employeeId: string;
+    city: string;
+    state: string;
+    country: string;
+    status: string;
 }
 interface EmployeeStore {
   employees: Employee[];

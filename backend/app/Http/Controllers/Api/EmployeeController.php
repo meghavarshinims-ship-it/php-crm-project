@@ -62,4 +62,19 @@ class EmployeeController extends Controller
             return null;
         }, ApiResponseMessage::EMPLOYEE_TERMINATED);
     }
+
+    public function search(Request $request)
+    {
+        $employees = $this->employeeService->searchEmployees($request);
+
+        if ($employees->isEmpty()) {
+            return ApiResponse::send(function () use ($employees) {
+                return [];
+            }, ApiResponseMessage::SEARCH_NOT_FOUND);
+        }
+
+        return ApiResponse::send(function () use ($employees) {
+            return  $employees;
+        }, ApiResponseMessage::SEARCH_SUCCESS);
+    }
 }
