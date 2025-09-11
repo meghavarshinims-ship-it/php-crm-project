@@ -20,7 +20,7 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-        return Employee::with(['role']) // Add other relations as needed
+        return Employee::with(["calendar","language",'role','country','city','state']) // Add other relations as needed
             ->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }

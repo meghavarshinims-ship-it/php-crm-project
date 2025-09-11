@@ -134,8 +134,11 @@ class GoogleConnectController extends Controller
                     "status" => "connected",
                     "connected_at" => now(),
                 ]);
+            } else {
+                $mediaStorage->update([
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE
+                ]);
             }
-
             
             $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
             

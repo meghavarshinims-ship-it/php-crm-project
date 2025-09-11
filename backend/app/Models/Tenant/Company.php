@@ -42,7 +42,7 @@ class Company extends Model
 
     public function masterCompany()
     {
-         return $this->belongsTo(MasterCompany::class);
+        return $this->belongsTo(MasterCompany::class, "company_id");
     }
 
     public function city()
