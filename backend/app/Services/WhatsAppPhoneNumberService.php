@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Tenant\WhatsAppPhoneNumber;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use App\Models\Tenant\Integration;
+use Illuminate\Http\Request;
+use App\Constants\Pagination;
 class WhatsAppPhoneNumberService
 {
     protected string $accessToken;
@@ -14,6 +16,8 @@ class WhatsAppPhoneNumberService
 
     public function __construct()
     {
+        // $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+        // $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
         $this->accessToken = config('services.meta.token');
         $this->businessAccountId = config('services.meta.business_account_id');
         $this->baseUrl = 'https://graph.facebook.com/v23.0';
@@ -275,5 +279,9 @@ class WhatsAppPhoneNumberService
                 'error' => $e->getMessage()
             ];
         }
+    }
+    public function listPhoneNumbers(Request $request)
+    {
+        return WhatsAppPhoneNumber::orderBy('id', 'desc')->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 }

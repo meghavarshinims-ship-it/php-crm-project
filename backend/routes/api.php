@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -51,6 +52,7 @@ use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
+use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
@@ -446,6 +448,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
             Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
             Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+            Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
             
         });
 
@@ -487,8 +490,29 @@ Route::prefix('v1')->group(function () {
             Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
         });
 
-       
+        Route::prefix('integrations/whatsapp')->group(function () {
+            Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
+            Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
+            Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
+        });
 
+       
+        // Filesentry endpoints
+        //----------------------------------
+        Route::post("filesentry-register", [FilesEntryController::class, "register"]);
+        Route::post("filesentry-login", [FilesEntryController::class, "login"]);
+        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
+        Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
+        Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);
+        Route::post("filesentry-folder", [FilesEntryController::class, "createFolder"]);
+        Route::post('/filesentry-restore/{id}', [FilesEntryController::class, 'restore']);
+        Route::post('/filesentry-upload', [FilesEntryController::class, 'upload']);
+        Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
+        Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
+        Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+
+        Route::post("check-email", CheckEmailController::class);
     });
 });
 

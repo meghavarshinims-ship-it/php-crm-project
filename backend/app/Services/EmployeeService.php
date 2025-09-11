@@ -20,7 +20,7 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-        return Employee::with(['role']) // Add other relations as needed
+        return Employee::with(["calendar","language",'role','country','city','state']) // Add other relations as needed
             ->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
@@ -154,7 +154,8 @@ class EmployeeService
             ->where(function ($q) use ($query) {
                 $q->where('first_name', 'LIKE', "%{$query}%")
                 ->orWhere('last_name', 'LIKE', "%{$query}%")
-                ->orWhere('work_email', 'LIKE', "%{$query}%");
+                ->orWhere('personal_email', 'LIKE', "%{$query}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
             })
             ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
     }

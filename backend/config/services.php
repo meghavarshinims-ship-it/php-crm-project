@@ -65,4 +65,8 @@ return [
         'client_secret' => env('GOOGLE_OAUTH_CLIENT_SECRET'),
         'redirect'      => env('GOOGLE_OAUTH_REDIRECT'),
     ],
+
+    "filesentry" => [
+        "url" => env("FILESENTRY_URL")
+    ]
 ];
