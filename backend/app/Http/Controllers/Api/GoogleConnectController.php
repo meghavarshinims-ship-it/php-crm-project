@@ -136,10 +136,10 @@ class GoogleConnectController extends Controller
                 ]);
             }
 
-            return response()->json([
-                'message' => 'Google Drive connected successfully for tenant: ' . $tenantIdentifier,
-                'tenant' => $tenantIdentifier
-            ]);
+            
+            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
+            
+            return redirect($url);
         } catch (\Exception $e) {
             \Log::error('Google OAuth callback failed: ' . $e->getMessage(), [
                 'exception' => $e,

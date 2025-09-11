@@ -77,21 +77,23 @@ class EmployeeService
 
             // Send welcome email
             $user = User::where('email', $email)->first();
+            if($user){
+                 $company = $user->company;
 
-            $company = $user->company;
+                $companyObj = new \stdClass();
+                $companyObj->id = $company->id;
+                $companyObj->name = $company->name;
+                $companyObj->companyUrl = $company->identifierUrl;
 
-            $companyObj = new \stdClass();
-            $companyObj->id = $company->id;
-            $companyObj->name = $company->name;
-            $companyObj->companyUrl = $company->identifierUrl;
+                $employeeObj = new \stdClass();
+                $employeeObj->id = $employee->id;
+                $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
+                $employeeObj->username = $employee->username;
+                $employeeObj->email = $employee->work_email;
 
-            $employeeObj = new \stdClass();
-            $employeeObj->id = $employee->id;
-            $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
-            $employeeObj->username = $employee->username;
-            $employeeObj->email = $employee->work_email;
-
-            SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
+                SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
+            }
+            
 
             return $employee->load(["calendar","language",'role','country','city','state']);
         });
