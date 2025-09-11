@@ -13,14 +13,14 @@ import BoldIcon from '@/assets/boldSymbol.svg';
 import ItalicIcon from '@/assets/italicSymbol.svg';
 import UnderlineIcon from '@/assets/underlineSymbol.svg';
 import StrikeIcon from '@/assets/strickSymbol.svg';
-import ListIcon from '@/assets/orderedListSymbol.svg';
-import ListOrderedIcon from '@/assets/unorderedListSymbol.svg';
-import LinkIcon from '@/assets/linkSymbol.svg';
-import ImageIcon from '@/assets/insertImageSymbol.svg';
+// import ListIcon from '@/assets/orderedListSymbol.svg';
+// import ListOrderedIcon from '@/assets/unorderedListSymbol.svg';
+// import LinkIcon from '@/assets/linkSymbol.svg';
+// import ImageIcon from '@/assets/insertImageSymbol.svg';
 import SmileIcon from '@/assets/emojiSymbol.svg';
 import TextColorIcon from '@/assets/colorPickerSymbol.svg';
-import CodeIcon from '@/assets/codeSymbol.svg';
-import QuoteIcon from '@/assets/quoteSymbol.svg';
+// import CodeIcon from '@/assets/codeSymbol.svg';
+// import QuoteIcon from '@/assets/quoteSymbol.svg';
 import AttachIcon from '@/assets/attachmentSymbol.svg';
 import AlignIcon from '@/assets/textAlignment.svg';
 import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, Trash2 } from 'lucide-react';
@@ -234,19 +234,19 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 </DropdownMenu>
 
                 {/* Unordered List */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertUnorderedList")}>
+                {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertUnorderedList")}>
                     <img src={ListIcon} alt="Bullet List" className="w-4 h-4" />
-                </Button>
+                </Button> */}
 
                 {/* Ordered List */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertOrderedList")}>
+                {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertOrderedList")}>
                     <img src={ListOrderedIcon} alt="Numbered List" className="w-4 h-4" />
-                </Button>
+                </Button> */}
 
                 {/* Link */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={() => setShowLinkDialog(true)}>
+                {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => setShowLinkDialog(true)}>
                     <img src={LinkIcon} alt="Link" className="w-4 h-4" />
-                </Button>
+                </Button> */}
 
                 {/* Image */}
                 {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => {
@@ -257,14 +257,14 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 }}>
                     <img src={ImageIcon} alt="Image" className="w-4 h-4" />
                 </Button> */}
-                <Button
+                {/* <Button
                     variant="ghost"
                     size="icon"
                     disabled={disabled}
                     onClick={() => setOpen(true)}
                 >
                     <img src={ImageIcon} alt="Insert" className="w-4 h-4" />
-                </Button>
+                </Button> */}
 
                 <Dialog open={open} onOpenChange={setOpen}>
                     <DialogContent className="sm:max-w-md">
@@ -321,14 +321,14 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 </Popover>
 
                 {/* Code */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "pre")}>
+                {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "pre")}>
                     <img src={CodeIcon} alt="Code" className="w-4 h-4" />
-                </Button>
+                </Button> */}
 
                 {/* Quote */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "blockquote")}>
+                {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "blockquote")}>
                     <img src={QuoteIcon} alt="Quote" className="w-4 h-4" />
-                </Button>
+                </Button> */}
             </div>
 
             <div>

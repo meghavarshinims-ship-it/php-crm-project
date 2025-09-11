@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { getContactById, getHomeRequirements, updateContactsBId } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } from '@/api/contact';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
@@ -568,6 +568,20 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     );
 };
 
+const handleVerifyEmail = async (email: string, setVerified: any) => {
+    try {
+        const response = await verifyEmail({ email: email })
+        debugger
+        if (response.verified) {
+            toast.success('Email is verified', { duration: 3000 })
+            setVerified(true)
+        } else {
+            toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
+        }
+    } catch (error) {
+
+    }
+}
 
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // const [collapsed, setCollapsed] = useState(true);
@@ -596,6 +610,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
     const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
+    const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
+    const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -898,7 +914,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
         return (
             <>
-                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
+                {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
                     <div key={i} className='bg-[#F9F9FF] p-3 rounded-md'>
                         {Icon === Folder ? (
                             <img
@@ -930,7 +946,57 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             }} />
                         )}
                     </div>
-                ))}
+                ))} */}
+                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
+                    const iconMap: Record<string, string> = {
+                        MessageSquareMore: "/images/clientdetail/message.jpg",
+                        Folder: "/images/clientdetail/folder.jpg",
+                        Tag: "/images/clientdetail/tag.jpg",
+                    }
+
+                    const isCustomImg =
+                        Icon === MessageSquareMore || Icon === Folder || Icon === Tag
+
+                    return (
+                        <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
+                            {isCustomImg ? (
+                                <img
+                                    src={iconMap[Icon.displayName || Icon.name]}
+                                    // alt={Icon.name.toLowerCase()}
+                                    className="w-4 h-4 cursor-pointer"
+                                    onClick={() => {
+                                        switch (Icon) {
+                                            case MessageSquareMore:
+                                                setActiveTab("chat")
+                                                break
+                                            case Folder:
+                                                setActiveTab("document")
+                                                break
+                                            case Tag:
+                                                setOpenShowAllTags(true)
+                                                break
+                                        }
+                                    }}
+                                />
+                            ) : (
+                                <Icon
+                                    className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
+                                    onClick={() => {
+                                        switch (Icon) {
+                                            case Mail:
+                                                setActiveTab("email")
+                                                break
+                                            case Phone:
+                                                setActiveTab("call")
+                                                break
+                                        }
+                                    }}
+                                />
+                            )}
+                        </div>
+                    )
+                })}
+
             </>
         );
     };
@@ -1112,7 +1178,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     </div>
                 ))} */}
                 <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
-                <div className='bg-[#F5F5F2] p-1 rounded-md' onClick={() => setActiveTab("chat")}>
+                <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
                 </div>
                 <ShowAllTagsDialog
@@ -1144,13 +1210,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                             <div className='relative'>
                                 <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
-                                <span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] hidden'>Verify</span>
-                                <CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />
+                                {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('personalEmail'), setVerifiedPersonalEmail)}>Verify</span>)}
                             </div>
                             <div className='relative'>
                                 <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />
-                                <span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)]'>Verify</span>
-                                <CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4 hidden' />
+                                {verifiedWorkEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('workEmail'), setVerifiedWorkEmail)}>Verify</span>)}
+
                             </div>
                             <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
                             <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />
@@ -1250,9 +1315,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         </Button>
                     </div>
                 </Form>
-            </div>
+            </div >
             {/* </CollapsibleSection> */}
-        </div>
+        </div >
     )
 }
 

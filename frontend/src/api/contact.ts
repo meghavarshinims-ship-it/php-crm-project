@@ -185,6 +185,11 @@ export const updateEmailLog = async (id: number, body: any) => {
   return data.data
 }
 
+export const verifyEmail = async (body: any) => {
+  const { data } = await axios.post(`/check-email`, body)
+  return data
+}
+
 // -- Message
 export const getMessagesLogs = async (id: number, type: string) => {
   const { data } = await axios.get(`/message-logs/${id}?type=${type}`)

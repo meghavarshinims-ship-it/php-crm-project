@@ -170,9 +170,9 @@ function RecentActivities({ contactId }: any) {
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
                 <div className="space-y-6">
                     {Object.entries(groupedActivities).map(([date, events]: any) => (
-                        <div key={date}>
+                        <div key={date} className="h-full">
                             <p className="text-sm mb-4 text-[#455DE4]">{date}</p>
-                            <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
+                            <div className="space-y-6 relative overflow-y-auto h-full" style={{
                                 scrollbarWidth: 'none',
                                 msOverflowStyle: 'none',
                             }}>

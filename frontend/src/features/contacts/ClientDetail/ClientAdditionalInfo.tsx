@@ -15,7 +15,8 @@ import {
     CheckCheck,
     // ChevronDown,
     Loader2,
-    UploadIcon
+    UploadIcon,
+    Search
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage, updateEmailLog } from "@/api/contact";
@@ -39,6 +40,11 @@ import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
 import { format, isToday, isYesterday } from "date-fns";
 import { cn } from "@/lib/utils";
+import StartWithTemplateModal from "./dialogs/StartWithTemplateModal";
+import { WhatsAppTemplatePopup } from "./dialogs/WhatsAppTemplatePopup";
+import { Input } from "@/components/ui/input";
+import clearSvg from '@/assets/clearFilter.svg'
+
 // import MediaPreview from "./dialogs/MediaPreview";
 
 
@@ -297,6 +303,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const [openStartWithTemplateModal, setOpenStartWithTemplateModal] = useState(false)
+    const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const SMSfromNumbersArray = ["+12183046617"]
     const SMStoNumbersArray = ["+919019095749"]
     const WHATSAPPfromNumbersArray = ["+14155238886"]
@@ -580,97 +588,109 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
             {/* <div className="sticky bottom-0 left-0 right-0 top-0 bg-gray-200 border-t border-gray-200 h-[calc(100%-1px)] z-10">
                 <MediaPreview />
             </div> */}
-            
-            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                    <PopoverTrigger asChild>
-                        <div data-popover-trigger>
-                            <Button variant="ghost" size="icon">
-                                <Smile className="w-5 h-5" />
-                            </Button>
-                        </div>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-64">
-                        <div className="grid grid-cols-5 gap-2 p-2">
-                            {emojis.map(emoji => (
-                                <button
-                                    key={emoji}
-                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+
+            {!isWhatsApp ? (
+                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                        <PopoverTrigger asChild>
+                            <div data-popover-trigger>
+                                <Button variant="ghost" size="icon">
+                                    <Smile className="w-5 h-5" />
+                                </Button>
+                            </div>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64">
+                            <div className="grid grid-cols-5 gap-2 p-2">
+                                {emojis.map(emoji => (
+                                    <button
+                                        key={emoji}
+                                        className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                        onClick={() => {
+                                            handleEmojiClick(emoji);
+                                            setShowEmojiPicker(false);
+                                        }}
+                                    >
+                                        {emoji}
+                                    </button>
+                                ))}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                    <input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                        className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                        placeholder="Start typing..."
+                    />
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <img
+                                src="/images/ClientInfoIcons/linkIcon1.svg"
+                                alt="linkIcon"
+                                className="w-4 h-4 cursor-pointer"
+                            />
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" side="top" align="end">
+                            <div className="flex flex-col gap-2">
+                                {/* Upload from Device */}
+                                <div
+                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                    onClick={handleDeviceUploadClick}
+                                >
+                                    <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                    <span className="text-xs font-semibold">Upload from Device</span>
+                                </div>
+
+                                {/* Hidden File Input */}
+                                <input
+                                    type="file"
+                                    ref={fileInputFromDeviceRef}
+                                    className="hidden"
+                                    onChange={handleFileChange}
+                                />
+
+                                {/* Upload from Media Storage */}
+                                <div
+                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                     onClick={() => {
-                                        handleEmojiClick(emoji);
-                                        setShowEmojiPicker(false);
+                                        // console.log("Open media storage picker");
                                     }}
                                 >
-                                    {emoji}
-                                </button>
-                            ))}
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                <input
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                    placeholder="Start typing..."
-                />
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <img
-                            src="/images/ClientInfoIcons/linkIcon1.svg"
-                            alt="linkIcon"
-                            className="w-4 h-4 cursor-pointer"
-                        />
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" side="top" align="end">
-                        <div className="flex flex-col gap-2">
-                            {/* Upload from Device */}
-                            <div
-                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                onClick={handleDeviceUploadClick}
-                            >
-                                <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                <span className="text-xs font-semibold">Upload from Device</span>
+                                    <img src={uploadFromMediaIcon} alt="Upload From Media" />
+                                    <span className="text-xs font-semibold">Upload from Media Storage</span>
+                                </div>
                             </div>
+                        </PopoverContent>
+                    </Popover>
+                    {/* <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" /> */}
+                    <button onClick={handleSend} disabled={input === ''}>
+                        {loading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            </>
+                        ) : (
+                            <>
+                                {input.trim() === '' ? (
+                                    <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                ) : (
+                                    <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                )}
+                            </>
+                        )}
+                    </button>
+                </div>
+            ) : (
+                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                        <p className="font-semibold">Please make sure to use the template before starting a chat.</p>
+                        <p className="text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                    </div>
+                </div>
+            )}
 
-                            {/* Hidden File Input */}
-                            <input
-                                type="file"
-                                ref={fileInputFromDeviceRef}
-                                className="hidden"
-                                onChange={handleFileChange}
-                            />
-
-                            {/* Upload from Media Storage */}
-                            <div
-                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                onClick={() => {
-                                    // console.log("Open media storage picker");
-                                }}
-                            >
-                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
-                                <span className="text-xs font-semibold">Upload from Media Storage</span>
-                            </div>
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                {/* <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" /> */}
-                <button onClick={handleSend} disabled={input === ''}>
-                    {loading ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        </>
-                    ) : (
-                        <>
-                            {input.trim() === '' ? (
-                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
-                            ) : (
-                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
-                            )}
-                        </>
-                    )}
-                </button>
-            </div>
+            <StartWithTemplateModal open={openStartWithTemplateModal} setOpen={setOpenStartWithTemplateModal} setOpenTemplateEdit={setOpenStartWithTemplate} />
+            <WhatsAppTemplatePopup open={openStartWithTemplate} setOpen={setOpenStartWithTemplate} />
         </>
 
     );
@@ -1189,6 +1209,7 @@ type TaskCardProps = {
     date: string
     status: "Overdue" | "Completed" | "Upcoming"
     onDelete?: () => void
+    avatar: string
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -1225,7 +1246,7 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
+function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps) {
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
         Completed: "bg-green-100 text-green-600",
@@ -1242,7 +1263,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
 
                             <div className="flex items-center gap-2">
                                 <img
-                                    src="/images/ClientInfoIcons/avatarTest.svg"
+                                    src={avatar}
                                     alt="avatar"
                                     className="rounded-full w-5 h-5"
                                 />
@@ -1255,7 +1276,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span>Start Date:</span>
+                                <span className="font-semibold">Start Date:</span>
                                 <span className="text-black font-medium">{date}</span>
                             </div>
                         </div>
@@ -1273,7 +1294,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                                     alt="avatar"
                                     className="rounded-full w-5 h-5"
                                 />
-                                <p className="text-sm text-[#535862]">{user}</p>
+                                <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
@@ -1282,7 +1303,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
-                                <span>Due Date:</span>
+                                <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date}</span>
                             </div>
                         </div>
@@ -1409,6 +1430,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openDialPopover, setOpenDialPopover] = useState(false);
+    // const [searchTasks, setSearchTasks] = useState("")
+    const [searchValues, setSearchValues] = useState<any>({
+        call: "",
+        chat: "",
+        email: "",
+        notes: "",
+        task: "",
+        document: "",
+    })
+
+    // Update search value for active tab
+    const handleSearchChange = (value: string) => {
+        setSearchValues((prev: any) => ({
+            ...prev,
+            [activeTab]: value,
+        }))
+    }
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -1575,8 +1613,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full bg-white">
-                    {tabs.map(({ value, label, icon, isImage }) => (
+                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                    {tabs.map(({ value, label, /*icon, isImage*/ }) => (
                         <TabsTrigger
                             key={value}
                             value={value}
@@ -1585,7 +1623,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                  data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
                  rounded-md p-2 transition-all data-[state=active]:col-span-2 border-1 border-gray-300"
                         >
-                            {isImage ? (
+                            {/* {isImage ? (
                                 <img
                                     src={icon as string}
                                     alt={`${label}Icon`}
@@ -1596,10 +1634,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             ) : (
                                 icon
-                            )}
+                            )} */}
 
                             {/* Show label only on lg screens and only if active */}
-                            <span className="hidden lg:group-data-[state=active]:inline">{label}</span>
+                            <span className="">{label}</span>
                         </TabsTrigger>
                     ))}
                 </TabsList>
@@ -1608,14 +1646,29 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     {activeTab === "chat" ? (
                         <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
                     ) : (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
-                        >
-                            <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
-                            <span className="hidden sm:inline">Filters</span>
-                        </Button>
+                        <div className="flex items-center justify-between w-full mb-[-60px]">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
+                            >
+                                <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
+                                <span className="hidden sm:inline">Filters</span>
+                            </Button>
+                            <div className="relative">
+                                <Input
+                                    type="text"
+                                    className="w-full placeholder:pl-6"
+                                    placeholder="Search"
+                                    value={searchValues[activeTab] || ""}
+                                    onChange={(e) => handleSearchChange(e.target.value)}
+                                />
+                                {(!searchValues[activeTab] || searchValues[activeTab].length === 0) && (
+                                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                )}
+                            </div>
+
+                        </div>
                     )}
 
                     {activeTab === "chat" ? (
@@ -1623,8 +1676,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <Button
                                 size="sm"
                                 className={`flex items-center gap-2 ${showTextChat
-                                    ? "bg-indigo-500 text-white"
-                                    : "bg-gray-200 text-gray-700"
+                                    ? "bg-[var(--crm-btn-color)] text-white"
+                                    : "bg-[#D3D6FB] text-gray-700"
                                     }`}
                                 onClick={handleSelectText}
                             >
@@ -1634,8 +1687,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <Button
                                 size="sm"
                                 className={`flex items-center gap-2 ${showWhatsAppChat
-                                    ? "bg-indigo-500 text-white"
-                                    : "bg-gray-200 text-gray-700"
+                                    ? "bg-[var(--crm-btn-color)] text-white"
+                                    : "bg-[#D3D6FB] text-gray-700"
                                     }`}
                                 onClick={handleSelectWhatsApp}
                             >
@@ -1646,7 +1699,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         rightButton.text !== 'Dial Now' ? (
-                            !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => {
+                            !showCreationModel ? <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => {
                                 if (rightButton.text === 'Dial Now') {
                                     setOpenDialPopover(true)
                                 } else {
@@ -1665,13 +1718,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 {rightButton.text}
                             </Button> : (
                                 <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                    Discard
+                                    <img src={clearSvg} alt="" /> Discard
                                 </Button>
                             )
                         ) : (
                             <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
                                 <PopoverTrigger asChild>
-                                    <Button className="bg-[#5d5bd4] text-white flex items-center gap-2">
+                                    <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2">
                                         {rightButton.type === "image" ? (
                                             <img
                                                 src={rightButton.icon as string}
@@ -1833,6 +1886,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setDeleteTaskId(task.id);
                                                     setOpenConfirmDeleteTask(true);
                                                 }}
+                                                avatar={profileData?.profileUrl}
                                             />
                                         ))}
                                     </div>
