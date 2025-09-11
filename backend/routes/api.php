@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -502,6 +503,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+
+        Route::post("check-email", CheckEmailController::class);
     });
 });
 
