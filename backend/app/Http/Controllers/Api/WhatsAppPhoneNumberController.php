@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\WhatsAppPhoneNumberRequest;
 use App\Models\Tenant\WhatsAppPhoneNumber;
 use App\Services\WhatsAppPhoneNumberService;
+use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 class WhatsAppPhoneNumberController extends Controller
@@ -15,6 +16,17 @@ class WhatsAppPhoneNumberController extends Controller
     public function __construct(WhatsAppPhoneNumberService $phoneNumberService)
     {
         $this->phoneNumberService = $phoneNumberService;
+    }
+    public function index(Request $request): JsonResponse
+    {
+        try {
+            $phoneNumbers = $this->phoneNumberService->listPhoneNumbers($request);
+            return apiResponse(200, 'Phone numbers retrieved successfully', $phoneNumbers);
+        } catch (\Exception $e) {
+            return apiResponse(500, 'An unexpected error occurred', [
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 
     /**

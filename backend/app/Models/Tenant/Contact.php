@@ -48,7 +48,6 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function resolveRouteBinding($value, $field = null)
     {
-        dd("hi");
         // Switch connection dynamically if not already switched
         $this->setConnection('tenant');
 

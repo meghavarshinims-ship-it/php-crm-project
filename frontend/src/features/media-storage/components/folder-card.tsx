@@ -1,0 +1,147 @@
+import { useState } from 'react'
+import {
+  Folder as FolderIcon,
+  LoaderCircle,
+  MoreVertical,
+  PencilLine,
+  Trash2,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { Card } from '@/components/ui/card'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { useDeleteFile } from '../hooks/useDeleteFile'
+import { useRenameFile } from '../hooks/useRenameFile'
+import { Folder } from '../types'
+import { RenameDialog } from './rename-dialog'
+
+export const FolderCard = ({
+  folder,
+  onSelect,
+}: {
+  folder: Folder
+  onSelect?: (folder: Folder) => void
+}) => {
+  // const { handleDownloadFile } = useMediaStorage()
+  const [isRenameOpen, setIsRenameOpen] = useState(false)
+  const [isLoading, setLoading] = useState(false)
+  const [actionsOpen, setActionsOpen] = useState(false)
+
+  const { mutateAsync: rename } = useRenameFile()
+  const { mutateAsync: deleteFile } = useDeleteFile()
+
+  const openRenameDialog = () => {
+    setIsRenameOpen(true)
+  }
+
+  const handleRename = async (newName: string) => {
+    try {
+      setLoading(true)
+      await rename({ id: folder.id, name: newName })
+      setIsRenameOpen(false)
+      toast.success('Folder renamed successfully!', { duration: 3000 })
+    } catch (error) {
+      console.log('Rename error:', error)
+      toast.error('Failed to rename folder. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      setLoading(false)
+      setActionsOpen(false)
+    }
+  }
+
+  const handleRemove = async () => {
+    try {
+      setLoading(true)
+      await deleteFile(folder.id)
+      toast.success('Folder moved to trash successfully!', { duration: 3000 })
+    } catch (error) {
+      console.log('Delete error:', error)
+      toast.error('Failed to move folder to trash. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      setLoading(false)
+      setActionsOpen(false)
+    }
+  }
+
+  return (
+    <Card
+      className='flex w-full cursor-pointer flex-col justify-between rounded-lg border border-gray-200 bg-white px-2 py-2 shadow-sm transition-shadow hover:shadow-md'
+      onClick={() => onSelect?.(folder)}
+    >
+      <div className='flex items-center justify-between'>
+        <div className='flex items-center gap-3 overflow-hidden'>
+          <FolderIcon width={24} fill='bg-primary' />
+          <div className='overflow-hidden'>
+            <p className='truncate font-medium'>{folder.name}</p>
+            <p className='truncate text-sm text-gray-500'>
+              {folder.assetCount} Assets
+            </p>
+          </div>
+        </div>
+
+        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+          <PopoverTrigger asChild>
+            <button
+              className='rounded p-1 hover:bg-gray-100'
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className='h-4 w-4' />
+            </button>
+          </PopoverTrigger>
+
+          <PopoverContent
+            align='end'
+            side='bottom'
+            className='w-40 p-1'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={openRenameDialog}
+            >
+              <PencilLine className='h-4 w-4' />
+              Rename
+            </button>
+            {/* <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={async () =>
+                await handleDownloadFile(folder.id, folder.name)
+              }
+            >
+              <Download className='h-4 w-4' />
+              Download
+            </button> */}
+            <button
+              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+              onClick={handleRemove}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <LoaderCircle className='h-4 w-4 animate-spin' />
+              ) : (
+                <Trash2 className='h-4 w-4' />
+              )}
+              Move to trash
+            </button>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <RenameDialog
+        key={folder.id} // Ensure the dialog resets when a different folder is selected
+        open={isRenameOpen}
+        currentFileName={folder?.name}
+        onRename={handleRename}
+        onOpenChange={setIsRenameOpen}
+        isLoading={isLoading}
+      />
+    </Card>
+  )
+}

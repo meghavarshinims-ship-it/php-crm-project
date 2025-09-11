@@ -16,18 +16,10 @@ class GoogleConnectController extends Controller
 {
     protected function client(): GoogleClient
     {
-        $tenantIdentifier = request()->header('x-tenant') ?? request()->query('tenantname');
-        $redirectUri = route('google.drive.callback');
-        
-        // Add tenant parameter to redirect URI if needed
-        if ($tenantIdentifier) {
-            $redirectUri .= '?tenantname=' . $tenantIdentifier;
-        }
-        
         $client = new GoogleClient();
         $client->setClientId(config('services.google.client_id'));
         $client->setClientSecret(config('services.google.client_secret'));
-        $client->setRedirectUri($redirectUri);
+        $client->setRedirectUri(config('services.google.redirect')); // Use exact configured URI
         $client->setAccessType('offline');
         $client->setPrompt('consent');
         $client->setScopes(['https://www.googleapis.com/auth/drive']);
@@ -53,14 +45,28 @@ class GoogleConnectController extends Controller
     public function callback(Request $request)
     {
         try {
-            // Get tenant identifier from state parameter
-            $state = $request->query('state');
+            $uri = $_SERVER['REQUEST_URI'] ?? '';
 
+            // Parse query string manually
+            $parts = parse_url($uri);
+            $params = [];
+            if (!empty($parts['query'])) {
+                parse_str($parts['query'], $params);
+            }
+    
+            $state = $params['state'] ?? null;
+            $code  = $params['code'] ?? null;
+            $scope = $params['scope'] ?? null;
+    
+            // Debug output to verify
+            // dd($uri, $parts, $params, $state, $code, $scope);
+            
             if (!$state) {
                 return response()->json(['message' => 'Tenant context missing in OAuth callback'], 400);
             }
 
             $stateData = json_decode(base64_decode($state), true);
+            
             $tenantIdentifier = $stateData['tenant'] ?? null;
 
             if (!$tenantIdentifier) {
@@ -88,7 +94,7 @@ class GoogleConnectController extends Controller
 
             // Exchange authorization code for tokens
             $client = $this->client();
-            $token = $client->fetchAccessTokenWithAuthCode($request->query('code'));
+            $token = $client->fetchAccessTokenWithAuthCode($code);
 
             if (isset($token['error'])) {
                 return response()->json(['message' => 'Google OAuth error: ' . $token['error_description']], 422);
@@ -102,31 +108,41 @@ class GoogleConnectController extends Controller
             $googleDriveIntegration = GoogleDriveIntegration::on('tenant')->first();
 
             if (!$googleDriveIntegration) {
-                $googleDriveIntegration = new GoogleDriveIntegration();
-                $googleDriveIntegration->id = (string) Str::uuid();
+                // $googleDriveIntegration = new GoogleDriveIntegration();
+                // $googleDriveIntegration->id = (string) Str::uuid();
+                
+                $googleDriveIntegration = GoogleDriveIntegration::create([
+                    'id' => Str::uuid(),
+                    "client_id" => config('services.google.client_id'),
+                    "client_secret" => config('services.google.client_secret'),
+                    "refresh_token" => $token['refresh_token'],
+                ]);
             }
 
-            $googleDriveIntegration->client_id = config('services.google.client_id');
-            $googleDriveIntegration->client_secret = config('services.google.client_secret');
-            $googleDriveIntegration->refresh_token = $token['refresh_token'];
-            $googleDriveIntegration->save();
+            // $googleDriveIntegration->client_id = config('services.google.client_id');
+            // $googleDriveIntegration->client_secret = config('services.google.client_secret');
+            // $googleDriveIntegration->refresh_token = $token['refresh_token'];
+            // $googleDriveIntegration->save();
 
             // Update media storage settings for this tenant
             $mediaStorage = MediaStorageSetting::on('tenant')->first();
 
             if (!$mediaStorage) {
-                $mediaStorage = new MediaStorageSetting();
+                $mediaStorage = MediaStorageSetting::create([
+                    'id' => Str::uuid(),
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
+                    "status" => "connected",
+                    "connected_at" => now(),
+                ]);
+            } else {
+                $mediaStorage->update([
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE
+                ]);
             }
-
-            $mediaStorage->provider = MediaStorageSetting::PROVIDER_GOOGLE_DRIVE;
-            $mediaStorage->status = 'connected';
-            $mediaStorage->connected_at = now();
-            $mediaStorage->save();
-
-            return response()->json([
-                'message' => 'Google Drive connected successfully for tenant: ' . $tenantIdentifier,
-                'tenant' => $tenantIdentifier
-            ]);
+            
+            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
+            
+            return redirect($url);
         } catch (\Exception $e) {
             \Log::error('Google OAuth callback failed: ' . $e->getMessage(), [
                 'exception' => $e,

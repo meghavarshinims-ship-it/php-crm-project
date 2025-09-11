@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\BusinessRegistrationTypeController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\CheckEmailController;
 use App\Http\Controllers\Api\CommonController;
 use App\Http\Controllers\Api\CommunityController;
 use App\Http\Controllers\Api\CommunityExportController;
@@ -51,9 +52,11 @@ use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
+use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
+use App\Http\Controllers\Api\EmployeesExportController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -62,6 +65,8 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+
+
 
 
 
@@ -94,7 +99,8 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
-
+        Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
+        Route::post("export-employees", EmployeesExportController::class);
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
@@ -442,6 +448,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
             Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
             Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+            Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
             
         });
 
@@ -452,7 +459,6 @@ Route::prefix('v1')->group(function () {
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
-        Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
         
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
@@ -465,6 +471,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/drive-trash', [GoogleDriveController::class, 'listTrash']);
         Route::post('/drive-restore/{id}', [GoogleDriveController::class, 'restore']);
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
+        Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
+        Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
 
         Route::middleware('permission:whatsapp.create')->group(function () {
             Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
@@ -489,9 +497,26 @@ Route::prefix('v1')->group(function () {
         });
 
        
+        // Filesentry endpoints
+        //----------------------------------
+        Route::post("filesentry-register", [FilesEntryController::class, "register"]);
+        Route::post("filesentry-login", [FilesEntryController::class, "login"]);
+        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
+        Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
+        Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);
+        Route::post("filesentry-folder", [FilesEntryController::class, "createFolder"]);
+        Route::post('/filesentry-restore/{id}', [FilesEntryController::class, 'restore']);
+        Route::post('/filesentry-upload', [FilesEntryController::class, 'upload']);
+        Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
+        Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
+        Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
 
+        Route::post("check-email", CheckEmailController::class);
     });
 });
+
+Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);

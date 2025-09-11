@@ -21,6 +21,7 @@ export const ListView = ({ tabsValue }: any) => {
     const allSelected = opportunitiesData.length > 0 && opportunitiesData.every((d: any) => selectedRows[d.id])
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
     const [loading, setLoading] = useState(true);
+    const [reloadFlag, setReloadFlag] = useState(0);
     const toggleSelectAll = () => {
         const newState = allSelected
             ? {}
@@ -28,6 +29,7 @@ export const ListView = ({ tabsValue }: any) => {
         setSelectedRows(newState)
     }
 
+    const refreshData = () => setReloadFlag((prev) => prev + 1);
     const toggleRow = (e: React.MouseEvent, row: Opportunity | Pipeline) => {
         // Prevent the click from bubbling to parent elements
         e.stopPropagation();
@@ -55,7 +57,7 @@ export const ListView = ({ tabsValue }: any) => {
         }
 
         try {
-            if (searchedValue.hasOwnProperty("name")) {
+            if (searchedValue.hasOwnProperty("name") || tabsValue !== "opportunities") {
                 const response = await getPipelines(req);
                 setPipelineData(response);
                 // toast.success('Pipelines fetched successfully!', { duration: 3000 })
@@ -85,7 +87,7 @@ export const ListView = ({ tabsValue }: any) => {
     }
     useEffect(() => {
         fetchOpportunities();
-    }, [searchedValue, selectedPipeline])
+    }, [searchedValue, selectedPipeline, reloadFlag])
 
 
     useEffect(() => {
@@ -95,7 +97,7 @@ export const ListView = ({ tabsValue }: any) => {
 
 
     const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
-    const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll })
+    const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll, refreshData })
     return (
         <div className='relative'>
             {loading && (

@@ -38,10 +38,12 @@ function DeletePipline(props: {
                                     await DeletePipeline(pipeline.id, { name: pipeline.name });
                                     onOpenChange(false);
                                     onDeleteSuccess?.();
-                                    toast.success('Pipeline deleted successfully');
+                                    toast.success('Pipeline deleted successfully', { duration: 3000 });
                                 }
                             } catch (error) {
-                                toast.error('Failed to delete pipeline');
+                                toast.error('Failed to delete pipeline', { duration: 3000 });
+                            } finally {
+                                
                             }
                         }}
                     >

@@ -23,9 +23,10 @@ type AddPipelineDialogProps = {
     editData?: Pipeline | null
     isEdit?: boolean
     trigger?: React.ReactNode
+    refreshData?: () => void
 }
 
-export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: AddPipelineDialogProps) {
+export function AddPipelineDialog({ editData = null, isEdit = false, trigger, refreshData }: AddPipelineDialogProps) {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [open, setOpen] = useState(false)
@@ -239,6 +240,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
             }
         } finally {
             setLoading(false);
+            refreshData?.();
         }
     };
 
@@ -279,7 +281,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger }: 
                     <DialogTitle>{isEdit ? 'Edit Pipeline' : 'Add Pipeline'}</DialogTitle>
                 </DialogHeader>
                 {loading && (
-                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
+                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                         <p className="mt-2 text-gray-600 text-sm">
                             {isEdit ? 'Updating' : 'Submitting'} pipeline data...
