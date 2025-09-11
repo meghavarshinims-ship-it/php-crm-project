@@ -5,7 +5,6 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
-import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 import notesIcon from "@/assets/notesIcon.svg"
 import taskIcon from "@/assets/taskIcon.svg"
 import { Mail, MessageSquareMore, PhoneIcon } from "lucide-react"
@@ -17,6 +16,7 @@ import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOppor
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
+import { AddOpportunityDialog } from "./AddOpportunityDialog"
 
 
 type Deal = {
@@ -35,6 +35,11 @@ type Column = {
     title: string
     color: string
     deals: Deal[]
+    pipeline: {
+        id: number
+        name: string
+        stages: { id: number; name: string }[]
+    }
 }
 
 function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDialog: any }) {
@@ -136,7 +141,8 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
                         <h3 className="text-sm font-semibold">
                             {column.title} <span className="text-gray-400">({column.deals.length})</span>
                         </h3>
-                        <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" />
+                        {/* <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" onClick={} /> */}
+                        <AddOpportunityDialog type="column" pipeline={column.pipeline} stageId={column.id} />
                     </div>
                 </div>
             </div>
@@ -168,6 +174,7 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             title: stage.name,
             color: stageColors[stage.id % 5],
             deals: [],
+            pipeline: { id: 0, name: "", stages: [] },
         }
     })
 
@@ -205,10 +212,12 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
                 title: stageName,
                 color: stageColors[item.opportunityStage?.id % 5],
                 deals: [],
+                pipeline: { id: 0, name: "", stages: [] },
             }
         }
 
         stageMap[stageName].deals.push(deal)
+        stageMap[stageName].pipeline = item?.pipline
     })
 
     // Step 3: Return all stages in order
