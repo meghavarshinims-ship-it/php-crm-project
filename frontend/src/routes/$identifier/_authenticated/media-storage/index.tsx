@@ -13,6 +13,7 @@ export const Route = createFileRoute(
     order: (search.order as 'asc' | 'desc') ?? 'asc',
     pageToken: search.pageToken as string | null | undefined,
     prevPageToken: search.prevPageToken as string | null | undefined,
+    trashView: search.trashView as boolean | undefined,
   }),
   component: MediaStorage,
 })

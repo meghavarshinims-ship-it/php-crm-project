@@ -1,14 +1,22 @@
-'use client'
-
-import { X, Calendar, Maximize2, FileText, Download, Link } from 'lucide-react'
+import {
+  X,
+  Calendar,
+  Maximize2,
+  FileText,
+  Download,
+  Link,
+  File as FileIcon,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
+import { useDownloadFile } from '../hooks/useDownload'
 import { FileItem } from '../types'
 
 interface FilePreviewModalProps {
   isOpen: boolean
   onClose: () => void
-  file: FileItem
+  file: FileItem | null
 }
 
 export function FilePreviewModal({
@@ -18,20 +26,107 @@ export function FilePreviewModal({
 }: FilePreviewModalProps) {
   if (!file) return null
 
+  const { mutateAsync: downloadFile } = useDownloadFile()
+
   const handleDownload = () => {
-    // Implement download logic here
     console.log('Downloading file:', file.name)
+    toast.success(`Downloading ${file.name}...`)
+    // TODO: hook up your download logic
+    downloadFile({
+      id: file.id,
+      name: file.name,
+    })
+      .then(() => {
+        toast.success(`File ${file.name} downloaded.`, { duration: 2000 })
+      })
+      .catch((err) => {
+        console.error(`Error while downloading`, err)
+        toast.error(`Error while downloading a file ${file.name}`, {
+          duration: 2000,
+        })
+      })
+      .finally(() => {
+        onClose()
+      })
   }
 
-  const handleCopyLink = () => {
-    // Implement copy link logic here
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(file.url as string)
+      toast.success('Link copied to clipboard', { duration: 2000 })
+    } catch (err) {
+      console.error('Failed to copy link:', err)
+      toast.error('Failed to copy link', { duration: 2000 })
+    }
+  }
+
+  // Decide what to render for preview
+  const renderPreview = () => {
+    if (!file) return null
+    const type = file.type.toLowerCase()
+
+    if (type.startsWith('image')) {
+      return (
+        <img
+          src={
+            file.thumbnail ||
+            '/placeholder.svg?height=400&width=600&query=file preview'
+          }
+          alt={file.name}
+          className='h-auto max-h-96 w-full object-contain'
+        />
+      )
+    }
+
+    if (type.startsWith('video')) {
+      return (
+        <video
+          controls
+          src={file.thumbnail} // fallback to actual file url
+          className='max-h-96 w-full rounded-lg bg-black'
+        />
+      )
+    }
+
+    if (type === 'application/pdf') {
+      return (
+        <iframe
+          src={file.thumbnail}
+          className='h-96 w-full rounded-lg bg-gray-50'
+          title={file.name}
+        />
+      )
+    }
+
+    if (
+      type.includes('word') ||
+      type.includes('doc') ||
+      type.includes('officedocument')
+    ) {
+      return (
+        <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
+          <FileText className='h-12 w-12 text-gray-500' />
+          <p className='mt-2 text-sm text-gray-600'>
+            {file.name} (DOCX preview not supported)
+          </p>
+        </div>
+      )
+    }
+
+    // Fallback for unknown formats
+    return (
+      <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
+        <FileIcon className='h-12 w-12 text-gray-500' />
+        <p className='mt-2 text-sm text-gray-600'>{file.name}</p>
+      </div>
+    )
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0'>
         {/* Header */}
-        <DialogHeader className='"[&>button]:hidden" flex flex-row items-center justify-between space-y-0 p-6 pb-4'>
+        <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4'>
           <h2 className='text-xl font-semibold text-gray-900'>{file.name}</h2>
           <Button
             variant='ghost'
@@ -43,17 +138,10 @@ export function FilePreviewModal({
           </Button>
         </DialogHeader>
 
-        {/* Image Preview */}
+        {/* Preview */}
         <div className='px-6 pb-4'>
           <div className='relative overflow-hidden rounded-lg bg-gray-50'>
-            <img
-              src={
-                file.thumbnail ||
-                '/placeholder.svg?height=400&width=600&query=file preview'
-              }
-              alt={file.name}
-              className='h-auto max-h-96 w-full object-contain'
-            />
+            {renderPreview()}
           </div>
         </div>
 
@@ -75,7 +163,7 @@ export function FilePreviewModal({
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Actions */}
         <div className='flex items-center justify-end gap-3 p-6 pt-0'>
           <Button
             variant='outline'
