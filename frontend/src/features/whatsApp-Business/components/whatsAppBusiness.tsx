@@ -51,7 +51,7 @@ const phoneData: PhoneRow[] = [
 
 export const PhoneNumberListView = () => {
     // const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
-    const [data, setData] = useState<PhoneRow[]>(phoneData);
+    const [data] = useState<PhoneRow[]>(phoneData);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
 
