@@ -2,8 +2,9 @@
 
 namespace App\Models\Tenant;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class WhatsAppPhoneNumber extends Model
 {
@@ -16,8 +17,15 @@ class WhatsAppPhoneNumber extends Model
     protected $fillable = [
         'phone_number_id',
         'display_phone_number',
+        'country_code',
+        'country_name',
         'verified_name',
+        'business_name',
         'quality_rating',
+        'messaging_limit_per_24h',
+        'throughput_level',
+        'platform_type',
+        'code_verification_status',
         'is_active',
         'is_business_verified',
         'facebook_data',
@@ -28,14 +36,48 @@ class WhatsAppPhoneNumber extends Model
         'is_active' => 'boolean',
         'is_business_verified' => 'boolean',
         'facebook_data' => 'array',
-        'last_verified_at' => 'datetime'
+        'last_verified_at' => 'datetime',
+        'messaging_limit_per_24h' => 'integer'
     ];
 
-    // Quality rating constants
-    const QUALITY_GREEN = 'GREEN';
-    const QUALITY_YELLOW = 'YELLOW';
-    const QUALITY_RED = 'RED';
-    const QUALITY_UNKNOWN = 'UNKNOWN';
+    /**
+     * Get the country flag emoji based on country code
+     */
+    public function getCountryFlagAttribute(): ?string
+    {
+        $flags = [
+            'US' => '🇺🇸', 'GB' => '🇬🇧', 'CA' => '🇨🇦', 'AU' => '🇦🇺',
+            'DE' => '🇩🇪', 'FR' => '🇫🇷', 'ES' => '🇪🇸', 'IT' => '🇮🇹',
+            'BR' => '🇧🇷', 'MX' => '🇲🇽', 'AR' => '🇦🇷', 'IN' => '🇮🇳',
+            'JP' => '🇯🇵', 'KR' => '🇰🇷', 'CN' => '🇨🇳', 'SG' => '🇸🇬',
+            'AE' => '🇦🇪', 'SA' => '🇸🇦', 'ZA' => '🇿🇦', 'NG' => '🇳🇬',
+            'EG' => '🇪🇬', 'KE' => '🇰🇪', 'GH' => '🇬🇭', 'ZM' => '🇿🇲',
+            'ZW' => '🇿🇼', 'SD' => '🇸🇩'
+        ];
+
+        return $flags[$this->country_code] ?? '🌍';
+    }
+
+    /**
+     * Get formatted messaging limit with "per 24 Hr" suffix
+     */
+    public function getFormattedMessagingLimitAttribute(): string
+    {
+        return $this->messaging_limit_per_24h . ' Messages / 24 Hr';
+    }
+
+    /**
+     * Get status badge color
+     */
+    public function getStatusBadgeAttribute(): string
+    {
+        return match($this->quality_rating) {
+            'GREEN' => 'success',
+            'YELLOW' => 'warning', 
+            'RED' => 'danger',
+            default => 'secondary'
+        };
+    }
 
     /**
      * Scope for active phone numbers
@@ -46,9 +88,9 @@ class WhatsAppPhoneNumber extends Model
     }
 
     /**
-     * Scope for business verified numbers
+     * Scope for verified phone numbers
      */
-    public function scopeBusinessVerified($query)
+    public function scopeVerified($query)
     {
         return $query->where('is_business_verified', true);
     }
