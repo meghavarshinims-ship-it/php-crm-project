@@ -57,6 +57,7 @@ export const CheckboxField = ({
             //      }
             //    }
               }}
+              className="data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
             />
           </FormControl>
           <FormLabel className="text-foreground font-normal cursor-pointer">{label}</FormLabel>

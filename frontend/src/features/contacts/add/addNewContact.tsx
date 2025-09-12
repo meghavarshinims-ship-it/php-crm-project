@@ -442,7 +442,7 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className="text-lg font-semibold mb-2">Primary Contact</h1>
               <Separator className="mb-4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
                 <div className="md:col-span-1 lg:col-span-1 flex flex-col sm:flex-col md:flex-row gap-4 items-center text-center sm:text-center md:text-left lg:text-left lg:h-16">
                   <Avatar className="w-16 h-16">
                     <AvatarImage
@@ -805,7 +805,7 @@ function AddContact(): React.ReactElement {
             <section>
               <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
               <Separator className="mb-4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
                 <InputField
                   name="secondaryFirstName"
                   label="First Name"
@@ -1031,7 +1031,7 @@ function AddContact(): React.ReactElement {
               </div>
             </section> */}
 
-            <section>
+            {/* <section>
               <h2 className="text-lg font-semibold mb-2">Smart Move Advantage</h2>
               <Separator className="mb-4" />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -1047,12 +1047,12 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
               </div>
-            </section>
+            </section> */}
 
             <div className="flex justify-end gap-2 pt-6">
-              <Button type="button" variant="outline">Cancel</Button>
+              <Button type="button" variant="outline" className='w-[155px] h-[48px]'>Cancel</Button>
               {/* <Button type="submit">Submit</Button> */}
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} className='w-[155px] h-[48px] bg-[var(--crm-btn-color)]'>
                 {isSubmitting ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

@@ -36,7 +36,7 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
         <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0 bg-white">
             <div className="flex items-center gap-2">
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                     <input
                         type="text"
                         placeholder="Search Employee"
@@ -51,7 +51,7 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                         onKeyDown={e => {
                             if (e.key === "Enter") setSearchedValue(searchInput);
                         }}
-                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-64"
+                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-64"
                     />
                 </div>
                 <div className="relative" ref={menuRef}>
@@ -79,9 +79,9 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                 </div>
             </div>
             <div className="flex gap-2 items-center">
-                <button className="p-2 border bg-[#444CE7] text-white rounded-lg" onClick={handleAddemployee}>
+                <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg" onClick={handleAddemployee} variant={'default'}>
                     <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                </button>
+                </Button>
                 <button
                     onClick={() => {
                         console.log('Export clicked, opening dialog');

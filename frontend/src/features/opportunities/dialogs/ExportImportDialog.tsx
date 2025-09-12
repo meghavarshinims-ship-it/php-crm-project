@@ -110,7 +110,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
               setOpen(false)
               // setFile(null)
             }}
-            className="absolute right-4 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+            className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
             aria-label="Close"
             variant="ghost"
           >

@@ -35,7 +35,7 @@ export const getOpportunitiesColumns = ({
                     <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                     />
                     <div
                         className="pl-4 text-[#64676E] font-bold cursor-pointer flex items-center gap-1"
@@ -52,7 +52,7 @@ export const getOpportunitiesColumns = ({
                             checked={!!selectedRows[opportunity.id]}
                             // onCheckedChange={(e) => toggleRow(e, opportunity)}
                             onClick={(e) => { e.stopPropagation(); toggleRow(e, opportunity) }}
-                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
                         <Avatar>
                             <AvatarImage src={opportunity.profile_picture} />
@@ -261,7 +261,7 @@ export const getPipelineColumns = ({
                     <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                     />
                     <div
                         className="pl-4 text-[#64676E] font-bold cursor-pointer flex items-center gap-1"
@@ -280,7 +280,7 @@ export const getPipelineColumns = ({
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
                             onClick={(e) => { e.stopPropagation(); toggleRow(e, pipeline) }}
-                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />

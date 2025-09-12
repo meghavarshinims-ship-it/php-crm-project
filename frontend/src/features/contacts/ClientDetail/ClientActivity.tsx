@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { useEffect, useMemo, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
 import { getAppointments, getRecentActivities } from "@/api/contact"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const propertyData = [
     {
@@ -108,8 +109,13 @@ function AppointmentsCards({ contactId }: any) {
                             </div>
                             <div className="mb-3 flex flex-col gap-2">
                                 <div className="flex items-center gap-2">
-                                    <img src="https://randomuser.me/api/portraits/men/60.jpg" alt="" className="w-6 h-6 rounded-full" />
-                                    <p>Eddie Lake</p>
+                                    <Avatar className='h-8 w-8'>
+                                        <AvatarImage src={item?.contact?.profile} alt={item?.contact?.profile} />
+                                        <AvatarFallback>
+                                            {item?.contact?.first_name ? item?.contact?.first_name.charAt(0).toUpperCase() : 'U'}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <p>{item?.contact?.first_name}</p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <img src={GMeet} alt="" className="w-6 h-6" />
@@ -168,7 +174,7 @@ function RecentActivities({ contactId }: any) {
         }}>
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
-                <div className="space-y-6">
+                <div className="space-y-6 sticky top-10">
                     {Object.entries(groupedActivities).map(([date, events]: any) => (
                         <div key={date}>
                             <p className="text-sm mb-4 text-[#455DE4]">{date}</p>

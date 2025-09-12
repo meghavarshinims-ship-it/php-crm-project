@@ -88,12 +88,12 @@ export function getSidebarData(identifier: any): SidebarData {
           //   ],
           // },
           // {
-          //   title: 'Client Details',
+          //   title: "Client Details",
           //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
           //   icon: ContactDetailsIcon,
           // },
           {
-            title: 'Opportunity',
+            title: "Opportunity",
             url: `/${identifier}/opportunities`,
             icon: OpportunityIcon,
           },

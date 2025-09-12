@@ -4,9 +4,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Edit, Trash, MoreVertical } from 'lucide-react'
+import { MoreVertical, Trash2 } from 'lucide-react'
 import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
+import EditIcon from '@/assets/Employee/EditIcon.svg'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -46,10 +47,10 @@ export const getContactColumns = ({
           <Checkbox
             checked={allSelected}
             onCheckedChange={toggleSelectAll}
-            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+            className='scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
           />
           <div
-            className="pl-4 text-[#64676E] font-bold cursor-pointer flex items-center gap-1"
+            className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1"
             onClick={column.getToggleSortingHandler()}
           >
             Name
@@ -64,11 +65,11 @@ export const getContactColumns = ({
             <Checkbox
               checked={!!selectedRows[contact.id]}
               onCheckedChange={() => toggleRow(contact)}
-              className="scale-125 border-[1.5px] border-[#E2E4E9]"
+              className='scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
             />
             <div className="relative">
               <Avatar>
-                <AvatarImage src={contact.agent.avatar} />
+                <AvatarImage src={contact.profile} />
                 <AvatarFallback className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
@@ -93,7 +94,7 @@ export const getContactColumns = ({
       accessorKey: 'phone',
       header: () => (
         <div
-          className="font-bold text-[#64676E] cursor-pointer"
+          className="font-bold text-black cursor-pointer"
         >
           <div className="flex items-center gap-1">
             Phone No
@@ -106,13 +107,13 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'tags',
-      header: () => (<div className="font-bold text-[#64676E]">Tags</div>),
+      header: () => (<div className="font-bold text-black">Tags</div>),
       cell: ({ row }) => {
         const tags = row.original.tags
         const colorClasses = [
-          'bg-blue-100 text-[#30587B]',
-          'bg-green-100 text-[#378C5F]',
-          'bg-red-100 text-[#8C1F0F]',
+          'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+          'bg-[#FAFAFF] text-[#5925DC]',
+          'bg-[#FFFAF5] text-[#C4320A]',
         ]
 
         return (
@@ -144,7 +145,7 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'Priority',
-      header: () => (<div className="font-bold text-[#64676E] cursor-pointer flex items-center gap-1">Priority</div>),
+      header: () => (<div className="font-bold text-black cursor-pointer flex items-center gap-1">Priority</div>),
       cell: ({ row }) => (
         <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
       ),
@@ -153,7 +154,7 @@ export const getContactColumns = ({
       accessorKey: 'assigned agent',
       header: () => (
         <div
-          className="font-bold text-[#64676E] cursor-pointer"
+          className="font-bold text-black cursor-pointer"
         >
           <div className="flex items-center gap-1">
             Assigned Agent
@@ -164,7 +165,7 @@ export const getContactColumns = ({
         const agent = row.original.agent
         return (
           <div className="flex items-center gap-2">
-            <Avatar className="w-6 h-6">
+            <Avatar className="w-5 h-5">
               {/* <AvatarImage src={agent.avatar} /> */}
               <AvatarImage src="" />
               <AvatarFallback>{agent.name[0]}</AvatarFallback>
@@ -178,7 +179,7 @@ export const getContactColumns = ({
       accessorKey: 'date',
       header: ({ column }) => (
         <div
-          className="font-bold text-[#64676E] cursor-pointer"
+          className="font-bold text-black cursor-pointer"
           onClick={column.getToggleSortingHandler()}
         >
           <div className="flex items-center gap-1">
@@ -193,7 +194,7 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'actions',
-      header: () => (<div className="font-bold text-[#64676E]">Actions</div>),
+      header: () => (<div className="font-bold text-black">Action</div>),
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
@@ -206,18 +207,19 @@ export const getContactColumns = ({
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 right-0 absolute">
+              <PopoverContent className="w-auto h-auto p-0 right-0 absolute">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
                     toggleRow(contact);
                     navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
                     }}>
-                    <Edit className="w-4 h-4" />
-                    <span className="text-sm font-bold">Details</span>
+                    <img src={EditIcon} alt="" className='w-6 h-6' />
+                    <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
                   </div>
-                  <div className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => setOpenDelete(true)}>
-                    <Trash className="w-4 h-4" />
-                    <span className="text-sm font-bold">Delete</span>
+                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                    setOpenDelete(true); toggleRow(contact);}}>
+                    <Trash2 className="w-5 h-5" />
+                    <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
                   </div>
                 </div>
               </PopoverContent>
