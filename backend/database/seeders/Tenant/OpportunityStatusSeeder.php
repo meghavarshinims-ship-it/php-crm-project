@@ -14,10 +14,10 @@ class OpportunityStatusSeeder extends Seeder
     public function run(): void
     {
         $opportunityStatuses = [
-            ["name" => "Open"],
-            ["name" => "Lost"],
-            ["name" => "Won"],
-            ["name" => "Abandon"], 
+            ["status" => "Open"],
+            ["status" => "Lost"],
+            ["status" => "Won"],
+            ["status" => "Abandon"], 
         ];
 
         foreach ($opportunityStatuses as $opportunityStatus) {
