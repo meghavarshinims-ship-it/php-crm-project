@@ -16,8 +16,8 @@ const defaultFields = [
     "Status",
     "Opportunity Owner",
     "Tags",
-    "Created On (+04)",
-    "Updated On (+04)",
+    "Created On ",
+    "Updated On ",
 ];
 
 // Field mapping for display names to API field names
@@ -29,14 +29,14 @@ const FIELD_MAPPING: any = {
     'Status': 'status',
     'Opportunity Owner': 'opportunity_owner',
     'Tags': 'tags',
-    'Created On (+04)': 'created_on',
-    'Updated On (+04)': 'updated_on',
+    'Created On ': 'created_on',
+    'Updated On ': 'updated_on',
     'Industry Type': 'industry_type',
-    'Last Status Change Date (+04)': 'last_status_change_date',
-    'Last Stage Change Date (+04)': 'last_stage_change_date',
-    'Days Since Last Stage Change Date (+04)': 'days_since_last_stage_change_date',
-    'Days Since Last Status Change Date (+04)': 'days_since_last_status_change_date',
-    'Days Since Last Update (+04)': 'days_since_last_update',
+    'Last Status Change Date ': 'last_status_change_date',
+    'Last Stage Change Date ': 'last_stage_change_date',
+    'Days Since Last Stage Change Date ': 'days_since_last_stage_change_date',
+    'Days Since Last Status Change Date ': 'days_since_last_status_change_date',
+    'Days Since Last Update ': 'days_since_last_update',
     'Business Name': 'business_name'
 }
 
@@ -147,8 +147,8 @@ export function ManageFieldsPanel({
                 "Status",
                 "Opportunity Owner",
                 "Tags",
-                "Created On (+04)",
-                "Updated On (+04)",
+                "Created On ",
+                "Updated On ",
             ];
         }
     });
@@ -165,11 +165,11 @@ export function ManageFieldsPanel({
             return {
                 "Other Details": [
                     "Industry Type",
-                    "Last Status Change Date (+04)",
-                    "Last Stage Change Date (+04)",
-                    "Days Since Last Stage Change Date (+04)",
-                    "Days Since Last Status Change Date (+04)",
-                    "Days Since Last Update (+04)",
+                    "Last Status Change Date ",
+                    "Last Stage Change Date ",
+                    "Days Since Last Stage Change Date ",
+                    "Days Since Last Status Change Date ",
+                    "Days Since Last Update ",
                     "Business Name",
                 ],
             };
@@ -324,8 +324,8 @@ export function ManageFieldsPanel({
                                     "Status",
                                     "Opportunity Owner",
                                     "Tags",
-                                    "Created On (+04)",
-                                    "Updated On (+04)",
+                                    "Created On ",
+                                    "Updated On ",
                                 ]
                             }
                         })
@@ -406,8 +406,8 @@ export function ManageFieldsPanel({
                                 "Status",
                                 "Opportunity Owner",
                                 "Tags",
-                                "Created On (+04)",
-                                "Updated On (+04)",
+                                "Created On ",
+                                "Updated On ",
                             ]
                         })
                     }} className="px-8 py-6">

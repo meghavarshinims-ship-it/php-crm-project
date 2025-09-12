@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig } from 'lucide-react';
-import { useForm, Control, FieldPath } from "react-hook-form";
+import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle } from 'lucide-react';
+import { useForm, Control, FieldPath, Controller } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -18,14 +18,16 @@ import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg'
 import FolderIcon from '@/assets/Contact/FolderIcon.svg'
 import TagIcon from '@/assets/Contact/TagsIcon.svg'
 import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
+import { useContactStore } from '@/stores/contactStore';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface ContactFormValues {
     username: string;
     tags: string[];
     personalNo: string;
     workNo: string;
-    personalEmail: string;
-    workEmail: string;
+    email: string;
+    business_email: string;
     homeBudget: string;
     preferredArea: string;
     homeType: string;
@@ -62,16 +64,17 @@ interface ContactFormValues {
     brokerage: string;
     comment: string;
     documentUpload?: File | null;
-    email: string;
     first_name: string;
     home_phone_no: string;
     last_name: string;
     office_no: string;
     phone_no: string;
     status: string;
-    dnd_sms: number;
-    dnd_mail: number;
-    dnd_call: number;
+    dnd_call: number,
+    dnd_mail: number,
+    dnd_sms: number,
+    dnd_whatsapp: number,
+    dnd_all: number
 }
 
 interface SelectOption {
@@ -85,6 +88,7 @@ interface FormInputProps {
     label: string;
     placeholder: string;
     type?: string;
+    onChangeFn?: () => void
 }
 
 interface PhoneInputProps {
@@ -145,12 +149,12 @@ type Tag = {
     id: number | string;
     name: string;
 };
-const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text" }) => (
+const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn }) => (
     <FormField
         control={control}
         name={name}
         rules={{
-            pattern: name === "personalEmail" ? {
+            pattern: name === "email" ? {
                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                 message: "Invalid email address",
             } : undefined,
@@ -166,6 +170,10 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                         maxLength={50}
                         value={typeof field.value === "string" ? field.value : ""}
                         className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                        onChange={(e) => {
+                            field.onChange(e) // keep react-hook-form in sync
+                            onChangeFn?.() // trigger custom handler
+                        }}
                     />
                 </FormControl>
                 {error && (
@@ -255,7 +263,59 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
             )}
         />
     );
-};
+}
+
+function FileUpload({ field, setSelectedFile }: any) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const handleFiles = (files: FileList | null) => {
+        if (files && files[0]) {
+            const file = files[0];
+            setSelectedFile(file);
+            field.onChange(file);
+        }
+    };
+
+    return (
+        <div
+            className={`flex items-center justify-center p-3 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+                ${isDragging ? "border-blue-500 bg-blue-50" : "border-[var(--crm-btn-color)]"}`}
+            onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                handleFiles(e.dataTransfer.files);
+            }}
+            onClick={() => fileInputRef.current?.click()}
+        >
+            <img src={uploadFolderInFormIcon} alt=".." />
+            <div className='flex items-center gap-1 ml-2'>
+                <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+                <span className="hidden sm:inline text-xs whitespace-nowrap">
+                    <span className="text-gray-500">to Upload or drag and drop</span>
+                </span>
+                <span className="sm:hidden">
+                    Click to Upload
+                </span>
+            </div>
+
+            {/* Hidden file input */}
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                className="hidden"
+                onChange={(e) => handleFiles(e.target.files)}
+            />
+        </div>
+    );
+}
+
 
 const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
     control,
@@ -314,7 +374,7 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                             )}
                         </div> */}
                         <>
-                            <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
+                            {/* <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
                                 onClick={() => fileInputRef.current?.click()}
                             >
                                 <img src={uploadFolderInFormIcon} alt=".." />
@@ -327,7 +387,7 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                                         Click to Upload
                                     </span>
                                 </div>
-                            </Button>
+                            </Button> */}
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -341,9 +401,10 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                                     }
                                 }}
                             />
+                            <FileUpload selectedFile={selectedFile} setSelectedFile={setSelectedFile} />
 
                             {selectedFile && (
-                                <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
+                                <p className="mt-1 text-sm truncate text-[var(--crm-btn-color)] font-semibold text-center">{selectedFile.name}</p>
                             )}
                         </>
                     </FormControl>
@@ -582,7 +643,7 @@ const handleVerifyEmail = async (email: string, setVerified: any) => {
             toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
         }
     } catch (error) {
-
+        toast.error('Failed to verify email!', { duration: 3000 })
     }
 }
 
@@ -597,7 +658,7 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
 
     return (
         <div className="flex items-center justify-between py-3">
-            <label className="text-md text-gray-900">{label}</label>
+            <label className="text-md text-gray-900 font-semibold">{label}</label>
             {/* <input
                 type="checkbox"
                 checked={checked}
@@ -630,7 +691,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [stateOptions, setStateOptions] = useState<SelectOption[]>([]);
     const [contact, setContact] = useState<any>(null);
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
-
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
     // const [cityOptions, setCityOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
     // const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
@@ -642,60 +704,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
-    const [settings, setSettings] = useState({
-        dndAllChannels: false,
-        email: false,
-        textMessages: false,
-        callsVoicemails: false,
-        whatsApp: false,
-    });
-
-    // Toggle individual channel
-    const handleToggle = (setting: keyof typeof settings) => {
-        setSettings((prev) => {
-            const updated = { ...prev, [setting]: !prev[setting] };
-
-            // If any individual is unchecked, uncheck "dndAllChannels"
-            if (
-                setting !== "dndAllChannels" &&
-                updated.dndAllChannels &&
-                !updated[setting]
-            ) {
-                updated.dndAllChannels = false;
-            }
-
-            // If all individuals are checked, set "dndAllChannels" = true
-            if (
-                setting !== "dndAllChannels" &&
-                Object.entries(updated)
-                    .filter(([key]) => key !== "dndAllChannels")
-                    .every(([, value]) => value === true)
-            ) {
-                updated.dndAllChannels = true;
-            }
-
-            return updated;
-        });
-    };
-
-    // Toggle all channels
-    const handleToggleAll = () => {
-        setSettings((prev) => {
-            const newValue = !prev.dndAllChannels;
-            return {
-                dndAllChannels: newValue,
-                email: newValue,
-                textMessages: newValue,
-                callsVoicemails: newValue,
-                whatsApp: newValue,
-            };
-        });
-    };
 
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
-            username: '', tags: [], personalNo: '', workNo: '', personalEmail: '', workEmail: '',
+            username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
             homeBudget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
@@ -703,8 +716,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
             state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
-            first_name: '', last_name: '', email: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
-            dnd_call: 0, dnd_mail: 0, dnd_sms: 0
+            first_name: '', last_name: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
+            dnd_call: 0,
+            dnd_mail: 0,
+            dnd_sms: 0,
+            dnd_whatsapp: 0,
+            dnd_all: 0,
         }
     });
 
@@ -767,8 +784,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
                 form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
-                form.setValue('personalEmail', contact.email || '');
-                form.setValue('workEmail', contact.business_email || '');
+                form.setValue('email', contact.email || '');
+                form.setValue('business_email', contact.business_email || '');
                 form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
                 form.setValue('homeType', contact.home_type || '');
                 form.setValue('intendToBuy', contact.intend_to_buy || '');
@@ -791,6 +808,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('state', contact.state_id ? String(contact.state_id) : '');
                 form.setValue('city', contact.city_id ? String(contact.city_id) : '');
                 form.setValue('zipCode', contact.zip_code || '');
+                form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
+                form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
+                form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
+                form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
+
                 // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
                 form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
                 form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
@@ -888,12 +910,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 }
                 form.setValue('first_name', contact.first_name || '');
                 form.setValue('last_name', contact.last_name || '');
-                form.setValue('email', contact.email || '');
                 form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('home_phone_no', contact.home_phone_no || '');
                 form.setValue('status', contact.status || '');
-
+                if (contact.email) {
+                    setVerifiedPersonalEmail(true);
+                }
+                if (contact.business_email) {
+                    setVerifiedWorkEmail(true);
+                }
 
             } catch (error) {
                 console.error('Error fetching contact:', error);
@@ -904,6 +930,38 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         fetchContact();
     }, [form]);
+
+    const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
+        "dnd_call",
+        "dnd_mail",
+        "dnd_sms",
+        "dnd_whatsapp",
+        "dnd_all",
+    ]) as number[];
+
+    const values = [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp];
+    const allSelected = values.every((v) => v === 1);
+    const someSelected = values.some((v) => v === 1) && !allSelected;
+
+    // keep "select all" synced with individuals
+    useEffect(() => {
+        if (allSelected && dndAllChannels === 0) {
+            form.setValue("dnd_all", 1);
+        }
+        if (!allSelected && dndAllChannels === 1) {
+            form.setValue("dnd_all", 0);
+        }
+    }, [allSelected, dndAllChannels, form.setValue]);
+
+    // toggle all
+    const toggleAll = () => {
+        const next = allSelected ? 0 : 1;
+        form.setValue("dnd_call", next);
+        form.setValue("dnd_mail", next);
+        form.setValue("dnd_sms", next);
+        form.setValue("dnd_whatsapp", next);
+        form.setValue("dnd_all", next);
+    };
 
     // Handle form submission
     const onSubmit = async (data: ContactFormValues) => {
@@ -921,10 +979,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             // Simulate API call delay
             await updateContactsBId(data, contactId);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
             toast.success('Client details updated successfully', { duration: 3000 });
         } catch (error) {
-            console.error('Error submitting form:', error);
-            toast.error('Failed to update client details', { duration: 3000 });
+            toast.error('Failed to update client details: ' + error, { duration: 3000 });
         } finally {
             setIsSubmitting(false);
         }
@@ -993,6 +1051,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     }
 
     const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
+        // <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
+        //             <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
+        //         </div>
         return (
             <>
                 {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
@@ -1033,10 +1094,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         MessageSquareMore: MessageSquareMoreIcon,
                         Folder: FolderIcon,
                         Tag: TagIcon,
+                        MessageCircle: "/images/clientdetail/whatsapp.svg"
                     }
 
                     const isCustomImg =
-                        Icon === MessageSquareMore || Icon === Folder || Icon === Tag
+                        Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
 
                     return (
                         <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
@@ -1055,6 +1117,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                                 break
                                             case Tag:
                                                 setOpenShowAllTags(true)
+                                                break
+                                            case MessageCircle:
+                                                setActiveTab("chat")
                                                 break
                                         }
                                     }}
@@ -1077,86 +1142,67 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         </div>
                     )
                 })}
-
             </>
         );
     };
 
-    // interface IconsRowProps {
-    //     setActiveTab: (tab: TabKey) => void;
-    //     setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
-    // }
+    // <div className="flex items-center lg:gap-6 gap-2 flex-wrap justify-center w-full">
+    //             {[Mail, Phone, MessageSquareMore, Folder, Tag, MessageCircle].map((Icon, i) => {
+    //                 const iconMap: Record<any, any> = {
+    //                     MessageSquareMore: MessageSquareMoreIcon,
+    //                     Folder: FolderIcon,
+    //                     Tag: TagIcon,
+    //                     MessageCircle: "/images/clientdetail/whatsapp.svg"
+    //                 }
 
-    // const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
-    //     const icons = [
-    //         {
-    //             type: "component" as const,
-    //             Icon: Mail,
-    //             onClick: () => setActiveTab("email"),
-    //         },
-    //         {
-    //             type: "component" as const,
-    //             Icon: Phone,
-    //             onClick: () => setActiveTab("call"),
-    //         },
-    //         {
-    //             type: "component" as const,
-    //             Icon: <MessageSquareMore />,
-    //             onClick: () => setActiveTab("chat"),
-    //         },
-    //         {
-    //             type: "image" as const,
-    //             src: "/images/clientdetail/folder.svg",
-    //             alt: "folder",
-    //             onClick: () => setActiveTab("document"),
-    //         },
-    //         {
-    //             type: "component" as const,
-    //             Icon: Tag,
-    //             onClick: () => setOpenShowAllTags(true),
-    //         },
-    //     ];
+    //                 const isCustomImg =
+    //                     Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
 
-    //     return (
-    //         <>
-    //             {icons.map((item, i) => (
-    //                 <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
-    //                     {item.type === "component" ? (
+    //                 return (
+    //                     <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
+    //                         {isCustomImg ? (
+    //                             <img
+    //                                 src={iconMap[Icon.displayName || Icon.name]}
+    //                                 // alt={Icon.name.toLowerCase()}
+    //                                 className="w-4 h-4 cursor-pointer"
+    //                                 onClick={() => {
+    //                                     switch (Icon) {
+    //                                         case MessageSquareMore:
+    //                                             setActiveTab("chat")
+    //                                             break
+    //                                         case Folder:
+    //                                             setActiveTab("document")
+    //                                             break
+    //                                         case Tag:
+    //                                             setOpenShowAllTags(true)
+    //                                             break
+    //                                         case MessageCircle:
+    //                                             setActiveTab("chat")
+    //                                             break
+    //                                     }
+    //                                 }}
+    //                             />
+    //                         ) : (
+    //                             <Icon
+    //                                 className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
+    //                                 onClick={() => {
+    //                                     switch (Icon) {
+    //                                         case Mail:
+    //                                             setActiveTab("email")
+    //                                             break
+    //                                         case Phone:
+    //                                             setActiveTab("call")
+    //                                             break
+    //                                     }
+    //                                 }}
+    //                             />
+    //                         )}
+    //                     </div>
+    //                 )
+    //             })}
 
-    //                        {...item.Icon}
-    //                     ) : (
-    //                         <img
-    //                             src={item.src}
-    //                             alt={item.alt}
-    //                             className="w-4 h-4 cursor-pointer"
-    //                             onClick={item.onClick}
-    //                         />
-    //                     )}
-    //                 </div>
-    //             ))}
-    //         </>
-    //     );
-    // };
+    //         </div>
 
-    // const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const file = e.target.files?.[0];
-    //     if (!file) return;
-
-    //     const reader = new FileReader();
-    //     reader.onload = () => {
-    //         if (reader.readyState === 2) {
-    //             const previewUrl = reader.result as string;
-    //             const fullName = `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim();
-
-    //             setProfileData({ name: fullName, profileUrl: previewUrl });
-    //             setContact((prev: any) => ({
-    //                 ...prev,
-    //                 profile: previewUrl
-    //             }));
-    //         }
-    //     };
-    //     reader.readAsDataURL(file);
-    // };
     const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1183,15 +1229,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
-                    <img
+                    {/* <img
                         src={contact?.profile || "/images/clientdetail/clientprofile.jpg"}
                         onError={(e) => (e.currentTarget.src = "/images/clientdetail/clientprofile.jpg")}
                         alt="avatar"
                         className="w-12 h-12 rounded-full object-cover"
-                    />
+                    /> */}
+                    <Avatar className='w-12 h-12'>
+                        <AvatarImage src={contact?.profile} alt={'User'} />
+                        <AvatarFallback>
+                            {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
+                        </AvatarFallback>
+                    </Avatar>
                     <div className="absolute bottom-0 right-0 bg-white  rounded-md flex items-center justify-center  ">
                         <label htmlFor="profile-upload" className=" cursor-pointer text-sm">
-                            <Pencil className='w-5 h-5 ' />
+                            <Pencil className='w-5 h-5 bg-transparent' />
                         </label>
                     </div>
                     <input
@@ -1290,12 +1342,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <PhoneInput control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" />
 
                             <div className='relative'>
-                                <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
-                                {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('personalEmail'), setVerifiedPersonalEmail)}>Verify</span>)}
+                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} />
+                                {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)}
                             </div>
                             <div className='relative'>
-                                <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />
-                                {verifiedWorkEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('workEmail'), setVerifiedWorkEmail)}>Verify</span>)}
+                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} />
+                                {verifiedWorkEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('business_email'), setVerifiedWorkEmail)}>Verify</span>)}
 
                             </div>
                             <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
@@ -1355,7 +1407,93 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="city" label="City" placeholder="Enter City" />
                             <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
-                            <CheckboxRow label="DND" isHeader={true} />
+                            {/* <Controller
+                                control={form.control}
+                                name="dnd_all" // helper, not submitted
+                                render={() => {
+                                    // read current values
+                                    const values = form.getValues(["dnd_call", "dnd_mail", "dnd_sms", "dnd_whatsapp"]);
+                                    const allSelected = values.every((v) => v === 1);
+
+                                    const toggleAll = () => {
+                                        const newValue = allSelected ? 0 : 1;
+                                        form.setValue("dnd_call", newValue);
+                                        form.setValue("dnd_mail", newValue);
+                                        form.setValue("dnd_sms", newValue);
+                                        form.setValue("dnd_whatsapp", newValue);
+                                    };
+
+                                    return (
+                                        <CheckboxRow
+                                            label="DND All Channels"
+                                            checked={allSelected}
+                                            onChange={toggleAll}
+                                        />
+                                    );
+                                }}
+                            /> */}
+                            <CheckboxRow
+                                label="DND All Channels"
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onChange={toggleAll}
+                            />
+
+                            <hr className="my-4" />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_call"
+                                render={({ field }) => {
+                                    console.log(field); return (
+                                        <CheckboxRow
+                                            label="Calls & Voicemails"
+                                            checked={field.value === 1}
+                                            onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                        />
+                                    )
+                                }}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_mail"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="Email"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_sms"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="Text Messages"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_whatsapp"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="WhatsApp"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+                            {/* <hr className="my-4" /> */}
+
+
+                            {/* <CheckboxRow label="DND" isHeader={true} />
 
                             <CheckboxRow
                                 label="DND All Channels"
@@ -1380,29 +1518,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 checked={settings.callsVoicemails}
                                 onChange={() => handleToggle('callsVoicemails')}
                             />
-                            {/* <CheckboxRow
-                                label="GBP"
-                                checked={settings.gbp}
-                                onChange={() => handleToggle('gbp')}
-                            />
-                            <CheckboxRow
-                                label="Facebook Messenger"
-                                checked={settings.facebookMessenger}
-                                onChange={() => handleToggle('facebookMessenger')}
-                            /> */}
+
                             <CheckboxRow
                                 label="WhatsApp"
                                 checked={settings.whatsApp}
                                 onChange={() => handleToggle('whatsApp')}
-                            />
-
-                            {/* <hr className="my-4" />
-
-                            <CheckboxRow
-                                label="DND Inbound Calls and SMS"
-                                checked={settings.dndInboundCallsSMS}
-                                onChange={() => handleToggle('dndInboundCallsSMS')}
                             /> */}
+
                         </CollapsibleSection>
 
                         <CollapsibleSection
@@ -1418,21 +1540,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="howManyChildren" label="How Many Children?" placeholder="Enter number of children" />
                         </CollapsibleSection>
 
-                        {/* <CollapsibleSection
+                        <CollapsibleSection
                             title="Realtor Details"
                             isCollapsed={true}
                             // onToggle={() => setCollapsedFour(!collapsedFour)}
                             sectionId="realtorDetails"
                             activeSection={activeSection}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
-                        > */}
-                        {/* <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
-                            <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" /> */}
-                        {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
-                        {/* <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
+                        >
+                            <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
+                            <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
+                            <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" />
+                            <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
-                            <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" /> */}
-                        {/* </CollapsibleSection> */}
+                            <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
+                        </CollapsibleSection>
                     </div>
                     <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
                         <Button

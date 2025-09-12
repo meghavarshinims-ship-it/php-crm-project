@@ -69,7 +69,7 @@ export const getContactColumns = ({
             />
             <div className="relative">
               <Avatar>
-                <AvatarImage src={contact.agent.avatar} />
+                <AvatarImage src={contact.profile} />
                 <AvatarFallback className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (

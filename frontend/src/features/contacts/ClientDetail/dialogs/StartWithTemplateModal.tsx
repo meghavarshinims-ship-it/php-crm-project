@@ -67,10 +67,10 @@ const StartWithTemplateModal = ({ open, setOpen, setOpenTemplateEdit, setTemplat
                     <Button variant="outline" className=" h-[44px] w-[140px]" onClick={() => setOpen(false)}>
                         Cancel
                     </Button>
-                    <Button className="bg-[var(--crm-btn-color)] h-[44px] w-[140px]" onClick={() => {
+                    <Button className="bg-[var(--crm-btn-color)] h-[44px] w-[140px] hover:bg-[var(--crm-btnHover-color)]" onClick={() => {
                         setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === template));
                         setOpenTemplateEdit(true);
-                    }}>Send</Button>
+                    }} disabled={template === '' ? true : false}>Send</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

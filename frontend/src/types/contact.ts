@@ -53,6 +53,7 @@ export interface FormattedContact {
   date: string
   privateProfile: boolean
   priority: string
+  profile: string
 }
 
 export interface RawContact {

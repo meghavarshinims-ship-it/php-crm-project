@@ -82,7 +82,7 @@ function AppointmentsCards({ contactId }: any) {
         }
     }, [isNewAppointmentAdded])
     return (
-        <Card className="w-full border-[#E2E4E9] shadow-none px-0 h-2/5">
+        <Card className="w-full border-[#E2E4E9] shadow-none px-0">
             <CardContent>
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
@@ -168,17 +168,17 @@ function RecentActivities({ contactId }: any) {
     }, [isAnyThingChangedInContactDetails])
     const groupedActivities = groupByDate(activities)
     return (
-        <Card className="max-w-full rounded-lg border p-4 min-h-1/2 overflow-y-auto h-full" style={{
+        <Card className="max-w-full rounded-lg border p-4 min-h-1/2 overflow-y-auto" style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
         }}>
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
-                <div className="space-y-6">
+                <div className="space-y-6 sticky top-10">
                     {Object.entries(groupedActivities).map(([date, events]: any) => (
-                        <div key={date} className="h-full">
+                        <div key={date}>
                             <p className="text-sm mb-4 text-[#455DE4]">{date}</p>
-                            <div className="space-y-6 relative overflow-y-auto h-full" style={{
+                            <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
                                 scrollbarWidth: 'none',
                                 msOverflowStyle: 'none',
                             }}>

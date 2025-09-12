@@ -36,5 +36,6 @@ export function transformContactData(rawData: RawContact[]): FormattedContact[] 
         date: raw.formatted_agent_assign_date || '',
         privateProfile: raw.status === "PROTECT" ? true : false,
         priority: raw.priority,
+        profile: raw.profile || '',
     }));
 }

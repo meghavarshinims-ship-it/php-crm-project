@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useRef, useState } from "react";
-import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
@@ -19,6 +18,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function resetObj() {
     return {
@@ -234,7 +234,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -337,7 +337,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -354,7 +354,12 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                         <p className="font-semibold">Jerry Helfer</p>
                     </div> */}
                     <div className="flex items-center gap-2">
-                        <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
+                        <Avatar className='h-6 w-6'>
+                            <AvatarImage src={profileData.profile_image} alt={profileData.name || 'User'} />
+                            <AvatarFallback>
+                                {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
+                            </AvatarFallback>
+                        </Avatar>
                         <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
                     </div>
                     <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">

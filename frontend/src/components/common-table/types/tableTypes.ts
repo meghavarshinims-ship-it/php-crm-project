@@ -12,6 +12,7 @@ export interface Contact {
   date: string
   privateProfile: boolean
   priority: string
+  profile: string
 }
 
 export interface Employee {
