@@ -21,10 +21,10 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AxiosError } from "axios";
 import { format } from "date-fns";
-import { AlertCircle, Pencil } from "lucide-react";
+import { AlertCircle, Pencil, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 // import { useSearch } from "@tanstack/react-router";
@@ -99,6 +99,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     }
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const navigate = useNavigate();
+    const { identifier } = useParams({ strict: false }); // to build the path if needed
 
     const [formData, setFormData] = useState({
         username: "",
@@ -143,6 +145,24 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [profileFile, setProfileFile] = useState<File | null>(null); // actual file for API
     // const [preview, setPreview] = useState<string | null>(null)
     const [currentEmployeeId, setCurrentEmployeeId] = useState<number | null>(employeeId);
+    const [initialFormData, setInitialFormData] = useState<typeof formData | null>(null);
+    const [removeProfile, setRemoveProfile] = useState(false);
+    const [countrySearchTerm, setCountrySearchTerm] = useState('');
+    const [stateSearchTerm, setStateSearchTerm] = useState('');
+    const [citySearchTerm, setCitySearchTerm] = useState('');
+
+    // Filtered arrays for options
+    const filteredStates = states.filter(s =>
+        s.label.toLowerCase().includes(stateSearchTerm.toLowerCase())
+    );
+    const filteredCities = cities.filter(c =>
+        c.label.toLowerCase().includes(citySearchTerm.toLowerCase())
+    );
+
+
+    const filteredCountries = countries.filter(c =>
+        c.label.toLowerCase().includes(countrySearchTerm.toLowerCase())
+    );
 
     useEffect(() => {
         setCurrentEmployeeId(employeeId);
@@ -218,51 +238,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         fetchCities();
     }, [selectedStateId]);
 
-    // Fetch employee if edit mode
-    // useEffect(() => {
-    //     if (currentEmployeeId) {
-    //         setLoading(true);
-    //         getEmployeeById(currentEmployeeId)
-    //             .then((emp) => {
-    //                 const empData = {
-    //                     username: emp.username || "",
-    //                     password: "",
-    //                     first_name: emp.first_name || "",
-    //                     last_name: emp.last_name || "",
-    //                     work_email: emp.work_email || "",
-    //                     personal_email: emp.personal_email || "",
-    //                     mobile_no: emp.mobile_no || "",
-    //                     work_phone_no: emp.work_phone_no || "",
-    //                     employee_id: emp.employee_id || "",
-    //                     country: emp.country_id ? String(emp.country_id) : "",
-    //                     state: emp.state_id ? String(emp.state_id) : "",
-    //                     city: emp.city_id ? String(emp.city_id) : "",
-    //                     address: emp.address || "",
-    //                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
-    //                     job_title: emp.job_title || "",
-    //                     employee_role: emp.job_title || "",
-    //                     salary_type: emp.salary_type || "",
-    //                     current_pay: emp.current_pay || "",
-    //                     salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
-    //                     emergency_first_name: emp.emergency_first_name || "",
-    //                     emergency_last_name: emp.emergency_last_name || "",
-    //                     emergency_email: emp.emergency_email || "",
-    //                     emergency_mobile_no: emp.emergency_mobile_no || "",
-    //                     emergency_relationship: emp.emergency_relationship || "",
-    //                     profile_picture: emp.profile_picture || "",
-    //                 };
-    //                 setFormData(empData);
-    //                 if (emp.country_id) setSelectedCountryId(String(emp.country_id));
-    //                 if (emp.state_id) setSelectedStateId(String(emp.state_id));
-    //                 setLoading(false);
-    //             }).catch(() => {
-    //                 toast.error("Failed to load employee data.");
-    //                 setLoading(false);
-    //             });
-    //     } else {
-    //         resetForm();
-    //     }
-    // }, [currentEmployeeId]);
     useEffect(() => {
         if (currentEmployeeId) {
             setLoading(true);
@@ -270,7 +245,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 .then((emp) => {
                     const empData = {
                         username: emp.username || "",
-                        password: "", // password left blank for edits
+                        password: "",
                         first_name: emp.first_name || "",
                         last_name: emp.last_name || "",
                         work_email: emp.work_email || "",
@@ -296,13 +271,16 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         profile_picture: emp.profile_picture || "",
                     };
                     setFormData(empData);
+                    setInitialFormData(empData);
                     setLoading(false);
-                }).catch(() => {
+                })
+                .catch(() => {
                     toast.error("Failed to load employee data.");
                     setLoading(false);
                 });
         } else {
             resetForm();
+            setInitialFormData(null);
         }
     }, [currentEmployeeId]);
 
@@ -332,7 +310,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
 
 
-    // Validation with descriptive messages
     const validateField = (field: string, value: string): boolean => {
         let error = "";
         if (
@@ -346,6 +323,9 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 "country",
                 "state",
                 "city",
+                "address",
+                "mobile_no",
+                "job_title",
             ].includes(field)
         ) {
             if (!value.trim()) error = "This field is required.";
@@ -384,12 +364,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-
-        if (!['image/jpeg', 'image/png'].includes(file.type)) {
-            toast.error('Please upload a valid JPEG or PNG image');
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
+            toast.error("Please upload a valid JPEG or PNG image");
             return;
         }
-
+        setRemoveProfile(false);
         setProfileFile(file);
 
         const previewUrl = URL.createObjectURL(file);
@@ -444,7 +423,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
         try {
             if (employeeId) {
-                const allFields = {
+                const allFields: Record<string, any> = {
                     username: formData.username,
                     password: formData.password,
                     first_name: formData.first_name,
@@ -469,20 +448,27 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     emergency_email: formData.emergency_email,
                     emergency_mobile_no: formData.emergency_mobile_no,
                     emergency_relationship: formData.emergency_relationship,
-                    profile_picture: formData.profile_picture,
                 };
 
-                const payloadObj = Object.fromEntries(
-                    Object.entries(allFields).filter(
-                        ([_, value]) =>
-                            value !== undefined &&
-                            value !== null &&
-                            value !== ""
-                    )
-                );
+                Object.keys(allFields).forEach(key => {
+                    const val = allFields[key];
+                    if (val === undefined || val === null || (typeof val === "string" && val.trim() === "")) {
+                        delete allFields[key];
+                    }
+                });
 
-                await updateEmployee(employeeId, payloadObj);
+                if (profileFile) {
+                    allFields.remove_profile_picture = true;
+                    delete allFields.profile_picture;
+                } else {
+                    if (!formData.profile_picture) {
+                        delete allFields.profile_picture;
+                    }
+                }
+
+                await updateEmployee(employeeId, allFields);
                 toast.success("Employee updated successfully!");
+                navigate({ to: `/${identifier}/employees` });
             } else {
                 const formDataPayload = new FormData();
 
@@ -502,13 +488,14 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                 await createEmployee(formDataPayload);
                 toast.success("Employee created successfully!");
+                navigate({ to: `/${identifier}/employees` });
                 resetForm();
             }
         } catch (err: any) {
             const error = err as AxiosError<any>;
-            console.error('Form submission failed:', error);
+            console.error("Form submission failed:", error);
 
-            const responseMessage = error.response?.data?.message || 'Something went wrong while submitting the form.';
+            const responseMessage = error.response?.data?.message || "Something went wrong while submitting the form.";
             const fieldErrors = error.response?.data?.errors;
 
             if (fieldErrors && typeof fieldErrors === 'object') {
@@ -528,6 +515,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             setLoading(false);
         }
     };
+
     const submitButtonLabel = loading
         ? "Saving..."
         : currentEmployeeId
@@ -596,6 +584,20 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 className="absolute bottom-0 right-0 bg-white rounded-full p-1 shadow"
                             >
                                 <Pencil className="w-4 h-4 text-gray-600" />
+                                {formData.profile_picture && !removeProfile && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setRemoveProfile(true);
+                                            setProfileFile(null);
+                                            setFormData((prev) => ({ ...prev, profile_picture: "" }));
+                                            if (fileInputRef.current) fileInputRef.current.value = "";
+                                        }}
+                                        className="absolute top-0 right-0 bg-white p-1 rounded-full shadow"
+                                    >
+                                        <X className="w-4 h-4 text-red-600" />
+                                    </button>
+                                )}
                             </button>
                         </div>
 
@@ -662,19 +664,31 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             onValueChange={(val) => {
                                 handleChange("country", val);
                                 setSelectedCountryId(val);
+                                setCountrySearchTerm('');
                             }}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Country" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectGroup>
-                                    {countries.map((c) => (
+                                <div className="px-4 py-2 sticky top-0 bg-white z-10">
+                                    <input
+                                        className="w-full border rounded p-1 text-sm"
+                                        placeholder="Search..."
+                                        value={countrySearchTerm}
+                                        onChange={(e) => setCountrySearchTerm(e.target.value)}
+                                        onClick={e => e.stopPropagation()}
+                                    />
+                                </div>
+                                {filteredCountries.length > 0 ? (
+                                    filteredCountries.map((c) => (
                                         <SelectItem key={c.value} value={c.value}>
                                             {c.label}
                                         </SelectItem>
-                                    ))}
-                                </SelectGroup>
+                                    ))
+                                ) : (
+                                    <div className="px-4 py-2 text-muted-foreground text-sm">No data found</div>
+                                )}
                             </SelectContent>
                         </Select>
                         {errors.country && (
@@ -694,6 +708,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             onValueChange={(val) => {
                                 handleChange("state", val);
                                 setSelectedStateId(val);
+                                setStateSearchTerm('');
                             }}
                             disabled={!states.length}
                         >
@@ -701,13 +716,24 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 <SelectValue placeholder="Select State" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectGroup>
-                                    {states.map((s) => (
+                                <div className="px-4 py-2 sticky top-0 bg-white z-10">
+                                    <input
+                                        className="w-full border rounded p-1 text-sm"
+                                        placeholder="Search..."
+                                        value={stateSearchTerm}
+                                        onChange={(e) => setStateSearchTerm(e.target.value)}
+                                        onClick={e => e.stopPropagation()}
+                                    />
+                                </div>
+                                {filteredStates.length > 0 ? (
+                                    filteredStates.map((s) => (
                                         <SelectItem key={s.value} value={s.value}>
                                             {s.label}
                                         </SelectItem>
-                                    ))}
-                                </SelectGroup>
+                                    ))
+                                ) : (
+                                    <div className="px-4 py-2 text-muted-foreground text-sm">No data found</div>
+                                )}
                             </SelectContent>
                         </Select>
                         {errors.state && (
@@ -724,20 +750,34 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         </Label>
                         <Select
                             value={formData.city}
-                            onValueChange={(val) => handleChange("city", val)}
+                            onValueChange={(val) => {
+                                handleChange("city", val);
+                                setCitySearchTerm('');
+                            }}
                             disabled={!cities.length}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select City" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectGroup>
-                                    {cities.map((c) => (
+                                <div className="px-4 py-2 sticky top-0 bg-white z-10">
+                                    <input
+                                        className="w-full border rounded p-1 text-sm"
+                                        placeholder="Search..."
+                                        value={citySearchTerm}
+                                        onChange={(e) => setCitySearchTerm(e.target.value)}
+                                        onClick={e => e.stopPropagation()}
+                                    />
+                                </div>
+                                {filteredCities.length > 0 ? (
+                                    filteredCities.map((c) => (
                                         <SelectItem key={c.value} value={c.value}>
                                             {c.label}
                                         </SelectItem>
-                                    ))}
-                                </SelectGroup>
+                                    ))
+                                ) : (
+                                    <div className="px-4 py-2 text-muted-foreground text-sm">No data found</div>
+                                )}
                             </SelectContent>
                         </Select>
                         {errors.city && (
