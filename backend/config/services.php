@@ -44,12 +44,13 @@ return [
         'api_key' => env('SENDGRID_API_KEY'),
     ],
     'meta' => [       
-        'token' => env('META_WHATSAPP_TOKEN'),
-        'whatsapp_from' => env('META_WHATSAPP_FROM'),
-        'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
-        'app_secret' => env('META_APP_SECRET'),
-        'webhook_verify_token' => env('META_WEBHOOK_VERIFY_TOKEN'),
-        'business_account_id' => env('META_BUSINESS_ACCOUNT_ID'),
+        // 'token' => env('META_WHATSAPP_TOKEN'),
+        // 'whatsapp_from' => env('META_WHATSAPP_FROM'),
+        // 'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
+        // 'app_secret' => env('META_APP_SECRET'),
+        // 'webhook_verify_token' => env('META_WEBHOOK_VERIFY_TOKEN'),
+        // 'business_account_id' => env('META_BUSINESS_ACCOUNT_ID'),
+        'version' => env('META_VERSION', 'v23.0'),
     ],
 
     "check_email" => [

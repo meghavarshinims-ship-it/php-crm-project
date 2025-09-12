@@ -25,7 +25,7 @@ class SendMessageRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+         $rules =  [
             "type" => [
                 "required", Rule::in([MessageLog::TYPE_SMS, MessageLog::TYPE_WHATSAPP, MessageLog::TYPE_MMS]),
             ],
@@ -37,11 +37,20 @@ class SendMessageRequest extends FormRequest
                 "required",
                 "string"
             ],
-            "message" => [
-                "required", "string"
-            ],
-            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx", "max:2048"],
+            
+            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx", "max:2048"]
         ];
+
+        // For WhatsApp, either message or template_id is required
+        if ($this->type === MessageLog::TYPE_WHATSAPP) {
+            $rules['message'] = 'nullable|string';
+            $rules['template_id'] = 'nullable|exists:tenant.whatsapp_templates,id';
+        }else {
+            // For SMS and MMS, message is required
+            $rules['message'] = 'required|string';
+        }
+
+        return $rules;
     }
 
     public function withValidator($validator)

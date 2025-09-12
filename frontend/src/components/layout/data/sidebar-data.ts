@@ -137,15 +137,25 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-              user?.role?.name === 'Super Administrator'
+                user?.role?.name === 'Super Administrator'
                 ? [
-                    {
-                      title: 'Business Profile',
-                      url: `/${identifier}/business-profile`,
-                      icon: AddEmployeeIcon,
-                    },
-                  ]
+                  {
+                    title: 'Business Profile',
+                    url: `/${identifier}/business-profile`,
+                    icon: AddEmployeeIcon,
+                  },
+                ]
                 : []),
+              {
+                title: 'Software Integration',
+                url: `/${identifier}/software-integration`,
+                icon: AddEmployeeIcon,
+              },
+              {
+                title: 'WhatsApp Business',
+                url: `/${identifier}/whatsapp-business`,
+                icon: AddEmployeeIcon,
+              },
             ],
           },
         ],

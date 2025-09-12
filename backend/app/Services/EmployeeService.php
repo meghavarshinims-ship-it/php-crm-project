@@ -154,7 +154,8 @@ class EmployeeService
             ->where(function ($q) use ($query) {
                 $q->where('first_name', 'LIKE', "%{$query}%")
                 ->orWhere('last_name', 'LIKE', "%{$query}%")
-                ->orWhere('work_email', 'LIKE', "%{$query}%");
+                ->orWhere('personal_email', 'LIKE', "%{$query}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
             })
             ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
     }

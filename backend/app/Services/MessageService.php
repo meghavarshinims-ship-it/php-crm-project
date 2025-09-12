@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
 use App\Services\WhatsAppTokenService;
+use App\Models\Tenant\WhatsAppPhoneNumber;
+use App\Models\Tenant\Integration;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class MessageService
 {
@@ -57,7 +60,12 @@ class MessageService
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
-                $params['from'] = "whatsapp:" . config('services.meta.whatsapp_from');
+                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+                if ($activeWhatsAppNumber) {
+                    $params['from'] = "whatsapp:" . $activeWhatsAppNumber->display_phone_number;
+                } else {
+                    throw new \Exception('No active WhatsApp phone number found');
+                }
                 $to = "whatsapp:{$to}";
 
                 $mediaUrls = $log->getMedia('attachments')->map->getFullUrl()->toArray();
@@ -564,10 +572,19 @@ class MessageService
 
     public function sendWhatsAppMessage(Contact $contact, string $phoneNo, string $message, $attachments = [])
     {
-        $phoneNumberId = config('services.meta.phone_number_id');
-        $version = config('services.meta.version', 'v22.0');
-        
-        $accessToken = config('services.meta.token');
+        //$phoneNumberId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'phone_number_id');
+        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+        if ($activeWhatsAppNumber) {
+            $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
+        } else {
+            throw new \Exception('No active WhatsApp phone number found');
+        }
+        $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+
+        // $phoneNumberId = config('services.meta.phone_number_id');
+        // $accessToken = config('services.meta.token');
+
+        $version = config('services.meta.version', 'v23.0');
         
         // Use the token service to get a valid token
         //$tokenService = new WhatsAppTokenService();
@@ -641,6 +658,114 @@ class MessageService
                 'status' => false,
                 'response' => $response->json(),
             ];
+        }
+    }
+
+    /**
+     * Send WhatsApp template message
+     */
+    public function sendWhatsAppTemplate(Contact $contact, string $phoneNo, int $templateId, array $parameters = []): MessageLog
+    {
+        try {
+            // Get template details
+            $template = WhatsAppTemplate::findOrFail($templateId);
+            
+            // Get WhatsApp credentials from integrations
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            if ($activeWhatsAppNumber) {
+                $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
+            } else {
+                throw new \Exception('No active WhatsApp phone number found');
+            }
+            
+            if (!$accessToken || !$phoneNumberId) {
+                throw new \Exception('WhatsApp integration not configured');
+            }
+
+            // Prepare template payload
+            $payload = [
+                'messaging_product' => 'whatsapp',
+                'to' => $phoneNo,
+                'type' => 'template',
+                'template' => [
+                    'name' => $template->name,
+                    'language' => [
+                        'code' => $template->language ?? 'en'
+                    ]
+                ]
+            ];
+
+            // Add parameters if provided
+            if (!empty($parameters)) {
+                $payload['template']['components'] = [
+                    [
+                        'type' => 'body',
+                        'parameters' => array_map(function($param) {
+                            return ['type' => 'text', 'text' => $param];
+                        }, $parameters)
+                    ]
+                ];
+            }
+
+            // Send template message via Facebook Graph API
+            $response = Http::withToken($accessToken)
+                ->post("https://graph.facebook.com/v23.0/{$phoneNumberId}/messages", $payload);
+
+            // Create message log
+            $messageLog = $contact->messageLogs()->create([
+                'type' => MessageLog::TYPE_WHATSAPP,
+                'to' => $phoneNo,
+                'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                'status' => $response->successful(),
+                'response' => json_encode($response->json()),
+                'direction' => 'outgoing',
+                'is_read' => true,
+                'template_id' => $templateId,
+                'template_name' => $template->name,
+                'template_parameters' => $parameters
+            ]);
+
+            if ($response->successful()) {
+                Log::info('WhatsApp template message sent successfully', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $templateId,
+                    'template_name' => $template->name,
+                    'phone_no' => $phoneNo,
+                    'message_log_id' => $messageLog->id
+                ]);
+            } else {
+                Log::error('Failed to send WhatsApp template message', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $templateId,
+                    'phone_no' => $phoneNo,
+                    'error' => $response->json(),
+                    'status_code' => $response->status()
+                ]);
+            }
+
+            return $messageLog;
+
+        } catch (\Exception $e) {
+            Log::error('Error sending WhatsApp template message', [
+                'contact_id' => $contact->id,
+                'template_id' => $templateId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            // Create failed message log
+            return $contact->messageLogs()->create([
+                'type' => MessageLog::TYPE_WHATSAPP,
+                'to' => $phoneNo,
+                'message' => "Failed to send template: " . $e->getMessage(),
+                'status' => false,
+                'response' => json_encode(['error' => $e->getMessage()]),
+                'direction' => 'outgoing',
+                'is_read' => true,
+                'template_id' => $templateId
+            ]);
         }
     }
 

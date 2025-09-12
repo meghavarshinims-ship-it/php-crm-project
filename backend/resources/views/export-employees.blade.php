@@ -25,6 +25,7 @@
             <tr>
                 <th>Employee ID</th>
                 <th>Name</th>
+                <th>Email</th>
                 <th>Job Title</th>
                 <th>City</th>
             </tr>
@@ -34,6 +35,7 @@
                 <tr>
                     <td>{{ $employee['employee_id'] }}</td>
                     <td>{{ $employee['name'] }}</td>
+                    <td>{{ $employee['email'] }}</td>
                     <td>{{ $employee['job_title'] }}</td>
                     <td>{{ $employee['city'] }}</td>
                 </tr>
