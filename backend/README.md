@@ -94,6 +94,15 @@ git rm -r --cached <folder> // git rm -r --cached dist
 git rm <old directory> and git add <new directory>
 ex : git rm -r database/seeders/tenant and git add database/seeders/Tenant
 
+# Refresh tokens expiring within 2 days for all tenants
+php artisan whatsapp:refresh-tokens --days=2
+
+# Force refresh all tokens for all tenants
+php artisan whatsapp:refresh-tokens --force
+
+# Refresh tokens for specific tenant only
+php artisan whatsapp:refresh-tokens --tenant=tenant_company_123
+
 
 
 

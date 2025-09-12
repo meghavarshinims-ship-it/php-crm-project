@@ -304,12 +304,15 @@ Route::prefix('v1')->group(function () {
         Route::prefix('calls')->group(function () {
             Route::get('/', [CallController::class, 'getCalls']);
             Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-            Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-            Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-            Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+            // Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+            // Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+            // Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
             Route::get('/{call}/recording', [CallController::class, 'getRecording']);
             Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
             Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
+            Route::post('/{call}/end', [CallController::class, 'endCall']);
+            Route::post('/{call}/mute', [CallController::class, 'muteCall']);
+            Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
         // Email endpoints
@@ -511,7 +514,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
-
         Route::post("check-email", CheckEmailController::class);
     });
 });
@@ -524,6 +526,12 @@ Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookContr
 //email template status webhook
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
+
+Route::prefix('webhooks/twilio')->group(function () {
+    Route::post('/status/{tenant}', [CallController::class, 'callStatus'])->name('twilio.call-status');
+    Route::post('/voice-response/{tenant}', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+    Route::post('/recording/{tenant}', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+});
 
 // Handle preflight requests
 Route::options('{any}', function () {
