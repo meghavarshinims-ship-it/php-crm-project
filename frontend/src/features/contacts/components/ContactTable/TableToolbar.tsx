@@ -1,5 +1,5 @@
 import { MultiSelectDropdown } from './TableToolbar/MultiSelectDropdown'
-import { SingleSelectDropdown } from './TableToolbar/SingleSelectDropdown'
+// import { SingleSelectDropdown } from './TableToolbar/SingleSelectDropdown'
 import { Button } from '@/components/ui/button'
 // import MultiSelect from './TableToolbar/HomeFilter'
 import { FilterBlock } from './TableToolbar/ContactFilter'
@@ -46,10 +46,10 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         { label: 'Protect', value: 'protect' },
         { label: 'Unprotect', value: 'unprotect' },
     ]
-    const smaOptions = [
-        { label: 'Sell through', value: '0' },
-        { label: 'Lease through', value: '1' },
-    ]
+    // const smaOptions = [
+    //     { label: 'Sell through', value: '0' },
+    //     { label: 'Lease through', value: '1' },
+    // ]
     const selectedRows = Object.keys(selectedRowsData).length !== 0
 
     const handleRemoveTags = () => {
@@ -169,7 +169,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />
                     {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
-                    <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} />
+                    {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                     <Button
                         variant="ghost"
                         className="text-sm text-black flex items-center gap-0"

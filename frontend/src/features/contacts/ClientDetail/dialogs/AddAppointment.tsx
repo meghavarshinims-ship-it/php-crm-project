@@ -165,7 +165,7 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
                     </DialogClose>
                     <Button variant="default" onClick={() => {
                         handleAddAppointmentRequest()
-                    }} disabled={loading}>
+                    }} disabled={loading} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

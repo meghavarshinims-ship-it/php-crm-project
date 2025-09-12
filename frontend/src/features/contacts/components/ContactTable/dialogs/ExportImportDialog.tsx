@@ -96,7 +96,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   const downloadSampleCSV = () => {
     const link = document.createElement("a");
-    link.href = "/src/assets/sample-contact-import.csv";
+    link.href = "/sample-contact-import.csv";
     link.download = "sample.csv";
     link.click();
   }

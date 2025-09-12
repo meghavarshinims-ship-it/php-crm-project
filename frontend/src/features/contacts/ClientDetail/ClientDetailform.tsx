@@ -14,9 +14,10 @@ import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } f
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
-// import MessageSquareMore from '@/assets/Contact/MessageIcon.svg'
-// import Folder from '@/assets/Contact/FolderIcon.svg'
-// import Tag from '@/assets/Contact/TagsIcon.svg'
+import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg'
+import FolderIcon from '@/assets/Contact/FolderIcon.svg'
+import TagIcon from '@/assets/Contact/TagsIcon.svg'
+import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
 
 interface ContactFormValues {
     username: string;
@@ -68,6 +69,9 @@ interface ContactFormValues {
     office_no: string;
     phone_no: string;
     status: string;
+    dnd_sms: number;
+    dnd_mail: number;
+    dnd_call: number;
 }
 
 interface SelectOption {
@@ -313,7 +317,7 @@ const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
                             <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
                                 onClick={() => fileInputRef.current?.click()}
                             >
-                                <img src="/src/assets/Contact/uploadFolderInFormIcon.svg" alt=".." />
+                                <img src={uploadFolderInFormIcon} alt=".." />
                                 <div className='flex items-center gap-1'>
                                     <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
@@ -496,7 +500,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                                 <Checkbox
                                                     checked={selectedValues.includes(option.value)}
                                                     onCheckedChange={() => toggleValue(option.value)}
-                                                    className="border border-gray-300 data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                                                    className="border border-gray-300 bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                                                 />
                                                 <span>{option.label}</span>
                                             </label>
@@ -571,7 +575,6 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 const handleVerifyEmail = async (email: string, setVerified: any) => {
     try {
         const response = await verifyEmail({ email: email })
-        debugger
         if (response.verified) {
             toast.success('Email is verified', { duration: 3000 })
             setVerified(true)
@@ -582,6 +585,33 @@ const handleVerifyEmail = async (email: string, setVerified: any) => {
 
     }
 }
+
+const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
+    if (isHeader) {
+        return (
+            <div className="py-2">
+                <h3 className="text-md font-semibold text-gray-900">{label}</h3>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex items-center justify-between py-3">
+            <label className="text-md text-gray-900">{label}</label>
+            {/* <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => onChange(e.target.checked)}
+                className="h-4 w-4 bg-[#EEF0FE] text-[var(--crm-btn-color)] border-[var(--crm-btn-color)]"
+            /> */}
+            <Checkbox
+                checked={checked}
+                onCheckedChange={(e) => onChange(e)}
+                className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
+            />
+        </div>
+    );
+};
 
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // const [collapsed, setCollapsed] = useState(true);
@@ -612,6 +642,56 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
+    const [settings, setSettings] = useState({
+        dndAllChannels: false,
+        email: false,
+        textMessages: false,
+        callsVoicemails: false,
+        whatsApp: false,
+    });
+
+    // Toggle individual channel
+    const handleToggle = (setting: keyof typeof settings) => {
+        setSettings((prev) => {
+            const updated = { ...prev, [setting]: !prev[setting] };
+
+            // If any individual is unchecked, uncheck "dndAllChannels"
+            if (
+                setting !== "dndAllChannels" &&
+                updated.dndAllChannels &&
+                !updated[setting]
+            ) {
+                updated.dndAllChannels = false;
+            }
+
+            // If all individuals are checked, set "dndAllChannels" = true
+            if (
+                setting !== "dndAllChannels" &&
+                Object.entries(updated)
+                    .filter(([key]) => key !== "dndAllChannels")
+                    .every(([, value]) => value === true)
+            ) {
+                updated.dndAllChannels = true;
+            }
+
+            return updated;
+        });
+    };
+
+    // Toggle all channels
+    const handleToggleAll = () => {
+        setSettings((prev) => {
+            const newValue = !prev.dndAllChannels;
+            return {
+                dndAllChannels: newValue,
+                email: newValue,
+                textMessages: newValue,
+                callsVoicemails: newValue,
+                whatsApp: newValue,
+            };
+        });
+    };
+
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -623,7 +703,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
             state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
-            first_name: '', last_name: '', email: '', phone_no: '', office_no: '', home_phone_no: '', status: ''
+            first_name: '', last_name: '', email: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
+            dnd_call: 0, dnd_mail: 0, dnd_sms: 0
         }
     });
 
@@ -948,10 +1029,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     </div>
                 ))} */}
                 {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
-                    const iconMap: Record<string, string> = {
-                        MessageSquareMore: "/images/clientdetail/message.jpg",
-                        Folder: "/images/clientdetail/folder.jpg",
-                        Tag: "/images/clientdetail/tag.jpg",
+                    const iconMap: Record<any, any> = {
+                        MessageSquareMore: MessageSquareMoreIcon,
+                        Folder: FolderIcon,
+                        Tag: TagIcon,
                     }
 
                     const isCustomImg =
@@ -1274,6 +1355,54 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="city" label="City" placeholder="Enter City" />
                             <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
+                            <CheckboxRow label="DND" isHeader={true} />
+
+                            <CheckboxRow
+                                label="DND All Channels"
+                                checked={settings.dndAllChannels}
+                                onChange={() => handleToggleAll()}
+                            />
+
+                            <hr className="my-4" />
+
+                            <CheckboxRow
+                                label="Email"
+                                checked={settings.email}
+                                onChange={() => handleToggle('email')}
+                            />
+                            <CheckboxRow
+                                label="Text Messages"
+                                checked={settings.textMessages}
+                                onChange={() => handleToggle('textMessages')}
+                            />
+                            <CheckboxRow
+                                label="Calls & Voicemails"
+                                checked={settings.callsVoicemails}
+                                onChange={() => handleToggle('callsVoicemails')}
+                            />
+                            {/* <CheckboxRow
+                                label="GBP"
+                                checked={settings.gbp}
+                                onChange={() => handleToggle('gbp')}
+                            />
+                            <CheckboxRow
+                                label="Facebook Messenger"
+                                checked={settings.facebookMessenger}
+                                onChange={() => handleToggle('facebookMessenger')}
+                            /> */}
+                            <CheckboxRow
+                                label="WhatsApp"
+                                checked={settings.whatsApp}
+                                onChange={() => handleToggle('whatsApp')}
+                            />
+
+                            {/* <hr className="my-4" />
+
+                            <CheckboxRow
+                                label="DND Inbound Calls and SMS"
+                                checked={settings.dndInboundCallsSMS}
+                                onChange={() => handleToggle('dndInboundCallsSMS')}
+                            /> */}
                         </CollapsibleSection>
 
                         <CollapsibleSection

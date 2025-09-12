@@ -66,6 +66,7 @@ export function MultiSelectDropdown({
       setSelectedFilters(null);
       setSelectedStatus(null);
       // toast.success(`Cleared filters for "${label}"`, { duration: 3000 });
+      // toast.success(`Cleared filters`, { duration: 3000 });
       return;
     }
     // if (selected && selected.length > 0) {

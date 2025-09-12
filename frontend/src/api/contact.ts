@@ -146,6 +146,11 @@ export const uploadContacts = async (formData: FormData) => {
   return data
 }
 
+export const checkCanSendCustomMessage = async (id: any) => {
+  const { data } = await axios.get(`/contacts/${id}/can-send-custom-message`)
+  return data.data
+}
+
 // Contact Details
 
 // -- Appointment
@@ -198,6 +203,11 @@ export const getMessagesLogs = async (id: number, type: string) => {
 
 export const sendMessage = async (body: any) => {
   const { data } = await axios.post(`/message-log`, body)
+  return data.data
+}
+
+export const getApprovedWhatsAppTemplates = async () => {
+  const { data } = await axios.get(`/whatsapp-templates/approved`)
   return data.data
 }
 
