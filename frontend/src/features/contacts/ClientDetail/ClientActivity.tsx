@@ -4,46 +4,47 @@ import addIcon from "@/assets/addAppointmentIcon.svg"
 import locationIcon from "@/assets/appointmentLocation.svg"
 import selectCalendar from "@/assets/appointmentSelectCalendar.svg"
 import timerIcon from "@/assets/timer.svg"
-// import propertyHistoryIcon from "@/assets/propertyHistoryIcon.svg"
+import propertyHistoryIcon from "@/assets/propertyHistoryIcon.svg"
 import GMeet from "@/assets/GMeet.svg"
 import AddAppointment from "./dialogs/AddAppointment"
 import { Button } from "@/components/ui/button"
 import { useEffect, useMemo, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
 import { getAppointments, getRecentActivities } from "@/api/contact"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
-// const propertyData = [
-//     {
-//         price: "$1,00,000",
-//         title: "House A",
-//         image: "https://via.placeholder.com/64x48.png?text=House+A"
-//     },
-//     {
-//         price: "$2,20,000",
-//         title: "House H",
-//         image: "https://via.placeholder.com/64x48.png?text=House+H"
-//     },
-//     {
-//         price: "$1,25,000",
-//         title: "House B",
-//         image: "https://via.placeholder.com/64x48.png?text=House+B"
-//     },
-//     {
-//         price: "$1,00,000",
-//         title: "House A",
-//         image: "https://via.placeholder.com/64x48.png?text=House+A"
-//     },
-//     {
-//         price: "$2,20,000",
-//         title: "House H",
-//         image: "https://via.placeholder.com/64x48.png?text=House+H"
-//     },
-//     {
-//         price: "$1,25,000",
-//         title: "House B",
-//         image: "https://via.placeholder.com/64x48.png?text=House+B"
-//     },
-// ]
+const propertyData = [
+    {
+        price: "$1,00,000",
+        title: "House A",
+        image: "https://via.placeholder.com/64x48.png?text=House+A"
+    },
+    {
+        price: "$2,20,000",
+        title: "House H",
+        image: "https://via.placeholder.com/64x48.png?text=House+H"
+    },
+    {
+        price: "$1,25,000",
+        title: "House B",
+        image: "https://via.placeholder.com/64x48.png?text=House+B"
+    },
+    {
+        price: "$1,00,000",
+        title: "House A",
+        image: "https://via.placeholder.com/64x48.png?text=House+A"
+    },
+    {
+        price: "$2,20,000",
+        title: "House H",
+        image: "https://via.placeholder.com/64x48.png?text=House+H"
+    },
+    {
+        price: "$1,25,000",
+        title: "House B",
+        image: "https://via.placeholder.com/64x48.png?text=House+B"
+    },
+]
 const groupByDate = (activities: any) => {
     return activities.reduce((acc: any, activity: any) => {
         const date = activity.date_time; // keep as-is for grouping
@@ -108,8 +109,13 @@ function AppointmentsCards({ contactId }: any) {
                             </div>
                             <div className="mb-3 flex flex-col gap-2">
                                 <div className="flex items-center gap-2">
-                                    <img src="https://randomuser.me/api/portraits/men/60.jpg" alt="" className="w-6 h-6 rounded-full" />
-                                    <p>Eddie Lake</p>
+                                    <Avatar className='h-8 w-8'>
+                                        <AvatarImage src={item?.contact?.profile} alt={item?.contact?.profile} />
+                                        <AvatarFallback>
+                                            {item?.contact?.first_name ? item?.contact?.first_name.charAt(0).toUpperCase() : 'U'}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <p>{item?.contact?.first_name}</p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <img src={GMeet} alt="" className="w-6 h-6" />
@@ -204,37 +210,37 @@ function RecentActivities({ contactId }: any) {
     )
 }
 
-// function PropertyHistory() {
-//     return (
-//         <Card className="rounded-lg border p-4 min-h-96">
-//             <CardContent className="p-0">
-//                 <div className="flex items-center gap-2 mb-4">
-//                     <img src={propertyHistoryIcon} alt="" className="w-6 h-6" />
-//                     <h2 className="text-sm font-medium">Property History</h2>
-//                 </div>
+function PropertyHistory() {
+    return (
+        <Card className="rounded-lg border p-4 min-h-96">
+            <CardContent className="p-0">
+                <div className="flex items-center gap-2 mb-4">
+                    <img src={propertyHistoryIcon} alt="" className="w-6 h-6" />
+                    <h2 className="text-sm font-medium">Property History</h2>
+                </div>
 
-//                 <div className="space-y-4 overflow-y-auto max-h-72" style={{
-//                     scrollbarWidth: 'none',
-//                     msOverflowStyle: 'none',
-//                 }}>
-//                     {propertyData.map((item, idx) => (
-//                         <div key={idx} className="flex items-center gap-4">
-//                             <img
-//                                 src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D"
-//                                 alt={item.title}
-//                                 className="w-24 h-16 rounded-md object-cover"
-//                             />
-//                             <div className="flex flex-col">
-//                                 <span className="font-semibold text-sm">{item.price}</span>
-//                                 <span className="text-sm text-muted-foreground">{item.title}</span>
-//                             </div>
-//                         </div>
-//                     ))}
-//                 </div>
-//             </CardContent>
-//         </Card>
-//     )
-// }
+                <div className="space-y-4 overflow-y-auto max-h-72" style={{
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                }}>
+                    {propertyData.map((item, idx) => (
+                        <div key={idx} className="flex items-center gap-4">
+                            <img
+                                src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D"
+                                alt={item.title}
+                                className="w-24 h-16 rounded-md object-cover"
+                            />
+                            <div className="flex flex-col">
+                                <span className="font-semibold text-sm">{item.price}</span>
+                                <span className="text-sm text-muted-foreground">{item.title}</span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 
 
 
@@ -246,7 +252,7 @@ function ClientActivity({ contactId }: any) {
         }}>
             <AppointmentsCards contactId={contactId} />
             <RecentActivities contactId={contactId} />
-            {/* <PropertyHistory /> */}
+            <PropertyHistory />
         </div>
     )
 }

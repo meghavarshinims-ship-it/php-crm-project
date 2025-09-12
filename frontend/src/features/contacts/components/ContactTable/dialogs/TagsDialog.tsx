@@ -31,6 +31,8 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
     const selectedContacts = useContactStore((state) => state.selectedRows)
     const selectedTags = useContactStore((state) => state.selectedTags)
     const [loading, setLoading] = useState(false)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
     const addRemoveTagsFunctionality = async () => {
         setLoading(true)
@@ -73,6 +75,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
             useContactStore.getState().setContacts(data)
             toast.success(`Tags successfully ${mode === "add" ? "added to" : "removed from"} selected contacts`, { duration: 3000 })
             setOpen(false)
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
         } catch (error) {
             toast.error("Failed to update tags. Please try again.", { duration: 3000 })
         }
@@ -87,7 +90,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                 <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
                     <DialogClose asChild>
                         <Button
-                             onClick={() => setOpen(false)}
+                            onClick={() => setOpen(false)}
                             className="absolute right-2 top-2 rounded-sm ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
                             aria-label="Close"
                             variant="ghost"

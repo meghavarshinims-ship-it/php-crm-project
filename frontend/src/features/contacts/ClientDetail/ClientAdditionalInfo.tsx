@@ -878,10 +878,11 @@ interface ChatSectionProps {
     initialMessages: any[];
     contactId: number;
     canSendCustomMessage: boolean;
+    contactData: any
 }
 
 
-function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage }: ChatSectionProps) {
+function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
@@ -1261,102 +1262,119 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 />
             </div>
 
-            {!isWhatsApp || (canSendCustomMessage && isWhatsApp) ? (
-                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                    <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                        <PopoverTrigger asChild>
-                            <div data-popover-trigger>
-                                <Button variant="ghost" size="icon">
-                                    <Smile className="w-5 h-5" />
-                                </Button>
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64">
-                            <div className="grid grid-cols-5 gap-2 p-2">
-                                {emojis.map(emoji => (
-                                    <button
-                                        key={emoji}
-                                        className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
-                                        onClick={() => {
-                                            handleEmojiClick(emoji);
-                                            setShowEmojiPicker(false);
-                                        }}
-                                    >
-                                        {emoji}
-                                    </button>
-                                ))}
-                            </div>
-                        </PopoverContent>
-                    </Popover>
 
-                    <input
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                        className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                        placeholder="Start typing..."
-                    />
-
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <img
-                                src="/images/ClientInfoIcons/linkIcon1.svg"
-                                alt="linkIcon"
-                                className="w-4 h-4 cursor-pointer"
-                            />
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" side="top" align="end">
-                            <div className="flex flex-col gap-2">
-                                <div
-                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                    onClick={handleDeviceUploadClick}
-                                >
-                                    <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                    <span className="text-xs font-semibold">Upload from Device</span>
-                                </div>
-
-                                <input
-                                    type="file"
-                                    ref={fileInputFromDeviceRef}
-                                    className="hidden"
-                                    onChange={handleFileChange}
-                                />
-
-                                <div
-                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                    onClick={() => {
-                                        console.log("Open media storage picker");
-                                    }}
-                                >
-                                    <img src={uploadFromMediaIcon} alt="Upload From Media" />
-                                    <span className="text-xs font-semibold">Upload from Media Storage</span>
-                                </div>
-                            </div>
-                        </PopoverContent>
-                    </Popover>
-
-                    <button onClick={handleSend} disabled={input === ''}>
-                        {loading ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            <>
-                                {input.trim() === '' ? (
-                                    <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
-                                ) : (
-                                    <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
-                                )}
-                            </>
-                        )}
-                    </button>
-                </div>
-            ) : (
-                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+            {
+                contactData.dnd_sms === 1 && contactData.dnd_whatsapp === 1 ? (
+                    <div className="sticky bottom-0 bg-white border-t p-3 flex items-center justify-center">
+                        <span className="text-sm text-gray-500">DND (All channels)</span>
                     </div>
-                </div>
-            )}
+                ) : // CASE 2: WhatsApp is blocked but SMS is open
+                    contactData.dnd_whatsapp === 1 && contactData.dnd_sms === 0 ? (
+                        <div className="sticky bottom-0 bg-white border-t p-3 flex items-center justify-center">
+                            <span className="text-sm text-gray-500">WhatsApp DND active. You can send SMS.</span>
+                        </div>
+                    ) : // CASE 3: SMS is blocked but WhatsApp is open
+                        contactData.dnd_sms === 1 && contactData.dnd_whatsapp === 0 ? (
+                            <div className="sticky bottom-0 bg-white border-t p-3 flex items-center justify-center">
+                                <span className="text-sm text-gray-500">SMS DND active. You can use WhatsApp.</span>
+                            </div>
+                        ) : (
+                            !isWhatsApp || (canSendCustomMessage && isWhatsApp) ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                                        <PopoverTrigger asChild>
+                                            <div data-popover-trigger>
+                                                <Button variant="ghost" size="icon">
+                                                    <Smile className="w-5 h-5" />
+                                                </Button>
+                                            </div>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-64">
+                                            <div className="grid grid-cols-5 gap-2 p-2">
+                                                {emojis.map(emoji => (
+                                                    <button
+                                                        key={emoji}
+                                                        className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                                        onClick={() => {
+                                                            handleEmojiClick(emoji);
+                                                            setShowEmojiPicker(false);
+                                                        }}
+                                                    >
+                                                        {emoji}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </PopoverContent>
+                                    </Popover>
+
+                                    <input
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                                        className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                        placeholder="Start typing..."
+                                    />
+
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <img
+                                                src="/images/ClientInfoIcons/linkIcon1.svg"
+                                                alt="linkIcon"
+                                                className="w-4 h-4 cursor-pointer"
+                                            />
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" side="top" align="end">
+                                            <div className="flex flex-col gap-2">
+                                                <div
+                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    onClick={handleDeviceUploadClick}
+                                                >
+                                                    <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                                    <span className="text-xs font-semibold">Upload from Device</span>
+                                                </div>
+
+                                                <input
+                                                    type="file"
+                                                    ref={fileInputFromDeviceRef}
+                                                    className="hidden"
+                                                    onChange={handleFileChange}
+                                                />
+
+                                                <div
+                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    onClick={() => {
+                                                        console.log("Open media storage picker");
+                                                    }}
+                                                >
+                                                    <img src={uploadFromMediaIcon} alt="Upload From Media" />
+                                                    <span className="text-xs font-semibold">Upload from Media Storage</span>
+                                                </div>
+                                            </div>
+                                        </PopoverContent>
+                                    </Popover>
+
+                                    <button onClick={handleSend} disabled={input === ''}>
+                                        {loading ? (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <>
+                                                {input.trim() === '' ? (
+                                                    <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                                ) : (
+                                                    <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                                )}
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
+                                </div>
+                            ))}
 
             <StartWithTemplateModal
                 open={openStartWithTemplateModal}
@@ -1372,7 +1390,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             />
         </>
     );
-} 
+}
 
 type Email = {
     id: string;
@@ -2501,6 +2519,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 initialMessages={messageLogsData}
                                 contactId={contactId}
                                 canSendCustomMessage={canSendCustomMessage}
+                                contactData={contactDataById}
                             />
                         )}
                         {showWhatsAppChat && (
@@ -2509,6 +2528,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 initialMessages={messageLogsData}
                                 contactId={contactId}
                                 canSendCustomMessage={canSendCustomMessage}
+                                contactData={contactDataById}
                             />
                         )}
                     </div>
