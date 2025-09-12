@@ -20,3 +20,15 @@ export const terminateEmployee = async (id: number | string) => {
   const { data } = await axios.put(`/employees/${id}/terminate`);
   return data;
 };
+export const exportEmployees = async (payload: any) => {
+  const response = await axios.post(`/export-employees`,payload,
+    { responseType: "blob" }
+  );
+  return response;
+};
+export const searchEmployees = async (query: string) => {
+  const { data } = await axios.get(`/employees-search`, {
+    params: { q: query }
+  });
+  return data.data;
+};
