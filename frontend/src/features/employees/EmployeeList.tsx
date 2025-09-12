@@ -7,6 +7,7 @@ import { useEmployeeStore } from '@/stores/employeeStore'
 import { getEmployees } from "@/api/Opportunity"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 import ExportEmployeeDialog from "./dialog/ExportDialog"
+import { searchEmployees } from "@/api/Employee"
 
 type Employee = {
     id: number;
@@ -26,7 +27,7 @@ type Employee = {
 const EmployeeListView = () => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const [employeeData, setEmployeeData] = useState<Employee[]>([]);
-    const setEmployees = useEmployeeStore((state) => state.setEmployees)
+    // const setEmployees = useEmployeeStore((state) => state.setEmployees)
     const { searchedValue, statusFilter } = useEmployeeStore()
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([]);
@@ -55,37 +56,41 @@ const EmployeeListView = () => {
 
     useEffect(() => {
         const fetchEmployees = async () => {
+            setLoading(true);
             try {
-                setLoading(true);
-                const apiData = await getEmployees();
-                // console.log(apiData, "apiData");
-
-                const mappedData = apiData
-                    .filter((emp: any) => emp != null)
-                    .map((emp: any) => ({
+                if (searchedValue.trim() === "") {
+                    const allEmployees = await getEmployees();
+                    const filtered = allEmployees.filter((emp: any) =>
+                        statusFilter === "All" || emp.status === statusFilter
+                    );
+                    setEmployeeData(filtered);
+                } else {
+                    const searchedEmployees = await searchEmployees(searchedValue.trim());
+                    const mapped = searchedEmployees.map((emp: any) => ({
                         id: emp.id,
-                        employeeId: emp.employee_id || "",
-                        first_name: emp.first_name || "",
-                        last_name: emp.last_name || "",
-                        personal_email: emp.personal_email || "",
-                        job_title: emp.job_title || "",
+                        employeeId: emp.employee_id,
+                        first_name: emp.first_name,
+                        last_name: emp.last_name,
+                        personal_email: emp.personal_email,
+                        job_title: emp.job_title,
                         city: emp.city?.name || "-",
                         profile_picture: emp.profile_picture || null,
                         status: emp.is_active === false ? "Inactive" : "Active",
-                    }))
-                    .filter((emp: any) => emp.first_name && emp.last_name && emp.employeeId);
-
-                setEmployees(mappedData);
-                setEmployeeData(mappedData);
+                    })).filter((emp: any) =>
+                        statusFilter === "All" || emp.status === statusFilter
+                    );
+                    setEmployeeData(mapped);
+                }
             } catch (error) {
-                console.error("Failed to fetch employees:", error);
+                console.error("Failed to fetch/search employees", error);
+                setEmployeeData([]);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchEmployees();
-    }, [setEmployees]);
+    }, [searchedValue, statusFilter]);
 
     useEffect(() => {
         const allEmployees = useEmployeeStore.getState().employees;

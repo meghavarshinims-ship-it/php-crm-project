@@ -26,6 +26,7 @@ class EmployeeExport implements FromCollection, WithHeadings
             $data[] = [
                 "employee_id" => $employee->employee_id ?? '',
                 "name" => $employee->first_name . ' ' . $employee->last_name ?? '',
+                "email" => $employee->personal_email ?? '',
                 "job_title" => $employee->job_title ?? '',
                 "city" => $employee->city->name ?? '',
                 
@@ -40,6 +41,7 @@ class EmployeeExport implements FromCollection, WithHeadings
         return [
             "Employee ID",
             "Name",
+            "Email",
             "Job Title",
             "City",
         ];

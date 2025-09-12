@@ -448,6 +448,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
             Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
             Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+            Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
             
         });
 
@@ -489,6 +490,13 @@ Route::prefix('v1')->group(function () {
             Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
         });
 
+        Route::prefix('integrations/whatsapp')->group(function () {
+            Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
+            Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
+            Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
+        });
+
+       
         // Filesentry endpoints
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
@@ -503,7 +511,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
-        
         Route::post("check-email", CheckEmailController::class);
     });
 });

@@ -21,19 +21,70 @@ class MessageLogsController extends Controller
     }
 
     public function send(SendMessageRequest $request, MessageService $messageService)
-    {
+    { 
         $validated = $request->validated();
         $contact = Contact::findOrFail($validated['contact_id']);
 
-        $attachments = $request->file('attachments', []);
+        // Special handling for WhatsApp messages
+        if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
+            $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
+            
+            if (!$canSendCustom) {
+               
+                // Cannot send custom message, template_id is required
+                if (empty($validated['template_id'])) {
+                    return apiResponse(422, 'Template message required (outside 24h window)', [
+                        'error' => 'template_id is required for this contact',
+                        'can_send_custom' => false,
+                        'reason' => 'Contact is outside 24-hour messaging window'
+                    ]);
+                }
+                
+                // Send template message
+                $log = $messageService->sendWhatsAppTemplate(
+                    $contact,
+                    $validated['phone_no'],
+                    $validated['template_id'],
+                    $validated['template_parameters'] ?? []
+                );
+            } else {
+                // Can send custom message
+                if (empty($validated['message'])) {
+                    return apiResponse(422, 'Message content is required', [
+                        'error' => 'message field is required when sending custom WhatsApp message'
+                    ]);
+                }
+                
+                $attachments = $request->file('attachments', []);
+                $log = $messageService->send(
+                    $contact,
+                    $validated['type'],
+                    $validated['phone_no'],
+                    $validated['message'],
+                    $attachments
+                );
+            }
+        } else {
+            // For SMS and Email, use regular send method
+            $attachments = $request->file('attachments', []);
+            $log = $messageService->send(
+                $contact,
+                $validated['type'],
+                $validated['phone_no'],
+                $validated['message'],
+                $attachments
+            );
+        }
 
-        $log = $messageService->send(
-            $contact,
-            $validated['type'],
-            $validated['phone_no'],
-            $validated['message'],
-            $attachments
-        );
+        // $attachments = $request->file('attachments', []);
+
+        // $log = $messageService->send(
+        //     $contact,
+        //     $validated['type'],
+        //     $validated['phone_no'],
+        //     $validated['message'],
+        //     $attachments
+        // );
 
         if ($log->status == false) {
             $statusCode = 500;

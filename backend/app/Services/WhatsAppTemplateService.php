@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Models\Tenant\Integration;
 
 class WhatsAppTemplateService
 {
@@ -14,8 +15,10 @@ class WhatsAppTemplateService
 
     public function __construct()
     {
-        $this->accessToken = config('services.meta.token');
-        $this->businessAccountId = config('services.meta.business_account_id');
+        // $this->accessToken = config('services.meta.token');
+        // $this->businessAccountId = config('services.meta.business_account_id');
+        $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+        $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
     }
 
     /**
