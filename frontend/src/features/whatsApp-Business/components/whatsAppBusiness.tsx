@@ -13,6 +13,74 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
+import { CommonTable } from "@/components/common-table/CommonTable";
+import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
+import AddPhoneNumberDialog from "./Addphonenumber";
+// import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
+
+const phoneData: PhoneRow[] = [
+    {
+        id: 1,
+        number: '+971 52 345 7820',
+        countryName: 'Emirates of the Oasis',
+        countryCode: 'AE',
+        company: 'Oasis Technologies',
+        companyStatus: 'Approved',
+        messagingLimit: '85 Messages / 24 Hr'
+    },
+    {
+        id: 2,
+        number: '+44 20 7289 9321',
+        countryName: 'United Kingdom of Great Britain',
+        countryCode: 'GB',
+        company: 'Britannia Systems',
+        companyStatus: 'Approved',
+        messagingLimit: '100 Messages / 24 Hr'
+    },
+    {
+        id: 3,
+        number: '+260 97 244 1010',
+        countryName: 'Republic of Zambia',
+        countryCode: 'ZM',
+        company: 'ZamConnect Ltd.',
+        companyStatus: 'Unapproved',
+        messagingLimit: '72 Messages / 24 Hr'
+    },
+];
+
+export const PhoneNumberListView = () => {
+    // const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
+    const [data] = useState<PhoneRow[]>(phoneData);
+    const [searchedValue, setSearchedValue] = useState("");
+    const [dialogOpen, setDialogOpen] = useState(false);
+
+    // const toggleRow = (_e: any, emp: PhoneRow) => {
+    //     setSelectedRows(prev => ({
+    //         ...prev,
+    //         [emp.id]: !prev[emp.id],
+    //     }))
+    // }
+
+    const phoneColumns = getNumberColumns();
+
+    return (
+        <Card className="border-none shadow-none">
+            <CardContent className="p-0 rounded-md">
+                <PhoneNumberTableToolbar
+                    searchedValue={searchedValue}
+                    setSearchedValue={setSearchedValue}
+                    onAddClick={() => setDialogOpen(true)}
+                />
+                <AddPhoneNumberDialog
+                    open={dialogOpen}
+                    setOpen={setDialogOpen}
+                />
+                <CommonTable columns={phoneColumns} data={data} />
+            </CardContent>
+        </Card>
+    );
+}
 
 export const WhatsAppBusiness = () => {
     const templates = [
@@ -190,7 +258,8 @@ export const WhatsAppBusiness = () => {
                     </TabsList>
 
                     <TabsContent value="numbers" className="pt-4">
-                        <h2 className="text-lg font-semibold">Numbers Content</h2>
+                        {/* <h2 className="text-lg font-semibold">Numbers Content</h2> */}
+                        <PhoneNumberListView />
                     </TabsContent>
 
                     <TabsContent value="templates" className="p-4">

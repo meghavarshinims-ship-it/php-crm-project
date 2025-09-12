@@ -13,6 +13,13 @@ import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
 import { toast } from 'sonner'
 
+export interface City {
+    id: number;
+    state_id: number;
+    name: string;
+    created_at: string;
+    updated_at: string;
+}
 export interface Employee {
     id: number
     employeeId: string
@@ -20,7 +27,7 @@ export interface Employee {
     last_name: string
     personal_email: string
     job_title: string
-    city: string
+    city: City
     profile_picture?: string
     status?: string
 }
@@ -92,7 +99,7 @@ export const getEmployeeColumns = ({
             header: () => (
                 <div className="font-semibold w-[100px]">City</div>
             ),
-            cell: ({ row }) => <div>{row.original.city}</div>,
+            cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
         },
         // {
         //     id: 'action',

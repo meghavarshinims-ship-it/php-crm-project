@@ -49,7 +49,7 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                             }
                         }}
                         onKeyDown={e => {
-                            if (e.key === "Enter") setSearchedValue(searchInput)
+                            if (e.key === "Enter") setSearchedValue(searchInput);
                         }}
                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-64"
                     />
