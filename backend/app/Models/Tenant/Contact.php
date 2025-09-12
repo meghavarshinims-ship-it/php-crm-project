@@ -37,6 +37,8 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     protected $casts = [
         'agent_assign_date' => 'date',
+        'created_at' => 'date',
+        'updated_at' => 'date',
     ];
 
     public const GENDER_MALE = 'MALE';
@@ -105,6 +107,16 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function calls()
     {
         return $this->hasMany(Call::class);
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(Employee::class, "owner_id");
+    }
+
+    public function followers()
+    {
+        return $this->belongsToMany(Employee::class, 'contact_follower', "contact_id", "follower_id");
     }
 
     public function registerMediaCollections(): void
@@ -321,7 +333,7 @@ class Contact extends Model implements HasMedia, AuditableContract
             $contact->realtorInfo()->create($request->realtor_infos);
         }
 
-        $contact->syncRelations($request);
+        $contact->syncRelations($request, "Create");
 
         return $contact;
     }
@@ -353,15 +365,16 @@ class Contact extends Model implements HasMedia, AuditableContract
             auditRelationChange($this, 'updated', 'realtorInfo', $oldRealtorInfo, $newSecondary);
         }
         
-        $this->syncRelations($request);
+        $this->syncRelations($request, "Update");
 
         return $this;
     }
 
-    public function syncRelations($request)
+    public function syncRelations($request, $type)
     {
         // Communities
         if ($request->communities) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = $this->communities()->pluck('id')->toArray();
             $this->communities()->sync($request->communities);
             auditRelationChange($this, 'updated', 'communities', $old, $request->communities);
@@ -369,6 +382,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Tags
         if ($request->tags) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = $this->tags()->pluck('tag_id')->toArray();
             $this->tags()->sync($request->tags);
             auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
@@ -376,13 +390,23 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // HomeRequirements
         if ($request->home_requirements) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = $this->homeRequirements()->pluck('home_requirement_id')->toArray();
             $this->homeRequirements()->sync($request->home_requirements);
             auditRelationChange($this, 'updated', 'homeRequirements', $old, $request->home_requirements);
         }
 
+        // Followers
+        if ($request->followers) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            $old = $this->followers()->pluck('follower_id')->toArray();
+            $this->followers()->sync($request->followers);
+            auditRelationChange($this, 'updated', 'followers', $old, $request->followers);
+        }
+
         // Cities
         if ($request->cities) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = DB::connection('tenant')->table('contact_city')
                 ->where('contact_id', $this->id)
                 ->pluck('city_id')
@@ -407,6 +431,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Regions
         if ($request->regions) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = $this->regions()->pluck('id')->toArray();
             $this->regions()->sync($request->regions);
             auditRelationChange($this, 'updated', 'regions', $old, $request->regions);
@@ -414,10 +439,20 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Home Designs
         if ($request->home_designs) {
+            if ($type == "Update") { $this->updateContactUpdatedAt(); }
             $old = $this->homeDesigns()->pluck('id')->toArray();
             $this->homeDesigns()->sync($request->home_designs);
             auditRelationChange($this, 'updated', 'homeDesigns', $old, $request->home_designs);
         }
+
+        return true;
+    }
+
+    public function updateContactUpdatedAt()
+    {
+        $this->update([
+            "updated_at" => now()
+        ]);
 
         return true;
     }

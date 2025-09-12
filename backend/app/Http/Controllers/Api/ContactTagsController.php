@@ -17,6 +17,8 @@ class ContactTagsController extends Controller
             $old = $contact->tags()->pluck('tag_id')->toArray();
             $contact?->tags()->sync($item['tags']);
             auditRelationChange($contact, 'updated', 'tags', $old, $request->tags);
+
+            $contact->updateContactUpdatedAt();
         }
 
         return apiResponse(200, "Tags updated successfully");
@@ -28,6 +30,8 @@ class ContactTagsController extends Controller
             $old = $contact->tags()->pluck('tag_id')->toArray();
             $contact->tags()->detach();
             auditRelationChange($contact, 'updated', 'tags', $old, []);
+
+            $contact->updateContactUpdatedAt();
         });
 
         return apiResponse(200, "Tags updated successfully");

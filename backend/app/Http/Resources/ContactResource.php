@@ -68,11 +68,19 @@ class ContactResource extends JsonResource
             "home_budget" => $this->home_budget,
             "intend_to_buy" => $this->intend_to_buy,
             "employer_name" => $this->employer_name,
+            "owner_id" => $this->owner_id,
             "special_instruction" => $this->special_instruction,
             "formatted_agent_assign_date" => $this->agent_assign_date ? $this->agent_assign_date->format('F d, Y') : null,
+            "created_at" => $this->created_at,
+            "formatted_created_at" => $this->created_at ? $this->created_at->format('F d, Y') : null,
+            "updated_at" => $this->updated_at,
+            "formatted_updated_at" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
 
             "agent" => new EmployeeResource(
                 $this->agent
+            ),
+            "owner" => new EmployeeResource(
+                $this->owner
             ),
             "pipline" => new PiplineResource(
                 $this->pipline
@@ -112,6 +120,9 @@ class ContactResource extends JsonResource
             ),
             "communities" => CommunityResource::collection(
                 $this->communities
+            ),
+            'followers' => EmployeeResource::collection(
+                $this->followers
             ),
             "regions" => RegionResource::collection(
                 $this->regions
