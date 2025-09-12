@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
-use App\Services\WhatsAppTokenService;
 use App\Models\Tenant\WhatsAppPhoneNumber;
 use App\Models\Tenant\Integration;
 use App\Models\Tenant\WhatsAppTemplate;
@@ -586,10 +585,6 @@ class MessageService
 
         $version = config('services.meta.version', 'v23.0');
         
-        // Use the token service to get a valid token
-        //$tokenService = new WhatsAppTokenService();
-        //$accessToken = $tokenService->getValidToken();
-
 
         if (!$phoneNumberId || !$accessToken) {
             throw new \Exception('WhatsApp API credentials not configured');

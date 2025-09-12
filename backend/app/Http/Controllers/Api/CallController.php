@@ -90,4 +90,29 @@ class CallController extends Controller
     {
         return apiResponse(200, "Stats retrieved", $this->callService->getContactCallStats($contact));
     }
+
+    public function endCall(Call $call)
+    {
+        $ended = $this->callService->endCall($call);
+
+        return $ended
+            ? apiResponse(200, "Call ended successfully", new CallResource($call->fresh()))
+            : apiResponse(500, "Unable to end call", null);
+    }
+
+    /** Mute an active call */
+    public function muteCall(Call $call)
+    {
+        return $this->callService->muteUnmuteCall($call, true)
+            ? apiResponse(200, "Call muted successfully", new CallResource($call->fresh()))
+            : apiResponse(500, "Unable to mute call", null);
+    }
+
+    /** Unmute an active call */
+    public function unmuteCall(Call $call)
+    {
+        return $this->callService->muteUnmuteCall($call, false)
+            ? apiResponse(200, "Call unmuted successfully", new CallResource($call->fresh()))
+            : apiResponse(500, "Unable to unmute call", null);
+}
 }

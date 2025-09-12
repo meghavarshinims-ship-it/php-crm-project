@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Tenant\Call;
+use App\Models\Tenant\Company;
 use App\Models\Tenant\Contact;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client as TwilioClient;
@@ -26,23 +27,28 @@ class CallService
     public function makeCall(Contact $contact, array $data): Call
     {
         try {
+            // get current tenant identifier from request (set by IdentifyTenant middleware)
+            $company = Company::first();
+            $masterCompany = $company->masterCompany;
+            $tenant = $masterCompany->identifier;
+
             $callParams = [
                 'from' => $data['from_number'] ?? $this->fromNumber,
                 'to' => $data['to_number'],
-                'statusCallback' => route('twilio.call-status'),
+                'statusCallback' => route('twilio.call-status', ['tenant' => $tenant]),
                 'statusCallbackEvent' => ['initiated', 'ringing', 'answered', 'completed'],
                 'statusCallbackMethod' => 'POST',
             ];
 
             if (!empty($data['record_call'])) {
                 $callParams['record'] = true;
-                $callParams['recordingStatusCallback'] = route('twilio.recording-callback');
+                $callParams['recordingStatusCallback'] = route('twilio.recording-callback', ['tenant' => $tenant]);
             }
 
             if (!empty($data['twiml_url'])) {
                 $callParams['url'] = $data['twiml_url'];
             } else {
-                $callParams['twiml'] = $this->defaultTwiML();
+                $callParams['url'] = route('twilio.voice-response', ['tenant' => $tenant]);
             }
 
             $twilioCall = $this->twilioClient->calls->create(
@@ -61,7 +67,6 @@ class CallService
                 'is_recorded' => $data['record_call'] ?? false,
                 'twilio_response' => $twilioCall->toArray(),
             ]);
-
         } catch (\Exception $e) {
             Log::error('Call failed', ['error' => $e->getMessage()]);
             return $contact->calls()->create([
@@ -75,6 +80,7 @@ class CallService
         }
     }
 
+
     /** Handle call status update */
     public function handleCallStatus(array $data): bool
     {
@@ -85,7 +91,7 @@ class CallService
         if (isset($data['CallDuration'])) $updateData['duration'] = $data['CallDuration'];
         if (isset($data['CallPrice'])) $updateData['price'] = $data['CallPrice'];
 
-        if (in_array($data['CallStatus'], ['completed','failed','busy','no-answer','canceled'])) {
+        if (in_array($data['CallStatus'], ['completed', 'failed', 'busy', 'no-answer', 'canceled'])) {
             $updateData['call_end_time'] = now();
         }
         if ($data['CallStatus'] === 'answered') {
@@ -129,7 +135,7 @@ class CallService
         $query = Call::with('contact');
         if ($request->filled('contact_id')) $query->where('contact_id', $request->contact_id);
         if ($request->filled('status')) $query->where('status', $request->status);
-        return $query->orderBy('created_at','desc')->paginate($request->get('per_page', 15));
+        return $query->orderBy('created_at', 'desc')->paginate($request->get('per_page', 15));
     }
 
     /** Call stats */
@@ -138,12 +144,47 @@ class CallService
         $calls = $contact->calls;
         return [
             'total_calls' => $calls->count(),
-            'incoming' => $calls->where('direction','inbound')->count(),
-            'outgoing' => $calls->where('direction','outbound-api')->count(),
-            'answered' => $calls->whereIn('status',['answered','completed'])->count(),
-            'missed' => $calls->whereIn('status',['no-answer','busy','failed'])->count(),
+            'incoming' => $calls->where('direction', 'inbound')->count(),
+            'outgoing' => $calls->where('direction', 'outbound-api')->count(),
+            'answered' => $calls->whereIn('status', ['answered', 'completed'])->count(),
+            'missed' => $calls->whereIn('status', ['no-answer', 'busy', 'failed'])->count(),
             'total_duration' => $calls->sum('duration'),
-            'recorded' => $calls->where('is_recorded',true)->count(),
+            'recorded' => $calls->where('is_recorded', true)->count(),
         ];
+    }
+
+    public function endCall(Call $call): bool
+    {
+        try {
+            $this->twilioClient->calls($call->twilio_call_sid)
+                ->update(['status' => 'completed']);
+
+            $call->update([
+                'status' => 'completed',
+                'call_end_time' => now(),
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            Log::error("Failed to end call", ['error' => $e->getMessage()]);
+            return false;
+        }
+    }
+
+    public function muteUnmuteCall(Call $call, bool $mute): bool
+    {
+        try {
+            $this->twilioClient->calls($call->twilio_call_sid)
+                ->update(['muted' => $mute]);
+
+            $call->update(['is_muted' => $mute]); // add `is_muted` column in calls table if needed
+            return true;
+        } catch (\Exception $e) {
+            Log::error("Failed to " . ($mute ? "mute" : "unmute") . " call", [
+                'error' => $e->getMessage(),
+                'call_sid' => $call->twilio_call_sid,
+            ]);
+            return false;
+        }
     }
 }
