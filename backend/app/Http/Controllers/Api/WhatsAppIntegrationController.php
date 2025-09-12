@@ -7,7 +7,7 @@ use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use Carbon\Carbon;
 class WhatsAppIntegrationController extends Controller
 {
     /**
@@ -21,20 +21,40 @@ class WhatsAppIntegrationController extends Controller
                 'user_id' => 'required|string'
             ]);
 
-            $accessToken = $request->access_token;
+            $shortLivedToken = $request->access_token;
             $userId = $request->user_id;
-            $userName = $request->user_name;
+           
 
-            // Get App details (including app secret)
-            $appDetails = $this->getAppDetails($accessToken);
+            // Get App details first to get app_id and app_secret
+            $appDetails = $this->getAppDetails($shortLivedToken);
+            
             if (!$appDetails['success']) {
                 return apiResponse(400, $appDetails['message'], [
                     'error' => $appDetails['error']
                 ]);
             }
 
-            // Get WhatsApp Business details using access token
-            $businessDetails = $this->getWhatsAppBusinessDetails($accessToken);
+            $appData = $appDetails['data'];
+            $appId = $appData['app_id'];
+            $appSecret = $appData['app_secret'];
+
+            
+            $appSecret = config('services.meta.app_secret');
+           
+
+            // Exchange short-lived token for long-lived token
+            $longLivedTokenData = $this->exchangeForLongLivedToken($shortLivedToken, $appId, $appSecret);
+            if (!$longLivedTokenData['success']) {
+                return apiResponse(400, $longLivedTokenData['message'], [
+                    'error' => $longLivedTokenData['error']
+                ]);
+            }
+
+            $longLivedToken = $longLivedTokenData['data']['access_token'];
+            $expiresIn = $longLivedTokenData['data']['expires_in'] ?? 5184000; // Default 60 days
+
+            // Get WhatsApp Business details using long-lived token
+            $businessDetails = $this->getWhatsAppBusinessDetails($longLivedToken);
             
             if (!$businessDetails['success']) {
                 return apiResponse(400, $businessDetails['message'], [
@@ -43,21 +63,25 @@ class WhatsAppIntegrationController extends Controller
             }
 
             $data = $businessDetails['data'];
-            $appData = $appDetails['data'];
+
+            // Calculate expiration date
+            $expiresAt = Carbon::now()->addSeconds($expiresIn);
 
             // Save all WhatsApp credentials using key-value pairs
             $credentials = [
-                'access_token' => $accessToken,
+                'access_token' => $longLivedToken,
+                'refresh_token' => $longLivedTokenData['data']['refresh_token'] ?? null,
+                'token_expires_at' => $expiresAt->toISOString(),
+                'token_expires_in' => $expiresIn,
                 'facebook_user_id' => $userId,
-                'app_id' => $appData['app_id'] ?? null,
-                'app_secret' => $appData['app_secret'] ?? null,
+                'app_id' => $appId,
+                'app_secret' => $appSecret,
                 'business_account_id' => $data['business_account_id'] ?? null,
-                //'phone_number_id' => $data['phone_number_id'] ?? null,
-                //'display_phone_number' => $data['display_phone_number'] ?? null,
                 'verified_name' => $data['verified_name'] ?? null,
                 'quality_rating' => $data['quality_rating'] ?? null,
                 'webhook_verify_token' => $this->generateWebhookVerifyToken(),
-                'status' => 'active'
+                'status' => 'active',
+                'last_token_refresh' => Carbon::now()->toISOString()
             ];
 
             // Save each credential as key-value pair
@@ -72,14 +96,19 @@ class WhatsAppIntegrationController extends Controller
                       ->where('key', 'access_token')
                       ->update(['connected_at' => now()]);
 
-            Log::info('WhatsApp credentials saved successfully', [
-                'app_id' => $appData['app_id'] ?? null,
+            Log::info('WhatsApp credentials saved successfully with long-lived token', [
+                'app_id' => $appId,
                 'business_account_id' => $data['business_account_id'] ?? null,
-                'phone_number_id' => $data['phone_number_id'] ?? null
+                'phone_number_id' => $data['phone_number_id'] ?? null,
+                'token_expires_at' => $expiresAt->toISOString(),
+                'expires_in_days' => round($expiresIn / 86400, 2)
             ]);
 
-            return apiResponse(200, 'WhatsApp credentials saved successfully', [
-                'credentials' => $credentials
+            return apiResponse(200, 'WhatsApp credentials saved successfully with long-lived token', [
+                'credentials' => array_merge($credentials, [
+                    'expires_in_days' => round($expiresIn / 86400, 2),
+                    'token_type' => 'long_lived'
+                ])
             ]);
 
         } catch (\Exception $e) {
@@ -89,6 +118,148 @@ class WhatsAppIntegrationController extends Controller
             ]);
 
             return apiResponse(500, 'An error occurred while saving credentials', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Exchange short-lived token for long-lived token
+     */
+    private function exchangeForLongLivedToken(string $shortLivedToken, string $appId, string $appSecret): array
+    {
+        try {
+            $response = Http::get('https://graph.facebook.com/v23.0/oauth/access_token', [
+                'grant_type' => 'fb_exchange_token',
+                'client_id' => $appId,
+                'client_secret' => $appSecret,
+                'fb_exchange_token' => $shortLivedToken
+            ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                Log::info('Successfully exchanged for long-lived token', [
+                    'expires_in' => $data['expires_in'] ?? null,
+                    'token_type' => $data['token_type'] ?? null
+                ]);
+
+                return [
+                    'success' => true,
+                    'data' => $data
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'Failed to exchange for long-lived token',
+                    'error' => $response->json()
+                ];
+            }
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error exchanging token',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Refresh existing long-lived token
+     */
+    public function refreshToken(): array
+    {
+        try {
+            // Get current credentials
+            $currentToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            $appId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_id');
+            $appSecret = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_secret');
+
+            if (!$currentToken || !$appId || !$appSecret) {
+                throw new \Exception('Missing required credentials for token refresh');
+            }
+
+            // Exchange current token for new long-lived token
+            $refreshResult = $this->exchangeForLongLivedToken($currentToken, $appId, $appSecret);
+
+            if (!$refreshResult['success']) {
+                throw new \Exception('Failed to refresh token: ' . json_encode($refreshResult['error']));
+            }
+
+            $newTokenData = $refreshResult['data'];
+            $newToken = $newTokenData['access_token'];
+            $expiresIn = $newTokenData['expires_in'] ?? 5184000;
+            $expiresAt = Carbon::now()->addSeconds($expiresIn);
+
+            // Update token and refresh timestamp
+            Integration::setValue(Integration::PROVIDER_WHATSAPP, 'access_token', $newToken);
+            Integration::setValue(Integration::PROVIDER_WHATSAPP, 'token_expires_at', $expiresAt->toISOString());
+            Integration::setValue(Integration::PROVIDER_WHATSAPP, 'token_expires_in', $expiresIn);
+            Integration::setValue(Integration::PROVIDER_WHATSAPP, 'last_token_refresh', Carbon::now()->toISOString());
+
+            if (isset($newTokenData['refresh_token'])) {
+                Integration::setValue(Integration::PROVIDER_WHATSAPP, 'refresh_token', $newTokenData['refresh_token']);
+            }
+
+            Log::info('WhatsApp token refreshed successfully', [
+                'new_expires_at' => $expiresAt->toISOString(),
+                'expires_in_days' => round($expiresIn / 86400, 2)
+            ]);
+
+            return [
+                'success' => true,
+                'message' => 'Token refreshed successfully',
+                'data' => [
+                    'new_expires_at' => $expiresAt->toISOString(),
+                    'expires_in_days' => round($expiresIn / 86400, 2)
+                ]
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error refreshing WhatsApp token', [
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Failed to refresh token',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get token status and expiration info
+     */
+    public function getTokenStatus()
+    {
+        try {
+            $tokenExpiresAt = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'token_expires_at');
+            $lastRefresh = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'last_token_refresh');
+            
+            if (!$tokenExpiresAt) {
+                return apiResponse(404, 'No token expiration info found');
+            }
+
+            $expiresAt = Carbon::parse($tokenExpiresAt);
+            $now = Carbon::now();
+            $daysUntilExpiry = $now->diffInDays($expiresAt, false);
+            $hoursUntilExpiry = $now->diffInHours($expiresAt, false);
+
+            $status = [
+                'expires_at' => $expiresAt->toISOString(),
+                'days_until_expiry' => round($daysUntilExpiry, 1),
+                'hours_until_expiry' => round($hoursUntilExpiry, 1),
+                'is_expired' => $expiresAt->isPast(),
+                'needs_refresh_soon' => $daysUntilExpiry <= 7, // Refresh if expires within 7 days
+                'last_refresh' => $lastRefresh ? Carbon::parse($lastRefresh)->toISOString() : null
+            ];
+
+            return apiResponse(200, 'Token status retrieved', $status);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Error getting token status', [
                 'error' => $e->getMessage()
             ]);
         }
