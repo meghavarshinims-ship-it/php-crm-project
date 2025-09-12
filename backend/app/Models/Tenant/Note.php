@@ -51,11 +51,21 @@ class Note extends Model implements AuditableContract
 
     public static function createFromRequest(NoteRequest $request)
     {
+        if ($request->contact_id) {
+            $contact = Contact::find($request->contact_id);
+            $contact->updateContactUpdatedAt();
+        }
+
         return self::create($request->getNotePayload());
     }
 
     public function updateFromRequest(NoteRequest $request)
     {
+        if ($request->contact_id && $this->contact_id && $this->contact_id !== $request->contact_id) {
+            $contact = Contact::find($request->contact_id);
+            $contact->updateContactUpdatedAt();
+        }
+
         return $this->update($request->getNotePayload());
     }
 }

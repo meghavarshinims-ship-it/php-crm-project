@@ -96,6 +96,8 @@ class ContactsController extends Controller
             $contact->update([
                 "status" => $request->status
             ]);
+
+            $contact->updateContactUpdatedAt();
         });
 
         return apiResponse(200, "Status updated successfully");
@@ -113,6 +115,8 @@ class ContactsController extends Controller
         } else {
             auditRelationChange($contact, 'removed', 'profile_picture', 'Old profile picture removed', null, false);
         }
+
+        $contact->updateContactUpdatedAt();
 
         $contact = new ContactResource($contact);
 

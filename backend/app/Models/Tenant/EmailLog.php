@@ -108,11 +108,18 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             'status' => self::STATUS_SENT
         ]);
 
+        $contact = Contact::find($request->contact_id);
+        $contact->updateContactUpdatedAt();
+
         return $emailLog;
     }
 
     public function updateFromRequest(UpdateEmailLogStatusRequest $request)
     {
-        return $this->update($request->getEmailLogPayload());
+        $this->update($request->getEmailLogPayload());
+
+        $this->contact->updateContactUpdatedAt();
+
+        return $this;
     }
 }
