@@ -7,6 +7,7 @@ type Props = {
     searchedValue: string;
     setSearchedValue: (value: string) => void;
     onAddClick?: () => void;
+    loading?: boolean;
 };
 
 
@@ -15,6 +16,7 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
     searchedValue,
     setSearchedValue,
     onAddClick,
+    loading = false,
 }) => {
     const [searchInput, setSearchInput] = useState(searchedValue);
 
@@ -32,19 +34,23 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
                         if (value === "") setSearchedValue("");
                     }}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") setSearchedValue(searchInput);
+                        if (e.key === "Enter") {
+                            setSearchedValue(searchInput.trim());
+                        }
                     }}
                     className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full"
                 />
             </div>
             <Button
                 onClick={onAddClick}
-                className="text-sm px-5 py-2 font-semibold rounded-lg bg-[#444CE7] text-white hover:bg-[#373fc7]"
+                className="text-sm px-5 py-2 font-semibold rounded-lg bg-[#444CE7] text-white hover:bg-[#373fc7] flex items-center gap-2"
                 aria-label="Add number"
+                disabled={loading}
             >
                 <img src={plusIcon} alt="plusIcon" />
-                <span>Add number</span>
+                <span>{loading ? "Loading..." : "Add number"}</span>
             </Button>
+
         </div>
     );
 };
