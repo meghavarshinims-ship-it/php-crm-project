@@ -51,7 +51,7 @@ export const getEmployeeColumns = ({
                                 e.stopPropagation()
                                 toggleRow(e, emp)
                             }}
-                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
                         <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span>
                     </div>

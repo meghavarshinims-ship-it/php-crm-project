@@ -90,6 +90,7 @@ class MessageLogsController extends Controller
             $statusCode = 500;
             $message = "Failed to send message via Twilio";
         } else {
+            $contact->updateContactUpdatedAt();
             $statusCode = 200;
             $message = "Message sent successfully";
         }

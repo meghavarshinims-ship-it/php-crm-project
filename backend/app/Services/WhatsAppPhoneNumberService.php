@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use App\Constants\Pagination;
+use libphonenumber\PhoneNumberUtil;
 class WhatsAppPhoneNumberService
 {
     protected string $accessToken;
@@ -81,86 +82,169 @@ class WhatsAppPhoneNumberService
     }
 
     /**
-     * Create/Add phone number (only if associated with business profile)
+     * Create phone number with enhanced data
      */
     public function createPhoneNumber(string $displayPhoneNumber): array
     {
         try {
-            // Check if phone number already exists
-            $existingNumber = WhatsAppPhoneNumber::where('display_phone_number', $displayPhoneNumber)->first();
+            // Get phone numbers from Facebook to find the matching one
+            $facebookResult = $this->getPhoneNumbersFromFacebook();
             
-            if ($existingNumber) {
+            if (!$facebookResult['success']) {
+                return $facebookResult;
+            }
+
+            $facebookPhoneNumbers = $facebookResult['data'];
+            $matchingPhoneNumber = collect($facebookPhoneNumbers)
+                ->firstWhere('display_phone_number', $displayPhoneNumber);
+
+            if (!$matchingPhoneNumber) {
                 return [
                     'success' => false,
-                    'message' => 'Phone number already exists in system',
-                    'data' => $existingNumber
+                    'message' => 'Phone number not found in your Facebook Business Account'
                 ];
             }
 
-            // Verify phone number with Facebook
-            $verificationResult = $this->verifyAndGetPhoneNumberId($displayPhoneNumber);
-
-            if (!$verificationResult['success']) {
+            // Check if already exists
+            $existingPhoneNumber = WhatsAppPhoneNumber::where('phone_number_id', $matchingPhoneNumber['id'])->first();
+            if ($existingPhoneNumber) {
                 return [
                     'success' => false,
-                    'message' => 'Failed to verify phone number: ' . $verificationResult['message'],
-                    'error' => $verificationResult['error'] ?? null
+                    'message' => 'Phone number already exists in your account'
                 ];
             }
 
-            // Only proceed if phone number is verified with business account
-            if (!$verificationResult['verified']) {
-                Log::warning('Attempted to add non-business phone number', [
-                    'display_phone_number' => $displayPhoneNumber
-                ]);
+            // Parse country information
+            $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
 
-                return [
-                    'success' => false,
-                    'message' => 'Phone number is not associated with your WhatsApp Business account. Please add it to your business account first through Facebook Business Manager.',
-                    'error' => 'Phone number not found in business account'
-                ];
-            }
+            // Determine messaging limits based on throughput level
+            $messagingLimit = $this->getMessagingLimit($matchingPhoneNumber['throughput'] ?? []);
 
-            // Phone number is verified, create in system
-            $facebookData = $verificationResult['facebook_data'];
-            $phoneNumberData = [
-                'phone_number_id' => $verificationResult['phone_number_id'],
-                'display_phone_number' => $displayPhoneNumber,
-                'verified_name' => $facebookData['verified_name'] ?? null,
-                'quality_rating' => $facebookData['quality_rating'] ?? WhatsAppPhoneNumber::QUALITY_UNKNOWN,
-                'is_active' => true,
-                'is_business_verified' => true,
-                'facebook_data' => $facebookData,
+            // Deactivate other active phone numbers if this is the first one
+            $activeCount = WhatsAppPhoneNumber::where('is_active', true)->count();
+            $isActive = $activeCount === 0; // Make first phone number active
+
+            $phoneNumber = WhatsAppPhoneNumber::create([
+                'phone_number_id' => $matchingPhoneNumber['id'],
+                'display_phone_number' => $matchingPhoneNumber['display_phone_number'],
+                'country_code' => $countryInfo['country_code'],
+                'country_name' => $countryInfo['country_name'],
+                'verified_name' => $matchingPhoneNumber['verified_name'],
+                'business_name' => $matchingPhoneNumber['verified_name'], // Can be updated later
+                'quality_rating' => $matchingPhoneNumber['quality_rating'] ?? 'UNKNOWN',
+                'messaging_limit_per_24h' => $messagingLimit,
+                'throughput_level' => $matchingPhoneNumber['throughput']['level'] ?? 'STANDARD',
+                'platform_type' => $matchingPhoneNumber['platform_type'] ?? 'CLOUD_API',
+                'code_verification_status' => $matchingPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
+                'is_active' => $isActive,
+                'is_business_verified' => ($matchingPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'facebook_data' => $matchingPhoneNumber,
                 'last_verified_at' => now()
-            ];
-
-            $phoneNumber = WhatsAppPhoneNumber::create($phoneNumberData);
+            ]);
 
             Log::info('WhatsApp phone number created successfully', [
-                'id' => $phoneNumber->id,
-                'display_phone_number' => $displayPhoneNumber,
-                'phone_number_id' => $verificationResult['phone_number_id'],
-                'verified_name' => $facebookData['verified_name'] ?? null
+                'phone_number_id' => $phoneNumber->phone_number_id,
+                'display_phone_number' => $phoneNumber->display_phone_number,
+                'country' => $countryInfo['country_name'],
+                'messaging_limit' => $messagingLimit
             ]);
 
             return [
                 'success' => true,
-                'message' => 'Phone number added and verified with business account successfully',
-                'data' => $phoneNumber
+                'message' => 'Phone number added successfully',
+                'data' => $phoneNumber->fresh()
             ];
 
         } catch (\Exception $e) {
-            Log::error('Error creating phone number', [
+            Log::error('Error creating WhatsApp phone number', [
                 'display_phone_number' => $displayPhoneNumber,
                 'error' => $e->getMessage()
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Error occurred while creating phone number',
+                'message' => 'Failed to add phone number',
                 'error' => $e->getMessage()
             ];
         }
+    }
+    /**
+     * Parse country information from phone number
+     */
+    private function parsePhoneNumberCountry(string $phoneNumber): array
+    {
+        try {
+            $phoneUtil = PhoneNumberUtil::getInstance();
+            $numberProto = $phoneUtil->parse($phoneNumber, null);
+            
+            $countryCode = $phoneUtil->getRegionCodeForNumber($numberProto);
+            $countryName = $this->getCountryName($countryCode);
+
+            return [
+                'country_code' => $countryCode,
+                'country_name' => $countryName
+            ];
+
+        } catch (\Exception $e) {
+            // Fallback for common country codes
+            $fallbackCountries = [
+                '1' => ['code' => 'US', 'name' => 'United States'],
+                '44' => ['code' => 'GB', 'name' => 'United Kingdom'],
+                '91' => ['code' => 'IN', 'name' => 'India'],
+                '86' => ['code' => 'CN', 'name' => 'China'],
+                '49' => ['code' => 'DE', 'name' => 'Germany'],
+                '33' => ['code' => 'FR', 'name' => 'France'],
+                '81' => ['code' => 'JP', 'name' => 'Japan'],
+                '971' => ['code' => 'AE', 'name' => 'United Arab Emirates'],
+            ];
+
+            foreach ($fallbackCountries as $prefix => $country) {
+                if (str_starts_with($phoneNumber, $prefix)) {
+                    return [
+                        'country_code' => $country['code'],
+                        'country_name' => $country['name']
+                    ];
+                }
+            }
+
+            return [
+                'country_code' => 'UNKNOWN',
+                'country_name' => 'Unknown Country'
+            ];
+        }
+    }
+
+    /**
+     * Get country name from country code
+     */
+    private function getCountryName(string $countryCode): string
+    {
+        $countries = [
+            'US' => 'United States', 'GB' => 'United Kingdom', 'CA' => 'Canada',
+            'AU' => 'Australia', 'DE' => 'Germany', 'FR' => 'France', 'ES' => 'Spain',
+            'IT' => 'Italy', 'BR' => 'Brazil', 'MX' => 'Mexico', 'AR' => 'Argentina',
+            'IN' => 'India', 'JP' => 'Japan', 'KR' => 'South Korea', 'CN' => 'China',
+            'SG' => 'Singapore', 'AE' => 'United Arab Emirates', 'SA' => 'Saudi Arabia',
+            'ZA' => 'South Africa', 'NG' => 'Nigeria', 'EG' => 'Egypt', 'KE' => 'Kenya',
+            'GH' => 'Ghana', 'ZM' => 'Zambia', 'ZW' => 'Zimbabwe', 'SD' => 'Sudan'
+        ];
+
+        return $countries[$countryCode] ?? 'Unknown Country';
+    }
+
+    /**
+     * Get messaging limit based on throughput level
+     */
+    private function getMessagingLimit(array $throughput): int
+    {
+        $level = $throughput['level'] ?? 'STANDARD';
+
+        return match(strtoupper($level)) {
+            'HIGH' => 10000,
+            'VERY_HIGH' => 100000,
+            'STANDARD' => 1000,
+            default => 1000
+        };
     }
 
     /**
@@ -233,55 +317,84 @@ class WhatsAppPhoneNumberService
             ];
         }
     }
-    /**
-     * Get all phone numbers from Facebook Business Account
-     */
     public function getPhoneNumbersFromFacebook(): array
     {
         try {
-            $url = "{$this->baseUrl}/{$this->businessAccountId}/phone_numbers";
-
-            $response = Http::withToken($this->accessToken)->get($url);
-
-            if ($response->successful()) {
-                $data = $response->json();
-                
-                Log::info('Phone numbers retrieved from Facebook successfully', [
-                    'count' => count($data['data'] ?? [])
-                ]);
-
+            if (!$this->accessToken || !$this->businessAccountId) {
                 return [
-                    'success' => true,
-                    'data' => $data['data'] ?? [],
-                    'message' => 'Phone numbers retrieved successfully'
+                    'success' => false,
+                    'message' => 'WhatsApp integration not configured',
+                    'error' => 'Missing access token or business account ID'
                 ];
             }
 
-            Log::error('Failed to get phone numbers from Facebook', [
-                'response' => $response->json(),
-                'status' => $response->status()
-            ]);
+            $response = Http::withToken($this->accessToken)
+                ->get("{$this->baseUrl}/{$this->businessAccountId}/phone_numbers");
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success' => true,
+                    'data' => $data['data'] ?? []
+                ];
+            }
 
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve phone numbers from Facebook',
+                'message' => 'Failed to fetch phone numbers from Facebook',
                 'error' => $response->json()
             ];
 
         } catch (\Exception $e) {
-            Log::error('Error getting phone numbers from Facebook', [
+            Log::error('Error fetching phone numbers from Facebook', [
                 'error' => $e->getMessage()
             ]);
 
             return [
                 'success' => false,
-                'message' => 'An error occurred while retrieving phone numbers',
+                'message' => 'Error occurred while fetching phone numbers',
                 'error' => $e->getMessage()
             ];
         }
     }
+
     public function listPhoneNumbers(Request $request)
     {
-        return WhatsAppPhoneNumber::orderBy('id', 'desc')->paginate($request->get('per_page', Pagination::PER_PAGE));
+        $query = WhatsAppPhoneNumber::query();
+    
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('display_phone_number', 'like', "%{$search}%")
+                ->orWhere('verified_name', 'like', "%{$search}%")
+                ->orWhere('business_name', 'like', "%{$search}%")
+                ->orWhere('country_name', 'like', "%{$search}%")
+                ->orWhere('country_code', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter by status
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+        
+        // Filter by verification status
+        if ($request->filled('is_business_verified')) {
+            $query->where('is_business_verified', $request->boolean('is_business_verified'));
+        }
+        
+        // Filter by quality rating
+        if ($request->filled('quality_rating')) {
+            $query->where('quality_rating', $request->get('quality_rating'));
+        }
+        
+        // Filter by country
+        if ($request->filled('country_code')) {
+            $query->where('country_code', $request->get('country_code'));
+        }
+        
+        return $query->orderBy('id', 'desc')
+                    ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 }

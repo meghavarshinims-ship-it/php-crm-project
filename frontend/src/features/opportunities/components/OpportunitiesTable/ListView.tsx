@@ -1,5 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card'
-import { CommonTable } from '@/components/common-table/CommonTable'
+import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import TableToolbar from './TableToolbar'
 import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
@@ -9,6 +9,8 @@ import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportun
 // import { toast } from 'sonner'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import CommonLoader from '@/components/common-table/commonLoader/CommonLoader'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 export const ListView = ({ tabsValue }: any) => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
@@ -98,6 +100,20 @@ export const ListView = ({ tabsValue }: any) => {
 
     const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll, refreshData })
+    const oppTable = useReactTable({
+            data: opportunitiesData,
+            columns: opportunitiesColumns,
+            getCoreRowModel: getCoreRowModel(),
+            getSortedRowModel: getSortedRowModel(),
+            getPaginationRowModel: getPaginationRowModel(),
+        })
+    const pipTable = useReactTable({
+            data: pipelineData,
+            columns: pipelineColumns,
+            getCoreRowModel: getCoreRowModel(),
+            getSortedRowModel: getSortedRowModel(),
+            getPaginationRowModel: getPaginationRowModel(),
+        })
     return (
         <div className='relative'>
             {loading && (
@@ -106,7 +122,8 @@ export const ListView = ({ tabsValue }: any) => {
                 </div>
             )}
             {tabsValue === "opportunities" ?
-                (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                (<>
+                <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                     <CardContent className="p-0">
                         <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
                         {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
@@ -115,8 +132,13 @@ export const ListView = ({ tabsValue }: any) => {
                     </CardContent>
                     {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                     {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                </Card>) :
-                (<Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                </Card>
+                <DataTableNewPagination table={oppTable} children={<CustomFooter />} />
+                </>
+                ) :
+                (
+                <>
+                <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                     <CardContent className="p-0">
                         <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
                         {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
@@ -125,7 +147,10 @@ export const ListView = ({ tabsValue }: any) => {
                     </CardContent>
                     {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                     {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                </Card>)}
+                </Card>
+                <DataTableNewPagination table={pipTable} children={<CustomFooter />} />
+                </>
+            )}
         </div>
     )
 }

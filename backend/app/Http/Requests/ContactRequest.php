@@ -44,6 +44,7 @@ class ContactRequest extends FormRequest
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
+            "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             "sell_through" => ["nullable", "boolean"],
             "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
@@ -129,6 +130,9 @@ class ContactRequest extends FormRequest
 
             'home_designs' => ["nullable", "array"],
             'home_designs.*' => ["nullable", Rule::exists("tenant.home_designs", "id")->whereNull("deleted_at")],
+
+            'followers' => ["nullable", "array"],
+            'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
 
             //Secondary contacts
             "secondary_contacts" => ["nullable", "array"],
@@ -261,6 +265,7 @@ class ContactRequest extends FormRequest
                 "special_instruction",
             ])
             ->merge([
+                "owner_id" => $this->owner_id ?? $user->id,
                 "agent_id" => $checkEmployee ? $user->id : null,
                 "agent_assign_date" => $checkEmployee ? now() : null,
             ])

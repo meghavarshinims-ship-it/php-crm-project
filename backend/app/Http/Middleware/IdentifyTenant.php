@@ -15,6 +15,21 @@ class IdentifyTenant
         if ($request->is('api/google-callback')) {
             return $next($request);
         }
+
+        if ($request->is('api/webhooks/twilio/*')) {
+            // tenant comes from {tenant} route param
+            $tenantIdentifier = $request->route('tenant');
+            $request->attributes->set('requestIdentifier', $tenantIdentifier);
+
+            $company = Company::where('identifier', $tenantIdentifier)->first();
+            if ($company) {
+                Config::set('database.connections.tenant.database', $company->database_name);
+                DB::purge('tenant');
+                DB::reconnect('tenant');
+            }
+
+            return $next($request);
+        }
         
         // First check for tenant in query parameter // hack for email tracking
         $requestIdentifier = $request->query('tenantname') ?? $request->header('x-tenant');

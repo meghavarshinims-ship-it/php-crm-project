@@ -102,7 +102,6 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 toast.error("Start date cannot be earlier than current date", { duration: 3000 })
                 setLoading(false)
                 return
-
             }
         } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
             toast.error("Please select start date and due date", { duration: 3000 })

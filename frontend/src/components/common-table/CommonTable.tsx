@@ -22,7 +22,7 @@ import { useContactStore } from '@/stores/contactStore'
 import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
 import { useRouter } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
-import { DataTableNewPagination } from './pagination/DataTableNewPagination'
+// import { DataTableNewPagination } from './pagination/DataTableNewPagination'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
@@ -37,7 +37,7 @@ interface CommonTableProps<TData extends RowData> {
 // function CustomFooter<T>({ table }: CustomFooterProps<T>) {
 // const totalPages = table.getPageCount()
 // const currentPage = table.getState().pagination.pageIndex + 1
-function CustomFooter() {
+export function CustomFooter() {
     const globalPageState = useContactStore((state) => state.page)
     const metaData = useContactStore((state) => state.metaData)
     const setPage = useContactStore((state) => state.setPage)
@@ -142,7 +142,7 @@ export function CommonTable<TData extends RowData>({
                 </Table>
             </div>
             {/* <DataTablePagination table={table} children={<CustomFooter />} /> */}
-            <DataTableNewPagination table={table} children={<CustomFooter />} />
+            {/* <DataTableNewPagination table={table} children={<CustomFooter />} /> */}
             {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id === "Opportunity Name" && <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />}
         </div>
     )
