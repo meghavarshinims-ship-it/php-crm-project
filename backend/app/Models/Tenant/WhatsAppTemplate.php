@@ -32,6 +32,12 @@ class WhatsAppTemplate extends Model
     const CATEGORY_UTILITY = 'UTILITY';
     const CATEGORY_AUTHENTICATION = 'AUTHENTICATION';
 
+    const CATEGORIES = [
+        self::CATEGORY_MARKETING,
+        self::CATEGORY_UTILITY,
+        self::CATEGORY_AUTHENTICATION
+    ];
+
     /**
      * Get header component
      */
