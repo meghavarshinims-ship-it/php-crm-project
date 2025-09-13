@@ -145,7 +145,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [profileFile, setProfileFile] = useState<File | null>(null); // actual file for API
     // const [preview, setPreview] = useState<string | null>(null)
     const [currentEmployeeId, setCurrentEmployeeId] = useState<number | null>(employeeId);
-    const [initialFormData, setInitialFormData] = useState<typeof formData | null>(null);
+    // const [initialFormData, setInitialFormData] = useState<typeof formData | null>(null);
     const [removeProfile, setRemoveProfile] = useState(false);
     const [countrySearchTerm, setCountrySearchTerm] = useState('');
     const [stateSearchTerm, setStateSearchTerm] = useState('');
@@ -271,7 +271,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         profile_picture: emp.profile_picture || "",
                     };
                     setFormData(empData);
-                    setInitialFormData(empData);
+                    // setInitialFormData(empData);
                     setLoading(false);
                 })
                 .catch(() => {
@@ -280,7 +280,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 });
         } else {
             resetForm();
-            setInitialFormData(null);
+            // setInitialFormData(null);
         }
     }, [currentEmployeeId]);
 
