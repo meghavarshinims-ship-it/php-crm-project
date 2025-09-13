@@ -12,6 +12,7 @@ import { useContactStore } from "@/stores/contactStore"
 import { deleteContacts } from "@/api/contact"
 import { toast } from "sonner"
 import { useState } from "react"
+import clearSvg from '@/assets/clearFilter.svg'
 
 type Props = {
     open: boolean
@@ -44,7 +45,19 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
+                <DialogClose asChild>
+                    <Button
+                        onClick={() => {
+                            setOpen(false)
+                        }}
+                        className="absolute right-2 top-2 rounded-sm ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+                        aria-label="Close"
+                        variant="ghost"
+                    >
+                        <img src={clearSvg} alt="" className='h-4 w-4' />
+                    </Button>
+                </DialogClose>
                 <DialogHeader>
                     <DialogTitle>Delete Contact{selectedContacts.length > 1 ? "s" : ""}</DialogTitle>
                     <DialogDescription>

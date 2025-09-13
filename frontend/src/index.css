@@ -28,6 +28,8 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  --crm-btn-color: rgba(68, 76, 231, 1);
+  --crm-btnHover-color: rgba(55, 61, 192, 1);
 
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
@@ -37,6 +39,10 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+}
+
+body {
+  font-family: 'Funnel Display', sans-serif;
 }
 
 .dark {

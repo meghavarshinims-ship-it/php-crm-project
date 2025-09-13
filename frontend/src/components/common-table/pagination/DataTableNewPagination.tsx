@@ -95,9 +95,9 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                             setPage(page - 1);
                         }
                     }}
-                    className="text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    <ChevronLeft /> Go Back
+                    <ChevronLeft className="text-[var(--crm-btn-color)]" /> Go Back
                 </Button>
 
                 {/* Page numbers */}
@@ -114,7 +114,7 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                                 size="sm"
                                 className={
                                     p === page
-                                        ? "bg-blue-600 text-white"
+                                        ? "bg-blue-600 text-white rounded w-[48px] h-[40px] hover:bg-[var(--crm-btnHover-color)]"
                                         : "text-gray-700 hover:text-blue-600"
                                 }
                                 onClick={() => {
@@ -139,9 +139,9 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                             setPage(page + 1);
                         }
                     }}
-                    className="text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    Next <ChevronRight />
+                    Next <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
             </div>
 
