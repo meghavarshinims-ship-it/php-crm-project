@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,70 +17,123 @@ import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/ge
 import { CommonTable } from "@/components/common-table/CommonTable";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import AddPhoneNumberDialog from "./Addphonenumber";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
+import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
+import { toast } from "sonner";
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
 
-const phoneData: PhoneRow[] = [
-    {
-        id: 1,
-        number: '+971 52 345 7820',
-        countryName: 'Emirates of the Oasis',
-        countryCode: 'AE',
-        company: 'Oasis Technologies',
-        companyStatus: 'Approved',
-        messagingLimit: '85 Messages / 24 Hr'
-    },
-    {
-        id: 2,
-        number: '+44 20 7289 9321',
-        countryName: 'United Kingdom of Great Britain',
-        countryCode: 'GB',
-        company: 'Britannia Systems',
-        companyStatus: 'Approved',
-        messagingLimit: '100 Messages / 24 Hr'
-    },
-    {
-        id: 3,
-        number: '+260 97 244 1010',
-        countryName: 'Republic of Zambia',
-        countryCode: 'ZM',
-        company: 'ZamConnect Ltd.',
-        companyStatus: 'Unapproved',
-        messagingLimit: '72 Messages / 24 Hr'
-    },
-];
 
 export const PhoneNumberListView = () => {
-    // const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
-    const [data] = useState<PhoneRow[]>(phoneData);
+    const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
 
-    // const toggleRow = (_e: any, emp: PhoneRow) => {
-    //     setSelectedRows(prev => ({
-    //         ...prev,
-    //         [emp.id]: !prev[emp.id],
-    //     }))
-    // }
+    const handleDeletePhone = async (id: number) => {
+        setLoading(true);
+        try {
+            await deleteWhatsappPhoneNumber(id);
+            setData((prev) => prev.filter((row) => row.id !== id));
+            toast.success("Phone number deleted successfully");
+        } catch (err) {
+            toast.error("Failed to delete phone number");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    const phoneColumns = getNumberColumns();
+    const phoneColumns = getNumberColumns({ onDelete: handleDeletePhone });
+
+    const mapApiToRows = (apiData: any[]): PhoneRow[] =>
+        apiData.map((item) => ({
+            id: item.id,
+            number: `+${item.display_phone_number}`,
+            countryName: item.country_name || "Unknown",
+            countryCode: item.country_code || "",
+            company: item.verified_name || "N/A",
+            companyStatus: item.is_business_verified ? "Approved" : "Unapproved",
+            messagingLimit: item.messaging_limit_per_24h
+                ? `${item.messaging_limit_per_24h}/24h`
+                : "N/A",
+            qualityRating: item.quality_rating || "UNKNOWN",
+            status: item.is_active ? "Active" : "Inactive",
+        }));
+
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const apiData = await getWhatsappPhoneNumbers();
+            setData(mapApiToRows(apiData));
+        } catch (error) {
+            toast.error("Failed to load phone numbers");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchSearchResults = async (query: string) => {
+        if (!query.trim()) {
+            fetchData();
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const results = await searchWhatsappPhoneNumbers(query);
+            const mapped = mapApiToRows(results);
+
+            setData(mapped);
+
+            if (mapped.length === 0) {
+                toast.error(`No results found for "${query}"`, { duration: 3000 });
+            }
+        } catch (error) {
+            console.error("Search error", error);
+            toast.error("Failed to search phone numbers");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    useEffect(() => {
+        fetchSearchResults(searchedValue);
+    }, [searchedValue]);
 
     return (
-        <Card className="border-none shadow-none">
+        <Card className="border-none shadow-none p-3">
             <CardContent className="p-0 rounded-md">
                 <PhoneNumberTableToolbar
                     searchedValue={searchedValue}
                     setSearchedValue={setSearchedValue}
                     onAddClick={() => setDialogOpen(true)}
+                    loading={loading}
                 />
+
                 <AddPhoneNumberDialog
                     open={dialogOpen}
                     setOpen={setDialogOpen}
+                    onSuccess={fetchData}
                 />
-                <CommonTable columns={phoneColumns} data={data} />
+
+                {loading ? (
+                    <CommonLoader />
+                ) : data.length === 0 ? (
+                    <Card>
+                        <p className="text-center text-gray-500 py-6">
+                            {searchedValue ? `No results found for "${searchedValue}"` : "No data found"}
+                        </p>
+                    </Card>
+                ) : (
+                    <CommonTable columns={phoneColumns} data={data} />
+                )}
             </CardContent>
         </Card>
     );
-}
+};
 
 export const WhatsAppBusiness = () => {
     const templates = [
