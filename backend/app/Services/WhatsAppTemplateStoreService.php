@@ -4,6 +4,11 @@ namespace App\Services;
 
 use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use App\Models\Tenant\Integration;
+use App\Models\Tenant\WhatsAppPhoneNumber;
+use Illuminate\Support\Facades\Http;
 
 class WhatsAppTemplateStoreService
 {
@@ -20,13 +25,20 @@ class WhatsAppTemplateStoreService
     public function createTemplate(array $data): array
     {
         try {
-          
+            // Process components and handle file uploads
+            $processedComponents = $this->processComponents($data['components'] ?? []);
+
+            // Log processed components to see what's being sent to WhatsApp
+            Log::info('Processed components for WhatsApp', [
+                'components' => $processedComponents
+            ]);
+
             // Create template in database
             $template = WhatsAppTemplate::create([
                 'name' => $data['name'],
                 'language' => $data['language'] ?? 'en_US',
                 'category' => $data['category'],
-                'components' => $data['components'],
+                'components' => $processedComponents,
                 'status' => WhatsAppTemplate::STATUS_PENDING
             ]);
 
@@ -46,7 +58,8 @@ class WhatsAppTemplateStoreService
                 ];
             }
 
-            // If WhatsApp API failed, delete the local template
+            // If WhatsApp API failed, delete uploaded files and local template
+            $this->cleanupUploadedFiles($processedComponents);
             $template->delete();
 
             Log::error('WhatsApp template submission failed, local template deleted', [
@@ -59,7 +72,6 @@ class WhatsAppTemplateStoreService
                 'message' => $whatsappResult['message'] ?? 'Failed to submit template to WhatsApp',
                 'error' => $whatsappResult['error'] ?? null
             ];
-
         } catch (\Exception $e) {
             Log::error('Error in WhatsApp template creation process', [
                 'template_name' => $data['name'] ?? 'unknown',
@@ -75,7 +87,239 @@ class WhatsAppTemplateStoreService
         }
     }
 
-    
+    /**
+     * Process template components and handle file uploads
+     */
+    private function processComponents(array $components): array
+    {
+        $processedComponents = [];
+
+        foreach ($components as $component) {
+            $processedComponent = $component;
+
+            // Handle header components with media
+            if ($component['type'] === 'HEADER' && isset($component['format'])) {
+                switch ($component['format']) {
+                    case 'IMAGE':
+                    case 'VIDEO':
+                    case 'DOCUMENT':
+                        if (isset($component['example']['header_handle'][0]) && $component['example']['header_handle'][0] instanceof UploadedFile) {
+                            $mediaResult = $this->uploadMediaToFacebook(
+                                $component['example']['header_handle'][0],
+                                $component['format']
+                            );
+
+                            if ($mediaResult['success']) {
+                                // Use the Facebook upload handle with "4::" prefix
+                                $processedComponent['example']['header_handle'] = [$mediaResult['upload_handle']];
+
+                                Log::info('Media uploaded to Facebook and handle set for template', [
+                                    'upload_session_id' => $mediaResult['upload_session_id'],
+                                    'upload_handle' => $mediaResult['upload_handle'],
+                                    'formatted_handle' => $mediaResult['upload_handle'],
+                                    'component' => $processedComponent
+                                ]);
+                            } else {
+                                throw new \Exception('Failed to upload media to Facebook: ' . ($mediaResult['error'] ?? 'Unknown error'));
+                            }
+                        }
+                        break;
+
+                    case 'TEXT':
+                        // TEXT headers can have example
+                        if (isset($component['example']['header_text'])) {
+                            $processedComponent['example']['header_text'] = $component['example']['header_text'];
+                        }
+                        break;
+
+                    case 'LOCATION':
+                        // Location headers can have example
+                        if (isset($component['example']['header_handle'][0])) {
+                            $locationData = $component['example']['header_handle'][0];
+                            $processedComponent['example']['header_handle'][0] = [
+                                'latitude' => $locationData['latitude'] ?? null,
+                                'longitude' => $locationData['longitude'] ?? null,
+                                'name' => $locationData['name'] ?? null,
+                                'address' => $locationData['address'] ?? null
+                            ];
+                        }
+                        break;
+                }
+            }
+
+            $processedComponents[] = $processedComponent;
+        }
+
+        return $processedComponents;
+    }
+
+    /**
+     * Upload media file to Facebook using the upload session approach
+     */
+    private function uploadMediaToFacebook(UploadedFile $file, string $type): array
+    {
+        try {
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+
+            if (!$activeWhatsAppNumber || !$accessToken) {
+                return [
+                    'success' => false,
+                    'error' => 'WhatsApp configuration not found'
+                ];
+            }
+
+            $appId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_id'); // You need to add this to your config
+
+            // Step 1: Start upload session
+            $uploadSessionResult = $this->startUploadSession($appId, $file, $accessToken);
+
+            if (!$uploadSessionResult['success']) {
+                return $uploadSessionResult;
+            }
+
+            $uploadSessionId = $uploadSessionResult['upload_session_id'];
+
+            // Step 2: Upload the file
+            $uploadResult = $this->uploadFileToSession($uploadSessionId, $file, $accessToken);
+
+            if (!$uploadResult['success']) {
+                return $uploadResult;
+            }
+
+            return [
+                'success' => true,
+                'upload_session_id' => $uploadSessionId,
+                'upload_handle' => $uploadResult['upload_handle']
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error uploading media to Facebook', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Start upload session
+     */
+    private function startUploadSession(string $appId, UploadedFile $file, string $accessToken): array
+    {
+        try {
+            $url = "https://graph.facebook.com/v23.0/{$appId}/uploads";
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->post($url, [
+                'file_name' => $file->getClientOriginalName(),
+                'file_length' => $file->getSize(),
+                'file_type' => $file->getMimeType(),
+            ]);
+
+            $responseData = $response->json();
+
+            Log::info('Facebook upload session started', [
+                'status' => $response->status(),
+                'response' => $responseData
+            ]);
+
+            if ($response->successful() && isset($responseData['id'])) {
+                return [
+                    'success' => true,
+                    'upload_session_id' => $responseData['id']
+                ];
+            }
+
+            return [
+                'success' => false,
+                'error' => $responseData['error']['message'] ?? 'Failed to start upload session'
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error starting upload session', [
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Upload file to session
+     */
+    private function uploadFileToSession(string $uploadSessionId, UploadedFile $file, string $accessToken): array
+    {
+        try {
+            $url = "https://graph.facebook.com/v23.0/{$uploadSessionId}";
+
+            // Use file stream instead of getContent() to handle large files
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'file_offset' => '0',
+            ])->attach(
+                'file',
+                fopen($file->getRealPath(), 'r'), // Use file stream instead of getContent()
+                $file->getClientOriginalName(),
+                ['Content-Type' => $file->getMimeType()]
+            )->post($url);
+
+            $responseData = $response->json();
+
+            Log::info('Facebook file upload completed', [
+                'status' => $response->status(),
+                'response' => $responseData
+            ]);
+
+            if ($response->successful() && isset($responseData['h'])) {
+                return [
+                    'success' => true,
+                    'upload_handle' => $responseData['h']
+                ];
+            }
+
+            return [
+                'success' => false,
+                'error' => $responseData['error']['message'] ?? 'Failed to upload file'
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error uploading file to session', [
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Clean up uploaded files if template creation fails
+     */
+    private function cleanupUploadedFiles(array $components): void
+    {
+        foreach ($components as $component) {
+            if ($component['type'] === 'HEADER' && isset($component['local_file_path'])) {
+                $localPath = $component['local_file_path'];
+
+                if (is_string($localPath) && str_starts_with($localPath, '/storage/')) {
+                    $relativePath = str_replace('/storage/', '', $localPath);
+                    if (Storage::disk('public')->exists($relativePath)) {
+                        Storage::disk('public')->delete($relativePath);
+                    }
+                }
+            }
+        }
+    }
+
+
     /**
      * Update existing template
      */
@@ -88,7 +332,7 @@ class WhatsAppTemplateStoreService
                     'template_id' => $template->id,
                     'template_name' => $template->name
                 ]);
-                
+
                 // For approved templates, we can still update them but they'll go back to pending
             }
 
@@ -98,7 +342,7 @@ class WhatsAppTemplateStoreService
                 'language' => $data['language'] ?? null,
                 'category' => $data['category'] ?? null,
                 'components' => $data['components'] ?? null
-            ], function($value) {
+            ], function ($value) {
                 return $value !== null;
             });
 
@@ -117,7 +361,7 @@ class WhatsAppTemplateStoreService
                     // Only update locally if Facebook update was successful
                     $localUpdateData = $updateData;
                     $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING; // Reset to pending since it's resubmitted
-                    
+
                     $template->update($localUpdateData);
 
                     Log::info('Template updated on Facebook and locally', [
@@ -160,7 +404,7 @@ class WhatsAppTemplateStoreService
                 // Only update locally if Facebook submission was successful
                 $localUpdateData = $updateData;
                 $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING;
-                
+
                 $template->update($localUpdateData);
 
                 Log::info('Template submitted to Facebook and updated locally', [
@@ -186,7 +430,6 @@ class WhatsAppTemplateStoreService
                 'message' => 'Failed to submit updated template to Facebook: ' . ($facebookResult['message'] ?? 'Unknown error'),
                 'error' => $facebookResult['error'] ?? null
             ];
-
         } catch (\Exception $e) {
             Log::error('Error updating WhatsApp template', [
                 'template_id' => $template->id,
@@ -211,7 +454,7 @@ class WhatsAppTemplateStoreService
             // Delete from WhatsApp Cloud API if it has template_id
             if ($template->template_id) {
                 $result = $this->templateService->deleteTemplate($template->template_id, $template->name);
-                
+
                 if (!$result['success']) {
                     return [
                         'success' => false,
@@ -233,7 +476,6 @@ class WhatsAppTemplateStoreService
                 'success' => true,
                 'message' => 'Template deleted successfully'
             ];
-
         } catch (\Exception $e) {
             Log::error('Error deleting WhatsApp template', [
                 'template_id' => $template->id,

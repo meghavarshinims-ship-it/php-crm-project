@@ -1,72 +1,182 @@
 import { Button } from "@/components/ui/button";
 import React, { useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { addWhatsappPhoneNumber } from "@/api/whatsappphone";
+import WarningIcon from "@/assets/whatsappNumber/alert-triangle.svg";
+import LockIcon from "@/assets/whatsappNumber/lock.svg";
+import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
+import { toast } from "sonner";
+import { AxiosError } from "axios";
+import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
 
-const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen }: any) => {
-    const [displayName, setDisplayName] = useState("");
+const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) => {
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleVerify = () => {
-        // Minimal validation
+
+
+    const formatPhoneNumber = (value: string): string => {
+        const cleaned = value.replace(/\D/g, '');
+
+        // Remove leading 1 if user types it
+        const digits = cleaned.startsWith('1') ? cleaned.slice(1) : cleaned;
+
+        if (digits.length > 10) return phoneNumber; // Don't accept more than 10 digits
+
+        const match = digits.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/);
+        if (!match) return value;
+
+        let formatted = '+1 ';
+        if (match[1]) formatted += `(${match[1]}`;
+        if (match[1]?.length === 3) formatted += ') ';
+        if (match[2]) formatted += match[2];
+        if (match[2]?.length === 3) formatted += '-';
+        if (match[3]) formatted += match[3];
+
+        return formatted;
+    };
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const input = e.target.value;
+        const digits = input.replace(/\D/g, '');
+
+        // Remove leading 1 if present
+        const trimmed = digits.startsWith('1') ? digits.slice(1) : digits;
+
+        if (trimmed.length > 10) {
+            setError('Phone number must be 10 digits');
+            return;
+        }
+
+        setError('');
+        if (trimmed.length < phoneNumber.replace(/\D/g, '').length) {
+            setPhoneNumber(trimmed);
+        } else {
+            // Else, format the input
+            setPhoneNumber(formatPhoneNumber(trimmed));
+        }
+    };
+    const handleVerify = async () => {
+        setLoading(true);
+
+        const digitsOnlyPhoneNumber = phoneNumber.replace(/\D/g, '');
+        // if (digitsOnlyPhoneNumber.length !== 10) {
+        //     setError("Please enter a valid 10-digit phone number.");
+        //     return;
+        // }
+
         if (!phoneNumber || phoneNumber.length < 10) {
             setError("Please enter a valid phone number.");
             return;
         }
-        setError("");
-        // Your verification logic here
-        setOpen(false);
+        // if (!displayName) {
+        //     setError("Display name is required.");
+        //     return;
+        // }
+        // setError("");
+
+
+        try {
+            const payload = { display_phone_number: digitsOnlyPhoneNumber };
+            await addWhatsappPhoneNumber(payload);
+            if (onSuccess) onSuccess();
+            toast.success("Phone number added successfully!", { duration: 3000 });
+            setLoading(false);
+            // console.log("Phone number added:", result);
+            setOpen(false);
+        } catch (err: any) {
+            const error = err as AxiosError<any>;
+            // console.error("Add phone number failed:", error);
+
+            const responseMessage = error.response?.data?.message || "Failed to add phone number.";
+            const fieldErrors = error.response?.data?.errors;
+
+            if (fieldErrors && typeof fieldErrors === 'object') {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === 'string');
+
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg, { duration: 4000 }));
+                } else {
+                    toast.error(responseMessage, { duration: 4000 });
+                }
+            } else {
+                toast.error(responseMessage, { duration: 4000 });
+            }
+
+            setError(responseMessage);
+        } finally {
+            setLoading(false);
+        }
     };
 
+
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) {
+
+                    setPhoneNumber('');
+                    setError('');
+                }
+                setOpen(isOpen);
+            }}
+        >
             <DialogContent className="max-w-[400px]  rounded-xl">
+                {loading && <CommonLoader />}
+
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-
-                        Configure Phone Number
+                        <div className="border border-gray-200 p-2 rounded-md w-fit shadow-xs">
+                            <img src={LockIcon} alt="LockIcon" className="w-5 h-5" />
+                        </div>
                     </DialogTitle>
-                    <p className="text-sm text-gray-600">
+                    <h2 className="text-lg font-semibold">Configure Phone Number</h2>
+                    <p className="text-sm text-gray-600 mb-1">
                         You can choose a number from the system or use a pre-existing WhatsApp number.&nbsp;
-                        <a href="#" className="text-[#5188F5] underline">Learn more about using pre-existing number.</a>
+                        <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/migrate-existing-whatsapp-numbe…" target="_blank" className="text-[#309dda] ">Learn more about using pre-existing number.</a>
                     </p>
                 </DialogHeader>
 
-                <div className="rounded-md border bg-[#FFF7EC] px-4 py-3 my-3 flex items-center gap-3">
-                    {/* <img src={warningIcon} alt="Warning" className="w-5 h-5" /> */}
-                    <span className="text-[#b54608] text-base font-semibold">
+                <div className="rounded-md border border-[#fae0b3] bg-[#fef7ed] px-4 py-3 flex items-start justify-center gap-3">
+                    <img src={WarningIcon} alt="Warning" className="w-5 h-5" />
+                    <span className="text-[#b54708] text-sm font-semibold">
                         Once you connect your WhatsApp here, you will no longer be able to use it on the WhatsApp mobile app
                     </span>
                 </div>
 
-                <div className="mt-3 mb-1">
-                    <p className="text-gray-800 text-sm font-semibold">
+                <div className="">
+                    <p className="text-gray-600 text-sm ">
                         Your display name should match your business name and adhere to WhatsApp Business display name guidelines.
-                        <a href="#" className="text-[#5188F5] underline ml-1">Learn more about display name guidelines</a>
+                        <a href="https://www.facebook.com/business/help/757569725593362" target="_blank" className="text-[#309dda]  ml-1">Learn more about display name guidelines</a>
                     </p>
                 </div>
 
-                <input
+                {/* <input
                     type="text"
                     placeholder="Business display name"
                     value={displayName}
                     onChange={e => setDisplayName(e.target.value)}
-                    className="w-full border rounded-lg px-3 py-2 mt-2 mb-1 text-sm font-semibold"
+                    className="w-full border rounded-lg px-3 py-2 text-sm font-semibold"
                     maxLength={40}
-                />
+                /> */}
+                <label className="text-gray-700 text-sm font-semibold border border-gray-300 rounded-lg px-3 py-2 block">
+                    SkAD IT SOLUTIONS LLC
+                </label>
 
-                <label className="mt-4 text-gray-700 text-sm font-semibold">
+                <label className=" text-gray-700 text-sm font-semibold">
                     Add your own phone number
                 </label>
-                <div className="flex items-center gap-2 mt-2 relative">
+                <div className="flex items-center gap-2  relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                        {/* <img src={globeIcon} alt="Globe" className="w-5 h-5" /> */}
+                        <img src={GlobalIcon} alt="Globe" className="w-5 h-5" />
                     </div>
                     <input
                         type="text"
                         placeholder="1 (555) 000-0000"
                         value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        onChange={handlePhoneChange}
                         className={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
                     />
                 </div>
