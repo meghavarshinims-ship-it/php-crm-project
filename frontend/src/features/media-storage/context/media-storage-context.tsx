@@ -12,7 +12,9 @@ import { useDebounce } from '../hooks/useDebounce'
 import { useDownloadFile } from '../hooks/useDownload'
 import { useDriveStatus } from '../hooks/useDriveStatus'
 import { useListFiles } from '../hooks/useListFiles'
+import { useSetStorageProvider } from '../hooks/useSetStorageProvider'
 import { useUploadFile } from '../hooks/useUploadFile'
+import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
 
 type ViewMode = 'grid' | 'list'
 
@@ -27,14 +29,18 @@ interface MediaStorageContextValue {
   viewMode: ViewMode
 
   isLoading?: boolean
+  isTrashEnabled?: boolean
+  storageProvider?: DriveStatusResponse
+  updatingStorageProvider?: boolean
 
   onSearch: (query: string) => void
   handleSort: (value: string) => void
   handleChangeViewMode: (mode: ViewMode) => void
-  handleChangeDrive: (value: string) => void
+  handleChangeDrive: (value: STORAGE_PROVIDERS) => void
   handleCreateFolder: (name: string) => Promise<void>
   handleUploadFiles: (files: FileList) => Promise<void>
   handleDownloadFile: (id: string, fileName: string) => Promise<void>
+  handleTrashView: (checked: boolean) => void
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
@@ -49,11 +55,42 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   // --- API State via React Query ---
   const driveStatus = useDriveStatus()
+
+  useEffect(() => {
+    if (driveStatus.isSuccess && !queryParams?.storage) {
+      console.log(`@drive-status-update`, driveStatus.data.provider)
+      router.navigate({
+        from: '/$identifier/media-storage',
+        // @ts-ignore
+        search: (old) => ({
+          ...old,
+          storage: driveStatus?.data?.provider,
+        }),
+      })
+    }
+  }, [driveStatus])
+
+  // if (driveStatus.isSuccess) {
+  //   console.log(`@drive-status-update`, driveStatus.data.provider)
+  //   router.navigate({
+  //     from: '/$identifier/media-storage',
+  //     // @ts-ignore
+  //     search: (old) => ({
+  //       ...old,
+  //       storage: driveStatus?.data?.provider,
+  //     }),
+  //   })
+  // }
+
   const { mutateAsync: createFolder, isPending: loadingCreateFolder } =
     useCreateFolder()
   const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
   const { mutateAsync: download, isPending: loadingDownload } =
     useDownloadFile()
+  const {
+    mutateAsync: setStorageProvider,
+    isPending: updatingStorageProvider,
+  } = useSetStorageProvider()
 
   const files = useListFiles(queryParams)
 
@@ -94,8 +131,15 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const handleChangeViewMode = (mode: ViewMode) => setViewMode(mode)
-  const handleChangeDrive = (value: string) => {
-    console.log(value)
+
+  const handleChangeDrive = async (value: STORAGE_PROVIDERS) => {
+    try {
+      if (!value.trim().length) return
+      await setStorageProvider(value)
+      toast.success(`Updated storage provider to ${value}`, { duration: 3000 })
+    } catch (error) {
+      toast.error(`Error while updating storage provider`, { duration: 2000 })
+    }
   }
 
   const handleCreateFolder = async (name: string) => {
@@ -141,10 +185,24 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  const handleTrashView = (checked: boolean) => {
+    router.navigate({
+      from: '/$identifier/media-storage',
+      // @ts-ignore
+      search: (prev) => ({
+        ...prev,
+        trashView: checked,
+      }),
+    })
+  }
+
   const value: MediaStorageContextValue = {
     // API
     driveStatus: driveStatus,
     files: files,
+    isTrashEnabled: queryParams.trashView,
+    storageProvider: driveStatus?.data,
+    updatingStorageProvider: updatingStorageProvider,
 
     // UI
     search,
@@ -158,6 +216,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     handleCreateFolder,
     handleUploadFiles,
     handleDownloadFile,
+    handleTrashView,
   }
 
   return (

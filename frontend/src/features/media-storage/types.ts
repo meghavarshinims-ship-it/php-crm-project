@@ -14,6 +14,7 @@ export interface FileItem {
   thumbnail: string
   updatedOn?: string
   url?: string
+  mimetype?: string
 }
 
 export interface FileManagerProps {
@@ -30,9 +31,15 @@ export interface FileManagerProps {
 
 export type ViewMode = 'grid' | 'list'
 
+export enum STORAGE_PROVIDERS {
+  GOOGLE_DRIVE = 'GOOGLE_DRIVE',
+  FILESENTRY = 'FILESENTRY',
+  NONE = 'none',
+}
+
 export type DriveStatusResponse = {
   connected: boolean
-  provider: string
+  provider: STORAGE_PROVIDERS
 }
 
 export interface DriveItem {
