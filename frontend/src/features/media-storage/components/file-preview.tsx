@@ -1,3 +1,4 @@
+import { useSearch } from '@tanstack/react-router'
 import {
   X,
   Calendar,
@@ -11,7 +12,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
-import { FileItem } from '../types'
+import { FileItem, STORAGE_PROVIDERS } from '../types'
 
 interface FilePreviewModalProps {
   isOpen: boolean
@@ -27,10 +28,12 @@ export function FilePreviewModal({
   if (!file) return null
 
   const { mutateAsync: downloadFile } = useDownloadFile()
+  const { storage } = useSearch({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
 
   const handleDownload = () => {
-    console.log('Downloading file:', file.name)
-    toast.success(`Downloading ${file.name}...`)
+    toast.success(`Downloading ${file.name}...`, { duration: 1000 })
     // TODO: hook up your download logic
     downloadFile({
       id: file.id,
@@ -63,7 +66,11 @@ export function FilePreviewModal({
   // Decide what to render for preview
   const renderPreview = () => {
     if (!file) return null
-    const type = file.type.toLowerCase()
+
+    const type =
+      storage === STORAGE_PROVIDERS.FILESENTRY
+        ? (file?.mimetype as string) || ''
+        : file.type.toLowerCase()
 
     if (type.startsWith('image')) {
       return (

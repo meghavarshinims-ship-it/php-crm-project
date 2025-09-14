@@ -1,14 +1,8 @@
 import { useRef } from 'react'
 import clsx from 'clsx'
-import {
-  FolderPlus,
-  Grid3X3,
-  List,
-  LoaderCircle,
-  Plus,
-  // Trash2,
-} from 'lucide-react'
+import { FolderPlus, Grid3X3, List, LoaderCircle, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -16,7 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useMediaStorage } from '../context/media-storage-context'
 
 export const MediaStorageControls = ({
   sortBy,
@@ -25,7 +21,6 @@ export const MediaStorageControls = ({
   onViewModeChange,
   onAddFile,
   onAddFolder,
-  // onTrashClick,
   isLoading,
 }: {
   sortBy: string
@@ -38,6 +33,7 @@ export const MediaStorageControls = ({
   isLoading?: boolean
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
+  const { isTrashEnabled, handleTrashView } = useMediaStorage()
   return (
     <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
       <Select value={sortBy} onValueChange={onSort}>
@@ -111,6 +107,15 @@ export const MediaStorageControls = ({
               <Grid3X3 className='h-4 w-4' />
             </ToggleGroupItem>
           </ToggleGroup>
+        </div>
+
+        <div className='flex items-center space-x-2'>
+          <Label htmlFor='airplane-mode'>View Trash</Label>
+          <Switch
+            id='airplane-mode'
+            checked={isTrashEnabled}
+            onCheckedChange={handleTrashView}
+          />
         </div>
       </div>
     </div>
