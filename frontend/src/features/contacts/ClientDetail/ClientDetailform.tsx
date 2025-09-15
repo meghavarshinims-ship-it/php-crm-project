@@ -1530,7 +1530,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 control={form.control}
                                 name="dnd_call"
                                 render={({ field }) => {
-                                    console.log(field); return (
+                                    return (
                                         <CheckboxRow
                                             label="Calls & Voicemails"
                                             checked={field.value === 1}

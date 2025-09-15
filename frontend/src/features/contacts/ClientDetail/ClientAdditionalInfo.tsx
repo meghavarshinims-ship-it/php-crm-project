@@ -1723,6 +1723,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openDialPopover, setOpenDialPopover] = useState(false);
+    const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
+    const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
     const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
@@ -1877,7 +1879,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             const response = await makeCall(request);
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             setInitiatedCallId(response.id)
-            toast.success('Call started successfully!', { duration: 3000 })
+            // toast.success('Call started successfully!', { duration: 3000 })
         } catch (error) {
             toast.error('Failed to start call!', { duration: 3000 })
         }
@@ -2045,63 +2047,54 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 </Button>
                             )
                         ) : (
-                            // <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
-                            //     <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
-                            //         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
-                            //             {rightButton.type === "image" ? (
-                            //                 <img
-                            //                     src={rightButton.icon as string}
-                            //                     alt={rightButton.text}
-                            //                     className="w-4 h-4 invert brightness-0 contrast-200"
-                            //                 />
-                            //             ) : (
-                            //                 rightButton.icon
-                            //             )}
-                            //             {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
-                            //         </Button>
-                            //     </PopoverTrigger>
-                            //     <PopoverContent className="w-auto p-0" side="bottom" align="end">
-                            //         <div className="flex flex-col gap-2">
-                            //             <div
-                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                            //                 onClick={() => {
-                            //                     setOpenDialPopover(false); 
-                            //                     // handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
-                            //                 }}
-                            //             >
-                            //                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
-                            //                 <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
-                            //             </div>
-                            //             <hr className="mx-4 my-0" />
-                            //             <div
-                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                            //                 onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
-                            //             >
-                            //                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
-                            //                 <span className="text-xs font-semibold">{contactDataById.office_no}</span>
-                            //             </div>
-
-                            //         </div>
-                            //     </PopoverContent>
-                            // </Popover>
                             <>
-                                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]" 
-                                onClick={() => {
-                                    setOpenDialPopover(true)
-                                    handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                    }}>
-                                    {rightButton.type === "image" ? (
-                                        <img
-                                            src={rightButton.icon as string}
-                                            alt={rightButton.text}
-                                            className="w-4 h-4 invert brightness-0 contrast-200"
-                                        />
-                                    ) : (
-                                        rightButton.icon
-                                    )}
-                                    {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
-                                </Button>
-                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId}/>
+                                <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
+                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
+                                        <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
+                                            {rightButton.type === "image" ? (
+                                                <img
+                                                    src={rightButton.icon as string}
+                                                    alt={rightButton.text}
+                                                    className="w-4 h-4 invert brightness-0 contrast-200"
+                                                />
+                                            ) : (
+                                                rightButton.icon
+                                            )}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" side="bottom" align="end">
+                                        <div className="flex flex-col gap-2">
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
+                                                    handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
+                                            </div>
+                                            <hr className="mx-4 my-0" />
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
+                                                    handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.office_no}</span>
+                                            </div>
+
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId} number={selectedCallingNumber} />
                             </>
                         )
                     )}
