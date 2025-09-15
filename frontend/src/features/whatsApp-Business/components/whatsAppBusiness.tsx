@@ -100,7 +100,6 @@ export const PhoneNumberListView = () => {
                 toast.error(`No results found for "${query}"`, { duration: 3000 });
             }
         } catch (error) {
-            console.error("Search error", error);
             toast.error("Failed to search phone numbers");
         } finally {
             setLoading(false);
@@ -152,34 +151,26 @@ export const WhatsAppBusiness = () => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
-    console.log("tokenDialogOpen--------->", tokenDialogOpen);
-
     const [tokenMessage, setTokenMessage] = useState("")
-    console.log("tokenMessage--------->", tokenMessage);
-
     const [credentials, setCredentials] = useState<any>(null)
-    console.log("credentials--------->", credentials);
-
-    // useEffect(() => {
-    //     getWhatsappOpen().then((data) => {
-    //         console.log("data------status------->", data)
-    //     });
-    // })
     useEffect(() => {
         getWhatsappOpen().then((data) => {
-            console.log("data------status------->", data)
             setCredentials(data)
 
             // Check status and expiry
-            if (credentials.status === "active") {
+            if (credentials?.status !== "active") {
                 setTokenDialogOpen(false);
                 setTokenMessage("");
+            } else {
+                setTokenDialogOpen(true);
+                setTokenMessage("Your WhatsApp token is inactive or expired.");
             }
         })
     }, [])
 
     useEffect(() => {
         getAllWhatsappTemplates().then((data) => {
+
             setTemplates(data);
         });
     }, []);
@@ -195,33 +186,45 @@ export const WhatsAppBusiness = () => {
     };
 
     const handleDelete = async (id: number, e: any) => {
-        console.log("id--->", id)
         e.stopPropagation();
-        console.log("1222222")
-        deleteWhatsppTemplate(id).then((data) => {
-            console.log("data--->", data)
-            // setTemplates(data);
+        deleteWhatsppTemplate(id).then(() => {
         });
+        setTemplates(templates.filter((tpl) => tpl.id !== id));
+        toast.success("Template deleted successfully", { duration: 3000 });
     }
 
+
     const handleUpdate = async (id: number) => {
-        console.log("id--updateeeee->", id)
         try {
-            // navigate({ to: `/${identifier}/create-template` })
-            navigate({ to: `/${identifier}/create-template/${id}` })
+            navigate({ to: `/${identifier}/create-template/edit/${id}` })
         } catch (error) {
         }
     }
     return (
         <main className=" -translate-y-5">
             {/* ✅ Token Expiry Popup */}
-            <Dialog open={tokenDialogOpen} onOpenChange={setTokenDialogOpen}>
+            <Dialog
+                open={tokenDialogOpen}
+                onOpenChange={(isOpen) => {
+                    setTokenDialogOpen(isOpen);
+
+                    if (!isOpen) {
+                        navigate({ to: `/${identifier}/software-integration` });
+                    }
+                }}
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>WhatsApp Token Status</DialogTitle>
                         <DialogDescription>{tokenMessage}</DialogDescription>
                     </DialogHeader>
-                    <Button className="mt-4" onClick={() => setTokenDialogOpen(false)}>
+                    <Button
+                        className="mt-4"
+                        onClick={() => {
+                            setTokenDialogOpen(false);
+                            navigate({ to: `/${identifier}/software-integration` });
+                        }}
+                    >
                         OK
                     </Button>
                 </DialogContent>
@@ -399,7 +402,7 @@ export const WhatsAppBusiness = () => {
             {/* Template Rewriter Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
-                    <div className="flex justify-center py-4">
+                    <div className="flex justify-left py-4">
                         <img
                             src="/placeholder-illustration.png"
                             alt="Templates Illustration"
