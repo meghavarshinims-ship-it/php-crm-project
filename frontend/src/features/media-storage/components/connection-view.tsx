@@ -3,18 +3,22 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
 import { useConnectStorage } from '../hooks/useConnectStorage'
+import { useConnectFilesentry } from '../hooks/useFilesentryConnect'
 
 export function ConnectionView() {
   const { mutateAsync: connect, isPending } = useConnectStorage()
+  const { mutateAsync: connectFilesentry } = useConnectFilesentry()
+
   const handleConnectGoogleDrive = async () => {
     console.log('Connecting to Google Drive...')
     // Add Google Drive connection logic here
     await connect()
   }
 
-  const handleConnectFilesEntry = () => {
-    console.log('Files-entry coming soon...')
+  const handleConnectFilesEntry = async () => {
+    // console.log('Files-entry coming soon...')
     // Placeholder for future files-entry connection
+    await connectFilesentry()
   }
 
   return (
@@ -49,12 +53,11 @@ export function ConnectionView() {
               variant='outline'
               className='w-full bg-transparent'
               size='lg'
-              disabled
             >
               Connect Filesentry
-              <span className='ml-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600'>
+              {/* <span className='ml-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600'>
                 Coming Soon
-              </span>
+              </span> */}
             </Button>
           </div>
         </CardContent>

@@ -1,0 +1,32 @@
+import axios from 'axios';
+
+
+export const getWhatsappPhoneNumbers = async (): Promise<any> => {
+  const { data } = await axios.get<{ code: number; message: string; data: any[] }>(
+    `/whatsapp-phone-numbers`
+  );
+  return data.data;
+};
+export const addWhatsappPhoneNumber = async (body: any): Promise<any> => {
+  const { data } = await axios.post<{ code: number; message: string; data: any }>(
+    `/whatsapp-phone-numbers`,
+    body
+  );
+  return data.data;
+};
+
+export const deleteWhatsappPhoneNumber = async (id: number): Promise<any> => {  
+  const { data } = await axios.delete<{ code: number; message: string; data: any }>(
+    `/whatsapp-phone-numbers/${id}`
+  );
+  return data.data;
+};
+
+export const searchWhatsappPhoneNumbers = async (searchTerm: string = ""): Promise<any> => {
+  const url = searchTerm 
+    ? `/whatsapp-phone-numbers?search=${encodeURIComponent(searchTerm)}`
+    : `/whatsapp-phone-numbers`;
+
+  const { data } = await axios.get<{ code: number; message: string; data: any[] }>(url);
+  return data.data;
+};

@@ -452,7 +452,10 @@ Route::prefix('v1')->group(function () {
             Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
             Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
             Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
-            
+            // Template analytics using Facebook API
+            Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
+            Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
+
         });
 
         // Update employee opportunity settings

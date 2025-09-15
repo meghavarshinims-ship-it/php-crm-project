@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import MediaStorage from '@/features/media-storage'
+import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 
 export const Route = createFileRoute(
   '/$identifier/_authenticated/media-storage/'
@@ -14,6 +15,7 @@ export const Route = createFileRoute(
     pageToken: search.pageToken as string | null | undefined,
     prevPageToken: search.prevPageToken as string | null | undefined,
     trashView: search.trashView as boolean | undefined,
+    storage: search.storage as STORAGE_PROVIDERS | STORAGE_PROVIDERS.FILESENTRY,
   }),
   component: MediaStorage,
 })

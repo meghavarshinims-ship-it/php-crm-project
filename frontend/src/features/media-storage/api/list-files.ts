@@ -1,5 +1,6 @@
 import axios from 'axios'
-import { DriveResponse } from '../types'
+import { DriveResponse, STORAGE_PROVIDERS } from '../types'
+import { API_MAPPING } from './api-mapping'
 
 export type ListFilesParams = {
   folder?: string
@@ -9,13 +10,27 @@ export type ListFilesParams = {
   page?: number
   per_page?: number
   pageToken?: string | undefined | null
+  trashView?: boolean | undefined
 }
 
 export const listFiles = async (
+  storage: STORAGE_PROVIDERS,
   params?: ListFilesParams
-): Promise<DriveResponse> => {
-  const { data } = await axios.get<DriveResponse>('/drive-list', {
-    params,
-  })
+) => {
+  if (params?.trashView) {
+    const { data } = await axios.get<DriveResponse>(
+      API_MAPPING.TRASH_LIST[storage] as string,
+      {
+        params,
+      }
+    )
+    return data
+  }
+  const { data } = await axios.get<DriveResponse>(
+    API_MAPPING.LIST_FILES[storage] as string,
+    {
+      params,
+    }
+  )
   return data
 }

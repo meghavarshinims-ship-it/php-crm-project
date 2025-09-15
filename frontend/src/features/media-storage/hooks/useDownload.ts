@@ -1,10 +1,14 @@
 import { useMutation } from '@tanstack/react-query'
+import { useSearch } from '@tanstack/react-router'
 import { downloadFile } from '../api/download-file'
 
 export function useDownloadFile() {
+  const { storage } = useSearch({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
-      const blob = await downloadFile(id)
+      const blob = await downloadFile(storage, id)
       return { blob, name }
     },
     onSuccess: ({ blob, name }) => {

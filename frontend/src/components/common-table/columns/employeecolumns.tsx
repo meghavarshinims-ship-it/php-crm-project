@@ -66,17 +66,21 @@ export const getEmployeeColumns = ({
             ),
             cell: ({ row }) => {
                 const emp = row.original
+                function capitalize(str: string | undefined) {
+                    if (!str) return '';
+                    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+                }
                 return (
                     <div className="flex items-center gap-3">
                         <Avatar>
                             <AvatarImage src={emp?.profile_picture || ''} />
                             <AvatarFallback className="font-bold">
-                                {emp?.first_name?.charAt(0)}
+                                {emp?.first_name ? emp.first_name.charAt(0).toUpperCase() : "?"}
                             </AvatarFallback>
                         </Avatar>
                         <div>
                             <div className="font-bold">
-                                {`${emp?.first_name} ${emp?.last_name}`}
+                                {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
                             </div>
                             <div className="text-muted-foreground text-sm break-all">
                                 {emp.personal_email}
