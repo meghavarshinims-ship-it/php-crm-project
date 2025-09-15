@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
@@ -40,7 +40,8 @@ type RequestMailPayload = {
     body: string,
     attachments: string[]
 }
-const EmailModel = ({ contact_id }: { contact_id: number }) => {
+const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileData: any }) => {
+    debugger
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -143,12 +144,18 @@ const EmailModel = ({ contact_id }: { contact_id: number }) => {
         }
     };
 
+    useEffect(() => {
+        if (profileData?.toEmail) {
+            setRequestEmailObj({ ...requestEmailObj, to_email: profileData.toEmail })
+        }
+    }, [profileData?.toEmail])
+
 
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
             <div className="relative">
-                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} />
+                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled />
                 <p className="absolute top-2 right-12 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
                 <p className="absolute top-2 right-2 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
             </div>
@@ -753,11 +760,10 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 }
 
 const CreationModel = ({ mode, profileData }: any) => {
-
     const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     return (
         <Card>
-            {mode === "email" && <EmailModel contact_id={id} />}
+            {mode === "email" && <EmailModel contact_id={id} profileData={profileData} />}
             {mode === "notes" && <NotesModel contact_id={id} />}
             {mode === "task" && <TaskModel contact_id={id} profileData={profileData} />}
             {mode === "document" && <DocumentModel contact_id={id} />}

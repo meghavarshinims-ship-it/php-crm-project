@@ -20,6 +20,10 @@ class Calendar extends Model implements AuditableContract
         "id"
     ];
 
+    protected $casts = [
+        'days_available' => 'array',
+    ];
+
     public function newEloquentBuilder($builder)
     {
         return new CalendarBuilder($builder);
