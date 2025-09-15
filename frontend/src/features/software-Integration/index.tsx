@@ -1,7 +1,7 @@
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 import EmployeesProvider from '@/features/employees/context/employees-context'
-import SoftwareIntegration from './components/softwareintegration'
+import SoftwareIntegration from './components/softwareIntegration'
 
 export default function softwareIntegrationPage() {
     return (
