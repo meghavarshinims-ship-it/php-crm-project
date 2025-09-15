@@ -57,20 +57,87 @@ const groupByDate = (activities: any) => {
         });
         return acc;
     }, {});
-};
+}
+
+function AppointmentsSkeleton() {
+    return (
+        <Card className="w-full border-[#E2E4E9] shadow-none px-0">
+            <CardContent>
+                {/* Header */}
+                <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="h-5 w-5 rounded" /> {/* calendar icon */}
+                        <Skeleton className="h-5 w-32" /> {/* title */}
+                    </div>
+                    <Button variant="ghost" size="sm" disabled>
+                        <Skeleton className="h-5 w-5 rounded" /> {/* add icon */}
+                    </Button>
+                </div>
+
+                {/* List of appointments */}
+                <div className="overflow-y-auto max-h-64 space-y-4">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="border-b border-[#E2E4E9] pb-3 space-y-3"
+                        >
+                            {/* Title + description */}
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-40" /> {/* title */}
+                                <Skeleton className="h-3 w-60" /> {/* description */}
+                            </div>
+
+                            {/* Contact info */}
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-2">
+                                    <Skeleton className="h-8 w-8 rounded-full" /> {/* avatar */}
+                                    <Skeleton className="h-4 w-24" /> {/* name */}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Skeleton className="h-6 w-6 rounded-md" /> {/* meet icon */}
+                                    <Skeleton className="h-3 w-40" /> {/* meeting link */}
+                                </div>
+                            </div>
+
+                            {/* Date, time, location */}
+                            <div className="flex items-center gap-4 flex-wrap">
+                                <div className="flex items-center gap-1">
+                                    <Skeleton className="h-4 w-4 rounded" /> {/* calendar icon */}
+                                    <Skeleton className="h-3 w-20" /> {/* date */}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <Skeleton className="h-4 w-4 rounded" /> {/* time icon */}
+                                    <Skeleton className="h-3 w-16" /> {/* time */}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <Skeleton className="h-4 w-4 rounded" /> {/* location icon */}
+                                    <Skeleton className="h-3 w-28" /> {/* location */}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 function AppointmentsCards({ contactId }: any) {
+    const [isLoading, setLoading] = useState(true)
     const [openAddAppointment, setOpenAddAppointment] = useState(false)
     const [appointmentData, setAppointmentData] = useState([])
     const isNewAppointmentAdded = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     async function fetchAppointments() {
+        setLoading(true)
         try {
             const res = await getAppointments(contactId)
             setAppointmentData(res)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
         } catch (error) {
 
+        } finally {
+            setLoading(false)
         }
     }
     useEffect(() => {
@@ -81,6 +148,14 @@ function AppointmentsCards({ contactId }: any) {
             fetchAppointments()
         }
     }, [isNewAppointmentAdded])
+
+    if (isLoading) {
+        return (
+            <AppointmentsSkeleton />
+        )
+
+    }
+
     return (
         <Card className="w-full border-[#E2E4E9] shadow-none px-0">
             <CardContent>
@@ -147,15 +222,64 @@ function AppointmentsCards({ contactId }: any) {
     )
 }
 
+function RecentActivitiesSkeleton() {
+    return (
+        <Card className="max-w-full rounded-lg border p-4 min-h-1/2 overflow-y-auto" style={{
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+        }}>
+            <CardContent className="p-0">
+                <h2 className="text-lg font-medium mb-4">Recent activities</h2>
+                <div className="space-y-6 sticky top-10">
+                    {[...Array(3)].map((_, i) => (
+                        <div key={i}>
+                            {/* Fake date */}
+                            <Skeleton className="h-4 w-24 mb-4" />
+
+                            <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
+                                scrollbarWidth: 'none',
+                                msOverflowStyle: 'none',
+                            }}>
+                                {[...Array(2)].map((_, j) => (
+                                    <div key={j} className="relative pl-6">
+                                        {/* Vertical line (not for last one) */}
+                                        {j !== 1 && (
+                                            <div className="absolute left-4 top-9 w-px h-full bg-[#455DE44D] z-0"></div>
+                                        )}
+
+                                        {/* Timeline dot */}
+                                        <div className="flex items-center justify-center bg-[#455DE44D] rounded-full w-8 h-8 absolute left-0 top-1.5 z-10">
+                                            <span className="w-2 h-2 bg-[#455DE4] rounded-full"></span>
+                                        </div>
+
+                                        {/* Skeleton content */}
+                                        <div className="flex flex-col gap-2 pl-6 relative z-20">
+                                            <Skeleton className="h-3 w-16" />
+                                            <Skeleton className="h-4 w-40" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 function RecentActivities({ contactId }: any) {
+    const [isLoading, setLoading] = useState(false)
     const [activities, setActivities] = useState([])
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     async function fetchRecentActivities() {
+        setLoading(true)
         try {
             const res = await getRecentActivities(contactId)
             setActivities(res)
         } catch (error) {
             // console.log("New Error")
+        } finally {
+            setLoading(false)
         }
     }
     useEffect(() => {
@@ -167,6 +291,10 @@ function RecentActivities({ contactId }: any) {
         }
     }, [isAnyThingChangedInContactDetails])
     const groupedActivities = groupByDate(activities)
+
+    if (isLoading) {
+        return <RecentActivitiesSkeleton />
+    }
     return (
         <Card className="max-w-full rounded-lg border p-4 min-h-1/2 overflow-y-auto" style={{
             scrollbarWidth: 'none',
@@ -242,7 +370,57 @@ function PropertyHistory() {
     )
 }
 
+import { Skeleton } from "@/components/ui/skeleton"
 
+export function ClientActivitySkeleton() {
+    return (
+        <div
+            className="overflow-y-auto flex flex-col gap-4 h-[calc(100vh-100px)] p-2"
+            style={{
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+            }}
+        >
+            {/* Appointments section */}
+            <div className="space-y-3">
+                <Skeleton className="h-5 w-32" /> {/* Section title */}
+                {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="p-3 rounded-lg border shadow-sm space-y-2">
+                        <Skeleton className="h-4 w-28" /> {/* date/time */}
+                        <Skeleton className="h-4 w-40" /> {/* appointment title */}
+                        <Skeleton className="h-4 w-full" /> {/* details */}
+                    </div>
+                ))}
+            </div>
+
+            {/* Recent Activities */}
+            <div className="space-y-3">
+                <Skeleton className="h-5 w-40" /> {/* Section title */}
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="flex items-start gap-3 p-3 border rounded-lg shadow-sm">
+                        <Skeleton className="h-10 w-10 rounded-full" /> {/* avatar/icon */}
+                        <div className="flex flex-col gap-2 w-full">
+                            <Skeleton className="h-4 w-32" /> {/* activity title */}
+                            <Skeleton className="h-3 w-24" /> {/* timestamp */}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Property History */}
+            <div className="space-y-3">
+                <Skeleton className="h-5 w-44" /> {/* Section title */}
+                {Array.from({ length: 2 }).map((_, i) => (
+                    <div key={i} className="p-3 border rounded-lg shadow-sm space-y-2">
+                        <Skeleton className="h-4 w-36" /> {/* property name */}
+                        <Skeleton className="h-4 w-28" /> {/* status/date */}
+                        <Skeleton className="h-4 w-full" /> {/* extra details */}
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
 
 function ClientActivity({ contactId }: any) {
     return (

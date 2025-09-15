@@ -15,7 +15,6 @@ import { useParams, useRouter } from '@tanstack/react-router'
 import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 
 
@@ -223,6 +222,33 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
     // Step 3: Return all stages in order
     return Object.values(stageMap)
 }
+
+export function KanbanBoardSkeleton() {
+    return (
+        <div className="flex gap-4 overflow-x-auto p-6 animate-pulse">
+            {Array.from({ length: 3 }).map((_, colIdx) => (
+                <div
+                    key={colIdx}
+                    className="w-72 flex-shrink-0 border rounded-xl bg-white shadow-sm p-4"
+                >
+                    {/* Column Header */}
+                    <div className="h-5 w-32 bg-gray-200 rounded mb-4" />
+
+                    {/* Cards */}
+                    <div className="space-y-3">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <div
+                                key={i}
+                                className="h-16 w-full bg-gray-200 rounded-md"
+                            />
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
 // Main Board
 export default function KanbanBoard({ type, data }: any) {
     const [loading, setLoading] = useState(true)
@@ -269,8 +295,8 @@ export default function KanbanBoard({ type, data }: any) {
         fetchAllStages()
     }, [isAnyThingChangedInOpportunities])
 
-    if (loading) {
-        return <CommonLoader message="Loading..." />
+    if (loading || !columns.length) {
+        return <KanbanBoardSkeleton />
     }
 
     const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
@@ -343,9 +369,9 @@ export default function KanbanBoard({ type, data }: any) {
             <TableToolbar selectedRowsData={{}} type={type} />
             {columns.length === 0 || columns.every(col => col.deals.length === 0) ? (
                 // Show this when no deals found
-                <Card className="w-full rounded-xl shadow-sm py-10 flex justify-center items-center">
-                    <p className="text-gray-500 text-lg">No data found.</p>
-                </Card>
+                <div className="flex items-center justify-center h-40">
+                    <p className="text-gray-500">No Deals Found</p>
+                </div>
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">
                     {columns.map((col) => (
