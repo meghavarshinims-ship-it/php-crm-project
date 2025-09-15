@@ -8,6 +8,7 @@ import { getEmployees } from "@/api/Opportunity"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 import ExportEmployeeDialog from "./dialog/ExportDialog"
 import { searchEmployees } from "@/api/Employee"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type Employee = {
     id: number;
@@ -23,6 +24,41 @@ type Employee = {
     // is_active: string;
     status: string;
 };
+
+function EmployeeTableSkeleton() {
+    return (
+        <Card className="w-full rounded-xl shadow-sm bg-white">
+            <CardContent className="p-0">
+                {/* Toolbar skeleton */}
+                <div className="flex items-center justify-between p-4 border-b">
+                    <Skeleton className="h-8 w-40" />
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-24" />
+                        <Skeleton className="h-8 w-24" />
+                    </div>
+                </div>
+
+                {/* Table header skeleton */}
+                <div className="grid grid-cols-6 gap-4 px-6 py-3 border-b">
+                    {[...Array(6)].map((_, i) => (
+                        <Skeleton key={i} className="h-4 w-20" />
+                    ))}
+                </div>
+
+                {/* Table rows skeleton */}
+                <div className="divide-y">
+                    {[...Array(6)].map((_, row) => (
+                        <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                            {[...Array(6)].map((_, col) => (
+                                <Skeleton key={col} className="h-4 w-24" />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 
 const EmployeeListView = () => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
@@ -105,6 +141,10 @@ const EmployeeListView = () => {
         setEmployeeData(filtered);
     }, [searchedValue, statusFilter]);
     const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
+
+    if (loading) {
+        return <EmployeeTableSkeleton />
+    }
 
     return (
         <>

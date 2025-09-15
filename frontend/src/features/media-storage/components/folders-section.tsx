@@ -4,15 +4,22 @@ import { FolderCard } from './folder-card'
 export const FoldersSection = ({
   folders,
   onFolderSelect,
+  isTrashEnabled,
 }: {
   folders: Folder[]
   onFolderSelect?: (folder: Folder) => void
+  isTrashEnabled?: boolean
 }) => (
   <section>
     <h2 className='mb-4 text-lg font-semibold'>Folders</h2>
     <div className='grid grid-cols-4 gap-4'>
       {folders.map((folder) => (
-        <FolderCard key={folder.id} folder={folder} onSelect={onFolderSelect} />
+        <FolderCard
+          key={folder.id}
+          folder={folder}
+          onSelect={onFolderSelect}
+          isTrashEnabled={isTrashEnabled}
+        />
       ))}
     </div>
   </section>

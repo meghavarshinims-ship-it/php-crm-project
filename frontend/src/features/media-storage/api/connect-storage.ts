@@ -7,3 +7,9 @@ export const connectStorage = async () => {
   const { data } = await axios.get<ConnectResponse>(`/google-connect`)
   return data
 }
+
+export const connectFilesentry = async () => {
+  const { data } = await axios.post(`/filesentry-login`)
+
+  return data
+}

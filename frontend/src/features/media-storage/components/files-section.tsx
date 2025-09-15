@@ -7,13 +7,15 @@ export const FilesSection = ({
   files,
   onFileSelect,
   viewMode = 'grid',
+  isTrashEnabled,
 }: {
   files: FileItem[]
   onFileSelect?: (file: FileItem) => void
   viewMode?: 'grid' | 'list'
+  isTrashEnabled?: boolean
 }) => {
   if (viewMode === 'list') {
-    return <FilesTable files={files} />
+    return <FilesTable files={files} isTrashEnabled={isTrashEnabled} />
   }
 
   return (
