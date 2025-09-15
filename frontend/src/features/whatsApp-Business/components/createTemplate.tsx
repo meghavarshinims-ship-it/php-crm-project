@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -7,9 +7,20 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FileText, Image as ImageIcon, Video, File, MapPin, ChevronLeft } from "lucide-react"
-import { getAllWhatsappTemplatesPost } from "@/api/whatsAppBusiness";
+import { getAllWhatsappTemplatesPost, getEditTemplateById } from "@/api/whatsAppBusiness";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useParams } from "@tanstack/react-router"
 
-export default function CreateTemplate() {
+export default function CreateTemplate(type: any) {
+    let params: any;
+    let templateId: any;
+    if (type?.type === "edit") {
+        params = useParams({ from: "/$identifier/_authenticated/create-template/edit/$templateEditId" });
+        templateId = params.templateEditId ? Number(params.templateEditId) : null;
+    }
+
+
     const [showHeader, setShowHeader] = useState(true)
     const [headerText, setHeaderText] = useState("")
     const [bodyText, setBodyText] = useState("")
@@ -20,6 +31,7 @@ export default function CreateTemplate() {
     const [showInputs, setShowInputs] = useState(false)
     const [value, setValue] = useState("")
     const [urlError, setUrlError] = useState("")
+    const [loading, setLoading] = useState(false);
 
 
 
@@ -70,9 +82,10 @@ export default function CreateTemplate() {
         }
     }
     const handleSubmit = async () => {
-        console.log("1222222")
+        setLoading(true);
+
         const messageTemplate = {
-            name: `welcome_message_${headerText}`,
+            name: `welcome_message_${headerText.toLowerCase().replace(/\s+/g, "_")}`,
             language: "en_US",
             category: "MARKETING",
             components: [
@@ -85,10 +98,13 @@ export default function CreateTemplate() {
                     type: "BODY",
                     text: bodyText,
                 },
-                {
+                footerText ? ({
                     type: "FOOTER",
-                    text: footerText || "",
-                },
+                    text: footerText,
+                }) : ({
+                    type: "FOOTER",
+                    text: "",
+                }),
                 {
                     type: "BUTTONS",
                     buttons: [
@@ -101,10 +117,44 @@ export default function CreateTemplate() {
                 },
             ],
         };
-        console.log("messageTemplate-----", messageTemplate)
         const updated = await getAllWhatsappTemplatesPost(messageTemplate);
-        console.log("updated----->", updated)
+        if (updated)
+            toast.success("Create Template Updated", { duration: 3000 });
+        try {
+            // setTemplates(data);
+            // toast.success("Business Profile Updated", { duration: 3000 });
+        }
+        catch (err) {
+            console.error(err);
+            toast.error("Failed to Update Business Profile", { duration: 3000 });
+        } finally {
+            setLoading(false);
+        }
     }
+
+    useEffect(() => {
+        if (templateId) {
+            // setLoading(true);
+            getEditTemplateById(templateId)
+                .then((emp) => {
+                    emp.components.map((component: any) => {
+                        if (component.type === "HEADER") {
+                            setHeaderText(component.text)
+                        }
+                        if (component.type === "BODY") {
+                            setBodyText(component.text)
+                        }
+                        if (component.type === "Footer") {
+                            setFooterText(component.text)
+                        }
+                    })
+                })
+                .catch(() => {
+                });
+        } else {
+
+        }
+    }, [templateId]);
 
     return (
         <div className="flex flex-col font-funnel min-h-screen bg-gray-50">
@@ -365,7 +415,15 @@ export default function CreateTemplate() {
                         <Button variant="outline">Discard</Button>
                         <Button className="bg-blue-600 text-white hover:bg-blue-700"
                             onClick={() => handleSubmit()}
-                        >Update Template</Button>
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Updating...
+                                </>
+                            ) : (
+                                'Update Template'
+                            )}</Button>
                     </div>
                 </div>
 

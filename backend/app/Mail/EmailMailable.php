@@ -3,12 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Attachment;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
 
 class EmailMailable extends Mailable
@@ -26,47 +21,25 @@ class EmailMailable extends Mailable
     }
 
     /**
-     * Get the message envelope.
+     * Build the message.
      */
-    public function envelope(): Envelope
+    public function build()
     {
-        return new Envelope(
-            to: [new Address($this->emailLog->to_email)],
-            cc: collect($this->emailLog->cc)->map(fn ($email) => new Address($email))->toArray(),
-            bcc: collect($this->emailLog->bcc)->map(fn ($email) => new Address($email))->toArray(),
-            subject: $this->emailLog->subject ?? 'Email Log',
-        );
-    }
+        $mail = $this->subject($this->emailLog->subject ?? 'Email Log')
+            ->to($this->emailLog->to_email)
+            ->cc($this->emailLog->cc ?? [])
+            ->bcc($this->emailLog->bcc ?? [])
+            ->html($this->emailLog->body); // render raw HTML body
 
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
-    {
-        return new Content(
-            markdown: 'email-log',
-            with: [
-                'subject' => $this->emailLog->subject,
-                'body' => $this->emailLog->body
-            ],
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
+        // Attachments (if any)
         $attachments = $this->emailLog->getMedia('attachments');
-
-        $data = [];
-
         foreach ($attachments as $attachment) {
-            $data[] = Attachment::fromPath($attachment->getPath());
+            $mail->attach($attachment->getPath(), [
+                'as'   => $attachment->file_name,
+                'mime' => $attachment->mime_type,
+            ]);
         }
 
-        return $data;
+        return $mail;
     }
 }
