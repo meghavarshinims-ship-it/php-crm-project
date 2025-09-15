@@ -20,6 +20,7 @@ import TagIcon from '@/assets/Contact/TagsIcon.svg'
 import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
 import { useContactStore } from '@/stores/contactStore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ContactFormValues {
     username: string;
@@ -674,6 +675,95 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
     );
 };
 
+export function ClientDetailSkeleton() {
+  return (
+    <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+        {/* Avatar */}
+        <div className="relative w-12 h-12">
+          <Skeleton className="w-12 h-12 rounded-full" />
+          <Skeleton className="absolute bottom-0 right-0 w-5 h-5 rounded-md" />
+        </div>
+
+        {/* Name + tags */}
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-32" />
+          <div className="flex gap-2 flex-wrap">
+            <Skeleton className="h-5 w-16 rounded-md" />
+            <Skeleton className="h-5 w-12 rounded-md" />
+            <Skeleton className="h-5 w-10 rounded-md" />
+          </div>
+        </div>
+
+        {/* Collapse arrow */}
+        <div className="ml-auto">
+          <Skeleton className="w-5 h-5 rounded" />
+        </div>
+      </div>
+
+      {/* Sticky icons row */}
+      <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b">
+        <div className="flex gap-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="w-8 h-8 rounded-md" />
+          ))}
+        </div>
+        <Skeleton className="w-8 h-8 rounded-md" />
+      </div>
+
+      {/* Form sections */}
+      <div className="w-full flex-1 overflow-y-auto px-4 mt-2 space-y-6">
+        {/* Contact Overview */}
+        <div>
+          <Skeleton className="h-5 w-32 mb-3" />
+          <div className="space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
+          </div>
+        </div>
+
+        {/* General Info */}
+        <div>
+          <Skeleton className="h-5 w-40 mb-3" />
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
+          </div>
+        </div>
+
+        {/* Additional Info */}
+        <div>
+          <Skeleton className="h-5 w-44 mb-3" />
+          <div className="space-y-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
+          </div>
+        </div>
+
+        {/* Realtor Details */}
+        <div>
+          <Skeleton className="h-5 w-40 mb-3" />
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Submit button */}
+      <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
+        <Skeleton className="h-10 w-full rounded-md" />
+      </div>
+    </div>
+  )
+}
+
+
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // const [collapsed, setCollapsed] = useState(true);
     const [collapsedAll, setCollapsedAll] = useState(true);
@@ -1035,12 +1125,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
     if (isLoading) {
         return (
-            <div className="w-full rounded-xl border shadow-sm h-full flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                    <p className="mt-2 text-gray-600">Loading client details...</p>
-                </div>
-            </div>
+           <ClientDetailSkeleton />
         );
     }
 
@@ -1274,7 +1359,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         {contactTags.length > 2 && (
                             <span
                                 onClick={() => setOpenShowAllTags(true)}
-                                className="cursor-pointer text-xs font-semibold text-blue-600"
+                                className="cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)] px-[15px]"
                             >
                                 +{contactTags.length - 2} more
                             </span>

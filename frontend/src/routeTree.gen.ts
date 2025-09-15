@@ -38,6 +38,7 @@ import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$i
 import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexImport } from './routes/$identifier/_authenticated/whatsApp-Business/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
+import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
@@ -225,6 +226,13 @@ const IdentifierAuthenticatedTasksIndexRoute =
   IdentifierAuthenticatedTasksIndexImport.update({
     id: '/tasks/',
     path: '/tasks/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedSoftwareIntegrationIndexRoute =
+  IdentifierAuthenticatedSoftwareIntegrationIndexImport.update({
+    id: '/software-Integration/',
+    path: '/software-Integration/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -685,6 +693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedSettingsIndexImport
       parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
     }
+    '/$identifier/_authenticated/software-Integration/': {
+      id: '/$identifier/_authenticated/software-Integration/'
+      path: '/software-Integration'
+      fullPath: '/$identifier/software-Integration'
+      preLoaderRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/tasks/': {
       id: '/$identifier/_authenticated/tasks/'
       path: '/tasks'
@@ -767,6 +782,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  IdentifierAuthenticatedSoftwareIntegrationIndexRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedWhatsAppBusinessIndexRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -803,6 +819,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
+    IdentifierAuthenticatedSoftwareIntegrationIndexRoute:
+      IdentifierAuthenticatedSoftwareIntegrationIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
@@ -942,6 +960,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -988,6 +1007,7 @@ export interface FileRoutesByTo {
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -1040,6 +1060,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -1091,6 +1112,7 @@ export interface FileRouteTypes {
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
+    | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/whatsApp-Business'
@@ -1136,6 +1158,7 @@ export interface FileRouteTypes {
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
+    | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/whatsApp-Business'
@@ -1186,6 +1209,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
+    | '/$identifier/_authenticated/software-Integration/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/whatsApp-Business/'
@@ -1271,6 +1295,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/software-Integration/",
         "/$identifier/_authenticated/tasks/",
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/whatsApp-Business/",
@@ -1450,6 +1475,10 @@ export const routeTree = rootRoute
     "/$identifier/_authenticated/settings/": {
       "filePath": "$identifier/_authenticated/settings/index.tsx",
       "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/software-Integration/": {
+      "filePath": "$identifier/_authenticated/software-Integration/index.tsx",
+      "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/tasks/": {
       "filePath": "$identifier/_authenticated/tasks/index.tsx",

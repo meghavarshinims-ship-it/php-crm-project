@@ -15,6 +15,58 @@ import { transformContactData } from './ContactTable/table'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 
+export function ContactTableSkeleton() {
+    return (
+        <div className="space-y-4 animate-pulse">
+            {/* Toolbar */}
+            <div className="flex justify-between items-center">
+                <div className="h-8 w-48 bg-gray-200 rounded" />
+                <div className="flex gap-2">
+                    <div className="h-8 w-20 bg-gray-200 rounded" />
+                    <div className="h-8 w-20 bg-gray-200 rounded" />
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="border rounded-lg overflow-hidden">
+                {/* Header */}
+                <div className="flex justify-between bg-gray-50 p-3">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <div key={i} className="h-4 w-28 bg-gray-200 rounded" />
+                    ))}
+                </div>
+
+                {/* Rows */}
+                {Array.from({ length: 6 }).map((_, rowIdx) => (
+                    <div
+                        key={rowIdx}
+                        className="flex justify-between items-center p-3 border-t"
+                    >
+                        {Array.from({ length: 5 }).map((_, colIdx) => (
+                            <div
+                                key={colIdx}
+                                className="h-4 w-28 bg-gray-200 rounded"
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+
+            {/* Pagination */}
+            <div className="flex justify-between items-center mt-3">
+                <div className="h-4 w-32 bg-gray-200 rounded" />
+                <div className="flex gap-2">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="h-8 w-8 bg-gray-200 rounded-md"
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function ContactTable() {
     // const [contactData, setContactData] = useState<FormattedContact[]>([])
@@ -97,21 +149,21 @@ export default function ContactTable() {
         fetchContacts()
     }, [])
 
+    if (isLoading || !contactData.length) {
+        return <ContactTableSkeleton />
+    }
+
     return (
         <>
             <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                 <CardContent className="p-0">
                     <TableToolbar selectedRowsData={selectedRows} />
-                    {contactData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                        {isLoading ? (
-                            <div className="text-center">
-                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
-                                <p className="mt-2 text-gray-600 text-sm">Loading contact data...</p>
-                            </div>
-                        ) : (
+                    {contactData.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-4">
                             <p className="text-sm mt-2">No contacts found.</p>
-                        )}
-                    </div> : <CommonTable<Contact> columns={columns} data={contactData} />}
+                        </div>
+                    )
+                        : <CommonTable<Contact> columns={columns} data={contactData} />}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />

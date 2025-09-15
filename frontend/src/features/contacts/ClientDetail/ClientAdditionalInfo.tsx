@@ -46,6 +46,8 @@ import StartWithTemplateModal from "./dialogs/StartWithTemplateModal";
 import { WhatsAppTemplatePopup } from "./dialogs/WhatsAppTemplatePopup";
 import { Input } from "@/components/ui/input";
 import clearSvg from '@/assets/clearFilter.svg'
+import { Skeleton } from "@/components/ui/skeleton";
+import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 
 // import MediaPreview from "./dialogs/MediaPreview";
 
@@ -1645,7 +1647,57 @@ type IconConfig = {
     type: "image" | "component";
 }
 
+function ClientAdditionalInfoSkeleton() {
+    return (
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+            <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
+
+                {/* Tabs Header Skeleton */}
+                <TabsList className="grid grid-cols-12 gap-2 w-full bg-white border">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <TabsTrigger
+                            key={i}
+                            value={`tab-${i}`}
+                            className="col-span-2 rounded-md p-2"
+                        >
+                            <Skeleton className="h-4 w-12" />
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+
+                {/* Header Controls Skeleton */}
+                <div className="flex flex-wrap items-center gap-3 justify-between">
+                    <div className="flex gap-2">
+                        <Skeleton className="h-6 w-24" />
+                        <Skeleton className="h-6 w-16" />
+                        <Skeleton className="h-6 w-20" />
+                    </div>
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-20" />
+                        <Skeleton className="h-8 w-20" />
+                    </div>
+                </div>
+
+                {/* Content Area Skeleton */}
+                <div className="overflow-y-auto flex-1 space-y-4">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="border rounded-lg p-4 space-y-2 shadow-sm"
+                        >
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-3 w-2/3" />
+                            <Skeleton className="h-3 w-1/2" />
+                        </div>
+                    ))}
+                </div>
+            </Tabs>
+        </div>
+    );
+}
+
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
+    const [loading, setLoading] = useState(true)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
@@ -1671,7 +1723,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openDialPopover, setOpenDialPopover] = useState(false);
-    // const [searchTasks, setSearchTasks] = useState("")
+    const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
         chat: "",
@@ -1749,6 +1801,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             setCallLogsData(data)
         } catch (error) {
 
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -1820,8 +1874,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             twiml_url: null
         }
         try {
-            await makeCall(request);
+            const response = await makeCall(request);
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            setInitiatedCallId(response.id)
             toast.success('Call started successfully!', { duration: 3000 })
         } catch (error) {
             toast.error('Failed to start call!', { duration: 3000 })
@@ -1829,31 +1884,45 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     };
 
     useEffect(() => {
-        fetchEmailLogs()
-        if (showTextChat) {
-            fetchMessagesLogs("SMS")
-        } else {
-            fetchMessagesLogs("WHATSAPP")
-            verifyCanSendCustomMessage(contactId)
+        setLoading(true)
+        try {
+            fetchEmailLogs()
+            if (showTextChat) {
+                fetchMessagesLogs("SMS")
+            } else {
+                fetchMessagesLogs("WHATSAPP")
+                verifyCanSendCustomMessage(contactId)
+            }
+            fetchAllNotes()
+            fetchAllTasks()
+            fetchContactById()
+            fetchCallLogs()
+        } catch (error) {
+
         }
-        fetchAllNotes()
-        fetchAllTasks()
-        fetchContactById()
-        fetchCallLogs()
     }, [])
     useMemo(() => {
-        fetchEmailLogs()
-        if (showTextChat) {
-            fetchMessagesLogs("SMS")
-        } else {
-            fetchMessagesLogs("WHATSAPP")
-            verifyCanSendCustomMessage(contactId)
+        try {
+            fetchEmailLogs()
+            if (showTextChat) {
+                fetchMessagesLogs("SMS")
+            } else {
+                fetchMessagesLogs("WHATSAPP")
+                verifyCanSendCustomMessage(contactId)
+            }
+            fetchAllNotes()
+            fetchAllTasks()
+            fetchContactById()
+            fetchCallLogs()
+        } catch (error) {
+
         }
-        fetchAllNotes()
-        fetchAllTasks()
-        fetchContactById()
-        fetchCallLogs()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
+
+    if (loading) {
+        return <ClientAdditionalInfoSkeleton />
+    }
+
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
@@ -1976,42 +2045,64 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 </Button>
                             )
                         ) : (
-                            <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
-                                <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
-                                    <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
-                                        {rightButton.type === "image" ? (
-                                            <img
-                                                src={rightButton.icon as string}
-                                                alt={rightButton.text}
-                                                className="w-4 h-4 invert brightness-0 contrast-200"
-                                            />
-                                        ) : (
-                                            rightButton.icon
-                                        )}
-                                        {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" side="bottom" align="end">
-                                    <div className="flex flex-col gap-2">
-                                        <div
-                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                            onClick={() => handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))}
-                                        >
-                                            <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
-                                            <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
-                                        </div>
-                                        <hr className="mx-4 my-0" />
-                                        <div
-                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                            onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
-                                        >
-                                            <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
-                                            <span className="text-xs font-semibold">{contactDataById.office_no}</span>
-                                        </div>
+                            // <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
+                            //     <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
+                            //         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
+                            //             {rightButton.type === "image" ? (
+                            //                 <img
+                            //                     src={rightButton.icon as string}
+                            //                     alt={rightButton.text}
+                            //                     className="w-4 h-4 invert brightness-0 contrast-200"
+                            //                 />
+                            //             ) : (
+                            //                 rightButton.icon
+                            //             )}
+                            //             {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                            //         </Button>
+                            //     </PopoverTrigger>
+                            //     <PopoverContent className="w-auto p-0" side="bottom" align="end">
+                            //         <div className="flex flex-col gap-2">
+                            //             <div
+                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                            //                 onClick={() => {
+                            //                     setOpenDialPopover(false); 
+                            //                     // handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
+                            //                 }}
+                            //             >
+                            //                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                            //                 <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
+                            //             </div>
+                            //             <hr className="mx-4 my-0" />
+                            //             <div
+                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                            //                 onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
+                            //             >
+                            //                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                            //                 <span className="text-xs font-semibold">{contactDataById.office_no}</span>
+                            //             </div>
 
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
+                            //         </div>
+                            //     </PopoverContent>
+                            // </Popover>
+                            <>
+                                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]" 
+                                onClick={() => {
+                                    setOpenDialPopover(true)
+                                    handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                    }}>
+                                    {rightButton.type === "image" ? (
+                                        <img
+                                            src={rightButton.icon as string}
+                                            alt={rightButton.text}
+                                            className="w-4 h-4 invert brightness-0 contrast-200"
+                                        />
+                                    ) : (
+                                        rightButton.icon
+                                    )}
+                                    {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                                </Button>
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId}/>
+                            </>
                         )
                     )}
                 </div>
@@ -2028,12 +2119,27 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 No call history found.
                             </div>
-                        ) : (
-                            Object.entries(callLogsData).map(([month, logs]: any) => (
+                        ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
+                            // Filter call logs for this month
+                            const filteredLogs = logs.filter((call: any) =>
+                                call.number?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
+                                call.type?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
+                                call.date?.toLowerCase().includes(searchValues.call.toLowerCase())
+                            );
+
+                            if (filteredLogs.length === 0) {
+                                return (
+                                    <div className="text-center text-sm text-gray-500 font-semibold">
+                                        No calls found.
+                                    </div>
+                                )
+                            }
+
+                            return (
                                 <div key={month} className="space-y-3">
                                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                                    {logs.length > 0 ? (
-                                        logs.map((call: any, idx: number) => (
+                                    {filteredLogs.length > 0 && (
+                                        filteredLogs.map((call: any, idx: number) => (
                                             <CallCard
                                                 key={idx}
                                                 number={call.number}
@@ -2046,13 +2152,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 }}
                                             />
                                         ))
-                                    ) : (
-                                        <div className="text-center text-sm text-gray-500">
-                                            No notes for this month
-                                        </div>
                                     )}
                                 </div>
-                            ))
+                            );
+                        })
                         )}
                         <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={() => { }} />
                     </TabsContent>
@@ -2263,7 +2366,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 <div className="text-center text-sm text-gray-500 font-semibold">
                                                     No documents found
                                                 </div>)
-                                            
+
                                         }
                                         return (
                                             <div key={monthYear} className="space-y-3">
