@@ -8,15 +8,17 @@ import { toast } from "sonner"
 export function PhoneCallPopup({
     open,
     setOpen,
-    callId
+    callId,
+    number,
 }: {
     open: boolean
     setOpen: (v: boolean) => void
     callId: number
+    number: string
 }) {
     const [isMuted, setIsMuted] = useState(false)
-    const [isRecording, setIsRecording] = useState(false)
-    const [status, setStatus] = useState<"ringing" | "ongoing" | "ended">("ringing")
+    const [isRecording, setIsRecording] = useState(true)
+    const [status, setStatus] = useState<"ringing" | "ongoing" | "ended">("ongoing")
     const [minimized, setMinimized] = useState(false)
 
     const handleEndCall = async () => {
@@ -30,6 +32,7 @@ export function PhoneCallPopup({
             setTimeout(() => {
                 setOpen(false)
                 setMinimized(false)
+                setStatus("ringing")
             }, 300) // small delay for transition
         }
     }
@@ -102,6 +105,11 @@ export function PhoneCallPopup({
                         )}
                     </div>
 
+                    {/* Call Number */}
+                    <div className="flex justify-center">
+                        <p className="text-sm text-gray-600">{number}</p>
+                    </div>
+
                     {/* Action Buttons */}
                     {status !== "ended" && (
                         <div className="flex justify-center gap-4 mt-6">
@@ -123,6 +131,7 @@ export function PhoneCallPopup({
                                 variant="outline"
                                 onClick={() => setIsRecording(!isRecording)}
                                 className="rounded-full w-14 h-14 flex items-center justify-center border border-gray-300 hover:scale-105 transition-transform"
+                                disabled
                             >
                                 <Radio
                                     className={`w-6 h-6 ${isRecording ? "text-red-500 animate-ping" : "text-gray-600"

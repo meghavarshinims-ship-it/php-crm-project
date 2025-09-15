@@ -575,7 +575,13 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
-    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const emojis = [
+        "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
+        "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
+        "👍", "👎", "👏", "🙌", "🤝", "🙏", "👌", "✌️", "🤞", "👊",
+        "❤️", "💔", "💕", "💖", "💯", "🔥", "⭐", "🌟", "⚡", "🌈",
+        "🎉", "🥳", "🍀", "☀️", "🌙", "🌍", "📞", "💬", "✅", "❌"
+    ];
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const SMSfromNumbersArray = ["+12183046617"]
@@ -863,7 +869,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                             </Button>
                         </div>
                     </PopoverTrigger>
-                    <PopoverContent className="w-64">
+                    <PopoverContent className="w-full h-[calc(100vh-300px)] overflow-y-scroll">
                         <div className="grid grid-cols-5 gap-2 p-2">
                             {emojis.map(emoji => (
                                 <button

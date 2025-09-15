@@ -48,6 +48,7 @@ import { Input } from "@/components/ui/input";
 import clearSvg from '@/assets/clearFilter.svg'
 import { Skeleton } from "@/components/ui/skeleton";
 import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // import MediaPreview from "./dialogs/MediaPreview";
 
@@ -484,7 +485,13 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
-    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const emojis = [
+        "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
+        "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
+        "👍", "👎", "👏", "🙌", "🤝", "🙏", "👌", "✌️", "🤞", "👊",
+        "❤️", "💔", "💕", "💖", "💯", "🔥", "⭐", "🌟", "⚡", "🌈",
+        "🎉", "🥳", "🍀", "☀️", "🌙", "🌍", "📞", "💬", "✅", "❌"
+    ];
 
     // Store states
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -868,7 +875,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     </Button>
                                 </div>
                             </PopoverTrigger>
-                            <PopoverContent className="w-64">
+                            <PopoverContent className="w-full h-[calc(100vh-300px)] overflow-y-scroll">
                                 <div className="grid grid-cols-5 gap-2 p-2">
                                     {emojis.map(emoji => (
                                         <Button
@@ -995,6 +1002,7 @@ type EmailHistoryProps = {
     showCreationModel?: boolean;
     setOpenConfirmDelete: any
     searchValues: any
+    toEmail: any
 }
 
 function groupEmailsByMonth(data: any) {
@@ -1012,7 +1020,7 @@ function groupEmailsByMonth(data: any) {
             author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
             avatar:
                 email.contact?.profile ||
-                "/images/ClientInfoIcons/avatarTest.svg",
+                "",
             subject: email.subject,
             content: email.body,
             date: email.formatted_sent_at,
@@ -1091,13 +1099,13 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                 <div className="flex flex-col gap-1 w-full">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                            <img
-                                src={email.avatar}
-                                alt={email.author || "Avatar"}
-                                width={24}
-                                height={24}
-                                className="rounded-full shrink-0"
-                            />
+                            <Avatar className='w-6 h-6'>
+                                <AvatarImage src={email.avatar} />
+                                {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                                <AvatarFallback className={`font-bold text-xs`}>
+                                    {email.author?.charAt(0)}
+                                </AvatarFallback>
+                            </Avatar>
                             <span className="truncate">{email.author}</span>
 
                             {email.isStarred ? (
@@ -1160,42 +1168,6 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                 </button>
             </div>
 
-            {/* Expanded Section */}
-            {/* {expanded && (
-                <div className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]">
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-3 my-5">
-                            <span className="text-lg">{email.subject}</span>
-                            <img src={ShiftRightIcon} alt="" className="w-4 h-4" />
-                        </div>
-                        <img src={PrinterIcon} alt="" className="w-6 h-6" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <img src={email.avatar} alt={email.author || "Avatar"} className="w-8 h-8 rounded-full" />
-                        <div className="flex flex-col">
-                            <div>
-                                <span className="font-extrabold">{email.author}</span>
-                                <span className="text-gray-500"> &lt;{email.email}&gt;</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-500 font-semibold">to me</span>
-                                <Popover>
-                                    <PopoverTrigger>
-                                        <img src={DownArrow} alt="" className="w-3 h-3 mt-1" />
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto">
-                                        <span className="text-gray-500 font-semibold ">to: 
-                                            <span>{email?.emails?.to_email}</span>
-                                        </span>
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
-                        </div>
-                    </div>
-                    <p className="my-5">{email.content} Lorem ipsum dolor sit amet, consectetur adipisicing elit. Tempora corrupti nesciunt beatae! Illum praesentium facilis non consequuntur asperiores beatae laborum quis nihil quibusdam temporibus consequatur, adipisci deserunt soluta magnam reprehenderit.</p>
-                </div>
-            )} */}
-
             {expanded && (
                 <div
                     className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]"
@@ -1212,12 +1184,19 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                         }} />
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <img
+                    <div className="flex gap-2">
+                        {/* <img
                             src={email.avatar}
                             alt={email.author || "Avatar"}
                             className="w-8 h-8 rounded-full"
-                        />
+                        /> */}
+                        <Avatar className='w-6 h-6'>
+                            <AvatarImage src={email.avatar} />
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold text-xs`}>
+                                {email.author?.charAt(0)}
+                            </AvatarFallback>
+                        </Avatar>
                         <div className="flex flex-col" ref={emailCardRef}>
                             <div>
                                 <span className="font-extrabold">{email.author}</span>
@@ -1277,15 +1256,14 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
     );
 }
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues }: EmailHistoryProps) {
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, toEmail }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0);
-
     if (isEmpty) {
         return (
             <div>
-                {showCreationModel && <CreationModel mode={activeTab} />}
+                {showCreationModel && <CreationModel mode={activeTab} profileData={{ toEmail }} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
                     No email history available.
                 </div>
@@ -1295,7 +1273,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} />}
+            {showCreationModel && <CreationModel mode={activeTab} profileData={{ toEmail }} />}
             {/* {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
@@ -1370,7 +1348,7 @@ function transformNotes(rawData: any[]) {
         const note = {
             id: String(item.id),
             author: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-            avatar: item.contact?.profile || "/images/ClientInfoIcons/avatarTest.svg",
+            avatar: item.contact?.profile || "",
             content: item.note,
             date: formattedDate,
         };
@@ -1418,11 +1396,12 @@ function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
                                     )}
                                 </button>
                             )}
-                            <img
-                                src={avatar}
-                                alt={author || "Author"}
-                                className="w-6 h-6 rounded-full shrink-0"
-                            />
+                            <Avatar className='w-6 h-6'>
+                                <AvatarImage src={avatar} />
+                                <AvatarFallback className={`font-bold text-xs`}>
+                                    {author?.charAt(0)}
+                                </AvatarFallback>
+                            </Avatar>
                             <p className="font-semibold text-sm text-black truncate">{author}</p>
                         </div>
 
@@ -1504,11 +1483,12 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
                             <div className="flex items-center gap-2">
-                                <img
-                                    src={avatar}
-                                    alt="avatar"
-                                    className="rounded-full w-5 h-5"
-                                />
+                                <Avatar className='w-6 h-6'>
+                                    <AvatarImage src={avatar} />
+                                    <AvatarFallback className={`font-bold text-xs`}>
+                                        {user?.charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
@@ -1531,11 +1511,12 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                             </span>
 
                             <div className="items-center gap-2 hidden sm:invisible sm:flex">
-                                <img
-                                    src="/images/ClientInfoIcons/avatarTest.svg"
-                                    alt="avatar"
-                                    className="rounded-full w-5 h-5"
-                                />
+                                <Avatar className='w-6 h-6'>
+                                    <AvatarImage src={avatar} />
+                                    <AvatarFallback className={`font-bold text-xs`}>
+                                        {user?.charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
@@ -1723,6 +1704,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openDialPopover, setOpenDialPopover] = useState(false);
+    const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
+    const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
     const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
@@ -1877,7 +1860,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             const response = await makeCall(request);
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             setInitiatedCallId(response.id)
-            toast.success('Call started successfully!', { duration: 3000 })
+            // toast.success('Call started successfully!', { duration: 3000 })
         } catch (error) {
             toast.error('Failed to start call!', { duration: 3000 })
         }
@@ -2045,63 +2028,54 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 </Button>
                             )
                         ) : (
-                            // <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
-                            //     <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
-                            //         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
-                            //             {rightButton.type === "image" ? (
-                            //                 <img
-                            //                     src={rightButton.icon as string}
-                            //                     alt={rightButton.text}
-                            //                     className="w-4 h-4 invert brightness-0 contrast-200"
-                            //                 />
-                            //             ) : (
-                            //                 rightButton.icon
-                            //             )}
-                            //             {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
-                            //         </Button>
-                            //     </PopoverTrigger>
-                            //     <PopoverContent className="w-auto p-0" side="bottom" align="end">
-                            //         <div className="flex flex-col gap-2">
-                            //             <div
-                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                            //                 onClick={() => {
-                            //                     setOpenDialPopover(false); 
-                            //                     // handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
-                            //                 }}
-                            //             >
-                            //                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
-                            //                 <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
-                            //             </div>
-                            //             <hr className="mx-4 my-0" />
-                            //             <div
-                            //                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                            //                 onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
-                            //             >
-                            //                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
-                            //                 <span className="text-xs font-semibold">{contactDataById.office_no}</span>
-                            //             </div>
-
-                            //         </div>
-                            //     </PopoverContent>
-                            // </Popover>
                             <>
-                                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]" 
-                                onClick={() => {
-                                    setOpenDialPopover(true)
-                                    handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                    }}>
-                                    {rightButton.type === "image" ? (
-                                        <img
-                                            src={rightButton.icon as string}
-                                            alt={rightButton.text}
-                                            className="w-4 h-4 invert brightness-0 contrast-200"
-                                        />
-                                    ) : (
-                                        rightButton.icon
-                                    )}
-                                    {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
-                                </Button>
-                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId}/>
+                                <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
+                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
+                                        <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
+                                            {rightButton.type === "image" ? (
+                                                <img
+                                                    src={rightButton.icon as string}
+                                                    alt={rightButton.text}
+                                                    className="w-4 h-4 invert brightness-0 contrast-200"
+                                                />
+                                            ) : (
+                                                rightButton.icon
+                                            )}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" side="bottom" align="end">
+                                        <div className="flex flex-col gap-2">
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
+                                                    handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
+                                            </div>
+                                            <hr className="mx-4 my-0" />
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
+                                                    handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.office_no}</span>
+                                            </div>
+
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId} number={selectedCallingNumber} />
                             </>
                         )
                     )}
@@ -2184,7 +2158,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} toEmail={contactDataById.email} />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
