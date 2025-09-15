@@ -75,6 +75,8 @@ class ContactResource extends JsonResource
             "formatted_created_at" => $this->created_at ? $this->created_at->format('F d, Y') : null,
             "updated_at" => $this->updated_at,
             "formatted_updated_at" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
+            "phone_number_country_code" => $this->phone_number_country_code,
+            "home_phone_number_country_code" => $this->home_phone_number_country_code,
 
             "agent" => new EmployeeResource(
                 $this->agent

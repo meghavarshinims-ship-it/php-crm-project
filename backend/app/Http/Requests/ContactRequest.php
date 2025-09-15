@@ -43,12 +43,16 @@ class ContactRequest extends FormRequest
                 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
+            "phone_number_country_code" => [
+                "required"
+            ],
+            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
+            "home_phone_number_country_code" => ["required"],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
             "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             "sell_through" => ["nullable", "boolean"],
             "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
-            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             "address" => ["nullable", "string", "max:500"],
             "office_no" => ["required", "string", "max:30"],
             "city_id" => ["nullable", Rule::exists("cities", "id")],
@@ -263,6 +267,8 @@ class ContactRequest extends FormRequest
                 "intend_to_buy",
                 "employer_name",
                 "special_instruction",
+                "phone_number_country_code",
+                "phone_number_country_code"
             ])
             ->merge([
                 "owner_id" => $this->owner_id ?? $user->id,

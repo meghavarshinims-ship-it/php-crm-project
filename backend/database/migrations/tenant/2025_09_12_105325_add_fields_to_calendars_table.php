@@ -11,14 +11,13 @@ return new class extends Migration
      */
     public function up(): void {
         Schema::table('calendars', function (Blueprint $table) {
-                $table->text('description')->nullable()->after('name');
+                $table->string('unique_id', 20)->unique()->after('name');
+                $table->text('description')->nullable()->after('unique_id');
                 $table->unsignedBigInteger('team_member_id')->after('description');
                 $table->string('custom_url')->nullable()->unique()->after('team_member_id');
                 $table->string('status')->default('active')->after('custom_url');
                 $table->time('meeting_duration')->after('status');
-                $table->json('days_available')->after('meeting_duration');
-                $table->time('start_time')->after('days_available');
-                $table->time('end_time')->after('start_time');
+                $table->json('weekly_availability')->after('meeting_duration');
             });
     }
 
@@ -30,7 +29,7 @@ return new class extends Migration
                 'custom_url',
                 'status',
                 'meeting_duration',
-                'days_available',
+                'weekly_availability',
                 'start_time',
                 'end_time',
             ]);

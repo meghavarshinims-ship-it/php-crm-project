@@ -19,12 +19,12 @@ class CalendarResource extends JsonResource
             "name" => $this->name,
             "description" => $this->description,
             "team_member_id" => $this->team_member_id,
+            "unique_id" => $this->unique_id,
             "custom_url" => $this->custom_url,
             "status" => $this->status,
             "meeting_duration" => $this->formatMeetingDuration($this->meeting_duration),
-            "days_available" => $this->days_available,
-            "start_time" => $this->start_time,
-            "end_time" => $this->end_time,
+            "date_updated" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
+            "weekly_availability" => $this->weekly_availability
 
         ];
     }

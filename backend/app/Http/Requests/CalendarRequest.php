@@ -57,11 +57,11 @@ class CalendarRequest extends FormRequest
                 'max:255',
                 Rule::unique('tenant.calendars', 'custom_url')->whereNull('deleted_at'),
             ],
-            'meeting_duration' => 'required|date_format:H:i:s', // e.g. 00:30:00
-            'days_available'   => 'required|array|min:1',       // e.g. ["Mon","Tue"]
-            'days_available.*' => 'in:Mon,Tue,Wed,Thu,Fri,Sat,Sun',
-            'start_time' => 'required|date_format:H:i',
-            'end_time'   => 'required|date_format:H:i|after:start_time',
+            'meeting_duration' => 'required|date_format:H:i:s',
+            'weekly_availability' => 'required|array|min:1',
+            'weekly_availability.*' => 'array|min:1',
+            'weekly_availability.*.*.start_time' => 'required|date_format:H:i',
+            'weekly_availability.*.*.end_time'   => 'required|date_format:H:i|after:weekly_availability.*.*.start_time',
         ];
 
         if ($this->isMethod('PUT')) {
