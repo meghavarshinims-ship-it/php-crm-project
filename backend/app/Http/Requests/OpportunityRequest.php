@@ -99,7 +99,7 @@ class OpportunityRequest extends FormRequest
             $rules["attachments.*"] = [
                 "nullable",
                 'file',
-                'max:2048'
+                'max:40960'
             ];
         }
 
