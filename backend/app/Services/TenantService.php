@@ -237,7 +237,11 @@ class TenantService
                     'updated_at' => now()
                 ]);
 
-                Filesentry::register($employeeData['username'], $company->email, request()->password);
+                $envValue = config('app.env', 'production');
+
+                if ($envValue == 'production') { 
+                    Filesentry::register($employeeData['username'], $company->email, request()->password);
+                }
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;

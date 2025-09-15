@@ -30,6 +30,7 @@ class ContactExport implements FromCollection, WithHeadings
                 "tags" => $tags ?: '-',
                 "agent" => $contact->agent ? $contact->agent->work_email : '-',
                 "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
+                "Priority" => $contact->priority ?? '-'
             ];
         }
 
@@ -43,7 +44,8 @@ class ContactExport implements FromCollection, WithHeadings
             "Phone No",
             "Tags",
             "Agent",
-            "Date"
+            "Date",
+            "Priority"
         ];
     }
 }

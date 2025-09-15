@@ -45,7 +45,6 @@ import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
-import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './routes/$identifier/_authenticated/create-template/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
@@ -276,13 +275,6 @@ const IdentifierAuthenticatedEmployeesIndexRoute =
   IdentifierAuthenticatedEmployeesIndexImport.update({
     id: '/employees/',
     path: '/employees/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedCreateTemplateIndexRoute =
-  IdentifierAuthenticatedCreateTemplateIndexImport.update({
-    id: '/create-template/',
-    path: '/create-template/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -659,13 +651,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedContactsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/create-template/': {
-      id: '/$identifier/_authenticated/create-template/'
-      path: '/create-template'
-      fullPath: '/$identifier/create-template'
-      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/employees/': {
       id: '/$identifier/_authenticated/employees/'
       path: '/employees'
@@ -792,7 +777,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
-  IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
@@ -825,8 +809,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedComingSoonIndexRoute,
     IdentifierAuthenticatedContactsIndexRoute:
       IdentifierAuthenticatedContactsIndexRoute,
-    IdentifierAuthenticatedCreateTemplateIndexRoute:
-      IdentifierAuthenticatedCreateTemplateIndexRoute,
     IdentifierAuthenticatedEmployeesIndexRoute:
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
@@ -972,7 +954,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
@@ -1020,7 +1001,6 @@ export interface FileRoutesByTo {
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
@@ -1074,7 +1054,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
@@ -1127,7 +1106,6 @@ export interface FileRouteTypes {
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
-    | '/$identifier/create-template'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
@@ -1174,7 +1152,6 @@ export interface FileRouteTypes {
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
-    | '/$identifier/create-template'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
@@ -1226,7 +1203,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
     | '/$identifier/_authenticated/contacts/'
-    | '/$identifier/_authenticated/create-template/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
     | '/$identifier/_authenticated/media-storage/'
@@ -1314,7 +1290,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
         "/$identifier/_authenticated/contacts/",
-        "/$identifier/_authenticated/create-template/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
         "/$identifier/_authenticated/media-storage/",
@@ -1475,10 +1450,6 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/contacts/": {
       "filePath": "$identifier/_authenticated/contacts/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/create-template/": {
-      "filePath": "$identifier/_authenticated/create-template/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/employees/": {
