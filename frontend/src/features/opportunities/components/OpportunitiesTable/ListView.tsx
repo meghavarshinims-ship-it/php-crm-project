@@ -8,9 +8,63 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportunity'
 // import { toast } from 'sonner'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
-import CommonLoader from '@/components/common-table/commonLoader/CommonLoader'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+
+export function ListViewSkeleton() {
+    return (
+        <div className="space-y-4 animate-pulse">
+            {/* Toolbar */}
+            <div className="flex justify-between items-center">
+                <div className="h-6 w-40 bg-gray-200 rounded" />
+                <div className="h-6 w-20 bg-gray-200 rounded" />
+            </div>
+
+            {/* Table */}
+            <div className="border rounded-lg overflow-hidden">
+                {/* Table Header */}
+                <div className="flex justify-between bg-gray-50 p-3">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="h-4 w-24 bg-gray-200 rounded"
+                        />
+                    ))}
+                </div>
+
+                {/* Table Rows */}
+                {Array.from({ length: 6 }).map((_, rowIdx) => (
+                    <div
+                        key={rowIdx}
+                        className="flex justify-between items-center p-3 border-t"
+                    >
+                        {Array.from({ length: 4 }).map((_, colIdx) => (
+                            <div
+                                key={colIdx}
+                                className="h-4 w-24 bg-gray-200 rounded"
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+
+            {/* Pagination */}
+            <div className="flex justify-between items-center mt-3">
+                <div className="h-4 w-32 bg-gray-200 rounded" />
+                <div className="flex gap-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="h-8 w-8 bg-gray-200 rounded-md"
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+
 export const ListView = ({ tabsValue }: any) => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
@@ -101,56 +155,58 @@ export const ListView = ({ tabsValue }: any) => {
     const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll, refreshData })
     const oppTable = useReactTable({
-            data: opportunitiesData,
-            columns: opportunitiesColumns,
-            getCoreRowModel: getCoreRowModel(),
-            getSortedRowModel: getSortedRowModel(),
-            getPaginationRowModel: getPaginationRowModel(),
-        })
+        data: opportunitiesData,
+        columns: opportunitiesColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    })
     const pipTable = useReactTable({
-            data: pipelineData,
-            columns: pipelineColumns,
-            getCoreRowModel: getCoreRowModel(),
-            getSortedRowModel: getSortedRowModel(),
-            getPaginationRowModel: getPaginationRowModel(),
-        })
+        data: pipelineData,
+        columns: pipelineColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    })
+
+    if (loading) {
+        return (
+            <ListViewSkeleton />
+        )
+    }
+
     return (
         <div className='relative'>
-            {loading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
-                    <CommonLoader message="Loading..." />
-                </div>
-            )}
             {tabsValue === "opportunities" ?
                 (<>
-                <Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                    <CardContent className="p-0">
-                        <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
-                        {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                            <p className="text-sm mt-2">No opportunities found.</p>
-                        </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
-                    </CardContent>
-                    {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                    {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                </Card>
-                <DataTableNewPagination table={oppTable} children={<CustomFooter />} />
+                    <Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                        <CardContent className="p-0">
+                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
+                            {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                                <p className="text-sm mt-2">No opportunities found.</p>
+                            </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
+                        </CardContent>
+                        {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
+                        {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
+                    </Card>
+                    <DataTableNewPagination table={oppTable} children={<CustomFooter />} />
                 </>
                 ) :
                 (
-                <>
-                <Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                    <CardContent className="p-0">
-                        <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
-                        {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                            <p className="text-sm mt-2">No pipeline found.</p>
-                        </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
-                    </CardContent>
-                    {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                    {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                </Card>
-                <DataTableNewPagination table={pipTable} children={<CustomFooter />} />
-                </>
-            )}
+                    <>
+                        <Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                            <CardContent className="p-0">
+                                <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
+                                {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                                    <p className="text-sm mt-2">No pipeline found.</p>
+                                </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
+                            </CardContent>
+                            {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
+                            {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
+                        </Card>
+                        <DataTableNewPagination table={pipTable} children={<CustomFooter />} />
+                    </>
+                )}
         </div>
     )
 }

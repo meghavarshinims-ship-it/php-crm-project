@@ -271,3 +271,18 @@ export const deleteCallLog = async (id: number) => {
   const { data } = await axios.delete(`/calls/${id}`)
   return data.data
 }
+
+export const endCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/end`)
+  return data.data
+}
+
+export const muteCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/mute`)
+  return data.data
+}
+
+export const unMuteCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/unmute`)
+  return data.data
+}
