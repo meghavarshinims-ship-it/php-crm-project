@@ -8,6 +8,7 @@ use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Illuminate\Support\Str;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class Calendar extends Model implements AuditableContract
@@ -21,8 +22,19 @@ class Calendar extends Model implements AuditableContract
     ];
 
     protected $casts = [
-        'days_available' => 'array',
+        'weekly_availability' => 'array',
     ];
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            if (empty($model->unique_id)) {
+                $model->unique_id = Str::upper(Str::random(20));
+            }
+        });
+    }
 
     public function newEloquentBuilder($builder)
     {
