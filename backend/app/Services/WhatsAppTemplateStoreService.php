@@ -136,19 +136,36 @@ class WhatsAppTemplateStoreService
                         break;
 
                     case 'LOCATION':
-                        // Location headers require location data
-                        if (isset($component['example']['header_handle'][0]) && 
-                            is_array($component['example']['header_handle'][0])) {
-                            
-                            $locationData = $component['example']['header_handle'][0];
-                            $processedComponent['example']['header_handle'][0] = [
-                                'latitude' => $locationData['latitude'] ?? null,
-                                'longitude' => $locationData['longitude'] ?? null,
-                                'name' => $locationData['name'] ?? null,
-                                'address' => $locationData['address'] ?? null
-                            ];
+                        // For location headers, WhatsApp API expects a string reference, not location data
+                        if (isset($component['example']['header_handle'][0])) {
+                            if (is_array($component['example']['header_handle'][0])) {
+                                // If location data is provided, we can store it separately but don't add it to the component
+                                $locationData = $component['example']['header_handle'][0];
+                                
+                                // Log the location data for reference (don't store in component)
+                                Log::info('Location data received for template', [
+                                    'location_data' => [
+                                        'latitude' => $locationData['latitude'] ?? null,
+                                        'longitude' => $locationData['longitude'] ?? null,
+                                        'name' => $locationData['name'] ?? null,
+                                        'address' => $locationData['address'] ?? null
+                                    ]
+                                ]);
+                                
+                                // WhatsApp API expects a string reference for header_handle
+                                $processedComponent['example']['header_handle'][0] = 'location_example';
+                                
+                                // Remove the location_data field - don't add it to the component
+                                // $processedComponent['location_data'] = [...]; // Remove this line
+                                
+                            } elseif (is_string($component['example']['header_handle'][0])) {
+                                // If already a string, keep it as is
+                                $processedComponent['example']['header_handle'][0] = $component['example']['header_handle'][0];
+                            } else {
+                                throw new \Exception('Header component with LOCATION format requires location data or string reference in example.header_handle[0]');
+                            }
                         } else {
-                            throw new \Exception('Header component with LOCATION format requires location data in example.header_handle[0]');
+                            throw new \Exception('Header component with LOCATION format requires header_handle[0]');
                         }
                         break;
                 }
