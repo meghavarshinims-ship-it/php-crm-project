@@ -1,5 +1,4 @@
 import axios from 'axios'
-import { useMediaStorage } from '../context/media-storage-context'
 import { DriveResponse, STORAGE_PROVIDERS } from '../types'
 import { API_MAPPING } from './api-mapping'
 
@@ -17,10 +16,10 @@ export type ListFilesParams = {
 export const listFiles = async (
   storage: STORAGE_PROVIDERS,
   params?: ListFilesParams
-): Promise<DriveResponse> => {
+) => {
   if (params?.trashView) {
     const { data } = await axios.get<DriveResponse>(
-      API_MAPPING.TRASH_LIST[storage],
+      API_MAPPING.TRASH_LIST[storage] as string,
       {
         params,
       }
@@ -28,7 +27,7 @@ export const listFiles = async (
     return data
   }
   const { data } = await axios.get<DriveResponse>(
-    API_MAPPING.LIST_FILES[storage],
+    API_MAPPING.LIST_FILES[storage] as string,
     {
       params,
     }
