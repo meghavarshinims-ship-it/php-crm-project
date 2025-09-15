@@ -38,12 +38,14 @@ import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$i
 import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexImport } from './routes/$identifier/_authenticated/whatsApp-Business/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
+import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
+import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './routes/$identifier/_authenticated/create-template/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
@@ -228,6 +230,13 @@ const IdentifierAuthenticatedTasksIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedSoftwareIntegrationIndexRoute =
+  IdentifierAuthenticatedSoftwareIntegrationIndexImport.update({
+    id: '/software-Integration/',
+    path: '/software-Integration/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedSettingsIndexRoute =
   IdentifierAuthenticatedSettingsIndexImport.update({
     id: '/',
@@ -267,6 +276,13 @@ const IdentifierAuthenticatedEmployeesIndexRoute =
   IdentifierAuthenticatedEmployeesIndexImport.update({
     id: '/employees/',
     path: '/employees/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCreateTemplateIndexRoute =
+  IdentifierAuthenticatedCreateTemplateIndexImport.update({
+    id: '/create-template/',
+    path: '/create-template/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -643,6 +659,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedContactsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/create-template/': {
+      id: '/$identifier/_authenticated/create-template/'
+      path: '/create-template'
+      fullPath: '/$identifier/create-template'
+      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/employees/': {
       id: '/$identifier/_authenticated/employees/'
       path: '/employees'
@@ -684,6 +707,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$identifier/settings/'
       preLoaderRoute: typeof IdentifierAuthenticatedSettingsIndexImport
       parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
+    }
+    '/$identifier/_authenticated/software-Integration/': {
+      id: '/$identifier/_authenticated/software-Integration/'
+      path: '/software-Integration'
+      fullPath: '/$identifier/software-Integration'
+      preLoaderRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/tasks/': {
       id: '/$identifier/_authenticated/tasks/'
@@ -762,11 +792,13 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
+  IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  IdentifierAuthenticatedSoftwareIntegrationIndexRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedWhatsAppBusinessIndexRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -793,6 +825,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedComingSoonIndexRoute,
     IdentifierAuthenticatedContactsIndexRoute:
       IdentifierAuthenticatedContactsIndexRoute,
+    IdentifierAuthenticatedCreateTemplateIndexRoute:
+      IdentifierAuthenticatedCreateTemplateIndexRoute,
     IdentifierAuthenticatedEmployeesIndexRoute:
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
@@ -803,6 +837,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
+    IdentifierAuthenticatedSoftwareIntegrationIndexRoute:
+      IdentifierAuthenticatedSoftwareIntegrationIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
@@ -936,12 +972,14 @@ export interface FileRoutesByFullPath {
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -982,12 +1020,14 @@ export interface FileRoutesByTo {
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -1034,12 +1074,14 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
@@ -1085,12 +1127,14 @@ export interface FileRouteTypes {
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
+    | '/$identifier/create-template'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
+    | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/whatsApp-Business'
@@ -1130,12 +1174,14 @@ export interface FileRouteTypes {
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
+    | '/$identifier/create-template'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
+    | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/whatsApp-Business'
@@ -1180,12 +1226,14 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
     | '/$identifier/_authenticated/contacts/'
+    | '/$identifier/_authenticated/create-template/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
+    | '/$identifier/_authenticated/software-Integration/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/whatsApp-Business/'
@@ -1266,11 +1314,13 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
         "/$identifier/_authenticated/contacts/",
+        "/$identifier/_authenticated/create-template/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
         "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/software-Integration/",
         "/$identifier/_authenticated/tasks/",
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/whatsApp-Business/",
@@ -1427,6 +1477,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/contacts/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/create-template/": {
+      "filePath": "$identifier/_authenticated/create-template/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/employees/": {
       "filePath": "$identifier/_authenticated/employees/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1450,6 +1504,10 @@ export const routeTree = rootRoute
     "/$identifier/_authenticated/settings/": {
       "filePath": "$identifier/_authenticated/settings/index.tsx",
       "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/software-Integration/": {
+      "filePath": "$identifier/_authenticated/software-Integration/index.tsx",
+      "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/tasks/": {
       "filePath": "$identifier/_authenticated/tasks/index.tsx",
