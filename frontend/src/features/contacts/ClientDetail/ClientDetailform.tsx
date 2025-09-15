@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle, Loader2 } from 'lucide-react';
 import { useForm, Control, FieldPath, Controller } from "react-hook-form";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -676,91 +676,91 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
 };
 
 export function ClientDetailSkeleton() {
-  return (
-    <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
-        {/* Avatar */}
-        <div className="relative w-12 h-12">
-          <Skeleton className="w-12 h-12 rounded-full" />
-          <Skeleton className="absolute bottom-0 right-0 w-5 h-5 rounded-md" />
-        </div>
+    return (
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+                {/* Avatar */}
+                <div className="relative w-12 h-12">
+                    <Skeleton className="w-12 h-12 rounded-full" />
+                    <Skeleton className="absolute bottom-0 right-0 w-5 h-5 rounded-md" />
+                </div>
 
-        {/* Name + tags */}
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-32" />
-          <div className="flex gap-2 flex-wrap">
-            <Skeleton className="h-5 w-16 rounded-md" />
-            <Skeleton className="h-5 w-12 rounded-md" />
-            <Skeleton className="h-5 w-10 rounded-md" />
-          </div>
-        </div>
+                {/* Name + tags */}
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-32" />
+                    <div className="flex gap-2 flex-wrap">
+                        <Skeleton className="h-5 w-16 rounded-md" />
+                        <Skeleton className="h-5 w-12 rounded-md" />
+                        <Skeleton className="h-5 w-10 rounded-md" />
+                    </div>
+                </div>
 
-        {/* Collapse arrow */}
-        <div className="ml-auto">
-          <Skeleton className="w-5 h-5 rounded" />
-        </div>
-      </div>
+                {/* Collapse arrow */}
+                <div className="ml-auto">
+                    <Skeleton className="w-5 h-5 rounded" />
+                </div>
+            </div>
 
-      {/* Sticky icons row */}
-      <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b">
-        <div className="flex gap-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="w-8 h-8 rounded-md" />
-          ))}
-        </div>
-        <Skeleton className="w-8 h-8 rounded-md" />
-      </div>
+            {/* Sticky icons row */}
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b">
+                <div className="flex gap-2">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <Skeleton key={i} className="w-8 h-8 rounded-md" />
+                    ))}
+                </div>
+                <Skeleton className="w-8 h-8 rounded-md" />
+            </div>
 
-      {/* Form sections */}
-      <div className="w-full flex-1 overflow-y-auto px-4 mt-2 space-y-6">
-        {/* Contact Overview */}
-        <div>
-          <Skeleton className="h-5 w-32 mb-3" />
-          <div className="space-y-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-md" />
-            ))}
-          </div>
-        </div>
+            {/* Form sections */}
+            <div className="w-full flex-1 overflow-y-auto px-4 mt-2 space-y-6">
+                {/* Contact Overview */}
+                <div>
+                    <Skeleton className="h-5 w-32 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
 
-        {/* General Info */}
-        <div>
-          <Skeleton className="h-5 w-40 mb-3" />
-          <div className="space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-md" />
-            ))}
-          </div>
-        </div>
+                {/* General Info */}
+                <div>
+                    <Skeleton className="h-5 w-40 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
 
-        {/* Additional Info */}
-        <div>
-          <Skeleton className="h-5 w-44 mb-3" />
-          <div className="space-y-3">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-md" />
-            ))}
-          </div>
-        </div>
+                {/* Additional Info */}
+                <div>
+                    <Skeleton className="h-5 w-44 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 2 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
 
-        {/* Realtor Details */}
-        <div>
-          <Skeleton className="h-5 w-40 mb-3" />
-          <div className="space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-md" />
-            ))}
-          </div>
-        </div>
-      </div>
+                {/* Realtor Details */}
+                <div>
+                    <Skeleton className="h-5 w-40 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
+            </div>
 
-      {/* Submit button */}
-      <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
-        <Skeleton className="h-10 w-full rounded-md" />
-      </div>
-    </div>
-  )
+            {/* Submit button */}
+            <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
+                <Skeleton className="h-10 w-full rounded-md" />
+            </div>
+        </div>
+    )
 }
 
 
@@ -794,6 +794,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
+    const [verifyingEmail, setVerifyingEmail] = useState(false);
+    const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
 
 
     const form = useForm<ContactFormValues>({
@@ -815,34 +817,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
     });
 
-    // useEffect(() => {
-    //     const fetchContactData = async () => {
-    //         try {
-    //             const response = await getContactsBId();
-    //             console.log('Contact Data:', response);
-
-
-    //         } catch (error) {
-    //             console.error('Failed to fetch contact data:', error);
-    //         }
-    //     };
-
-    //     fetchContactData();
-    // }, []);
-
-    // useEffect(() => {
-    //     const fetchHomeRequirements = async () => {
-    //         try {
-    //             const data = await getHomeRequirements();
-    //             console.log('Home Requirements Response:', data);
-    //         } catch (error) {
-    //             console.error('Error fetching home requirements:', error);
-    //         }
-    //     };
-
-    //     fetchHomeRequirements();
-    // }, []);
-
     useEffect(() => {
         const fetchContact = async () => {
             setIsLoading(true);
@@ -854,7 +828,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 setContact(contact);
                 if (contact?.first_name || contact?.last_name) {
                     const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
-                    const profileUrl = contact?.profile || "/images/clientdetail/clientprofile.jpg";
+                    const profileUrl = contact?.profile || "";
                     setProfileData({ name: fullName, profileUrl });
                 }
 
@@ -1078,44 +1052,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
     };
 
-    // const tagOptions: SelectOption[] = [
-    //     { value: "accounting", label: "Accounting" },
-    //     { value: "biotech", label: "BioTech" },
-    //     { value: "design", label: "Design" }
-    // ];
-
     const areaOptions: SelectOption[] = [
         { value: "downtown", label: "Downtown" },
         { value: "suburbs", label: "Suburbs" },
         { value: "countryside", label: "Countryside" }
     ];
-
-
-    // const genderOptions: SelectOption[] = [
-    //     { value: "male", label: "Male" },
-    //     { value: "female", label: "Female" },
-    //     { value: "other", label: "Other" }
-    // ];
-
-    // const countryOptions: SelectOption[] = [
-    //     { value: "usa", label: "United States" },
-    //     { value: "canada", label: "Canada" },
-    //     { value: "uk", label: "United Kingdom" },
-    //     { value: "india", label: "India" }
-    // ];
-
-    // const hearAboutOptions: SelectOption[] = [
-    //     { value: "website", label: "Website" },
-    //     { value: "friend", label: "Friend" },
-    //     { value: "social", label: "Social Media" },
-    //     { value: "referral", label: "Referral" }
-    // ];
-    // const homeTypeOptions = [
-    //     { label: 'Apartment', value: 'apartment' },
-    //     { label: 'Townhouse', value: 'townhouse' },
-    //     { label: 'Detached', value: 'detached' },
-    //     { label: 'Condo', value: 'condo' },
-    // ];
 
     const colorClasses = [
         'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
@@ -1125,7 +1066,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
     if (isLoading) {
         return (
-           <ClientDetailSkeleton />
+            <ClientDetailSkeleton />
         );
     }
 
@@ -1231,63 +1172,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         );
     };
 
-    // <div className="flex items-center lg:gap-6 gap-2 flex-wrap justify-center w-full">
-    //             {[Mail, Phone, MessageSquareMore, Folder, Tag, MessageCircle].map((Icon, i) => {
-    //                 const iconMap: Record<any, any> = {
-    //                     MessageSquareMore: MessageSquareMoreIcon,
-    //                     Folder: FolderIcon,
-    //                     Tag: TagIcon,
-    //                     MessageCircle: "/images/clientdetail/whatsapp.svg"
-    //                 }
-
-    //                 const isCustomImg =
-    //                     Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
-
-    //                 return (
-    //                     <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
-    //                         {isCustomImg ? (
-    //                             <img
-    //                                 src={iconMap[Icon.displayName || Icon.name]}
-    //                                 // alt={Icon.name.toLowerCase()}
-    //                                 className="w-4 h-4 cursor-pointer"
-    //                                 onClick={() => {
-    //                                     switch (Icon) {
-    //                                         case MessageSquareMore:
-    //                                             setActiveTab("chat")
-    //                                             break
-    //                                         case Folder:
-    //                                             setActiveTab("document")
-    //                                             break
-    //                                         case Tag:
-    //                                             setOpenShowAllTags(true)
-    //                                             break
-    //                                         case MessageCircle:
-    //                                             setActiveTab("chat")
-    //                                             break
-    //                                     }
-    //                                 }}
-    //                             />
-    //                         ) : (
-    //                             <Icon
-    //                                 className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
-    //                                 onClick={() => {
-    //                                     switch (Icon) {
-    //                                         case Mail:
-    //                                             setActiveTab("email")
-    //                                             break
-    //                                         case Phone:
-    //                                             setActiveTab("call")
-    //                                             break
-    //                                     }
-    //                                 }}
-    //                             />
-    //                         )}
-    //                     </div>
-    //                 )
-    //             })}
-
-    //         </div>
-
     const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1314,12 +1198,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
-                    {/* <img
-                        src={contact?.profile || "/images/clientdetail/clientprofile.jpg"}
-                        onError={(e) => (e.currentTarget.src = "/images/clientdetail/clientprofile.jpg")}
-                        alt="avatar"
-                        className="w-12 h-12 rounded-full object-cover"
-                    /> */}
                     <Avatar className='w-12 h-12'>
                         <AvatarImage src={contact?.profile} alt={'User'} />
                         <AvatarFallback>
@@ -1428,11 +1306,49 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                             <div className='relative'>
                                 <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} />
-                                {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)}
+                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
+                                {verifiedPersonalEmail ? (
+                                    <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                ) : verifyingPersonalEmail ? (
+                                    <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                ) : (
+                                    <span
+                                        className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                        onClick={async () => {
+                                            setVerifyingPersonalEmail(true); // start spinner
+                                            await handleVerifyEmail(
+                                                form.getValues("email"),
+                                                setVerifiedPersonalEmail
+                                            );
+                                            setVerifyingPersonalEmail(false); // stop spinner
+                                        }}
+                                    >
+                                        Verify
+                                    </span>
+                                )}
                             </div>
                             <div className='relative'>
                                 <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} />
-                                {verifiedWorkEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('business_email'), setVerifiedWorkEmail)}>Verify</span>)}
+                                {
+                                    verifiedWorkEmail ? (
+                                        <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                    ) : verifyingEmail ? (
+                                        <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                    ) : (
+                                        <span
+                                            className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            onClick={async () => {
+                                                setVerifyingEmail(true); // start spinner
+                                                await handleVerifyEmail(
+                                                    form.getValues("business_email"),
+                                                    setVerifiedWorkEmail
+                                                );
+                                                setVerifyingEmail(false); // stop spinner
+                                            }}
+                                        >
+                                            Verify
+                                        </span>
+                                    )}
 
                             </div>
                             <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
@@ -1530,7 +1446,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 control={form.control}
                                 name="dnd_call"
                                 render={({ field }) => {
-                                    console.log(field); return (
+                                    return (
                                         <CheckboxRow
                                             label="Calls & Voicemails"
                                             checked={field.value === 1}
