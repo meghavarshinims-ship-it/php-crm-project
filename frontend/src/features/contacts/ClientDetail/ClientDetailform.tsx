@@ -604,7 +604,10 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-2">
+                                <PopoverContent
+                                    style={{ width: 'var(--radix-popover-trigger-width)' }}
+                                    className="p-2 max-h-[200px] overflow-y-auto"
+                                >
                                     <div className="flex flex-col gap-2">
                                         {options.map((option) => (
                                             <label
@@ -902,7 +905,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
                 // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
-                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                form.setValue('phone_no', contact.phone_no || '');
+                console.log('contact.phone_no', contact.phone_no);
+                console.log('contact.phone_no', contact.home_phone_no);
+
                 form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
 
                 form.setValue('home_phone_no', contact.home_phone_no || '');
@@ -1035,7 +1041,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 }
                 form.setValue('first_name', contact.first_name || '');
                 form.setValue('last_name', contact.last_name || '');
-                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('home_phone_no', contact.home_phone_no || '');
                 form.setValue('status', contact.status || '');
@@ -1361,7 +1367,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
                             <FormInput control={form.control} name="username" label="User Name" placeholder="Enter User Name" />
-                            <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} />
+                            {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
+                            <FormMultiSelect
+                                control={form.control}
+                                name="tags"
+                                label="Tags"
+                                placeholder="Select Tags"
+                                options={tagOptions}
+                            />
+
                             {/* <PhoneInputField control={form.control} name="phone_no" label="Personal No" placeholder="Enter Mobile No" />
                             <PhoneInputField control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" /> */}
                             <PhoneInputField
@@ -1369,15 +1383,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 name="phone_no"
                                 label="Personal No"
                                 placeholder="Enter Mobile No"
-                                onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                                onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
                             <PhoneInputField
                                 control={form.control}
-                                name="office_no"
+                                name="home_phone_no"
                                 label="Work No"
                                 placeholder="Enter Mobile No"
-                                onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                                onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                             />
 
                             <div className='relative'>
