@@ -81,7 +81,7 @@ interface CustomPhoneInputProps {
 }
 export function CustomPhoneInput({
     label,
-    placeholder,
+    // placeholder,
     value,
     onChange,
     onCountryCodeChange,

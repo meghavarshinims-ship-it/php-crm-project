@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
+// import { Switch } from "@/components/ui/switch"
 import { AlertCircle, Trash2 } from "lucide-react"
 import { CreatePiplines, getByIdPipelines, updatePipeline, } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -34,8 +34,8 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
     const [stages, setStages] = useState<Stage[]>([
         { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
     ])
-    const [visibleFunnel, setVisibleFunnel] = useState(true)
-    const [visiblePie, setVisiblePie] = useState(false)
+    // const [visibleFunnel, setVisibleFunnel] = useState(true)
+    // const [visiblePie, setVisiblePie] = useState(false)
     const [loading, setLoading] = useState(false)
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
@@ -70,8 +70,8 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
         setStages([
             { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
         ])
-        setVisibleFunnel(true)
-        setVisiblePie(false)
+        // setVisibleFunnel(true)
+        // setVisiblePie(false)
         setNameError(null)
         setStageError(null)
     }
