@@ -19,6 +19,7 @@ import {
   // ContactDetailsIcon,
   // SiteIcon,
   MediaStorageIcon,
+  SitesIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 
@@ -70,6 +71,11 @@ export function getSidebarData(identifier: any): SidebarData {
             title: "Employee",
             url: `/${identifier}/employees`,
             icon: ManageEmployeeIcon,
+          },
+          {
+            title: "Sites",
+            url: `/${identifier}/Sites`,
+            icon: SitesIcon,
           },
           // {
           //   title: "Employee",

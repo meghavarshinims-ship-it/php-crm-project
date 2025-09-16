@@ -14,12 +14,14 @@ import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import { CommonTable } from "@/components/common-table/CommonTable";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
 import { toast } from "sonner";
+import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
 
 
@@ -102,6 +104,13 @@ export const PhoneNumberListView = () => {
     useEffect(() => {
         fetchSearchResults(searchedValue);
     }, [searchedValue]);
+    const table = useReactTable({
+        data,
+        columns: phoneColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    });
 
     return (
         <Card className="border-none shadow-none p-3">
@@ -128,7 +137,13 @@ export const PhoneNumberListView = () => {
                         </p>
                     </Card>
                 ) : (
-                    <CommonTable columns={phoneColumns} data={data} />
+                    <>
+                        <CommonTable columns={phoneColumns} data={data} />
+                        {data.length > 0 && (
+                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                        )}
+                    </>
+
                 )}
             </CardContent>
         </Card>

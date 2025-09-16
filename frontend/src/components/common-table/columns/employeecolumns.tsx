@@ -35,7 +35,7 @@ export interface Employee {
 export const getEmployeeColumns = ({
     selectedRows,
     toggleRow,
-}: any): ColumnDef<Employee>[] => [
+}: any): ColumnDef<Employee, any>[] => [
         {
             accessorKey: 'id',
             header: () => (
