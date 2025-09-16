@@ -3,7 +3,7 @@ import { Separator } from '@/components/ui/separator'
 import { Form, } from '@/components/ui/form'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { useForm, FieldError } from 'react-hook-form'
+import { useForm, FieldError, useFormContext, Controller } from 'react-hook-form'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -29,7 +29,63 @@ import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import { toast } from 'sonner' // or 'react-toastify'
 import { AxiosError } from 'axios';
+import PhoneInput from "react-phone-input-2";
+import 'react-phone-input-2/lib/style.css';
+import { getEmployees } from '@/api/Opportunity'
 
+interface PhoneInputFieldProps {
+  name: string;
+  label: string;
+  placeholder?: string;
+  onCountryCodeChange?: (countryCode: string) => void;
+}
+
+const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
+  name,
+  label,
+  placeholder,
+  onCountryCodeChange,
+}) => {
+  const { control } = useFormContext();
+
+  return (
+    <div className="mb-4 w-full">
+      <label className="block font-medium mb-1">{label}</label>
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <PhoneInput
+            country={"in"}
+            value={field.value}
+            onChange={(value, data) => {
+              field.onChange(value);
+              if (onCountryCodeChange) {
+                onCountryCodeChange((data as any)?.dialCode || "");
+              }
+            }}
+
+            inputClass="w-full text-sm px-3 py-2 border-none outline-none"
+            containerClass="w-full"
+            containerStyle={{ width: '100%' }}
+            inputProps={{
+              name,
+              required: true,
+              placeholder,
+              autoFocus: false,
+            }}
+            enableSearch
+          />
+        )}
+      />
+    </div>
+  );
+};
+type Employee = {
+  id: number
+  username: string
+  employee_id: string
+}
 
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
@@ -59,6 +115,8 @@ function AddContact(): React.ReactElement {
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCitiesLoading, setIsCitiesLoading] = useState(false);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+
 
 
   const navigate = useNavigate()
@@ -94,6 +152,8 @@ function AddContact(): React.ReactElement {
       gender: '',
       cellPhone: '',
       homePhone: '',
+      phone_number_country_code: '',
+      home_phone_number_country_code: '',
       password: '',
       address: '',
       officeNo: '',
@@ -126,6 +186,8 @@ function AddContact(): React.ReactElement {
       LeaseThrough: false,
       status: '',
       priority: '',
+      owner_id: "",
+      followers: [],
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -250,9 +312,37 @@ function AddContact(): React.ReactElement {
     form.register('profilePicture');
   }, [form]);
 
-  const formatPhone = (phone: string): string => {
-    return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
-  }
+  useEffect(() => {
+    async function fetchEmployees() {
+      try {
+        const data = await getEmployees();
+        setEmployees(data);
+
+        if (data && data.length > 0 && !form.getValues('owner_id')) {
+          form.setValue('owner_id', data[0].id.toString(), {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch employees', error);
+      }
+    }
+    fetchEmployees();
+  }, []);
+
+  useEffect(() => {
+    if (employees.length > 0 && !form.getValues('owner_id')) {
+      form.setValue('owner_id', employees[0].id.toString(), {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+  }, [employees, form]);
+
+  // const formatPhone = (phone: string): string => {
+  //   return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
+  // }
 
   const onSubmit = async (data: Contact): Promise<void> => {
     setIsSubmitting(true);
@@ -263,8 +353,13 @@ function AddContact(): React.ReactElement {
       if (data.gender) formData.append('gender', data.gender.toUpperCase());
       if (data.nickName) formData.append('nick_name', data.nickName);
       if (data.email) formData.append('email', data.email);
-      if (data.cellPhone) formData.append('phone_no', formatPhone(data.cellPhone));
-      if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
+      // if (data.cellPhone) formData.append('phone_no', formatPhone(data.cellPhone));
+      // if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
+      if (data.cellPhone) formData.append("phone_no", data.cellPhone);
+      if (data.phone_number_country_code) formData.append("phone_number_country_code", data.phone_number_country_code);
+
+      if (data.homePhone) formData.append("home_phone_no", data.homePhone);
+      if (data.home_phone_number_country_code) formData.append("home_phone_number_country_code", data.home_phone_number_country_code);
       if (data.officeNo) formData.append('office_no', data.officeNo);
       if (data.address) formData.append('address', data.address);
       if (data.zipCode) formData.append('zip_code', data.zipCode);
@@ -277,9 +372,17 @@ function AddContact(): React.ReactElement {
 
       if (data.status) formData.append('status', data.status);
       if (data.priority) formData.append('priority', data.priority);
-      if (data.password) formData.append('password', data.password);
+      formData.append('is_email_verified', '1');
+      formData.append('is_business_email_verified', '1');
+      if (data.owner_id) formData.append('owner_id', data.owner_id);
+      if (Array.isArray(data.followers)) {
+        data.followers.forEach(followerId => formData.append('followers[]', followerId.toString()));
+      }
 
-      formData.append('password', data.password)
+
+      // if (data.password) formData.append('password', data.password);
+
+      // formData.append('password', data.password)
 
 
       // Secondary Contact
@@ -361,6 +464,10 @@ function AddContact(): React.ReactElement {
     }
   }
 
+  const employeeOptions: { label: string; value: string }[] = employees.map(emp => ({
+    label: `${emp.username}`,
+    value: emp.id.toString(),
+  }))
 
   const CustomFormMessage = ({ error, isFileUpload = false }: { error?: FieldError; isFileUpload?: boolean }): React.ReactElement | null => {
     if (!error) return null
@@ -564,7 +671,7 @@ function AddContact(): React.ReactElement {
                   }}
                   handleInputTrim={handleInputTrim}
                 />
-
+                {/* 
                 <InputField
                   name="cellPhone"
                   label="Cell Phone *"
@@ -583,7 +690,21 @@ function AddContact(): React.ReactElement {
                     }
                   }}
                   handleInputTrim={handleInputTrim}
+                /> */}
+                <PhoneInputField
+                  name="cellPhone"
+                  label="Cell Phone *"
+                  placeholder="Enter Cell Phone"
+                  onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                 />
+
+                <PhoneInputField
+                  name="homePhone"
+                  label="Home Phone"
+                  placeholder="Enter Home Phone"
+                  onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                />
+
 
                 {/* <InputField
                   name="password"
@@ -608,7 +729,7 @@ function AddContact(): React.ReactElement {
                   isPasswordVisible={isPasswordVisible}
                 /> */}
 
-                <InputField
+                {/* <InputField
                   name="homePhone"
                   label="Home Phone "
                   placeholder="Enter Home Phone"
@@ -626,8 +747,7 @@ function AddContact(): React.ReactElement {
                     }
                   }}
                   handleInputTrim={handleInputTrim}
-                />
-
+                /> */}
                 <InputField
                   name="address"
                   label="Address"
@@ -799,6 +919,29 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 />
+
+                <SelectField
+                  name="owner_id"
+                  label="Owner"
+                  placeholder="Select Owner"
+                  options={employeeOptions}
+                  form={form}
+                // Optionally, handle side-effects on change:
+                // onValueChange={(val) => {
+                // Handle any logic on owner change
+                // }}
+                />
+
+                <MultiSelectField
+                  name="followers"
+                  label="Followers"
+                  placeholder="Select Followers"
+                  options={employeeOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                />
+
               </div >
             </section >
 

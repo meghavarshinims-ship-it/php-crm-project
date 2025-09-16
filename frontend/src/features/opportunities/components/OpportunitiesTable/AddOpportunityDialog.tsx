@@ -27,6 +27,9 @@ import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 // import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+import PhoneInput from "react-phone-input-2"
+import 'react-phone-input-2/lib/style.css';
+
 
 type Pipeline = {
     id: number
@@ -68,6 +71,59 @@ interface Contact {
     // Add more fields as needed
 }
 
+interface CustomPhoneInputProps {
+    label: string;
+    placeholder?: string;
+    value: string;
+    onChange: (value: string) => void;
+    onCountryCodeChange?: (code: string) => void;
+    error?: string;
+}
+export function CustomPhoneInput({
+    label,
+    // placeholder,
+    value,
+    onChange,
+    onCountryCodeChange,
+    error,
+}: CustomPhoneInputProps) {
+    // const [dropdownOpen, setDropdownOpen] = useState(false);
+
+    return (
+        <div className="space-y-2">
+            <Label>{label}</Label>
+            <div className="">
+                <PhoneInput
+                    country="in"
+                    enableSearch
+                    value={value}
+                    onChange={(val, data) => {
+                        onChange(val);
+                        if (
+                            onCountryCodeChange &&
+                            data &&
+                            typeof data === "object" &&
+                            "dialCode" in data
+                        ) {
+                            onCountryCodeChange(data.dialCode || "");
+                        }
+                    }}
+                    inputClass="w-full text-sm px-3 py-2 border-none outline-none"
+                    containerClass="flex-1"
+                    dropdownClass="z-50"
+                    buttonStyle={{ border: "none", background: "transparent" }}
+                />
+            </div>
+            {error && (
+                <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                    <AlertCircle className="w-4 h-4" />
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}
+
 export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
     const [formData, setFormData] = useState({
@@ -82,6 +138,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         opportunity_value: "",
         owner_id: "",
         follower_id: "",
+        followers: [] as number[],
         business_name: "",
         opportunity_source: "",
         tags: [] as number[],
@@ -101,6 +158,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             opportunity_value: "",
             owner_id: "",
             follower_id: "",
+            followers: [],
             business_name: "",
             opportunity_source: "",
             tags: [] as number[],
@@ -251,12 +309,23 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
         return formatted
     }
+    const validate = (field: string, value: string) => {
+        let error = "";
+        if (field === "phone_no") {
+            if (!value) error = "Phone number is required.";
+            // else if (value.length < 10) error = "Phone number is too short.";
+        }
+        setErrors((prev) => ({ ...prev, [field]: error }));
+        return error === "";
+    };
+
 
     const handlePhoneChange = (value: string) => {
-        const formatted = formatPhoneNumber(value);
-        setFormData((prev) => ({ ...prev, phone_no: formatted }));
+        // const formatted = formatPhoneNumber(value);
+        setFormData((prev) => ({ ...prev, phone_no: value }));
         const digits = value.replace(/\D/g, "");
         validateField("phone_no", digits);
+        validate("phone_no", digits);
     };
 
 
@@ -275,14 +344,14 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             }
         }
 
-        if (field === "phone_no") {
-            const digits = value.replace(/\D/g, '');
-            if (!digits) {
-                error = "Phone number is required.";
-            } else if (digits.length !== 10) {
-                error = "Phone must be 10 digits.";
-            }
-        }
+        // if (field === "phone_no") {
+        //     const digits = value.replace(/\D/g, '');
+        //     if (!digits) {
+        //         error = "Phone number is required.";
+        //     } else if (digits.length !== 10) {
+        //         error = "Phone must be 10 digits.";
+        //     }
+        // }
 
         if (field === "opportunity_name") {
             if (!value.trim()) error = "Opportunity name is required."
@@ -362,6 +431,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             const dataToSend = Object.entries({
                 ...formData,
                 phone_no: formattedPhoneNo,
+                followers: formData.followers,
                 opportunity_value: formData.opportunity_value
                     ? Number(formData.opportunity_value)
                     : null,
@@ -602,7 +672,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                         </p>
                                     )}
                                 </div>
-                                <div className="space-y-2">
+                                {/* <div className="space-y-2">
                                     <Label>Primary Phone No</Label>
                                     <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
                                         <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
@@ -635,7 +705,16 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             {errors.phone_no}
                                         </p>
                                     )}
-                                </div>
+                                </div> */}
+                                <CustomPhoneInput
+                                    label="Primary Phone No"
+                                    placeholder="Enter Primary Phone No"
+                                    value={formData.phone_no}
+                                    onChange={handlePhoneChange}
+                                    onCountryCodeChange={(code: string) => setFormData((prev) => ({ ...prev, phone_country_code: code }))}
+                                    error={errors.phone_no}
+                                />
+
                             </div>
                         </section>
 
@@ -810,7 +889,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                     </Select>
                                 </div>
 
-                                <div className="space-y-2">
+                                {/* <div className="space-y-2">
                                     <Label>Followers</Label>
                                     <Select
                                         onValueChange={(val) => handleChange("follower_id", val)}
@@ -833,6 +912,68 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             }
                                         </SelectContent>
                                     </Select>
+                                </div> */}
+                                <div className="space-y-2">
+                                    <Label>Followers</Label>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                className="w-full justify-between"
+                                            >
+                                                {!formData.followers || formData.followers.length === 0 ? (
+                                                    <span className="text-slate-500">Select Followers</span>
+                                                ) : formData.followers.length === 1 ? (
+                                                    employees.find(emp => emp.id === formData.followers[0])?.username || ""
+                                                ) : (
+                                                    `${formData.followers.length} selected`
+                                                )}
+                                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+
+                                        <PopoverContent
+                                            align="start"
+                                            sideOffset={4}
+                                            style={{ width: 'var(--radix-popover-trigger-width)' }}
+                                            className="p-2 max-h-[200px] overflow-y-auto"
+                                        >
+                                            {employees.length === 0 ? (
+                                                <div className="text-sm text-gray-500 p-2 text-center">
+                                                    No employees found
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col gap-2">
+                                                    {employees.map(emp => {
+                                                        const isSelected = formData.followers.includes(emp.id);
+                                                        const toggleFollower = () => {
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                followers: isSelected
+                                                                    ? prev.followers.filter(id => id !== emp.id)
+                                                                    : [...prev.followers, emp.id],
+                                                            }));
+                                                        };
+
+                                                        return (
+                                                            <label
+                                                                key={emp.id}
+                                                                className="flex items-center space-x-2 cursor-pointer"
+                                                            >
+                                                                <Checkbox
+                                                                    checked={isSelected}
+                                                                    onCheckedChange={toggleFollower}
+                                                                    className="h-5 w-5 border border-gray-300"
+                                                                />
+                                                                <span className="text-sm">{emp.username}</span>
+                                                            </label>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </PopoverContent>
+                                    </Popover>
                                 </div>
 
                                 <div className="space-y-2">

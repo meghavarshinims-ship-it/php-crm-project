@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
+// import { Switch } from "@/components/ui/switch"
 import { AlertCircle, CirclePlus, Trash2 } from "lucide-react"
 import { CreatePiplines, getByIdPipelines, updatePipeline, } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -34,8 +34,8 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
     const [stages, setStages] = useState<Stage[]>([
         { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
     ])
-    const [visibleFunnel, setVisibleFunnel] = useState(true)
-    const [visiblePie, setVisiblePie] = useState(false)
+    // const [visibleFunnel, setVisibleFunnel] = useState(true)
+    // const [visiblePie, setVisiblePie] = useState(false)
     const [loading, setLoading] = useState(false)
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
@@ -70,8 +70,8 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
         setStages([
             { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
         ])
-        setVisibleFunnel(true)
-        setVisiblePie(false)
+        // setVisibleFunnel(true)
+        // setVisiblePie(false)
         setNameError(null)
         setStageError(null)
     }
@@ -261,7 +261,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                         <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
                     </Button>
 
-                    <div className="flex items-center gap-6 mt-4">
+                    {/* <div className="flex items-center gap-6 mt-4">
                         <div className="flex items-center gap-2">
                             <Switch checked={visibleFunnel} onCheckedChange={setVisibleFunnel} />
                             <span className="text-sm">Visible in Funnel chart</span>
@@ -270,7 +270,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                             <Switch checked={visiblePie} onCheckedChange={setVisiblePie} />
                             <span className="text-sm">Visible in Pie chart</span>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 <DialogFooter className="flex flex-col sm:flex-row justify-end gap-2 w-full">

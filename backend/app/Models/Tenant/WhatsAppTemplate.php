@@ -13,11 +13,13 @@ class WhatsAppTemplate extends Model
         'components',
         'status',
         'template_id',
-        'rejection_reason'
+        'rejection_reason',
+        'media_urls'
     ];
 
     protected $casts = [
-        'components' => 'array'
+        'components' => 'array',
+        'media_urls' => 'array'
     ];
     protected $table = 'whatsapp_templates';
 
