@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Download, Search } from "lucide-react"
+import { CirclePlus, Download, Search } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -8,8 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { AddOpportunityDialog } from "./AddOpportunityDialog"
-import { AddPipelineDialog } from "./AddPipelineDialog"
+// import { AddPipelineDialog } from "./AddPipelineDialog"
 import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
@@ -17,6 +16,7 @@ import { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 import { toast } from "sonner"
+import { useNavigate, useParams } from "@tanstack/react-router"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -30,6 +30,8 @@ const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
     setSelectedPipeline(value)
 }
 const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [openImportExport, setOpenImportExport] = useState(false)
     const [searchOpportunities, setSearchOpportunities] = useState('')
     const [searchPipelines, setSearchPipelines] = useState('')
@@ -77,7 +79,12 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         </div>
                     </div>
                     <div className="flex gap-2 items-center">
-                        <AddPipelineDialog />
+                        {/* <AddPipelineDialog /> */}
+                        <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'
+                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
+                        >
+                            <CirclePlus className="h-4 w-4" />
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -128,7 +135,15 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                                 </SelectGroup>
                             </SelectContent>
                         </Select> */}
-                        <AddOpportunityDialog />
+                        {/* <AddOpportunityDialog /> */}
+                        <Button
+                            variant="default"
+                            size="icon"
+                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                            className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow px-4 rounded-md`}
+                        >
+                            <CirclePlus className="h-4 w-4" />
+                        </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleImportExport() }}>
                             <Download className="w-[24px] h-[24px] text-black" />
                         </Button>
@@ -186,9 +201,18 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         </SelectContent>
                     </Select>
                     <div className="flex gap-2 items-center">
-                        <AddOpportunityDialog type={type} />
+                        {/* <AddOpportunityDialog type={type} /> */}
+                        <Button
+                            variant="default"
+                            size="icon"
+                            onClick={() => { navigate({ to: `/${identifier}/opportunities/add/opportunity` }) }}
+                            className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow px-8 w-auto rounded-md`}
+                        >
+                            <CirclePlus className="h-4 w-4" />
+                            Add
+                        </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1' onClick={() => handleImportExport()}>
-                            <Download className="w-[24px] h-[24px] text-muted-foreground" />
+                            <Download className="w-[24px] h-[24px] text-black" />
                             <span>Export</span>
                         </Button>
                         {/* <ManageFieldsPanel type={type} /> */}

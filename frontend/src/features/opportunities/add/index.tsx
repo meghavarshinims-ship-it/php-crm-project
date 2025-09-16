@@ -1,0 +1,23 @@
+import React from 'react'
+import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/ui/page-header'
+import EmployeesProvider from '@/features/employees/context/employees-context'
+import { useParams } from '@tanstack/react-router'
+
+function Index({ component, title }: { component: React.ReactElement, title: string }): React.ReactElement {
+    const { identifier } = useParams({ strict: false })
+
+    return (
+        <EmployeesProvider>
+            <PageHeader showBackButton hideSidebar backTo={`/${identifier}/opportunities/`}>
+                <p className="text-lg font-semibold">{title}</p>
+            </PageHeader>
+
+            <Main className="bg-white overflow-hidden">
+                {component}
+            </Main>
+        </EmployeesProvider>
+    )
+}
+
+export default Index

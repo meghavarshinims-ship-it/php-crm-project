@@ -26,7 +26,7 @@ import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
-import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+// import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 
 type Pipeline = {
     id: number
@@ -467,7 +467,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         >
             <DialogTrigger asChild>
                 {type === "column" ? (
-                    <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" />
+                    <CirclePlus className="h-5 w-5 cursor-pointer hover:scale-110" />
                 ) : (
                     <Button
                         variant="default"
@@ -946,11 +946,11 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
                     <div className="px-6 py-2 bg-background flex flex-col sm:flex-row justify-end gap-2 w-full">
                         <DialogClose asChild>
-                            <Button variant="outline" className="px-6" onClick={resetForm}>
+                            <Button variant="outline" className="w-[155px] h-[48px]" onClick={resetForm}>
                                 Cancel
                             </Button>
                         </DialogClose>
-                        <Button className="px-4 py-2 bg-primary text-white rounded-md"
+                        <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)]"
                             onClick={handleSubmit}>
                             Create
                         </Button>

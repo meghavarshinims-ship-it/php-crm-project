@@ -419,10 +419,10 @@ export function ManageFieldsPanel({
                                 "Updated On ",
                             ]
                         })
-                    }} className="px-8 py-6">
+                    }} className="w-[155px] h-[48px]">
                         Cancel
                     </Button>
-                    <Button className="px-8 py-6" onClick={handleApply}>
+                    <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]" onClick={handleApply}>
                         Apply
                     </Button>
                 </div>

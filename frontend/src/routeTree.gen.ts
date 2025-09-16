@@ -61,6 +61,8 @@ import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
+import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
+import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 
@@ -387,6 +389,20 @@ const IdentifierAuthenticatedCalendarIdIndexRoute =
   IdentifierAuthenticatedCalendarIdIndexImport.update({
     id: '/calendar/$id/',
     path: '/calendar/$id/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunitiesAddPipelineRoute =
+  IdentifierAuthenticatedOpportunitiesAddPipelineImport.update({
+    id: '/opportunities/add/pipeline',
+    path: '/opportunities/add/pipeline',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunitiesAddOpportunityRoute =
+  IdentifierAuthenticatedOpportunitiesAddOpportunityImport.update({
+    id: '/opportunities/add/opportunity',
+    path: '/opportunities/add/opportunity',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -758,6 +774,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/opportunities/add/opportunity': {
+      id: '/$identifier/_authenticated/opportunities/add/opportunity'
+      path: '/opportunities/add/opportunity'
+      fullPath: '/$identifier/opportunities/add/opportunity'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/add/pipeline': {
+      id: '/$identifier/_authenticated/opportunities/add/pipeline'
+      path: '/opportunities/add/pipeline'
+      fullPath: '/$identifier/opportunities/add/pipeline'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/calendar/$id/': {
       id: '/$identifier/_authenticated/calendar/$id/'
       path: '/calendar/$id'
@@ -819,6 +849,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedWhatsAppBusinessIndexRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  IdentifierAuthenticatedOpportunitiesAddOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -865,6 +897,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesAddemployeeAddRoute,
     IdentifierAuthenticatedEmployeesEditEmployeeIdRoute:
       IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
+    IdentifierAuthenticatedOpportunitiesAddOpportunityRoute:
+      IdentifierAuthenticatedOpportunitiesAddOpportunityRoute,
+    IdentifierAuthenticatedOpportunitiesAddPipelineRoute:
+      IdentifierAuthenticatedOpportunitiesAddPipelineRoute,
     IdentifierAuthenticatedCalendarIdIndexRoute:
       IdentifierAuthenticatedCalendarIdIndexRoute,
   }
@@ -1003,6 +1039,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1052,6 +1090,8 @@ export interface FileRoutesByTo {
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1107,6 +1147,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1161,6 +1203,8 @@ export interface FileRouteTypes {
     | '/$identifier/whatsApp-Business'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/opportunities/add/opportunity'
+    | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/calendar/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1209,6 +1253,8 @@ export interface FileRouteTypes {
     | '/$identifier/whatsApp-Business'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/opportunities/add/opportunity'
+    | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/calendar/$id'
   id:
     | '__root__'
@@ -1262,6 +1308,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/whatsApp-Business/'
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
+    | '/$identifier/_authenticated/opportunities/add/opportunity'
+    | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/calendar/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -1350,6 +1398,8 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/whatsApp-Business/",
         "/$identifier/_authenticated/employees/Addemployee/add",
         "/$identifier/_authenticated/employees/edit/$employeeId",
+        "/$identifier/_authenticated/opportunities/add/opportunity",
+        "/$identifier/_authenticated/opportunities/add/pipeline",
         "/$identifier/_authenticated/calendar/$id/"
       ]
     },
@@ -1552,6 +1602,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/employees/edit/$employeeId": {
       "filePath": "$identifier/_authenticated/employees/edit/$employeeId.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/add/opportunity": {
+      "filePath": "$identifier/_authenticated/opportunities/add/opportunity.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/add/pipeline": {
+      "filePath": "$identifier/_authenticated/opportunities/add/pipeline.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar/$id/": {

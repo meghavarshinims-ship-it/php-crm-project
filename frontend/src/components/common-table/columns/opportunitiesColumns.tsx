@@ -199,9 +199,9 @@ export const getOpportunitiesColumns = ({
             cell: ({ row }) => {
                 const tags = row.original.tags
                 const colorClasses = [
-                    'bg-blue-100 text-[#30587B]',
-                    'bg-green-100 text-[#378C5F]',
-                    'bg-red-100 text-[#8C1F0F]',
+                    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+                    'bg-[#FAFAFF] text-[#5925DC]',
+                    'bg-[#FFFAF5] text-[#C4320A]',
                 ]
 
                 return (
