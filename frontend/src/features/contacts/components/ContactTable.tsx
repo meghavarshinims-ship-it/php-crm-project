@@ -71,6 +71,7 @@ export function ContactTableSkeleton() {
 export default function ContactTable() {
     // const [contactData, setContactData] = useState<FormattedContact[]>([])
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
+    const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
     const [openShowAllTags, setOpenShowAllTags] = useState(false)
     const [tagsData, setTagsData] = useState<{ id: number, name: string }[]>([])
     const [openDelete, setOpenDelete] = useState(false)
@@ -149,8 +150,14 @@ export default function ContactTable() {
         fetchContacts()
     }, [])
 
-    if (isLoading || !contactData.length) {
-        return <ContactTableSkeleton />
+    useEffect(() => {
+        if (!isLoading && contactData.length > 0) {
+            setHasLoadedOnce(true);
+        }
+    }, [isLoading, contactData]);
+
+    if (isLoading && !hasLoadedOnce) {
+        return <ContactTableSkeleton />;
     }
 
     return (
