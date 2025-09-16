@@ -274,7 +274,7 @@ class ContactRequest extends FormRequest
                 "employer_name",
                 "special_instruction",
                 "phone_number_country_code",
-                "phone_number_country_code",
+                "home_phone_number_country_code",
                 "is_email_verified",
                 "is_business_email_verified",
             ])

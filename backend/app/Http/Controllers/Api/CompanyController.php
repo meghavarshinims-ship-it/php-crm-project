@@ -36,7 +36,7 @@ class CompanyController extends Controller
                 "password" => Hash::make($request->password),
                 "work_email" => $request->email,
                 "username" => $request->identifier,
-                "first_name" => $request->name,
+                "first_name" => ucfirst(strtolower($request->name)),
                 "mobile_no" => $request->phone,
                 "job_title" => "CEO"
             ];
