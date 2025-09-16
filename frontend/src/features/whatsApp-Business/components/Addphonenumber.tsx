@@ -4,58 +4,58 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { addWhatsappPhoneNumber } from "@/api/whatsappphone";
 import WarningIcon from "@/assets/whatsappNumber/alert-triangle.svg";
 import LockIcon from "@/assets/whatsappNumber/lock.svg";
-import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
+// import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) => {
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
+    // const formatPhoneNumber = (value: string): string => {
+    //     const cleaned = value.replace(/\D/g, '');
 
+    //     // Remove leading 1 if user types it
+    //     const digits = cleaned.startsWith('1') ? cleaned.slice(1) : cleaned;
 
-    const formatPhoneNumber = (value: string): string => {
-        const cleaned = value.replace(/\D/g, '');
+    //     if (digits.length > 10) return value; // Don't accept more than 10 digits
 
-        // Remove leading 1 if user types it
-        const digits = cleaned.startsWith('1') ? cleaned.slice(1) : cleaned;
+    //     const match = digits.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/);
+    //     if (!match) return value;
 
-        if (digits.length > 10) return phoneNumber; // Don't accept more than 10 digits
+    //     let formatted = '';
+    //     if (match[1]) formatted += `(${match[1]}`;
+    //     if (match[1]?.length === 3) formatted += ') ';
+    //     if (match[2]) formatted += match[2];
+    //     if (match[2]?.length === 3) formatted += '-';
+    //     if (match[3]) formatted += match[3];
 
-        const match = digits.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/);
-        if (!match) return value;
+    //     return formatted;
+    // };
 
-        let formatted = '+1 ';
-        if (match[1]) formatted += `(${match[1]}`;
-        if (match[1]?.length === 3) formatted += ') ';
-        if (match[2]) formatted += match[2];
-        if (match[2]?.length === 3) formatted += '-';
-        if (match[3]) formatted += match[3];
+    // const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const input = e.target.value;
+    //     const digits = input.replace(/\D/g, '');
 
-        return formatted;
-    };
-    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const input = e.target.value;
-        const digits = input.replace(/\D/g, '');
+    //     const trimmed = digits.startsWith('1') ? digits.slice(1) : digits;
 
-        // Remove leading 1 if present
-        const trimmed = digits.startsWith('1') ? digits.slice(1) : digits;
+    //     if (trimmed.length > 10) {
+    //         setError('Phone number must be 10 digits');
+    //         return;
+    //     }
 
-        if (trimmed.length > 10) {
-            setError('Phone number must be 10 digits');
-            return;
-        }
-
-        setError('');
-        if (trimmed.length < phoneNumber.replace(/\D/g, '').length) {
-            setPhoneNumber(trimmed);
-        } else {
-            // Else, format the input
-            setPhoneNumber(formatPhoneNumber(trimmed));
-        }
-    };
+    //     setError('');
+    //     if (trimmed.length < phoneNumber.replace(/\D/g, '').length) {
+    //         setPhoneNumber(trimmed);
+    //     } else {
+    //         // Else, format the input
+    //         setPhoneNumber(formatPhoneNumber(trimmed));
+    //     }
+    // };
     const handleVerify = async () => {
         setLoading(true);
 
@@ -168,18 +168,20 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                 <label className=" text-gray-700 text-sm font-semibold">
                     Add your own phone number
                 </label>
-                <div className="flex items-center gap-2  relative">
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                        <img src={GlobalIcon} alt="Globe" className="w-5 h-5" />
-                    </div>
-                    <input
-                        type="text"
-                        placeholder="1 (555) 000-0000"
+                <div className="flex items-center gap-2 relative">
+                    <PhoneInput
+                        country="us"
                         value={phoneNumber}
-                        onChange={handlePhoneChange}
-                        className={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
+                        onChange={setPhoneNumber}
+                        inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
+                        dropdownClass="z-50"
+                        enableAreaCodes={true}
+                        disableDropdown={false}
+                        enableSearch={true}
+                        masks={{ us: '(...) ...-....' }}
                     />
                 </div>
+
                 {error && <p className="text-red-600 text-xs mt-1 ml-2">{error}</p>}
 
                 <DialogFooter className="mt-6 flex gap-2">

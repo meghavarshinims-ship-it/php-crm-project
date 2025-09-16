@@ -32,8 +32,14 @@ import AddPhoneNumberDialog from "./Addphonenumber";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
-import { CommonTable } from "@/components/common-table/CommonTable";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { toast } from "sonner";
+import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+
+// import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
+
+
 export const PhoneNumberListView = () => {
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
@@ -112,6 +118,13 @@ export const PhoneNumberListView = () => {
     useEffect(() => {
         fetchSearchResults(searchedValue);
     }, [searchedValue]);
+    const table = useReactTable({
+        data,
+        columns: phoneColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    });
 
     return (
         <Card className="border-none shadow-none p-3">
@@ -137,7 +150,13 @@ export const PhoneNumberListView = () => {
                         </p>
                     </Card>
                 ) : (
-                    <CommonTable columns={phoneColumns} data={data} />
+                    <>
+                        <CommonTable columns={phoneColumns} data={data} />
+                        {data.length > 0 && (
+                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                        )}
+                    </>
+
                 )}
             </CardContent>
         </Card>

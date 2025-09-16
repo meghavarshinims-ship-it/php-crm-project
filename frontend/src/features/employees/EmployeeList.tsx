@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { CommonTable } from "@/components/common-table/CommonTable"
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable"
 import { getEmployeeColumns } from "@/components/common-table/columns/employeecolumns"
 import EmployeeTableToolbar from "./EmployeeTableToolbar"
 import { useEmployeeStore } from '@/stores/employeeStore'
@@ -9,6 +9,8 @@ import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 import ExportEmployeeDialog from "./dialog/ExportDialog"
 import { searchEmployees } from "@/api/Employee"
 import { Skeleton } from "@/components/ui/skeleton"
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination"
+import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
 
 type Employee = {
     id: number;
@@ -140,7 +142,18 @@ const EmployeeListView = () => {
         );
         setEmployeeData(filtered);
     }, [searchedValue, statusFilter]);
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
+    // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow }) as ColumnDef<Employee, any>[];
+
+
+    const table = useReactTable({
+        data: employeeData,
+        columns: employeeColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    })
+
 
     if (loading) {
         return <EmployeeTableSkeleton />
@@ -148,7 +161,7 @@ const EmployeeListView = () => {
 
     return (
         <>
-            <Card className="w-full rounded-xl shadow-sm bg-white">
+            <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
                 <CardContent className="p-0">
                     <EmployeeTableToolbar onExportClick={() => setExportDialogOpen(true)} />
                     {employeeData.length === 0 ? (
@@ -161,6 +174,7 @@ const EmployeeListView = () => {
                     )}
                 </CardContent>
             </Card>
+            {employeeData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
             <ExportEmployeeDialog
                 open={exportDialogOpen}
                 // setOpen={setExportDialogOpen}
