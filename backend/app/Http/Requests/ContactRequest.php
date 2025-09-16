@@ -37,18 +37,27 @@ class ContactRequest extends FormRequest
                 "email:rfc,dns",
                 Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
+            "is_email_verified" => ["nullable", "boolean"],
             "phone_no" => [
                 "nullable",
                 "min:5",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
+            "phone_number_country_code" => [
+                "required"
+            ],
+            "home_phone_no" => [
+                "required", 
+                "min:5", 
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'
+            ],
+            "home_phone_number_country_code" => ["required"],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
             "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             "sell_through" => ["nullable", "boolean"],
             "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
-            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             "address" => ["nullable", "string", "max:500"],
             "office_no" => ["required", "string", "max:30"],
             "city_id" => ["nullable", Rule::exists("cities", "id")],
@@ -78,6 +87,7 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "email:rfc,dns"
             ],
+            "is_business_email_verified" => ["nullable", "boolean"],
             "is_email_subscribed" => ["nullable", "boolean"],
             "is_message_subscribed" => ["nullable", "boolean"],
             "first_contact_date" => ["nullable", 'date'],
@@ -189,7 +199,7 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
@@ -263,6 +273,10 @@ class ContactRequest extends FormRequest
                 "intend_to_buy",
                 "employer_name",
                 "special_instruction",
+                "phone_number_country_code",
+                "home_phone_number_country_code",
+                "is_email_verified",
+                "is_business_email_verified",
             ])
             ->merge([
                 "owner_id" => $this->owner_id ?? $user->id,

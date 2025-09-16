@@ -23,21 +23,85 @@ class WhatsAppTemplateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9_]+$/'],
+            'name' => ['required', 'string', 'max:512', 'regex:/^[a-z0-9_]+$/'],
             'language' => ['required', 'string', 'max:10'],
-            'category' => ['required', 'in:' . implode(',', WhatsAppTemplate::CATEGORIES)],
+            'category' => ['required', 'string', 'in:AUTHENTICATION,MARKETING,UTILITY'],
             'components' => ['required', 'array', 'min:1'],
-            'components.*.type' => ['required', 'in:HEADER,BODY,FOOTER,BUTTONS'],
-            'components.*.format' => ['required_if:components.*.type,HEADER', 'in:TEXT,IMAGE,VIDEO,DOCUMENT,LOCATION'],
+            'components.*.type' => ['required', 'string', 'in:HEADER,BODY,FOOTER,BUTTONS'],
+            'components.*.format' => ['nullable', 'string', 'in:TEXT,IMAGE,VIDEO,DOCUMENT,LOCATION'],
             'components.*.text' => ['required_if:components.*.type,BODY,FOOTER', 'string'],
-            'components.*.example.header_text.*' => ['string'],
-           // 'components.*.example.header_handle.*' => ['file', 'max:16384'], // 16MB for videos
+            
+            // Image/Video/Document header validation
+            'components.*.example.header_handle.*' => [
+                'required_if:components.*.format,IMAGE,VIDEO,DOCUMENT',
+                function ($attribute, $value, $fail) {
+                    $componentIndex = explode('.', $attribute)[1];
+                    $format = request()->input("components.{$componentIndex}.format");
+                    
+                    // Only apply file validation for media formats
+                    if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
+                        if (!is_file($value)) {
+                            $fail('The field must be a file.');
+                            return;
+                        }
+                        
+                        // File size validation
+                        if ($value->getSize() > 16384 * 1024) {
+                            $fail('File size must not exceed 16MB.');
+                            return;
+                        }
+                        
+                        // Format-specific validation
+                        if ($format === 'IMAGE') {
+                            if (!in_array($value->getClientOriginalExtension(), ['jpg', 'jpeg', 'png'])) {
+                                $fail('The image must be jpg, jpeg, or png format.');
+                            }
+                        } elseif ($format === 'VIDEO') {
+                            if (!in_array($value->getClientOriginalExtension(), ['mp4'])) {
+                                $fail('The video must be mp4 format.');
+                            }
+                        } elseif ($format === 'DOCUMENT') {
+                            if (!in_array($value->getClientOriginalExtension(), ['pdf'])) {
+                                $fail('The document must be pdf format.');
+                            }
+                        }
+                    } elseif ($format === 'LOCATION') {
+                        // For location format, validate it's an array with required location fields
+                        if (!is_array($value)) {
+                            $fail('Location data must be an array.');
+                            return;
+                        }
+                        
+                        $requiredFields = ['latitude', 'longitude', 'name', 'address'];
+                        foreach ($requiredFields as $field) {
+                            if (!isset($value[$field])) {
+                                $fail("Location data must include {$field}.");
+                                return;
+                            }
+                        }
+                        
+                        // Validate latitude and longitude ranges
+                        if (!is_numeric($value['latitude']) || $value['latitude'] < -90 || $value['latitude'] > 90) {
+                            $fail('Latitude must be between -90 and 90.');
+                        }
+                        if (!is_numeric($value['longitude']) || $value['longitude'] < -180 || $value['longitude'] > 180) {
+                            $fail('Longitude must be between -180 and 180.');
+                        }
+                    }
+                }
+            ],
+            
+            // Location header validation
+            // 'components.*.example.header_handle.*.latitude' => ['required_if:components.*.format,LOCATION', 'numeric', 'between:-90,90'],
+            // 'components.*.example.header_handle.*.longitude' => ['required_if:components.*.format,LOCATION', 'numeric', 'between:-180,180'],
+            // 'components.*.example.header_handle.*.name' => ['required_if:components.*.format,LOCATION', 'string', 'max:255'],
+            // 'components.*.example.header_handle.*.address' => ['required_if:components.*.format,LOCATION', 'string', 'max:255'],
+            
+            // Body text examples
             'components.*.example.body_text.*' => ['string'],
+            
+            // Buttons
             'components.*.buttons' => ['required_if:components.*.type,BUTTONS', 'array'],
-            'components.*.buttons.*.type' => ['required_if:components.*.type,BUTTONS', 'in:QUICK_REPLY,PHONE_NUMBER,URL'],
-            'components.*.buttons.*.text' => ['required_if:components.*.type,BUTTONS', 'string', 'max:25'],
-            'components.*.buttons.*.phone_number' => ['required_if:components.*.buttons.*.type,PHONE_NUMBER', 'string'],
-            'components.*.buttons.*.url' => ['required_if:components.*.buttons.*.type,URL', 'url'],
         ];
     }
 

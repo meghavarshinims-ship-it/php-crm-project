@@ -41,6 +41,7 @@ class BusinessProfileRequest extends FormRequest
             "state_id" => ["nullable", Rule::exists("states", "id")],
             "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
             "zip_code" => ["nullable", "string", "max:30"],
+            "country_code" => ["nullable"],
 
             "first_name" => ["nullable", "string"],
             "last_name" => ["nullable", "string"],
