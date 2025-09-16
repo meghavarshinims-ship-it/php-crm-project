@@ -5,11 +5,15 @@ namespace App\Services;
 use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use Illuminate\Http\JsonResponse;
+use GuzzleHttp\Cookie\CookieJar;
 class EdificeService
 {
     //private const EDIFICE_API_URL = 'https://beta.edificecms.com/ajax/ajax-auth.php'; //live url
-    private const EDIFICE_API_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php'; // dev url
+   // private const EDIFICE_API_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php'; // dev url
+    
+    const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
+    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/';
 
     public function createAccount(array $accountData): array
     {
@@ -47,7 +51,7 @@ class EdificeService
             Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'pending');
 
             // Make API call to Edifice
-            $response = Http::asForm()->post(self::EDIFICE_API_URL, $payload);
+            $response = Http::asForm()->post(self::EDIFICE_AUTH_URL, $payload);
 
             if (!$response->successful()) {
                 // Set status as failed
@@ -156,5 +160,100 @@ class EdificeService
             'failed' => 'Account creation failed',
             default => 'Unknown status'
         };
+    }
+    /**
+     * SSO Login to Edifice
+     */
+    public function ssoLogin(array $loginData): JsonResponse
+    {
+        try {
+            Log::info('Attempting Edifice SSO login', [
+                'email' => $loginData['email']
+            ]);
+
+            $cookieJar = new CookieJar();
+
+            // Make login request to Edifice
+            $response = Http::asForm()
+                ->withOptions([
+                    'allow_redirects' => false, 
+                    'cookies' => $cookieJar,
+                ])
+                ->post(self::EDIFICE_AUTH_URL, [
+                    'email' => $loginData['email'],
+                    'password' => $loginData['password'],
+                    'submit' => $loginData['submit']
+                ]);
+
+            Log::info('Edifice login response', [
+                'status' => $response->status(),
+                'headers' => $response->headers(),
+                'body' => $response->body()
+            ]);
+
+            // Check if login was successful
+            if ($response->successful()) {
+                // Get cookies from response for session
+                $cookies = $response->cookies();
+                $sessionCookies = [];
+                
+                foreach ($cookies as $cookie) {
+                    $sessionCookies[$cookie->getName()] = $cookie->getValue();
+                }
+
+                // Check response for success indicators
+                $responseBody = $response->body();
+                $responseData = $response->json();
+
+                // If login successful, generate redirect URL with session
+                if ($response->status() === 200 && !isset($responseData['error'])) {
+                    return apiResponse(200, 'Login successful', [
+                        'redirect_url' => self::EDIFICE_DASHBOARD_URL,
+                        'login_method' => 'redirect', // Frontend should redirect to this URL
+                        'session_cookies' => $sessionCookies,
+                        'message' => 'Redirect user to Edifice dashboard'
+                    ]);
+                }
+
+                // Handle specific error responses
+                if (isset($responseData['error']) || isset($responseData['Error'])) {
+                    return apiResponse(401, 'Login failed', [
+                        'error' => $responseData['error'] ?? $responseData['Error'] ?? 'Invalid credentials',
+                        'edifice_response' => $responseData
+                    ]);
+                }
+
+                return apiResponse(200, 'Login successful', [
+                    'redirect_url' => self::EDIFICE_DASHBOARD_URL,
+                    'login_method' => 'redirect'
+                ]);
+            }
+
+            // Handle HTTP errors
+            if ($response->status() === 302) {
+                // Redirect response - might indicate successful login
+                $location = $response->header('Location');
+                return apiResponse(200, 'Login successful - redirect', [
+                    'redirect_url' => $location ?: self::EDIFICE_DASHBOARD_URL,
+                    'login_method' => 'redirect'
+                ]);
+            }
+
+            return apiResponse(400, 'Login failed', [
+                'error' => 'Invalid response from Edifice',
+                'status' => $response->status(),
+                'response' => $response->body()
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Edifice SSO login failed', [
+                'error' => $e->getMessage(),
+                'email' => $loginData['email'] ?? null
+            ]);
+
+            return apiResponse(500, 'SSO login failed', [
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }
