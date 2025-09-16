@@ -1,7 +1,5 @@
 import axios from 'axios';
 
-// const API_URL = `${import.meta.env.VITE_API_BASE_URL}/v1`;
-
 export const getSuperAdmindetils = async (): Promise<any> => {
     const { data } = await axios.get<{ data: any }>(`/business-profile`);
     return data.data;
@@ -32,8 +30,8 @@ export const getAllCity = async (stateId: number): Promise<any[]> => {
     return data.data;
 };
 
-export const getAllTime = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/timezones`);
+export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/timezones?limit=${limit}`);
     return data.data;
 };
 
