@@ -49,6 +49,7 @@ import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './rou
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
+import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
@@ -60,6 +61,7 @@ import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './rout
 import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
+import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
@@ -308,6 +310,13 @@ const IdentifierAuthenticatedChatsIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedCalendarIndexRoute =
+  IdentifierAuthenticatedCalendarIndexImport.update({
+    id: '/calendar/',
+    path: '/calendar/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedAppsIndexRoute =
   IdentifierAuthenticatedAppsIndexImport.update({
     id: '/apps/',
@@ -380,6 +389,13 @@ const IdentifierAuthenticatedContactsAddContactRoute =
   IdentifierAuthenticatedContactsAddContactImport.update({
     id: '/contacts/addContact',
     path: '/contacts/addContact',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCalendarIdIndexRoute =
+  IdentifierAuthenticatedCalendarIdIndexImport.update({
+    id: '/calendar/$id/',
+    path: '/calendar/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -646,6 +662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/calendar/': {
+      id: '/$identifier/_authenticated/calendar/'
+      path: '/calendar'
+      fullPath: '/$identifier/calendar'
+      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/chats/': {
       id: '/$identifier/_authenticated/chats/'
       path: '/chats'
@@ -765,6 +788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/calendar/$id/': {
+      id: '/$identifier/_authenticated/calendar/$id/'
+      path: '/calendar/$id'
+      fullPath: '/$identifier/calendar/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIdIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
   }
 }
 
@@ -804,6 +834,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
+  IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
@@ -820,6 +851,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
 const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
@@ -835,6 +867,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedBusinessProfileIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
+    IdentifierAuthenticatedCalendarIndexRoute:
+      IdentifierAuthenticatedCalendarIndexRoute,
     IdentifierAuthenticatedChatsIndexRoute:
       IdentifierAuthenticatedChatsIndexRoute,
     IdentifierAuthenticatedComingSoonIndexRoute:
@@ -867,6 +901,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesAddemployeeAddRoute,
     IdentifierAuthenticatedEmployeesEditEmployeeIdRoute:
       IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
+    IdentifierAuthenticatedCalendarIdIndexRoute:
+      IdentifierAuthenticatedCalendarIdIndexRoute,
   }
 
 const IdentifierAuthenticatedRouteRouteWithChildren =
@@ -987,6 +1023,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
@@ -1004,6 +1041,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -1036,6 +1074,7 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
@@ -1053,6 +1092,7 @@ export interface FileRoutesByTo {
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
 export interface FileRoutesById {
@@ -1091,6 +1131,7 @@ export interface FileRoutesById {
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
@@ -1108,6 +1149,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -1145,6 +1187,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
     | '/$identifier/apps'
+    | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
@@ -1162,6 +1205,7 @@ export interface FileRouteTypes {
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/calendar/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1193,6 +1237,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
     | '/$identifier/apps'
+    | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/contacts'
@@ -1210,6 +1255,7 @@ export interface FileRouteTypes {
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/calendar/$id'
   id:
     | '__root__'
     | '/'
@@ -1246,6 +1292,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/Business-Profile/'
     | '/$identifier/_authenticated/apps/'
+    | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
     | '/$identifier/_authenticated/contacts/'
@@ -1263,6 +1310,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/create-template/edit/$templateEditId'
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
+    | '/$identifier/_authenticated/calendar/$id/'
   fileRoutesById: FileRoutesById
 }
 
@@ -1335,6 +1383,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/Business-Profile/",
         "/$identifier/_authenticated/apps/",
+        "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
         "/$identifier/_authenticated/contacts/",
@@ -1350,7 +1399,8 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/whatsApp-Business/",
         "/$identifier/_authenticated/create-template/edit/$templateEditId",
         "/$identifier/_authenticated/employees/Addemployee/add",
-        "/$identifier/_authenticated/employees/edit/$employeeId"
+        "/$identifier/_authenticated/employees/edit/$employeeId",
+        "/$identifier/_authenticated/calendar/$id/"
       ]
     },
     "/$identifier/clerk": {
@@ -1490,6 +1540,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/apps/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/calendar/": {
+      "filePath": "$identifier/_authenticated/calendar/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/chats/": {
       "filePath": "$identifier/_authenticated/chats/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1556,6 +1610,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/employees/edit/$employeeId": {
       "filePath": "$identifier/_authenticated/employees/edit/$employeeId.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/calendar/$id/": {
+      "filePath": "$identifier/_authenticated/calendar/$id/index.tsx",
       "parent": "/$identifier/_authenticated"
     }
   }

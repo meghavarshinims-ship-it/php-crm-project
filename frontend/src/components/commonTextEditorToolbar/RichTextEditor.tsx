@@ -58,7 +58,13 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
         "#FFA500", "#800080", "#008080", "#FFB6C1", "#90EE90", "#F0E68C"
     ];
 
-    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const emojis = [
+        "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
+        "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
+        "👍", "👎", "👏", "🙌", "🤝", "🙏", "👌", "✌️", "🤞", "👊",
+        "❤️", "💔", "💕", "💖", "💯", "🔥", "⭐", "🌟", "⚡", "🌈",
+        "🎉", "🥳", "🍀", "☀️", "🌙", "🌍", "📞", "💬", "✅", "❌"
+    ];
 
     const updateActiveFormats = useCallback(() => {
         const formats = new Set<string>();
@@ -90,6 +96,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
         if (disabled || !targetRef?.current) return;
 
         targetRef.current.focus();
+        targetRef.current.textContent = '';
+        setFile([])
         document.execCommand('removeFormat');
         document.execCommand('unlink');
 
@@ -129,7 +137,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     return (
         <div className='w-full flex items-center justify-between mt-2'>
-            <div className="grid grid-cols-7 md:grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
+            <div className="flex gap-2 items-center">
                 {/* Bold */}
                 <Button
                     variant={activeFormats.has('bold') ? "default" : "ghost"}
@@ -302,7 +310,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                             </Button>
                         </div>
                     </PopoverTrigger>
-                    <PopoverContent className="w-64">
+                    <PopoverContent className="w-full h-[calc(100vh-300px)] overflow-y-scroll">
                         <div className="grid grid-cols-5 gap-2 p-2">
                             {emojis.map(emoji => (
                                 <button
