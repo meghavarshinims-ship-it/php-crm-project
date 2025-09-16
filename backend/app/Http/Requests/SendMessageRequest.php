@@ -45,6 +45,7 @@ class SendMessageRequest extends FormRequest
         if ($this->type === MessageLog::TYPE_WHATSAPP) {
             $rules['message'] = 'nullable|string';
             $rules['template_id'] = 'nullable|exists:tenant.whatsapp_templates,id';
+            $rules['template_parameters'] = 'nullable|array';
         }else {
             // For SMS and MMS, message is required
             $rules['message'] = 'required|string';

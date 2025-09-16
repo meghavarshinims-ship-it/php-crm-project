@@ -41,7 +41,6 @@ type RequestMailPayload = {
     attachments: string[]
 }
 const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileData: any }) => {
-    debugger
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);

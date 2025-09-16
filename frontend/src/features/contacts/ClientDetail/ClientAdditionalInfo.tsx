@@ -35,8 +35,8 @@ import csvIcon from "@/assets/CSV.svg"
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 import DownArrow from "@/assets/Contact/DownArrow.svg"
-import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
-import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
+// import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
+// import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
@@ -174,9 +174,10 @@ const getIndianTime = (date: string) => {
 
 const formateMessageLog = (messages: any[]) => {
     const grouped: Record<string, any[]> = {}
-
     messages.forEach((message) => {
-        const processedAt = JSON.parse(message.response).processed_at
+        const msgResponse = JSON.parse(message.response);
+        let processedAt = msgResponse?.processed_at;
+        !processedAt ? processedAt = message.formatted_created_at : processedAt
         const time = getIndianTime(processedAt)
 
         // Extract only the date part (without time)
@@ -185,13 +186,14 @@ const formateMessageLog = (messages: any[]) => {
         const formattedMessage = {
             id: message.id,
             sender:
-                message.loggable_type === "App\\Models\\Tenant\\Contact"
+                message.direction === "outgoing"
                     ? "me"
                     : "client",
             name: message.loggable.first_name,
             text: message.message,
             time,
             avatar: message.loggable.profile,
+            status: msgResponse.hasOwnProperty("error") ? "failed" : "sent"
         }
 
         if (!grouped[dateKey]) {
@@ -218,86 +220,6 @@ function LoaderComp() {
     );
 }
 
-// function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
-//     const getDateLabel = (date: Date) => {
-//         if (isToday(date)) return "Today";
-//         if (isYesterday(date)) return "Yesterday";
-//         return format(date, "dd MMM yyyy");
-//     };
-
-//     let lastDate = "";
-
-//     return (
-//         <div className="space-y-4">
-//             {messages.length === 0 && initialMessages.length > 0 ? (
-//                 <LoaderComp />
-//             ) : (
-//                 messages.map((msg: any) => {
-//                     const msgDate = new Date(msg.timeStamp || msg.date);
-//                     return msg.messages.map((msg: any) => {
-//                         const isMe = msg.sender === "me";
-//                         const dateLabel = getDateLabel(msgDate);
-
-//                         const showDate = dateLabel !== lastDate;
-//                         lastDate = dateLabel;
-//                         return (
-//                             <div key={msg.id} className="space-y-2">
-//                                 {showDate && (
-//                                     <div className="flex justify-center text-xs text-gray-400 my-2">
-//                                         {dateLabel}
-//                                     </div>
-//                                 )}
-
-//                                 <div
-//                                     className={`flex ${isMe ? "justify-end" : "justify-start"
-//                                         } items-start`}
-//                                 >
-//                                     {!isMe && (
-//                                         <img
-//                                             src={msg.avatar}
-//                                             className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
-//                                             alt={msg.name}
-//                                         />
-//                                     )}
-//                                     <div
-//                                         className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? "text-right" : "text-left"
-//                                             }`}
-//                                     >
-//                                         {!isMe && (
-//                                             <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
-//                                                 {msg.name}
-//                                             </div>
-//                                         )}
-//                                         <div
-//                                             className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
-//                                                 ? isWhatsApp
-//                                                     ? "bg-[#25D366] text-white"
-//                                                     : "bg-[#007AFF] text-white"
-//                                                 : "bg-[#F1F1F1] text-gray-900"
-//                                                 }`}
-//                                         >
-//                                             <div>{msg.text}</div>
-//                                             <div
-//                                                 className={`text-[10px] mt-1 flex items-center ${isMe
-//                                                     ? "justify-end text-white opacity-70"
-//                                                     : "justify-start text-gray-400"
-//                                                     }`}
-//                                             >
-//                                                 <span>{msg.time}</span>
-//                                                 {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
-//                                             </div>
-//                                         </div>
-//                                     </div>
-//                                 </div>
-//                             </div>
-//                         );
-//                     })
-//                 })
-//             )}
-//         </div>
-//     );
-// }
-
 function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon }: any) {
     const getDateLabel = (date: Date) => {
         if (isToday(date)) return "Today";
@@ -306,7 +228,6 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
     };
 
     let lastDate = "";
-
     return (
         <div className="space-y-4">
             {messages.length === 0 && initialMessages.length > 0 ? (
@@ -320,7 +241,6 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
 
                         const showDate = dateLabel !== lastDate;
                         lastDate = dateLabel;
-
                         return (
                             <div key={msg.id} className="space-y-2">
                                 {showDate && (
@@ -432,7 +352,7 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
                                         </div>
 
                                         {/* Failed Message Retry Option */}
-                                        {isMe && msg.status === 'failed' && (
+                                        {/* {isMe && msg.status === 'failed' && (
                                             <div className="mt-1 text-right">
                                                 <button
                                                     className="text-xs text-red-600 hover:text-red-800 underline"
@@ -444,7 +364,7 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
                                                     Retry
                                                 </button>
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
                                 </div>
                             </div>
@@ -484,7 +404,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
-    const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
+    // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
         "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
@@ -507,9 +427,9 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
     // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
-    const SMStoNumbersArray = ["+919019095749"]
+    // const SMStoNumbersArray = ["+919019095749"]
     const WHATSAPPfromNumbersArray = ["+14155238886"]
-    const WHATSAPPtoNumbersArray = ["+918105231859"]
+    // const WHATSAPPtoNumbersArray = ["+918105231859"]
 
     const handleEmojiClick = (emoji: string) => {
         setInput(input + emoji);
@@ -532,58 +452,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         const payload: any = {
             type: "WHATSAPP",
             contact_id: contactId,
-            phone_no: '+919019095749',
+            phone_no: contactData?.phone_no.replace(/\D/g, ""),
             template_id: templateData.id,
             message: templateData.preview_text
         };
-        // Add header component if exists
-        // if (templateData.header) {
-        //     if (templateData.header.type === "image" && templateData.header.image) {
-        //         payload.template_data.components.push({
-        //             type: "header",
-        //             parameters: [{
-        //                 type: "image",
-        //                 image: {
-        //                     data: templateData.header.image.data,
-        //                     filename: templateData.header.image.filename,
-        //                     mime_type: templateData.header.image.mimeType
-        //                 }
-        //             }]
-        //         });
-        //     } else if (templateData.header.type === "text" && templateData.header.text) {
-        //         payload.template_data.components.push({
-        //             type: "header",
-        //             parameters: [{
-        //                 type: "text",
-        //                 text: templateData.header.text
-        //             }]
-        //         });
-        //     }
-        // }
-
-        // // Add body component
-        // if (templateData.preview_text) {
-        //     payload.template_data.components.push({
-        //         type: "body",
-        //         parameters: [{
-        //             type: "text",
-        //             text: templateData.preview_text
-        //         }]
-        //     });
-        // }
-
-        // // Add button component if exists
-        // if (templateData.button_text) {
-        //     payload.template_data.components.push({
-        //         type: "button",
-        //         sub_type: "url",
-        //         index: 0,
-        //         parameters: [{
-        //             type: "text",
-        //             text: templateData.button_text
-        //         }]
-        //     });
-        // }
 
         return payload;
     };
@@ -693,14 +565,15 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     };
 
     // Regular message send (existing functionality)
-    const handleSend = async () => {
+    const handleSend = async (number: string) => {
         if (!input.trim()) return;
 
         const messageId = Date.now();
         const request = {
             type: isWhatsApp ? "WHATSAPP" : "SMS",
             contact_id: contactId,
-            phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
+            // phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
+            phone_no: number,
             message: input
         };
 
@@ -744,19 +617,19 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     };
 
     // File handling (existing functionality)
-    const handleDeviceUploadClick = () => {
-        fileInputFromDeviceRef.current?.click();
-    };
+    // const handleDeviceUploadClick = () => {
+    //     fileInputFromDeviceRef.current?.click();
+    // };
 
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const files = event.target.files;
-        if (files && files.length > 0) {
-            console.log("Selected file(s):", files);
-            const formData = new FormData();
-            formData.append("file", files[0]);
-            // Handle file upload logic here
-        }
-    };
+    // const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    //     const files = event.target.files;
+    //     if (files && files.length > 0) {
+    //         console.log("Selected file(s):", files);
+    //         const formData = new FormData();
+    //         formData.append("file", files[0]);
+    //         // Handle file upload logic here
+    //     }
+    // };
 
     // Message status icon component
     const MessageStatusIcon = ({ status }: { status?: Message['status'] }) => {
@@ -802,7 +675,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
                         U
                     </div>
-                    <span className="text-sm font-medium">{isWhatsApp ? '8105231859' : '9019095749'}</span>
+                    <span className="text-sm font-medium">{contactData?.phone_no.replace(/\D/g, "")}</span>
                 </div>
 
                 <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap lg:justify-end">
@@ -835,12 +708,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? '8105231859' : '9019095749'}</span>
+                                    <span className="font-medium text-gray-800">{contactData?.phone_no.replace(/\D/g, "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {(isWhatsApp ? WHATSAPPtoNumbersArray : SMStoNumbersArray).map((num) => (
+                            {([contactData?.phone_no.replace(/\D/g, "")]).map((num) => (
                                 <span
                                     key={num}
                                     onClick={() => { setToPopOverOpen(false) }}
@@ -897,12 +770,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <input
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend(contactData?.phone_no.replace(/\D/g, ""))}
                             className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
                             placeholder="Start typing..."
                         />
 
-                        <Popover>
+                        {/* <Popover>
                             <PopoverTrigger asChild>
                                 <img
                                     src="/images/ClientInfoIcons/linkIcon1.svg"
@@ -938,9 +811,9 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     </div>
                                 </div>
                             </PopoverContent>
-                        </Popover>
+                        </Popover> */}
 
-                        <button onClick={handleSend} disabled={input === ''}>
+                        <button onClick={() => handleSend(contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
                             {loading ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
@@ -1805,7 +1678,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             const data = formateMessageLog(response)
             setMessageLogsData(data)
         } catch (error) {
-
+            console.log(error)
         }
     }
 
@@ -2136,16 +2009,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
                     <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                        {showTextChat && (
-                            <ChatSection
-                                isWhatsApp={false}
-                                initialMessages={messageLogsData}
-                                contactId={contactId}
-                                canSendCustomMessage={canSendCustomMessage}
-                                contactData={contactDataById}
-                            />
-                        )}
-                        {showWhatsAppChat && (
+                        {/* {showTextChat && ( */}
+                        <ChatSection
+                            isWhatsApp={!showTextChat}
+                            initialMessages={messageLogsData}
+                            contactId={contactId}
+                            canSendCustomMessage={canSendCustomMessage}
+                            contactData={contactDataById}
+                        />
+                        {/* )} */}
+                        {/* {showWhatsAppChat && (
                             <ChatSection
                                 isWhatsApp={true}
                                 initialMessages={messageLogsData}
@@ -2153,7 +2026,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 canSendCustomMessage={canSendCustomMessage}
                                 contactData={contactDataById}
                             />
-                        )}
+                        )} */}
                     </div>
                 </TabsContent>
 
