@@ -138,8 +138,11 @@ class EmployeeProfileRequest extends FormRequest
             $data = [];
         }
 
+        $data["first_name"] = ucfirst(strtolower($this->first_name));
+
         return collect($this->validated())
             ->except([
+                "first_name",
                 "profile_picture",
                 "signature",
                 "remove_profile_picture",

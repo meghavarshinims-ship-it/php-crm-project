@@ -41,13 +41,17 @@ class ContactRequest extends FormRequest
             "phone_no" => [
                 "nullable",
                 "min:5",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
             "phone_number_country_code" => [
                 "required"
             ],
-            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
+            "home_phone_no" => [
+                "required", 
+                "min:5", 
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'
+            ],
             "home_phone_number_country_code" => ["required"],
             "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
             "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
@@ -195,7 +199,7 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
@@ -270,7 +274,7 @@ class ContactRequest extends FormRequest
                 "employer_name",
                 "special_instruction",
                 "phone_number_country_code",
-                "phone_number_country_code",
+                "home_phone_number_country_code",
                 "is_email_verified",
                 "is_business_email_verified",
             ])

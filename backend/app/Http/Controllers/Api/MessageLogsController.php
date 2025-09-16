@@ -27,20 +27,14 @@ class MessageLogsController extends Controller
 
         // Special handling for WhatsApp messages
         if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
-            $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
-            
-            if (!$canSendCustom) {
-               
-                // Cannot send custom message, template_id is required
-                if (empty($validated['template_id'])) {
-                    return apiResponse(422, 'Template message required (outside 24h window)', [
-                        'error' => 'template_id is required for this contact',
-                        'can_send_custom' => false,
-                        'reason' => 'Contact is outside 24-hour messaging window'
-                    ]);
-                }
+            // If template_id is provided, always send template (no 24h window check needed)
+            if (!empty($validated['template_id'])) {
+                Log::info('Sending WhatsApp template message', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $validated['template_id'],
+                    'phone_no' => $validated['phone_no']
+                ]);
                 
-                // Send template message
                 $log = $messageService->sendWhatsAppTemplate(
                     $contact,
                     $validated['phone_no'],
@@ -48,6 +42,17 @@ class MessageLogsController extends Controller
                     $validated['template_parameters'] ?? []
                 );
             } else {
+                // For custom messages, check 24-hour window
+                $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
+                
+                if (!$canSendCustom) {
+                    return apiResponse(422, 'Template message required (outside 24h window)', [
+                        'error' => 'template_id is required for this contact',
+                        'can_send_custom' => false,
+                        'reason' => 'Contact is outside 24-hour messaging window'
+                    ]);
+                }
+
                 // Can send custom message
                 if (empty($validated['message'])) {
                     return apiResponse(422, 'Message content is required', [
@@ -76,16 +81,6 @@ class MessageLogsController extends Controller
             );
         }
 
-        // $attachments = $request->file('attachments', []);
-
-        // $log = $messageService->send(
-        //     $contact,
-        //     $validated['type'],
-        //     $validated['phone_no'],
-        //     $validated['message'],
-        //     $attachments
-        // );
-
         if ($log->status == false) {
             $statusCode = 500;
             $message = "Failed to send message via Twilio";
@@ -95,7 +90,6 @@ class MessageLogsController extends Controller
             $message = "Message sent successfully";
         }
         
-
         return apiResponse($statusCode, $message, $log);
     }
 

@@ -42,6 +42,7 @@ class EmployeeService
     {
         return DB::transaction(function () use ($request) {
             $data = $request->all();
+            $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
@@ -107,6 +108,7 @@ class EmployeeService
         return DB::transaction(function () use ($request, $id) {
             $employee = Employee::findOrFail($id);
             $data = $request->all();
+            $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
