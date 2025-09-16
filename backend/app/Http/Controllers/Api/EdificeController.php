@@ -41,14 +41,14 @@ class EdificeController extends Controller
             if ($company->phone == null) {
                 return apiResponse(401, 'Company Phone Not Found', []);
             }
-            if ($user->first_name == null && $user->last_name == null) {
-                return apiResponse(401, 'User Name Not Found', []);
-            }
+            // if ($user->first_name == null && $user->last_name == null) {
+            //     return apiResponse(401, 'User Name Not Found', []);
+            // }
 
             // Prepare data for Edifice account creation
             $accountData = [
                 'company_name' => $company->name,
-                'name' => $user->first_name . ' ' . $user->last_name,
+                'name' => $company->name,
                 'email' => $company->email,
                 'country_code' => $company->country_code,
                 'phone' => $company->phone,
