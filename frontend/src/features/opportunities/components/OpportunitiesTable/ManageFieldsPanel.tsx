@@ -106,7 +106,16 @@ function SortableList({
                             type="checkbox"
                             checked={selectedFields.includes(field)}
                             onChange={() => onToggle(field)}
-                            className="w-4 h-4 accent-indigo-500"
+                            className="
+                              w-5 h-5 rounded border-[1.5px] border-gray-300 bg-white
+                              shadow-none appearance-none cursor-pointer
+                              checked:bg-[#EEF0FE] checked:border-[var(--crm-btn-color)]
+                              relative
+                              after:content-['✓'] after:absolute after:inset-0
+                              after:flex after:items-center after:justify-center
+                              after:text-[12px] after:font-bold after:text-[var(--crm-btn-color)]
+                              checked:after:opacity-100 after:opacity-0
+                            "
                         />
                         <span className="text-sm font-medium">{field}</span>
                     </label>
@@ -286,8 +295,8 @@ export function ManageFieldsPanel({
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-black border-1`} onClick={() => setIsOpen(true)}>
-                <Settings className="w-[24px] h-[24px] text-muted-foreground" />
+            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`} onClick={() => setIsOpen(true)}>
+                <Settings className="w-[24px] h-[24px] text-black" />
                 {type === "grid" ? "Manage Fields" : ""}
             </Button>
 
@@ -483,12 +492,12 @@ export function getOpportunitiesColumnsFromConfig(
         return {
             accessorKey: fieldConfig.field,
             header: () => (
-                <div className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto">
+                <div className="font-bold text-black cursor-pointer min-w-[188px] w-auto">
                     {displayName}
                 </div>
             ),
             cell: ({ row }: any) => (
-                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">
+                <div className="font-semibold text-black min-w-[188px] w-auto">
                     {row.original[fieldConfig.field] || '-'}
                 </div>
             ),

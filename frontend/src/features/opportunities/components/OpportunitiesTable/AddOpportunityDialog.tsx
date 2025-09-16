@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { AlertCircle, ChevronDown, X } from "lucide-react"
+import { AlertCircle, ChevronDown, CirclePlus, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -473,22 +473,9 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                         variant="default"
                         size="icon"
                         onClick={() => setIsDialogOpen(true)}
-                        className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
+                        className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                     >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 14 14"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <path
-                                fillRule="evenodd"
-                                clipRule="evenodd"
-                                d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
-                                fill="white"
-                            />
-                        </svg>
+                       <CirclePlus className="h-4 w-4" />
                         {type === 'grid' ? 'Add Opportunity' : ''}
                     </Button>
                 )}
@@ -515,75 +502,6 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 Contact Details
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {/* <div className="relative space-y-2"> 
-                                    <Label>
-                                        Primary Contact Name
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select contact" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                {contact.length > 0 ? (
-                                                    contact.map((contact) => (
-                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
-                                                            {contact.first_name} {contact.last_name}
-                                                        </SelectItem>
-                                                    ))
-                                                ) : (
-                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                        No data found
-                                                    </div>
-                                                )}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        placeholder="Enter Primary Contact Name"
-                                        value={formData.contact_name}
-                                        onChange={(e) => handleContactNameChange(e.target.value)}
-                                        autoComplete="off"
-                                        className="w-full" // Ensures input is full width
-                                        onFocus={() => {
-                                            if (formData.contact_name.trim() !== "") {
-                                                setContactSuggestions(
-                                                    contact.filter(c =>
-                                                        `${c.first_name} ${c.last_name}`.toLowerCase().includes(formData.contact_name.toLowerCase())
-                                                    )
-                                                );
-                                            }
-                                        }}
-                                    />
-                                    {contactSuggestions.length > 0 && formData.contact_name.trim() !== "" && (
-                                        <ul className="absolute w-full bg-white border border-gray-300 rounded max-h-40 overflow-y-auto z-10 shadow-lg">
-                                            {contactSuggestions.map((contact) => (
-                                                <li
-                                                    key={contact.id}
-                                                    onClick={() => handleSelectContact(contact)}
-                                                    className="px-3 py-2 cursor-pointer hover:bg-gray-200 text-sm"
-                                                >
-                                                    {contact.first_name} {contact.last_name}
-                                                </li>
-                                            ))}
-                                            {!contactSuggestions.some(
-                                                (c) =>
-                                                    `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
-                                            ) && (
-                                                    <li className="px-3 py-2 text-sm text-gray-500">
-                                                        Add new contact: "<span className="font-semibold">{formData.contact_name}</span>"
-                                                    </li>
-                                                )}
-                                        </ul>
-                                    )}
-                                    {errors.contact_name && (
-                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.contact_name}
-                                        </p>
-                                    )}
-                                </div> */}
                                 <div className="relative space-y-2" ref={contactDropdownRef}>
                                     <Label>
                                         Primary Contact Name
