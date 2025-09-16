@@ -31,6 +31,9 @@ export default function CreateTemplate(type: any) {
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [buttonText, setButtonText] = useState("");
     const [buttonLink, setButtonLink] = useState("");
+    const [imageUrl, setImageUrl] = useState("");
+    const [videoUrl, setVideoUrl] = useState("");
+    const [documentUrl, setDocumentUrl] = useState("");
 
     const validateForm = () => {
         let newErrors: { [key: string]: string } = {}
@@ -279,11 +282,15 @@ export default function CreateTemplate(type: any) {
                                 setButtonLink(btn.url)
                             })
                         }
-                        if (component.format === "DOCUMENT") {
-                            setActiveTab(component.format.toLowerCase())
-                        }
-                        if (component.format === "IMAGE" || component.format === "VIDEO") {
-                            setActiveTab(component.format.toLowerCase())
+                        if (component.format === "IMAGE") {
+                            setActiveTab("image");
+                            setImageUrl(emp.media_urls.IMAGE.url); // API image URL
+                        } else if (component.format === "VIDEO") {
+                            setActiveTab("video");
+                            setVideoUrl(emp.media_urls.VIDEO.url);
+                        } else if (component.format === "DOCUMENT") {
+                            setActiveTab("document");
+                            setDocumentUrl(emp.media_urls.DOCUMENT.url);
                         }
                     })
                 })
@@ -575,33 +582,118 @@ export default function CreateTemplate(type: any) {
                                 )}
                             </Card>
                         )}
+
                         {["image", "video", "document"].includes(activeTab) && (
                             <Card className="pt-0">
                                 <div className="mt-1 w-full p-1">
-                                    {files
-                                        .filter((file) => {
-                                            if (activeTab === "image") return file.type.startsWith("image/");
-                                            if (activeTab === "video") return file.type.startsWith("video/");
-                                            if (activeTab === "document") return !file.type.startsWith("image/") && !file.type.startsWith("video/");
-                                            return false;
-                                        })
-                                        .map((file, idx) => {
-                                            const fileUrl = URL.createObjectURL(file);
-                                            if (file.type.startsWith("image/")) {
-                                                return (
+                                    {/* ---------- IMAGE ---------- */}
+                                    {activeTab === "image" && (
+                                        <>
+                                            {files.filter(f => f.type.startsWith("image/")).length > 0 ? (
+                                                files
+                                                    .filter(f => f.type.startsWith("image/"))
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <img
+                                                                key={idx}
+                                                                src={fileUrl}
+                                                                alt={file.name}
+                                                                className="w-full h-50 object-cover rounded-md"
+                                                            />
+                                                        );
+                                                    })
+                                            ) : (
+                                                // fallback to imageUrl if no file
+                                                imageUrl && (
                                                     <img
-                                                        key={idx}
-                                                        src={fileUrl}
-                                                        alt={file.name}
+                                                        src={imageUrl}
+                                                        alt="Existing image"
                                                         className="w-full h-50 object-cover rounded-md"
                                                     />
-                                                );
-                                            } else if (file.type.startsWith("video/")) {
-                                                return (
-                                                    <video key={idx} src={fileUrl} controls className="w-full rounded-md mb-0" />
-                                                );
-                                            } else {
-                                                return (
+                                                )
+                                            )}
+                                        </>
+                                    )}
+
+                                    {/* ---------- VIDEO ---------- */}
+                                    {activeTab === "video" && (
+                                        <>
+                                            {files.filter(f => f.type.startsWith("video/")).length > 0 ? (
+                                                files
+                                                    .filter(f => f.type.startsWith("video/"))
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <video
+                                                                key={idx}
+                                                                src={fileUrl}
+                                                                controls
+                                                                className="w-full rounded-md mb-0"
+                                                            />
+                                                        );
+                                                    })
+                                            ) : (
+                                                videoUrl && (
+                                                    <video
+                                                        src={videoUrl}
+                                                        controls
+                                                        className="w-full rounded-md mb-0"
+                                                    />
+                                                )
+                                            )}
+                                        </>
+                                    )}
+
+                                    {/* ---------- DOCUMENT ---------- */}
+                                    {activeTab === "document" && (
+                                        <>
+                                            {files.filter(
+                                                f => !f.type.startsWith("image/") && !f.type.startsWith("video/")
+                                            ).length > 0 ? (
+                                                files
+                                                    .filter(
+                                                        f => !f.type.startsWith("image/") && !f.type.startsWith("video/")
+                                                    )
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <div
+                                                                key={idx}
+                                                                className="w-full bg-white border rounded-xl shadow-sm overflow-hidden"
+                                                            >
+
+
+                                                                {/* Bottom file info */}
+                                                                <div className="flex items-center px-3 py-2 bg-gray-50">
+                                                                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-red-100 rounded">
+                                                                        <FileText className="w-5 h-5 text-red-600" />
+                                                                    </div>
+
+                                                                    <div className="ml-3 flex-1 min-w-0">
+                                                                        <p className="text-sm font-medium text-gray-800 truncate">
+                                                                            {file.name}
+                                                                        </p>
+                                                                        <p className="text-xs text-gray-500">
+                                                                            {(file.size / 1024).toFixed(1)} KB • PDF
+                                                                        </p>
+                                                                    </div>
+
+                                                                    <a
+                                                                        href={fileUrl}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        download={file.name}
+                                                                        className="ml-2 text-blue-600 text-sm font-medium hover:underline"
+                                                                    >
+                                                                        View
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })
+                                            ) : (
+                                                documentUrl && (
                                                     <div className="max-w-xs bg-white border rounded-xl shadow-sm overflow-hidden">
                                                         <div className="w-full h-24 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
                                                             PDF Preview
@@ -615,28 +707,27 @@ export default function CreateTemplate(type: any) {
 
                                                             <div className="ml-3 flex-1 min-w-0">
                                                                 <p className="text-sm font-medium text-gray-800 truncate">
-                                                                    {file.name}
+                                                                    Existing Document
                                                                 </p>
-                                                                <p className="text-xs text-gray-500">
-                                                                    {(file.size / 1024).toFixed(1)} KB • PDF
-                                                                </p>
+                                                                <p className="text-xs text-gray-500">PDF</p>
                                                             </div>
 
                                                             <a
-                                                                href={fileUrl}
+                                                                href={documentUrl}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
-                                                                download={file.name}
                                                                 className="ml-2 text-blue-600 text-sm font-medium hover:underline"
                                                             >
                                                                 View
                                                             </a>
                                                         </div>
                                                     </div>
-                                                );
-                                            }
-                                        })}
+                                                )
+                                            )}
+                                        </>
+                                    )}
                                 </div>
+
                                 <h3 className="font-medium ps-2">{headerText}</h3>
                                 <p className="text-sm text-gray-600 ps-2">{bodyText}</p>
                                 <p className="text-sm text-gray-600 ps-2">{footerText}</p>
@@ -654,6 +745,7 @@ export default function CreateTemplate(type: any) {
                                 )}
                             </Card>
                         )}
+
                         {activeTab === "location" && (
                             <Card className="p-4">
                                 <iframe
@@ -683,8 +775,8 @@ export default function CreateTemplate(type: any) {
                             </Card>
                         )}
                     </div>
-                </div>
-            </div>
+                </div >
+            </div >
         </div >
     )
 }
