@@ -199,7 +199,7 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
