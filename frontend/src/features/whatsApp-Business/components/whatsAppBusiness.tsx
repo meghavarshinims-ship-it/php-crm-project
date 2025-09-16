@@ -35,7 +35,6 @@ import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
 import { CommonTable } from "@/components/common-table/CommonTable";
 import { toast } from "sonner";
 export const PhoneNumberListView = () => {
-    // const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -156,8 +155,6 @@ export const WhatsAppBusiness = () => {
     useEffect(() => {
         getWhatsappOpen().then((data) => {
             setCredentials(data)
-
-            // Check status and expiry
             if (credentials?.status !== "active") {
                 setTokenDialogOpen(false);
                 setTokenMessage("");
@@ -184,7 +181,6 @@ export const WhatsAppBusiness = () => {
         } catch (error) {
         }
     };
-
     const handleDelete = async (id: number, e: any) => {
         e.stopPropagation();
         deleteWhatsppTemplate(id).then(() => {
@@ -192,8 +188,6 @@ export const WhatsAppBusiness = () => {
         setTemplates(templates.filter((tpl) => tpl.id !== id));
         toast.success("Template deleted successfully", { duration: 3000 });
     }
-
-
     const handleUpdate = async (id: number) => {
         try {
             navigate({ to: `/${identifier}/create-template/edit/${id}` })
@@ -331,15 +325,24 @@ export const WhatsAppBusiness = () => {
                                 >
                                     {/* Header */}
                                     <CardHeader className=" relative">
-                                        <div className="flex items-start justify-between">
-                                            <div>
+                                        <div className="flex justify-between items-start">
+                                            <div className="flex-1 min-w-0">
                                                 {tpl.components?.map(
-                                                    (comp: any, i: any) =>
-                                                        comp.type === "HEADER" && (
-                                                            <CardTitle className="text-base font-semibold" key={i}>
-                                                                {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
-                                                            </CardTitle>
-                                                        )
+                                                    (comp: any, i: any) => {
+                                                        if (comp.format === "TEXT") {
+                                                            return (
+                                                                <CardTitle className="text-base font-semibold" key={i}>
+                                                                    {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
+                                                            return (
+                                                                <CardTitle className="text-base font-semibold" key={i}>
+                                                                    {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        }
+                                                    }
                                                 )}
                                                 <div className="text-xs mt-2 text-muted-foreground">
                                                     {tpl.category}
