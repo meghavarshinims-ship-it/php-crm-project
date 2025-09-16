@@ -523,6 +523,7 @@ Route::prefix('v1')->group(function () {
         Route::prefix('edifice')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\EdificeController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
+            Route::post('/sso-login', [App\Http\Controllers\Api\EdificeController::class, 'ssoLogin']);
         });
     });
 });

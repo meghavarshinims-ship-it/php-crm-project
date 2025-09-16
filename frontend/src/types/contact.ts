@@ -39,6 +39,10 @@ export interface Contact {
   LeaseThrough: boolean
   status: string
   priority: string
+  phone_number_country_code: any 
+  home_phone_number_country_code: any,
+  owner_id: string,
+  followers: string[],
 }
 export interface FormattedContact {
   id: number

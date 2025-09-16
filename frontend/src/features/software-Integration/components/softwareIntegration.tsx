@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button"
 import { FaWhatsapp } from "react-icons/fa"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { 
-    getWhatsAppStatus, 
-    saveWhatsAppCredentials, 
+import {
+    getWhatsAppStatus,
+    saveWhatsAppCredentials,
     disconnectWhatsApp,
     type WhatsAppCredentials
 } from "@/api/whatsapp"
@@ -16,9 +16,9 @@ export default function WhatsAppConnect() {
     const [connecting, setConnecting] = useState(false)
     const [disconnecting, setDisconnecting] = useState(false)
     const [credentials, setCredentials] = useState<WhatsAppCredentials | null>(null)
-    
+
     const FACEBOOK_APP_ID = import.meta.env.VITE_PUBLIC_FACEBOOK_APP_ID;
-    
+
 
     // Initialize Facebook SDK
     useEffect(() => {
@@ -28,7 +28,7 @@ export default function WhatsAppConnect() {
                 return
             }
 
-            window.fbAsyncInit = function() {
+            window.fbAsyncInit = function () {
                 window.FB.init({
                     appId: FACEBOOK_APP_ID,
                     cookie: true,
@@ -75,14 +75,14 @@ export default function WhatsAppConnect() {
         }
 
         setConnecting(true)
-        
-        window.FB.login(function(response: any) {
+
+        window.FB.login(function (response: any) {
             console.log('Facebook Login Response:', response)
-            
+
             if (response.status === 'connected') {
                 const accessToken = response.authResponse.accessToken
                 const userId = response.authResponse.userID
-                
+
                 // Save credentials to backend
                 saveCredentials(accessToken, userId)
             } else {
@@ -104,7 +104,7 @@ export default function WhatsAppConnect() {
             }
 
             await saveWhatsAppCredentials(payload)
-            
+
             toast.success('WhatsApp connected successfully!')
             setIsConnected(true)
             // Refresh status to get credentials
@@ -122,9 +122,9 @@ export default function WhatsAppConnect() {
     const handleDisconnect = async () => {
         try {
             setDisconnecting(true)
-            
+
             await disconnectWhatsApp()
-            
+
             toast.success('WhatsApp disconnected successfully!')
             setIsConnected(false)
             setCredentials(null)
@@ -175,7 +175,7 @@ export default function WhatsAppConnect() {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
+        <div className="flex items-left justify-left bg-gray-50 p-4">
             <Card className="w-full max-w-sm text-center shadow-lg rounded-2xl">
                 <CardContent className="flex flex-col items-center p-6 space-y-6">
                     {/* WhatsApp Icon with status indicator */}
@@ -219,7 +219,7 @@ export default function WhatsAppConnect() {
 
                     {/* Description */}
                     <p className="text-gray-600 text-sm leading-relaxed font-funnel">
-                        {isConnected 
+                        {isConnected
                             ? "Your WhatsApp Business account is connected and ready to use."
                             : <>
                                 Integrate WhatsApp to connect with over <b>2 billion customers</b>
@@ -227,17 +227,16 @@ export default function WhatsAppConnect() {
                                 <a href="#" className="text-blue-600 hover:underline">
                                     Learn More
                                 </a>
-                              </>
+                            </>
                         }
                     </p>
 
                     {/* Action Button */}
-                    <Button 
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${
-                            isConnected 
-                                ? 'bg-red-600 hover:bg-red-700 text-white' 
-                                : 'bg-blue-600 hover:bg-blue-700 text-white'
-                        }`}
+                    <Button
+                        className={`w-full font-medium font-funnel py-2 rounded-xl ${isConnected
+                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            }`}
                         onClick={isConnected ? handleDisconnect : handleFacebookLogin}
                         disabled={loading || connecting || disconnecting}
                     >

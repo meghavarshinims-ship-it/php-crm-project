@@ -10,16 +10,33 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Search } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import { CommonTable } from "@/components/common-table/CommonTable";
+import { MoreVertical, Search, TrendingUp, Check } from "lucide-react";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog";
+import { deleteWhatsppTemplate, getAllWhatsappTemplates, getWhatsappOpen } from "@/api/whatsAppBusiness";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useNavigate } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
+import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { toast } from "sonner";
+import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
 
 
@@ -88,7 +105,6 @@ export const PhoneNumberListView = () => {
                 toast.error(`No results found for "${query}"`, { duration: 3000 });
             }
         } catch (error) {
-            console.error("Search error", error);
             toast.error("Failed to search phone numbers");
         } finally {
             setLoading(false);
@@ -102,6 +118,13 @@ export const PhoneNumberListView = () => {
     useEffect(() => {
         fetchSearchResults(searchedValue);
     }, [searchedValue]);
+    const table = useReactTable({
+        data,
+        columns: phoneColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    });
 
     return (
         <Card className="border-none shadow-none p-3">
@@ -112,7 +135,6 @@ export const PhoneNumberListView = () => {
                     onAddClick={() => setDialogOpen(true)}
                     loading={loading}
                 />
-
                 <AddPhoneNumberDialog
                     open={dialogOpen}
                     setOpen={setDialogOpen}
@@ -128,7 +150,13 @@ export const PhoneNumberListView = () => {
                         </p>
                     </Card>
                 ) : (
-                    <CommonTable columns={phoneColumns} data={data} />
+                    <>
+                        <CommonTable columns={phoneColumns} data={data} />
+                        {data.length > 0 && (
+                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                        )}
+                    </>
+
                 )}
             </CardContent>
         </Card>
@@ -136,238 +164,255 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
-    const templates = [
-        {
-            name: "welcome_message_ten",
-            language: "en_US",
-            category: "MARKETING",
-            components: [
-                {
-                    type: "HEADER",
-                    format: "TEXT",
-                    text: "Thanks for Joining Us!"
-                },
-                {
-                    type: "BODY",
-                    text: "Hi {{1}}, thank you for signing up! Explore our services and enjoy exclusive benefits."
-                },
-                {
-                    type: "FOOTER",
-                    text: "Your Success Team"
-                },
-                {
-                    type: "BUTTONS",
-                    buttons: [
-                        {
-                            type: "URL",
-                            text: "Get Started",
-                            url: "https://yourwebsite.com/get-started"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            name: "welcome_message_eleven",
-            language: "en_US",
-            category: "MARKETING",
-            components: [
-                {
-                    type: "HEADER",
-                    format: "TEXT",
-                    text: "We’re Glad You’re Here!"
-                },
-                {
-                    type: "BODY",
-                    text: "Hello {{1}}, welcome aboard! Check out our latest features and make the most of your membership."
-                },
-                {
-                    type: "FOOTER",
-                    text: "Cheers, The Team"
-                },
-                {
-                    type: "BUTTONS",
-                    buttons: [
-                        {
-                            type: "URL",
-                            text: "Explore Features",
-                            url: "https://yourwebsite.com/features"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            name: "welcome_message_twelve",
-            language: "en_US",
-            category: "MARKETING",
-            components: [
-                {
-                    type: "HEADER",
-                    format: "TEXT",
-                    text: "Your Journey Begins!"
-                },
-                {
-                    type: "BODY",
-                    text: "Hi {{1}}, welcome to our community! Start exploring and discover all the benefits waiting for you."
-                },
-                {
-                    type: "FOOTER",
-                    text: "We’re Here to Help"
-                },
-                {
-                    type: "BUTTONS",
-                    buttons: [
-                        {
-                            type: "URL",
-                            text: "Discover Now",
-                            url: "https://yourwebsite.com/discover"
-                        }
-                    ]
-                }
-            ]
-        }
-    ];
-
+    const [templates, setTemplates] = useState<any[]>([]);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [open, setOpen] = useState(false);
-    const [folderName, setFolderName] = useState("");
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+    const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
+    const [tokenMessage, setTokenMessage] = useState("")
+    const [credentials, setCredentials] = useState<any>(null)
+    useEffect(() => {
+        getWhatsappOpen().then((data) => {
+            setCredentials(data)
+            if (credentials?.status !== "active") {
+                setTokenDialogOpen(false);
+                setTokenMessage("");
+            } else {
+                setTokenDialogOpen(true);
+                setTokenMessage("Your WhatsApp token is inactive or expired.");
+            }
+        })
+    }, [])
 
+    useEffect(() => {
+        getAllWhatsappTemplates().then((data) => {
+
+            setTemplates(data);
+        });
+    }, []);
     const handleOpenDialog = (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
         setIsDialogOpen(true);
     };
-
-    const handleCreate = () => {
-        console.log("New folder:", folderName);
-        setOpen(false);
+    const handleCreateTemplate = async () => {
+        try {
+            navigate({ to: `/${identifier}/create-template` })
+        } catch (error) {
+        }
     };
-
+    const handleDelete = async (id: number, e: any) => {
+        e.stopPropagation();
+        deleteWhatsppTemplate(id).then(() => {
+        });
+        setTemplates(templates.filter((tpl) => tpl.id !== id));
+        toast.success("Template deleted successfully", { duration: 3000 });
+    }
+    const handleUpdate = async (id: number) => {
+        try {
+            navigate({ to: `/${identifier}/create-template/edit/${id}` })
+        } catch (error) {
+        }
+    }
     return (
-        <main className="">
+        <main className=" -translate-y-5">
+            {/* ✅ Token Expiry Popup */}
+            <Dialog
+                open={tokenDialogOpen}
+                onOpenChange={(isOpen) => {
+                    setTokenDialogOpen(isOpen);
+
+                    if (!isOpen) {
+                        navigate({ to: `/${identifier}/software-integration` });
+                    }
+                }}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>WhatsApp Token Status</DialogTitle>
+                        <DialogDescription>{tokenMessage}</DialogDescription>
+                    </DialogHeader>
+                    <Button
+                        className="mt-4"
+                        onClick={() => {
+                            setTokenDialogOpen(false);
+                            navigate({ to: `/${identifier}/software-integration` });
+                        }}
+                    >
+                        OK
+                    </Button>
+                </DialogContent>
+            </Dialog>
             {/* Header */}
-            <div className="border-b bg-white p-4 md:p-6">
+            <div className="border-b bg-white p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <h1 className="text-xl font-bold">SKAD IT SOLUTIONS LLC</h1>
-                        <div className="flex flex-wrap items-center gap-2 mt-2 text-sm">
-                            <span className="font-medium">Account Status</span>
-                            <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                    <div className="">
+                        <h1 className="text-md font-funnel font-semibold">SKAD IT SOLUTIONS LLC</h1>
+                        <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
+                            <span className="font-medium text-sm font-funnel">Account Status</span>
+                            <Badge variant="secondary" className="text-blue-700">
                                 ✓ Approved
                             </Badge>
-                            <span className="font-medium">Meta Business Verification</span>
-                            <Badge variant="secondary" className="bg-green-100 text-green-700">
+                            <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
+                            <Badge variant="secondary" className="text-green-700">
                                 ✓ Verified
                             </Badge>
                         </div>
                     </div>
-
-                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                        <div className="rounded-lg bg-purple-50 px-4 py-2 text-center">
-                            <p className="text-xs text-muted-foreground">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full md:w-auto">
+                        <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
+                            <p className="text-xs text-muted-foreground font-funnel">
                                 Total Messages sent (in last 7 days)
                             </p>
-                            <p className="text-lg font-bold text-indigo-600">1</p>
+                            <p className="text-md ms-2 font-bold text-indigo-600">1</p>
                         </div>
-                        <div className="rounded-lg bg-purple-50 px-4 py-2 text-center">
-                            <p className="text-xs text-muted-foreground">
+                        <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
+                            <p className="text-xs text-muted-foreground font-funnel">
                                 Total Messages sent (in last 7 days)
                             </p>
-                            <p className="text-lg font-bold text-indigo-600">1</p>
+                            <p className="text-md ms-2 font-bold text-indigo-600">1</p>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            {/* Tabs */}
+            <div className="flex flex-col gap-4 mb-6">
                 <Tabs defaultValue="numbers" className="w-full">
-                    <TabsList className="w-full bg-white grid grid-cols-1 lg:grid-cols-6">
-                        <TabsTrigger value="numbers" className="flex items-center p-2 relative px-4 py-3 text-gray-600
-                                        data-[state=active]:text-blue-600 
-                                        data-[state=active]:after:content-[''] 
-                                        data-[state=active]:after:absolute 
-                                        data-[state=active]:after:bottom-0 
-                                        data-[state=active]:after:left-0 
-                                        data-[state=active]:after:h-[2px] 
-                                        data-[state=active]:after:w-full 
-                                        data-[state=active]:after:bg-blue-600">
+                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b">
+                        <TabsTrigger
+                            value="numbers"
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600
+                                data-[state=active]:text-blue-600 
+                                data-[state=active]:after:content-[''] 
+                                data-[state=active]:after:absolute 
+                                data-[state=active]:after:bottom-0 
+                                data-[state=active]:after:left-0 
+                                data-[state=active]:after:h-[2px] 
+                                data-[state=active]:after:w-full 
+                                data-[state=active]:after:bg-blue-600 font-funnel"
+                        >
                             Numbers
                         </TabsTrigger>
-
-                        <TabsTrigger value="templates" className="flex items-center p-2 relative px-4 py-3 text-gray-600
-                                        data-[state=active]:text-blue-600 
-                                        data-[state=active]:after:content-[''] 
-                                        data-[state=active]:after:absolute 
-                                        data-[state=active]:after:bottom-0  
-                                        data-[state=active]:after:left-0 
-                                        data-[state=active]:after:h-[2px] 
-                                        data-[state=active]:after:w-full 
-                                        data-[state=active]:after:bg-blue-600">
+                        <TabsTrigger
+                            value="templates"
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600
+                                data-[state=active]:text-blue-600 
+                                data-[state=active]:after:content-[''] 
+                                data-[state=active]:after:absolute 
+                                data-[state=active]:after:bottom-0  
+                                data-[state=active]:after:left-0 
+                                data-[state=active]:after:h-[2px] 
+                                data-[state=active]:after:w-full 
+                                data-[state=active]:after:bg-blue-600 font-funnel"
+                        >
                             Templates
-                            <span className="ml-1 rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">
+                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600">
                                 {templates.length} Templates
                             </span>
                         </TabsTrigger>
                     </TabsList>
-
                     <TabsContent value="numbers" className="pt-4">
-                        {/* <h2 className="text-lg font-semibold">Numbers Content</h2> */}
                         <PhoneNumberListView />
                     </TabsContent>
-
+                    {/* Templates Tab */}
                     <TabsContent value="templates" className="p-4">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
-                            <div className="relative w-full md:max-w-md">
+                            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input type="text" placeholder="Search" className="pl-9 w-full" />
                             </div>
-
-                            <div className="flex items-center gap-4">
-                                <a href="#" onClick={handleOpenDialog} className="text-blue-600 text-sm font-medium hover:underline">
+                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
+                                <a
+                                    href="#"
+                                    onClick={handleOpenDialog}
+                                    className="text-blue-600 font-funnel text-sm me-4 mt-2 font-medium hover:underline"
+                                >
                                     WhatsApp Template Rewriter
                                 </a>
-                                <Button variant="outline" onClick={() => setOpen(true)}>Create Folder</Button>
-                                <Button><span className="mr-1">＋</span> Create Template</Button>
+
+                                <Button className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
+                                    onClick={handleCreateTemplate}>
+                                    <span className="mr-1">＋</span> Create Template
+                                </Button>
                             </div>
                         </div>
-
-                        {/* Cards grid */}
-                        {/* Cards grid */}
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+                        {/* Cards Grid */}
+                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
                             {templates.map((tpl, idx) => (
-                                <Card key={idx}>
-                                    <CardHeader>
-                                        {/* Template name */}
-                                        <CardTitle className="text-base font-semibold">
-                                            {tpl.name}
-                                        </CardTitle>
+                                <Card
+                                    key={idx}
+                                    className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
+                                >
+                                    {/* Header */}
+                                    <CardHeader className=" relative">
+                                        <div className="flex justify-between items-start">
+                                            <div className="flex-1 min-w-0">
+                                                {tpl.components?.map(
+                                                    (comp: any, i: any) => {
+                                                        if (comp.format === "TEXT") {
+                                                            return (
+                                                                <CardTitle className="text-base font-semibold" key={i}>
+                                                                    {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
+                                                            return (
+                                                                <CardTitle className="text-base font-semibold" key={i}>
+                                                                    {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        }
+                                                    }
+                                                )}
+                                                <div className="text-xs mt-2 text-muted-foreground">
+                                                    {tpl.category}
+                                                </div>
+                                            </div>
+                                            {/* Three dot menu */}
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <button className="p-1 rounded-full hover:bg-gray-100">
+                                                        <MoreVertical className="h-5 w-5 text-dark-500" />
+                                                    </button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
 
-                                        {/* Language + Category */}
-                                        <div className="text-xs text-muted-foreground">
-                                            Language: {tpl.language} – Category: {tpl.category}
-                                        </div>
-
-                                        {/* Header text of template */}
-                                        <div className="mt-1 text-xs font-medium text-blue-600">
-                                            {tpl.components[0]?.text}
+                                                    <DropdownMenuItem onClick={() => handleUpdate(tpl.id)}>Edit</DropdownMenuItem>
+                                                    <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </div>
                                     </CardHeader>
-
-                                    <CardContent className="space-y-1">
-                                        {/* Status */}
-                                        <div className="text-xs font-medium text-green-600">
-                                            ✅ Active
-                                        </div>
-
-                                        {/* Body text */}
-                                        <p className="text-sm leading-snug line-clamp-4">
-                                            {tpl.components[1]?.text}
-                                        </p>
+                                    {/* Content */}
+                                    <CardContent className=" -translate-y-5 flex-1">
+                                        <span
+                                            className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
+                                                       ${tpl.status === "APPROVED"
+                                                    ? "bg-green-100 text-green-900"
+                                                    : "bg-red-100 text-red-600"}`}
+                                        >
+                                            {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                        </span>
+                                        {tpl.components?.map(
+                                            (comp: any, i: any) =>
+                                                comp.type === "BODY" && (
+                                                    <p
+                                                        key={i}
+                                                        className="text-sm text-gray-700 leading-snug line-clamp-3"
+                                                    >
+                                                        {comp.text}
+                                                    </p>
+                                                )
+                                        )}
                                     </CardContent>
-
-                                    <CardFooter>
-                                        <Button variant="link" className="px-0 text-blue-600">
-                                            View Report →
+                                    {/* Footer */}
+                                    <CardFooter className="">
+                                        <Button
+                                            variant="secondary"
+                                            className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                        >
+                                            View Report <TrendingUp className="ml-1 h-4 w-4" />
                                         </Button>
                                     </CardFooter>
                                 </Card>
@@ -376,12 +421,10 @@ export const WhatsAppBusiness = () => {
                     </TabsContent>
                 </Tabs>
             </div>
-            {/* Templet Dialog */}
+            {/* Template Rewriter Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-
-                <DialogContent className="max-w-lg p-6 rounded-2xl">
-                    {/* Illustration */}
-                    <div className="flex justify-center py-4">
+                <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
+                    <div className="flex justify-left py-4">
                         <img
                             src="/placeholder-illustration.png"
                             alt="Templates Illustration"
@@ -393,93 +436,32 @@ export const WhatsAppBusiness = () => {
                             Convert Your Marketing Templates to Utility Templates with AI
                         </DialogTitle>
                         <DialogDescription className="text-gray-600 mt-2">
-                            Seamlessly convert your existing marketing templates into utility templates
-                            while keeping your original marketing templates intact. The new utility
-                            templates will leverage AI to ensure compliance with Meta's guidelines,
-                            while preserving variables and media. These templates will have
-                            <span className="font-medium"> "_utility"</span> appended to their names
-                            and will be automatically submitted to Meta for approval.
+                            Seamlessly convert your existing marketing templates into utility
+                            templates while keeping your original marketing templates intact.
+                            ...
                         </DialogDescription>
                     </DialogHeader>
-
-
-
-                    {/* Info Card */}
-                    <div className=" border rounded-lg p-4 text-sm text-gray-700 space-y-2">
+                    <div className="border rounded-lg p-4 text-sm text-gray-700 space-y-2">
                         <p className="font-semibold text-blue-600">
                             Why Convert to Utility Templates?
                         </p>
                         <ul className="list-disc list-inside space-y-1">
                             <li>
                                 Upcoming Meta Policy Changes – Starting April 1, 2025, Meta will
-                                pause all marketing template messages to US phone numbers (+1 dialing code).
+                                pause all marketing template messages to US phone numbers.
                             </li>
-                            <li>
-                                Lower Costs – Utility templates are significantly cheaper than
-                                marketing templates.
-                            </li>
-                            <li>
-                                Guaranteed Delivery – Not subject to per-user marketing limits,
-                                ensuring 100% delivery.
-                            </li>
-                            <li>
-                                No Impact on Existing Templates – Your originals remain unchanged.
-                                AI will generate new ones based on them.
-                            </li>
+                            <li>Lower Costs – Utility templates are cheaper.</li>
+                            <li>Guaranteed Delivery – 100% delivery.</li>
+                            <li>No Impact on Existing Templates – AI generates new ones.</li>
                         </ul>
-                        <a
-                            href="#"
-                            className="text-blue-600 text-sm underline"
-                        >
+                        <a href="#" className="text-blue-600 text-sm underline">
                             Learn more about Meta's policy changes
                         </a>
                     </div>
-
-                    {/* CTA */}
                     <div className="flex justify-end mt-6">
                         <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                             Create Utility Templates
                         </Button>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-            {/* create folder Dialog */}
-
-            <Dialog open={open} onOpenChange={setOpen}>
-                {/* Dialog content */}
-                <DialogContent className="sm:max-w-md rounded-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-lg font-semibold">
-                            Create Folder
-                        </DialogTitle>
-                        <DialogDescription />
-                    </DialogHeader>
-
-                    <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="folderName">
-                                Folder Name <span className="text-red-500">*</span>
-                            </Label>
-                            <Input
-                                id="folderName"
-                                placeholder="e.g. folder name"
-                                value={folderName}
-                                onChange={(e) => setFolderName(e.target.value)}
-                            />
-                        </div>
-
-                        <div className="flex justify-end gap-3 mt-2">
-                            <Button variant="outline" onClick={() => setOpen(false)}>
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleCreate}
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
-                            >
-                                Create
-                            </Button>
-                        </div>
                     </div>
                 </DialogContent>
             </Dialog>

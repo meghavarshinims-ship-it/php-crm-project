@@ -23,6 +23,7 @@ import emailMarketingSvg from '@/assets/emailMarketingIcon.svg'
 import DirectorySvg from '@/assets/folder-icon.svg'
 import GoogleDriveSvg from '@/assets/google-drive.svg'
 import NoFilesSvg from '@/assets/no-file.svg'
+import Sites from '@/assets/sites.svg'
 import { SvgIconWrapper } from './svg-icon-wrapper'
 
 // Export all icon components
@@ -116,4 +117,7 @@ export const DirectoryIcon: React.ElementType = (props: any) => (
 
 export const NoFilesIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={NoFilesSvg} {...props} />
+)
+export const SitesIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={Sites} {...props} />
 )

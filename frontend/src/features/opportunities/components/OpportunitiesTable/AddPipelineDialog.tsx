@@ -350,7 +350,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                         <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
                     </Button>
 
-                    <div className="flex items-center gap-6 mt-4">
+                    {/* <div className="flex items-center gap-6 mt-4">
                         <div className="flex items-center gap-2">
                             <Switch checked={visibleFunnel} onCheckedChange={setVisibleFunnel} />
                             <span className="text-sm">Visible in Funnel chart</span>
@@ -359,7 +359,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                             <Switch checked={visiblePie} onCheckedChange={setVisiblePie} />
                             <span className="text-sm">Visible in Pie chart</span>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 <DialogFooter className="flex flex-col sm:flex-row justify-end gap-2 w-full">
