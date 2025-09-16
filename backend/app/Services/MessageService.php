@@ -719,7 +719,7 @@ class MessageService
                 'is_read' => true,
                 'template_id' => $templateId,
                 'template_name' => $template->name,
-                'template_parameters' => $parameters
+                'template_parameters' => json_encode($parameters)
             ]);
 
             if ($response->successful()) {
