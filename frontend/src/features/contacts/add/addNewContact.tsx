@@ -86,10 +86,6 @@ type Employee = {
   username: string
   employee_id: string
 }
-interface Option1 {
-  label: string;
-  value: string;
-}
 
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
@@ -930,10 +926,10 @@ function AddContact(): React.ReactElement {
                   placeholder="Select Owner"
                   options={employeeOptions}
                   form={form}
-                  // Optionally, handle side-effects on change:
-                  onValueChange={(val) => {
-                    // Handle any logic on owner change
-                  }}
+                // Optionally, handle side-effects on change:
+                // onValueChange={(val) => {
+                // Handle any logic on owner change
+                // }}
                 />
 
                 <MultiSelectField
