@@ -1,4 +1,4 @@
-import { Command } from 'lucide-react'
+import { CalendarIcon, Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
   AddEmployeeIcon,
@@ -52,11 +52,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=document`,
           //   icon: DocumentIcon,
           // },
-          // {
-          //   title: "Calendar",
-          //   url: `/${identifier}/coming-soon?page=calendar`,
-          //   icon: CalendarIcon,
-          // },
+          {
+            title: 'Calendar',
+            url: `/${identifier}/calendar`,
+            icon: CalendarIcon,
+          },
           {
             title: 'Media Storage',
             url: `/${identifier}/media-storage`,
@@ -68,7 +68,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ContactIcon,
           },
           {
-            title: "Employee",
+            title: 'Employee',
             url: `/${identifier}/employees`,
             icon: ManageEmployeeIcon,
           },
@@ -99,7 +99,7 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: ContactDetailsIcon,
           // },
           {
-            title: "Opportunity",
+            title: 'Opportunity',
             url: `/${identifier}/opportunities`,
             icon: OpportunityIcon,
           },
@@ -143,14 +143,14 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-                user?.role?.name === 'Super Administrator'
+              user?.role?.name === 'Super Administrator'
                 ? [
-                  {
-                    title: 'Business Profile',
-                    url: `/${identifier}/business-profile`,
-                    icon: AddEmployeeIcon,
-                  },
-                ]
+                    {
+                      title: 'Business Profile',
+                      url: `/${identifier}/business-profile`,
+                      icon: AddEmployeeIcon,
+                    },
+                  ]
                 : []),
               {
                 title: 'Software Integration',

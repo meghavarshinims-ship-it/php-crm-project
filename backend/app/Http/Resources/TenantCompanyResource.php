@@ -43,12 +43,13 @@ class TenantCompanyResource extends JsonResource
             "last_name" => $this->last_name,
             "representative_email" => $this->representative_email,
             "job_position" => $this->job_position,
-            "phone_no_country_code" => $this->phone_no_country_code,
+            // "phone_no_country_code" => $this->phone_no_country_code,
             "business_type_id" => $this->business_type_id,
             "business_industry_id" => $this->business_industry_id,
             "business_registration_type_id" => $this->business_registration_type_id,
             "business_registration_no" => $this->business_registration_no,
             "is_business_not_registered" => $this->is_business_not_registered,
+            "country_code" => $this->country_code,
 
             "city" => new CityResource(
                 $this->city

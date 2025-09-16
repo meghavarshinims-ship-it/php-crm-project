@@ -25,7 +25,7 @@ class AddContactDocumentRequest extends FormRequest
             "documents.*" => [
                 "required",
                 'file',
-                'max:2048'
+                'max:40960'
             ]
         ];
     }
