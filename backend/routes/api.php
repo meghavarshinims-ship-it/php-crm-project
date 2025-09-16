@@ -518,6 +518,12 @@ Route::prefix('v1')->group(function () {
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
         Route::post("check-email", CheckEmailController::class);
+
+        //edifice integration
+        Route::prefix('edifice')->group(function () {
+            Route::post('/create-account', [App\Http\Controllers\Api\EdificeController::class, 'createAccount']);
+            Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
+        });
     });
 });
 
