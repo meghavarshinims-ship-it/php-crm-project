@@ -73,7 +73,7 @@ export function CustomFooter() {
                             typeof page === "number" &&
                             setPage(page)
                         }
-                        className={`rounded-md w-8 h-8 ${page === globalPageState ? "bg-[#F8F8F8] text-black" : ""
+                        className={`rounded-md w-8 h-8 ${page === globalPageState ? "bg-[var(--crm-btn-color)] text-black" : ""
                             }`}
                     >
                         {page}
