@@ -26,7 +26,7 @@ export const getParams = (label: string, value: string) => {
             paramsName = 'realtor';    
             break;
         case 'Tags':
-            paramsName = 'Tags';    
+            paramsName = 'tags';    
             break;
         default:
             break;
