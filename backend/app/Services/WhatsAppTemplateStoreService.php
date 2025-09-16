@@ -158,6 +158,7 @@ class WhatsAppTemplateStoreService
                             if (is_array($component['example']['header_handle'][0])) {
                                 // If location data is provided, we can store it separately but don't add it to the component
                                 $locationData = $component['example']['header_handle'][0];
+                                $this->currentMediaUrls['LOCATION'] = $locationData;
                                 
                                 // Log the location data for reference (don't store in component)
                                 Log::info('Location data received for template', [
