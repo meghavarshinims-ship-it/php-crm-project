@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Auth;
 
 class CalendarResource extends JsonResource
 {
@@ -21,6 +22,8 @@ class CalendarResource extends JsonResource
             "team_member_id" => $this->team_member_id,
             "unique_id" => $this->unique_id,
             "custom_url" => $this->custom_url,
+            "is_archive" => (bool) $this->is_archive,
+            "timezone_id" => $this->timezone_id,
             "status" => $this->status,
             "meeting_duration" => $this->formatMeetingDuration($this->meeting_duration),
             "date_updated" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
