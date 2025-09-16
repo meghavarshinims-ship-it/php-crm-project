@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateEdificeAccountRequest;
+use App\Models\Tenant\Company;
 use App\Services\EdificeService;
 
 class EdificeController extends Controller
@@ -18,10 +19,45 @@ class EdificeController extends Controller
     /**
      * Create Edifice account
      */
-    public function createAccount(CreateEdificeAccountRequest $request)
+    public function createAccount()
     {
         try {
-            $result = $this->edificeService->createAccount($request->validated());
+            // Get logged in user
+            $user = auth()->user();
+            $company = Company::first();
+            
+            if (!$company) {
+                return apiResponse(401, 'Company Detail Not Found', []);
+            }
+            if($company->name == null){
+                return apiResponse(401, 'Company Name Not Found', []);
+            }
+            if($company->email == null){
+                return apiResponse(401, 'Company Email Not Found', []);
+            }
+            if($company->country_code == null){
+                return apiResponse(401, 'Company Country Code Not Found', []);
+            }
+            if($company->phone == null){
+                return apiResponse(401, 'Company Phone Not Found', []);
+            }
+            if($user->first_name == null && $user->last_name == null){
+                return apiResponse(401, 'User Name Not Found', []);
+            }
+
+            // Prepare data for Edifice account creation
+            $accountData = [
+                'company_name' => $company->name, 
+                'name' => $user->first_name . ' ' . $user->last_name,
+                'email' => $company->email,
+                'country_code' => $company->country_code,
+                'phone' => $company->phone,
+                'password' => 'Test@123'
+            ];
+
+           
+
+            $result = $this->edificeService->createAccount($accountData);
 
             if ($result['success']) {
                 return apiResponse(201, $result['message'], $result['data']);
