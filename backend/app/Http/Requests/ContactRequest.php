@@ -37,6 +37,7 @@ class ContactRequest extends FormRequest
                 "email:rfc,dns",
                 Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
+            "is_email_verified" => ["nullable", "boolean"],
             "phone_no" => [
                 "nullable",
                 "min:5",
@@ -82,6 +83,7 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "email:rfc,dns"
             ],
+            "is_business_email_verified" => ["nullable", "boolean"],
             "is_email_subscribed" => ["nullable", "boolean"],
             "is_message_subscribed" => ["nullable", "boolean"],
             "first_contact_date" => ["nullable", 'date'],
@@ -268,7 +270,9 @@ class ContactRequest extends FormRequest
                 "employer_name",
                 "special_instruction",
                 "phone_number_country_code",
-                "phone_number_country_code"
+                "phone_number_country_code",
+                "is_email_verified",
+                "is_business_email_verified",
             ])
             ->merge([
                 "owner_id" => $this->owner_id ?? $user->id,

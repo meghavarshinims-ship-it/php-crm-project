@@ -17,6 +17,7 @@ class CompanyRegistrationRequest extends FormRequest
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:companies,email|unique:users,email',
             'phone' => 'nullable|string|max:20',
+            'country_code' => 'nullable',
             'address' => 'nullable|string|max:500',
             'password' => 'required|string|min:8|confirmed',
             'identifier' => 'required|string|alpha_dash|max:15|unique:companies,identifier',
