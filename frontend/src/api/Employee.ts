@@ -26,9 +26,13 @@ export const exportEmployees = async (payload: any) => {
   );
   return response;
 };
-export const searchEmployees = async (query: string) => {
-  const { data } = await axios.get(`/employees-search`, {
-    params: { q: query }
-  });
+// export const searchEmployees = async (query: string) => {
+//   const { data } = await axios.get(`/employees-search`, {
+//     params: { q: query }
+//   });
+//   return data.data;
+// };
+export const searchEmployees = async (params?: { q?: string; is_active?: number }) => {
+  const { data } = await axios.get('/employees', { params });
   return data.data;
 };

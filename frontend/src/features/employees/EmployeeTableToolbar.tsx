@@ -1,30 +1,29 @@
-import { Button } from "@/components/ui/button"
-import { ChevronDown, Search } from "lucide-react"
-import React, { useState, useEffect, useRef } from "react"
-import { useEmployeeStore } from '@/stores/employeeStore'
-// import { IconFilter2 } from '@tabler/icons-react'
-import { useNavigate, useParams } from "@tanstack/react-router"
+import { Button } from "@/components/ui/button";
+import { ChevronDown, Search } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { useEmployeeStore } from '@/stores/employeeStore';
+import { useNavigate, useParams } from "@tanstack/react-router";
 
-const statusList = ["All", "Active", "Inactive"]
+const statusList = ["All", "Active", "Inactive"];
 
 type Props = {
     onExportClick?: () => void;
 };
 
 const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
-    const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore()
-    const [searchInput, setSearchInput] = useState(searchedValue)
-    const [statusMenuOpen, setStatusMenuOpen] = useState(false)
-    const menuRef = useRef(null)
-    const navigate = useNavigate()
-    const { identifier } = useParams({ strict: false })
+    const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
+    const [searchInput, setSearchInput] = useState(searchedValue);
+    const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+    const menuRef = useRef(null);
+    const navigate = useNavigate();
+    const { identifier } = useParams({ strict: false });
 
     const handleAddemployee = () => {
-        navigate({ to: `/${identifier}/employees/Addemployee/add` })
-    }
+        navigate({ to: `/${identifier}/employees/Addemployee/add` });
+    };
 
     useEffect(() => {
-        if (!statusMenuOpen) return
+        if (!statusMenuOpen) return;
         const handler = (e: MouseEvent) => {
             if (menuRef.current && !(menuRef.current as any).contains(e.target)) setStatusMenuOpen(false);
         };
@@ -58,7 +57,7 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                     <Button
                         variant="outline"
                         className="flex items-center"
-                        onClick={() => setStatusMenuOpen((prev) => !prev)}
+                        onClick={() => setStatusMenuOpen(prev => !prev)}
                     >
                         {statusFilter === "All" ? "Status" : statusFilter}
                         <ChevronDown className="h-4 w-4 ml-2" />
@@ -69,7 +68,10 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                                 <div
                                     key={status}
                                     className="px-4 py-2 text-sm cursor-pointer hover:bg-gray-100"
-                                    onClick={() => { setStatusFilter(status); setStatusMenuOpen(false); }}
+                                    onClick={() => {
+                                        setStatusFilter(status);
+                                        setStatusMenuOpen(false);
+                                    }}
                                 >
                                     {status}
                                 </div>
@@ -79,12 +81,15 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                 </div>
             </div>
             <div className="flex gap-2 items-center">
-                <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg" onClick={handleAddemployee} variant={'default'}>
+                <Button
+                    className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg"
+                    onClick={handleAddemployee}
+                    variant={"default"}
+                >
                     <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
                 </Button>
                 <button
                     onClick={() => {
-                        console.log('Export clicked, opening dialog');
                         onExportClick && onExportClick();
                     }}
                     className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
@@ -98,6 +103,7 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                 </button> */}
             </div>
         </div>
-    )
+    );
 });
+
 export default EmployeeTableToolbar;
