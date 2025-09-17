@@ -139,6 +139,13 @@ const EmployeeListView = () => {
         fetchEmployees();
     }, [searchedValue, statusFilter]);
 
+    const onTerminateSuccess = (terminatedId: number) => {
+        setEmployeeData(prev =>
+            prev.map(emp =>
+                emp.id === terminatedId ? { ...emp, status: "Inactive" } : emp
+            )
+        );
+    };
     // useEffect(() => {
     //     const allEmployees = useEmployeeStore.getState().employees;
 
@@ -152,7 +159,7 @@ const EmployeeListView = () => {
     //     setEmployeeData(filtered);
     // }, [searchedValue, statusFilter]);
     // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow }) as ColumnDef<Employee, any>[];
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onTerminateSuccess }) as ColumnDef<Employee, any>[];
 
 
     const table = useReactTable({

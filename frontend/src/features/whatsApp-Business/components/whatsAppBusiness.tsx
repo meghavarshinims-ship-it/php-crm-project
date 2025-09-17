@@ -31,13 +31,45 @@ import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
 import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { toast } from "sonner";
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
-
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function PhoneNumberListSkeleton() {
+    return (
+        <Card className="border-none shadow-none p-3">
+            <CardContent className="p-0 rounded-md">
+                <div className="flex justify-between items-center px-4 py-3">
+                    <Skeleton className="h-10 w-1/3 rounded-md" />
+                    <Skeleton className="h-10 w-24 rounded-md" />
+                </div>
+
+                <div className="grid grid-cols-7 gap-4 px-6 py-3 border-b">
+                    {[...Array(7)].map((_, i) => (
+                        <Skeleton key={i} className="h-5 w-full rounded-md" />
+                    ))}
+                </div>
+
+                <div className="divide-y">
+                    {[...Array(8)].map((_, row) => (
+                        <div key={row} className="grid grid-cols-7 gap-4 px-6 py-4">
+                            {[...Array(7)].map((_, col) => (
+                                <Skeleton key={col} className="h-4 w-full rounded-md" />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex justify-end px-6 py-4">
+                    <Skeleton className="h-10 w-48 rounded-md" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 
 export const PhoneNumberListView = () => {
@@ -142,7 +174,7 @@ export const PhoneNumberListView = () => {
                 />
 
                 {loading ? (
-                    <CommonLoader />
+                    <PhoneNumberListSkeleton />
                 ) : data.length === 0 ? (
                     <Card>
                         <p className="text-center text-gray-500 py-6">

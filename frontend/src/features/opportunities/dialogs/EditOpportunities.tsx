@@ -2388,14 +2388,14 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                         setShowCreationModel(false);
                         setActiveTab(value.toLocaleLowerCase() as TabKey);
                     }}>
-                        <TabsList className="grid grid-cols-28 gap-2 w-full">
+                        <TabsList className="grid grid-cols-28 gap-2 w-full bg-white">
                             {tabs.map(({ value, label }) => (
                                 <TabsTrigger
                                     key={value}
                                     value={value}
-                                    className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
-                                     data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
-                                     data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
+                                    className="border border-gray-200 group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
+                                     data-[state=active]:bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] data-[state=active]:text-white 
+                                     data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]
                                      rounded-md p-2 transition-all col-span-4"
                                 >
 
@@ -2488,7 +2488,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchTasks} onChange={(e) => setSearchTasks(e.target.value)} />
                                         {searchTasks.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <img
                                             src={"/images/ClientInfoIcons/task.svg"}
                                             alt={"Add Task"}
@@ -2546,7 +2546,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchNotes} onChange={(e) => setSearchNotes(e.target.value)} />
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <img
                                             src={"/images/ClientInfoIcons/notes.svg"}
                                             alt={"Add Notes"}
@@ -2633,7 +2633,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                     </div>
                                     <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
                                         <PopoverTrigger asChild>
-                                            <Button className="bg-[#5d5bd4] text-white flex items-center gap-2">
+                                            <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2">
                                                 <PhoneIcon className="w-5 h-5" />
                                                 Dial Now
                                             </Button>
@@ -2793,7 +2793,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchEmailLogs} onChange={(e) => setSearchEmailLogs(e.target.value)} />
                                         {searchEmailLogs.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <Mail className="w-5 h-5" />
                                         Compose
                                     </Button>) : (

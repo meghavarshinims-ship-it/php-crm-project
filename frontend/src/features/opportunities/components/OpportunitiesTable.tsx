@@ -109,7 +109,7 @@ export default function OpportunitiesTable() {
 
     return (
         <>
-            <div className='flex justify-between items-center'>
+            <div className='flex justify-between items-end border-b border-gray-200 mb-4'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
                 {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />}
             </div>
