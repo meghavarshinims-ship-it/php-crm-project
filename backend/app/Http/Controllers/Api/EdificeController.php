@@ -10,16 +10,15 @@ use App\Models\Tenant\Integration;
 class EdificeController extends Controller
 {
     const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
-    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/';
+    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/sso/index.php';
+    // live url : https://beta.edificecms.com/ajax/ajax-auth.php
 
-   
     /**
      * Create Edifice account
      */
     public function createAccount()
     {
         try {
-            
             // Get logged in user
             $user = auth()->user();
             $company = Company::first();
@@ -52,9 +51,11 @@ class EdificeController extends Controller
             $currentStatus = \App\Models\Tenant\Integration::getEdificeAccountStatus();
 
             if ($currentStatus === 'created') {
+                $credentials = \App\Models\Tenant\Integration::getEdificeCredentials();
                 return apiResponse(409, 'Edifice account already exists', [
                     'status' => $currentStatus,
-                    'credentials' => \App\Models\Tenant\Integration::getEdificeCredentials()
+                    'credentials' => $credentials,
+                    'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
                 ]);
             }
 
@@ -75,17 +76,17 @@ class EdificeController extends Controller
                 'countryCode' => $company->country_code ?? '91',
                 'phone' => $company->phone,
                 'password' => 'Test@123',
-                'submit' => 'Signup'
+                'submit' => 'ApiSignup'
             ];
 
             // $payload = [
             //     'companyName' => 'test',
             //     'name' => 'test',
-            //     'email' => 'test@gmail.com',
+            //     'email' => 'vest5532@gmail.com',
             //     'countryCode' => '91',
-            //     'phone' => '1254567890',
+            //     'phone' => '2353367890',
             //     'password' => 'Test@123',
-            //     'submit' => 'Signup'
+            //     'submit' => 'ApiSignup'
             // ];
 
             Log::info('Creating Edifice account', [
@@ -145,6 +146,7 @@ class EdificeController extends Controller
                 'status' => 'created',
                 'external_id' => $edificeResponse['u_id'] ?? null,
                 'edifice_response' => $edificeResponse,
+                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$edificeResponse['u_id'] ?? null
             ]);
 
         } catch (\Exception $e) {
