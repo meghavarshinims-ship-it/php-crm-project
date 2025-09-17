@@ -26,7 +26,7 @@ class CalendarResource extends JsonResource
             'status'           => $this->status,
             'is_archive'       => $this->is_archive,
             'timezone_id'      => $this->timezone_id,
-            'meeting_duration' => $this->formatMeetingDuration($this->meeting_duration),
+            'meeting_duration' => !empty($this->meeting_duration) ? $this->formatMeetingDuration($this->meeting_duration) : '',
             'slot_interval'    => isset($this->slot_interval) ? $this->formatMeetingDuration($this->slot_interval) : '',
             'weekly_availability' => $this->weekly_availability,
             'widget_shape'     => $this->widget_shape,
