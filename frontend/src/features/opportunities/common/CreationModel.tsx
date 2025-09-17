@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
@@ -242,7 +242,7 @@ type RequestMailPayload = {
     body: string,
     attachments: string[]
 }
-const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
+const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { contact_id: number, refreshData: () => void, opportunityId: number, profileData: any }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -348,12 +348,18 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
         }
     };
 
+    useEffect(() => {
+        if (profileData?.toEmail) {
+            setRequestEmailObj({ ...requestEmailObj, to_email: profileData.toEmail })
+        }
+    }, [profileData?.toEmail])
+
 
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
             <div className="relative">
-                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} />
+                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled />
                 <p className="absolute top-2 right-12 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
                 <p className="absolute top-2 right-2 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
             </div>
@@ -395,7 +401,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             </div>
 
             <div className="flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -412,12 +418,12 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
 
 const CreationModel = ({ mode, profileData, refreshData }: any) => {
 
-    const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
+    const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
         <Card>
             {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
             {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
-            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} profileData={profileData} />}
         </Card>
     )
 }

@@ -65,7 +65,8 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
               }
             }}
 
-            inputClass="w-full text-sm px-3 py-2 border-none outline-none"
+            inputClass="text-sm px-3 py-2 border-none outline-none"
+            inputStyle={{ width: '100% !important' }}
             containerClass="w-full"
             containerStyle={{ width: '100%' }}
             inputProps={{
