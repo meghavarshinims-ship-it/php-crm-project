@@ -68,6 +68,11 @@ class CalendarRequest extends FormRequest
             'weekly_availability.*' => 'array|min:1',
             'weekly_availability.*.*.start_time' => 'required|date_format:H:i',
             'weekly_availability.*.*.end_time'   => 'required|date_format:H:i|after:weekly_availability.*.*.start_time',
+            'widget_shape'    => 'nullable|string|max:50',
+            'meeting_colour'  => 'nullable|string|max:50',
+            'type'            => 'nullable|string|max:50',
+            'logo'            => 'nullable|string|max:255',
+            'slot_interval'            => 'nullable|string|max:255',
         ];
 
         if ($this->isMethod('PUT')) {

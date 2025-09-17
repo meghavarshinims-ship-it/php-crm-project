@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Auth;
+use Illuminate\Support\Facades\Storage;
 
 class CalendarResource extends JsonResource
 {
@@ -16,19 +17,27 @@ class CalendarResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            "id" => $this->id,
-            "name" => $this->name,
-            "description" => $this->description,
-            "team_member_id" => $this->team_member_id,
-            "unique_id" => $this->unique_id,
-            "custom_url" => $this->custom_url,
-            "is_archive" => (bool) $this->is_archive,
-            "timezone_id" => $this->timezone_id,
-            "status" => $this->status,
-            "meeting_duration" => $this->formatMeetingDuration($this->meeting_duration),
+            'id'               => $this->id,
+            'name'             => $this->name,
+            'unique_id'        => $this->unique_id,
+            'description'      => $this->description,
+            'team_member_id'   => $this->team_member_id,
+            'custom_url'       => $this->custom_url,
+            'status'           => $this->status,
+            'is_archive'       => $this->is_archive,
+            'timezone_id'      => $this->timezone_id,
+            'meeting_duration' => $this->formatMeetingDuration($this->meeting_duration),
+            'slot_interval'    => $this->formatMeetingDuration($this->slot_interval),
+            'weekly_availability' => $this->weekly_availability,
+            'widget_shape'     => $this->widget_shape,
+            'meeting_colour'   => $this->meeting_colour,
+            'type'             => $this->type,
+            'logo'             => $this->logo 
+                                    ? Storage::disk('public')->url($this->logo) 
+                                    : null,
+            'created_at'       => $this->created_at,
             "date_updated" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
-            "weekly_availability" => $this->weekly_availability
-
+            'team_member'      => new EmployeeResource($this->whenLoaded('teamMember')),
         ];
     }
 

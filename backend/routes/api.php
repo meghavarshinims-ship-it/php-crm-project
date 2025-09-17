@@ -359,6 +359,8 @@ Route::prefix('v1')->group(function () {
         Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
         Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
+        Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
+        Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
 
         // Languages
         //----------------------------------
@@ -527,7 +529,7 @@ Route::prefix('v1')->group(function () {
         Route::prefix('edifice')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\EdificeController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
-            Route::post('/sso-login', [App\Http\Controllers\Api\EdificeController::class, 'ssoLogin']);
+            Route::post('/disconnect', [App\Http\Controllers\Api\EdificeController::class, 'disconnect']);
         });
     });
 });
