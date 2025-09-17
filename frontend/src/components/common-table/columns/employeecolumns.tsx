@@ -1,7 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { EllipsisVertical } from 'lucide-react'
-import { useState } from 'react'
+import { EllipsisVertical, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
@@ -12,14 +12,10 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
 import { toast } from 'sonner'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-export interface City {
-    id: number;
-    state_id: number;
-    name: string;
-    created_at: string;
-    updated_at: string;
-}
+
+
 export interface Employee {
     id: number
     employeeId: string
@@ -27,10 +23,11 @@ export interface Employee {
     last_name: string
     personal_email: string
     job_title: string
-    city: City
+    city: string
     profile_picture?: string
     status?: string
 }
+
 
 export const getEmployeeColumns = ({
     selectedRows,
@@ -103,7 +100,29 @@ export const getEmployeeColumns = ({
             header: () => (
                 <div className="font-semibold w-[100px]">City</div>
             ),
-            cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
+            // cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
+            cell: ({ row }) => <div>{row?.original?.city || "-"}</div>,
+        },
+        {
+            accessorKey: 'status',
+            header: () => (
+                <div className="font-semibold w-[100px]">Status</div>
+            ),
+            cell: ({ row }) => {
+                const status = row.original.status ?? "Unknown";
+                const isActive = status.toLowerCase() === "active";
+                return (
+                    <div
+                        className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive
+                            ? "bg-[#E3F8EA] text-[#2AAE6C]"
+                            : "bg-[#FDE9EA] text-[#ED4C5C]"
+                            }`}
+                    >
+                        {status}
+                    </div>
+                );
+            },
+            size: 100,
         },
         // {
         //     id: 'action',
@@ -133,25 +152,37 @@ export const getEmployeeColumns = ({
             header: () => <div className="font-semibold">Action</div>,
             cell: ({ row }: any) => {
                 const emp = row.original;
-                const [open, setOpen] = useState(false);
+                // const [open, setOpen] = useState(false);
                 const { identifier } = useParams({ strict: false });
                 const navigate = useNavigate();
+                const [popoverOpen, setPopoverOpen] = useState(false);
+                const [dialogOpen, setDialogOpen] = useState(false);
+                const [loading, setLoading] = useState(false);
 
                 const onEdit = () => {
-                    setOpen(true);
+                    setPopoverOpen(true);
                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
                 };
 
-                const onTerminate = async () => {
-                    setOpen(false);
+                const handleTerminate = async () => {
+                    setLoading(true);
                     try {
                         await terminateEmployee(emp.id);
                         toast.success('Employee terminated successfully!');
                     } catch (error) {
                         toast.error('Termination failed!');
                         console.error("Termination failed", error);
+                    } finally {
+                        setLoading(false);
+                        setDialogOpen(false);
+                        setPopoverOpen(false);
                     }
                 };
+                useEffect(() => {
+                    if (dialogOpen) setPopoverOpen(true);
+                    // Optionally, when dialog closes, also close popover
+                    if (!dialogOpen) setPopoverOpen(false);
+                }, [dialogOpen]);
                 // const onActivationLink = () => {
                 //     setOpen(false)
                 //     // your activation link logic
@@ -166,7 +197,7 @@ export const getEmployeeColumns = ({
 
                 return (
                     <div className="relative flex items-center w-full">
-                        <Popover open={open} onOpenChange={setOpen}>
+                        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button size="icon" variant="ghost" aria-label="Open action menu">
                                     <EllipsisVertical className="w-4 h-4" />
@@ -182,12 +213,46 @@ export const getEmployeeColumns = ({
                                         Edit
                                     </button>
                                     <button
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
-                                        onClick={onTerminate}
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
+                                        onClick={() => {
+                                            // setPopoverOpen(false);
+                                            setDialogOpen(true);
+                                        }}
                                     >
                                         <img src={cancelicon} alt="cancelIcon" />
                                         Terminate
                                     </button>
+                                    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                                        <DialogContent className="sm:max-w-[425px]">
+                                            <DialogHeader>
+                                                <DialogTitle>Terminate Employee</DialogTitle>
+                                                <DialogDescription>
+                                                    Are you sure you want to terminate {emp.first_name} {emp.last_name}?
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <DialogFooter>
+                                                <DialogClose asChild>
+                                                    <Button variant="outline" disabled={loading}>
+                                                        Cancel
+                                                    </Button>
+                                                </DialogClose>
+                                                <Button
+                                                    onClick={handleTerminate}
+                                                    variant="destructive"
+                                                    disabled={loading}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Terminating...
+                                                        </>
+                                                    ) : (
+                                                        'Terminate'
+                                                    )}
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
                                     {/* <button
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
 "
