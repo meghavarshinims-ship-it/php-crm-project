@@ -1,5 +1,5 @@
 import Index from '@/features/opportunities/edit'
-import EditOpportunities from '@/features/opportunities/edit/EditOpportunity'
+import EditOpportunities from '@/features/opportunities/edit/editOpportunity'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(
