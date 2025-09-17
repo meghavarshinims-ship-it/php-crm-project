@@ -10,7 +10,7 @@ use App\Models\Tenant\Integration;
 class LinkHiveController extends Controller
 {
     const LINKHIVE_AUTH_URL = 'https://demo.linqhive.com/api/user/register';
-    const LINKHIVE_DASHBOARD_URL = 'https://demo.linqhive.com/sso';
+    const LINKHIVE_DASHBOARD_URL = 'https://demo.linqhive.com/api/sso';
     // live url : https://user.linqhive.com/api/register
 
     /**
