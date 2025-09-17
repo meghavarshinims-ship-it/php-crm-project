@@ -292,23 +292,7 @@ export const WhatsAppBusiness = () => {
                         >
                             Numbers
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="templates"
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600
-                                data-[state=active]:text-blue-600 
-                                data-[state=active]:after:content-[''] 
-                                data-[state=active]:after:absolute 
-                                data-[state=active]:after:bottom-0  
-                                data-[state=active]:after:left-0 
-                                data-[state=active]:after:h-[2px] 
-                                data-[state=active]:after:w-full 
-                                data-[state=active]:after:bg-blue-600 font-funnel"
-                        >
-                            Templates
-                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600">
-                                {templates.length} Templates
-                            </span>
-                        </TabsTrigger>
+                        <TabsTrigger value="templates" className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel" > Templates <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600"> {templates.length} Templates </span> </TabsTrigger>
                     </TabsList>
                     <TabsContent value="numbers" className="pt-4">
                         <PhoneNumberListView />
@@ -336,7 +320,7 @@ export const WhatsAppBusiness = () => {
                             </div>
                         </div>
                         {/* Cards Grid */}
-                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             {templates.map((tpl, idx) => (
                                 <Card
                                     key={idx}
@@ -356,8 +340,12 @@ export const WhatsAppBusiness = () => {
                                                             );
                                                         } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
                                                             return (
-                                                                <CardTitle className="text-base font-semibold" key={i}>
-                                                                    {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                <CardTitle
+                                                                    key={i}
+                                                                    className="text-base font-semibold"
+                                                                >
+                                                                    <span className="whitespace-normal">{tpl.name}{" "}</span>
+                                                                    <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
                                                                 </CardTitle>
                                                             );
                                                         }
@@ -385,7 +373,7 @@ export const WhatsAppBusiness = () => {
                                         </div>
                                     </CardHeader>
                                     {/* Content */}
-                                    <CardContent className=" -translate-y-5 flex-1">
+                                    < CardContent className=" -translate-y-5 flex-1" >
                                         <span
                                             className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
                                                        ${tpl.status === "APPROVED"
@@ -394,17 +382,19 @@ export const WhatsAppBusiness = () => {
                                         >
                                             {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
                                         </span>
-                                        {tpl.components?.map(
-                                            (comp: any, i: any) =>
-                                                comp.type === "BODY" && (
-                                                    <p
-                                                        key={i}
-                                                        className="text-sm text-gray-700 leading-snug line-clamp-3"
-                                                    >
-                                                        {comp.text}
-                                                    </p>
-                                                )
-                                        )}
+                                        {
+                                            tpl.components?.map(
+                                                (comp: any, i: any) =>
+                                                    comp.type === "BODY" && (
+                                                        <p
+                                                            key={i}
+                                                            className="text-sm text-gray-700 leading-snug line-clamp-3"
+                                                        >
+                                                            {comp.text}
+                                                        </p>
+                                                    )
+                                            )
+                                        }
                                     </CardContent>
                                     {/* Footer */}
                                     <CardFooter className="">
@@ -419,10 +409,10 @@ export const WhatsAppBusiness = () => {
                             ))}
                         </div>
                     </TabsContent>
-                </Tabs>
-            </div>
+                </Tabs >
+            </div >
             {/* Template Rewriter Dialog */}
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            < Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} >
                 <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
                     <div className="flex justify-left py-4">
                         <img
@@ -464,7 +454,7 @@ export const WhatsAppBusiness = () => {
                         </Button>
                     </div>
                 </DialogContent>
-            </Dialog>
-        </main>
+            </Dialog >
+        </main >
     );
 };

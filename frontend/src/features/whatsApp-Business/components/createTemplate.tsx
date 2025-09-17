@@ -103,6 +103,8 @@ export default function CreateTemplate(type: any) {
         return false;
     };
     const [form, setForm] = useState({
+
+
         latitude: "",
         longitude: "",
         name: "",
@@ -264,6 +266,15 @@ export default function CreateTemplate(type: any) {
                             if (component.format === "LOCATION") {
                                 setActiveTab("location")
                                 setHeaderText("")
+                                if (emp.media_urls?.LOCATION) {
+                                    setForm((prevFormData: any) => ({
+                                        ...prevFormData,
+                                        name: emp.media_urls.LOCATION.name || "",
+                                        address: emp.media_urls.LOCATION.address || "",
+                                        latitude: emp.media_urls.LOCATION.latitude?.toString() || "",
+                                        longitude: emp.media_urls.LOCATION.longitude?.toString() || "",
+                                    }));
+                                }
                             } else {
                                 setActiveTab("text")
                                 setHeaderText(component.text || "")

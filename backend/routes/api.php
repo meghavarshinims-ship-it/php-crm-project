@@ -355,6 +355,10 @@ Route::prefix('v1')->group(function () {
         // Calendars
         //----------------------------------
         Route::apiResource("calendars", CalendarController::class);
+        Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
+        Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
+        Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
+        Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
 
         // Languages
         //----------------------------------
