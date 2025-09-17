@@ -1,14 +1,58 @@
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import edificeCover from "@/assets/sites/edificecover.svg";
 import LinqhiveCover from "@/assets/sites/linqhivecover.svg";
 import edifice from "@/assets/sites/edifice.svg";
 import Linqhive from "@/assets/sites/linqhive.svg";
-import { createEdificeAccount, getEdificeStatus, ssoLoginEdifice } from "@/api/sites";
-import { toast } from 'sonner';
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
-// import SitesListView from "./sitesListview";
+import { createEdificeAccount, disconnectEdificeAccount, getEdificeStatus } from "@/api/sites";
+import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+import { AxiosError } from "axios";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog";
+import { Loader2 } from "lucide-react";
+
+function SitesSkeleton() {
+    return (
+        <div className="flex flex-col md:flex-row gap-8 justify-center items-stretch">
+            {[...Array(2)].map((_, idx) => (
+                <Card
+                    key={idx}
+                    className="flex-1 flex flex-col md:flex-row bg-white rounded-lg px-4"
+                >
+                    <div className="flex-shrink-0 flex items-center justify-center md:w-48">
+                        <Skeleton className="h-32 w-full md:h-40 md:w-48 rounded-md" />
+                    </div>
+                    <div className="flex flex-col justify-between flex-1 ml-0 md:ml-6 py-4 w-full">
+                        <CardContent className="p-0">
+                            <Skeleton className="h-6 w-32 mb-3 rounded-md" />
+                            <Skeleton className="h-4 w-full max-w-xs mb-2 rounded-md" />
+                            <Skeleton className="h-4 w-full max-w-sm rounded-md" />
+                            <div className="flex gap-4 mt-6">
+                                <Skeleton className="h-10 w-32 rounded-md" />
+                                <Skeleton className="h-6 w-20 rounded-md mt-3" />
+                            </div>
+                        </CardContent>
+                    </div>
+                </Card>
+            ))}
+        </div>
+    );
+}
 
 const cardsData = [
     {
@@ -17,7 +61,6 @@ const cardsData = [
         title: "edifice CMS",
         heading: "Create your Own Website",
         desc: "Build stunning, responsive websites in minutes no coding required. Customise layouts, choose from modern templates, and showcase your brand effortlessly.",
-        // buttonLabel: {statusRes.exists === false ? "Create Your VCard" : "Login via SSO"},
         linkLabel: "Connect Your Existing Domain",
     },
     {
@@ -33,13 +76,16 @@ const cardsData = [
 
 function SitesView() {
     const [loading, setLoading] = useState(false);
-    const [statusEdifice, setStatusEdifice] = useState(null);
+    const [edificeStatus, setEdificeStatus] = useState<any | null>(null);
+    const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
 
     useEffect(() => {
         const checkStatus = async () => {
             try {
                 const statusRes = await getEdificeStatus();
-                setStatusEdifice(statusRes.exists);
+                setEdificeStatus(statusRes);
+                console.log("Edifice Status:", statusRes);
             } catch (error) {
                 console.error("Error checking status:", error);
             }
@@ -49,80 +95,160 @@ function SitesView() {
     }, []);
 
     const handleCreateWebsiteClick = async () => {
+        if (loading) return;
         setLoading(true);
         try {
-            // const statusRes = await getEdificeStatus();
-            if (statusEdifice === false) {
+            if (edificeStatus?.exists === false) {
                 const createRes = await createEdificeAccount();
                 toast.success("Edifice account created successfully!");
-                console.log("Account created:", createRes);
-            } else if (statusEdifice === true) {
-                const ssoRes = await ssoLoginEdifice();
-                toast.success("Logged in via SSO successfully!");
-                console.log("SSO login response:", ssoRes);
-                if (ssoRes.redirect_url) {
-                    window.location.href = ssoRes.redirect_url;
+                console.log(createRes, "createRes");
+
+                const newStatus = await getEdificeStatus();
+                setEdificeStatus(newStatus);
+            } else if (edificeStatus?.exists === true) {
+                const refreshedStatus = await getEdificeStatus();
+                if (refreshedStatus?.exists === true && refreshedStatus.sso_url) {
+                    window.open(refreshedStatus.sso_url, "_blank", "noopener,noreferrer");
+                    return;
                 } else {
-                    toast.error("Unexpected response from SSO login.");
+                    toast.error("SSO URL not available.");
                 }
             } else {
                 toast.error("Unexpected response from status API");
             }
-        } catch (error) {
+        } catch (err: any) {
+            const error = err as AxiosError<any>;
+            const message = error.response?.data?.message || "Failed to process request.";
+            const fieldErrors = error.response?.data?.errors;
+            if (fieldErrors && typeof fieldErrors === "object") {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === "string");
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg, { duration: 4000 }));
+                } else {
+                    toast.error(message, { duration: 4000 });
+                }
+            } else {
+                toast.error(message, { duration: 4000 });
+            }
             console.error("Error calling Edifice APIs:", error);
-            toast.error("Failed to process request. Please try again.");
         } finally {
             setLoading(false);
         }
     };
 
+    const handleConfirmDisconnect = async () => {
+        setDisconnectLoading(true);
+        try {
+            await disconnectEdificeAccount();
+            toast.success("Disconnected successfully.");
+            setEdificeStatus({ exists: false });
+            setDisconnectModalOpen(false);
+        } catch (error) {
+            toast.error("Failed to disconnect.");
+            console.error("Disconnect error:", error);
+        } finally {
+            setDisconnectLoading(false);
+        }
+    };
+
     return (
         <>
-            {loading && <CommonLoader />}
-            <div className="flex flex-col md:flex-row gap-8 justify-center items-stretch">
-                {cardsData.map((card, idx) => (
-                    <Card key={idx} className="flex-1 flex flex-col md:flex-row bg-white rounded-lg px-4">
-                        <div className="flex-shrink-0 flex items-center justify-center md:w-48">
-                            <img src={card.CoverPh} alt={card.title} className="mb-4 md:mb-0" />
-                        </div>
-                        <div className="flex flex-col justify-between flex-1 ml-0 md:ml-6">
-                            <CardHeader>
-                                <img src={card.logo} alt={card.title} className="mb-4 md:mb-0" />
-                                <CardTitle className="text-md font-bold">{card.heading}</CardTitle>
-                                <CardDescription className="text-sm">{card.desc}</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-3 mt-4">
-                                    {card.title === "edifice CMS" ? (
-                                        <Button
-                                            className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
-                                            onClick={handleCreateWebsiteClick}
-                                            disabled={loading}
-                                        >
-                                            {statusEdifice === null
-                                                ? "Loading..."
-                                                : statusEdifice === false
-                                                    ? "Create Your VCard"
-                                                    : "Login via SSO"}
-                                        </Button>
-                                    ) : (
-                                        <Button className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm">
-                                            {card.buttonLabel}
-                                        </Button>
-                                    )}
-                                    <a
-                                        href="#"
-                                        className="text-xs text-blue-600 underline mt-2 w-fit"
-                                    >
-                                        {card.linkLabel}
-                                    </a>
-                                </div>
-                            </CardContent>
-                        </div>
-                    </Card>
-                ))}
-            </div>
-            {/* <SitesListView /> */}
+            {loading ? (
+                <SitesSkeleton />
+            ) : (
+                <div className="flex flex-col md:flex-row gap-8 justify-center items-stretch">
+                    {cardsData.map((card, idx) => (
+                        <Card
+                            key={idx}
+                            className="flex-1 flex flex-col md:flex-row bg-white rounded-lg px-4"
+                        >
+                            <div className="flex-shrink-0 flex items-center justify-center md:w-48">
+                                <img src={card.CoverPh} alt={card.title} className="mb-4 md:mb-0" />
+                            </div>
+                            <div className="flex flex-col justify-between flex-1 ml-0 md:ml-6">
+                                <CardHeader>
+                                    <img src={card.logo} alt={card.title} className="mb-4 md:mb-0" />
+                                    <CardTitle className="text-md font-bold">{card.heading}</CardTitle>
+                                    <CardDescription className="text-sm">{card.desc}</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-3 mt-4">
+                                        {card.title === "edifice CMS" ? (
+                                            <>
+                                                <Button
+                                                    className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                    onClick={handleCreateWebsiteClick}
+                                                    disabled={loading}
+                                                >
+                                                    {edificeStatus === null
+                                                        ? "Loading..."
+                                                        : edificeStatus?.exists === false
+                                                            ? "Create Your VCard"
+                                                            : "Login with edifice"}
+                                                </Button>
+                                                {edificeStatus?.exists === true && (
+                                                    <Button
+                                                        className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                        onClick={() => setDisconnectModalOpen(true)}
+                                                    >
+                                                        Disconnect
+                                                    </Button>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <Button className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm">
+                                                {card.buttonLabel}
+                                            </Button>
+                                        )}
+                                        {/* Uncomment if you need the link label anchor */}
+                                        {/* <a
+                      href="#"
+                      className="text-xs text-blue-600 underline mt-2 w-fit"
+                    >
+                      {card.linkLabel}
+                    </a> */}
+                                    </div>
+                                </CardContent>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            )}
+
+            {/* Disconnect Confirmation Dialog */}
+            <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Confirm Disconnect</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to disconnect your Edifice account?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline" disabled={disconnectLoading}>
+                                Cancel
+                            </Button>
+                        </DialogClose>
+                        <Button
+                            variant="destructive"
+                            onClick={handleConfirmDisconnect}
+                            disabled={disconnectLoading}
+                        >
+                            {disconnectLoading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Disconnecting...
+                                </>
+                            ) : (
+                                "Disconnect"
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
