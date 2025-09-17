@@ -4,10 +4,10 @@ import {
     getStatesByCountry,
 } from "@/api/contact";
 import { createEmployee, getEmployeeById, updateEmployee } from "@/api/Employee";
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -19,6 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -88,6 +89,44 @@ export function DatePickerField({
     );
 }
 
+
+function AddEmployeeSkeleton() {
+    return (
+        <Card className="w-full rounded-xl shadow-sm bg-white">
+            <CardContent className="p-6 space-y-6">
+                <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+
+                <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+
+                <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+
+                <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+
+                <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+
+                <div className="flex justify-end mt-4">
+                    <Skeleton className="h-10 w-24 rounded-md" />
+                    <Skeleton className="h-10 w-24 rounded-md ml-4" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 export default function EmployeeForm({ type = "add" }: { type: string }) {
 
@@ -522,7 +561,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             ? "Update"
             : "Submit";
 
-    if (loadingStatic) return <CommonLoader />;
+    if (loadingStatic) return <AddEmployeeSkeleton />;
 
     return (
         <form className="space-y-6 py-4" onSubmit={handleSubmit} noValidate>

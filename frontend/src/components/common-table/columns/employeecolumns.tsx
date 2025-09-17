@@ -32,6 +32,7 @@ export interface Employee {
 export const getEmployeeColumns = ({
     selectedRows,
     toggleRow,
+    onTerminateSuccess,
 }: any): ColumnDef<Employee, any>[] => [
         {
             accessorKey: 'id',
@@ -168,6 +169,7 @@ export const getEmployeeColumns = ({
                     setLoading(true);
                     try {
                         await terminateEmployee(emp.id);
+                        onTerminateSuccess?.(emp.id);
                         toast.success('Employee terminated successfully!');
                     } catch (error) {
                         toast.error('Termination failed!');
