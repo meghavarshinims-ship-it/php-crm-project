@@ -11,7 +11,7 @@ export const getEdificeStatus = async (): Promise<any> => {
   return data.data;
 };
 
-export const ssoLoginEdifice = async (): Promise<any> => {
-  const { data } = await axios.post<{ data: any }>(`/edifice/sso-login`, );
+export const disconnectEdificeAccount = async (): Promise<any> => {
+  const { data } = await axios.post<{ data: any }>(`/edifice/disconnect`);
   return data.data;
 };
