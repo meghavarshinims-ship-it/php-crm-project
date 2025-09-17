@@ -359,6 +359,8 @@ Route::prefix('v1')->group(function () {
         Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
         Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
+        Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
+        Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
 
         // Languages
         //----------------------------------
