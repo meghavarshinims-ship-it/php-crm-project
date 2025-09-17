@@ -7,9 +7,46 @@ import LockIcon from "@/assets/whatsappNumber/lock.svg";
 // import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+
+function AddPhoneNumberSkeleton() {
+    return (
+        <Card className="max-w-[400px] rounded-xl p-6 space-y-4">
+            <div className="flex items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-md" />
+                <Skeleton className="h-6 w-3/5 rounded-md" />
+            </div>
+
+            <Skeleton className="h-4 w-full rounded-md" />
+            <Skeleton className="h-4 w-full rounded-md" />
+            <Skeleton className="h-4 w-4/5 rounded-md" />
+
+            <div className="flex items-center gap-3 p-4 rounded-md border border-yellow-300 bg-yellow-50">
+                <Skeleton className="h-5 w-5 rounded-full" />
+                <Skeleton className="h-4 w-full max-w-xs rounded-md" />
+            </div>
+
+            <Skeleton className="h-3 w-full rounded-md" />
+            <Skeleton className="h-3 w-5/6 rounded-md" />
+
+            <Skeleton className="h-8 w-full rounded-lg" />
+
+            <Skeleton className="h-5 w-3/6 rounded-md mt-4" />
+
+            <Skeleton className="h-12 w-full rounded-lg" />
+
+            <div className="h-4 w-1/2 mt-2" />
+
+            <div className="flex gap-3 mt-6 justify-end">
+                <Skeleton className="h-10 w-20 rounded-md" />
+                <Skeleton className="h-10 w-32 rounded-md" />
+            </div>
+        </Card>
+    );
+}
 
 const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) => {
     const [phoneNumber, setPhoneNumber] = useState("");
@@ -124,36 +161,36 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
             }}
         >
             <DialogContent className="max-w-[400px]  rounded-xl">
-                {loading && <CommonLoader />}
+                {loading ? <AddPhoneNumberSkeleton /> :
+                    (<>
+                        <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                                <div className="border border-gray-200 p-2 rounded-md w-fit shadow-xs">
+                                    <img src={LockIcon} alt="LockIcon" className="w-5 h-5" />
+                                </div>
+                            </DialogTitle>
+                            <h2 className="text-lg font-semibold">Configure Phone Number</h2>
+                            <p className="text-sm text-gray-600 mb-1">
+                                You can choose a number from the system or use a pre-existing WhatsApp number.&nbsp;
+                                <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/migrate-existing-whatsapp-numbe…" target="_blank" className="text-[#309dda] ">Learn more about using pre-existing number.</a>
+                            </p>
+                        </DialogHeader>
 
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
-                        <div className="border border-gray-200 p-2 rounded-md w-fit shadow-xs">
-                            <img src={LockIcon} alt="LockIcon" className="w-5 h-5" />
+                        <div className="rounded-md border border-[#fae0b3] bg-[#fef7ed] px-4 py-3 flex items-start justify-center gap-3">
+                            <img src={WarningIcon} alt="Warning" className="w-5 h-5" />
+                            <span className="text-[#b54708] text-sm font-semibold">
+                                Once you connect your WhatsApp here, you will no longer be able to use it on the WhatsApp mobile app
+                            </span>
                         </div>
-                    </DialogTitle>
-                    <h2 className="text-lg font-semibold">Configure Phone Number</h2>
-                    <p className="text-sm text-gray-600 mb-1">
-                        You can choose a number from the system or use a pre-existing WhatsApp number.&nbsp;
-                        <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/migrate-existing-whatsapp-numbe…" target="_blank" className="text-[#309dda] ">Learn more about using pre-existing number.</a>
-                    </p>
-                </DialogHeader>
 
-                <div className="rounded-md border border-[#fae0b3] bg-[#fef7ed] px-4 py-3 flex items-start justify-center gap-3">
-                    <img src={WarningIcon} alt="Warning" className="w-5 h-5" />
-                    <span className="text-[#b54708] text-sm font-semibold">
-                        Once you connect your WhatsApp here, you will no longer be able to use it on the WhatsApp mobile app
-                    </span>
-                </div>
+                        <div className="">
+                            <p className="text-gray-600 text-sm ">
+                                Your display name should match your business name and adhere to WhatsApp Business display name guidelines.
+                                <a href="https://www.facebook.com/business/help/757569725593362" target="_blank" className="text-[#309dda]  ml-1">Learn more about display name guidelines</a>
+                            </p>
+                        </div>
 
-                <div className="">
-                    <p className="text-gray-600 text-sm ">
-                        Your display name should match your business name and adhere to WhatsApp Business display name guidelines.
-                        <a href="https://www.facebook.com/business/help/757569725593362" target="_blank" className="text-[#309dda]  ml-1">Learn more about display name guidelines</a>
-                    </p>
-                </div>
-
-                {/* <input
+                        {/* <input
                     type="text"
                     placeholder="Business display name"
                     value={displayName}
@@ -161,42 +198,44 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                     className="w-full border rounded-lg px-3 py-2 text-sm font-semibold"
                     maxLength={40}
                 /> */}
-                <label className="text-gray-700 text-sm font-semibold border border-gray-300 rounded-lg px-3 py-2 block">
-                    SkAD IT SOLUTIONS LLC
-                </label>
+                        <label className="text-gray-700 text-sm font-semibold border border-gray-300 rounded-lg px-3 py-2 block">
+                            SkAD IT SOLUTIONS LLC
+                        </label>
 
-                <label className=" text-gray-700 text-sm font-semibold">
-                    Add your own phone number
-                </label>
-                <div className="flex items-center gap-2 relative">
-                    <PhoneInput
-                        country="us"
-                        value={phoneNumber}
-                        onChange={setPhoneNumber}
-                        inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
-                        dropdownClass="z-50"
-                        enableAreaCodes={true}
-                        disableDropdown={false}
-                        enableSearch={true}
-                        masks={{ us: '(...) ...-....' }}
-                    />
-                </div>
+                        <label className=" text-gray-700 text-sm font-semibold">
+                            Add your own phone number
+                        </label>
+                        <div className="flex items-center gap-2 relative">
+                            <PhoneInput
+                                country="us"
+                                value={phoneNumber}
+                                onChange={setPhoneNumber}
+                                inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
+                                dropdownClass="z-50"
+                                enableAreaCodes={true}
+                                disableDropdown={false}
+                                enableSearch={true}
+                                masks={{ us: '(...) ...-....' }}
+                            />
+                        </div>
 
-                {error && <p className="text-red-600 text-xs mt-1 ml-2">{error}</p>}
+                        {error && <p className="text-red-600 text-xs mt-1 ml-2">{error}</p>}
 
-                <DialogFooter className="mt-6 flex gap-2">
-                    <DialogClose asChild>
-                        <Button variant="outline" onClick={() => setOpen(false)}>
-                            Cancel
-                        </Button>
-                    </DialogClose>
-                    <Button
-                        className="bg-[#2970FF] text-white px-6 py-2 rounded-lg font-semibold"
-                        onClick={handleVerify}
-                    >
-                        Proceed to verify
-                    </Button>
-                </DialogFooter>
+                        <DialogFooter className="mt-6 flex gap-2">
+                            <DialogClose asChild>
+                                <Button variant="outline" onClick={() => setOpen(false)}>
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button
+                                className="bg-[#2970FF] text-white px-6 py-2 rounded-lg font-semibold"
+                                onClick={handleVerify}
+                            >
+                                Proceed to verify
+                            </Button>
+                        </DialogFooter>
+                    </>)}
+
             </DialogContent>
         </Dialog>
     );
