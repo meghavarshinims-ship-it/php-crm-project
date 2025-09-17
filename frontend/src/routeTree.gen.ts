@@ -63,6 +63,8 @@ import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
+import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
+import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
@@ -406,6 +408,20 @@ const IdentifierAuthenticatedCalendarIdIndexRoute =
   IdentifierAuthenticatedCalendarIdIndexImport.update({
     id: '/calendar/$id/',
     path: '/calendar/$id/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunitiesEditPipelineRoute =
+  IdentifierAuthenticatedOpportunitiesEditPipelineImport.update({
+    id: '/opportunities/edit/pipeline',
+    path: '/opportunities/edit/pipeline',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunitiesEditOpportunityRoute =
+  IdentifierAuthenticatedOpportunitiesEditOpportunityImport.update({
+    id: '/opportunities/edit/opportunity',
+    path: '/opportunities/edit/opportunity',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -833,6 +849,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/opportunities/edit/opportunity': {
+      id: '/$identifier/_authenticated/opportunities/edit/opportunity'
+      path: '/opportunities/edit/opportunity'
+      fullPath: '/$identifier/opportunities/edit/opportunity'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/edit/pipeline': {
+      id: '/$identifier/_authenticated/opportunities/edit/pipeline'
+      path: '/opportunities/edit/pipeline'
+      fullPath: '/$identifier/opportunities/edit/pipeline'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/calendar/$id/': {
       id: '/$identifier/_authenticated/calendar/$id/'
       path: '/calendar/$id'
@@ -899,6 +929,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   IdentifierAuthenticatedOpportunitiesAddOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -955,6 +987,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedOpportunitiesAddOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesAddPipelineRoute:
       IdentifierAuthenticatedOpportunitiesAddPipelineRoute,
+    IdentifierAuthenticatedOpportunitiesEditOpportunityRoute:
+      IdentifierAuthenticatedOpportunitiesEditOpportunityRoute,
+    IdentifierAuthenticatedOpportunitiesEditPipelineRoute:
+      IdentifierAuthenticatedOpportunitiesEditPipelineRoute,
     IdentifierAuthenticatedCalendarIdIndexRoute:
       IdentifierAuthenticatedCalendarIdIndexRoute,
   }
@@ -1098,6 +1134,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1152,6 +1190,8 @@ export interface FileRoutesByTo {
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1212,6 +1252,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1271,6 +1313,8 @@ export interface FileRouteTypes {
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
+    | '/$identifier/opportunities/edit/opportunity'
+    | '/$identifier/opportunities/edit/pipeline'
     | '/$identifier/calendar/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1324,6 +1368,8 @@ export interface FileRouteTypes {
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
+    | '/$identifier/opportunities/edit/opportunity'
+    | '/$identifier/opportunities/edit/pipeline'
     | '/$identifier/calendar/$id'
   id:
     | '__root__'
@@ -1382,6 +1428,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/employees/edit/$employeeId'
     | '/$identifier/_authenticated/opportunities/add/opportunity'
     | '/$identifier/_authenticated/opportunities/add/pipeline'
+    | '/$identifier/_authenticated/opportunities/edit/opportunity'
+    | '/$identifier/_authenticated/opportunities/edit/pipeline'
     | '/$identifier/_authenticated/calendar/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -1475,6 +1523,8 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/employees/edit/$employeeId",
         "/$identifier/_authenticated/opportunities/add/opportunity",
         "/$identifier/_authenticated/opportunities/add/pipeline",
+        "/$identifier/_authenticated/opportunities/edit/opportunity",
+        "/$identifier/_authenticated/opportunities/edit/pipeline",
         "/$identifier/_authenticated/calendar/$id/"
       ]
     },
@@ -1697,6 +1747,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/opportunities/add/pipeline": {
       "filePath": "$identifier/_authenticated/opportunities/add/pipeline.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/edit/opportunity": {
+      "filePath": "$identifier/_authenticated/opportunities/edit/opportunity.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/edit/pipeline": {
+      "filePath": "$identifier/_authenticated/opportunities/edit/pipeline.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar/$id/": {

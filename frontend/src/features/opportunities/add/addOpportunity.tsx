@@ -19,6 +19,7 @@ import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { CustomPhoneInput } from "../components/OpportunitiesTable/AddOpportunityDialog"
 
 type Pipeline = {
     id: number
@@ -528,7 +529,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                     </p>
                                 )}
                             </div>
-                            <div className="space-y-2">
+                            {/* <div className="space-y-2">
                                 <Label>Primary Phone No</Label>
                                 <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
                                     <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
@@ -561,7 +562,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                         {errors.phone_no}
                                     </p>
                                 )}
-                            </div>
+                            </div> */}
+                            <CustomPhoneInput
+                                label="Primary Phone No"
+                                placeholder="Enter Primary Phone No"
+                                value={formData.phone_no}
+                                onChange={handlePhoneChange}
+                                onCountryCodeChange={(code: string) => setFormData((prev) => ({ ...prev, phone_country_code: code }))}
+                                error={errors.phone_no}
+                            />
                         </div>
                     </section>
 
@@ -848,7 +857,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     }} >
                         Cancel
                     </Button>
-                    <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)]"
+                    <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                         onClick={handleSubmit}>
                         Create
                     </Button>

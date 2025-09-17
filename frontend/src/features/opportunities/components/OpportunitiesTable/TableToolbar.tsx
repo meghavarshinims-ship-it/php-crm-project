@@ -15,7 +15,7 @@ import ExportImportDialog from "../../dialogs/ExportImportDialog"
 import { useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
-import { toast } from "sonner"
+// import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
@@ -70,7 +70,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                                 onChange={(e) => setSearchPipelines(e.target.value)}
                                 onKeyDown={e => {
                                     if (e.key === "Enter") {
-                                        if (searchPipelines.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
+                                        // if (searchPipelines.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
                                         setSearchedValue({ name: searchPipelines });
                                     }
                                 }}
@@ -103,7 +103,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                                 onChange={(e) => setSearchOpportunities(e.target.value)}
                                 onKeyDown={e => {
                                     if (e.key === "Enter") {
-                                        if (searchOpportunities.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
+                                        // if (searchOpportunities.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
                                         setSearchedValue({ "opportunity_name": searchOpportunities });
                                     }
                                 }}

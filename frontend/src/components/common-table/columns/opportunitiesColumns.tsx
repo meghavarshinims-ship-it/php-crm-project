@@ -3,10 +3,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { Trash2 } from 'lucide-react'
-import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 import { useState } from 'react'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+// import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 
 const fallBackColorClasses = [
     'bg-[#7474CF] text-white',
@@ -262,7 +264,7 @@ export const getPipelineColumns = ({
                     <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                     />
                     <div
                         className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1"
@@ -281,7 +283,7 @@ export const getPipelineColumns = ({
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
                             onClick={(e) => { e.stopPropagation(); toggleRow(e, pipeline) }}
-                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />
@@ -319,17 +321,24 @@ export const getPipelineColumns = ({
                     setSelectedPipelineToDelete(pipeline);
                     setIsDeleteDialogOpen(true);
                 };
+                const navigate = useNavigate();
+                const { identifier } = useParams({ strict: false })
+                const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
 
                 return (
                     <div className='flex items-center gap-4'>
-                        <AddPipelineDialog
+                        {/* <AddPipelineDialog
                             isEdit={true}
                             editData={pipeline}
                             trigger={
                                 <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' />
                             }
                             refreshData={refreshData}
-                        />
+                        /> */}
+                        <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
+                            setSelectedPipeline(pipeline)
+                            navigate({to: `/${identifier}/opportunities/edit/pipeline`});
+                        }} />
                         <Trash2
                             className='cursor-pointer w-5 h-5 text-black hover:text-red-600 transition-colors'
                             onClick={openDeleteDialog}

@@ -5,6 +5,7 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import { useParams } from '@tanstack/react-router'
 import AddContact from './addNewContact'
 
+
 function Index(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
 

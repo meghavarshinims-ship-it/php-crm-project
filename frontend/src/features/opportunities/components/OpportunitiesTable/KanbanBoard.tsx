@@ -12,7 +12,7 @@ import { Mail, PhoneIcon } from "lucide-react"
 import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
-import { useParams, useRouter } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
@@ -42,8 +42,8 @@ type Column = {
     }
 }
 
-function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDialog: any }) {
-    const router = useRouter();
+function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEditDialog: any }) {
+    const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const colorClasses = [
         'bg-[#027A48] text-white',
@@ -55,8 +55,8 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
             draggable
             onClick={(e) => {
                 e.stopPropagation()
-                router.history.replace(`/${identifier}/opportunities?id=${deal.id}&contact_id=${deal.contact_id}`);
-                setOpenEditDialog(true)
+                navigate({to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}`});
+                // setOpenEditDialog(true)
             }}
             onDragStart={(e) => {
                 e.dataTransfer.setData("dealId", deal.id)

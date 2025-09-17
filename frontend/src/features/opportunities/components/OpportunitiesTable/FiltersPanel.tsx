@@ -90,7 +90,6 @@ function MultiSelect({
             onChange([...selected, val])
         }
     }
-    debugger
     return (
         <div className="space-y-1">
             <label className="text-sm font-medium">{label}</label>
