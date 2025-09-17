@@ -23,29 +23,22 @@ class EdificeController extends Controller
             $user = auth()->user();
             $company = Company::first();
 
-            if (!$company) {
-                return apiResponse(401, 'Company Detail Not Found', []);
+            if (!$user) {
+                return apiResponse(401, 'User Detail Not Found', []);
             }
-            if ($company->name == null) {
-                return apiResponse(401, 'Company Name Not Found', []);
+            if ($user->first_name == null && $user->last_name == null) {
+                return apiResponse(401, 'User First Name and Last Name Not Found', []);
             }
-            if ($company->email == null) {
-                return apiResponse(401, 'Company Email Not Found', []);
+            if ($user->work_email == null) {
+                return apiResponse(401, 'User Work Email Not Found', []);
             }
-            if ($company->country_code == null) {
-                return apiResponse(401, 'Company Country Code Not Found', []);
-            }
-            if ($company->phone == null) {
-                return apiResponse(401, 'Company Phone Not Found', []);
+            // if ($user->country_code == null) {
+            //     return apiResponse(401, 'User Country Code Not Found', []);
+            // }
+            if ($user->mobile_no == null) {
+                return apiResponse(401, 'User Mobile No Not Found', []);
             }
 
-            //Check if account already exists
-            // if (Integration::isEdificeAccountCreated()) {
-            //     return apiResponse(409, 'Edifice account already exists', [
-            //         'status' => Integration::getEdificeAccountStatus(),
-            //         'credentials' => Integration::getEdificeCredentials()
-            //     ]);
-            // }
 
             // Check if account already exists
             $currentStatus = \App\Models\Tenant\Integration::getEdificeAccountStatus();
@@ -71,10 +64,10 @@ class EdificeController extends Controller
             // Prepare payload for Edifice API
             $payload = [
                 'companyName' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'countryCode' => $company->country_code ?? '91',
-                'phone' => $company->phone,
+                'name' => $user->first_name.' '.$user->last_name,
+                'email' => $user->work_email,
+                'countryCode' => '91',
+                'phone' => $user->mobile_no,
                 'password' => 'Test@123',
                 'submit' => 'ApiSignup'
             ];
@@ -90,7 +83,7 @@ class EdificeController extends Controller
             // ];
 
             Log::info('Creating Edifice account', [
-                'email' => $company->email,
+                'email' => $user->work_email,
                 'company_name' => $company->name
             ]);
 
@@ -124,11 +117,11 @@ class EdificeController extends Controller
 
             // Save credentials in integrations table
             $credentials = [
-                'company_name' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'country_code' => $company->country_code,
-                'phone' => $company->phone,
+                'companyName' => $company->name,
+                'name' => $user->first_name.' '.$user->last_name,
+                'email' => $user->work_email,
+                'countryCode' => '91',
+                'phone' => $user->mobile_no,
                 'account_status' => 'created',
                 'external_id' => $edificeResponse['u_id'] ?? 0,
                 'created_at' => now()->toISOString(),
@@ -138,7 +131,7 @@ class EdificeController extends Controller
             Integration::setEdificeCredentials($credentials);
 
             Log::info('Edifice account created successfully', [
-                'email' => $company->email,
+                'email' => $user->work_email,
                 'external_id' => $edificeResponse['u_id'] ?? null
             ]);
 

@@ -529,6 +529,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
             Route::post('/disconnect', [App\Http\Controllers\Api\EdificeController::class, 'disconnect']);
         });
+        //linkhive integration
+        Route::prefix('linkhive')->group(function () {
+            Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
+            Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
+            Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
+        });
     });
 });
 

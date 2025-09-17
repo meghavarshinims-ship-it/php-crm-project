@@ -7,158 +7,141 @@ use App\Models\Tenant\Company;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
-class EdificeController extends Controller
+class LinkHiveController extends Controller
 {
-    const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
-    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/sso/index.php';
-    // live url : https://beta.edificecms.com/ajax/ajax-auth.php
+    const LINKHIVE_AUTH_URL = 'https://demo.linqhive.com/api/user/register';
+    const LINKHIVE_DASHBOARD_URL = 'https://demo.linqhive.com/sso';
+    // live url : https://user.linqhive.com/api/register
 
     /**
-     * Create Edifice account
+     * Create LinkHive account
      */
     public function createAccount()
     {
         try {
-            // Get logged in user
+            
             $user = auth()->user();
-            $company = Company::first();
+             
 
-            if (!$company) {
-                return apiResponse(401, 'Company Detail Not Found', []);
+            if (!$user) {
+                return apiResponse(401, 'User Not Found', []);
             }
-            if ($company->name == null) {
-                return apiResponse(401, 'Company Name Not Found', []);
+            if ($user->first_name == null && $user->last_name == null) {
+                return apiResponse(401, 'User First Name and Last Name Not Found', []);
             }
-            if ($company->email == null) {
-                return apiResponse(401, 'Company Email Not Found', []);
+            
+            if ($user->work_email == null) {
+                return apiResponse(401, 'User Work Email Not Found', []);
             }
-            if ($company->country_code == null) {
-                return apiResponse(401, 'Company Country Code Not Found', []);
-            }
-            if ($company->phone == null) {
-                return apiResponse(401, 'Company Phone Not Found', []);
-            }
-
-            //Check if account already exists
-            // if (Integration::isEdificeAccountCreated()) {
-            //     return apiResponse(409, 'Edifice account already exists', [
-            //         'status' => Integration::getEdificeAccountStatus(),
-            //         'credentials' => Integration::getEdificeCredentials()
-            //     ]);
-            // }
+            
 
             // Check if account already exists
-            $currentStatus = \App\Models\Tenant\Integration::getEdificeAccountStatus();
+            $currentStatus = \App\Models\Tenant\Integration::getLinkHiveAccountStatus();
 
             if ($currentStatus === 'created') {
-                $credentials = \App\Models\Tenant\Integration::getEdificeCredentials();
-                return apiResponse(409, 'Edifice account already exists', [
+                $credentials = \App\Models\Tenant\Integration::getLinkHiveCredentials();
+                return apiResponse(409, 'LinkHive account already exists', [
                     'status' => $currentStatus,
                     'credentials' => $credentials,
-                    'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
+                    'sso_url' => self::LINKHIVE_DASHBOARD_URL.'?id='.$credentials['external_id'] ?? null
                 ]);
             }
 
             // If status is 'disconnected', just update to 'created' and return success
             if ($currentStatus === 'disconnected') {
-                \App\Models\Tenant\Integration::setValue(\App\Models\Tenant\Integration::PROVIDER_EDIFICE, 'account_status', 'created');
-                return apiResponse(200, 'Edifice account reconnected successfully', [
+                \App\Models\Tenant\Integration::setValue(\App\Models\Tenant\Integration::PROVIDER_LINKHIVE, 'account_status', 'created');
+                $credentials = \App\Models\Tenant\Integration::getLinkHiveCredentials();
+                return apiResponse(200, 'LinkHive account reconnected successfully', [
                     'status' => 'created',
-                    'credentials' => \App\Models\Tenant\Integration::getEdificeCredentials()
+                    'credentials' => $credentials,
+                    'sso_url' => self::LINKHIVE_DASHBOARD_URL.'?id='.$credentials['external_id'] ?? null
                 ]);
             }
+
             
-            // Prepare payload for Edifice API
+            
+            // Prepare payload for LinkHive API
             $payload = [
-                'companyName' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'countryCode' => $company->country_code ?? '91',
-                'phone' => $company->phone,
-                'password' => 'Test@123',
-                'submit' => 'ApiSignup'
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'email' => $user->work_email,
+                'password' => 'Test@123'
             ];
 
             // $payload = [
-            //     'companyName' => 'test',
-            //     'name' => 'test',
-            //     'email' => 'vest5532@gmail.com',
-            //     'countryCode' => '91',
-            //     'phone' => '2353367890',
-            //     'password' => 'Test@123',
-            //     'submit' => 'ApiSignup'
+            //     'first_name' => 'John',
+            //     'last_name' => 'Die',
+            //     'email' => 'johndie5@gmail.com',
+            //     'password' => 'Test@123'
             // ];
 
-            Log::info('Creating Edifice account', [
-                'email' => $company->email,
-                'company_name' => $company->name
+            Log::info('Creating LinkHive account', [
+                'email' => $user->work_email
             ]);
 
             // Set initial status as pending
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'pending');
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'pending');
 
-            // Make API call to Edifice
-            $response = Http::asForm()->post(self::EDIFICE_AUTH_URL, $payload);
+            // Make API call to LinkHive
+            $response = Http::asForm()->post(self::LINKHIVE_AUTH_URL, $payload);
 
             if (!$response->successful()) {
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $response->body());
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $response->body());
 
-                return apiResponse(400, 'Failed to create Edifice account', [
+                return apiResponse(400, 'Failed to create LinkHive account', [
                     'error' => $response->body()
                 ]);
             }
 
-            $edificeResponse = $response->json();
+            $linkHiveResponse = $response->json();
 
-            // Check Edifice response for error
-            if (isset($edificeResponse['Error']) && $edificeResponse['Error'] === true) {
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $edificeResponse['Msg'] ?? 'Unknown error');
-                
-                return apiResponse(400, 'Failed to create Edifice account', [
-                    'error' => $edificeResponse['Msg'] ?? 'Unknown error',
-                    'edifice_response' => $edificeResponse
+            // Check LinkHive response for error
+            if (isset($linkHiveResponse['Error']) && $linkHiveResponse['Error'] === true) {
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $linkHiveResponse['message'] ?? 'Unknown error');
+
+                return apiResponse(400, 'Failed to create LinkHive account', [
+                    'error' => $linkHiveResponse['message'] ?? 'Unknown error',
+                    'link_hive_response' => $linkHiveResponse
                 ]);
             }
 
             // Save credentials in integrations table
             $credentials = [
-                'company_name' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'country_code' => $company->country_code,
-                'phone' => $company->phone,
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'email' => $user->work_email,
                 'account_status' => 'created',
-                'external_id' => $edificeResponse['u_id'] ?? 0,
+                'external_id' => $linkHiveResponse['user_id'] ?? 0,
                 'created_at' => now()->toISOString(),
-                'edifice_response' => json_encode($edificeResponse),
+                'link_hive_response' => json_encode($linkHiveResponse),
             ];
 
-            Integration::setEdificeCredentials($credentials);
+            Integration::setLinkHiveCredentials($credentials);
 
-            Log::info('Edifice account created successfully', [
-                'email' => $company->email,
-                'external_id' => $edificeResponse['u_id'] ?? null
+            Log::info('LinkHive account created successfully', [
+                'email' => $user->work_email,
+                'external_id' => $linkHiveResponse['user_id'] ?? null
             ]);
 
-            return apiResponse(201, 'Edifice account created successfully', [
+            return apiResponse(201, 'LinkHive account created successfully', [
                 'status' => 'created',
-                'external_id' => $edificeResponse['u_id'] ?? null,
-                'edifice_response' => $edificeResponse,
-                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$edificeResponse['u_id'] ?? null
+                'external_id' => $linkHiveResponse['user_id'] ?? null,
+                'link_hive_response' => $linkHiveResponse,
+                'sso_url' => self::LINKHIVE_DASHBOARD_URL.'?id='.$linkHiveResponse['user_id'] ?? null
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to create Edifice account', [
+            Log::error('Failed to create LinkHive account', [
                 'error' => $e->getMessage(),
                 'email' => $company->email ?? null,
             ]);
 
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $e->getMessage());
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $e->getMessage());
 
-            return apiResponse(500, 'Failed to create Edifice account', [
+            return apiResponse(500, 'Failed to create LinkHive account', [
                 'error' => $e->getMessage(),
             ]);
         }
@@ -171,24 +154,24 @@ class EdificeController extends Controller
     {
         try {
             // Check if account exists
-            $exists = Integration::isEdificeAccountCreated();
+            $exists = Integration::isLinkHiveAccountCreated();
             
             if (!$exists) {
-                return apiResponse(200, 'Edifice account does not exist', [
+                return apiResponse(200, 'LinkHive account does not exist', [
                     'exists' => false,
                     'status' => null,
                     'data' => null
                 ]);
             }
 
-            $status = Integration::getEdificeAccountStatus();
-            $credentials = Integration::getEdificeCredentials();
+            $status = Integration::getLinkHiveAccountStatus();
+            $credentials = Integration::getLinkHiveCredentials();
 
-            return apiResponse(200, 'Edifice account status retrieved', [
+            return apiResponse(200, 'LinkHive account status retrieved', [
                 'exists' => true,
                 'status' => $status,
                 'data' => $credentials,
-                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
+                'sso_url' => self::LINKHIVE_DASHBOARD_URL.'?id='.$credentials['external_id'] ?? null
             ]);
         } catch (\Exception $e) {
             return apiResponse(500, 'Internal server error', [
@@ -197,40 +180,40 @@ class EdificeController extends Controller
         }
     }
     /**
-     * Disconnect Edifice account
+     * Disconnect LinkHive account
      */
     public function disconnect()
     {
         try {
             // Check if account exists
-            if (!Integration::isEdificeAccountCreated()) {
-                return apiResponse(404, 'No Edifice account found to disconnect', [
+            if (!Integration::isLinkHiveAccountCreated()) {
+                return apiResponse(404, 'No LinkHive account found to disconnect', [
                     'exists' => false
                 ]);
             }
 
-            Log::info('Disconnecting Edifice account');
+            Log::info('Disconnecting LinkHive account');
 
             // Update status to disconnected
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'disconnected');
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'disconnected_at', now()->toISOString());
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'disconnected');
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'disconnected_at', now()->toISOString());
 
             // Optionally, you can also clear some credentials but keep the record for history
-            // Integration::setValue(Integration::PROVIDER_EDIFICE, 'external_id', null);
+            // Integration::setValue(Integration::PROVIDER_LINKHIVE, 'external_id', null);
 
-            Log::info('Edifice account disconnected successfully');
+            Log::info('LinkHive account disconnected successfully');
 
-            return apiResponse(200, 'Edifice account disconnected successfully', [
+            return apiResponse(200, 'LinkHive account disconnected successfully', [
                 'status' => 'disconnected',
                 'disconnected_at' => now()->toISOString()
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to disconnect Edifice account', [
+            Log::error('Failed to disconnect LinkHive account', [
                 'error' => $e->getMessage()
             ]);
 
-            return apiResponse(500, 'Failed to disconnect Edifice account', [
+            return apiResponse(500, 'Failed to disconnect LinkHive account', [
                 'error' => $e->getMessage()
             ]);
         }
