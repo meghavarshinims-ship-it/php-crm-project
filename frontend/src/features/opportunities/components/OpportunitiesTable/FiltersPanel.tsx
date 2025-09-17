@@ -67,7 +67,7 @@ const getDefinedValues = (option: any) => {
         return option.name
     } else if (typeof option === "object" && option.username) {
         return option.username
-    }else if (typeof option === "object" && option.status) {
+    } else if (typeof option === "object" && option.status) {
         return option.status
     }
 }
@@ -95,7 +95,7 @@ function MultiSelect({
             <label className="text-sm font-medium">{label}</label>
             <Popover>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between text-muted-foreground">
+                    <Button variant="outline" className="w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)]">
                         {selected.length > 0 ? selected.join(", ") : `Select ${label}`}
                     </Button>
                 </PopoverTrigger>
@@ -107,28 +107,26 @@ function MultiSelect({
                             <CommandGroup>
                                 {options.map((option: any) => {
                                     const value = typeof option === "string" ? option : option.id;
-                                return (
-                                    <CommandItem
-                                        key={value}
-                                        value={value}
-                                        onSelect={() => toggleOption(value)}
-                                        className="cursor-pointer"
-                                    >
-                                        <div
-                                            className={cn(
-                                                "mr-2 flex h-4 w-4 items-center justify-center rounded border border-gray-400",
-                                                selected.includes(value)
-                                                    ? "bg-primary text-primary-foreground"
-                                                    : "bg-white"
-                                            )}
+                                    return (
+                                        <CommandItem
+                                            key={value}
+                                            value={value}
+                                            onSelect={() => toggleOption(value)}
+                                            className={cn("cursor-pointer text-black hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-color)]", selected.includes(value) && "text-[var(--crm-btn-color)]")}
                                         >
-                                            {selected.includes(value) && (
-                                                <Check className="h-3 w-3" />
-                                            )}
-                                        </div>
-                                        {getDefinedValues(option)}
-                                    </CommandItem>
-                                )})}
+                                            <div
+                                                className={cn(
+                                                    "mr-2 flex h-4 w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
+                                                )}
+                                            >
+                                                {selected.includes(value) && (
+                                                    <Check className="scale-125 bg-white rounded-sm border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]" />
+                                                )}
+                                            </div>
+                                            {getDefinedValues(option)}
+                                        </CommandItem>
+                                    )
+                                })}
                             </CommandGroup>
                         </CommandList>
                     </Command>
@@ -170,10 +168,10 @@ export function FiltersPanel({ type, data }: any) {
                 variant="outline"
                 size="icon"
                 className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""
-                    } px-4 border-black border-1`}
+                    } px-4 border-gray-300 border-1`}
                 onClick={() => setIsOpen(true)}
             >
-                <ListFilter className="w-[24px] h-[24px] text-muted-foreground" />
+                <ListFilter className="w-[24px] h-[24px] text-black" />
                 {type === "grid" && <span>Filters</span>}
             </Button>
 
@@ -205,6 +203,7 @@ export function FiltersPanel({ type, data }: any) {
                             new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
                         ) as string[]
 
+
                         return (
                             <MultiSelect
                                 key={label}
@@ -221,10 +220,10 @@ export function FiltersPanel({ type, data }: any) {
 
                 {/* Footer */}
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setSelectedFilters({})} className="px-8 py-6">
+                    <Button variant="outline" onClick={() => setSelectedFilters({})} className="w-[155px] h-[48px]">
                         Reset
                     </Button>
-                    <Button onClick={()=>{handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false)}} disabled={Object.keys(selectedFilters).length === 0} className="px-8 py-6">Apply</Button>
+                    <Button onClick={() => { handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false) }} disabled={Object.keys(selectedFilters).length === 0} className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Apply</Button>
                 </div>
             </div>
         </>
