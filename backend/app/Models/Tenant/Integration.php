@@ -104,7 +104,7 @@ class Integration extends Model
     {
         return self::where('provider', self::PROVIDER_EDIFICE)
                   ->where('key', 'account_status')
-                  ->where('value', 'created')
+                  ->whereIn('value', ['created', 'disconnected'])
                   ->exists();
     }
 
