@@ -20,8 +20,26 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-        return Employee::with(["calendar","language",'role','country','city','state']) // Add other relations as needed
-            ->orderBy('id', 'desc')
+        $query = Employee::with(["calendar","language",'role','country','city','state']);
+
+        // Search by name or email
+        if ($search = $request->get('q')) {
+            
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                ->orWhere('last_name', 'LIKE', "%{$search}%")
+                ->orWhere('personal_email', 'LIKE', "%{$search}%")
+                ->orWhere('work_email', 'LIKE', "%{$search}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            });
+        }
+
+        // Filter by is_active
+        if (!is_null($request->get('is_active'))) {
+            $query->where('is_active', $request->get('is_active'));
+        }
+
+        return $query->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 
@@ -148,18 +166,18 @@ class EmployeeService
     /**
      * Search employees by name or email.
     */
-    public function searchEmployees(Request $request)
-    {
-        $query = $request->get('q', '');
+    // public function searchEmployees(Request $request)
+    // {
+    //     $query = $request->get('q', '');
 
-        return Employee::with(['role', 'city', 'state', 'country'])
-            ->where(function ($q) use ($query) {
-                $q->where('first_name', 'LIKE', "%{$query}%")
-                ->orWhere('last_name', 'LIKE', "%{$query}%")
-                ->orWhere('personal_email', 'LIKE', "%{$query}%")
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
-            })
-            ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
-    }
+    //     return Employee::with(['role', 'city', 'state', 'country'])
+    //         ->where(function ($q) use ($query) {
+    //             $q->where('first_name', 'LIKE', "%{$query}%")
+    //             ->orWhere('last_name', 'LIKE', "%{$query}%")
+    //             ->orWhere('personal_email', 'LIKE', "%{$query}%")
+    //             ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
+    //         })
+    //         ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
+    // }
 
 }
