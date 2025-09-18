@@ -11,7 +11,7 @@ import edificeCover from "@/assets/sites/edificecover.svg";
 import LinqhiveCover from "@/assets/sites/linqhivecover.svg";
 import edifice from "@/assets/sites/edifice.svg";
 import Linqhive from "@/assets/sites/linqhive.svg";
-import { createEdificeAccount, disconnectEdificeAccount, getEdificeStatus } from "@/api/sites";
+import { createEdificeAccount, createLinqhiveAccount, disconnectEdificeAccount, disconnectLinqhiveAccount, getEdificeStatus, getLinqhiveStatus } from "@/api/sites";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AxiosError } from "axios";
@@ -79,6 +79,11 @@ function SitesView() {
     const [edificeStatus, setEdificeStatus] = useState<any | null>(null);
     const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
+    const [linqhiveStatus, setLinqhiveStatus] = useState<any | null>(null);
+    const [linqhiveLoading, setLinqhiveLoading] = useState(false);
+    const [disconnectLinqhiveModalOpen, setDisconnectLinqhiveModalOpen] = useState(false);
+    const [disconnectLinqhiveLoading, setDisconnectLinqhiveLoading] = useState(false);
+
 
     useEffect(() => {
         const checkStatus = async () => {
@@ -94,20 +99,32 @@ function SitesView() {
         checkStatus();
     }, []);
 
+    useEffect(() => {
+        const checkLinqhiveStatus = async () => {
+            try {
+                const statusRes = await getLinqhiveStatus();
+                setLinqhiveStatus(statusRes);
+                console.log("Linqhive Status:", statusRes);
+            } catch (error) {
+                console.error("Error checking Linqhive status:", error);
+            }
+        };
+        checkLinqhiveStatus();
+    }, []);
     const handleCreateWebsiteClick = async () => {
         if (loading) return;
         setLoading(true);
         try {
-            if (edificeStatus?.exists === false) {
+            if (edificeStatus?.exists === false || edificeStatus?.status === "disconnected") {
                 const createRes = await createEdificeAccount();
                 toast.success("Edifice account created successfully!");
                 console.log(createRes, "createRes");
 
                 const newStatus = await getEdificeStatus();
                 setEdificeStatus(newStatus);
-            } else if (edificeStatus?.exists === true) {
+            } else if (edificeStatus?.exists === true && edificeStatus?.status !== "disconnected") {
                 const refreshedStatus = await getEdificeStatus();
-                if (refreshedStatus?.exists === true && refreshedStatus.sso_url) {
+                if (refreshedStatus?.sso_url) {
                     window.open(refreshedStatus.sso_url, "_blank", "noopener,noreferrer");
                     return;
                 } else {
@@ -153,6 +170,62 @@ function SitesView() {
         }
     };
 
+    const handleCreateLinqhiveClick = async () => {
+        if (linqhiveLoading) return;
+        setLinqhiveLoading(true);
+        try {
+            if (linqhiveStatus?.exists === false || linqhiveStatus?.status === "disconnected") {
+                await createLinqhiveAccount();
+                toast.success("Linqhive account created successfully!");
+                const newStatus = await getLinqhiveStatus();
+                setLinqhiveStatus(newStatus);
+            } else if (linqhiveStatus?.exists === true && linqhiveStatus?.status !== "disconnected") {
+                if (linqhiveStatus?.sso_url) {
+                    window.open(linqhiveStatus.sso_url, "_blank", "noopener,noreferrer");
+                    return;
+                } else {
+                    toast.error("SSO URL not available.");
+                }
+            } else {
+                toast.error("Unexpected response from Linqhive status API");
+            }
+        } catch (err: any) {
+            const error = err as AxiosError<any>;
+            const message = error.response?.data?.message || "Failed to process request.";
+            const fieldErrors = error.response?.data?.errors;
+            if (fieldErrors && typeof fieldErrors === "object") {
+                const messages = Object.values(fieldErrors)
+                    .flat()
+                    .filter((msg): msg is string => typeof msg === "string");
+                if (messages.length > 0) {
+                    messages.forEach((msg) => toast.error(msg, { duration: 4000 }));
+                } else {
+                    toast.error(message, { duration: 4000 });
+                }
+            } else {
+                toast.error(message, { duration: 4000 });
+            }
+            console.error("Error calling Linqhive APIs:", error);
+        } finally {
+            setLinqhiveLoading(false);
+        }
+    };
+
+    const handleConfirmDisconnectLinqhive = async () => {
+        setDisconnectLinqhiveLoading(true);
+        try {
+            await disconnectLinqhiveAccount();
+            toast.success("Disconnected from Linqhive successfully.");
+            setLinqhiveStatus({ exists: false });
+            setDisconnectLinqhiveModalOpen(false);
+        } catch (error) {
+            toast.error("Failed to disconnect Linqhive.");
+            console.error("Linqhive Disconnect error:", error);
+        } finally {
+            setDisconnectLinqhiveLoading(false);
+        }
+    };
+
     return (
         <>
             {loading ? (
@@ -174,8 +247,8 @@ function SitesView() {
                                     <CardDescription className="text-sm">{card.desc}</CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="flex flex-col gap-3 mt-4">
-                                        {card.title === "edifice CMS" ? (
+                                    <div className="flex flex-row gap-3 mt-4">
+                                        {card.title === "edifice CMS" && (
                                             <>
                                                 <Button
                                                     className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
@@ -184,11 +257,12 @@ function SitesView() {
                                                 >
                                                     {edificeStatus === null
                                                         ? "Loading..."
-                                                        : edificeStatus?.exists === false
+                                                        : edificeStatus?.exists === false || edificeStatus?.status === "disconnected"
                                                             ? "Create Your VCard"
-                                                            : "Login with edifice"}
+                                                            : "Login with edifice"
+                                                    }
                                                 </Button>
-                                                {edificeStatus?.exists === true && (
+                                                {edificeStatus?.exists === true && edificeStatus?.status === "created" && (
                                                     <Button
                                                         className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
                                                         onClick={() => setDisconnectModalOpen(true)}
@@ -197,10 +271,30 @@ function SitesView() {
                                                     </Button>
                                                 )}
                                             </>
-                                        ) : (
-                                            <Button className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm">
-                                                {card.buttonLabel}
-                                            </Button>
+                                        )}
+                                        {card.title === "LinqHive" && (
+                                            <>
+                                                <Button
+                                                    className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                    onClick={handleCreateLinqhiveClick}
+                                                    disabled={linqhiveLoading}
+                                                >
+                                                    {linqhiveStatus === null
+                                                        ? "Loading..."
+                                                        : linqhiveStatus?.exists === false || linqhiveStatus?.status === "disconnected"
+                                                            ? "Create Your VCard"
+                                                            : "Login with Linqhive"
+                                                    }
+                                                </Button>
+                                                {linqhiveStatus?.exists === true && linqhiveStatus?.status === "created" && (
+                                                    <Button
+                                                        className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                        onClick={() => setDisconnectLinqhiveModalOpen(true)}
+                                                    >
+                                                        Disconnect
+                                                    </Button>
+                                                )}
+                                            </>
                                         )}
                                         {/* Uncomment if you need the link label anchor */}
                                         {/* <a
@@ -238,6 +332,37 @@ function SitesView() {
                             disabled={disconnectLoading}
                         >
                             {disconnectLoading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Disconnecting...
+                                </>
+                            ) : (
+                                "Disconnect"
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={disconnectLinqhiveModalOpen} onOpenChange={setDisconnectLinqhiveModalOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Confirm Disconnect</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to disconnect your Linqhive account?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline" disabled={disconnectLinqhiveLoading}>
+                                Cancel
+                            </Button>
+                        </DialogClose>
+                        <Button
+                            variant="destructive"
+                            onClick={handleConfirmDisconnectLinqhive}
+                            disabled={disconnectLinqhiveLoading}
+                        >
+                            {disconnectLinqhiveLoading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                     Disconnecting...
