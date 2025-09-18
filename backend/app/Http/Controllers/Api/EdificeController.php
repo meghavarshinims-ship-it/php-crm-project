@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
+use App\Models\Tenant\Employee;
 class EdificeController extends Controller
 {
     const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
@@ -21,6 +22,7 @@ class EdificeController extends Controller
         try {
             // Get logged in user
             $user = auth()->user();
+            $user = Employee::where('work_email', $user->work_email)->first();
             $company = Company::first();
 
             if (!$user) {

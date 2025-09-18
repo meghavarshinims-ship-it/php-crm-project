@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Company;
+use App\Models\Tenant\Employee;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
@@ -21,8 +22,9 @@ class LinkHiveController extends Controller
         try {
             
             $user = auth()->user();
-             
-
+            
+            $user = Employee::where('work_email', $user->work_email)->first();
+            
             if (!$user) {
                 return apiResponse(401, 'User Not Found', []);
             }
