@@ -11,8 +11,9 @@ export const getAllWhatsappTemplates = async (): Promise<any[]> => {
     return data.data;
 };
 
-export const getAllWhatsappTemplatesPost = async (body: any) => {
-    const { data } = await axios.post(`/whatsapp-templates`, body);
+export const getAllWhatsappTemplatesPost = async (body: any, key: string) => {
+    const headers = { headers: { "Content-Type": "multipart/form-data" } }
+    const { data } = await axios.post(`/whatsapp-templates`, body, key ? headers : {});
     return data.data;
 };
 

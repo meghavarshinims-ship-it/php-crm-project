@@ -31,11 +31,48 @@ import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
-import { CommonTable } from "@/components/common-table/CommonTable";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { toast } from "sonner";
+import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+// import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function PhoneNumberListSkeleton() {
+    return (
+        <Card className="border-none shadow-none p-3">
+            <CardContent className="p-0 rounded-md">
+                <div className="flex justify-between items-center px-4 py-3">
+                    <Skeleton className="h-10 w-1/3 rounded-md" />
+                    <Skeleton className="h-10 w-24 rounded-md" />
+                </div>
+
+                <div className="grid grid-cols-7 gap-4 px-6 py-3 border-b">
+                    {[...Array(7)].map((_, i) => (
+                        <Skeleton key={i} className="h-5 w-full rounded-md" />
+                    ))}
+                </div>
+
+                <div className="divide-y">
+                    {[...Array(8)].map((_, row) => (
+                        <div key={row} className="grid grid-cols-7 gap-4 px-6 py-4">
+                            {[...Array(7)].map((_, col) => (
+                                <Skeleton key={col} className="h-4 w-full rounded-md" />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex justify-end px-6 py-4">
+                    <Skeleton className="h-10 w-48 rounded-md" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+
 export const PhoneNumberListView = () => {
-    // const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -113,6 +150,13 @@ export const PhoneNumberListView = () => {
     useEffect(() => {
         fetchSearchResults(searchedValue);
     }, [searchedValue]);
+    const table = useReactTable({
+        data,
+        columns: phoneColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    });
 
     return (
         <Card className="border-none shadow-none p-3">
@@ -130,7 +174,7 @@ export const PhoneNumberListView = () => {
                 />
 
                 {loading ? (
-                    <CommonLoader />
+                    <PhoneNumberListSkeleton />
                 ) : data.length === 0 ? (
                     <Card>
                         <p className="text-center text-gray-500 py-6">
@@ -138,7 +182,13 @@ export const PhoneNumberListView = () => {
                         </p>
                     </Card>
                 ) : (
-                    <CommonTable columns={phoneColumns} data={data} />
+                    <>
+                        <CommonTable columns={phoneColumns} data={data} />
+                        {data.length > 0 && (
+                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                        )}
+                    </>
+
                 )}
             </CardContent>
         </Card>
@@ -156,8 +206,6 @@ export const WhatsAppBusiness = () => {
     useEffect(() => {
         getWhatsappOpen().then((data) => {
             setCredentials(data)
-
-            // Check status and expiry
             if (credentials?.status !== "active") {
                 setTokenDialogOpen(false);
                 setTokenMessage("");
@@ -184,7 +232,6 @@ export const WhatsAppBusiness = () => {
         } catch (error) {
         }
     };
-
     const handleDelete = async (id: number, e: any) => {
         e.stopPropagation();
         deleteWhatsppTemplate(id).then(() => {
@@ -192,8 +239,6 @@ export const WhatsAppBusiness = () => {
         setTemplates(templates.filter((tpl) => tpl.id !== id));
         toast.success("Template deleted successfully", { duration: 3000 });
     }
-
-
     const handleUpdate = async (id: number) => {
         try {
             navigate({ to: `/${identifier}/create-template/edit/${id}` })
@@ -279,23 +324,7 @@ export const WhatsAppBusiness = () => {
                         >
                             Numbers
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="templates"
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600
-                                data-[state=active]:text-blue-600 
-                                data-[state=active]:after:content-[''] 
-                                data-[state=active]:after:absolute 
-                                data-[state=active]:after:bottom-0  
-                                data-[state=active]:after:left-0 
-                                data-[state=active]:after:h-[2px] 
-                                data-[state=active]:after:w-full 
-                                data-[state=active]:after:bg-blue-600 font-funnel"
-                        >
-                            Templates
-                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600">
-                                {templates.length} Templates
-                            </span>
-                        </TabsTrigger>
+                        <TabsTrigger value="templates" className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel" > Templates <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600"> {templates.length} Templates </span> </TabsTrigger>
                     </TabsList>
                     <TabsContent value="numbers" className="pt-4">
                         <PhoneNumberListView />
@@ -323,7 +352,7 @@ export const WhatsAppBusiness = () => {
                             </div>
                         </div>
                         {/* Cards Grid */}
-                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             {templates.map((tpl, idx) => (
                                 <Card
                                     key={idx}
@@ -331,15 +360,28 @@ export const WhatsAppBusiness = () => {
                                 >
                                     {/* Header */}
                                     <CardHeader className=" relative">
-                                        <div className="flex items-start justify-between">
-                                            <div>
+                                        <div className="flex justify-between items-start">
+                                            <div className="flex-1 min-w-0">
                                                 {tpl.components?.map(
-                                                    (comp: any, i: any) =>
-                                                        comp.type === "HEADER" && (
-                                                            <CardTitle className="text-base font-semibold" key={i}>
-                                                                {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
-                                                            </CardTitle>
-                                                        )
+                                                    (comp: any, i: any) => {
+                                                        if (comp.format === "TEXT") {
+                                                            return (
+                                                                <CardTitle className="text-base font-semibold" key={i}>
+                                                                    {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
+                                                            return (
+                                                                <CardTitle
+                                                                    key={i}
+                                                                    className="text-base font-semibold"
+                                                                >
+                                                                    <span className="whitespace-normal">{tpl.name}{" "}</span>
+                                                                    <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                </CardTitle>
+                                                            );
+                                                        }
+                                                    }
                                                 )}
                                                 <div className="text-xs mt-2 text-muted-foreground">
                                                     {tpl.category}
@@ -363,7 +405,7 @@ export const WhatsAppBusiness = () => {
                                         </div>
                                     </CardHeader>
                                     {/* Content */}
-                                    <CardContent className=" -translate-y-5 flex-1">
+                                    < CardContent className=" -translate-y-5 flex-1" >
                                         <span
                                             className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
                                                        ${tpl.status === "APPROVED"
@@ -372,17 +414,19 @@ export const WhatsAppBusiness = () => {
                                         >
                                             {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
                                         </span>
-                                        {tpl.components?.map(
-                                            (comp: any, i: any) =>
-                                                comp.type === "BODY" && (
-                                                    <p
-                                                        key={i}
-                                                        className="text-sm text-gray-700 leading-snug line-clamp-3"
-                                                    >
-                                                        {comp.text}
-                                                    </p>
-                                                )
-                                        )}
+                                        {
+                                            tpl.components?.map(
+                                                (comp: any, i: any) =>
+                                                    comp.type === "BODY" && (
+                                                        <p
+                                                            key={i}
+                                                            className="text-sm text-gray-700 leading-snug line-clamp-3"
+                                                        >
+                                                            {comp.text}
+                                                        </p>
+                                                    )
+                                            )
+                                        }
                                     </CardContent>
                                     {/* Footer */}
                                     <CardFooter className="">
@@ -397,10 +441,10 @@ export const WhatsAppBusiness = () => {
                             ))}
                         </div>
                     </TabsContent>
-                </Tabs>
-            </div>
+                </Tabs >
+            </div >
             {/* Template Rewriter Dialog */}
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            < Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} >
                 <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
                     <div className="flex justify-left py-4">
                         <img
@@ -442,7 +486,7 @@ export const WhatsAppBusiness = () => {
                         </Button>
                     </div>
                 </DialogContent>
-            </Dialog>
-        </main>
+            </Dialog >
+        </main >
     );
 };

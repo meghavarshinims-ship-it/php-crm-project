@@ -23,6 +23,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
     const [priorities, setPriorities] = useState<{ label: string; value: number | string }[]>([])
+    const [tagsOption, setTagsOption] = useState<{ label: string; value: number | string }[]>([])
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const [clearAllFilters, setClearAllFilters] = useState<undefined | boolean>(undefined)
@@ -91,6 +92,16 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
             }
         })
     }
+
+    const prepareTagsOptionData = (data: { id: number, name: string }[]) => {
+        return data.map((tag: { id: number, name: string }) => {
+            return {
+                label: tag.name,
+                value: tag.id
+            }
+        })
+    }
+    
     const handleSearchContact = async (value: any) => {
         const params = new URLSearchParams()
         params.append("first_name", value)
@@ -118,6 +129,8 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                 setPriorities(prepared)
             }
             if (tags.length > 0) {
+                const prepared = prepareTagsOptionData(tags)
+                setTagsOption(prepared)
                 setTags(tags)
             }
         }
@@ -168,6 +181,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
                     <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />
+                    <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                     {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                     <Button

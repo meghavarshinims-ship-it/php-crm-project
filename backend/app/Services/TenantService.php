@@ -92,7 +92,8 @@ class TenantService
                 'email' => $companyData['email'],
                 'phone' => $companyData['phone'] ?? null,
                 'address' => $companyData['address'] ?? null,
-                'status' => 'active'
+                'status' => 'active',
+                "country_code" => $companyData['country_code'] ?? null,
             ]);
 
 
@@ -219,6 +220,7 @@ class TenantService
                     "email" => $company->email,
                     "phone" => $company->phone,
                     "address" => $company->address,
+                    "country_code" => $company->country_code,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

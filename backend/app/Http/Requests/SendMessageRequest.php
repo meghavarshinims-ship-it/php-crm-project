@@ -38,13 +38,14 @@ class SendMessageRequest extends FormRequest
                 "string"
             ],
             
-            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx", "max:2048"]
+            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx,mp4", "max:6000"]
         ];
 
         // For WhatsApp, either message or template_id is required
         if ($this->type === MessageLog::TYPE_WHATSAPP) {
             $rules['message'] = 'nullable|string';
             $rules['template_id'] = 'nullable|exists:tenant.whatsapp_templates,id';
+            $rules['template_parameters'] = 'nullable|array';
         }else {
             // For SMS and MMS, message is required
             $rules['message'] = 'required|string';

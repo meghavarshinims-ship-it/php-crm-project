@@ -25,22 +25,19 @@ class MessageLogsController extends Controller
         $validated = $request->validated();
         $contact = Contact::findOrFail($validated['contact_id']);
 
+        // Get attachments from request
+        $attachments = $request->file('attachments', []);
+
         // Special handling for WhatsApp messages
         if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
-            $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
-            
-            if (!$canSendCustom) {
-               
-                // Cannot send custom message, template_id is required
-                if (empty($validated['template_id'])) {
-                    return apiResponse(422, 'Template message required (outside 24h window)', [
-                        'error' => 'template_id is required for this contact',
-                        'can_send_custom' => false,
-                        'reason' => 'Contact is outside 24-hour messaging window'
-                    ]);
-                }
+            // If template_id is provided, always send template (no 24h window check needed)
+            if (!empty($validated['template_id'])) {
+                Log::info('Sending WhatsApp template message', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $validated['template_id'],
+                    'phone_no' => $validated['phone_no']
+                ]);
                 
-                // Send template message
                 $log = $messageService->sendWhatsAppTemplate(
                     $contact,
                     $validated['phone_no'],
@@ -48,25 +45,52 @@ class MessageLogsController extends Controller
                     $validated['template_parameters'] ?? []
                 );
             } else {
-                // Can send custom message
-                if (empty($validated['message'])) {
-                    return apiResponse(422, 'Message content is required', [
-                        'error' => 'message field is required when sending custom WhatsApp message'
+                // For custom messages, check 24-hour window
+                $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
+                
+                if (!$canSendCustom) {
+                    return apiResponse(422, 'Template message required (outside 24h window)', [
+                        'error' => 'template_id is required for this contact',
+                        'can_send_custom' => false,
+                        'reason' => 'Contact is outside 24-hour messaging window'
+                    ]);
+                }
+
+                // Can send custom message - handle with or without attachments
+                if (empty($validated['message']) && empty($attachments)) {
+                    return apiResponse(422, 'Message content or attachment is required', [
+                        'error' => 'Either message or attachment is required when sending custom WhatsApp message'
                     ]);
                 }
                 
-                $attachments = $request->file('attachments', []);
-                $log = $messageService->send(
+                // Use WhatsApp-specific method that handles media upload
+                $result = $messageService->sendWhatsAppMessage(
                     $contact,
-                    $validated['type'],
                     $validated['phone_no'],
-                    $validated['message'],
+                    $validated['message'] ?? '',
                     $attachments
                 );
+
+                // Create message log
+                $log = $contact->messageLogs()->create([
+                    'type' => MessageLog::TYPE_WHATSAPP,
+                    'to' => $validated['phone_no'],
+                    'message' => $validated['message'] ?? '[Media message]',
+                    'status' => $result->status,
+                    'response' => json_encode($result->response),
+                    'direction' => 'outgoing',
+                    'is_read' => true,
+                ]);
+
+                // Store attachments locally for record keeping
+                if (!empty($attachments)) {
+                    foreach ($attachments as $file) {
+                        $log->addMedia($file)->toMediaCollection('attachments');
+                    }
+                }
             }
         } else {
             // For SMS and Email, use regular send method
-            $attachments = $request->file('attachments', []);
             $log = $messageService->send(
                 $contact,
                 $validated['type'],
@@ -76,26 +100,15 @@ class MessageLogsController extends Controller
             );
         }
 
-        // $attachments = $request->file('attachments', []);
-
-        // $log = $messageService->send(
-        //     $contact,
-        //     $validated['type'],
-        //     $validated['phone_no'],
-        //     $validated['message'],
-        //     $attachments
-        // );
-
         if ($log->status == false) {
             $statusCode = 500;
-            $message = "Failed to send message via Twilio";
+            $message = "Failed to send message";
         } else {
             $contact->updateContactUpdatedAt();
             $statusCode = 200;
             $message = "Message sent successfully";
         }
         
-
         return apiResponse($statusCode, $message, $log);
     }
 

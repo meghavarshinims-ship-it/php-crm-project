@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 class WhatsAppTemplateStoreService
 {
     protected WhatsAppTemplateService $templateService;
+    private array $currentMediaUrls = [];
 
     public function __construct(WhatsAppTemplateService $templateService)
     {
@@ -33,18 +34,20 @@ class WhatsAppTemplateStoreService
                 'components' => $processedComponents
             ]);
 
-            // Create template in database
+            // Create template in database with media URLs
             $template = WhatsAppTemplate::create([
                 'name' => $data['name'],
                 'language' => $data['language'] ?? 'en_US',
                 'category' => $data['category'],
                 'components' => $processedComponents,
+                'media_urls' => $this->currentMediaUrls, // Save media URLs
                 'status' => WhatsAppTemplate::STATUS_PENDING
             ]);
 
             Log::info('WhatsApp template created in database', [
                 'template_id' => $template->id,
-                'name' => $template->name
+                'name' => $template->name,
+                'media_urls' => $this->currentMediaUrls
             ]);
 
             // Submit to WhatsApp Cloud API
@@ -54,7 +57,10 @@ class WhatsAppTemplateStoreService
                 return [
                     'success' => true,
                     'message' => 'Template created and submitted for approval',
-                    'data' => $template->fresh()
+                    'data' => [
+                        'template' => $template->fresh(),
+                        'media_urls' => $this->currentMediaUrls
+                    ]
                 ];
             }
 
@@ -93,6 +99,7 @@ class WhatsAppTemplateStoreService
     private function processComponents(array $components): array
     {
         $processedComponents = [];
+        $this->currentMediaUrls = []; // Reset media URLs
 
         foreach ($components as $component) {
             $processedComponent = $component;
@@ -113,12 +120,22 @@ class WhatsAppTemplateStoreService
                             );
 
                             if ($mediaResult['success']) {
-                                // Set the upload handle
+                                // Set the upload handle (your original working method)
                                 $processedComponent['example']['header_handle'] = [$mediaResult['upload_handle']];
                                 
-                                Log::info('Media uploaded to Facebook and handle set for template', [
+                                // Save file locally for preview URL
+                                $localUrl = $this->saveFileLocally($component['example']['header_handle'][0], $component['format']);
+                                if ($localUrl) {
+                                    $this->currentMediaUrls[$component['format']] = [
+                                        'upload_handle' => $mediaResult['upload_handle'],
+                                        'url' => $localUrl,
+                                        'type' => strtolower($component['format'])
+                                    ];
+                                }
+                                
+                                Log::info('Media uploaded to Facebook and local URL saved', [
                                     'upload_handle' => $mediaResult['upload_handle'],
-                                    'component' => $processedComponent
+                                    'local_url' => $localUrl
                                 ]);
                             } else {
                                 throw new \Exception('Failed to upload media to Facebook: ' . ($mediaResult['error'] ?? 'Unknown error'));
@@ -136,19 +153,34 @@ class WhatsAppTemplateStoreService
                         break;
 
                     case 'LOCATION':
-                        // Location headers require location data
-                        if (isset($component['example']['header_handle'][0]) && 
-                            is_array($component['example']['header_handle'][0])) {
-                            
-                            $locationData = $component['example']['header_handle'][0];
-                            $processedComponent['example']['header_handle'][0] = [
-                                'latitude' => $locationData['latitude'] ?? null,
-                                'longitude' => $locationData['longitude'] ?? null,
-                                'name' => $locationData['name'] ?? null,
-                                'address' => $locationData['address'] ?? null
-                            ];
+                        // For location headers, WhatsApp API expects a string reference, not location data
+                        if (isset($component['example']['header_handle'][0])) {
+                            if (is_array($component['example']['header_handle'][0])) {
+                                // If location data is provided, we can store it separately but don't add it to the component
+                                $locationData = $component['example']['header_handle'][0];
+                                $this->currentMediaUrls['LOCATION'] = $locationData;
+                                
+                                // Log the location data for reference (don't store in component)
+                                Log::info('Location data received for template', [
+                                    'location_data' => [
+                                        'latitude' => $locationData['latitude'] ?? null,
+                                        'longitude' => $locationData['longitude'] ?? null,
+                                        'name' => $locationData['name'] ?? null,
+                                        'address' => $locationData['address'] ?? null
+                                    ]
+                                ]);
+                                
+                                // WhatsApp API expects a string reference for header_handle
+                                $processedComponent['example']['header_handle'][0] = 'location_example';
+                                
+                            } elseif (is_string($component['example']['header_handle'][0])) {
+                                // If already a string, keep it as is
+                                $processedComponent['example']['header_handle'][0] = $component['example']['header_handle'][0];
+                            } else {
+                                throw new \Exception('Header component with LOCATION format requires location data or string reference in example.header_handle[0]');
+                            }
                         } else {
-                            throw new \Exception('Header component with LOCATION format requires location data in example.header_handle[0]');
+                            throw new \Exception('Header component with LOCATION format requires header_handle[0]');
                         }
                         break;
                 }
@@ -161,7 +193,7 @@ class WhatsAppTemplateStoreService
     }
 
     /**
-     * Upload media file to Facebook using the upload session approach
+     * Upload media file to Facebook using the upload session approach (YOUR ORIGINAL WORKING METHOD)
      */
     private function uploadMediaToFacebook(UploadedFile $file, string $type): array
     {
@@ -176,7 +208,7 @@ class WhatsAppTemplateStoreService
                 ];
             }
 
-            $appId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_id'); // You need to add this to your config
+            $appId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_id');
 
             // Step 1: Start upload session
             $uploadSessionResult = $this->startUploadSession($appId, $file, $accessToken);
@@ -213,7 +245,7 @@ class WhatsAppTemplateStoreService
     }
 
     /**
-     * Start upload session
+     * Start upload session (YOUR ORIGINAL METHOD)
      */
     private function startUploadSession(string $appId, UploadedFile $file, string $accessToken): array
     {
@@ -308,24 +340,46 @@ class WhatsAppTemplateStoreService
     }
 
     /**
+     * Save uploaded file locally for preview URL (ADDED FOR PREVIEW)
+     */
+    private function saveFileLocally(UploadedFile $file, string $type): ?string
+    {
+        try {
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $filePath = "whatsapp/templates/" . strtolower($type) . "/" . $fileName;
+            
+            // Store file in public disk
+            $file->storeAs("whatsapp/templates/" . strtolower($type), $fileName, 'public');
+            
+            // Return the public URL
+            return Storage::disk('public')->url($filePath);
+            
+        } catch (\Exception $e) {
+            Log::error('Error saving file locally for preview', [
+                'error' => $e->getMessage(),
+                'file_name' => $file->getClientOriginalName()
+            ]);
+            
+            return null;
+        }
+    }
+
+    /**
      * Clean up uploaded files if template creation fails
      */
     private function cleanupUploadedFiles(array $components): void
     {
-        foreach ($components as $component) {
-            if ($component['type'] === 'HEADER' && isset($component['local_file_path'])) {
-                $localPath = $component['local_file_path'];
-
-                if (is_string($localPath) && str_starts_with($localPath, '/storage/')) {
-                    $relativePath = str_replace('/storage/', '', $localPath);
-                    if (Storage::disk('public')->exists($relativePath)) {
-                        Storage::disk('public')->delete($relativePath);
-                    }
+        // Clean up local files if needed
+        foreach ($this->currentMediaUrls as $type => $mediaData) {
+            if (isset($mediaData['url']) && str_contains($mediaData['url'], '/storage/')) {
+                $relativePath = str_replace('/storage/', '', $mediaData['url']);
+                if (Storage::disk('public')->exists($relativePath)) {
+                    Storage::disk('public')->delete($relativePath);
+                    Log::info('Cleaned up local file', ['path' => $relativePath]);
                 }
             }
         }
     }
-
 
     /**
      * Update existing template
@@ -341,6 +395,12 @@ class WhatsAppTemplateStoreService
                 ]);
 
                 // For approved templates, we can still update them but they'll go back to pending
+            }
+
+            // Process components if provided (including new file uploads)
+            if (isset($data['components'])) {
+                $processedComponents = $this->processComponents($data['components']);
+                $data['components'] = $processedComponents;
             }
 
             // Prepare update data for Facebook
@@ -365,9 +425,12 @@ class WhatsAppTemplateStoreService
                 $facebookResult = $this->templateService->editTemplate($template->template_id, $templateData);
 
                 if ($facebookResult['success']) {
-                    // Only update locally if Facebook update was successful
+                    // Update locally with media URLs if processed
                     $localUpdateData = $updateData;
-                    $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING; // Reset to pending since it's resubmitted
+                    $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING;
+                    if (!empty($this->currentMediaUrls)) {
+                        $localUpdateData['media_urls'] = array_merge($template->media_urls ?? [], $this->currentMediaUrls);
+                    }
 
                     $template->update($localUpdateData);
 
@@ -380,7 +443,10 @@ class WhatsAppTemplateStoreService
                     return [
                         'success' => true,
                         'message' => 'Template updated on Facebook and locally. Resubmitted for approval.',
-                        'data' => $template->fresh()
+                        'data' => [
+                            'template' => $template->fresh(),
+                            'media_urls' => $this->currentMediaUrls
+                        ]
                     ];
                 }
 
@@ -408,9 +474,12 @@ class WhatsAppTemplateStoreService
             $facebookResult = $this->templateService->createTemplate((object) $templateData);
 
             if ($facebookResult['success']) {
-                // Only update locally if Facebook submission was successful
+                // Update locally with media URLs if processed
                 $localUpdateData = $updateData;
                 $localUpdateData['status'] = WhatsAppTemplate::STATUS_PENDING;
+                if (!empty($this->currentMediaUrls)) {
+                    $localUpdateData['media_urls'] = array_merge($template->media_urls ?? [], $this->currentMediaUrls);
+                }
 
                 $template->update($localUpdateData);
 
@@ -422,7 +491,10 @@ class WhatsAppTemplateStoreService
                 return [
                     'success' => true,
                     'message' => 'Template updated and submitted to Facebook for approval',
-                    'data' => $template->fresh()
+                    'data' => [
+                        'template' => $template->fresh(),
+                        'media_urls' => $this->currentMediaUrls
+                    ]
                 ];
             }
 
@@ -495,5 +567,15 @@ class WhatsAppTemplateStoreService
                 'error' => $e->getMessage()
             ];
         }
+    }
+
+    /**
+     * Get media URL for existing template (public method for controllers)
+     */
+    public function getTemplateMediaUrl(string $uploadHandle): ?string
+    {
+        // For now, return null since upload handles don't have direct URLs
+        // You could implement local file retrieval here if needed
+        return null;
     }
 }
