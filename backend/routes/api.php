@@ -538,6 +538,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
+            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
         });
     });
 });
