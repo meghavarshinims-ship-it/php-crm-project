@@ -1,0 +1,27 @@
+import axios from 'axios'
+import { CalendarResponse } from '../types'
+
+type Params = {
+  page: number
+  limit: number
+  status?: string
+  type?: string
+  ownedBy?: string
+  q?: string
+}
+
+export const listCalendar = async ({
+  page = 1,
+  limit = 10,
+  ...rest
+}: Params) => {
+  const { data } = await axios.get<CalendarResponse>(`/calendars`, {
+    params: {
+      page,
+      limit,
+      ...rest,
+    },
+  })
+
+  return data
+}
