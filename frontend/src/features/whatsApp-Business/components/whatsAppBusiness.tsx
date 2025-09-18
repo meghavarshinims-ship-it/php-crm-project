@@ -197,16 +197,15 @@ export const PhoneNumberListView = () => {
 
 export const WhatsAppBusiness = () => {
     const [templates, setTemplates] = useState<any[]>([]);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    // const [isDialogOpen, setIsDialogOpen] = useState(false);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [credentials, setCredentials] = useState<any>(null)
+
     useEffect(() => {
         getWhatsappOpen().then((data) => {
-            setCredentials(data)
-            if (credentials?.status !== "active") {
+            if (data.credentials.status === "active") {
                 setTokenDialogOpen(false);
                 setTokenMessage("");
             } else {
@@ -222,10 +221,6 @@ export const WhatsAppBusiness = () => {
             setTemplates(data);
         });
     }, []);
-    const handleOpenDialog = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        setIsDialogOpen(true);
-    };
     const handleCreateTemplate = async () => {
         try {
             navigate({ to: `/${identifier}/create-template` })
@@ -239,10 +234,19 @@ export const WhatsAppBusiness = () => {
         setTemplates(templates.filter((tpl) => tpl.id !== id));
         toast.success("Template deleted successfully", { duration: 3000 });
     }
-    const handleUpdate = async (id: number) => {
+    const handleEdit = async (id: number) => {
         try {
             navigate({ to: `/${identifier}/create-template/edit/${id}` })
         } catch (error) {
+            console.error(`Error navigating to edit page for ID ${id}:`, error);
+        }
+    }
+
+    const handleView = async (id: number) => {
+        try {
+            navigate({ to: `/${identifier}/view-template/view/${id}` })
+        } catch (error) {
+            console.error(`Error navigating to edit page for ID ${id}:`, error);
         }
     }
     return (
@@ -337,14 +341,6 @@ export const WhatsAppBusiness = () => {
                                 <Input type="text" placeholder="Search" className="pl-9 w-full" />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
-                                <a
-                                    href="#"
-                                    onClick={handleOpenDialog}
-                                    className="text-blue-600 font-funnel text-sm me-4 mt-2 font-medium hover:underline"
-                                >
-                                    WhatsApp Template Rewriter
-                                </a>
-
                                 <Button className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
                                     onClick={handleCreateTemplate}>
                                     <span className="mr-1">＋</span> Create Template
@@ -396,7 +392,7 @@ export const WhatsAppBusiness = () => {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
 
-                                                    <DropdownMenuItem onClick={() => handleUpdate(tpl.id)}>Edit</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>Edit</DropdownMenuItem>
                                                     <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
                                                         Delete
                                                     </DropdownMenuItem>
@@ -433,6 +429,7 @@ export const WhatsAppBusiness = () => {
                                         <Button
                                             variant="secondary"
                                             className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                            onClick={() => handleView(tpl.id)}
                                         >
                                             View Report <TrendingUp className="ml-1 h-4 w-4" />
                                         </Button>
@@ -443,50 +440,7 @@ export const WhatsAppBusiness = () => {
                     </TabsContent>
                 </Tabs >
             </div >
-            {/* Template Rewriter Dialog */}
-            < Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} >
-                <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
-                    <div className="flex justify-left py-4">
-                        <img
-                            src="/placeholder-illustration.png"
-                            alt="Templates Illustration"
-                            className="w-32 h-32"
-                        />
-                    </div>
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-bold leading-tight">
-                            Convert Your Marketing Templates to Utility Templates with AI
-                        </DialogTitle>
-                        <DialogDescription className="text-gray-600 mt-2">
-                            Seamlessly convert your existing marketing templates into utility
-                            templates while keeping your original marketing templates intact.
-                            ...
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="border rounded-lg p-4 text-sm text-gray-700 space-y-2">
-                        <p className="font-semibold text-blue-600">
-                            Why Convert to Utility Templates?
-                        </p>
-                        <ul className="list-disc list-inside space-y-1">
-                            <li>
-                                Upcoming Meta Policy Changes – Starting April 1, 2025, Meta will
-                                pause all marketing template messages to US phone numbers.
-                            </li>
-                            <li>Lower Costs – Utility templates are cheaper.</li>
-                            <li>Guaranteed Delivery – 100% delivery.</li>
-                            <li>No Impact on Existing Templates – AI generates new ones.</li>
-                        </ul>
-                        <a href="#" className="text-blue-600 text-sm underline">
-                            Learn more about Meta's policy changes
-                        </a>
-                    </div>
-                    <div className="flex justify-end mt-6">
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                            Create Utility Templates
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog >
+
         </main >
     );
 };
