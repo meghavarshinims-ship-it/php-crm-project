@@ -25,9 +25,9 @@ class EdificeController extends Controller
             $user = Employee::where('work_email', $user->email)->first();
             $company = Company::first();
 
-            if (!$user) {
-                return apiResponse(401, 'User Detail Not Found', []);
-            }
+           if (empty($user)) {
+               return apiResponse(401, 'User Not Found', []);
+           }
             if ($user->first_name == null && $user->last_name == null) {
                 return apiResponse(401, 'User First Name and Last Name Not Found', []);
             }
