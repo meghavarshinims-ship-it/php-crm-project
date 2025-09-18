@@ -359,6 +359,8 @@ Route::prefix('v1')->group(function () {
         Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
         Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
+        Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
+        Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
 
         // Languages
         //----------------------------------
@@ -460,6 +462,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
             Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
 
+            Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
+
         });
 
         // Update employee opportunity settings
@@ -527,7 +531,14 @@ Route::prefix('v1')->group(function () {
         Route::prefix('edifice')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\EdificeController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
-            Route::post('/sso-login', [App\Http\Controllers\Api\EdificeController::class, 'ssoLogin']);
+            Route::post('/disconnect', [App\Http\Controllers\Api\EdificeController::class, 'disconnect']);
+        });
+        //linkhive integration
+        Route::prefix('linkhive')->group(function () {
+            Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
+            Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
+            Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
+            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
         });
     });
 });

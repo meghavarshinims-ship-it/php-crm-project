@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Illuminate\Support\Str;
+use App\Models\Tenant\Employee;
+
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class Calendar extends Model implements AuditableContract
@@ -47,6 +49,10 @@ class Calendar extends Model implements AuditableContract
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+    public function teamMember()
+    {
+        return $this->belongsTo(Employee::class, 'team_member_id');
     }
 
     public static function createFromRequest(CalendarRequest $request)

@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FileText, Image as ImageIcon, Video, File, MapPin, ChevronLeft } from "lucide-react"
-import { getAllWhatsappTemplatesPost, getEditTemplateById } from "@/api/whatsAppBusiness";
+import { updateTemplateById, getAllWhatsappTemplatesPost, getEditTemplateById } from "@/api/whatsAppBusiness";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
@@ -103,6 +103,8 @@ export default function CreateTemplate(type: any) {
         return false;
     };
     const [form, setForm] = useState({
+
+
         latitude: "",
         longitude: "",
         name: "",
@@ -141,39 +143,100 @@ export default function CreateTemplate(type: any) {
                 : `welcome_message_${headerText.toLowerCase().replace(/\s+/g, "_")}`;
         let headerComponent: any = null;
         let bodyComponent: any = null;
-        if (activeTab === "text") {
-            headerComponent = {
-                type: "HEADER",
-                format: "TEXT",
-                text: headerText,
-            };
-            bodyComponent = {
-                type: "BODY",
-                text: bodyText,
-            };
-        } else if (activeTab === "location") {
-            headerComponent = {
-                type: "HEADER",
-                format: "LOCATION",
-                example: {
-                    header_handle: [
+        if (activeTab === "text" || activeTab === "location") {
+            console.log("11111111")
+            if (activeTab === "text") {
+                headerComponent = {
+                    type: "HEADER",
+                    format: "TEXT",
+                    text: headerText,
+                };
+                bodyComponent = {
+                    type: "BODY",
+                    text: bodyText,
+                };
+            } else if (activeTab === "location") {
+                headerComponent = {
+                    type: "HEADER",
+                    format: "LOCATION",
+                    example: {
+                        header_handle: [
+                            {
+                                latitude: Number(form.latitude),
+                                longitude: Number(form.longitude),
+                                name: form.name,
+                                address: form.address,
+                            },
+                        ],
+                    },
+                };
+                bodyComponent = {
+                    type: "BODY",
+                    text: "Visit us at our {{1}} location for a consultation.",
+                    example: {
+                        body_text: ["downtownlll"]
+                    }
+                };
+            }
+            const components: any[] = [
+                headerComponent,
+                bodyComponent,
+            ];
+            if (typeof footerText === "string" && footerText.trim() !== "") {
+                components.push({
+                    type: "FOOTER",
+                    text: footerText.trim(),
+                });
+            }
+            if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
+                components.push({
+                    type: "BUTTONS",
+                    buttons: [
                         {
-                            latitude: Number(form.latitude),
-                            longitude: Number(form.longitude),
-                            name: form.name,
-                            address: form.address,
+                            type: "URL",
+                            text: buttonText,
+                            url: buttonLink,
                         },
                     ],
-                },
+                });
+            }
+            let messageTemplate: any = {};
+            messageTemplate = {
+                name: templateName,
+                language: "en_US",
+                category: "MARKETING",
+                components: components,
             };
-            bodyComponent = {
-                type: "BODY",
-                text: "Visit us at our {{1}} location for a consultation.",
-                example: {
-                    body_text: ["downtownlll"]
+            let updated;
+            if (templateId) {
+                console.log("22222222")
+                updated = await updateTemplateById(templateId, messageTemplate, "json");
+                if (updated) {
+                    toast.success("Template Created", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return
                 }
-            };
-        } else if (["image", "video", "document"].includes(activeTab)) {
+                else {
+                    setLoading(false);
+                }
+            }
+            else {
+                console.log("333333")
+                updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
+                if (updated) {
+                    toast.success("Template Created", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return
+                }
+                else {
+                    setLoading(false);
+                }
+            }
+        }
+        else if (["image", "video", "document"].includes(activeTab)) {
+            console.log("44444444")
             const formData = new FormData();
             formData.append("name", bodyText.toLowerCase().replace(/\s+/g, "_").substring(0, 20));
             formData.append("language", "en_US");
@@ -197,61 +260,21 @@ export default function CreateTemplate(type: any) {
                 formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
                 formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
             }
+            console.log("formData----", formData)
             if (templateId) {
+                console.log("5555555555")
+                await updateTemplateById(templateId, formData, "form-data");
+                setLoading(false);
+                toast.success("Template Created", { duration: 3000 });
+                return
             }
             else {
+                console.log("66666666")
                 await getAllWhatsappTemplatesPost(formData, "form-data");
                 setLoading(false);
                 toast.success("Template Created", { duration: 3000 });
                 return
             }
-        }
-        const components: any[] = [
-            headerComponent,
-            bodyComponent,
-        ];
-        if (typeof footerText === "string" && footerText.trim() !== "") {
-            components.push({
-                type: "FOOTER",
-                text: footerText.trim(),
-            });
-        }
-        if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
-            components.push({
-                type: "BUTTONS",
-                buttons: [
-                    {
-                        type: "URL",
-                        text: buttonText,
-                        url: buttonLink,
-                    },
-                ],
-            });
-        }
-        let messageTemplate: any = {};
-        messageTemplate = {
-            name: templateName,
-            language: "en_US",
-            category: "MARKETING",
-            components: components,
-        };
-        try {
-            let updated;
-            if (templateId) {
-                messageTemplate.id = templateId;
-            }
-            else {
-                updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
-            }
-            if (updated) {
-                toast.success("Template Created", { duration: 3000 });
-                window.history.back();
-            }
-        } catch (err) {
-            console.error(err);
-            toast.error("Failed to Create Template", { duration: 3000 });
-        } finally {
-            setLoading(false);
         }
     };
     useEffect(() => {
@@ -264,6 +287,15 @@ export default function CreateTemplate(type: any) {
                             if (component.format === "LOCATION") {
                                 setActiveTab("location")
                                 setHeaderText("")
+                                if (emp.media_urls?.LOCATION) {
+                                    setForm((prevFormData: any) => ({
+                                        ...prevFormData,
+                                        name: emp.media_urls.LOCATION.name || "",
+                                        address: emp.media_urls.LOCATION.address || "",
+                                        latitude: emp.media_urls.LOCATION.latitude?.toString() || "",
+                                        longitude: emp.media_urls.LOCATION.longitude?.toString() || "",
+                                    }));
+                                }
                             } else {
                                 setActiveTab("text")
                                 setHeaderText(component.text || "")
@@ -315,7 +347,7 @@ export default function CreateTemplate(type: any) {
                     </Button>
                 </div>
                 <div>
-                    <h1 className="text-lg font-semibold">Create Template</h1>
+                    <h1 className="text-lg font-semibold">{templateId ? "Edit Template" : "Create Template"}</h1>
                     <span className="text-sm text-gray-500">
                         Fill in the header, body and footer sections of your template
                     </span>

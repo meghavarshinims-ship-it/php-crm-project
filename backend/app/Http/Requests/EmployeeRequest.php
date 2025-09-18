@@ -47,8 +47,22 @@ class EmployeeRequest extends FormRequest
                     ? 'unique:tenant.employees,personal_email,' . $employeeId
                     : 'unique:tenant.employees,personal_email'
             ],
-            'mobile_no' => 'required|string|max:30',
-            'work_phone_no' => 'nullable|string|max:30',
+           'mobile_no' => [
+                'required',
+                'string',
+                'max:30',
+                $employeeId
+                    ? 'unique:tenant.employees,mobile_no,' . $employeeId
+                    : 'unique:tenant.employees,mobile_no'
+            ],
+            'work_phone_no' => [
+                'nullable',
+                'string',
+                'max:30',
+                $employeeId
+                    ? 'unique:tenant.employees,work_phone_no,' . $employeeId
+                    : 'unique:tenant.employees,work_phone_no'
+            ],
             'country_id' => 'required|exists:countries,id',
             'state_id' => 'required|exists:states,id',
             'city_id' => 'required|exists:cities,id',

@@ -30,6 +30,7 @@ class Integration extends Model
     const PROVIDER_TELEGRAM = 'telegram';
     const PROVIDER_EMAIL = 'email';
     const PROVIDER_EDIFICE = 'edifice';
+    const PROVIDER_LINKHIVE = 'linkhive';
 
     /**
      * Get value by provider and key
@@ -96,6 +97,20 @@ class Integration extends Model
         
         return $result;
     }
+    /**
+     * Get all LinkHive credentials
+     */
+    public static function getLinkHiveCredentials(): array
+    {
+        $credentials = self::where('provider', self::PROVIDER_LINKHIVE)->get();
+
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+        
+        return $result;
+    }
 
     /**
      * Check if Edifice account is created
@@ -104,7 +119,17 @@ class Integration extends Model
     {
         return self::where('provider', self::PROVIDER_EDIFICE)
                   ->where('key', 'account_status')
-                  ->where('value', 'created')
+                  ->whereIn('value', ['created', 'disconnected'])
+                  ->exists();
+    }
+    /**
+     * Check if LinkHive account is created
+     */
+    public static function isLinkHiveAccountCreated(): bool
+    {
+        return self::where('provider', self::PROVIDER_LINKHIVE)
+                  ->where('key', 'account_status')
+                  ->whereIn('value', ['created', 'disconnected'])
                   ->exists();
     }
 
@@ -115,6 +140,13 @@ class Integration extends Model
     {
         return self::getValue(self::PROVIDER_EDIFICE, 'account_status');
     }
+    /**
+     * Get LinkHive account status
+     */
+    public static function getLinkHiveAccountStatus(): ?string
+    {
+        return self::getValue(self::PROVIDER_LINKHIVE, 'account_status');
+    }
 
     /**
      * Set Edifice account credentials
@@ -123,6 +155,15 @@ class Integration extends Model
     {
         foreach ($credentials as $key => $value) {
             self::setValue(self::PROVIDER_EDIFICE, $key, $value);
+        }
+    }
+    /**
+     * Set LinkHive account credentials
+     */
+    public static function setLinkHiveCredentials(array $credentials): void
+    {
+        foreach ($credentials as $key => $value) {
+            self::setValue(self::PROVIDER_LINKHIVE, $key, $value);
         }
     }
 }

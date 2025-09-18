@@ -10,11 +10,13 @@ export function PhoneCallPopup({
     setOpen,
     callId,
     number,
+    refreshData
 }: {
     open: boolean
     setOpen: (v: boolean) => void
     callId: number
     number: string
+    refreshData?: () => void
 }) {
     const [isMuted, setIsMuted] = useState(false)
     const [isRecording, setIsRecording] = useState(true)
@@ -25,6 +27,7 @@ export function PhoneCallPopup({
         try {
             await endCall(callId)
             toast.success("Call ended successfully")
+            refreshData?.()
         } catch (error) {
             
         } finally {
