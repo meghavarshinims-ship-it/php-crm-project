@@ -23,7 +23,14 @@ class LinkHiveController extends Controller
             
             $user = auth()->user();
             
-            $user = Employee::where('work_email', $user->email)->first();
+            if(!empty($user->email))
+            {
+                $user = Employee::where('work_email', $user->email)->first();
+            }else if(!empty($user->work_email))
+            {
+                $user = Employee::where('work_email', $user->work_email)->first();
+            }
+            
 
             if (empty($user)) {
                 return apiResponse(401, 'User Not Found', []);
