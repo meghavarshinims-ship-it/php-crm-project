@@ -24,7 +24,7 @@ class MessageLog extends Model implements AuditableContract, HasMedia
     ];
 
     protected $casts = [
-        "created_at" => "date"
+        "created_at" => "datetime"
     ];
 
     protected $appends = [
