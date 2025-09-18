@@ -22,7 +22,7 @@ class EdificeController extends Controller
         try {
             // Get logged in user
             $user = auth()->user();
-            $user = Employee::where('work_email', $user->work_email)->first();
+            $user = Employee::where('work_email', $user->email)->first();
             $company = Company::first();
 
             if (!$user) {
