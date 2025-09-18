@@ -1,25 +1,27 @@
 import { useState } from 'react'
-import { X, Copy, Check } from 'lucide-react'
+import { X, Copy, Check, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useShareCalendar } from '../hooks/useShareCalendar'
 
 interface ShareCalendarModalProps {
   isOpen: boolean
   onClose: () => void
-  schedulingLink: string
+  id: string
 }
 
 export function ShareCalendarModal({
   isOpen,
   onClose,
-  schedulingLink,
+  id,
 }: ShareCalendarModalProps) {
   const [copied, setCopied] = useState(false)
+  const { data, isLoading } = useShareCalendar(id && isOpen ? id : undefined)
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(schedulingLink)
+      await navigator.clipboard.writeText(data?.data?.scheduling_link as string)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
@@ -62,15 +64,23 @@ export function ShareCalendarModal({
             <div className='flex gap-3'>
               <Input
                 id='scheduling-link'
-                value={schedulingLink}
+                value={isLoading ? '' : data?.data?.scheduling_link}
                 readOnly
+                disabled={isLoading}
                 className='flex-1 rounded-lg border-2 border-blue-200 bg-white px-4 py-3 text-blue-600 focus:border-blue-400 focus:ring-0'
+                placeholder={isLoading ? 'Loading...' : ''}
               />
               <Button
                 onClick={handleCopy}
-                className='flex min-w-[100px] items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700'
+                disabled={isLoading || !data?.data?.scheduling_link}
+                className='flex min-w-[100px] items-center gap-2 rounded-lg px-6 py-3 font-medium text-white'
               >
-                {copied ? (
+                {isLoading ? (
+                  <>
+                    <Loader2 className='h-4 w-4 animate-spin' />
+                    Loading
+                  </>
+                ) : copied ? (
                   <>
                     <Check className='h-4 w-4' />
                     Copied

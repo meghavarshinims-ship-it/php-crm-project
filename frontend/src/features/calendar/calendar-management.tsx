@@ -4,7 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
-  MoreHorizontal,
+  MoreVertical,
   Search,
   X,
 } from 'lucide-react'
@@ -106,7 +106,7 @@ export default function CalendarManagement() {
 
   return (
     <div className='min-h-screen bg-gray-50 p-6'>
-      <div className='mx-auto max-w-7xl'>
+      <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-4'>
@@ -380,7 +380,7 @@ const TableRow = ({
         <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
           <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
             <Button variant='ghost' size='icon'>
-              <MoreHorizontal className='h-4 w-4' />
+              <MoreVertical className='h-4 w-4' />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -470,7 +470,7 @@ const TableRow = ({
         <ShareCalendarModal
           isOpen={shareModalOpen}
           onClose={() => setShareModalOpen(false)}
-          schedulingLink={calendar?.custom_url}
+          id={calendar?.id}
         />
       </td>
     </tr>
