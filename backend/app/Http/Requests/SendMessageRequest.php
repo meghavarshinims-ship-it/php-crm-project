@@ -38,7 +38,7 @@ class SendMessageRequest extends FormRequest
                 "string"
             ],
             
-            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx", "max:2048"]
+            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx,mp4", "max:6000"]
         ];
 
         // For WhatsApp, either message or template_id is required

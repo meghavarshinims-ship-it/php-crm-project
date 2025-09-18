@@ -12,6 +12,7 @@ class LinkHiveController extends Controller
 {
     const LINKHIVE_AUTH_URL = 'https://demo.linqhive.com/api/user/register';
     const LINKHIVE_DASHBOARD_URL = 'https://demo.linqhive.com/api/sso';
+    const LINKHIVE_SYNC_PROFILE_URL = 'https://demo.linqhive.com/api/get-user-links';
     // live url : https://user.linqhive.com/api/register
 
     /**
@@ -23,9 +24,16 @@ class LinkHiveController extends Controller
             
             $user = auth()->user();
             
-            $user = Employee::where('work_email', $user->work_email)->first();
+            if(!empty($user->email))
+            {
+                $user = Employee::where('work_email', $user->email)->first();
+            }else if(!empty($user->work_email))
+            {
+                $user = Employee::where('work_email', $user->work_email)->first();
+            }
             
-            if (!$user) {
+
+            if (empty($user)) {
                 return apiResponse(401, 'User Not Found', []);
             }
             if ($user->first_name == null && $user->last_name == null) {
@@ -220,4 +228,101 @@ class LinkHiveController extends Controller
             ]);
         }
     }
+    /**
+     * Sync LinkHive profile and get user links
+     */
+    public function syncProfile()
+    {
+        try {
+            // Check if LinkHive account exists and is connected
+            if (!Integration::isLinkHiveAccountCreated()) {
+                return apiResponse(404, 'LinkHive account not found. Please create account first.', [
+                    'exists' => false
+                ]);
+            }
+    
+            $status = Integration::getLinkHiveAccountStatus();
+            if ($status !== 'created') {
+                return apiResponse(400, 'LinkHive account is not active. Status: ' . $status, [
+                    'status' => $status
+                ]);
+            }
+    
+            // Get stored credentials to get external_id
+            $credentials = Integration::getLinkHiveCredentials();
+            $externalId = $credentials['external_id'] ?? null;
+    
+            if (!$externalId) {
+                return apiResponse(400, 'LinkHive external ID not found', [
+                    'error' => 'External ID missing from stored credentials'
+                ]);
+            }
+    
+            // Prepare payload for LinkHive API
+            $payload = [
+                'id' => $externalId
+            ];
+    
+            Log::info('Syncing LinkHive profile', [
+                'external_id' => $externalId
+            ]);
+    
+            // Make API call to LinkHive
+            $response = Http::post(self::LINKHIVE_SYNC_PROFILE_URL, $payload);
+    
+            if (!$response->successful()) {
+                return apiResponse(400, 'Failed to sync LinkHive profile', [
+                    'error' => $response->body(),
+                    'status_code' => $response->status()
+                ]);
+            }
+   
+            $linkHiveResponse = $response->json();
+    
+            // Check if response has the expected structure
+            if (!isset($linkHiveResponse['code']) || $linkHiveResponse['code'] !== 200) {
+                return apiResponse(400, 'Invalid response from LinkHive', [
+                    'link_hive_response' => $linkHiveResponse
+                ]);
+            }
+    
+            $personalLink = $linkHiveResponse['personal'] ?? null;
+            $businessLink = $linkHiveResponse['business'] ?? null;
+
+    
+            // Save personal and business links in integration table
+            if ($personalLink) {
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'personal_profile_link', $personalLink);
+            }
+            
+            if ($businessLink) {
+                Integration::setValue(Integration::PROVIDER_LINKHIVE, 'business_profile_link', $businessLink);
+            }
+    
+            // Update last sync timestamp
+            Integration::setValue(Integration::PROVIDER_LINKHIVE, 'last_sync_at', now()->toISOString());
+    
+            Log::info('LinkHive profile synced successfully', [
+                'personal_profile_link' => $personalLink,
+                'business_profile_link' => $businessLink
+            ]);
+    
+            return apiResponse(200, 'LinkHive profile synced successfully', [
+                'personal_profile_link' => $personalLink,
+                'business_profile_link' => $businessLink,
+                'synced_at' => now()->toISOString()
+            ]);
+    
+        } catch (\Exception $e) {
+            Log::error('Failed to sync LinkHive profile', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+    
+            return apiResponse(500, 'Failed to sync LinkHive profile', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
 }

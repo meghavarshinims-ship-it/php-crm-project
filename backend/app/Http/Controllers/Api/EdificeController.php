@@ -22,11 +22,19 @@ class EdificeController extends Controller
         try {
             // Get logged in user
             $user = auth()->user();
-            $user = Employee::where('work_email', $user->work_email)->first();
+            
+            if(!empty($user->email))
+            {
+                $user = Employee::where('work_email', $user->email)->first();
+            }else if(!empty($user->work_email))
+            {
+                $user = Employee::where('work_email', $user->work_email)->first();
+            }
+           
             $company = Company::first();
 
-            if (!$user) {
-                return apiResponse(401, 'User Detail Not Found', []);
+            if (empty($user)) {
+                return apiResponse(401, 'User Not Found', []);
             }
             if ($user->first_name == null && $user->last_name == null) {
                 return apiResponse(401, 'User First Name and Last Name Not Found', []);
