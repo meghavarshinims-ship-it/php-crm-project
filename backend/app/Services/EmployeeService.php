@@ -82,7 +82,13 @@ class EmployeeService
             $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
             $data['role_id'] = $role->id;
             $data['permission'] = json_encode($role->permission);
-            $data["language_id"] = Language::first()->id;
+            $language = Language::first();
+            if($language){
+                $data["language_id"] = $language->id;
+            }else{
+                $data["language_id"] = null;
+            }
+            
 
             $employee = Employee::create($data);
 
@@ -159,8 +165,10 @@ class EmployeeService
     public function terminateEmployee($id)
     {
         $employee = Employee::findOrFail($id);
-        $employee->is_active = 0;
+        $employee->is_active = !$employee->is_active;
         $employee->save();
+
+        return $employee;
     }
 
     /**
