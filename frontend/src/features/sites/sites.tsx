@@ -11,7 +11,15 @@ import edificeCover from "@/assets/sites/edificecover.svg";
 import LinqhiveCover from "@/assets/sites/linqhivecover.svg";
 import edifice from "@/assets/sites/edifice.svg";
 import Linqhive from "@/assets/sites/linqhive.svg";
-import { createEdificeAccount, createLinqhiveAccount, disconnectEdificeAccount, disconnectLinqhiveAccount, getEdificeStatus, getLinqhiveStatus } from "@/api/sites";
+import { 
+    createEdificeAccount, 
+    createLinqhiveAccount, 
+    disconnectEdificeAccount, 
+    disconnectLinqhiveAccount, 
+    getEdificeStatus, 
+    getLinqhiveStatus,
+    syncLinqhiveProfile
+} from "@/api/sites";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AxiosError } from "axios";
@@ -24,7 +32,7 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
-import { Loader2 } from "lucide-react";
+import { Loader2, ExternalLink } from "lucide-react"; 
 
 function SitesSkeleton() {
     return (
@@ -83,7 +91,12 @@ function SitesView() {
     const [linqhiveLoading, setLinqhiveLoading] = useState(false);
     const [disconnectLinqhiveModalOpen, setDisconnectLinqhiveModalOpen] = useState(false);
     const [disconnectLinqhiveLoading, setDisconnectLinqhiveLoading] = useState(false);
-
+    
+    // Add state for profile links
+    const [linqhiveProfileLinks, setLinqhiveProfileLinks] = useState<{
+        personal_profile_link?: string;
+        business_profile_link?: string;
+    }>({});
 
     useEffect(() => {
         const checkStatus = async () => {
@@ -100,28 +113,57 @@ function SitesView() {
     }, []);
 
     useEffect(() => {
-        const checkLinqhiveStatus = async () => {
-            try {
-                const statusRes = await getLinqhiveStatus();
-                setLinqhiveStatus(statusRes);
-                console.log("Linqhive Status:", statusRes);
-            } catch (error) {
-                console.error("Error checking Linqhive status:", error);
+    const checkLinqhiveStatus = async () => {
+        try {
+            const statusRes = await getLinqhiveStatus();
+            setLinqhiveStatus(statusRes);
+            
+            // Log the response to debug
+            console.log("Linqhive Status Full Response:", statusRes);
+            
+            // Set profile links from status API response with fallback
+            if (statusRes?.status == "created") {
+                setLinqhiveProfileLinks({
+                    personal_profile_link: statusRes?.personal_profile_link || statusRes?.personal_link || statusRes?.data?.personal_profile_link || "",
+                    business_profile_link: statusRes?.business_profile_link || statusRes?.business_link || statusRes?.data?.business_profile_link || "",
+                });
             }
-        };
-        checkLinqhiveStatus();
-    }, []);
+
+            console.log("Linqhive Status:", statusRes);
+        } catch (error) {
+            console.error("Error checking Linqhive status:", error);
+        }
+    };
+    checkLinqhiveStatus();
+}, []);
+
+// Add sync function
+const handleSyncLinqhiveProfile = async () => {
+    try {
+        const syncResult = await syncLinqhiveProfile();
+        setLinqhiveProfileLinks({
+            personal_profile_link: syncResult.personal_profile_link,
+            business_profile_link: syncResult.business_profile_link,
+        });
+        toast.success("Profile links synced successfully!");
+    } catch (error) {
+        console.error("Sync error:", error);
+        toast.error("Failed to sync profile.");
+    }
+};
+
     const handleCreateWebsiteClick = async () => {
         if (loading) return;
         setLoading(true);
         try {
             if (edificeStatus?.exists === false || edificeStatus?.status === "disconnected") {
                 const createRes = await createEdificeAccount();
-                toast.success("Edifice account created successfully!");
+                toast.success("Edifice account reconnected successfully!");
                 console.log(createRes, "createRes");
 
                 const newStatus = await getEdificeStatus();
                 setEdificeStatus(newStatus);
+                
             } else if (edificeStatus?.exists === true && edificeStatus?.status !== "disconnected") {
                 const refreshedStatus = await getEdificeStatus();
                 if (refreshedStatus?.sso_url) {
@@ -170,16 +212,35 @@ function SitesView() {
         }
     };
 
+    // Update the handleCreateLinqhiveClick function
     const handleCreateLinqhiveClick = async () => {
         if (linqhiveLoading) return;
         setLinqhiveLoading(true);
         try {
             if (linqhiveStatus?.exists === false || linqhiveStatus?.status === "disconnected") {
                 await createLinqhiveAccount();
-                toast.success("Linqhive account created successfully!");
+                toast.success("Linqhive account reconnected successfully!");
                 const newStatus = await getLinqhiveStatus();
                 setLinqhiveStatus(newStatus);
+
+                setLinqhiveProfileLinks({
+                    personal_profile_link: newStatus?.personal_profile_link || newStatus?.personal_link || newStatus?.data?.personal_profile_link || "",
+                    business_profile_link: newStatus?.business_profile_link || newStatus?.business_link || newStatus?.data?.business_profile_link || "",
+                });
             } else if (linqhiveStatus?.exists === true && linqhiveStatus?.status !== "disconnected") {
+                // Call sync profile API when logging in
+                try {
+                    const syncResult = await syncLinqhiveProfile();
+                    setLinqhiveProfileLinks({
+                        personal_profile_link: syncResult.personal_profile_link,
+                        business_profile_link: syncResult.business_profile_link,
+                    });
+                    toast.success("Profile synced successfully!");
+                } catch (syncError) {
+                    console.error("Sync error:", syncError);
+                    toast.error("Failed to sync profile, but login successful.");
+                }
+                
                 if (linqhiveStatus?.sso_url) {
                     window.open(linqhiveStatus.sso_url, "_blank", "noopener,noreferrer");
                     return;
@@ -217,6 +278,7 @@ function SitesView() {
             await disconnectLinqhiveAccount();
             toast.success("Disconnected from Linqhive successfully.");
             setLinqhiveStatus({ exists: false });
+            setLinqhiveProfileLinks({});
             setDisconnectLinqhiveModalOpen(false);
         } catch (error) {
             toast.error("Failed to disconnect Linqhive.");
@@ -247,62 +309,102 @@ function SitesView() {
                                     <CardDescription className="text-sm">{card.desc}</CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="flex flex-row gap-3 mt-4">
-                                        {card.title === "edifice CMS" && (
-                                            <>
-                                                <Button
-                                                    className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
-                                                    onClick={handleCreateWebsiteClick}
-                                                    disabled={loading}
-                                                >
-                                                    {edificeStatus === null
-                                                        ? "Loading..."
-                                                        : edificeStatus?.exists === false || edificeStatus?.status === "disconnected"
-                                                            ? "Create Your VCard"
-                                                            : "Login with edifice"
-                                                    }
-                                                </Button>
-                                                {edificeStatus?.exists === true && edificeStatus?.status === "created" && (
+                                    <div className="flex flex-col gap-3 mt-4">
+                                        <div className="flex flex-row gap-3">
+                                            {card.title === "edifice CMS" && (
+                                                <>
                                                     <Button
                                                         className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
-                                                        onClick={() => setDisconnectModalOpen(true)}
+                                                        onClick={handleCreateWebsiteClick}
+                                                        disabled={loading}
                                                     >
-                                                        Disconnect
+                                                        {edificeStatus === null
+                                                            ? "Loading..."
+                                                            : edificeStatus?.exists === false || edificeStatus?.status === "disconnected"
+                                                                ? "Create Your VCard"
+                                                                : "Login with edifice"
+                                                        }
                                                     </Button>
-                                                )}
-                                            </>
-                                        )}
-                                        {card.title === "LinqHive" && (
-                                            <>
-                                                <Button
-                                                    className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
-                                                    onClick={handleCreateLinqhiveClick}
-                                                    disabled={linqhiveLoading}
-                                                >
-                                                    {linqhiveStatus === null
-                                                        ? "Loading..."
-                                                        : linqhiveStatus?.exists === false || linqhiveStatus?.status === "disconnected"
-                                                            ? "Create Your VCard"
-                                                            : "Login with Linqhive"
-                                                    }
-                                                </Button>
-                                                {linqhiveStatus?.exists === true && linqhiveStatus?.status === "created" && (
-                                                    <Button
-                                                        className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
-                                                        onClick={() => setDisconnectLinqhiveModalOpen(true)}
-                                                    >
-                                                        Disconnect
-                                                    </Button>
-                                                )}
-                                            </>
-                                        )}
-                                        {/* Uncomment if you need the link label anchor */}
-                                        {/* <a
-                      href="#"
-                      className="text-xs text-blue-600 underline mt-2 w-fit"
+                                                    {edificeStatus?.exists === true && edificeStatus?.status === "created" && (
+                                                        <Button
+                                                             size="sm"
+                                                                variant="outline"
+                                                                className="text-xs px-2 py-1 h-8"
+                                                            onClick={() => setDisconnectModalOpen(true)}
+                                                        >
+                                                            Disconnect
+                                                        </Button>
+                                                    )}
+                                                </>
+                                            )}
+                                            {card.title === "LinqHive" && (
+    <>
+        <div className="flex flex-row gap-2 items-center">
+            <Button
+                className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                onClick={handleCreateLinqhiveClick}
+                disabled={linqhiveLoading}
+            >
+                {linqhiveStatus === null
+                    ? "Loading..."
+                    : linqhiveStatus?.exists === false || linqhiveStatus?.status === "disconnected"
+                        ? "Create Your VCard"
+                        : "Login with Linqhive"
+                }
+            </Button>
+            
+            {linqhiveStatus?.exists === true && linqhiveStatus?.status === "created" && (
+                <>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-xs px-2 py-1 h-8"
+                        onClick={() => setDisconnectLinqhiveModalOpen(true)}
                     >
-                      {card.linkLabel}
-                    </a> */}
+                        Disconnect
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-xs px-2 py-1 h-8"
+                        onClick={handleSyncLinqhiveProfile}
+                    >
+                        Sync Profile Links
+                    </Button>
+                </>
+            )}
+        </div>
+    </>
+)}
+                                        </div>
+                                        
+                                        {/* Add profile links for LinqHive */}
+                                        {card.title === "LinqHive" && (linqhiveProfileLinks.personal_profile_link || linqhiveProfileLinks.business_profile_link) && (
+                                            <div className="flex flex-col gap-2 mt-3">
+                                                {linqhiveProfileLinks.personal_profile_link && (
+                                                    <a
+                                                        href={linqhiveProfileLinks.personal_profile_link}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit"
+                                                    >
+                                                        <ExternalLink size={14} />
+                                                        Personal Profile
+                                                    </a>
+                                                )}
+                                                {linqhiveProfileLinks.business_profile_link && (
+                                                    <a
+                                                        href={linqhiveProfileLinks.business_profile_link}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit"
+                                                    >
+                                                        <ExternalLink size={14} />
+                                                        Business Profile
+                                                    </a>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 </CardContent>
                             </div>

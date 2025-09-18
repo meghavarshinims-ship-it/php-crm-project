@@ -29,3 +29,8 @@ export const disconnectLinqhiveAccount = async (): Promise<any> => {
   const { data } = await axios.post<{ data: any }>(`/linkhive/disconnect`);
   return data.data;
 };
+
+export const syncLinqhiveProfile = async (): Promise<any> => {
+  const { data } = await axios.post<{ data: any }>(`/linkhive/sync-profile`);
+  return data.data;
+};
