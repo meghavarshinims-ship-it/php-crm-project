@@ -462,6 +462,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
             Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
 
+            Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
+
         });
 
         // Update employee opportunity settings
