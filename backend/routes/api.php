@@ -316,6 +316,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
+        Route::get('/twilio/token', [CallController::class, 'getToken']);
+
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
@@ -562,9 +564,9 @@ Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatus
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
 Route::prefix('webhooks/twilio')->group(function () {
-    Route::post('/status/{tenant}', [CallController::class, 'callStatus'])->name('twilio.call-status');
-    Route::post('/voice-response/{tenant}', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-    Route::post('/recording/{tenant}', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+    Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+    Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
 });
 
 // Handle preflight requests
