@@ -31,7 +31,7 @@ export function transformContactData(rawData: RawContact[]): FormattedContact[] 
                 ? `${capitalize(raw.agent?.first_name || '')} ${capitalize(raw.agent?.last_name || '')}`
                 : "N/A",
             // avatar: `https://i.pravatar.cc/40?u=${raw.id ?? index}`,
-            avatar: raw.agent.profile_picture || '',
+            avatar: raw?.agent?.profile_picture || '',
         },
         date: raw.formatted_agent_assign_date || '',
         privateProfile: raw.status === "PROTECT" ? true : false,

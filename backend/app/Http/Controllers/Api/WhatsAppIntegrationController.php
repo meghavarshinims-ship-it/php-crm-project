@@ -521,6 +521,88 @@ class WhatsAppIntegrationController extends Controller
             ]);
         }
     }
+    /**
+     * Get Meta Business Status including account and verification status
+     */
+    public function getMetaBusinessStatus()
+    {
+        try {
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+    
+            if (!$accessToken) {
+                return apiResponse(404, 'WhatsApp access token not found', [
+                    'account_status' => null,
+                    'business_verification_status' => null
+                ]);
+            }
+    
+            // First, get the Business Manager ID from the user's businesses
+            $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
+                'access_token' => $accessToken,
+                'fields' => 'id,name,verification_status'
+            ]);
+    
+            if (!$businessResponse->successful()) {
+                return apiResponse(400, 'Failed to get business information', [
+                    'error' => $businessResponse->json()
+                ]);
+            }
+    
+            $businesses = $businessResponse->json()['data'] ?? [];
+            
+            if (empty($businesses)) {
+                return apiResponse(404, 'No business found', [
+                    'account_status' => 'NOT_FOUND',
+                    'business_verification_status' => 'NOT_FOUND'
+                ]);
+            }
+    
+            // Get the first business (you can modify this logic if you have multiple businesses)
+            $business = $businesses[0];
+            $businessManagerId = $business['id'];
+            $businessVerification = $business['verification_status'] ?? null;
+    
+            // Now get the account status using the Business Manager ID
+            $accountResponse = Http::get("https://graph.facebook.com/v23.0/{$businessManagerId}", [
+                'fields' => 'block_offline_analytics,country,created_by,created_time,extended_updated_time,id,link,name,payment_account_id,primary_page,profile_picture_uri,timezone_id,two_factor_type,updated_by,updated_time,verification_status',
+                'access_token' => $accessToken
+            ]);
+    
+            $accountData = $accountResponse->json();
+    
+            // For WhatsApp Business Account status, we need to check a different way
+            $whatsappBusinessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $whatsappAccountStatus = 'UNKNOWN';
+    
+            if ($whatsappBusinessAccountId) {
+                $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}", [
+                    'fields' => 'id,name,currency,timezone_id',
+                    'access_token' => $accessToken
+                ]);
+    
+                if ($whatsappResponse->successful()) {
+                    $whatsappAccountStatus = 'APPROVED'; // If we can query it successfully, it's approved
+                } else {
+                    $whatsappAccountStatus = 'PENDING'; // If we can't query it, it might be pending
+                }
+            }
+    
+            return apiResponse(200, 'Meta business status fetched', [
+                'account_status' => $whatsappAccountStatus,
+                'business_verification_status' => $businessVerification,
+                'business_manager_data' => $accountData,
+                'debug_info' => [
+                    'business_manager_id' => $businessManagerId,
+                    'whatsapp_business_account_id' => $whatsappBusinessAccountId
+                ]
+            ]);
+    
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Error fetching meta business status', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
 
     /**
      * Generate webhook verify token

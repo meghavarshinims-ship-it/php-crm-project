@@ -20,7 +20,7 @@ import {
 import { Button } from '../ui/button'
 import { useContactStore } from '@/stores/contactStore'
 import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
-import { useRouter } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 // import { DataTableNewPagination } from './pagination/DataTableNewPagination'
 
@@ -91,7 +91,7 @@ export function CommonTable<TData extends RowData>({
 }: CommonTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [openEditDialog, setOpenEditDialog] = useState(false)
-    const router = useRouter();
+    const navigate = useNavigate()
     const { identifier } = useParams({ strict: false });
 
 
@@ -106,8 +106,9 @@ export function CommonTable<TData extends RowData>({
     })
 
     const handleOpenEditDialog = (id: any, contact_id: any) => {
-        setOpenEditDialog(true)
-        router.history.replace(`/${identifier}/opportunities?id=${id}&contact_id=${contact_id}`);
+        // setOpenEditDialog(true)
+        // router.history.replace(`/${identifier}/opportunities?id=${id}&contact_id=${contact_id}`);
+        navigate({to: `/${identifier}/opportunities/edit/opportunity?id=${id}&contact_id=${contact_id}`});
     }
     return (
         <div className="space-y-4">

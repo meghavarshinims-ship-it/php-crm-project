@@ -16,8 +16,14 @@ class CalendarRequest extends FormRequest
     }
     protected function prepareForValidation()
     {
-        if ($this->isMethod('POST') && $this->has('meeting_duration') && is_string($this->meeting_duration)) {            $value = strtolower(trim($this->meeting_duration));
+        if ($this->has('meeting_duration') && is_string($this->meeting_duration)) {
+            $value = strtolower(trim($this->meeting_duration));
             $minutes = 0;
+
+            // If already in H:i:s format, keep it as is
+            if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $value)) {
+                return;
+            }
 
             if (preg_match('/(\d+)\s*hour/', $value, $match)) {
                 $minutes += ((int) $match[1]) * 60;
@@ -62,6 +68,11 @@ class CalendarRequest extends FormRequest
             'weekly_availability.*' => 'array|min:1',
             'weekly_availability.*.*.start_time' => 'required|date_format:H:i',
             'weekly_availability.*.*.end_time'   => 'required|date_format:H:i|after:weekly_availability.*.*.start_time',
+            'widget_shape'    => 'nullable|string|max:50',
+            'meeting_colour'  => 'nullable|string|max:50',
+            'type'            => 'nullable|string|max:50',
+            'logo'            => 'nullable|string|max:255',
+            'slot_interval'            => 'nullable|string|max:255',
         ];
 
         if ($this->isMethod('PUT')) {

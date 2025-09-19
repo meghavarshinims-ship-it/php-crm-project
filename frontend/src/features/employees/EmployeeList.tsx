@@ -1,35 +1,62 @@
-import React, { useEffect, useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { CommonTable } from "@/components/common-table/CommonTable"
-import { getEmployeeColumns } from "@/components/common-table/columns/employeecolumns"
-import EmployeeTableToolbar from "./EmployeeTableToolbar"
-import { useEmployeeStore } from '@/stores/employeeStore'
-import { getEmployees } from "@/api/Opportunity"
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
-import ExportEmployeeDialog from "./dialog/ExportDialog"
-import { searchEmployees } from "@/api/Employee"
-import { Skeleton } from "@/components/ui/skeleton"
+// EmployeeListView.tsx
+import React, { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
+import { getEmployeeColumns } from "@/components/common-table/columns/employeecolumns";
+import EmployeeTableToolbar from "./EmployeeTableToolbar";
+import { useEmployeeStore } from '@/stores/employeeStore';
+// import { getEmployees } from "@/api/Opportunity";
+import ExportEmployeeDialog from "./dialog/ExportDialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { searchEmployees } from "@/api/Employee";
+
+type EmployeeApiResponse = {
+    id: number;
+    employee_id: string;
+    first_name: string;
+    last_name: string;
+    personal_email: string;
+    job_title: string;
+    city?: { name?: string };
+    state?: { name?: string };
+    country?: { name?: string };
+    profile_picture?: string | null;
+    is_active?: boolean | null;
+};
 
 type Employee = {
     id: number;
-    profile_picture: string | null;
-    personal_email: string;
-    job_title: string;
+    employeeId: string;
     first_name: string;
     last_name: string;
-    employeeId: string;
+    personal_email: string;
+    job_title: string;
     city: string;
     state: string;
     country: string;
-    // is_active: string;
+    profile_picture: string | null;
     status: string;
 };
+const mapEmployeeStatus = (emp: EmployeeApiResponse): Employee => ({
+    id: emp.id,
+    employeeId: emp.employee_id,
+    first_name: emp.first_name,
+    last_name: emp.last_name,
+    personal_email: emp.personal_email,
+    job_title: emp.job_title,
+    city: emp.city?.name ?? "-",
+    state: emp.state?.name ?? "-",
+    country: emp.country?.name ?? "-",
+    profile_picture: emp.profile_picture ?? null,
+    status: emp.is_active === false ? "Inactive" : "Active",
+});
 
 function EmployeeTableSkeleton() {
     return (
         <Card className="w-full rounded-xl shadow-sm bg-white">
             <CardContent className="p-0">
-                {/* Toolbar skeleton */}
                 <div className="flex items-center justify-between p-4 border-b">
                     <Skeleton className="h-8 w-40" />
                     <div className="flex gap-2">
@@ -57,68 +84,52 @@ function EmployeeTableSkeleton() {
                 </div>
             </CardContent>
         </Card>
-    )
+    );
 }
-
 const EmployeeListView = () => {
-    const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
+    const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
     const [employeeData, setEmployeeData] = useState<Employee[]>([]);
-    // const setEmployees = useEmployeeStore((state) => state.setEmployees)
-    const { searchedValue, statusFilter } = useEmployeeStore()
-    const [loading, setLoading] = useState<boolean>(true);
+    const { searchedValue, statusFilter } = useEmployeeStore();
+    const [loading, setLoading] = useState(true);
     const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([]);
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
 
     useEffect(() => {
+        // Update selected list when selectedRows or employeeData change
         const selected = employeeData.filter(emp => selectedRows[emp.id]);
         setSelectedEmployees(selected);
     }, [selectedRows, employeeData]);
 
-    // const allSelected = employeeData.length > 0 && employeeData.every(emp => selectedRows[emp.id])
-
-    // const toggleSelectAll = () => {
-    //     setSelectedRows(allSelected ? {} : Object.fromEntries(employeeData.map(emp => [emp.id, true])))
-    // }
-
-    const toggleRow = (e: React.MouseEvent, row: any) => {
+    const toggleRow = (e: React.MouseEvent, row: Employee) => {
         e.stopPropagation();
         setSelectedRows(prev => {
-            const newRows = { ...prev }
-            if (newRows[row.id]) delete newRows[row.id]
-            else newRows[row.id] = true
-            return newRows
-        })
-    }
+            const newRows = { ...prev };
+            if (newRows[row.id]) delete newRows[row.id];
+            else newRows[row.id] = true;
+            return newRows;
+        });
+    };
 
     useEffect(() => {
         const fetchEmployees = async () => {
             setLoading(true);
             try {
-                if (searchedValue.trim() === "") {
-                    const allEmployees = await getEmployees();
-                    const filtered = allEmployees.filter((emp: any) =>
-                        statusFilter === "All" || emp.status === statusFilter
-                    );
-                    setEmployeeData(filtered);
-                } else {
-                    const searchedEmployees = await searchEmployees(searchedValue.trim());
-                    const mapped = searchedEmployees.map((emp: any) => ({
-                        id: emp.id,
-                        employeeId: emp.employee_id,
-                        first_name: emp.first_name,
-                        last_name: emp.last_name,
-                        personal_email: emp.personal_email,
-                        job_title: emp.job_title,
-                        city: emp.city?.name || "-",
-                        profile_picture: emp.profile_picture || null,
-                        status: emp.is_active === false ? "Inactive" : "Active",
-                    })).filter((emp: any) =>
-                        statusFilter === "All" || emp.status === statusFilter
-                    );
-                    setEmployeeData(mapped);
-                }
+                // Map status text to is_active param: Active -> 1, Inactive -> 0, All -> undefined
+                let isActiveParam: number | undefined;
+                if (statusFilter === "Active") isActiveParam = 1;
+                else if (statusFilter === "Inactive") isActiveParam = 0;
+                else isActiveParam = undefined;
+
+                // Call API with q and/or is_active as params
+                const allEmployeesRaw: EmployeeApiResponse[] = await searchEmployees({
+                    q: searchedValue.trim() || undefined,
+                    is_active: isActiveParam,
+                });
+
+                const mappedEmployees = allEmployeesRaw.map(mapEmployeeStatus);
+                setEmployeeData(mappedEmployees);
             } catch (error) {
-                console.error("Failed to fetch/search employees", error);
+                console.error("Failed to fetch employees", error);
                 setEmployeeData([]);
             } finally {
                 setLoading(false);
@@ -128,49 +139,71 @@ const EmployeeListView = () => {
         fetchEmployees();
     }, [searchedValue, statusFilter]);
 
-    useEffect(() => {
-        const allEmployees = useEmployeeStore.getState().employees;
-
-        const filtered = allEmployees.filter(emp =>
-            (statusFilter === "All" || emp.status === statusFilter) &&
-            (searchedValue === "" ||
-                emp.first_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
-                emp.last_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
-                emp.employeeId.toLowerCase().includes(searchedValue.toLowerCase()))
+    const onTerminateSuccess = (terminatedId: number) => {
+        setEmployeeData(prev =>
+            prev.map(emp =>
+                emp.id === terminatedId ? { ...emp, status: "Inactive" } : emp
+            )
         );
-        setEmployeeData(filtered);
-    }, [searchedValue, statusFilter]);
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
+    };
+    // useEffect(() => {
+    //     const allEmployees = useEmployeeStore.getState().employees;
 
-    if (loading) {
-        return <EmployeeTableSkeleton />
-    }
+    //     const filtered = allEmployees.filter(emp =>
+    //         (statusFilter === "All" || emp.status === statusFilter) &&
+    //         (searchedValue === "" ||
+    //             emp.first_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
+    //             emp.last_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
+    //             emp.employeeId.toLowerCase().includes(searchedValue.toLowerCase()))
+    //     );
+    //     setEmployeeData(filtered);
+    // }, [searchedValue, statusFilter]);
+    // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onTerminateSuccess }) as ColumnDef<Employee, any>[];
+
+
+    const table = useReactTable({
+        data: employeeData,
+        columns: employeeColumns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+    });
+
+    if (loading) return <EmployeeTableSkeleton />;
+
+    const showNotFound = employeeData.length === 0 && searchedValue.trim() !== "";
 
     return (
         <>
-            <Card className="w-full rounded-xl shadow-sm bg-white">
+            <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
                 <CardContent className="p-0">
                     <EmployeeTableToolbar onExportClick={() => setExportDialogOpen(true)} />
-                    {employeeData.length === 0 ? (
-                        <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                            <p className="text-sm mt-2">No employees found.</p>
-                            {loading && <CommonLoader />}
-                        </div>
+                    {showNotFound ? (
+                        <Card>
+                            <p className="text-center text-gray-500 py-6">
+                                {`No results found for "${searchedValue}"`}
+                            </p>
+                        </Card>
+                    ) : employeeData.length === 0 ? (
+                        <Card>
+                            <p className="text-center text-gray-500 py-6">No data found</p>
+                        </Card>
                     ) : (
                         <CommonTable columns={employeeColumns} data={employeeData} />
                     )}
                 </CardContent>
             </Card>
+
+            {employeeData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
+
             <ExportEmployeeDialog
                 open={exportDialogOpen}
-                // setOpen={setExportDialogOpen}
-                setOpen={(value) => {
-                    console.log('Dialog open changed:', value);
-                    setExportDialogOpen(value);
-                }}
+                setOpen={setExportDialogOpen}
                 exportData={selectedEmployees.length > 0 ? selectedEmployees : employeeData}
             />
         </>
-    )
-}
-export default EmployeeListView
+    );
+};
+
+export default EmployeeListView;

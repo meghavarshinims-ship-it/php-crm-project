@@ -3,64 +3,74 @@ import { useParams, useRouter } from '@tanstack/react-router'
 import {
   ChevronLeft,
   ChevronRight,
-  CirclePlus,
-  MoreHorizontal,
+  LoaderCircle,
+  MoreVertical,
   Search,
   X,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { SearchableSelect } from '@/components/ui/searchable-dropdown'
+import { useDebounce } from '../media-storage/hooks/useDebounce'
 import { FilterDropdown } from './components/fiter-dropdown'
-import { mockCalendars } from './mock.data'
+import { ShareCalendarModal } from './components/share-calendar-modal'
+import { useArchieveCalendar } from './hooks/useArchieveCalendar'
+import { useDeleteCalendar } from './hooks/useDeleteCalendar'
+import { useDuplicateCalendar } from './hooks/useDuplicateCalendar'
+import { useListCalendars } from './hooks/useListCalendars'
+import { useListTeamMembers } from './hooks/useListTeamMember'
+import { useToggleStatus } from './hooks/useToggleStatus'
+import AddCalendarModal from './manage-calendar/add-calendar-dialog'
 
 export default function CalendarManagement() {
   const router = useRouter()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
   })
+  const { mutateAsync: deleteCalendar, isPending: isDeleting } =
+    useDeleteCalendar()
+
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
-  const [selectedCalendars, setSelectedCalendars] = useState<string[]>([])
-  const [currentPage, setCurrentPage] = useState(3)
+  const [currentPage, setCurrentPage] = useState(1)
 
-  const filteredCalendars = mockCalendars.filter((calendar) => {
-    const matchesSearch =
-      calendar.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      calendar.owner.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesStatus =
-      statusFilter === 'All' || calendar.status === statusFilter
-    const matchesType = typeFilter === 'All' || calendar.type === typeFilter
-    const matchesOwner =
-      ownedByFilter === 'All' || calendar.owner === ownedByFilter
-
-    return matchesSearch && matchesStatus && matchesType && matchesOwner
-  })
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedCalendars(filteredCalendars.map((cal) => cal.id))
-    } else {
-      setSelectedCalendars([])
+  const [searchValue, setSearchValue] = useState('')
+  // Debounce search value to avoid too many API calls
+  const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
+  // Fetch team members using the debounced search value
+  const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
+    {
+      q: debouncedSearchValue,
     }
-  }
+  )
 
-  const handleSelectCalendar = (calendarId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedCalendars([...selectedCalendars, calendarId])
-    } else {
-      setSelectedCalendars(selectedCalendars.filter((id) => id !== calendarId))
-    }
-  }
+  const { mutateAsync: duplicateCalendar, isPending: isDuplicating } =
+    useDuplicateCalendar()
+  const { mutateAsync: archiveCalendar, isPending: isArchiving } =
+    useArchieveCalendar()
+  const { mutateAsync: toggleCalendarStatus, isPending: isToggling } =
+    useToggleStatus()
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 500)
+
+  const { data: listCalenderResponse, isLoading: loadingCalendars } =
+    useListCalendars({
+      page: currentPage,
+      limit: 10,
+      ownedBy: ownedByFilter === 'All' ? undefined : ownedByFilter,
+      status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
+      type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
+      q: debouncedSearchTerm,
+    })
 
   const clearFilters = () => {
     setSearchTerm('')
@@ -69,15 +79,34 @@ export default function CalendarManagement() {
     setOwnedByFilter('All')
   }
 
+  const handleDeleteCalendar = async (id: string) => {
+    await deleteCalendar(id)
+  }
+
+  const handleDuplicateCalendar = async (id: string) => {
+    await duplicateCalendar(id)
+  }
+
+  const handleArchieveCalendar = async (id: string) => {
+    await archiveCalendar(id)
+  }
+
+  const toggleStatus = async (id: string) => {
+    await toggleCalendarStatus(id)
+  }
+
   const hasActiveFilters =
     searchTerm ||
     statusFilter !== 'All' ||
     typeFilter !== 'All' ||
     ownedByFilter !== 'All'
 
+  const totalPages = Math.ceil((listCalenderResponse?.meta?.total || 0) / 10)
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+
   return (
     <div className='min-h-screen bg-gray-50 p-6'>
-      <div className='mx-auto max-w-7xl'>
+      <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-4'>
@@ -99,8 +128,8 @@ export default function CalendarManagement() {
               onValueChange={setStatusFilter}
               options={[
                 { value: 'All', label: 'All' },
-                { value: 'Active', label: 'Active' },
-                { value: 'Inactive', label: 'Inactive' },
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' },
               ]}
               className='w-full sm:w-48'
             />
@@ -119,20 +148,25 @@ export default function CalendarManagement() {
             />
 
             {/* Owned By Filter */}
-            <FilterDropdown
-              label='Owned by'
+            <SearchableSelect
               value={ownedByFilter}
-              onValueChange={setOwnedByFilter}
-              options={[
-                { value: 'All', label: 'All' },
-                ...Array.from(
-                  new Set(mockCalendars.map((cal) => cal.owner))
-                ).map((owner) => ({
-                  value: owner,
-                  label: owner,
-                })),
-              ]}
-              className='w-full sm:w-56'
+              onValueChange={(value) => setOwnedByFilter(value)}
+              placeholder='Select Team Member'
+              searchPlaceholder='Search team members...'
+              emptyMessage='No team member found.'
+              className='w-60'
+              onSearch={async (value) => {
+                setSearchValue(value)
+                return []
+              }}
+              searchResults={
+                teamMember?.data?.map((el) => ({
+                  label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
+                  value: el.id?.toString(),
+                })) ?? []
+              }
+              isLoading={teamMemberLoading}
+              debounceMs={300}
             />
 
             {/* Clear Filter */}
@@ -151,20 +185,7 @@ export default function CalendarManagement() {
 
           {/* Help Button */}
           <div className='flex justify-end lg:justify-start'>
-            <Button
-              onClick={() =>
-                router.navigate({
-                  to: '/$identifier/calendar/$id',
-                  params: {
-                    identifier,
-                    id: 'add',
-                  },
-                })
-              }
-            >
-              <CirclePlus className='h-4 w-4' />
-              Add Calendar
-            </Button>
+            <AddCalendarModal />
           </div>
         </div>
 
@@ -175,13 +196,7 @@ export default function CalendarManagement() {
               <thead className='border-b bg-gray-50'>
                 <tr>
                   <th className='w-12 px-4 py-3'>
-                    <Checkbox
-                      checked={
-                        selectedCalendars.length === filteredCalendars.length &&
-                        filteredCalendars.length > 0
-                      }
-                      onCheckedChange={handleSelectAll}
-                    />
+                    <Checkbox />
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
                     Calendar Name
@@ -204,68 +219,32 @@ export default function CalendarManagement() {
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-200'>
-                {filteredCalendars.map((calendar) => (
-                  <tr key={calendar.id} className='hover:bg-gray-50'>
-                    <td className='px-4 py-4'>
-                      <Checkbox
-                        checked={selectedCalendars.includes(calendar.id)}
-                        onCheckedChange={(checked) =>
-                          handleSelectCalendar(calendar.id, checked as boolean)
-                        }
-                      />
-                    </td>
-                    <td className='px-4 py-4'>
-                      <div>
-                        <div className='font-medium text-gray-900'>
-                          {calendar.name}
-                        </div>
-                        <div className='text-sm text-gray-500'>
-                          id: {calendar.calendarId}
-                        </div>
+                {loadingCalendars ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className='flex items-center justify-center py-8'>
+                        <LoaderCircle className='h-6 w-6 animate-spin text-gray-400' />
                       </div>
                     </td>
-                    <td className='px-4 py-4 text-sm text-gray-600'>
-                      {calendar.duration}
-                    </td>
-                    <td className='px-4 py-4 text-sm text-gray-600'>
-                      {calendar.type}
-                    </td>
-                    <td className='px-4 py-4'>
-                      <Badge
-                        variant={
-                          calendar.status === 'Active' ? 'default' : 'secondary'
-                        }
-                        className={
-                          calendar.status === 'Active'
-                            ? 'bg-green-100 text-green-800 hover:bg-green-100'
-                            : 'bg-red-100 text-red-800 hover:bg-red-100'
-                        }
-                      >
-                        {calendar.status}
-                      </Badge>
-                    </td>
-                    <td className='px-4 py-4 text-sm text-gray-600'>
-                      {calendar.dateUpdated}
-                    </td>
-                    <td className='px-4 py-4'>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant='ghost' size='icon'>
-                            <MoreHorizontal className='h-4 w-4' />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align='end'>
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
-                          <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                          <DropdownMenuItem>Archive</DropdownMenuItem>
-                          <DropdownMenuItem className='text-red-600'>
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
                   </tr>
-                ))}
+                ) : (
+                  listCalenderResponse?.data?.map((calendar) => (
+                    <TableRow
+                      key={calendar.id}
+                      calendar={calendar}
+                      handleDeleteCalendar={handleDeleteCalendar}
+                      handleDuplicateCalendar={handleDuplicateCalendar}
+                      isDeleting={isDeleting}
+                      isDuplicating={isDuplicating}
+                      router={router}
+                      identifier={identifier}
+                      handleArchieveCalendar={handleArchieveCalendar}
+                      isArchiving={isArchiving}
+                      toggleStatus={toggleStatus}
+                      isToggling={isToggling}
+                    />
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -285,27 +264,29 @@ export default function CalendarManagement() {
             </div>
 
             <div className='flex items-center gap-1'>
-              {[1, 2, 3, 4, 5, 6].map((page) => (
+              {pages.map((page) => (
                 <Button
                   key={page}
                   variant={currentPage === page ? 'default' : 'ghost'}
                   size='sm'
                   onClick={() => setCurrentPage(page)}
-                  className={
-                    currentPage === page ? 'bg-blue-600 hover:bg-blue-700' : ''
-                  }
+                  className={currentPage === page ? 'bg-primary' : ''}
                 >
                   {page}
                 </Button>
               ))}
-              <span className='px-2 text-sm text-gray-500'>...</span>
-              <Button
-                variant='ghost'
-                size='sm'
-                onClick={() => setCurrentPage(10)}
-              >
-                10
-              </Button>
+              {totalPages > 5 && (
+                <>
+                  <span className='px-2 text-sm text-gray-500'>...</span>
+                  <Button
+                    variant='ghost'
+                    size='sm'
+                    onClick={() => setCurrentPage(totalPages)}
+                  >
+                    {totalPages}
+                  </Button>
+                </>
+              )}
             </div>
 
             <div className='flex items-center gap-2'>
@@ -313,18 +294,185 @@ export default function CalendarManagement() {
                 variant='ghost'
                 size='sm'
                 onClick={() => setCurrentPage(Math.min(10, currentPage + 1))}
-                disabled={currentPage === 10}
+                disabled={currentPage === listCalenderResponse?.meta?.last_page}
               >
                 Next
                 <ChevronRight className='ml-1 h-4 w-4' />
               </Button>
               <span className='text-sm text-gray-500'>
-                Showing 60 of 200 results
+                Showing {listCalenderResponse?.data?.length} of{' '}
+                {listCalenderResponse?.meta?.total} results
               </span>
             </div>
           </div>
         </div>
       </div>
     </div>
+  )
+}
+
+const TableRow = ({
+  calendar,
+  handleDeleteCalendar,
+  handleDuplicateCalendar,
+  isDeleting,
+  isDuplicating,
+  handleArchieveCalendar,
+  isArchiving,
+  router,
+  identifier,
+  toggleStatus,
+  isToggling,
+}: any) => {
+  const [actionsOpen, setActionsOpen] = useState(false)
+  const [shareModalOpen, setShareModalOpen] = useState(false)
+
+  return (
+    <tr
+      key={calendar.id}
+      className='cursor-pointer hover:bg-gray-50'
+      onClick={() =>
+        router.navigate({
+          to: '/$identifier/calendar/$id',
+          params: {
+            id: calendar.id?.toString(),
+            identifier: identifier,
+          },
+        })
+      }
+    >
+      <td className='px-4 py-4'>
+        <Checkbox
+        // checked={selectedCalendars.includes(calendar.id)}
+        // onCheckedChange={(checked) =>
+        //   handleSelectCalendar(calendar.id, checked as boolean)
+        // }
+        />
+      </td>
+      <td className='px-4 py-4'>
+        <div>
+          <div className='font-medium text-gray-900'>{calendar.name}</div>
+          <div className='text-sm text-gray-500'>id: {calendar.id}</div>
+        </div>
+      </td>
+      <td className='px-4 py-4 text-sm text-gray-600'>
+        {calendar.meeting_duration}
+      </td>
+      <td className='px-4 py-4 text-sm text-gray-600'>
+        {calendar.type ?? 'N/A'}
+      </td>
+      <td className='px-4 py-4'>
+        <Badge
+          variant={calendar.status === 'active' ? 'default' : 'secondary'}
+          className={
+            calendar.status === 'active'
+              ? 'bg-green-100 text-green-800 hover:bg-green-100'
+              : 'bg-red-100 text-red-800 hover:bg-red-100'
+          }
+        >
+          {calendar.status}
+        </Badge>
+      </td>
+      <td className='px-4 py-4 text-sm text-gray-600'>
+        {calendar.date_updated}
+      </td>
+      <td className='px-4 py-4'>
+        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+          <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <Button variant='ghost' size='icon'>
+              <MoreVertical className='h-4 w-4' />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            onClick={(e) => e.stopPropagation()}
+            align='end'
+            className='w-40 p-0'
+          >
+            <Button
+              variant='ghost'
+              className='w-full justify-start'
+              onClick={() => {
+                setActionsOpen(false)
+                setShareModalOpen(true)
+              }}
+            >
+              Share
+            </Button>
+            <Button
+              variant='ghost'
+              className='w-full justify-start'
+              size='sm'
+              onClick={() =>
+                handleDuplicateCalendar(calendar.id?.toString()).finally(() =>
+                  setActionsOpen(false)
+                )
+              }
+              disabled={isDuplicating}
+            >
+              {isDuplicating ? (
+                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+              ) : null}
+              Duplicate
+            </Button>
+            <Button
+              variant='ghost'
+              className='w-full justify-start'
+              size='sm'
+              onClick={() =>
+                handleArchieveCalendar(calendar.id?.toString()).finally(() =>
+                  setActionsOpen(false)
+                )
+              }
+              disabled={isArchiving}
+            >
+              {isArchiving ? (
+                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+              ) : null}
+              {calendar.is_archive === 1 ? 'Unarchive' : 'Archive'}
+            </Button>
+            <Button
+              variant='ghost'
+              className='w-full justify-start'
+              size='sm'
+              onClick={() =>
+                toggleStatus(calendar.id?.toString()).finally(() =>
+                  setActionsOpen(false)
+                )
+              }
+              disabled={isToggling}
+            >
+              {isToggling ? (
+                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+              ) : null}
+              {calendar.status?.toLowerCase() === 'active'
+                ? 'Deactivate'
+                : 'Activate'}
+            </Button>
+            <Button
+              variant='ghost'
+              className='w-full justify-start text-red-600'
+              size='sm'
+              onClick={() =>
+                handleDeleteCalendar(calendar.id?.toString()).finally(() =>
+                  setActionsOpen(false)
+                )
+              }
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+              ) : null}
+              Delete
+            </Button>
+          </PopoverContent>
+        </Popover>
+
+        <ShareCalendarModal
+          isOpen={shareModalOpen}
+          onClose={() => setShareModalOpen(false)}
+          id={calendar?.id}
+        />
+      </td>
+    </tr>
   )
 }
