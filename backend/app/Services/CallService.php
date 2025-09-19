@@ -101,17 +101,25 @@ class CallService
     public function handleCallStatus(array $data): bool
     {
         $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
-        if (!$call) return false;
 
+        if (!$call) {
+            // No row? Create one now
+            $call = Call::create([
+                'twilio_call_sid' => $data['CallSid'],
+                'from_number'     => $data['From'] ?? null,
+                'to_number'       => $data['To'] ?? null,
+                'status'          => $data['CallStatus'] ?? 'initiated',
+                'direction'       => str_contains($data['Direction'] ?? '', 'inbound') ? 'inbound' : 'outbound-api',
+                'call_type'       => 'webrtc',
+            ]);
+        }
+
+        // Update status as usual
         $updateData = ['status' => $data['CallStatus']];
         if (isset($data['CallDuration'])) $updateData['duration'] = $data['CallDuration'];
-        if (isset($data['CallPrice'])) $updateData['price'] = $data['CallPrice'];
-
-        if (in_array($data['CallStatus'], ['completed', 'failed', 'busy', 'no-answer', 'canceled'])) {
+        if ($data['CallStatus'] === 'answered') $updateData['call_start_time'] = now();
+        if (in_array($data['CallStatus'], ['completed','failed','busy','no-answer','canceled'])) {
             $updateData['call_end_time'] = now();
-        }
-        if ($data['CallStatus'] === 'answered') {
-            $updateData['call_start_time'] = now();
         }
 
         $call->update($updateData);
@@ -121,7 +129,17 @@ class CallService
     public function handleRecordingCallback(array $data): bool
     {
         $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
-        if (!$call) return false;
+
+        if (!$call) {
+            $call = Call::create([
+                'twilio_call_sid' => $data['CallSid'],
+                'from_number'     => $data['From'] ?? null,
+                'to_number'       => $data['To'] ?? null,
+                'status'          => 'recording',
+                'direction'       => 'outbound-api',
+                'call_type'       => 'webrtc',
+            ]);
+        }
 
         $call->update([
             'recording_sid'     => $data['RecordingSid'] ?? null,
