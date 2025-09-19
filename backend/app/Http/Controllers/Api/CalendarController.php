@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CalendarRequest;
 use App\Http\Resources\CalendarResource;
 use App\Models\Tenant\Calendar;
+use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -230,4 +233,120 @@ class CalendarController extends Controller
 
         return apiResponse(200, "Calendar logo updated successfully", new CalendarResource($calendar));
     }
+
+    public function appointmentAvailability(Request $request, $calendarId)
+    {
+        $date = $request->query('date'); // e.g. 2025-09-15
+        $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+
+        if (!$date) {
+            return response()->json([
+                'code' => 422,
+                'message' => 'Date is required'
+            ], 422);
+        }
+
+        $carbonDate = Carbon::parse($date, optional($calendar->timezone)->name ?? config('app.timezone'));
+        $dayName = $carbonDate->format('D'); // Mon, Tue, Wed...
+
+        $weeklyAvailability = $calendar->weekly_availability ?? [];
+        $dayAvailability = $weeklyAvailability[$dayName] ?? [];
+
+        $slots = [];
+
+        if (!empty($dayAvailability)) {
+            $meetingDuration = $this->timeToMinutes($calendar->meeting_duration); // e.g. 30
+            $slotInterval    = $this->timeToMinutes($calendar->slot_interval);    // e.g. 15
+
+            foreach ($dayAvailability as $range) {
+                $start = Carbon::parse("{$date} {$range['start_time']}", $calendar->timezone->name ?? config('app.timezone'));
+                $end   = Carbon::parse("{$date} {$range['end_time']}", $calendar->timezone->name ?? config('app.timezone'));
+
+                while ($start->copy()->addMinutes($meetingDuration)->lte($end)) {
+                    $slotEnd = $start->copy()->addMinutes($meetingDuration);
+
+                    // Check if the slot overlaps with any existing appointment
+                    $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
+                        ->where('record_status', 1)
+                        ->where(function ($q) use ($start, $slotEnd) {
+                            $q->where('start_time', '<', $slotEnd)
+                            ->where('end_time', '>', $start);
+                        })->exists();
+
+                    if (!$isBooked) {
+                        $slots[] = [
+                            'start_time' => $start->format('h:i A'),
+                            'end_time'   => $slotEnd->format('h:i A'),
+                        ];
+                    }
+
+                    // Move to next slot
+                    $start->addMinutes($slotInterval);
+                }
+            }
+        }
+
+        $calendarData = [
+            'id'                 => $calendar->id,
+            'name'               => $calendar->name,
+            'description'        => $calendar->description,
+            'meeting_duration'   => $this->formatDuration($calendar->meeting_duration),
+            'slot_interval'      => $this->formatDuration($calendar->slot_interval),
+            'timezone_id'        => $calendar->timezone_id,
+            'timezone'           => optional($calendar->timezone)->name,
+            'meeting_colour'     => $calendar->meeting_colour,
+            'weekly_availability'=> $calendar->weekly_availability,
+        ];
+
+        return response()->json([
+            'code' => 200,
+            'message' => empty($slots)
+                ? 'No available slots for the selected date'
+                : 'Availability fetched successfully',
+            'data' => [
+                'calendar' => $calendarData,
+                'date' => $date,
+                'slots' => $slots,
+                'available_days' => array_keys($weeklyAvailability)
+            ]
+        ]);
+    }
+
+   
+    /**
+     * Convert TIME (H:i:s) to minutes
+     */
+    private function timeToMinutes($time)
+    {
+        if (!$time) {
+            return 0;
+        }
+
+        $parts = explode(':', $time); // H:i:s
+        $hours = (int) $parts[0];
+        $minutes = (int) $parts[1];
+
+        return ($hours * 60) + $minutes;
+    }
+
+    /**
+     * Format time into human readable string
+     * e.g. 00:30:00 => "30 minutes"
+     */
+    private function formatDuration($time)
+    {
+        $minutes = $this->timeToMinutes($time);
+
+        if ($minutes < 60) {
+            return $minutes . ' minutes';
+        }
+
+        $hours = floor($minutes / 60);
+        $remaining = $minutes % 60;
+
+        return $remaining > 0
+            ? "{$hours}h {$remaining}m"
+            : "{$hours} hours";
+    }
+   
 }

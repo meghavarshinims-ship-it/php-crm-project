@@ -57,7 +57,7 @@ use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
-use App\Http\Controllers\Api\GrammarController;
+use App\Http\Controllers\Api\CalendarAppointmentController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -364,7 +364,18 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
+        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
+
+        //Calendar Appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
+        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+        Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
+       
+        Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
+        Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
+        
         // Languages
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);
