@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MakeCallRequest;
 use App\Http\Resources\CallResource;
+use App\Models\Company as MasterCompany;
+use Illuminate\Support\Facades\Config;
 use App\Models\Tenant\Call;
+use App\Models\Tenant\Company;
+use Illuminate\Support\Facades\DB;
+use Twilio\Jwt\AccessToken;
+use Twilio\Jwt\Grants\VoiceGrant;
 use App\Models\Tenant\Contact;
 use App\Services\CallService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Twilio\Jwt\ClientToken;
 use Twilio\TwiML\VoiceResponse;
 
 class CallController extends Controller
@@ -21,50 +27,73 @@ class CallController extends Controller
         $this->callService = $callService;
     }
 
-    /** Fetch all calls (with filters, pagination) */
     public function getCalls(Request $request)
     {
         $calls = $this->callService->getCalls($request);
         return apiResponse(200, "Calls retrieved successfully", CallResource::collection($calls));
     }
 
-    /** Make an outbound call */
     public function makeCall(MakeCallRequest $request)
     {
         $contact = Contact::findOrFail($request->contact_id);
-        $call = $this->callService->makeCall($contact, $request->validated());
+
+        // tenant fetching manually through model
+        $company = Company::first();
+        $masterCompany = $company->masterCompany;
+        $tenant = $masterCompany->identifier;
+
+        $call = $this->callService->makeCall($contact, $request->validated(), $tenant);
 
         return apiResponse(200, "Call initiated successfully", new CallResource($call));
     }
 
-    /** Twilio status webhook */
     public function callStatus(Request $request)
     {
+        // $tenant = $request->query('tenant');
+        // $company = MasterCompany::on('mysql')->where('identifier', $tenant)->first();
+        // Config::set('database.connections.tenant.database', $company->database_name);
+        // DB::purge('tenant');
+        // DB::reconnect('tenant');
         return $this->callService->handleCallStatus($request->all())
             ? response('OK', 200)
             : response('Failed', 500);
     }
 
-    /** Twilio recording webhook */
     public function recordingCallback(Request $request)
     {
+        // $tenant = $request->query('tenant');
+
+        // $company = MasterCompany::on('mysql')->where('identifier', $tenant)->first();
+        // Config::set('database.connections.tenant.database', $company->database_name);
+        // DB::purge('tenant');
+        // DB::reconnect('tenant');
         return $this->callService->handleRecordingCallback($request->all())
             ? response('OK', 200)
             : response('Failed', 500);
     }
 
-    /** Incoming call → TwiML response */
     public function voiceResponse(Request $request)
     {
+        // $tenant = $request->query('tenant');
         $response = new VoiceResponse();
-        $response->say('Hello! Welcome to our CRM.');
-        $response->pause(['length' => 1]);
-        $response->say('Please wait while we connect your call.');
+        $callSid = $request->input('CallSid');
+        // Set tenant context
+        // $company = MasterCompany::on('mysql')->where('identifier', $tenant)->first();
+        // Config::set('database.connections.tenant.database', $company->database_name);
+        // DB::purge('tenant');
+        // DB::reconnect('tenant');
+        $call = Call::where('twilio_call_sid', $callSid)->first();
+
+        if ($call) {
+            $dial = $response->dial();
+            $dial->number($call->to_number);
+        } else {
+            $response->say("Sorry, call not found.");
+        }
 
         return response($response, 200)->header('Content-Type', 'text/xml');
     }
 
-    /** Get recording for a call */
     public function getRecording(Call $call)
     {
         if (!$call->is_recorded) {
@@ -72,20 +101,18 @@ class CallController extends Controller
         }
 
         return apiResponse(200, "Recording retrieved", [
-            'recording_url' => $call->recording_url,
-            'recording_duration' => $call->recording_duration,
-            'recording_status' => $call->recording_status,
+            'recording_url'     => $call->recording_url,
+            'recording_duration'=> $call->recording_duration,
+            'recording_status'  => $call->recording_status,
         ]);
     }
 
-    /** Delete call log */
     public function deleteCallLog(Call $call)
     {
         $call->delete();
         return apiResponse(200, "Call log deleted", null);
     }
 
-    /** Call stats for contact */
     public function getCallStats(Contact $contact)
     {
         return apiResponse(200, "Stats retrieved", $this->callService->getContactCallStats($contact));
@@ -93,14 +120,11 @@ class CallController extends Controller
 
     public function endCall(Call $call)
     {
-        $ended = $this->callService->endCall($call);
-
-        return $ended
+        return $this->callService->endCall($call)
             ? apiResponse(200, "Call ended successfully", new CallResource($call->fresh()))
             : apiResponse(500, "Unable to end call", null);
     }
 
-    /** Mute an active call */
     public function muteCall(Call $call)
     {
         return $this->callService->muteUnmuteCall($call, true)
@@ -108,11 +132,37 @@ class CallController extends Controller
             : apiResponse(500, "Unable to mute call", null);
     }
 
-    /** Unmute an active call */
     public function unmuteCall(Call $call)
     {
         return $this->callService->muteUnmuteCall($call, false)
             ? apiResponse(200, "Call unmuted successfully", new CallResource($call->fresh()))
             : apiResponse(500, "Unable to unmute call", null);
-}
+    }
+
+    /** Browser agents need a Twilio token */
+    public function getToken(Request $request)
+    {
+        $accountSid = config('services.twilio.sid');
+        $apiKey     = config('services.twilio.api_key');
+        $apiSecret  = config('services.twilio.api_secret');
+        $appSid     = config('services.twilio.app_sid');
+
+        // Token valid for 1 hour
+        $token = new AccessToken($accountSid, $apiKey, $apiSecret, 3600);
+
+        // Give browser client a unique identity (agent email, user id, etc.)
+        $identity = $request->user()->work_email ?? 'agent';
+        $token->setIdentity($identity);
+
+        // Voice grant
+        $voiceGrant = new VoiceGrant();
+        $voiceGrant->setOutgoingApplicationSid($appSid);
+
+        $token->addGrant($voiceGrant);
+
+        return response()->json([
+            'identity' => $identity,
+            'token' => $token->toJWT(),
+        ]);
+    }
 }
