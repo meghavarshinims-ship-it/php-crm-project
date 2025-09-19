@@ -73,6 +73,11 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ManageEmployeeIcon,
           },
           {
+            title: 'Community',
+            url: `/${identifier}/Community-Creations`,
+            icon: ManageEmployeeIcon,
+          },
+          {
             title: "Sites",
             url: `/${identifier}/Sites`,
             icon: SitesIcon,
@@ -143,14 +148,14 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-              user?.role?.name === 'Super Administrator'
+                user?.role?.name === 'Super Administrator'
                 ? [
-                    {
-                      title: 'Business Profile',
-                      url: `/${identifier}/business-profile`,
-                      icon: AddEmployeeIcon,
-                    },
-                  ]
+                  {
+                    title: 'Business Profile',
+                    url: `/${identifier}/business-profile`,
+                    icon: AddEmployeeIcon,
+                  },
+                ]
                 : []),
               {
                 title: 'Software Integration',

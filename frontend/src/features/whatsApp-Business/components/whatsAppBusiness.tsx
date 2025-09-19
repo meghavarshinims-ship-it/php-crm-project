@@ -1,40 +1,39 @@
-import { useEffect, useState } from "react";
+import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getWhatsappOpen } from "@/api/whatsAppBusiness";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
+import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     Card,
-    CardHeader,
-    CardTitle,
     CardContent,
     CardFooter,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { MoreVertical, Search, TrendingUp, Check } from "lucide-react";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
-    DialogDescription,
 } from "@/components/ui/dialog";
-import { deleteWhatsppTemplate, getAllWhatsappTemplates, getWhatsappOpen } from "@/api/whatsAppBusiness";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useNavigate } from '@tanstack/react-router'
-import { useParams } from '@tanstack/react-router'
-import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
-import AddPhoneNumberDialog from "./Addphonenumber";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
-import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
-import { toast } from "sonner";
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { Check, MoreVertical, Search, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import AddPhoneNumberDialog from "./Addphonenumber";
+import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -197,11 +196,13 @@ export const PhoneNumberListView = () => {
 
 export const WhatsAppBusiness = () => {
     const [templates, setTemplates] = useState<any[]>([]);
-    // const [isDialogOpen, setIsDialogOpen] = useState(false);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
+    const [metaStatus, setMetaStatus] = useState("")
+    const [verificationStatus, setVerificationStatus] = useState("")
+
 
     useEffect(() => {
         getWhatsappOpen().then((data) => {
@@ -214,6 +215,26 @@ export const WhatsAppBusiness = () => {
             }
         })
     }, [])
+
+    useEffect(() => {
+        getMetaBusinessStatus().then((data: any) => {
+            if (data.account_status) (
+                setMetaStatus(data.account_status)
+            )
+            if (data.business_verification_status) (
+                setVerificationStatus(data.business_verification_status)
+            )
+
+        })
+    })
+
+    // useEffect(() => {
+    //     getBusinessAnalticsSummary().then((data: any) => {
+    //         if (data.total_analytics.messages_sent) (
+    //             setTotalMessageSent(data.total_analytics.messages_sent)
+    //         )
+    //     })
+    // })
 
     useEffect(() => {
         getAllWhatsappTemplates().then((data) => {
@@ -286,11 +307,17 @@ export const WhatsAppBusiness = () => {
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
                             <span className="font-medium text-sm font-funnel">Account Status</span>
                             <Badge variant="secondary" className="text-blue-700">
-                                ✓ Approved
+                                ✓ {metaStatus}
                             </Badge>
                             <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
-                            <Badge variant="secondary" className="text-green-700">
-                                ✓ Verified
+                            <Badge
+                                variant="secondary"
+                                className={`${verificationStatus === "verified"
+                                    ? "bg-green-100 text-green-700 border border-green-300"
+                                    : "bg-red-100 text-red-700 border border-red-300"
+                                    }`}
+                            >
+                                {verificationStatus}
                             </Badge>
                         </div>
                     </div>
