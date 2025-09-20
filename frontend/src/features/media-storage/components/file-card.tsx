@@ -45,7 +45,7 @@ export const FileCard = ({
               {file.format} • {file.size}
             </p>
           </div>
-          <span className='ml-2 rounded bg-gray-100 px-2 py-1 text-xs font-medium'>
+          <span className='ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151]'>
             {file.type}
           </span>
         </div>
