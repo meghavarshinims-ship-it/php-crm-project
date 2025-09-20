@@ -20,7 +20,6 @@ export default function ViewTemplate(type: any) {
     let params: any;
     let templateViewId: any;
     if (type?.type === "view") {
-        console.log("type==========>", type);
 
         params = useParams({ from: "/$identifier/_authenticated/view-template/view/$templateViewId" });
         templateViewId = params.templateViewId ? Number(params.templateViewId) : null;
@@ -34,14 +33,10 @@ export default function ViewTemplate(type: any) {
         spam_complaints: 0,
     });
     const [templateStatus, setTemplateStatus] = useState();
-    // const [chartData, setChartData] = useState<any[]>([]);
-    // console.log("chartData===========>", chartData);
-
     const [chartData, setChartData] = useState<any[]>([]);
-    console.log("chartdata=======>", chartData);
 
     const [originalData, setOriginalData] = useState<any[]>([]); // keep full data
-    console.log("orginaldataaa==========>", originalData);
+
 
 
     const [date, setDate] = React.useState<DateRange | undefined>({
@@ -60,7 +55,7 @@ export default function ViewTemplate(type: any) {
         if (templateViewId) {
             getViewTemplateById(templateViewId)
                 .then((emp) => {
-                    console.log("empppp===============>", emp);
+
                     setAnalytics({
                         messages_sent: emp.analytics.messages_sent ?? 0,
                         messages_delivered: emp.analytics.messages_delivered ?? 0,

@@ -21,7 +21,7 @@ import {
     Phone,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
-import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage, updateEmailLog } from "@/api/contact";
+import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -50,6 +50,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
+import { useTwilioClient } from "@/hooks/useTwilioClient";
+import { useParams } from "@tanstack/react-router";
 
 
 
@@ -435,7 +437,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             payload.contact_id !== undefined &&
             payload.contact_id !== 0 &&
             payload.phone_no !== null &&
-            (payload.message?.trim() !== "" || payload.template_data)
+            (payload.message?.trim() !== "" || payload.template_data || payload.attachments.length > 0)
         )
     }
 
@@ -555,56 +557,118 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     };
 
     // Regular message send (existing functionality)
-    const handleSend = async (number: string) => {
-        if (!input.trim()) return;
+    // const handleSend = async (number: string) => {
+    //     if (!input.trim()) return;
+
+    //     const messageId = Date.now();
+    //     const request = {
+    //         type: isWhatsApp ? "WHATSAPP" : "SMS",
+    //         contact_id: contactId,
+    //         // phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
+    //         phone_no: number,
+    //         message: input
+    //     };
+
+    //     if (isPayloadValid(request)) {
+    //         const newMessage: Message = {
+    //             id: messageId,
+    //             sender: 'me',
+    //             name: 'You',
+    //             text: input.trim(),
+    //             time: new Date().toLocaleTimeString([], {
+    //                 hour: '2-digit',
+    //                 minute: '2-digit',
+    //             }),
+    //             status: 'sending'
+    //         };
+
+    //         addMessageToChat(newMessage);
+    //         setIsLoading(true);
+
+    //         try {
+    //             await sendMessage(request);
+    //             updateMessageStatus(messageId, 'sent');
+
+    //             // Simulate delivery status
+    //             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
+
+    //             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+    //             toast.success('Message sent successfully!', { duration: 3000 });
+    //         } catch (error) {
+    //             console.error('Error sending message:', error);
+    //             updateMessageStatus(messageId, 'failed');
+    //             toast.error('Failed to send message!', { duration: 3000 });
+    //         } finally {
+    //             setIsLoading(false);
+    //         }
+
+    //         setInput('');
+    //     } else {
+    //         toast.error('Please check your message details!', { duration: 3000 });
+    //     }
+    // };
+
+    const handleSend = async (number: string, inputValue?: any) => {
+        const text = inputValue || input;
+        if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
 
         const messageId = Date.now();
-        const request = {
-            type: isWhatsApp ? "WHATSAPP" : "SMS",
-            contact_id: contactId,
-            // phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
-            phone_no: number,
-            message: input
-        };
+        const type = isWhatsApp ? "WHATSAPP" : "SMS";
 
-        if (isPayloadValid(request)) {
+        // ✅ Use FormData instead of JSON
+        const formData = new FormData();
+        formData.append("type", type);
+        formData.append("contact_id", contactId.toString());
+        formData.append("phone_no", number);
+        formData.append("message", text.trim());
+
+        if (attachments.length > 0 && type === "WHATSAPP") {
+            for (let i = 0; i < attachments.length; i++) {
+                formData.append("attachments[]", attachments[i]);
+            }
+        }
+
+        // Validation (your existing check)
+        if (isPayloadValid({ type, contact_id: contactId, phone_no: number, message: text.trim(), attachments })) {
             const newMessage: Message = {
                 id: messageId,
-                sender: 'me',
-                name: 'You',
-                text: input.trim(),
+                sender: "me",
+                name: "You",
+                text: text.trim(),
                 time: new Date().toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
+                    hour: "2-digit",
+                    minute: "2-digit",
                 }),
-                status: 'sending'
+                status: "sending",
             };
 
             addMessageToChat(newMessage);
             setIsLoading(true);
 
             try {
-                await sendMessage(request);
-                updateMessageStatus(messageId, 'sent');
+                // ✅ sendMessage now called with FormData
+                await sendMessage(formData);
+                updateMessageStatus(messageId, "sent");
 
                 // Simulate delivery status
-                setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
+                setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
 
                 setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
-                toast.success('Message sent successfully!', { duration: 3000 });
+                toast.success("Message sent successfully!", { duration: 3000 });
             } catch (error) {
-                console.error('Error sending message:', error);
-                updateMessageStatus(messageId, 'failed');
-                toast.error('Failed to send message!', { duration: 3000 });
+                console.error("Error sending message:", error);
+                updateMessageStatus(messageId, "failed");
+                toast.error("Failed to send message!", { duration: 3000 });
             } finally {
                 setIsLoading(false);
             }
 
-            setInput('');
+            setInput("");
         } else {
-            toast.error('Please check your message details!', { duration: 3000 });
+            toast.error("Please check your message details!", { duration: 3000 });
         }
     };
+
 
 
     // Message status icon component
@@ -638,7 +702,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             const newFiles = Array.from(files)
             setAttachments((prev) => [...prev, ...newFiles])
         }
-    };
+    }
 
     useEffect(() => {
         setMessages(
@@ -649,7 +713,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     messages: [...group.messages].reverse(),
                 }))
         );
-    }, [initialMessages]);
+    }, [initialMessages])
 
     // Listen for template selection and auto-send
     useEffect(() => {
@@ -729,7 +793,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             </div>
 
             {attachmentFileTrigger ? (
-                <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} />
+                <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
             ) :
                 <>
                     {/* {!isWhatsApp || (true && isWhatsApp && contactData.dnd_whatsapp !== 1) ? ( */}
@@ -771,7 +835,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     placeholder="Start typing..."
                                 />
 
-                                <Popover>
+                                {isWhatsApp && <Popover>
                                     <PopoverTrigger asChild>
                                         <img
                                             src="/images/ClientInfoIcons/linkIcon1.svg"
@@ -794,6 +858,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                 ref={fileInputFromDeviceRef}
                                                 className="hidden"
                                                 onChange={handleFileChange}
+                                                accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
                                             />
 
                                             <div
@@ -807,9 +872,9 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                             </div>
                                         </div>
                                     </PopoverContent>
-                                </Popover>
+                                </Popover>}
 
-                                <button onClick={() => handleSend(contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
+                                <button onClick={() => handleSend("+" + contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
                                     {loading ? (
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                     ) : (
@@ -1577,7 +1642,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openDialPopover, setOpenDialPopover] = useState(false);
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
-    const [initiatedCallId, setInitiatedCallId] = useState(0)
+    const { identifier } = useParams({ strict: false })
+    // const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
         chat: "",
@@ -1586,8 +1652,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
-
-    // Update search value for active tab
+    const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
     const handleSearchChange = (value: string) => {
         setSearchValues((prev: any) => ({
             ...prev,
@@ -1722,22 +1787,27 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
     };
 
-    const handleMakeCall = async (toNumber: string,) => {
-        const request = {
-            contact_id: contactId,
-            to_number: toNumber,
-            record_call: true,
-            twiml_url: null
-        }
-        try {
-            const response = await makeCall(request);
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            setInitiatedCallId(response.id)
-            // toast.success('Call started successfully!', { duration: 3000 })
-        } catch (error) {
-            toast.error('Failed to start call!', { duration: 3000 })
-        }
-    };
+    // const handleMakeCall = async (toNumber: string,) => {
+    //     const request = {
+    //         contact_id: contactId,
+    //         to_number: toNumber,
+    //         record_call: true,
+    //         twiml_url: null
+    //     }
+    //     try {
+    //         const response = await makeCall(request);
+    //         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    //         setInitiatedCallId(response.id)
+    //         // toast.success('Call started successfully!', { duration: 3000 })
+    //     } catch (error) {
+    //         toast.error('Failed to start call!', { duration: 3000 })
+    //     }
+
+    // };
+
+    const refreshData = () => {
+        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    }
 
     useEffect(() => {
         setLoading(true)
@@ -1801,7 +1871,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     //         if (intervalId) clearInterval(intervalId); // cleanup when unmounted
     //     };
     // }, [showTextChat, contactId]);
-
 
     if (loading) {
         return <ClientAdditionalInfoSkeleton />
@@ -1953,7 +2022,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
-                                                    handleMakeCall(contactDataById.phone_no?.replace(/\D/g, ""))
+                                                    // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
@@ -1966,7 +2036,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
-                                                    handleMakeCall(contactDataById.office_no?.replace(/\D/g, ""))
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
@@ -1976,7 +2046,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         </div>
                                     </PopoverContent>
                                 </Popover>
-                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId} number={selectedCallingNumber} />
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} hangUp={hangUp} toggleMute={toggleMute} refreshData={refreshData} />
                             </>
                         )
                     )}

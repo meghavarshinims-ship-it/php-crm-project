@@ -43,20 +43,33 @@ class CalendarResource extends JsonResource
 
     private function formatMeetingDuration($duration)
     {
-        // $duration is in HH:MM:SS (e.g. 01:30:00)
+        // $duration is in HH:MM:SS (e.g. "01:30:00")
         [$hours, $minutes, $seconds] = explode(':', $duration);
 
-        $parts = [];
+        $response = [
+            'value' => null,
+            'unit' => null,
+            'original_value' => $duration,
+            'display_value' => null,
+        ];
+
         if ((int)$hours > 0) {
-            $parts[] = (int)$hours . ' hour' . ((int)$hours > 1 ? 's' : '');
-        }
-        if ((int)$minutes > 0) {
-            $parts[] = (int)$minutes . ' minute' . ((int)$minutes > 1 ? 's' : '');
-        }
-        if ((int)$seconds > 0) {
-            $parts[] = (int)$seconds . ' second' . ((int)$seconds > 1 ? 's' : '');
+            $response['value'] = (int)$hours;
+            $response['unit'] = ((int)$hours > 1) ? 'hours' : 'hour';
+        } elseif ((int)$minutes > 0) {
+            $response['value'] = (int)$minutes;
+            $response['unit'] = ((int)$minutes > 1) ? 'minutes' : 'minute';
+        } elseif ((int)$seconds > 0) {
+            $response['value'] = (int)$seconds;
+            $response['unit'] = ((int)$seconds > 1) ? 'seconds' : 'second';
+        } else {
+            $response['value'] = 0;
+            $response['unit'] = 'minutes';
         }
 
-        return implode(' ', $parts) ?: '0 minutes';
+        // Final combined wording
+        $response['display_value'] = $response['value'] . ' ' . $response['unit'];
+
+        return $response;
     }
 }

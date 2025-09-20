@@ -38,3 +38,13 @@ export const updateTemplateById = async (id: number, body: any, key: string) => 
     return data.data;
 }
 
+export const getMetaBusinessStatus = async (): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp/meta-business-status`);
+    return data.data;
+};
+
+// export const getBusinessAnalticsSummary = async (): Promise<any> => {
+//     const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/analytics/summary?start_date=2025-08-12`);
+//     return data.data;
+// };
+
