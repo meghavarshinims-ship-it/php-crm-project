@@ -19,7 +19,8 @@ class DatabaseSeeder extends Seeder
             PermissionsSeeder::class,
             LanguageSeeder::class,
             OpportunityStatusSeeder::class,
-            FollowUpSeeder::class
+            FollowUpSeeder::class,
+            ProductTypeCategorySeeder::class,
         ]);
     }
 }
