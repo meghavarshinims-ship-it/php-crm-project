@@ -51,7 +51,12 @@ class CommunityResource extends JsonResource
             "canonical_link" => $this->canonical_link,
             "property_conditions_description" => $this->property_conditions_description,
             "community_terms_description" => $this->community_terms_description,
-
+            "code" => $this->code,
+            "highlights" => $this->highlights,
+            "starting_price" => $this->starting_price,
+            "guarantee" => $this->guarantee,
+            "eco_features" => $this->eco_features,
+            "page_url" => $this->page_url,
             "logo" => $this->getImage("logo"),
             "property_conditions_file" => $this->getImage("property_conditions_file"),
             "community_terms_file" => $this->getImage("community_terms_file"),

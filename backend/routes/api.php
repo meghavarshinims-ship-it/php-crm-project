@@ -59,6 +59,8 @@ use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
 use App\Http\Controllers\Api\CalendarAppointmentController;
 
+use App\Http\Controllers\Api\GrammarController;
+use App\Http\Controllers\Api\CommunityFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -82,7 +84,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    
+
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
@@ -167,6 +169,9 @@ Route::prefix('v1')->group(function () {
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
+
+            // Get Floor Plan options
+            Route::get('/floor-plan-options', 'getFloorPlanOptions');
         });
 
         // Audit Logs
@@ -181,7 +186,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
-        
+
         Route::get('/contacts/{contact}/can-send-custom-message', [App\Http\Controllers\Api\MessageLogsController::class, 'canSendCustomMessage']);
 
         // Delete message logs
@@ -231,6 +236,17 @@ Route::prefix('v1')->group(function () {
         // Update Communities files
         //----------------------------------
         Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
+
+        // Community File Management
+        Route::prefix('community-file-management/{community}')->group(function () {
+            Route::get('files', [CommunityFileController::class, 'index']);
+            Route::post('files', [CommunityFileController::class, 'store']);
+            Route::get('files/{fileId}', [CommunityFileController::class, 'show']);
+            Route::put('files/{fileId}', [CommunityFileController::class, 'update']);
+            Route::delete('files/{fileId}', [CommunityFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
+        });
 
         // Export Communities
         //----------------------------------
@@ -332,7 +348,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
 
         // Opportunities
-        //----------------------------------    
+        //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
         // Update Opportunity
@@ -372,10 +388,10 @@ Route::prefix('v1')->group(function () {
         Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
-       
+
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
-        
+
         // Languages
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);
@@ -455,7 +471,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
         Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
 
-        // Email Templates  
+        // Email Templates
         Route::apiResource('email-templates', EmailTemplateController::class);
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
@@ -487,7 +503,7 @@ Route::prefix('v1')->group(function () {
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
-        
+
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
@@ -524,7 +540,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
         });
 
-       
+
         // Filesentry endpoints
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
@@ -552,7 +568,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
-            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
+            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']);
         });
 
         // Check Grammer endpoints
