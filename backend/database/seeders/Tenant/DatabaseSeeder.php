@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             OpportunityStatusSeeder::class,
             FollowUpSeeder::class,
             ProductTypeCategorySeeder::class,
+            StatusesTableSeeder::class,
         ]);
     }
 }
