@@ -1615,7 +1615,7 @@ function ClientAdditionalInfoSkeleton() {
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
     const [loading, setLoading] = useState(true)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const setChatsLoading = useContactStore((state) => state.setChatsLoading)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
@@ -1804,6 +1804,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     //     }
 
     // };
+
+    const refreshData = () => {
+        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    }
 
     useEffect(() => {
         setLoading(true)
@@ -2019,7 +2023,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
                                                     // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier)
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
@@ -2032,7 +2036,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
-                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier)
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
@@ -2042,7 +2046,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         </div>
                                     </PopoverContent>
                                 </Popover>
-                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} hangUp={hangUp} toggleMute={toggleMute} />
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} hangUp={hangUp} toggleMute={toggleMute} refreshData={refreshData} />
                             </>
                         )
                     )}

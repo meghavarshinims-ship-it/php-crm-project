@@ -34,13 +34,15 @@ export function useTwilioClient(setOpen?: any) {
         init();
     }, []);
 
-    const makeCall = async (phoneNumber: string, identifier: any) => {
+    const makeCall = async (phoneNumber: string, identifier: any, refreshData?: any, contact_id?: any) => {
         if (!device) return;
 
         const connection = await device.connect({
             params: {
                 To: phoneNumber,
                 'tenant': identifier,
+                contact_id,
+                record: 'true',
             },
         });
 
@@ -52,6 +54,7 @@ export function useTwilioClient(setOpen?: any) {
 
         connection.on("disconnect", () => {
             setOpen(false)
+            refreshData?.()
         });
 
         connection.on("error", (err: any) => {
