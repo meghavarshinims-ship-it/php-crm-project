@@ -42,6 +42,7 @@ import { Route as IdentifierAuthenticatedSitesIndexRouteImport } from './routes/
 import { Route as IdentifierAuthenticatedSettingsIndexRouteImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexRouteImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexRouteImport } from './routes/$identifier/_authenticated/my-profile/index'
+import { Route as IdentifierAuthenticatedModelHomesIndexRouteImport } from './routes/$identifier/_authenticated/model-homes/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexRouteImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexRouteImport } from './routes/$identifier/_authenticated/employees/index'
@@ -244,6 +245,12 @@ const IdentifierAuthenticatedMyProfileIndexRoute =
   IdentifierAuthenticatedMyProfileIndexRouteImport.update({
     id: '/my-profile/',
     path: '/my-profile/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedModelHomesIndexRoute =
+  IdentifierAuthenticatedModelHomesIndexRouteImport.update({
+    id: '/model-homes/',
+    path: '/model-homes/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedMediaStorageIndexRoute =
@@ -463,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -521,6 +529,7 @@ export interface FileRoutesByTo {
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -585,6 +594,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -648,6 +658,7 @@ export interface FileRouteTypes {
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
@@ -706,6 +717,7 @@ export interface FileRouteTypes {
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
@@ -769,6 +781,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
     | '/$identifier/_authenticated/media-storage/'
+    | '/$identifier/_authenticated/model-homes/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
@@ -1025,6 +1038,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedMyProfileIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/model-homes/': {
+      id: '/$identifier/_authenticated/model-homes/'
+      path: '/model-homes'
+      fullPath: '/$identifier/model-homes'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/media-storage/': {
       id: '/$identifier/_authenticated/media-storage/'
       path: '/media-storage'
@@ -1274,6 +1294,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  IdentifierAuthenticatedModelHomesIndexRoute: typeof IdentifierAuthenticatedModelHomesIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
@@ -1324,6 +1345,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedHelpCenterIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
+    IdentifierAuthenticatedModelHomesIndexRoute:
+      IdentifierAuthenticatedModelHomesIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
