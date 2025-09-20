@@ -100,44 +100,58 @@ class CallService
 
     public function handleCallStatus(array $data): bool
     {
-        $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
+        // saving parent call sid instead of call sid because we are not getting call sid in recording callback
+        
+        $call = Call::where('twilio_call_sid', $data['ParentCallSid'] ?? null)->first();
 
         if (!$call) {
             // No row? Create one now
             $call = Call::create([
-                'twilio_call_sid' => $data['CallSid'],
+                "contact_id"      => $data["contact_id"],
+                'twilio_call_sid' => $data['ParentCallSid'],
                 'from_number'     => $data['From'] ?? null,
                 'to_number'       => $data['To'] ?? null,
                 'status'          => $data['CallStatus'] ?? 'initiated',
                 'direction'       => str_contains($data['Direction'] ?? '', 'inbound') ? 'inbound' : 'outbound-api',
                 'call_type'       => 'webrtc',
+                'twilio_response'  => $data
             ]);
         }
 
         // Update status as usual
         $updateData = ['status' => $data['CallStatus']];
-        if (isset($data['CallDuration'])) $updateData['duration'] = $data['CallDuration'];
-        if ($data['CallStatus'] === 'answered') $updateData['call_start_time'] = now();
-        if (in_array($data['CallStatus'], ['completed','failed','busy','no-answer','canceled'])) {
-            $updateData['call_end_time'] = now();
-        }
 
+        // set start time when answered
+        if ($data['CallStatus'] === 'answered') {
+            $updateData['call_start_time'] = now();
+        }
+    
+        // only update duration when completed
+        if ($data['CallStatus'] === 'completed') {
+            $updateData['call_end_time'] = now();
+            $updateData['duration'] = $data['CallDuration'] ?? 0;
+        }
+    
         $call->update($updateData);
         return true;
     }
 
     public function handleRecordingCallback(array $data): bool
     {
+        // saving parent call sid instead of call sid because we are not getting call sid in recording callback
+        
         $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
 
         if (!$call) {
             $call = Call::create([
+                "contact_id"      => $data["contact_id"],
                 'twilio_call_sid' => $data['CallSid'],
                 'from_number'     => $data['From'] ?? null,
                 'to_number'       => $data['To'] ?? null,
                 'status'          => 'recording',
                 'direction'       => 'outbound-api',
                 'call_type'       => 'webrtc',
+                'twilio_response'  => $data
             ]);
         }
 

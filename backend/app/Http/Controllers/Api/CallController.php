@@ -49,7 +49,6 @@ class CallController extends Controller
 
     public function callStatus(Request $request)
     {
-        // $tenant = $request->query('tenant');
         // $company = MasterCompany::on('mysql')->where('identifier', $tenant)->first();
         // Config::set('database.connections.tenant.database', $company->database_name);
         // DB::purge('tenant');
@@ -74,26 +73,37 @@ class CallController extends Controller
 
     public function voiceResponse(Request $request)
     {
-        // $tenant = $request->query('tenant');
-        $response = new VoiceResponse();
-        $callSid = $request->input('CallSid');
-        // Set tenant context
-        // $company = MasterCompany::on('mysql')->where('identifier', $tenant)->first();
-        // Config::set('database.connections.tenant.database', $company->database_name);
-        // DB::purge('tenant');
-        // DB::reconnect('tenant');
-        $call = Call::where('twilio_call_sid', $callSid)->first();
-
-        if ($call) {
-            $dial = $response->dial();
-            $dial->number($call->to_number);
+        $response = new \Twilio\TwiML\VoiceResponse();
+    
+        $to = $request->input('To');
+        $tenant = $request->input('tenant');
+        $contactId = $request->input('contact_id');
+    
+        if ($to) {
+            $dial = $response->dial('', [
+                'callerId' => config('services.twilio.from'),
+                'record'   => 'record-from-answer',
+                'recordingStatusCallback' => route('twilio.recording-callback')
+                    . '?tenant=' . urlencode($tenant)
+                    . '&contact_id=' . urlencode($contactId),
+                'recordingStatusCallbackMethod' => 'POST',
+                'recordingStatusCallbackEvent'  => 'in-progress completed',
+            ]);
+            
+            $dial->number($to, [
+                'statusCallback'      => route('twilio.call-status')
+                    . '?tenant=' . urlencode($tenant)
+                    . '&contact_id=' . urlencode($contactId),
+                'statusCallbackEvent' => 'initiated ringing answered completed',
+                'statusCallbackMethod'=> 'POST',
+            ]);
         } else {
-            $response->say("Sorry, call not found.");
+            $response->say("No destination number provided.");
         }
-
+    
         return response($response, 200)->header('Content-Type', 'text/xml');
     }
-
+    
     public function getRecording(Call $call)
     {
         if (!$call->is_recorded) {

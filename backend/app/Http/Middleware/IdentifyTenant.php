@@ -17,7 +17,8 @@ class IdentifyTenant
         }
 
         if ($request->is('api/webhooks/twilio/*')) {
-            $tenantIdentifier = $request->query('tenant'); // ✅ query param instead of route
+            $tenantIdentifier = $request->input('tenant'); // ✅ query param instead of route
+            
             $request->attributes->set('requestIdentifier', $tenantIdentifier);
 
             $company = Company::where('identifier', $tenantIdentifier)->first();
