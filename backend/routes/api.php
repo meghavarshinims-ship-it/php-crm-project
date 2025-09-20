@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
+use App\Http\Controllers\Api\CalendarAppointmentController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -315,6 +316,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
+        Route::get('/twilio/token', [CallController::class, 'getToken']);
+
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
@@ -361,7 +364,18 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
+        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
+
+        //Calendar Appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
+        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+        Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
+       
+        Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
+        Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
+        
         // Languages
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);
@@ -540,6 +554,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
             Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
         });
+
+        // Check Grammer endpoints
+        //----------------------------------
+        Route::post("grammar-gemini", [GrammarController::class, 'fixGrammerThroughGemini']);
+        Route::post("grammar-openai", [GrammarController::class, 'fixGrammerThroughGpt']);
+
+        Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
+        Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
     });
 });
 
@@ -553,9 +575,9 @@ Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatus
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
 Route::prefix('webhooks/twilio')->group(function () {
-    Route::post('/status/{tenant}', [CallController::class, 'callStatus'])->name('twilio.call-status');
-    Route::post('/voice-response/{tenant}', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-    Route::post('/recording/{tenant}', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+    Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+    Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
 });
 
 // Handle preflight requests

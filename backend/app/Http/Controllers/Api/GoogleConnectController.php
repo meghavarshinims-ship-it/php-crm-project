@@ -117,6 +117,10 @@ class GoogleConnectController extends Controller
                     "client_secret" => config('services.google.client_secret'),
                     "refresh_token" => $token['refresh_token'],
                 ]);
+            } else {
+                $googleDriveIntegration->update([
+                    "refresh_token" => $token['refresh_token']
+                ]);
             }
 
             // $googleDriveIntegration->client_id = config('services.google.client_id');
