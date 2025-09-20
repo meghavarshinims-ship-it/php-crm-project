@@ -18,7 +18,7 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { Check, CheckCheck, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, X } from "lucide-react";
+import { Check, CheckCheck, Download, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, Videotape, X } from "lucide-react";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, /*makeCall ,*/ sendMessage, updateEmailLog } from "@/api/contact";
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
@@ -32,7 +32,7 @@ import { getOpportunityById, updateOpportunity, getContact, getEmployees, getInd
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
-import { useParams, useSearch } from '@tanstack/react-router'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
@@ -95,6 +95,7 @@ import StartWithTemplateModal from "@/features/contacts/ClientDetail/dialogs/Sta
 import { WhatsAppTemplatePopup } from "@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup";
 import PhoneInput from "react-phone-input-2";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
+import { getWhatsAppStatus } from "@/api/whatsapp";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -406,6 +407,11 @@ function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
+                <div className="flex items-center gap-2">
+                    <Videotape className="w-4 h-4 text-red-300" />
+                    <p className="text-md text-[#8E8E8E]">Recording</p>
+                    <Download className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" />
+                </div>
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
 
@@ -663,6 +669,8 @@ interface ChatSectionProps {
 
 
 function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
@@ -689,6 +697,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
+    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
 
     // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
@@ -933,6 +942,21 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    useEffect(() => {
+        const checkWhatsAppStatus = async () => {
+            try {
+                const response = await getWhatsAppStatus()
+                if (response.connected) {
+                    setWhatsAppStatus(true)
+                } else {
+                    setWhatsAppStatus(false)
+                }
+            } catch (error) {
+                console.error('Error checking WhatsApp status:', error);
+            }
+        }
+        checkWhatsAppStatus()
+    }, []);
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -1094,14 +1118,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     </div>
                 )
             ) : (
-                contactData.dnd_whatsapp === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                            <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                            <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                contactData.dnd_whatsapp === 1 ? (
+                    <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                    : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                            <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                            </div>
                         </div>
-                    </div>
-                ))
+                    ) : (
+                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                            >
+                                Connect WhatsApp
+                            </Button>
+                        </div>
+                    ))
             }
 
 
@@ -2078,7 +2112,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                 </div>
                             )}
                         />
-                        </div>
+                    </div>
 
                     {/* <div className="space-y-2">
                         <Controller
@@ -2132,8 +2166,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                         enableAreaCodes={true}
                                         disableDropdown={false}
                                         enableSearch={true}
-                                        />
-                                    
+                                    />
+
                                 </div>
                             )}
                         />
@@ -3094,7 +3128,7 @@ const EditOpportunities = ({ }) => {
                                     </div>
                                 </PopoverContent>
                             </Popover>
-                            <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} refreshData={refreshData} hangUp={hangUp} toggleMute={toggleMute}  />
+                            <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} refreshData={refreshData} hangUp={hangUp} toggleMute={toggleMute} />
                         </div>
                         <div className="flex-1  pr-1" >
                             <div className="flex flex-col gap-4">
