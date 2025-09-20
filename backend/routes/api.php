@@ -58,6 +58,8 @@ use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
 use App\Http\Controllers\Api\CalendarAppointmentController;
+use App\Http\Controllers\Api\GrammarController;
+use App\Http\Controllers\Api\TwilioSetupController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -197,9 +199,6 @@ Route::prefix('v1')->group(function () {
         // Get message statistics for a contact
         Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
 
-        // Twilio Webhook for incoming messages
-        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"])->name("twilio.callback");
-
         // Tags
         //----------------------------------
         Route::apiResource("tags", TagsController::class);
@@ -304,16 +303,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::prefix('calls')->group(function () {
             Route::get('/', [CallController::class, 'getCalls']);
-            Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-            // Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-            // Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-            // Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
             Route::get('/{call}/recording', [CallController::class, 'getRecording']);
             Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
             Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
-            Route::post('/{call}/end', [CallController::class, 'endCall']);
-            Route::post('/{call}/mute', [CallController::class, 'muteCall']);
-            Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
         Route::get('/twilio/token', [CallController::class, 'getToken']);
@@ -562,6 +554,12 @@ Route::prefix('v1')->group(function () {
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+
+        // Twilio master setup endpoints
+        //----------------------------------
+        Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
+        Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
+        Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
     });
 });
 
@@ -578,6 +576,8 @@ Route::prefix('webhooks/twilio')->group(function () {
     Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
     Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
     Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('transcription', [CallController::class, 'transcriptionCallback'])
+        ->name('twilio.transcription-callback');
 });
 
 // Handle preflight requests
