@@ -131,7 +131,6 @@ export default function CalendarManagement() {
                 { value: 'active', label: 'Active' },
                 { value: 'inactive', label: 'Inactive' },
               ]}
-              className='w-full sm:w-48'
             />
 
             {/* Type Filter */}
