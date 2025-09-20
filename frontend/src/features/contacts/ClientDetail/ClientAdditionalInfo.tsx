@@ -51,6 +51,7 @@ import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
+import { useParams } from "@tanstack/react-router";
 
 
 
@@ -857,6 +858,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                 ref={fileInputFromDeviceRef}
                                                 className="hidden"
                                                 onChange={handleFileChange}
+                                                accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
                                             />
 
                                             <div
@@ -1640,6 +1642,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openDialPopover, setOpenDialPopover] = useState(false);
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
+    const { identifier } = useParams({ strict: false })
     // const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
@@ -1649,7 +1652,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
-     const { makeCall } = useTwilioClient();
+    const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
     const handleSearchChange = (value: string) => {
         setSearchValues((prev: any) => ({
             ...prev,
@@ -1799,7 +1802,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     //     } catch (error) {
     //         toast.error('Failed to start call!', { duration: 3000 })
     //     }
-        
+
     // };
 
     useEffect(() => {
@@ -1864,7 +1867,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     //         if (intervalId) clearInterval(intervalId); // cleanup when unmounted
     //     };
     // }, [showTextChat, contactId]);
-
 
     if (loading) {
         return <ClientAdditionalInfoSkeleton />
@@ -2017,7 +2019,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
                                                     // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
@@ -2030,7 +2032,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
-                                                    // handleMakeCall("+" + contactDataById.office_no?.replace(/\D/g, ""))
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
@@ -2040,7 +2042,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         </div>
                                     </PopoverContent>
                                 </Popover>
-                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={0} number={selectedCallingNumber} />
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} hangUp={hangUp} toggleMute={toggleMute} />
                             </>
                         )
                     )}
