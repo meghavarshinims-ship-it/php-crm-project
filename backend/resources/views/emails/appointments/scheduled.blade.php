@@ -11,7 +11,7 @@ Your appointment has been successfully scheduled.
 - **Date:** {{ \Carbon\Carbon::parse($appointment->start_time)->format('F j, Y') }}
 - **Time:** {{ \Carbon\Carbon::parse($appointment->start_time)->format('g:i A') }} – {{ \Carbon\Carbon::parse($appointment->end_time)->format('g:i A') }}
 - **Status:** {{ ucfirst($appointment->status) }}
-- **With:** {{ $company->first_name }}
+- **With:** {{ $company['name'] }}
 - **Additional Info:** {{ $appointment->additional_info ?? 'N/A' }}
 
 @component('mail::button', ['url' => $appointment->manage_link ?? '#' ])
@@ -21,5 +21,5 @@ Manage Appointment
 We look forward to seeing you.
 
 Thanks,<br>
-{{ $company->first_name }}
+{{ $company['name'] }}
 @endcomponent

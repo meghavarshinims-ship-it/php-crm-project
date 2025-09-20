@@ -31,8 +31,9 @@ class CalendarAppointmentScheduleMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        
         return new Envelope(
-            subject: 'Appointment Scheduled with ' . $this->company->first_name,
+            subject: 'Appointment Scheduled with ' . $this->company['name'],
             from: config('mail.from.address'),
             replyTo: config('mail.support.address', config('mail.from.address')),
         );
