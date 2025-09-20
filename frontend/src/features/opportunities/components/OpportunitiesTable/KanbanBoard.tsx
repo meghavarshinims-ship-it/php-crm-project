@@ -133,13 +133,13 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
 function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop: any; setOpenEditDialog: any }) {
     return (
         <Card
-            className="min-w-[340px] p-3 bg-white shadow-sm rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh] border-none"
+            className="min-w-[340px] p-3 bg-white shadow-sm rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh] border-none pt-0"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => onDrop(e, column.id)}
         >
             {/* Header */}
-            <div className="flex items-center justify-between sticky top-0 z-10 bg-white">
+            <div className="flex items-center justify-between sticky top-0 z-10 bg-white pt-5 pb-2">
                 <div className="flex items-center gap-2 w-full">
                     <span className={cn("h-2 w-2 rounded-full", column.color)}></span>
                     <div className="flex items-center justify-between w-full">

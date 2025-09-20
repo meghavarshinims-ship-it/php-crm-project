@@ -1,9 +1,8 @@
-// src/hooks/useTwilioClient.ts
 import { useEffect, useRef, useState } from "react";
 import { Device } from "@twilio/voice-sdk";
 import { getCallTwilioToken } from '@/api/contact';
 
-export function useTwilioClient() {
+export function useTwilioClient(setOpen?: any) {
     const [device, setDevice] = useState<Device | null>(null);
     const [ready, setReady] = useState(false);
     const activeConnection = useRef<any>(null);
@@ -35,11 +34,16 @@ export function useTwilioClient() {
         init();
     }, []);
 
-    const makeCall = async (phoneNumber: string) => {
+    const makeCall = async (phoneNumber: string, identifier: any, refreshData?: any, contact_id?: any) => {
         if (!device) return;
 
         const connection = await device.connect({
-            params: { To: phoneNumber },
+            params: {
+                To: phoneNumber,
+                'tenant': identifier,
+                contact_id,
+                record: 'true',
+            },
         });
 
         activeConnection.current = connection;
@@ -49,7 +53,8 @@ export function useTwilioClient() {
         });
 
         connection.on("disconnect", () => {
-            console.log("Call disconnected ❌");
+            setOpen(false)
+            refreshData?.()
         });
 
         connection.on("error", (err: any) => {
@@ -61,5 +66,9 @@ export function useTwilioClient() {
         activeConnection.current?.disconnect();
     };
 
-    return { ready, makeCall, hangUp };
+    const toggleMute = (type: string) => {
+        activeConnection.current?.mute(type === 'mute' ? true : false);
+    };
+
+    return { ready, makeCall, hangUp, toggleMute };
 }
