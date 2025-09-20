@@ -8,7 +8,7 @@ import clearSvg from '@/assets/clearFilter.svg'
 import { Avatar } from "@radix-ui/react-avatar"
 import { AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
-export default function MediaPreview({ setOpen, setAttachments, attachments }: { setOpen: any, attachments: File[], setAttachments: any }) {
+export default function MediaPreview({ setOpen, setAttachments, attachments, callBack, contactData }: { setOpen: any, attachments: File[], setAttachments: any, callBack: any, contactData: any }) {
     const [active, setActive] = useState(0)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [input, setInput] = useState("")
@@ -25,20 +25,27 @@ export default function MediaPreview({ setOpen, setAttachments, attachments }: {
         setInput((prev) => prev + emoji)
     }
 
-    const handleSend = () => {
-        const formData = new FormData()
-        attachments.forEach((file, idx) => {
-            formData.append(`attachments[${idx}]`, file)
-        })
-        formData.append("message", input)
-        console.log(formData)
-    }
+    // const handleSend = () => {
+    //     const formData = new FormData()
+    //     attachments.forEach((file, idx) => {
+    //         formData.append(`attachments[${idx}]`, file)
+    //     })
+    //     formData.append("message", input)
+    //     console.log(formData)
+    // }
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
             const newFiles = Array.from(e.target.files)
             setAttachments((prev: any) => [...prev, ...newFiles])
         }
+    }
+
+    const clearMediaPreview = () => {
+        setActive(0)
+        setInput("")
+        setOpen(false)
+        setAttachments([])
     }
 
     return (
@@ -48,12 +55,7 @@ export default function MediaPreview({ setOpen, setAttachments, attachments }: {
                 <Button
                     variant={"ghost"}
                     className="absolute top-4 right-4"
-                    onClick={() => {
-                        setActive(0)
-                        setInput("")
-                        setOpen(false)
-                        setAttachments([])
-                    }}
+                    onClick={() => clearMediaPreview()}
                 >
                     <img src={clearSvg} className="w-4 h-4" />
                 </Button>
@@ -152,7 +154,7 @@ export default function MediaPreview({ setOpen, setAttachments, attachments }: {
                         <label className="w-12 h-12 flex items-center justify-center rounded-md border border-dashed cursor-pointer"
                             style={{ borderColor: "var(--crm-btn-color)" }}>
                             <Plus className="w-5 h-5 text-[var(--crm-btn-color)]" />
-                            <input type="file" multiple hidden onChange={handleFileChange} />
+                            <input type="file" multiple hidden onChange={handleFileChange} accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4" />
                         </label>
 
                         {/* Send */}
@@ -161,7 +163,9 @@ export default function MediaPreview({ setOpen, setAttachments, attachments }: {
                                 size="icon"
                                 className="rounded-full w-14 h-14 shadow-lg"
                                 style={{ backgroundColor: "var(--crm-btn-color)" }}
-                                onClick={handleSend}
+                                onClick={() => {
+                                    callBack(contactData.phone_no, input);
+                                }}
                             >
                                 <Send className="w-6 h-6 text-white" />
                             </Button>
