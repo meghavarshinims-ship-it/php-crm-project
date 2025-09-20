@@ -224,7 +224,7 @@ export default function WhatsAppConnect() {
                             : <>
                                 Integrate WhatsApp to connect with over <b>2 billion customers</b>
                                 {" "}on their favorite messaging app, and accelerate your business growth.{" "}
-                                <a href="#" className="text-blue-600 hover:underline">
+                                <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started" target="_blank" className="text-blue-600 hover:underline">
                                     Learn More
                                 </a>
                             </>

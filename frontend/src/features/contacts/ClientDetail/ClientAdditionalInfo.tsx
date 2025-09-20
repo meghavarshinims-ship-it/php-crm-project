@@ -21,6 +21,7 @@ import {
     Phone,
     Videotape,
     Download,
+    Play,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -65,6 +66,7 @@ type CallRecord = {
     };
     formatted_created_at: string;
     formatted_duration: string;
+    recording_url?: string
 };
 
 type TransformedCall = {
@@ -73,6 +75,7 @@ type TransformedCall = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
@@ -92,7 +95,6 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             day: "2-digit",
             year: "numeric",
         });
-
         // Build transformed call object
         const call: TransformedCall = {
             id: String(item.id),
@@ -102,6 +104,9 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             duration: item.formatted_duration,
         };
 
+        if (item?.recording_url) {
+            call.recording_url = item.recording_url
+        }
         // Push into grouped object
         if (!acc[monthYear]) {
             acc[monthYear] = [];
@@ -117,10 +122,11 @@ type CallCardProps = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
     onDelete?: () => void;
 }
 
-function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
+function CallCard({ number, type, date, duration, recording_url, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
             <div className="flex flex-col gap-2">
@@ -128,11 +134,15 @@ function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Videotape className="w-4 h-4 text-red-300" />
-                    <p className="text-md text-[#8E8E8E]">Recording</p>
-                    <Download className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" />
-                </div>
+                {recording_url && recording_url !== "" && (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <Videotape className="w-4 h-4 text-red-300" />
+                            <p className="text-md text-[#8E8E8E]">Recording</p>
+                            <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} />
+                        </div>
+                    </>
+                )}
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
 
@@ -199,6 +209,9 @@ const formateMessageLog = (messages: any[]) => {
                 formattedMessage.text = message.template_data?.preview_text || message.template_data.body || "Template message",
                 formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : undefined
         }
+        if (message.attachments.length > 0) {
+            formattedMessage.attachments = message.attachments
+        }
         grouped[dateKey].push(formattedMessage)
     })
 
@@ -229,6 +242,13 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
     const chatsLoading = useContactStore((state) => state.chatsLoading);
 
     let lastDate = "";
+    const downloadFileFromChat = (url: any, name: any) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.target = "_blank";
+        link.click();
+    }
     return (
         <div className="space-y-4">
             {chatsLoading ? (
@@ -309,7 +329,29 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                 </div>
                                             )}
 
-                                            <div className="whitespace-pre-line">{msg.text}</div>
+                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.attachments && msg.attachments.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-2">
+                                                    {msg.attachments.map((attachment: any, idx: number) => {
+                                                        return (
+                                                            attachment.type === 'image/jpeg' || attachment.type === 'image/png' || attachment.type === 'image/jpg' ?
+                                                                (<div key={idx} className="flex items-center">
+                                                                    <img
+                                                                        src={attachment.url}
+                                                                        alt={`Attachment ${idx}`}
+                                                                        className="w-40 h-40 object-cover rounded-md"
+                                                                    />
+                                                                </div>)
+                                                                : (
+                                                                    <div key={idx} className="flex items-center gap-3">
+                                                                        <p>{attachment.file_name}</p>
+                                                                        <Download className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => downloadFileFromChat(attachment.url, attachment.file_name)} />
+                                                                    </div>
+                                                                )
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
 
                                             {/* Template Button Display */}
                                             {msg.isTemplate && msg.templateData?.button_text && (
@@ -2120,19 +2162,22 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <div key={month} className="space-y-3">
                                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                                     {filteredLogs.length > 0 && (
-                                        filteredLogs.map((call: any, idx: number) => (
-                                            <CallCard
-                                                key={idx}
-                                                number={call.number}
-                                                type={call.type}
-                                                date={call.date}
-                                                duration={call.duration}
-                                                onDelete={() => {
-                                                    setDeleteCallLogId(call.id);
-                                                    setOpenConfirmDeleteCallLog(true);
-                                                }}
-                                            />
-                                        ))
+                                        filteredLogs.map((call: any, idx: number) => {
+                                            return (
+                                                <CallCard
+                                                    key={idx}
+                                                    number={call.number}
+                                                    type={call.type}
+                                                    date={call.date}
+                                                    duration={call.duration}
+                                                    recording_url={call.recording_url}
+                                                    onDelete={() => {
+                                                        setDeleteCallLogId(call.id);
+                                                        setOpenConfirmDeleteCallLog(true);
+                                                    }}
+                                                />
+                                            )
+                                        })
                                     )}
                                 </div>
                             );

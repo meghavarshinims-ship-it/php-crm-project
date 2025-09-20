@@ -165,6 +165,7 @@ export default function MediaPreview({ setOpen, setAttachments, attachments, cal
                                 style={{ backgroundColor: "var(--crm-btn-color)" }}
                                 onClick={() => {
                                     callBack(contactData.phone_no, input);
+                                    clearMediaPreview();
                                 }}
                             >
                                 <Send className="w-6 h-6 text-white" />
