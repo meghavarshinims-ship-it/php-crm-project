@@ -41,11 +41,28 @@ class ModelHome extends Model implements AuditableContract
 
     public static function createFromRequest(ModelHomeRequest $request)
     {
-        return self::create($request->validated());
+        $modelHome = self::create($request->validated());
+        $modelHome->uploadFiles($request);
+        return $community;
+    }
+
+    public function uploadFiles($request)
+    {
+        if ($request->hasFile('upload_file') && $request->filled('type')) {
+            $type = $request->input('type'); // e.g. "photo", "elevation", "floor_plans"
+
+            $this->addMediaFromRequest('upload_file')
+                ->toMediaCollection($type);
+        }
+
+        return true;
     }
 
     public function updateFromRequest(ModelHomeRequest $request)
     {
-        return $this->update($request->validated());
+        $this->update($request->validated());
+        $this->uploadFiles($request);
+        return $this;
+        
     }
 }

@@ -66,11 +66,6 @@ Route::get('/test', function (Request $request) {
     ]);
 });
 
-
-
-
-
-
 Route::prefix('v1')->group(function () {
 
     // Company registration
