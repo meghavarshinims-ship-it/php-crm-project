@@ -19,6 +19,8 @@ import {
     Check,
     X,
     Phone,
+    Videotape,
+    Download,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -51,7 +53,8 @@ import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { getWhatsAppStatus } from "@/api/whatsapp";
 
 
 
@@ -120,10 +123,15 @@ type CallCardProps = {
 function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Videotape className="w-4 h-4 text-red-300" />
+                    <p className="text-md text-[#8E8E8E]">Recording</p>
+                    <Download className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" />
                 </div>
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
@@ -390,6 +398,8 @@ interface ChatSectionProps {
 
 
 function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
@@ -418,6 +428,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
+    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
 
     // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
@@ -723,6 +734,21 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    useEffect(() => {
+        const checkWhatsAppStatus = async () => {
+            try {
+                const response = await getWhatsAppStatus()
+                if (response.connected) {
+                    setWhatsAppStatus(true)
+                } else {
+                    setWhatsAppStatus(false)
+                }
+            } catch (error) {
+                console.error('Error checking WhatsApp status:', error);
+            }
+        }
+        checkWhatsAppStatus()
+    }, []);
 
     return (
         <>
@@ -890,14 +916,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             </div>
                         )
                     ) : (
-                        contactData.dnd_whatsapp === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
-                            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                                    <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                                    <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                        contactData.dnd_whatsapp === 1 ? (
+                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
                                 </div>
-                            </div>
-                        ))
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                    >
+                                        Connect WhatsApp
+                                    </Button>
+                                </div>
+                            ))
                     }
                 </>
             }
