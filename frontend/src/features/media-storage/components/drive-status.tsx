@@ -19,7 +19,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
       <ToggleGroupItem
         value={STORAGE_PROVIDERS.FILESENTRY}
         aria-label='FilesEntry'
-        className='text-muted-foreground flex items-center gap-2 px-4 py-2'
+        className='text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground flex items-center gap-2 px-4 py-2'
       >
         FilesEntry
       </ToggleGroupItem>
@@ -27,7 +27,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
       <ToggleGroupItem
         value={STORAGE_PROVIDERS.GOOGLE_DRIVE}
         aria-label='Google Drive'
-        className='flex items-center gap-2 px-4 py-2'
+        className='data-[state=on]:bg-primary data-[state=on]:text-primary-foreground flex items-center gap-2 px-4 py-2'
       >
         {loading && value === STORAGE_PROVIDERS.GOOGLE_DRIVE ? (
           <Loader2 className='h-4 w-4 animate-spin' />
