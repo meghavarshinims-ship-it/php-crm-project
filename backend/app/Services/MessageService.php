@@ -18,19 +18,52 @@ class MessageService
 {
     protected $twilioClient;
 
+    protected $fromNumber;
+
     public function __construct()
     {
-        $this->twilioClient = new Client(
-            config('services.twilio.sid'),
-            config('services.twilio.token')
-        );
+        // Don’t fetch from tenant DB here — only initialize empty
+        $this->twilioClient = null;
+        $this->fromNumber = null;
     }
+
+    /**
+     * Initialize Twilio client from tenant integration dynamically
+     */
+    protected function initTwilio()
+    {
+        if ($this->twilioClient) {
+            return; // already initialized
+        }
+
+        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+
+        if (!$integration) {
+            throw new \Exception("Twilio integration not configured for this tenant!");
+        }
+
+        $value = json_decode($integration->value);
+
+        $sid   = $value->TWILIO_SID ?? null;
+        $token = $value->TWILIO_TOKEN ?? null;
+        $from  = $value->TWILIO_FROM ?? null;
+
+        if (!$sid || !$token || !$from) {
+            throw new \Exception("Twilio credentials missing in DB integration!");
+        }
+
+        $this->twilioClient = new \Twilio\Rest\Client($sid, $token);
+        $this->fromNumber   = $from;
+    }
+
 
     /**
      * Send a message via Twilio
      */
     public function send($model, $type, $to, $message, $attachments = [])
     {
+        $this->initTwilio();
+        
         $tenant = request()->attributes->get('requestIdentifier');
 
         // Step 1: Create log first
@@ -53,7 +86,7 @@ class MessageService
 
         try {
             $params = [
-                'from' => config('services.twilio.from'),
+                'from' => $this->fromNumber,
                 'body' => $message,
             ];
 
@@ -166,6 +199,8 @@ class MessageService
      */
     public function fetchMessages(\DateTime $dateFrom, int $limit = 50): array
     {
+        $this->initTwilio();
+
         try {
             $messages = $this->twilioClient->messages->read([
                 'dateSentAfter' => $dateFrom,

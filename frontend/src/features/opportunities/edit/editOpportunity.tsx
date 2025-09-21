@@ -97,6 +97,7 @@ import PhoneInput from "react-phone-input-2";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
 import { getWhatsAppStatus } from "@/api/whatsapp";
 import MediaPreview from "@/features/contacts/ClientDetail/dialogs/MediaPreview";
+import { getTwilioDetails } from "@/api/twilio";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -2752,6 +2753,14 @@ const EditOpportunities = ({ }) => {
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("")
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false)
     const [canSendCustomMessage, setCanSendCustomMessage] = useState<any>(false)
+    const [twilioConfig, setTwilioConfig] = useState({
+        TWILIO_SID: "",
+        TWILIO_TOKEN: "",
+        TWILIO_FROM: "",
+        TWILIO_API_KEY: "",
+        TWILIO_API_SECRET: "",
+        TWILIO_APP_SID: "",
+    })
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
 
     const refreshData = () => setReloadFlag((prev) => prev + 1);
@@ -2857,6 +2866,18 @@ const EditOpportunities = ({ }) => {
         }
     }
 
+    const fetchTwilioDetails = async () => {
+        try {
+            const twilioDetails = await getTwilioDetails()
+            if (twilioDetails !== null) {
+                const data = JSON.parse(twilioDetails.value)
+                setTwilioConfig(data)
+            }
+        } catch (error) {
+            console.error('Error fetching Twilio details:', error)
+        }
+    }
+
     const handleSelectText = () => {
         setShowTextChat(true);
         setShowWhatsAppChat(false);
@@ -2900,6 +2921,7 @@ const EditOpportunities = ({ }) => {
             fetchContactById();
             fetchCallLogs();
             fetchEmailLogs();
+            fetchTwilioDetails();
             if (showTextChat) {
                 fetchMessagesLogs("SMS");
             } else {
@@ -3148,7 +3170,7 @@ const EditOpportunities = ({ }) => {
                                                 setOpenNumberListPopover(false);
                                                 setSelectedCallingNumber(opportunityData?.contact?.phone_no?.replace(/\D/g, ""));
                                                 // handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)
-                                                makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig.TWILIO_FROM)
                                             }
                                             }
                                         >
@@ -3163,7 +3185,7 @@ const EditOpportunities = ({ }) => {
                                                 setOpenNumberListPopover(false);
                                                 setSelectedCallingNumber(opportunityData?.contact?.phone_no?.replace(/\D/g, ""));
                                                 // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
-                                                makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig.TWILIO_FROM)
                                             }
                                             }
                                         >
