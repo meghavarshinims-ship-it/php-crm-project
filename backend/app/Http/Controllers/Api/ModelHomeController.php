@@ -78,23 +78,6 @@ class ModelHomeController extends Controller
 
         return apiResponse(200, "Model Home deleted successfully");
     }
-    
-    // public function updateMotelHomeFiles(ModelhomesFileRequest $request, ModelHome $modelHome)
-    // {
-    //     $collection = $request->collection_type;
-
-    //     if (!$modelHome->exists) {
-    //         $modelHome->save();
-    //     }
-
-    //     $modelHome->clearMediaCollection($collection);
-
-    //     if ($request->type === 'Update' && $request->hasFile($collection)) {
-    //         $modelHome->addMediaFromRequest($collection)->toMediaCollection($collection);
-    //     }
-
-    //     return apiResponse(200, "File updated successfully", new ModelHomeResource($modelHome));
-    // }
 
     public function updateMotelHomeFiles(ModelhomesFileRequest $request, ModelHome $modelHome)
     {
