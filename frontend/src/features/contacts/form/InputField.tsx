@@ -105,7 +105,7 @@ export const InputField = ({
                   placeholder={placeholder}
                   {...field}
                   rows={1}
-                  maxLength={50}
+                  maxLength={150}
                   onChange={(e) => {
                     const value = handleInputTrim ? handleInputTrim(e.target.value) : e.target.value
                     field.onChange(value)
