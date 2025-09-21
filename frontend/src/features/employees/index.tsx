@@ -12,7 +12,7 @@ export default function Employees() {
   // const userList = userListSchema.parse(users)
   return (
     <EmployeesProvider>
-      <PageHeader>Employees</PageHeader>
+      <PageHeader>Employee</PageHeader>
       <Main>
         <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
           <div>
