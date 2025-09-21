@@ -579,11 +579,11 @@ Route::prefix('v1')->group(function () {
 
         // Check Grammer endpoints
         //----------------------------------
-        Route::post("grammar-gemini", [GrammarController::class, 'fixGrammerThroughGemini']);
-        Route::post("grammar-openai", [GrammarController::class, 'fixGrammerThroughGpt']);
+        Route::post("grammar-gemini", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGemini']);
+        Route::post("grammar-openai", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGpt']);
 
-        Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
-        Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+        Route::get("grammar-provider", [App\Http\Controllers\Api\GrammarController::class, 'getprovider']);
+        Route::post("grammar-provider", [App\Http\Controllers\Api\GrammarController::class, 'addProvider']);
     });
 });
 
