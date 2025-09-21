@@ -578,6 +578,8 @@ Route::prefix('webhooks/twilio')->group(function () {
     Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
     Route::post('transcription', [CallController::class, 'transcriptionCallback'])
         ->name('twilio.transcription-callback');
+
+    Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
 
 // Handle preflight requests

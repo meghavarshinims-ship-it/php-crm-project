@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\Company;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 
@@ -50,6 +51,12 @@ class TwilioSetupController extends Controller
             ]
         );
 
+        $company = Company::first();
+
+        $company->update(["twilio_number" => $request->TWILIO_FROM]);
+
+        $company->masterCompany->update(["twilio_number" => $request->TWILIO_FROM]);
+
         return response()->json([
             "code" => 200,
             "message" => "Twilio details updated successfully",
@@ -58,6 +65,12 @@ class TwilioSetupController extends Controller
 
     public function removeTwilioDetails()
     {
+        $company = Company::first();
+
+        $company->update(["twilio_number" => null]);
+
+        $company->masterCompany->update(["twilio_number" => null]);
+
         $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)
             ->where("key", "config")
             ->first();
