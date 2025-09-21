@@ -540,6 +540,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
             Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
         });
+        // Email Integration Routes
+        Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
+        Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
+        Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
+        Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+        Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+        Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
     });
 });
 
