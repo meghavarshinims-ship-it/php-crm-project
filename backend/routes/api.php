@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeDesignFileController;
+use App\Http\Controllers\Api\HomeDesignStoryController;
 use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\IndustryTypeController;
@@ -263,6 +265,25 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+
+        // Home Designs  file management
+        //----------------------------------
+
+        Route::prefix('home-design-file-management/{homeDesign}')->group(function () {
+            Route::get('files', [HomeDesignFileController::class, 'index']);
+            Route::post('files', [HomeDesignFileController::class, 'store']);
+            Route::get('files/{fileId}', [HomeDesignFileController::class, 'show']);
+            Route::put('files/{fileId}', [HomeDesignFileController::class, 'update']);
+            Route::delete('files/{fileId}', [HomeDesignFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [HomeDesignFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [HomeDesignFileController::class, 'updateSortOrder']);
+        });
+
+
+        //Home Design stories
+        //----------------------------------
+
+        Route::apiResource('home-design-stories', HomeDesignStoryController::class);
 
         // Import contacts
         //----------------------------------
