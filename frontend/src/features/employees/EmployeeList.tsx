@@ -139,13 +139,14 @@ const EmployeeListView = () => {
         fetchEmployees();
     }, [searchedValue, statusFilter]);
 
-    const onTerminateSuccess = (terminatedId: number) => {
+    const onStatusChangeSuccess = (employeeId: number, newStatus: "Active" | "Inactive") => {
         setEmployeeData(prev =>
             prev.map(emp =>
-                emp.id === terminatedId ? { ...emp, status: "Inactive" } : emp
+                emp.id === employeeId ? { ...emp, status: newStatus } : emp
             )
         );
     };
+
     // useEffect(() => {
     //     const allEmployees = useEmployeeStore.getState().employees;
 
@@ -159,7 +160,7 @@ const EmployeeListView = () => {
     //     setEmployeeData(filtered);
     // }, [searchedValue, statusFilter]);
     // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onTerminateSuccess }) as ColumnDef<Employee, any>[];
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess }) as ColumnDef<Employee, any>[];
 
 
     const table = useReactTable({
@@ -190,7 +191,7 @@ const EmployeeListView = () => {
                             <p className="text-center text-gray-500 py-6">No data found</p>
                         </Card>
                     ) : (
-                        <CommonTable columns={employeeColumns} data={employeeData} />
+                        <CommonTable columns={employeeColumns} data={employeeData} disableRowClick={true} />
                     )}
                 </CardContent>
             </Card>

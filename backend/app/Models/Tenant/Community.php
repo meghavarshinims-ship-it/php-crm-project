@@ -221,4 +221,9 @@ class Community extends Model implements HasMedia, AuditableContract
 
         return true;
     }
+
+    public function files()
+    {
+        return $this->media()->where('collection_name', 'community_files');
+    }
 }

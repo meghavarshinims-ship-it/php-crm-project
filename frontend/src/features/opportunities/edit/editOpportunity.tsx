@@ -18,8 +18,8 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { Check, CheckCheck, ChevronDown, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, X } from "lucide-react";
-import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage, updateEmailLog } from "@/api/contact";
+import { Check, CheckCheck, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, X } from "lucide-react";
+import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, /*makeCall ,*/ sendMessage, updateEmailLog } from "@/api/contact";
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -32,11 +32,13 @@ import { getOpportunityById, updateOpportunity, getContact, getEmployees, getInd
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
-import { useSearch } from '@tanstack/react-router'
+import { useParams, useSearch } from '@tanstack/react-router'
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 import DownArrow from "@/assets/Contact/DownArrow.svg"
+import 'react-phone-input-2/lib/style.css';
+
 
 
 
@@ -91,6 +93,8 @@ import ConfirmDeleteTask from "../dialogs/ConfirmDeleteTask";
 import { useContactStore } from "@/stores/contactStore";
 import StartWithTemplateModal from "@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal";
 import { WhatsAppTemplatePopup } from "@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup";
+import PhoneInput from "react-phone-input-2";
+import { useTwilioClient } from "@/hooks/useTwilioClient";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1009,7 +1013,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     </Button>
                                 </div>
                             </PopoverTrigger>
-                            <PopoverContent className="w-full h-[calc(100vh-300px)] overflow-y-scroll">
+                            <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
                                 <div className="grid grid-cols-5 gap-2 p-2">
                                     {emojis.map(emoji => (
                                         <Button
@@ -2074,9 +2078,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                 </div>
                             )}
                         />
-                    </div>
+                        </div>
 
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                         <Controller
                             control={control}
                             name="primaryPhoneNo"
@@ -2103,8 +2107,37 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                                 </div>
                             )}
                         />
+                    </div> */}
+                    <div className="">
+                        <Controller
+                            control={control}
+                            name="primaryPhoneNo"
+                            render={({ field }) => (
+                                <div className="space-y-2">
+                                    <Label className="text-sm mb-2">Primary Phone No</Label>
+                                    <PhoneInput
+                                        {...field}
+                                        country="us"
+                                        value={field.value || ""}
+                                        onChange={(value) => field.onChange(value)}
+                                        inputProps={{
+                                            name: field.name,
+                                            required: true,
+                                            autoFocus: false,
+                                        }}
+                                        inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+                                        buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+                                        dropdownClass="overflow-auto top-8"
+                                        // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
+                                        enableAreaCodes={true}
+                                        disableDropdown={false}
+                                        enableSearch={true}
+                                        />
+                                    
+                                </div>
+                            )}
+                        />
                     </div>
-
                     <div>
                         <Label className="text-sm mb-2">Additional Contacts (Max:10)</Label>
                         <Popover>
@@ -2634,11 +2667,12 @@ const EditOpportunities = ({ }) => {
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [reloadFlag, setReloadFlag] = useState(0);
-    const [initiatedCallId, setInitiatedCallId] = useState(0)
+    const { identifier } = useParams({ strict: false })
     const [contactDataById, setContactDataById] = useState<any>([])
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("")
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false)
     const [canSendCustomMessage, setCanSendCustomMessage] = useState<any>(false)
+    const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
 
     const refreshData = () => setReloadFlag((prev) => prev + 1);
 
@@ -2686,22 +2720,21 @@ const EditOpportunities = ({ }) => {
         }
     };
 
-    const handleMakeCall = async (toNumber: string, refreshData: () => void) => {
-        const request = {
-            contact_id: contact_id,
-            to_number: toNumber,
-            record_call: true,
-            twiml_url: null
-        }
-        try {
-            const response = await makeCall(request);
-            // toast.success('Call started successfully!', { duration: 3000 })
-            setInitiatedCallId(response.id)
-            refreshData()
-        } catch (error) {
-            toast.error('Failed to start call!', { duration: 3000 })
-        }
-    }
+    // const handleMakeCall = async (toNumber: string, refreshData: () => void) => {
+    //     const request = {
+    //         contact_id: contact_id,
+    //         to_number: toNumber,
+    //         record_call: true,
+    //         twiml_url: null
+    //     }
+    //     try {
+    //         const response = await makeCall(request);
+    //         // toast.success('Call started successfully!', { duration: 3000 })
+    //         refreshData()
+    //     } catch (error) {
+    //         toast.error('Failed to start call!', { duration: 3000 })
+    //     }
+    // }
 
     const fetchCallLogs = async () => {
         try {
@@ -3034,7 +3067,8 @@ const EditOpportunities = ({ }) => {
                                                 setOpenDialPopover(true);
                                                 setOpenNumberListPopover(false);
                                                 setSelectedCallingNumber(opportunityData?.contact?.phone_no?.replace(/\D/g, ""));
-                                                handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)
+                                                // handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)
+                                                makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                             }
                                             }
                                         >
@@ -3048,7 +3082,8 @@ const EditOpportunities = ({ }) => {
                                                 setOpenDialPopover(true);
                                                 setOpenNumberListPopover(false);
                                                 setSelectedCallingNumber(opportunityData?.contact?.phone_no?.replace(/\D/g, ""));
-                                                handleMakeCall("+91" + opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
+                                                // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
+                                                makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
                                             }
                                             }
                                         >
@@ -3059,7 +3094,7 @@ const EditOpportunities = ({ }) => {
                                     </div>
                                 </PopoverContent>
                             </Popover>
-                            <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} callId={initiatedCallId} number={selectedCallingNumber} refreshData={refreshData} />
+                            <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} refreshData={refreshData} hangUp={hangUp} toggleMute={toggleMute}  />
                         </div>
                         <div className="flex-1  pr-1" >
                             <div className="flex flex-col gap-4">

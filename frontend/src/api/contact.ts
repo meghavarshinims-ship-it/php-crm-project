@@ -286,3 +286,8 @@ export const unMuteCall = async (callId: number) => {
   const { data } = await axios.post(`/calls/${callId}/unmute`)
   return data.data
 }
+
+export const getCallTwilioToken = async () => {
+  const { data } = await axios.get(`/twilio/token`)
+  return data.token
+}

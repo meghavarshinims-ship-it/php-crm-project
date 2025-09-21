@@ -906,8 +906,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('phone_no', contact.phone_no || '');
-                console.log('contact.phone_no', contact.phone_no);
-                console.log('contact.phone_no', contact.home_phone_no);
 
                 form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
 

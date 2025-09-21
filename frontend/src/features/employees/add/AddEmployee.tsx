@@ -25,10 +25,13 @@ import { cn } from "@/lib/utils";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AxiosError } from "axios";
 import { format } from "date-fns";
-import { AlertCircle, Pencil, X } from "lucide-react";
+import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 // import { useSearch } from "@tanstack/react-router";
+import PhoneInput from "react-phone-input-2";
+import 'react-phone-input-2/lib/style.css';
+
 
 interface DatePickerFieldProps {
     label: string;
@@ -46,6 +49,13 @@ export function DatePickerField({
     placeholder = "Pick a date",
 }: DatePickerFieldProps) {
     const dateValue = value ? new Date(value) : undefined;
+    const normalizeDate = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    function toLocalYYYYMMDD(d: Date): string {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
     return (
         <div className="space-y-2">
             <Label>{label}</Label>
@@ -66,18 +76,36 @@ export function DatePickerField({
                         />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                        mode="single"
-                        selected={dateValue}
-                        onSelect={(date) => {
-                            if (date) {
-                                onChange(date.toISOString().split("T")[0]); // store YYYY-MM-DD
-                            }
-                        }}
-                        initialFocus
-                    />
+                <PopoverContent className="w-full p-0 flex justify-center items-center hide-caption-icons" align="start">
+                    <style>
+                        {`
+             .rdp-caption_dropdowns svg {
+                display: none !important;
+                }
+    `}
+                    </style>
+                    <div className="p-4 w-full">
+
+                        <Calendar
+                            mode="single"
+                            selected={dateValue}
+                            onSelect={(date) => {
+                                if (date && date <= new Date()) {
+                                    onChange(toLocalYYYYMMDD(date));
+                                }
+                            }}
+                            disabled={(date) => {
+                                const d = normalizeDate(date);
+                                const today = normalizeDate(new Date());
+                                return d > today;
+                            }}
+                            captionLayout="dropdown"
+                            toYear={new Date().getFullYear()}
+                        // disabled={(date) => date > new Date()}
+                        />
+                    </div>
                 </PopoverContent>
+
             </Popover>
             {error && (
                 <p className="flex items-center gap-1 text-xs text-destructive mt-1">
@@ -189,6 +217,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [countrySearchTerm, setCountrySearchTerm] = useState('');
     const [stateSearchTerm, setStateSearchTerm] = useState('');
     const [citySearchTerm, setCitySearchTerm] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+
 
     // Filtered arrays for options
     const filteredStates = states.filter(s =>
@@ -219,7 +249,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     }))
                 );
             } catch (err) {
-                toast.error("Failed to load countries.");
+                toast.error("Failed to load countries.", { duration: 3000 });
             } finally {
                 setLoadingStatic(false);
             }
@@ -247,7 +277,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 setCities([]);
                 setFormData((prev) => ({ ...prev, state: "", city: "" }));
             } catch {
-                toast.error("Failed to load states.");
+                toast.error("Failed to load states.", { duration: 3000 });
             }
         };
         fetchStates();
@@ -271,7 +301,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 );
                 setFormData((prev) => ({ ...prev, city: "" }));
             } catch {
-                toast.error("Failed to load cities.");
+                toast.error("Failed to load cities.", { duration: 3000 });
             }
         };
         fetchCities();
@@ -314,11 +344,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     setLoading(false);
                 })
                 .catch(() => {
-                    toast.error("Failed to load employee data.");
+                    toast.error("Failed to load employee data.", { duration: 3000 });
                     setLoading(false);
                 });
         } else {
-            resetForm();
+            // resetForm();
             // setInitialFormData(null);
         }
     }, [currentEmployeeId]);
@@ -347,28 +377,45 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         }
     }, [cities, formData.city]);
 
-
+    const fieldRequiredMessages: Record<string, string> = {
+        username: "Username is required.",
+        password: "Password is required.",
+        first_name: "First name is required.",
+        last_name: "Last name is required.",
+        work_email: "Work email is required.",
+        personal_email: "Personal email is required.",
+        employee_id: "Employee ID is required.",
+        country: "Country selection is required.",
+        state: "State selection is required.",
+        city: "City selection is required.",
+        address: "Address is required.",
+        mobile_no: "Mobile number is required.",
+        job_title: "Job title is required."
+    };
 
     const validateField = (field: string, value: string): boolean => {
         let error = "";
-        if (
-            [
-                "username",
-                "first_name",
-                "last_name",
-                "work_email",
-                "personal_email",
-                "employee_id",
-                "country",
-                "state",
-                "city",
-                "address",
-                "mobile_no",
-                "job_title",
-            ].includes(field)
-        ) {
-            if (!value.trim()) error = "This field is required.";
+
+        if ([
+            "username",
+            "password",
+            "first_name",
+            "last_name",
+            "work_email",
+            "personal_email",
+            "employee_id",
+            "country",
+            "state",
+            "city",
+            "address",
+            "mobile_no",
+            "job_title",
+        ].includes(field)) {
+            if (!value.trim()) {
+                error = fieldRequiredMessages[field] || "This field is required.";
+            }
         }
+
         if (
             field.endsWith("email") &&
             value &&
@@ -376,13 +423,52 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         ) {
             error = "Please enter a valid email address.";
         }
+        if (field === "password") {
+            if (!value.trim()) {
+                setErrors(prev => ({ ...prev, password: "Password is required." }));
+                return false;
+            }
+
+            if (!/[A-Z]/.test(value)) {
+                setErrors(prev => ({ ...prev, password: "Include at least one uppercase letter." }));
+                return false;
+            }
+            if (!/[a-z]/.test(value)) {
+                setErrors(prev => ({ ...prev, password: "Include at least one lowercase letter." }));
+                return false;
+            }
+            if (!/\d/.test(value)) {
+                setErrors(prev => ({ ...prev, password: "Include at least one number." }));
+                return false;
+            }
+            if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(value)) {
+                setErrors(prev => ({ ...prev, password: "Include at least one special character." }));
+                return false;
+            }
+            if (value.length < 8) {
+                setErrors(prev => ({ ...prev, password: "Password must be at least 8 characters long." }));
+                return false;
+            }
+            setErrors(prev => ({ ...prev, password: "" }));
+            return true;
+        }
+
         if (
             (field.endsWith("mobile_no") || field === "work_phone_no") &&
-            value &&
-            value.replace(/\D/g, "").length !== 10
+            value
         ) {
-            error = "Please enter a 10-digit phone number.";
+            const numericLength = value.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                error = "Please enter a valid phone number.";
+            }
         }
+        // if (
+        //     (field.endsWith("mobile_no") || field === "work_phone_no") &&
+        //     value &&
+        //     value.replace(/\D/g, "").length !== 10
+        // ) {
+        //     error = "Please enter a 10-digit phone number.";
+        // }
         setErrors((prev) => ({ ...prev, [field]: error }));
         return !error;
     };
@@ -394,17 +480,76 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         });
         return isValid;
     };
+    const nameRegex = /^[A-Za-z\s'-]+$/;
+    const validateNameField = (fieldName: string, value: string): string | null => {
+        if (!value) return null;
+        if (!nameRegex.test(value)) {
+            return `${fieldName} must contain alphabetic characters only.`;
+        }
+        return null;
+    };
+    const alphanumericRegex = /^[a-zA-Z0-9]+$/;
+
 
     const handleChange = (field: string, value: string) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
-        validateField(field, value);
+        setFormData(prev => {
+            const newFormData = { ...prev, [field]: value };
+
+
+            // Validate work and personal email are not identical
+            if (
+                (field === "work_email" || field === "personal_email") &&
+                newFormData.work_email.trim() !== '' &&
+                newFormData.personal_email.trim() !== '' &&
+                newFormData.work_email.trim() === newFormData.personal_email.trim()
+            ) {
+                setErrors(prevErrors => ({
+                    ...prevErrors,
+                    work_email: 'Work email and personal email cannot be the same',
+                    personal_email: 'Work email and personal email cannot be the same',
+                }));
+            } else {
+                // Clear error if not matching
+                setErrors(prevErrors => {
+                    const newErrors = { ...prevErrors };
+                    delete newErrors.work_email;
+                    delete newErrors.personal_email;
+                    return newErrors;
+                });
+            }
+
+            return newFormData;
+        });
+        if (field === "employee_id") {
+            if (!alphanumericRegex.test(value) && value !== "") {
+                setErrors(prev => ({ ...prev, employee_id: "Employee ID must be alphanumeric only" }));
+            } else {
+                setErrors(prev => {
+                    const { employee_id, ...rest } = prev;
+                    return rest;
+                });
+            }
+        }
+        if (field === "first_name" || field === "last_name") {
+            const errorMsg = validateNameField(field === "first_name" ? "First name" : "Last name", value);
+            setErrors(prevErrors => {
+                const newErrors = { ...prevErrors };
+                if (errorMsg) {
+                    newErrors[field] = errorMsg;
+                } else {
+                    delete newErrors[field];
+                }
+                return newErrors;
+            });
+        }
+
     };
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
         if (!["image/jpeg", "image/png"].includes(file.type)) {
-            toast.error("Please upload a valid JPEG or PNG image");
+            toast.error("Please upload a valid JPEG or PNG image", { duration: 3000 });
             return;
         }
         setRemoveProfile(false);
@@ -425,39 +570,50 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     // };
 
     const resetForm = () => {
-        setFormData({
-            username: "",
-            password: "",
-            first_name: "",
-            last_name: "",
-            work_email: "",
-            personal_email: "",
-            mobile_no: "",
-            work_phone_no: "",
-            employee_id: "",
-            country: "",
-            state: "",
-            city: "",
-            address: "",
-            dob: "",
-            job_title: "",
-            employee_role: "",
-            salary_type: "",
-            current_pay: "",
-            salary_effective_date: "",
-            emergency_first_name: "",
-            emergency_last_name: "",
-            emergency_email: "",
-            emergency_mobile_no: "",
-            emergency_relationship: "",
-            profile_picture: "",
-        });
-        setErrors({});
+        navigate({ to: `/${identifier}/employees` });
+        // setFormData({
+        //     username: "",
+        //     password: "",
+        //     first_name: "",
+        //     last_name: "",
+        //     work_email: "",
+        //     personal_email: "",
+        //     mobile_no: "",
+        //     work_phone_no: "",
+        //     employee_id: "",
+        //     country: "",
+        //     state: "",
+        //     city: "",
+        //     address: "",
+        //     dob: "",
+        //     job_title: "",
+        //     employee_role: "",
+        //     salary_type: "",
+        //     current_pay: "",
+        //     salary_effective_date: "",
+        //     emergency_first_name: "",
+        //     emergency_last_name: "",
+        //     emergency_email: "",
+        //     emergency_mobile_no: "",
+        //     emergency_relationship: "",
+        //     profile_picture: "",
+        // });
+        // setErrors({});
     };
+    const inputRef = useRef<HTMLInputElement>(null);
+    // const validateEmails = () => {
+    //     if (workEmail.trim() && personalEmail.trim() && workEmail.trim() === personalEmail.trim()) {
+    //         setError('Work email and personal email cannot be the same.');
+    //         return false;
+    //     }
+    //     setError('');
+    //     return true;
+    // };
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!validateForm()) return;
+        // if (!validateEmails()) return;
         setLoading(true);
 
         try {
@@ -506,7 +662,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 }
 
                 await updateEmployee(employeeId, allFields);
-                toast.success("Employee updated successfully!");
+                toast.success("Employee updated successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
             } else {
                 const formDataPayload = new FormData();
@@ -526,9 +682,9 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 }
 
                 await createEmployee(formDataPayload);
-                toast.success("Employee created successfully!");
+                toast.success("Employee created successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
-                resetForm();
+                // resetForm();
             }
         } catch (err: any) {
             const error = err as AxiosError<any>;
@@ -592,13 +748,38 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         )}
                     </div>
                     <div className="space-y-2">
-                        <Label>Password</Label>
-                        <Input
-                            type="password"
-                            placeholder={employeeId ? "Enter new Password (optional)" : "Enter Password"}
-                            value={formData.password}
-                            onChange={(e) => handleChange("password", e.target.value)}
-                        />
+                        <div className="flex items-center gap-1">
+                            <Label>Password</Label><span className="text-destructive">*</span>
+                        </div>
+                        <div className="relative">
+                            <Input
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Enter Password"
+                                value={formData.password}
+                                // onChange={e => handleChange("password", e.target.value)}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    handleChange("password", val);
+                                    validateField("password", val);
+                                }}
+                                aria-invalid={!!errors.password}
+                                aria-describedby="password-error"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(prev => !prev)}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                            </button>
+                        </div>
+                        {errors.password && (
+                            <p id="password-error" className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.password}
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>
@@ -661,26 +842,45 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
 
                     {[
-                        { label: "Employee ID", field: "employee_id", required: false },
+                        { label: "Employee ID", field: "employee_id", required: true },
                         { label: "First Name", field: "first_name", required: true },
                         { label: "Last Name", field: "last_name", required: true },
                         { label: "Work Email", field: "work_email", required: true },
                         { label: "Personal Email", field: "personal_email", required: true },
-                        { label: "Mobile No", field: "mobile_no", required: true },
-                        { label: "Work Phone No", field: "work_phone_no", required: false },
                     ].map(({ label, field, required }) => (
                         <div className="space-y-2" key={field}>
                             <Label>
                                 {label}
                                 {required && <span className="text-destructive">*</span>}
                             </Label>
-                            <Input
-                                placeholder={`Enter ${label}`}
-                                value={formData[field as keyof typeof formData]}
-                                onChange={(e) => handleChange(field, e.target.value)}
-                                aria-invalid={!!errors[field]}
-                                aria-describedby={`${field}-error`}
-                            />
+                            {(field === "mobile_no" || field === "work_phone_no") ? (
+                                <PhoneInput
+                                    country={"in"}
+                                    value={formData[field] || ""}
+                                    onChange={(phone: string) => handleChange(field, phone)}
+                                    inputProps={{
+                                        name: field,
+                                        required,
+                                        autoFocus: false,
+                                    }}
+                                    containerClass="w-full"
+                                    inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+                                    buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+                                    dropdownClass="overflow-auto top-8"
+                                    enableSearch={true}
+                                />
+                            ) : (
+                                <Input
+                                    placeholder={`Enter ${label}`}
+                                    value={formData[field as keyof typeof formData] || ""}
+                                    onChange={(e) => handleChange(field, e.target.value)}
+                                    disabled={field === "employee_id" && type === "edit"}
+                                    aria-invalid={!!errors[field]}
+                                    aria-describedby={`${field}-error`}
+                                    maxLength={50}
+                                    minLength={5}
+                                />
+                            )}
                             {errors[field] && (
                                 <p
                                     id={`${field}-error`}
@@ -692,6 +892,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             )}
                         </div>
                     ))}
+
+
 
 
                     <div className="space-y-2">
@@ -709,9 +911,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Country" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent side="bottom">
                                 <div className="px-4 py-2 sticky top-0 bg-white z-10">
                                     <input
+                                        ref={inputRef}
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={countrySearchTerm}
@@ -754,7 +957,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select State" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent side="bottom">
                                 <div className="px-4 py-2 sticky top-0 bg-white z-10">
                                     <input
                                         className="w-full border rounded p-1 text-sm"
@@ -798,7 +1001,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select City" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent side="bottom">
                                 <div className="px-4 py-2 sticky top-0 bg-white z-10">
                                     <input
                                         className="w-full border rounded p-1 text-sm"
@@ -933,8 +1136,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         <Label>Current Pay</Label>
                         <Input
                             placeholder="Enter Current Pay"
+                            type="number"
+                            inputMode="decimal"
+                            step="any"
                             value={formData.current_pay}
-                            onChange={(e) => handleChange("current_pay", e.target.value)}
+                            onChange={e => handleChange('current_pay', e.target.value)}
                         />
                     </div>
 
@@ -961,13 +1167,34 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     ].map(({ label, field }) => (
                         <div className="space-y-2" key={field}>
                             <Label>{label}</Label>
-                            <Input
-                                placeholder={`Enter ${label}`}
-                                value={formData[field as keyof typeof formData]}
-                                onChange={(e) => handleChange(field, e.target.value)}
-                                aria-invalid={!!errors[field]}
-                                aria-describedby={`${field}-error`}
-                            />
+
+                            {field === "emergency_mobile_no" ? (
+                                <PhoneInput
+                                    country={"in"}
+                                    value={formData[field as keyof typeof formData] || ""}
+                                    onChange={(phone: string) => handleChange(field, phone)}
+                                    inputProps={{
+                                        name: field,
+                                        required: true,
+                                        autoFocus: false,
+                                    }}
+                                    containerClass="w-full"
+                                    // inputClass="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                                    inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+                                    buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+                                    dropdownClass="overflow-auto top-8"
+                                    enableSearch={true}
+                                />
+                            ) : (
+                                <Input
+                                    placeholder={`Enter ${label}`}
+                                    value={formData[field as keyof typeof formData]}
+                                    onChange={(e) => handleChange(field, e.target.value)}
+                                    aria-invalid={!!errors[field]}
+                                    aria-describedby={`${field}-error`}
+                                />
+                            )}
+
                             {errors[field] && (
                                 <p
                                     id={`${field}-error`}
@@ -986,7 +1213,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 <Button
                     type="button"
                     variant="outline"
-                    className="px-6"
+                    className="px-6 w-[155px] h-[48px]"
                     onClick={resetForm}
                     disabled={loading}
                 >
@@ -994,7 +1221,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 </Button>
                 <Button
                     type="submit"
-                    className="px-4 py-2 bg-primary text-white rounded-md"
+                    className="px-4 py-2  text-white rounded-md w-[155px] h-[48px] bg-[var(--crm-btn-color)]"
                     disabled={loading}
                 >
                     {submitButtonLabel}
