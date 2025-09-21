@@ -12,7 +12,7 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        if ($request->is('api/google-callback')) {
+        if ($request->is('api/google-callback') || $request->is('api/webhooks/twilio/sms')) {
             return $next($request);
         }
 

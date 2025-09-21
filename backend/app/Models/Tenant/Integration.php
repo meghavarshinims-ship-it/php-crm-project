@@ -31,6 +31,7 @@ class Integration extends Model
     const PROVIDER_EMAIL = 'email';
     const PROVIDER_EDIFICE = 'edifice';
     const PROVIDER_LINKHIVE = 'linkhive';
+    const PROVIDER_TWILIO = 'twilio';
 
     /**
      * Get value by provider and key

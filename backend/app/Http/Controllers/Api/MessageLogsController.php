@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\MessageLogResource;
+use App\Models\Company;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\MessageLog;
 use App\Services\MessageService;
@@ -139,6 +142,74 @@ class MessageLogsController extends Controller
 
         return apiResponse(200, "Logs retrieved successfully", MessageLogResource::collection($logs));
     }
+
+    public function smsWebhook(Request $request)
+    {
+        $toNumber = $request->input('To');   // Your Twilio number
+        $fromNumber = $request->input('From'); // Customer number
+        $body = $request->input('Body');
+        $numMedia   = (int) $request->input('NumMedia', 0);
+
+        // 1. Find tenant dynamically by 'To' number
+        $company = Company::where('twilio_number', $toNumber)->first();
+
+        if (!$company) {
+            // ✅ Fallback to 'skad' if not found
+            $company = Company::where('identifier', 'skad')->first();
+
+            if (!$company) {
+                \Log::error("No tenant found and fallback 'skad' missing for SMS To: {$toNumber}");
+                return response('No tenant found', 404);
+            }
+
+            \Log::warning("No tenant found for {$toNumber}, falling back to skad");
+        }
+
+        // 2. Switch DB connection
+        Config::set('database.connections.tenant.database', $company->database_name);
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+
+        // 3. Save SMS into tenant DB
+        $contact = Contact::where('phone_no', $fromNumber)->first();
+
+        if (!$contact) {
+            $contact = Contact::create([
+                'name' => $fromNumber,
+                'phone_no' => $fromNumber,
+            ]);
+        }
+
+        $log = $contact->messageLogs()->create([
+            'type'      => MessageLog::TYPE_SMS,
+            'to'        => $toNumber,
+            'message'   => $body,
+            'status'    => true,
+            'response'  => json_encode($request->all()),
+            'direction' => 'inbound',
+            'is_read'   => false,
+        ]);
+
+        if ($numMedia > 0) {
+            for ($i = 0; $i < $numMedia; $i++) {
+                $mediaUrl = $request->input("MediaUrl{$i}");
+                $mediaType = $request->input("MediaContentType{$i}");
+
+                // Option A: Save as attachment (Spatie Media Library)
+                $log->addMediaFromUrl($mediaUrl)->usingFileName(
+                    "inbound_" . time() . "_{$i}." . explode('/', $mediaType)[1]
+                )->toMediaCollection('attachments');
+
+                // Option B (optional): Store raw URLs in DB
+                // $log->update([
+                //     'attachments' => json_encode([$mediaUrl, $mediaType])
+                // ]);
+            }
+        }
+
+        return response('OK', 200);
+    }
+
 
     public function deleteMessageLog(MessageLog $messageLog)
     {
