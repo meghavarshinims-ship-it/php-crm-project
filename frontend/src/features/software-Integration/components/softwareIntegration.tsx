@@ -1,6 +1,5 @@
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { FaWhatsapp } from "react-icons/fa"
+import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -9,6 +8,37 @@ import {
     disconnectWhatsApp,
     type WhatsAppCredentials
 } from "@/api/whatsapp"
+import IntegrationCard from "./IntegrationCard"
+import { ConnectTwilio } from "../dialogs/ConnectTwilio"
+import { getTwilioDetails } from "@/api/twilio"
+
+
+
+const getQualityRatingColor = (rating: string) => {
+    switch (rating?.toUpperCase()) {
+        case 'GREEN':
+            return 'text-green-600 bg-green-100'
+        case 'YELLOW':
+            return 'text-yellow-600 bg-yellow-100'
+        case 'RED':
+            return 'text-red-600 bg-red-100'
+        default:
+            return 'text-gray-600 bg-gray-100'
+    }
+}
+
+const formatExpiryDate = (dateString: string) => {
+    try {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        })
+    } catch {
+        return 'Invalid date'
+    }
+}
+
 
 export default function WhatsAppConnect() {
     const [isConnected, setIsConnected] = useState(false)
@@ -137,122 +167,116 @@ export default function WhatsAppConnect() {
         }
     }
 
-    const getButtonText = () => {
-        if (loading) return 'Checking...'
-        if (connecting) return 'Connecting...'
-        if (disconnecting) return 'Disconnecting...'
-        return isConnected ? 'Disconnect' : 'Connect'
-    }
+    return (
+        <IntegrationCard
+            name="WhatsApp"
+            icon={<FaWhatsapp size={40} />}
+            description={
+                <>
+                    Integrate WhatsApp to connect with over <b>2 billion customers</b>{" "}
+                    worldwide.{" "}
+                    <a
+                        href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+                        target="_blank"
+                        className="text-blue-600 hover:underline"
+                    >
+                        Learn More
+                    </a>
+                </>
+            }
+            isConnected={isConnected}
+            isLoading={loading}
+            credentials={{
+                account: credentials?.verified_name,
+                quality: (
+                    <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor(credentials?.quality_rating || '')}`}>
+                        {credentials?.quality_rating}
+                    </span>
+                ),
+                status: credentials?.status,
+            }}
+            onConnect={() => handleFacebookLogin()}
+            onDisconnect={() => handleDisconnect()}
+            isConnecting={connecting}
+            isDisconnecting={disconnecting}
+            expiryDate={formatExpiryDate(credentials?.token_expires_at || '')}
+        />
+    )
+}
 
-    const getStatusColor = () => {
-        if (loading) return 'text-gray-500'
-        return isConnected ? 'text-green-600' : 'text-gray-600'
-    }
+export function TwilioConnect() {
+    const [isConnected, setIsConnected] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+    const [config, setConfig] = useState(null)
+    const [open, setOpen] = useState(false)
+    const [viewOpen, setViewOpen] = useState(false);
 
-    const getQualityRatingColor = (rating: string) => {
-        switch (rating?.toUpperCase()) {
-            case 'GREEN':
-                return 'text-green-600 bg-green-100'
-            case 'YELLOW':
-                return 'text-yellow-600 bg-yellow-100'
-            case 'RED':
-                return 'text-red-600 bg-red-100'
-            default:
-                return 'text-gray-600 bg-gray-100'
-        }
+    const handleConnect = (value: boolean) => {
+        setOpen(value)
     }
-
-    const formatExpiryDate = (dateString: string) => {
+    
+    const fetchTwilioDetails = async () => {
         try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            })
-        } catch {
-            return 'Invalid date'
+            const twilioDetails = await getTwilioDetails()
+            if (twilioDetails !== null) {
+                setIsConnected(true)
+                const data = JSON.parse(twilioDetails.value)
+                setConfig(data)
+            } else {
+                setIsConnected(false)
+            }
+        } catch (error) {
+            console.error('Error fetching Twilio details:', error)
+        } finally {
+            setLoading(false)
         }
     }
+    useEffect(() => {
+        fetchTwilioDetails()
+    }, [])
+
+    useEffect(() => {
+        fetchTwilioDetails()
+    }, [isConnecting, isDisconnecting])
 
     return (
-        <div className="flex items-left justify-left bg-gray-50 p-4">
-            <Card className="w-full max-w-sm text-center shadow-lg rounded-2xl">
-                <CardContent className="flex flex-col items-center p-6 space-y-6">
-                    {/* WhatsApp Icon with status indicator */}
-                    <div className="relative">
-                        <div className="bg-green-500 text-white p-4 rounded-full shadow-md">
-                            <FaWhatsapp size={50} />
-                        </div>
-                        {!loading && (
-                            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${isConnected ? 'bg-green-500' : 'bg-gray-400'}`}>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Title and Status */}
-                    <div>
-                        <h2 className="text-xl font-semibold font-funnel">WhatsApp</h2>
-                        <p className={`text-sm mt-1 font-funnel ${getStatusColor()}`}>
-                            {loading ? 'Checking status...' : isConnected ? 'Connected' : 'Not Connected'}
-                        </p>
-                    </div>
-
-                    {/* Connection Details */}
-                    {isConnected && credentials && (
-                        <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 font-funnel">Account:</span>
-                                <span className="text-sm font-medium font-funnel">{credentials.verified_name}</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 font-funnel">Quality:</span>
-                                <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor(credentials.quality_rating)}`}>
-                                    {credentials.quality_rating}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 font-funnel">Status:</span>
-                                <span className="text-sm font-medium font-funnel capitalize">{credentials.status}</span>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Description */}
-                    <p className="text-gray-600 text-sm leading-relaxed font-funnel">
-                        {isConnected
-                            ? "Your WhatsApp Business account is connected and ready to use."
-                            : <>
-                                Integrate WhatsApp to connect with over <b>2 billion customers</b>
-                                {" "}on their favorite messaging app, and accelerate your business growth.{" "}
-                                <a href="#" className="text-blue-600 hover:underline">
-                                    Learn More
-                                </a>
-                            </>
-                        }
-                    </p>
-
-                    {/* Action Button */}
-                    <Button
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${isConnected
-                            ? 'bg-red-600 hover:bg-red-700 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
-                            }`}
-                        onClick={isConnected ? handleDisconnect : handleFacebookLogin}
-                        disabled={loading || connecting || disconnecting}
+        <>
+            <IntegrationCard
+                name="Twilio"
+                icon={<img src={TwilioIcon} alt="Twilio" className="w-10 h-10" />}
+                description={
+                    <>
+                        Integrate Twilio to connect with over <b>2 billion customers</b>{" "}
+                        worldwide.{" "}
+                        {/* <a
+                        href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+                        target="_blank"
+                        className="text-blue-600 hover:underline"
                     >
-                        {getButtonText()}
-                    </Button>
-
-                    {/* Token Expiry Warning */}
-                    {isConnected && credentials && (
-                        <div className="w-full text-center">
-                            <p className="text-xs text-gray-500 font-funnel">
-                                Token expires: {formatExpiryDate(credentials.token_expires_at)}
-                            </p>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-        </div>
+                        Learn More
+                    </a> */}
+                    </>
+                }
+                isConnected={isConnected}
+                isLoading={loading}
+                credentials={{
+                    account: "Twilio",
+                    quality: (
+                        <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor("GREEN")}`}>
+                            GREEN
+                        </span>
+                    ),
+                    status: "active",
+                }}
+                onConnect={() => handleConnect(true)}
+                onDisconnect={() => setViewOpen(true)}
+                isConnecting={isConnecting}
+                isDisconnecting={isDisconnecting}
+                expiryDate={''}
+            />
+            <ConnectTwilio configData={config} open={open} setOpen={handleConnect} setViewOpen={setViewOpen} openView={viewOpen} setConnecting={setConnecting} setDisconnecting={setDisconnecting} />
+        </>
     )
 }

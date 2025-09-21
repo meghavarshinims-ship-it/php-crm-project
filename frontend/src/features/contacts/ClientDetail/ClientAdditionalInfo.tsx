@@ -52,6 +52,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
 import { useParams } from "@tanstack/react-router";
+import { getTwilioDetails } from "@/api/twilio";
 
 
 
@@ -1652,6 +1653,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
+    const [twilioConfig, setTwilioConfig] = useState({
+        TWILIO_SID: "",
+        TWILIO_TOKEN: "",
+        TWILIO_FROM: "",
+        TWILIO_API_KEY: "",
+        TWILIO_API_SECRET: "",
+        TWILIO_APP_SID: "",
+    })
+
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
     const handleSearchChange = (value: string) => {
         setSearchValues((prev: any) => ({
@@ -1785,25 +1795,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
-    };
+    }
 
-    // const handleMakeCall = async (toNumber: string,) => {
-    //     const request = {
-    //         contact_id: contactId,
-    //         to_number: toNumber,
-    //         record_call: true,
-    //         twiml_url: null
-    //     }
-    //     try {
-    //         const response = await makeCall(request);
-    //         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-    //         setInitiatedCallId(response.id)
-    //         // toast.success('Call started successfully!', { duration: 3000 })
-    //     } catch (error) {
-    //         toast.error('Failed to start call!', { duration: 3000 })
-    //     }
-
-    // };
+    const fetchTwilioDetails = async () => {
+        try {
+            const twilioDetails = await getTwilioDetails()
+            if (twilioDetails !== null) {
+                const data = JSON.parse(twilioDetails.value)
+                setTwilioConfig(data)
+            }
+        } catch (error) {
+            console.error('Error fetching Twilio details:', error)
+        }
+    }
 
     const refreshData = () => {
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
@@ -1825,6 +1829,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             fetchAllTasks()
             fetchContactById()
             fetchCallLogs()
+            fetchTwilioDetails()
         } catch (error) {
 
         }
@@ -2023,7 +2028,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
                                                     // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
@@ -2036,7 +2041,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
-                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
