@@ -118,7 +118,10 @@ export const FolderCard = ({
     >
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-3 overflow-hidden'>
-          <FolderIcon width={24} fill='bg-primary' />
+          <FolderIcon
+            width={24}
+            className='fill-primary border-primary stroke-primary'
+          />
           <div className='overflow-hidden'>
             <p className='truncate font-medium'>{folder.name}</p>
             <p className='truncate text-sm text-gray-500'>

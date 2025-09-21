@@ -18,10 +18,8 @@ class CommunityResource extends JsonResource
             "id" => $this->id,
             "name" => $this->name,
             "marketing_name" => $this->marketing_name,
-            "seo_keywords" => $this->seo_keywords,
             "product_type_category_id" => $this->product_type_category_id,
             "video_url" => $this->video_url,
-            "plan_style" => $this->plan_style,
             "home_price_range" => $this->home_price_range,
             "status_id" => $this->status_id,
             "price_range_id" => $this->price_range_id,
@@ -47,17 +45,12 @@ class CommunityResource extends JsonResource
             "nearest_school" => $this->nearest_school,
             "nearest_supermarket" => $this->nearest_supermarket,
             "hospitals" => $this->hospitals,
-            "property_tax_rate" => $this->property_tax_rate,
-            "canonical_link" => $this->canonical_link,
-            "property_conditions_description" => $this->property_conditions_description,
-            "community_terms_description" => $this->community_terms_description,
-
+            "code" => $this->code,
+            "highlights" => $this->highlights,
+            "starting_price" => $this->starting_price,
+            "page_url" => $this->page_url,
+            "available_specs" => $this->available_specs,
             "logo" => $this->getImage("logo"),
-            "property_conditions_file" => $this->getImage("property_conditions_file"),
-            "community_terms_file" => $this->getImage("community_terms_file"),
-            "ccnr" => $this->getImage("ccnr"),
-            "hoa_budget" => $this->getImage("hoa_budget"),
-
             "city" => new CityResource(
                 $this->city
             ),
@@ -74,7 +67,7 @@ class CommunityResource extends JsonResource
                 $this->priceRange
             ),
             "status" => new StatusResource(
-                $this->country
+                $this->status
             ),
             "productTypeCategory" => new ProductTypeCategoryResource(
                 $this->productTypeCategory

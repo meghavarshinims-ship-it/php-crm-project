@@ -51,6 +51,7 @@ import { Route as IdentifierAuthenticatedComingSoonIndexRouteImport } from './ro
 import { Route as IdentifierAuthenticatedChatsIndexRouteImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexRouteImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedAppsIndexRouteImport } from './routes/$identifier/_authenticated/apps/index'
+import { Route as IdentifierAuthenticatedCommunityCreationsIndexRouteImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexRouteImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementRouteImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpRouteImport } from './routes/$identifier/clerk/(auth)/sign-up'
@@ -299,6 +300,12 @@ const IdentifierAuthenticatedAppsIndexRoute =
     path: '/apps/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedCommunityCreationsIndexRoute =
+  IdentifierAuthenticatedCommunityCreationsIndexRouteImport.update({
+    id: '/Community-Creations/',
+    path: '/Community-Creations/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedBusinessProfileIndexRoute =
   IdentifierAuthenticatedBusinessProfileIndexRouteImport.update({
     id: '/Business-Profile/',
@@ -446,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -503,6 +511,7 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -566,6 +575,7 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -628,6 +638,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -685,6 +696,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -747,6 +759,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/Business-Profile/'
+    | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/Community-Creations/': {
+      id: '/$identifier/_authenticated/Community-Creations/'
+      path: '/Community-Creations'
+      fullPath: '/$identifier/Community-Creations'
+      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/Business-Profile/': {
       id: '/$identifier/_authenticated/Business-Profile/'
       path: '/Business-Profile'
@@ -1244,6 +1264,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1283,6 +1304,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedBusinessProfileIndexRoute:
       IdentifierAuthenticatedBusinessProfileIndexRoute,
+    IdentifierAuthenticatedCommunityCreationsIndexRoute:
+      IdentifierAuthenticatedCommunityCreationsIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
