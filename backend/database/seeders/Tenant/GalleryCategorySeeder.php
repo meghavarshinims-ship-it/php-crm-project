@@ -41,6 +41,13 @@ class GalleryCategorySeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
+            [
+                'name' => 'Banner (900X900)',
+                'image_size' => '900X900',
+                'type' => 'model_home',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
 
             // homes design photo category
             [
@@ -66,6 +73,13 @@ class GalleryCategorySeeder extends Seeder
             ],
             [
                 'name' => 'Interior Photos (900X900)',
+                'image_size' => '900X900',
+                'type' => 'home_design',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Banner (900X900)',
                 'image_size' => '900X900',
                 'type' => 'home_design',
                 'created_at' => now(),
@@ -97,6 +111,13 @@ class GalleryCategorySeeder extends Seeder
             [
                 'name' => 'Full View(1100x900)',
                 'image_size' => '1100x900',
+                'type' => 'community',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Banner (900X900)',
+                'image_size' => '900X900',
                 'type' => 'community',
                 'created_at' => now(),
                 'updated_at' => now(),

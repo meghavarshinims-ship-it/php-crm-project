@@ -9,7 +9,7 @@ class GalleryCategory extends Model
 {
     use HasFactory;
 
-    protected $table = 'gallery_category';
+    protected $connection = 'tenant';
 
     protected $fillable = [
         'name',

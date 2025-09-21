@@ -36,7 +36,6 @@ import { Route as IdentifierClerkAuthenticatedRouteImport } from './routes/$iden
 import { Route as IdentifierClerkauthRouteImport } from './routes/$identifier/clerk/(auth)/route'
 import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$identifier/_authenticated/settings/route'
 import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexImport } from './routes/$identifier/_authenticated/whatsApp-Business/index'
-import { Route as IdentifierAuthenticatedViewTemplateIndexImport } from './routes/$identifier/_authenticated/view-template/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
 import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
@@ -53,7 +52,6 @@ import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
-import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
@@ -65,11 +63,6 @@ import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
-import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
-import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
-import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
-import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
-import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
@@ -227,13 +220,6 @@ const IdentifierAuthenticatedWhatsAppBusinessIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedViewTemplateIndexRoute =
-  IdentifierAuthenticatedViewTemplateIndexImport.update({
-    id: '/view-template/',
-    path: '/view-template/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedUsersIndexRoute =
   IdentifierAuthenticatedUsersIndexImport.update({
     id: '/users/',
@@ -346,13 +332,6 @@ const IdentifierAuthenticatedAppsIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedCommunityCreationsIndexRoute =
-  IdentifierAuthenticatedCommunityCreationsIndexImport.update({
-    id: '/Community-Creations/',
-    path: '/Community-Creations/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedBusinessProfileIndexRoute =
   IdentifierAuthenticatedBusinessProfileIndexImport.update({
     id: '/Business-Profile/',
@@ -425,41 +404,6 @@ const IdentifierAuthenticatedCalendarIdIndexRoute =
   IdentifierAuthenticatedCalendarIdIndexImport.update({
     id: '/calendar/$id/',
     path: '/calendar/$id/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute =
-  IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport.update({
-    id: '/view-template/view/$templateViewId',
-    path: '/view-template/view/$templateViewId',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedOpportunitiesEditPipelineRoute =
-  IdentifierAuthenticatedOpportunitiesEditPipelineImport.update({
-    id: '/opportunities/edit/pipeline',
-    path: '/opportunities/edit/pipeline',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedOpportunitiesEditOpportunityRoute =
-  IdentifierAuthenticatedOpportunitiesEditOpportunityImport.update({
-    id: '/opportunities/edit/opportunity',
-    path: '/opportunities/edit/opportunity',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedOpportunitiesAddPipelineRoute =
-  IdentifierAuthenticatedOpportunitiesAddPipelineImport.update({
-    id: '/opportunities/add/pipeline',
-    path: '/opportunities/add/pipeline',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedOpportunitiesAddOpportunityRoute =
-  IdentifierAuthenticatedOpportunitiesAddOpportunityImport.update({
-    id: '/opportunities/add/opportunity',
-    path: '/opportunities/add/opportunity',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -719,13 +663,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/Community-Creations/': {
-      id: '/$identifier/_authenticated/Community-Creations/'
-      path: '/Community-Creations'
-      fullPath: '/$identifier/Community-Creations'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/apps/': {
       id: '/$identifier/_authenticated/apps/'
       path: '/apps'
@@ -838,13 +775,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedUsersIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/view-template/': {
-      id: '/$identifier/_authenticated/view-template/'
-      path: '/view-template'
-      fullPath: '/$identifier/view-template'
-      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/whatsApp-Business/': {
       id: '/$identifier/_authenticated/whatsApp-Business/'
       path: '/whatsApp-Business'
@@ -871,41 +801,6 @@ declare module '@tanstack/react-router' {
       path: '/employees/edit/$employeeId'
       fullPath: '/$identifier/employees/edit/$employeeId'
       preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/opportunities/add/opportunity': {
-      id: '/$identifier/_authenticated/opportunities/add/opportunity'
-      path: '/opportunities/add/opportunity'
-      fullPath: '/$identifier/opportunities/add/opportunity'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/opportunities/add/pipeline': {
-      id: '/$identifier/_authenticated/opportunities/add/pipeline'
-      path: '/opportunities/add/pipeline'
-      fullPath: '/$identifier/opportunities/add/pipeline'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/opportunities/edit/opportunity': {
-      id: '/$identifier/_authenticated/opportunities/edit/opportunity'
-      path: '/opportunities/edit/opportunity'
-      fullPath: '/$identifier/opportunities/edit/opportunity'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/opportunities/edit/pipeline': {
-      id: '/$identifier/_authenticated/opportunities/edit/pipeline'
-      path: '/opportunities/edit/pipeline'
-      fullPath: '/$identifier/opportunities/edit/pipeline'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/view-template/view/$templateViewId': {
-      id: '/$identifier/_authenticated/view-template/view/$templateViewId'
-      path: '/view-template/view/$templateViewId'
-      fullPath: '/$identifier/view-template/view/$templateViewId'
-      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/calendar/$id/': {
@@ -1166,7 +1061,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1183,16 +1077,10 @@ export interface FileRoutesByFullPath {
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1225,7 +1113,6 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1242,16 +1129,10 @@ export interface FileRoutesByTo {
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1290,7 +1171,6 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1307,16 +1187,10 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
   '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
 }
 
@@ -1354,7 +1228,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1371,16 +1244,10 @@ export interface FileRouteTypes {
     | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
-    | '/$identifier/view-template'
     | '/$identifier/whatsApp-Business'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
-    | '/$identifier/opportunities/add/opportunity'
-    | '/$identifier/opportunities/add/pipeline'
-    | '/$identifier/opportunities/edit/opportunity'
-    | '/$identifier/opportunities/edit/pipeline'
-    | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/calendar/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1412,7 +1279,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1429,16 +1295,10 @@ export interface FileRouteTypes {
     | '/$identifier/software-Integration'
     | '/$identifier/tasks'
     | '/$identifier/users'
-    | '/$identifier/view-template'
     | '/$identifier/whatsApp-Business'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
-    | '/$identifier/opportunities/add/opportunity'
-    | '/$identifier/opportunities/add/pipeline'
-    | '/$identifier/opportunities/edit/opportunity'
-    | '/$identifier/opportunities/edit/pipeline'
-    | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/calendar/$id'
   id:
     | '__root__'
@@ -1475,7 +1335,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/Business-Profile/'
-    | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
@@ -1492,16 +1351,10 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/software-Integration/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
-    | '/$identifier/_authenticated/view-template/'
     | '/$identifier/_authenticated/whatsApp-Business/'
     | '/$identifier/_authenticated/create-template/edit/$templateEditId'
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
-    | '/$identifier/_authenticated/opportunities/add/opportunity'
-    | '/$identifier/_authenticated/opportunities/add/pipeline'
-    | '/$identifier/_authenticated/opportunities/edit/opportunity'
-    | '/$identifier/_authenticated/opportunities/edit/pipeline'
-    | '/$identifier/_authenticated/view-template/view/$templateViewId'
     | '/$identifier/_authenticated/calendar/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -1574,7 +1427,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/Business-Profile/",
-        "/$identifier/_authenticated/Community-Creations/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
@@ -1590,16 +1442,10 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/software-Integration/",
         "/$identifier/_authenticated/tasks/",
         "/$identifier/_authenticated/users/",
-        "/$identifier/_authenticated/view-template/",
         "/$identifier/_authenticated/whatsApp-Business/",
         "/$identifier/_authenticated/create-template/edit/$templateEditId",
         "/$identifier/_authenticated/employees/Addemployee/add",
         "/$identifier/_authenticated/employees/edit/$employeeId",
-        "/$identifier/_authenticated/opportunities/add/opportunity",
-        "/$identifier/_authenticated/opportunities/add/pipeline",
-        "/$identifier/_authenticated/opportunities/edit/opportunity",
-        "/$identifier/_authenticated/opportunities/edit/pipeline",
-        "/$identifier/_authenticated/view-template/view/$templateViewId",
         "/$identifier/_authenticated/calendar/$id/"
       ]
     },
@@ -1736,10 +1582,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/Business-Profile/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/Community-Creations/": {
-      "filePath": "$identifier/_authenticated/Community-Creations/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/apps/": {
       "filePath": "$identifier/_authenticated/apps/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1804,10 +1646,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/users/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/view-template/": {
-      "filePath": "$identifier/_authenticated/view-template/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/whatsApp-Business/": {
       "filePath": "$identifier/_authenticated/whatsApp-Business/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1822,26 +1660,6 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/employees/edit/$employeeId": {
       "filePath": "$identifier/_authenticated/employees/edit/$employeeId.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/opportunities/add/opportunity": {
-      "filePath": "$identifier/_authenticated/opportunities/add/opportunity.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/opportunities/add/pipeline": {
-      "filePath": "$identifier/_authenticated/opportunities/add/pipeline.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/opportunities/edit/opportunity": {
-      "filePath": "$identifier/_authenticated/opportunities/edit/opportunity.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/opportunities/edit/pipeline": {
-      "filePath": "$identifier/_authenticated/opportunities/edit/pipeline.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/view-template/view/$templateViewId": {
-      "filePath": "$identifier/_authenticated/view-template/view/$templateViewId.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar/$id/": {

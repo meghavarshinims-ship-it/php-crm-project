@@ -34,11 +34,11 @@ class ModelHomeResource extends JsonResource
             "stories"         => $this->stories,
             "lot_size"        => $this->lot_size,
 
-            // "logo" => $this->getImage("logo"),
-            // "property_conditions_file" => $this->getImage("property_conditions_file"),
-            // "community_terms_file" => $this->getImage("community_terms_file"),
-            // "ccnr" => $this->getImage("ccnr"),
-            // "hoa_budget" => $this->getImage("hoa_budget"),
+            "banner" => $this->getImage("banner"),
+            "elevation" => $this->getImage("elevation"),
+            "floor_plan" => $this->getImage("floor_plan"),
+            "photos" => $this->getImage("photos"),
+            "interior" => $this->getImage("interior"),
         ];
     }
 }

@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class ModelHome extends Model implements AuditableContract
+class ModelHome extends Model implements HasMedia, AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable;
+    use SoftDeletes, AuditableFieldsTrait, Auditable, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
@@ -34,6 +36,26 @@ class ModelHome extends Model implements AuditableContract
         });
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('banner');
+        $this->addMediaCollection('elevation');
+        $this->addMediaCollection('floor_plan');
+        $this->addMediaCollection('photos');
+        $this->addMediaCollection('interior');
+    }
+
+    public function getImage($media)
+    {
+        $image = $this->getMedia($media)->first();
+        if ($image) {
+            return $image->getUrl();
+        }
+
+        return null;
+    }
+
+
     public function communities()
     {
         return $this->belongsToMany(Community::class, 'community_model_home', "mode_home_id", "community_id");
@@ -43,16 +65,29 @@ class ModelHome extends Model implements AuditableContract
     {
         $modelHome = self::create($request->validated());
         $modelHome->uploadFiles($request);
-        return $community;
+        return $modelHome;
     }
 
     public function uploadFiles($request)
     {
-        if ($request->hasFile('upload_file') && $request->filled('type')) {
-            $type = $request->input('type'); // e.g. "photo", "elevation", "floor_plans"
+        if ($request->banner) {
+            $this->addMediaFromRequest('banner')->toMediaCollection("banner");
+        }
 
-            $this->addMediaFromRequest('upload_file')
-                ->toMediaCollection($type);
+        if ($request->elevation) {
+            $this->addMediaFromRequest('elevation')->toMediaCollection("elevation");
+        }
+
+        if ($request->floor_plan) {
+            $this->addMediaFromRequest('floor_plan')->toMediaCollection("floor_plan");
+        }
+
+        if ($request->photos) {
+            $this->addMediaFromRequest('photos')->toMediaCollection("photos");
+        }
+
+        if ($request->interior) {
+            $this->addMediaFromRequest('interior')->toMediaCollection("interior");
         }
 
         return true;

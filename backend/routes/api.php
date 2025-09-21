@@ -214,6 +214,8 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
+        Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
+
         // Product Type Categories
         //----------------------------------
         Route::apiResource("product-type-categories", ProductTypeCategoryController::class);
