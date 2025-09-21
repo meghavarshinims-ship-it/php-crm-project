@@ -424,7 +424,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     )
 }
 
-const getFileIcons = (file: string) => {
+export const getFileIcons = (file: string) => {
     if (file.endsWith('.pdf')) {
         return pdfIcon
     } else if (file.endsWith('.png')) {

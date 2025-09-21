@@ -1,5 +1,3 @@
-'use client'
-
 import type React from 'react'
 import { useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
@@ -32,7 +30,7 @@ export function FilterDropdown({
 
   const selectedOption = options.find((option) => option.value === value)
   const displayValue = selectedOption ? selectedOption.label : placeholder
-  const hasSelection = value !== '' && value !== 'All' && selectedOption
+  const hasSelection = value !== '' && selectedOption
   const canClear = hasSelection
 
   const handleClear = (e: React.MouseEvent) => {
@@ -43,12 +41,12 @@ export function FilterDropdown({
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <div
-        className={`h-12 w-fit justify-between rounded-xl border-2 bg-white px-2 shadow-sm ${className} flex items-center hover:bg-gray-50`}
+        className={`h-9 justify-between rounded-sm border-2 bg-white px-2 shadow-sm ${className} flex items-center hover:bg-gray-50`}
       >
         <DropdownMenuTrigger asChild>
           <Button
             variant='outline'
-            className='h-full max-w-4/5 border-0 px-1 py-1 outline-0 hover:bg-gray-50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none'
+            className='flex-1 border-0 bg-transparent px-1 py-1 outline-0 hover:bg-gray-50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none'
           >
             {hasSelection ? (
               // Selected state: label + divider + value + clear button
@@ -57,7 +55,7 @@ export function FilterDropdown({
                   {label}
                 </span>
                 <div className='h-6 w-px bg-gray-300' />
-                <span className='truncate text-xs font-semibold text-gray-900'>
+                <span className='text-xs font-semibold text-gray-900'>
                   {displayValue}
                 </span>
               </div>

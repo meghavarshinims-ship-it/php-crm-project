@@ -1,43 +1,74 @@
-import { useEffect, useState } from "react";
+import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getWhatsappOpen } from "@/api/whatsAppBusiness";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
+import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
+import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
+import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     Card,
-    CardHeader,
-    CardTitle,
     CardContent,
     CardFooter,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { MoreVertical, Search, TrendingUp, Check } from "lucide-react";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
-    DialogDescription,
 } from "@/components/ui/dialog";
-import { deleteWhatsppTemplate, getAllWhatsappTemplates, getWhatsappOpen } from "@/api/whatsAppBusiness";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useNavigate } from '@tanstack/react-router'
-import { useParams } from '@tanstack/react-router'
-import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
-import AddPhoneNumberDialog from "./Addphonenumber";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
-import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import CommonLoader from "@/components/common-table/commonLoader/CommonLoader";
-import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
-import { toast } from "sonner";
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
-
+import { Check, MoreVertical, Search, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import AddPhoneNumberDialog from "./Addphonenumber";
+import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 // import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function PhoneNumberListSkeleton() {
+    return (
+        <Card className="border-none shadow-none p-3">
+            <CardContent className="p-0 rounded-md">
+                <div className="flex justify-between items-center px-4 py-3">
+                    <Skeleton className="h-10 w-1/3 rounded-md" />
+                    <Skeleton className="h-10 w-24 rounded-md" />
+                </div>
+
+                <div className="grid grid-cols-7 gap-4 px-6 py-3 border-b">
+                    {[...Array(7)].map((_, i) => (
+                        <Skeleton key={i} className="h-5 w-full rounded-md" />
+                    ))}
+                </div>
+
+                <div className="divide-y">
+                    {[...Array(8)].map((_, row) => (
+                        <div key={row} className="grid grid-cols-7 gap-4 px-6 py-4">
+                            {[...Array(7)].map((_, col) => (
+                                <Skeleton key={col} className="h-4 w-full rounded-md" />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex justify-end px-6 py-4">
+                    <Skeleton className="h-10 w-48 rounded-md" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 
 export const PhoneNumberListView = () => {
@@ -142,7 +173,7 @@ export const PhoneNumberListView = () => {
                 />
 
                 {loading ? (
-                    <CommonLoader />
+                    <PhoneNumberListSkeleton />
                 ) : data.length === 0 ? (
                     <Card>
                         <p className="text-center text-gray-500 py-6">
@@ -165,16 +196,17 @@ export const PhoneNumberListView = () => {
 
 export const WhatsAppBusiness = () => {
     const [templates, setTemplates] = useState<any[]>([]);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [credentials, setCredentials] = useState<any>(null)
+    const [metaStatus, setMetaStatus] = useState("")
+    const [verificationStatus, setVerificationStatus] = useState("")
+
+
     useEffect(() => {
         getWhatsappOpen().then((data) => {
-            setCredentials(data)
-            if (credentials?.status !== "active") {
+            if (data.credentials.status === "active") {
                 setTokenDialogOpen(false);
                 setTokenMessage("");
             } else {
@@ -185,15 +217,31 @@ export const WhatsAppBusiness = () => {
     }, [])
 
     useEffect(() => {
+        getMetaBusinessStatus().then((data: any) => {
+            if (data.account_status) (
+                setMetaStatus(data.account_status)
+            )
+            if (data.business_verification_status) (
+                setVerificationStatus(data.business_verification_status)
+            )
+
+        })
+    })
+
+    // useEffect(() => {
+    //     getBusinessAnalticsSummary().then((data: any) => {
+    //         if (data.total_analytics.messages_sent) (
+    //             setTotalMessageSent(data.total_analytics.messages_sent)
+    //         )
+    //     })
+    // })
+
+    useEffect(() => {
         getAllWhatsappTemplates().then((data) => {
 
             setTemplates(data);
         });
     }, []);
-    const handleOpenDialog = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        setIsDialogOpen(true);
-    };
     const handleCreateTemplate = async () => {
         try {
             navigate({ to: `/${identifier}/create-template` })
@@ -207,10 +255,19 @@ export const WhatsAppBusiness = () => {
         setTemplates(templates.filter((tpl) => tpl.id !== id));
         toast.success("Template deleted successfully", { duration: 3000 });
     }
-    const handleUpdate = async (id: number) => {
+    const handleEdit = async (id: number) => {
         try {
             navigate({ to: `/${identifier}/create-template/edit/${id}` })
         } catch (error) {
+            console.error(`Error navigating to edit page for ID ${id}:`, error);
+        }
+    }
+
+    const handleView = async (id: number) => {
+        try {
+            navigate({ to: `/${identifier}/view-template/view/${id}` })
+        } catch (error) {
+            console.error(`Error navigating to edit page for ID ${id}:`, error);
         }
     }
     return (
@@ -250,11 +307,17 @@ export const WhatsAppBusiness = () => {
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
                             <span className="font-medium text-sm font-funnel">Account Status</span>
                             <Badge variant="secondary" className="text-blue-700">
-                                ✓ Approved
+                                ✓ {metaStatus}
                             </Badge>
                             <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
-                            <Badge variant="secondary" className="text-green-700">
-                                ✓ Verified
+                            <Badge
+                                variant="secondary"
+                                className={`${verificationStatus === "verified"
+                                    ? "bg-green-100 text-green-700 border border-green-300"
+                                    : "bg-red-100 text-red-700 border border-red-300"
+                                    }`}
+                            >
+                                {verificationStatus}
                             </Badge>
                         </div>
                     </div>
@@ -305,14 +368,6 @@ export const WhatsAppBusiness = () => {
                                 <Input type="text" placeholder="Search" className="pl-9 w-full" />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
-                                <a
-                                    href="#"
-                                    onClick={handleOpenDialog}
-                                    className="text-blue-600 font-funnel text-sm me-4 mt-2 font-medium hover:underline"
-                                >
-                                    WhatsApp Template Rewriter
-                                </a>
-
                                 <Button className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
                                     onClick={handleCreateTemplate}>
                                     <span className="mr-1">＋</span> Create Template
@@ -364,7 +419,7 @@ export const WhatsAppBusiness = () => {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
 
-                                                    <DropdownMenuItem onClick={() => handleUpdate(tpl.id)}>Edit</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>Edit</DropdownMenuItem>
                                                     <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
                                                         Delete
                                                     </DropdownMenuItem>
@@ -401,6 +456,7 @@ export const WhatsAppBusiness = () => {
                                         <Button
                                             variant="secondary"
                                             className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                            onClick={() => handleView(tpl.id)}
                                         >
                                             View Report <TrendingUp className="ml-1 h-4 w-4" />
                                         </Button>
@@ -411,50 +467,7 @@ export const WhatsAppBusiness = () => {
                     </TabsContent>
                 </Tabs >
             </div >
-            {/* Template Rewriter Dialog */}
-            < Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} >
-                <DialogContent className="max-w-lg w-full p-4 font-funnel sm:p-6 rounded-2xl">
-                    <div className="flex justify-left py-4">
-                        <img
-                            src="/placeholder-illustration.png"
-                            alt="Templates Illustration"
-                            className="w-32 h-32"
-                        />
-                    </div>
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-bold leading-tight">
-                            Convert Your Marketing Templates to Utility Templates with AI
-                        </DialogTitle>
-                        <DialogDescription className="text-gray-600 mt-2">
-                            Seamlessly convert your existing marketing templates into utility
-                            templates while keeping your original marketing templates intact.
-                            ...
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="border rounded-lg p-4 text-sm text-gray-700 space-y-2">
-                        <p className="font-semibold text-blue-600">
-                            Why Convert to Utility Templates?
-                        </p>
-                        <ul className="list-disc list-inside space-y-1">
-                            <li>
-                                Upcoming Meta Policy Changes – Starting April 1, 2025, Meta will
-                                pause all marketing template messages to US phone numbers.
-                            </li>
-                            <li>Lower Costs – Utility templates are cheaper.</li>
-                            <li>Guaranteed Delivery – 100% delivery.</li>
-                            <li>No Impact on Existing Templates – AI generates new ones.</li>
-                        </ul>
-                        <a href="#" className="text-blue-600 text-sm underline">
-                            Learn more about Meta's policy changes
-                        </a>
-                    </div>
-                    <div className="flex justify-end mt-6">
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                            Create Utility Templates
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog >
+
         </main >
     );
 };

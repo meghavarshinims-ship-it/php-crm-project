@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 // import { Switch } from "@/components/ui/switch"
-import { AlertCircle, Trash2 } from "lucide-react"
+import { AlertCircle, CirclePlus, Trash2 } from "lucide-react"
 import { CreatePiplines, getByIdPipelines, updatePipeline, } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { AxiosError } from "axios"
@@ -92,82 +92,6 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
         setStages(stages.filter((stage) => stage.id !== id))
     }
 
-    // const handleSubmit = async () => {
-    //     let hasError = false;
-
-    //     if (!pipelineName.trim()) {
-    //         setNameError("Pipeline name is required.");
-    //         hasError = true;
-    //     } else {
-    //         setNameError(null);
-    //     }
-
-    //     const hasValidStage = stages.length > 0 && stages.some(stage => stage.name.trim() !== "");
-
-    //     if (!hasValidStage) {
-    //         setStageError("At least one stage name is required.");
-    //         hasError = true;
-    //     } else {
-    //         setStageError(null);
-    //     }
-
-    //     if (hasError) return;
-
-    //     const payload = {
-    //         name: pipelineName,
-    //         // stages: stages.map(stage => stage.name).filter(name => name.trim() !== "")
-    //         // stages: stages
-    //         //     .filter(stage => stage.name.trim() !== "")
-    //         //     .map(stage => ({
-    //         //         id: stage.id,
-    //         //         name: stage.name.trim()
-    //         //     }))
-    //         stages: stages
-    //             .filter(stage => stage.name.trim() !== "")
-    //             .map(stage => ({
-    //                 id: stage.id,  // always send an id (0 for new stages)
-    //                 name: stage.name.trim()
-    //             }))
-    //     }
-
-    //     setLoading(true)
-    //     try {
-    //         if (isEdit && editData) {
-    //             await updatePipeline(editData.id, payload);
-    //             toast.success("Pipeline updated successfully", { duration: 3000 });
-    //         } else {
-    //             await CreatePiplines(payload);
-    //             toast.success("Pipeline added successfully", { duration: 3000 });
-    //         }
-    //         setOpen(false);
-    //         resetForm();
-    //         setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
-    //     } catch (error) {
-    //         const err = error as AxiosError<any>;
-    //         console.error(`Failed to ${isEdit ? 'update' : 'create'} pipeline:`, err);
-
-    //         const responseMessage =
-    //             err.response?.data?.message || "Something went wrong while submitting the form.";
-
-    //         const fieldErrors = err.response?.data?.errors;
-
-    //         if (fieldErrors && typeof fieldErrors === "object") {
-    //             const messages = Object.values(fieldErrors)
-    //                 .flat()
-    //                 .filter((msg): msg is string => typeof msg === "string");
-
-    //             if (messages.length > 0) {
-    //                 messages.forEach((msg) => toast.error(msg));
-    //             } else {
-    //                 toast.error(responseMessage, { duration: 3000 });
-    //             }
-    //         } else {
-    //             toast.error(responseMessage, { duration: 3000 });
-    //         }
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
     const handleSubmit = async () => {
         let hasError = false;
 
@@ -245,21 +169,8 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
     };
 
     const defaultTrigger = (
-        <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow'>
-            <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-            >
-                <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
-                    fill="white"
-                />
-            </svg>
+        <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'>
+            <CirclePlus className="h-4 w-4" />
         </Button>
     )
 

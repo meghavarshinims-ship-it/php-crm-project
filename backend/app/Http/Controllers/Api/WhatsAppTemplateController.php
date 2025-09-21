@@ -672,7 +672,7 @@ class WhatsAppTemplateController extends Controller
             ])->get($url, [
                 'start' => $startDate,
                 'end' => $endDate,
-                'granularity' => 'TOTAL', // Get totals for the period
+                'granularity' => 'DAILY', // Get totals for the period
                 'template_ids' => implode(',', $templateIds),
                 'metric_types' => 'sent,delivered,read,clicked'
             ]);
@@ -883,6 +883,7 @@ class WhatsAppTemplateController extends Controller
                 'chart_data' => $this->processChartData($totalAnalytics, $startDate, $endDate)
             ]);
         } catch (\Exception $e) {
+            dd($e);
             return apiResponse(500, 'Error retrieving templates analytics summary', ['error' => $e->getMessage()]);
         }
     }
@@ -894,8 +895,8 @@ class WhatsAppTemplateController extends Controller
     {
         $analytics = $this->getEmptyAnalytics();
 
-        if (isset($responseData['data'])) {
-            foreach ($responseData['data'] as $templateData) {
+        if (isset($responseData['data']) && isset($responseData['data']['data_points'])) {
+            foreach ($responseData['data']['data_points'] as $templateData) {
                 if ($templateData['template_id'] === $templateId) {
                     $analytics['messages_sent'] = $templateData['sent'] ?? 0;
                     $analytics['messages_delivered'] = $templateData['delivered'] ?? 0;

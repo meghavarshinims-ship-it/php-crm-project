@@ -7,54 +7,58 @@ use App\Models\Tenant\Company;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
+use App\Models\Tenant\Employee;
 class EdificeController extends Controller
 {
     const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
-    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/';
+    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/sso/index.php';
+    // live url : https://beta.edificecms.com/ajax/ajax-auth.php
 
-   
     /**
      * Create Edifice account
      */
     public function createAccount()
     {
         try {
-            
             // Get logged in user
             $user = auth()->user();
+            
+            if(!empty($user->email))
+            {
+                $user = Employee::where('work_email', $user->email)->first();
+            }else if(!empty($user->work_email))
+            {
+                $user = Employee::where('work_email', $user->work_email)->first();
+            }
+           
             $company = Company::first();
 
-            if (!$company) {
-                return apiResponse(401, 'Company Detail Not Found', []);
+            if (empty($user)) {
+                return apiResponse(401, 'User Not Found', []);
             }
-            if ($company->name == null) {
-                return apiResponse(401, 'Company Name Not Found', []);
+            if ($user->first_name == null && $user->last_name == null) {
+                return apiResponse(401, 'User First Name and Last Name Not Found', []);
             }
-            if ($company->email == null) {
-                return apiResponse(401, 'Company Email Not Found', []);
+            if ($user->work_email == null) {
+                return apiResponse(401, 'User Work Email Not Found', []);
             }
-            if ($company->country_code == null) {
-                return apiResponse(401, 'Company Country Code Not Found', []);
-            }
-            if ($company->phone == null) {
-                return apiResponse(401, 'Company Phone Not Found', []);
+            // if ($user->country_code == null) {
+            //     return apiResponse(401, 'User Country Code Not Found', []);
+            // }
+            if ($user->mobile_no == null) {
+                return apiResponse(401, 'User Mobile No Not Found', []);
             }
 
-            //Check if account already exists
-            // if (Integration::isEdificeAccountCreated()) {
-            //     return apiResponse(409, 'Edifice account already exists', [
-            //         'status' => Integration::getEdificeAccountStatus(),
-            //         'credentials' => Integration::getEdificeCredentials()
-            //     ]);
-            // }
 
             // Check if account already exists
             $currentStatus = \App\Models\Tenant\Integration::getEdificeAccountStatus();
 
             if ($currentStatus === 'created') {
+                $credentials = \App\Models\Tenant\Integration::getEdificeCredentials();
                 return apiResponse(409, 'Edifice account already exists', [
                     'status' => $currentStatus,
-                    'credentials' => \App\Models\Tenant\Integration::getEdificeCredentials()
+                    'credentials' => $credentials,
+                    'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
                 ]);
             }
 
@@ -70,26 +74,26 @@ class EdificeController extends Controller
             // Prepare payload for Edifice API
             $payload = [
                 'companyName' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'countryCode' => $company->country_code ?? '91',
-                'phone' => $company->phone,
+                'name' => $user->first_name.' '.$user->last_name,
+                'email' => $user->work_email,
+                'countryCode' => '91',
+                'phone' => $user->mobile_no,
                 'password' => 'Test@123',
-                'submit' => 'Signup'
+                'submit' => 'ApiSignup'
             ];
 
             // $payload = [
             //     'companyName' => 'test',
             //     'name' => 'test',
-            //     'email' => 'test@gmail.com',
+            //     'email' => 'vest5532@gmail.com',
             //     'countryCode' => '91',
-            //     'phone' => '1254567890',
+            //     'phone' => '2353367890',
             //     'password' => 'Test@123',
-            //     'submit' => 'Signup'
+            //     'submit' => 'ApiSignup'
             // ];
 
             Log::info('Creating Edifice account', [
-                'email' => $company->email,
+                'email' => $user->work_email,
                 'company_name' => $company->name
             ]);
 
@@ -123,11 +127,11 @@ class EdificeController extends Controller
 
             // Save credentials in integrations table
             $credentials = [
-                'company_name' => $company->name,
-                'name' => $company->name,
-                'email' => $company->email,
-                'country_code' => $company->country_code,
-                'phone' => $company->phone,
+                'companyName' => $company->name,
+                'name' => $user->first_name.' '.$user->last_name,
+                'email' => $user->work_email,
+                'countryCode' => '91',
+                'phone' => $user->mobile_no,
                 'account_status' => 'created',
                 'external_id' => $edificeResponse['u_id'] ?? 0,
                 'created_at' => now()->toISOString(),
@@ -137,7 +141,7 @@ class EdificeController extends Controller
             Integration::setEdificeCredentials($credentials);
 
             Log::info('Edifice account created successfully', [
-                'email' => $company->email,
+                'email' => $user->work_email,
                 'external_id' => $edificeResponse['u_id'] ?? null
             ]);
 
@@ -145,6 +149,7 @@ class EdificeController extends Controller
                 'status' => 'created',
                 'external_id' => $edificeResponse['u_id'] ?? null,
                 'edifice_response' => $edificeResponse,
+                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$edificeResponse['u_id'] ?? null
             ]);
 
         } catch (\Exception $e) {

@@ -61,7 +61,17 @@ class CalendarBuilder extends Builder
         if ($filters->has('team_member_name') && $filters->get('team_member_name')) {
             $this->whereTeamMemberName($filters->get('team_member_name'));
         }
+        
+        if ($filters->has('q') && $filters->get('q')) {
+            $this->search($filters->get('q'));
+        }
 
         return $this;
+    }
+    public function search(string $term)
+    {
+        return $this->where(function ($query) use ($term) {
+            $query->where('name', 'LIKE', "%{$term}%");
+        });
     }
 }

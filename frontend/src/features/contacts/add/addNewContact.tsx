@@ -65,7 +65,8 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
               }
             }}
 
-            inputClass="w-full text-sm px-3 py-2 border-none outline-none"
+            inputClass="text-sm px-3 py-2 border-none outline-none"
+            inputStyle={{ width: '100% !important' }}
             containerClass="w-full"
             containerStyle={{ width: '100%' }}
             inputProps={{
@@ -194,33 +195,43 @@ function AddContact(): React.ReactElement {
   })
 
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    // alert(file.name)
+    const file = event.target.files?.[0];
+    if (!file) return;
+
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      form.setError('profilePicture', { message: 'Please upload a valid image file (JPEG or PNG)' })
-      return
+      form.setError('profilePicture', { message: 'Please upload a valid image file (JPEG or PNG)' });
+      return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      form.setError('profilePicture', { message: 'File must be under 2MB' })
-      return
+      form.setError('profilePicture', { message: 'File must be under 2MB' });
+      return;
     }
 
-    const img = new Image()
+    const img = new Image();
     img.onload = (): void => {
-      form.clearErrors('profilePicture')
-      form.setValue('profilePicture', file)
-      setProfileImage(URL.createObjectURL(file))
-      setHasCustomImage(true)
-    }
+      const { width, height } = img;
+
+      if (width > 512 || height > 512) {
+        form.setError('profilePicture', {
+          message: 'Image dimensions must not exceed 512×512 pixels',
+        });
+        return;
+      }
+
+      form.clearErrors('profilePicture');
+      form.setValue('profilePicture', file);
+      setProfileImage(URL.createObjectURL(file));
+      setHasCustomImage(true);
+    };
 
     img.onerror = (): void => {
-      form.setError('profilePicture', { message: 'Invalid image file' })
-    }
+      form.setError('profilePicture', { message: 'Invalid image file' });
+    };
 
-    img.src = URL.createObjectURL(file)
-  }
+    img.src = URL.createObjectURL(file);
+  };
+
 
   const removeProfilePicture = (): void => {
     form.setValue('profilePicture', null)
@@ -473,7 +484,7 @@ function AddContact(): React.ReactElement {
     if (!error) return null
 
     return (
-      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute bottom-[-25px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
+      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute bottom-[-32px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
         <AlertCircle className="w-4 h-4" />
         <span>{error.message}</span>
       </div>
@@ -754,6 +765,7 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Address"
                   form={form}
                   handleInputTrim={handleInputTrim}
+                  as="textarea"
                 />
 
                 <InputField
@@ -906,7 +918,7 @@ function AddContact(): React.ReactElement {
                 <SelectField
                   name="status"
                   label="Status*"
-                  placeholder="Select Price Range"
+                  placeholder="Select status"
                   options={statusOptions}
                   form={form}
                   rules={{

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Illuminate\Support\Str;
+use App\Models\Timezone;
 use App\Models\Tenant\Employee;
 
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -63,5 +64,9 @@ class Calendar extends Model implements AuditableContract
     public function updateFromRequest(CalendarRequest $request)
     {
         return $this->update($request->validated());
+    }
+    public function timezone()
+    {
+        return $this->belongsTo(Timezone::class, 'timezone_id');
     }
 }

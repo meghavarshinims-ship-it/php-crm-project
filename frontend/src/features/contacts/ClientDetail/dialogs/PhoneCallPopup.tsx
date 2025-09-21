@@ -2,57 +2,50 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Mic, MicOff, PhoneOff, PhoneCall, Radio } from "lucide-react"
-import { endCall, muteCall, unMuteCall } from "@/api/contact"
 import { toast } from "sonner"
 
 export function PhoneCallPopup({
     open,
     setOpen,
-    callId,
     number,
+    refreshData,
+    hangUp,
+    toggleMute,
 }: {
     open: boolean
     setOpen: (v: boolean) => void
-    callId: number
     number: string
+    refreshData?: () => void,
+    hangUp?: () => void
+    toggleMute?: (type: string) => void
 }) {
     const [isMuted, setIsMuted] = useState(false)
     const [isRecording, setIsRecording] = useState(true)
     const [status, setStatus] = useState<"ringing" | "ongoing" | "ended">("ongoing")
     const [minimized, setMinimized] = useState(false)
 
-    const handleEndCall = async () => {
-        try {
-            await endCall(callId)
-            toast.success("Call ended successfully")
-        } catch (error) {
-            
-        } finally {
-            setStatus("ended")
-            setTimeout(() => {
-                setOpen(false)
-                setMinimized(false)
-                setStatus("ringing")
-            }, 300) // small delay for transition
-        }
+    const handleEndCall = () => {
+        hangUp?.()
+        refreshData?.()
+        setStatus("ended")
+        setTimeout(() => {
+            setOpen(false)
+            setMinimized(false)
+            setStatus("ringing")
+        }, 300)
+        toast.success("Call has been disconnected", {
+            duration: 3000
+        })
     }
 
-    const handleMute = async () => {
-        try {
-            await muteCall(callId)
-            setIsMuted(!isMuted)
-        } catch (error) {
-            
-        }
+    const handleMute = () => {
+        toggleMute?.("mute")
+        setIsMuted(!isMuted)
     }
 
-    const handleUnmute = async () => {
-        try {
-            await unMuteCall(callId)
-            setIsMuted(!isMuted)
-        } catch (error) {
-            
-        }
+    const handleUnmute = () => {
+        toggleMute?.("unmute")
+        setIsMuted(!isMuted)
     }
 
 
@@ -67,7 +60,7 @@ export function PhoneCallPopup({
             <Dialog open={open} onOpenChange={setOpen} modal>
                 <DialogContent
                     className="bg-white rounded-2xl shadow-xl p-6 w-[380px] [&>button.absolute.top-4.right-4]:hidden"
-                    onInteractOutside={(e) => e.preventDefault()} 
+                    onInteractOutside={(e) => e.preventDefault()}
                     onEscapeKeyDown={(e) => e.preventDefault()}
                 >
                     <DialogHeader>
@@ -141,6 +134,7 @@ export function PhoneCallPopup({
 
                             {/* End Call */}
                             <Button
+                                // onClick={handleEndCall}
                                 onClick={handleEndCall}
                                 className="rounded-full w-14 h-14 flex items-center justify-center text-white hover:scale-105 transition-transform"
                                 style={{ backgroundColor: "var(--crm-btn-color)" }}

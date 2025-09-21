@@ -5,13 +5,14 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
-import notesIcon from "@/assets/notesIcon.svg"
-import taskIcon from "@/assets/taskIcon.svg"
-import { Mail, MessageSquareMore, PhoneIcon } from "lucide-react"
+import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
+import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
+import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
+import { Mail, PhoneIcon } from "lucide-react"
 import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
-import { useParams, useRouter } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
@@ -41,16 +42,21 @@ type Column = {
     }
 }
 
-function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDialog: any }) {
-    const router = useRouter();
+function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEditDialog: any }) {
+    const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
+    const colorClasses = [
+        'bg-[#027A48] text-white',
+        'bg-[#175CD3] text-white',
+        'bg-[#C11574] text-white',
+    ]
     return (
         <div
             draggable
             onClick={(e) => {
                 e.stopPropagation()
-                router.history.replace(`/${identifier}/opportunities?id=${deal.id}&contact_id=${deal.contact_id}`);
-                setOpenEditDialog(true)
+                navigate({to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}`});
+                // setOpenEditDialog(true)
             }}
             onDragStart={(e) => {
                 e.dataTransfer.setData("dealId", deal.id)
@@ -62,7 +68,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
                     {/* Status Badge */}
                     <Badge
                         className={cn(
-                            "absolute top-2 right-2 rounded-full text-[10px] px-2 py-0.5",
+                            "absolute top-2 right-2 rounded-md text-[10px] px-2 py-1",
                             deal.status === "Open" && "bg-blue-100 text-blue-700",
                             deal.status === "Lost" && "bg-red-100 text-red-700",
                             deal.status === "Abandon" && "bg-yellow-100 text-yellow-700"
@@ -75,7 +81,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
                         <div className="flex items-center gap-2">
                             <Avatar className="h-6 w-6">
                                 <AvatarImage src={deal.avatar} />
-                                <AvatarFallback>{deal.name.charAt(0)}</AvatarFallback>
+                                <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <p className="font-medium">{deal.name}</p>
                         </div>
@@ -85,7 +91,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
                         </p>
 
                         <p className="text-xs text-gray-500">
-                            Value: <span className="font-semibold text-black">{deal.value}</span>
+                            Opportunity Value: <span className="font-semibold text-black">{deal.value}</span>
                         </p>
 
                         <div className="flex items-center gap-2">
@@ -93,7 +99,7 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
                             <div className="flex items-center mt-1 gap-2">
                                 <Avatar className="h-6 w-6">
                                     <AvatarImage src={deal.owner.avatar} />
-                                    <AvatarFallback>{deal.owner.fallback}</AvatarFallback>
+                                    <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.owner.fallback}</AvatarFallback>
                                 </Avatar>
                                 <span className="text-xs font-semibold text-black">{deal.owner.name}</span>
                             </div>
@@ -105,16 +111,16 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
                                 <PhoneIcon className="w-5 h-5" />
                             </Button>
                             <Button variant="ghost" className="h-6 w-6 p-0">
-                                <MessageSquareMore className="w-5 h-5" />
+                                <img src={MessageSquareMoreIcon} className="w-4 h-4" />
                             </Button>
                             <Button variant="ghost" className="h-6 w-6 p-0">
                                 <Mail className="w-5 h-5" />
                             </Button>
                             <Button variant="ghost" className="h-6 w-6 p-0">
-                                <img src={notesIcon} alt="" className="text-black w-4 h-4" />
+                                <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
                             </Button>
                             <Button variant="ghost" className="h-6 w-6 p-0">
-                                <img src={taskIcon} alt="" className="text-black w-4 h-4" />
+                                <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
                             </Button>
                         </div>
                     </div>
@@ -127,13 +133,13 @@ function DraggableCard({ deal, setOpenEditDialog }: { deal: Deal; setOpenEditDia
 function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop: any; setOpenEditDialog: any }) {
     return (
         <Card
-            className="min-w-[340px] p-3 bg-white shadow-none rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh]"
+            className="min-w-[340px] p-3 bg-white shadow-sm rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh] border-none pt-0"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => onDrop(e, column.id)}
         >
             {/* Header */}
-            <div className="flex items-center justify-between sticky top-0 z-10 bg-white">
+            <div className="flex items-center justify-between sticky top-0 z-10 bg-white pt-5 pb-2">
                 <div className="flex items-center gap-2 w-full">
                     <span className={cn("h-2 w-2 rounded-full", column.color)}></span>
                     <div className="flex items-center justify-between w-full">

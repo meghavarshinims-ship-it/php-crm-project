@@ -57,7 +57,8 @@ use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
-
+use App\Http\Controllers\Api\CalendarAppointmentController;
+use App\Http\Controllers\Api\CommunityFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -161,6 +162,9 @@ Route::prefix('v1')->group(function () {
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
+
+            // Get Floor Plan options
+            Route::get('/floor-plan-options', 'getFloorPlanOptions');
         });
 
         // Audit Logs
@@ -225,6 +229,17 @@ Route::prefix('v1')->group(function () {
         // Update Communities files
         //----------------------------------
         Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
+
+        // Community File Management
+        Route::prefix('community-file-management/{community}')->group(function () {
+            Route::get('files', [CommunityFileController::class, 'index']);
+            Route::post('files', [CommunityFileController::class, 'store']);
+            Route::get('files/{fileId}', [CommunityFileController::class, 'show']);
+            Route::put('files/{fileId}', [CommunityFileController::class, 'update']);
+            Route::delete('files/{fileId}', [CommunityFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
+        });
 
         // Export Communities
         //----------------------------------
@@ -310,6 +325,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
+        Route::get('/twilio/token', [CallController::class, 'getToken']);
+
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
@@ -356,7 +373,18 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
+        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
+
+        //Calendar Appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
+        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+        Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
+       
+        Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
+        Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
+        
         // Languages
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);
@@ -457,6 +485,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
             Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
 
+            Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
+
         });
 
         // Update employee opportunity settings
@@ -526,6 +556,21 @@ Route::prefix('v1')->group(function () {
             Route::get('/status', [App\Http\Controllers\Api\EdificeController::class, 'getStatus']);
             Route::post('/disconnect', [App\Http\Controllers\Api\EdificeController::class, 'disconnect']);
         });
+        //linkhive integration
+        Route::prefix('linkhive')->group(function () {
+            Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
+            Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
+            Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
+            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']); 
+        });
+
+        // Check Grammer endpoints
+        //----------------------------------
+        Route::post("grammar-gemini", [GrammarController::class, 'fixGrammerThroughGemini']);
+        Route::post("grammar-openai", [GrammarController::class, 'fixGrammerThroughGpt']);
+
+        Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
+        Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
     });
 });
 
@@ -539,9 +584,9 @@ Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatus
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
 Route::prefix('webhooks/twilio')->group(function () {
-    Route::post('/status/{tenant}', [CallController::class, 'callStatus'])->name('twilio.call-status');
-    Route::post('/voice-response/{tenant}', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-    Route::post('/recording/{tenant}', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+    Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+    Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
 });
 
 // Handle preflight requests

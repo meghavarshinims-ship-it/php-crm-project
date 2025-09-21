@@ -82,6 +82,7 @@ import ConfirmDeleteCallLog from "@/features/contacts/ClientDetail/dialogs/Confi
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog";
+import { useContactStore } from "@/stores/contactStore";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -485,7 +486,8 @@ function LoaderComp() {
     );
 }
 
-function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
+function MessagesList({ messages, isWhatsApp }: any) {
+    const chatsLoading = useContactStore((state) => state.chatsLoading);
     const getDateLabel = (date: Date) => {
         if (isToday(date)) return "Today";
         if (isYesterday(date)) return "Yesterday";
@@ -496,7 +498,7 @@ function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
 
     return (
         <div className="space-y-4">
-            {messages.length === 0 && initialMessages.length > 0 ? (
+            {chatsLoading ? (
                 <LoaderComp />
             ) : (
                 messages.map((msg: any) => {
@@ -811,7 +813,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                         </div>
                     );
                 })} */}
-                <MessagesList messages={messages} initialMessages={initialMessages} isWhatsApp={isWhatsApp} />
+                <MessagesList messages={messages} isWhatsApp={isWhatsApp} />
                 {/* {messages.map((msg) => {
                     const isMe = msg.sender === 'me';
                     return (
@@ -2235,7 +2237,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     const [reloadFlag, setReloadFlag] = useState(0);
     const router = useRouter();
     const { identifier } = useParams({ strict: false });
-
+    const setChatsLoading = useContactStore((state) => state.setChatsLoading)
     const refreshData = () => setReloadFlag((prev) => prev + 1);
 
 
@@ -2309,7 +2311,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
         }
     }
 
-    const fetchMessagesLogs = async (type?: any) => {
+    const fetchMessagesLogs = async (type?: any, setChatLoading?: any) => {
+        debugger
         try {
             if (contact_id === undefined) return
             const response = await getMessagesLogs(contact_id, type)
@@ -2317,6 +2320,8 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
             setMessageLogsData(data)
         } catch (error) {
 
+        } finally {
+            if (setChatLoading) setChatLoading(false)
         }
     }
 
@@ -2331,10 +2336,13 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     };
 
     useEffect(() => {
+
         if (showTextChat) {
-            fetchMessagesLogs("SMS")
+             setChatsLoading(true)
+            fetchMessagesLogs("SMS", setChatsLoading)
         } else {
-            fetchMessagesLogs("WHATSAPP")
+             setChatsLoading(true)
+            fetchMessagesLogs("WHATSAPP", setChatsLoading)
         }
     }, [showTextChat])
 
@@ -2363,9 +2371,11 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
             fetchCallLogs();
             fetchEmailLogs();
             if (showTextChat) {
-                fetchMessagesLogs("SMS");
+                setChatsLoading(true)
+                fetchMessagesLogs("SMS", setChatsLoading);
             } else {
-                fetchMessagesLogs("WHATSAPP");
+                setChatsLoading(true)
+                fetchMessagesLogs("WHATSAPP", setChatsLoading);
             }
         }
     }, [id, open, reloadFlag]);
@@ -2388,14 +2398,14 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                         setShowCreationModel(false);
                         setActiveTab(value.toLocaleLowerCase() as TabKey);
                     }}>
-                        <TabsList className="grid grid-cols-28 gap-2 w-full">
+                        <TabsList className="grid grid-cols-28 gap-2 w-full bg-white">
                             {tabs.map(({ value, label }) => (
                                 <TabsTrigger
                                     key={value}
                                     value={value}
-                                    className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
-                                     data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
-                                     data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
+                                    className="border border-gray-200 group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
+                                     data-[state=active]:bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] data-[state=active]:text-white 
+                                     data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]
                                      rounded-md p-2 transition-all col-span-4"
                                 >
 
@@ -2488,7 +2498,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchTasks} onChange={(e) => setSearchTasks(e.target.value)} />
                                         {searchTasks.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <img
                                             src={"/images/ClientInfoIcons/task.svg"}
                                             alt={"Add Task"}
@@ -2546,7 +2556,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchNotes} onChange={(e) => setSearchNotes(e.target.value)} />
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <img
                                             src={"/images/ClientInfoIcons/notes.svg"}
                                             alt={"Add Notes"}
@@ -2633,7 +2643,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                     </div>
                                     <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
                                         <PopoverTrigger asChild>
-                                            <Button className="bg-[#5d5bd4] text-white flex items-center gap-2">
+                                            <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2">
                                                 <PhoneIcon className="w-5 h-5" />
                                                 Dial Now
                                             </Button>
@@ -2642,7 +2652,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                             <div className="flex flex-col gap-2">
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                                    onClick={() => handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)}
+                                                    onClick={() => handleMakeCall(opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)}
                                                 >
                                                     <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
                                                     <span className="text-xs font-semibold">{opportunityData?.contact?.phone_no}</span>
@@ -2650,7 +2660,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                                 <hr className="mx-4 my-0" />
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                                    onClick={() => handleMakeCall("+91" + opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)}
+                                                    onClick={() => handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)}
                                                 >
                                                     <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
                                                     <span className="text-xs font-semibold">{opportunityData?.contact?.office_no}</span>
@@ -2793,7 +2803,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         <Input type="text" className="w-full placeholder:pl-6" placeholder="Search" value={searchEmailLogs} onChange={(e) => setSearchEmailLogs(e.target.value)} />
                                         {searchEmailLogs.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div>
-                                    {!showCreationModel ? (<Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
+                                    {!showCreationModel ? (<Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2" onClick={() => setShowCreationModel(true)}>
                                         <Mail className="w-5 h-5" />
                                         Compose
                                     </Button>) : (
