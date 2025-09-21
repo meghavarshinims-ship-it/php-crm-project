@@ -60,8 +60,8 @@ use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
 use App\Http\Controllers\Api\CalendarAppointmentController;
-
 use App\Http\Controllers\Api\GrammarController;
+use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -70,11 +70,6 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
-
-
-
-
 
 Route::prefix('v1')->group(function () {
 
@@ -204,9 +199,6 @@ Route::prefix('v1')->group(function () {
         // Get message statistics for a contact
         Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
 
-        // Twilio Webhook for incoming messages
-        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"])->name("twilio.callback");
-
         // Tags
         //----------------------------------
         Route::apiResource("tags", TagsController::class);
@@ -222,6 +214,8 @@ Route::prefix('v1')->group(function () {
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
+
+        Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
 
         // Product Type Categories
         //----------------------------------
@@ -341,16 +335,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::prefix('calls')->group(function () {
             Route::get('/', [CallController::class, 'getCalls']);
-            Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-            // Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-            // Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-            // Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
             Route::get('/{call}/recording', [CallController::class, 'getRecording']);
             Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
             Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
-            Route::post('/{call}/end', [CallController::class, 'endCall']);
-            Route::post('/{call}/mute', [CallController::class, 'muteCall']);
-            Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
 
         Route::get('/twilio/token', [CallController::class, 'getToken']);
@@ -591,14 +578,28 @@ Route::prefix('v1')->group(function () {
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
             Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']);
         });
+        // Email Integration Routes
+        Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
+        Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
+        Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
+        Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+        Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+        Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints
         //----------------------------------
-        Route::post("grammar-gemini", [GrammarController::class, 'fixGrammerThroughGemini']);
-        Route::post("grammar-openai", [GrammarController::class, 'fixGrammerThroughGpt']);
+        Route::post("grammar-gemini", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGemini']);
+        Route::post("grammar-openai", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGpt']);
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+
+        // Twilio master setup endpoints
+        //----------------------------------
+        Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
+        Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
+        Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
     });
 });
 
@@ -615,6 +616,10 @@ Route::prefix('webhooks/twilio')->group(function () {
     Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
     Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
     Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('transcription', [CallController::class, 'transcriptionCallback'])
+        ->name('twilio.transcription-callback');
+
+    Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
 
 // Handle preflight requests

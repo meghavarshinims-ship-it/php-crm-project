@@ -4,6 +4,7 @@ import {
     Dialog,
     DialogClose,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -87,17 +88,19 @@ const ExportEmployeeDialog = ({ open, setOpen }: Props) => {
                 </DialogClose>
 
                 <DialogHeader>
-                    <DialogTitle>Export Employees</DialogTitle>
+                    <DialogTitle>Export</DialogTitle>
                 </DialogHeader>
-
-                <div className="text-center py-8">
+                <DialogDescription>
+                    Export Employees to CSV or PDF
+                </DialogDescription>
+                <div className="text-center py-2">
                     {loading ? (
                         <>
                             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
                             <p className="mt-2 text-gray-600 text-sm">Preparing export...</p>
                         </>
                     ) : (
-                        <div className="flex justify-center items-center gap-3 mt-4">
+                        <div className="flex justify-center items-center gap-3">
                             <Button
                                 variant="outline"
                                 className="flex flex-col items-center h-[150px]"
@@ -118,7 +121,7 @@ const ExportEmployeeDialog = ({ open, setOpen }: Props) => {
                     )}
                 </div>
 
-                <DialogFooter className="mt-6">
+                <DialogFooter className="">
                     <DialogClose asChild>
                         <Button variant="outline" onClick={() => setOpen(false)}>
                             Cancel

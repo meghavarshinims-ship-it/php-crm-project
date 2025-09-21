@@ -20,7 +20,9 @@ class DatabaseSeeder extends Seeder
             LanguageSeeder::class,
             OpportunityStatusSeeder::class,
             FollowUpSeeder::class,
+            GalleryCategorySeeder::class,
             ProductTypeCategorySeeder::class,
+            StatusesTableSeeder::class,
         ]);
     }
 }
