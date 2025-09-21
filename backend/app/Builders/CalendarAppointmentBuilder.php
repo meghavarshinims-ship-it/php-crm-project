@@ -18,9 +18,29 @@ class CalendarAppointmentBuilder extends Builder
         return $this->query->paginate($limit);
     }
 
-    public function whereCalendarId($calendarId): static
+    private function parseIds($value): array
     {
-        $this->query->where('calendar_id', $calendarId);
+        return is_array($value) ? $value : explode(',', $value);
+    }
+
+    public function whereCalendarId($calendarIds): static
+    {
+        $ids = $this->parseIds($calendarIds);
+        $this->query->whereIn('calendar_id', $ids);
+        return $this;
+    }
+
+    public function whereTeamMemberId($teamMemberIds): static
+    {
+        $ids = $this->parseIds($teamMemberIds);
+        $this->query->whereIn('team_member', $ids);
+        return $this;
+    }
+
+    public function whereContactId($contactIds): static
+    {
+        $ids = $this->parseIds($contactIds);
+        $this->query->whereIn('contact_id', $ids);
         return $this;
     }
 
@@ -55,6 +75,14 @@ class CalendarAppointmentBuilder extends Builder
     {
         if (!empty($filters['calendar_id'])) {
             $this->whereCalendarId($filters['calendar_id']);
+        }
+
+        if (!empty($filters['team_member'])) {
+            $this->whereTeamMemberId($filters['team_member']);
+        }
+
+        if (!empty($filters['contact'])) {
+            $this->whereContactId($filters['contact']);
         }
 
         if (!empty($filters['date'])) {

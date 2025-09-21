@@ -25,6 +25,6 @@ export const useEmployeeStore = create<EmployeeStore>((set) => ({
   setEmployees: (data) => set({ employees: data }),
   searchedValue: "",
   setSearchedValue: (val) => set({ searchedValue: val }),
-  statusFilter: "All",
+  statusFilter: "",
   setStatusFilter: (status) => set({ statusFilter: status }),
 }));

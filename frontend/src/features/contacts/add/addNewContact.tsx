@@ -38,6 +38,7 @@ interface PhoneInputFieldProps {
   label: string;
   placeholder?: string;
   onCountryCodeChange?: (countryCode: string) => void;
+  required?: boolean;
 }
 
 const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -45,12 +46,16 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   label,
   placeholder,
   onCountryCodeChange,
+  required = false,
 }) => {
   const { control } = useFormContext();
 
   return (
     <div className="mb-4 w-full">
-      <label className="block font-medium mb-1">{label}</label>
+      <div className='flex items-center'>
+        <label className="block font-medium mb-1">{label}</label>
+        {required && <span className="text-red-500"> *</span>}
+      </div>
       <Controller
         control={control}
         name={name}
@@ -64,8 +69,10 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                 onCountryCodeChange((data as any)?.dialCode || "");
               }
             }}
-
-            inputClass="text-sm px-3 py-2 border-none outline-none"
+            inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+            buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+            dropdownClass="overflow-auto top-8"
+            // inputClass="text-sm px-3 py-2 border-none outline-none"
             inputStyle={{ width: '100% !important' }}
             containerClass="w-full"
             containerStyle={{ width: '100%' }}
@@ -249,7 +256,7 @@ function AddContact(): React.ReactElement {
       try {
         const [
           countriesRes,
-          statesRes,
+          // statesRes,
           priceRangeRes,
           // communitiesRes,
           // regionsRes,
@@ -259,7 +266,7 @@ function AddContact(): React.ReactElement {
           relationshipsRes,
         ] = await Promise.all([
           getCountries(),
-          getStatesByCountry(1),
+          // getStatesByCountry(1),
           getPriceRanges(),
           // getCommunities(),
           // getRegions(),
@@ -269,7 +276,7 @@ function AddContact(): React.ReactElement {
           getRelationships(),
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
@@ -287,12 +294,15 @@ function AddContact(): React.ReactElement {
 
   // Dynamic: States by Country
   useEffect(() => {
-    if (!selectedCountryId) return;
+    if (!selectedCountryId) {
+      setAllStates([]); // Clear states if no country selected
+      return;
+    }
     const fetchStates = async () => {
       try {
-        await getStatesByCountry(selectedCountryId);
-        // setStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
-        // setCities([]);
+        const res = await getStatesByCountry(selectedCountryId);
+        setAllStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
+        // setCities([]); // Clear cities if country changes
       } catch (err) {
         console.error('Failed to load states:', err);
       }
@@ -704,9 +714,10 @@ function AddContact(): React.ReactElement {
                 /> */}
                 <PhoneInputField
                   name="cellPhone"
-                  label="Cell Phone *"
+                  label="Cell Phone"
                   placeholder="Enter Cell Phone"
                   onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                  required={true}
                 />
 
                 <PhoneInputField
@@ -759,14 +770,6 @@ function AddContact(): React.ReactElement {
                   }}
                   handleInputTrim={handleInputTrim}
                 /> */}
-                <InputField
-                  name="address"
-                  label="Address"
-                  placeholder="Enter Address"
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as="textarea"
-                />
 
                 <InputField
                   name="officeNo"
@@ -822,7 +825,7 @@ function AddContact(): React.ReactElement {
                   name="zipCode"
                   label="Zip Code"
                   placeholder="Enter Zip Code"
-                  type="number"
+                  // type="number"
                   form={form}
                   // rules={{
                   //   validate: {
@@ -923,6 +926,17 @@ function AddContact(): React.ReactElement {
                   form={form}
                   rules={{
                     required: { value: true, message: "Status is required" }
+                  }}
+                />
+                <InputField
+                  name="address"
+                  label="Address*"
+                  placeholder="Enter Address"
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  as="textarea"
+                  rules={{
+                    required: { value: true, message: "Address is required" }
                   }}
                 />
 
