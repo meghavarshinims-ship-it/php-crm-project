@@ -7,8 +7,6 @@ import {
     getEmailIntegrationStatus,
     saveGmailCredentials,
     disconnectGmail,
-    saveOutlookCredentials,
-    disconnectOutlook,
     type EmailStatus
 } from "@/api/gmailoutlook"
 
@@ -33,9 +31,7 @@ export default function EmailIntegration() {
     const [emailStatus, setEmailStatus] = useState<EmailStatus | null>(null)
     const [loading, setLoading] = useState(true)
     const [gmailConnecting, setGmailConnecting] = useState(false)
-    const [outlookConnecting, setOutlookConnecting] = useState(false)
     const [gmailDisconnecting, setGmailDisconnecting] = useState(false)
-    const [outlookDisconnecting, setOutlookDisconnecting] = useState(false)
     const [scriptsLoaded, setScriptsLoaded] = useState({ google: false, microsoft: false })
     
     const googleTokenClientRef = useRef<any>(null)
@@ -116,14 +112,9 @@ export default function EmailIntegration() {
         }
 
         try {
-            // Get user profile information
-            const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-                headers: {
-                    'Authorization': `Bearer ${response.access_token}`
-                }
-            })
             
-            const profile = await profileResponse.json()
+            
+            
 
             const credentials = {
                 access_token: response.access_token,
@@ -178,61 +169,7 @@ export default function EmailIntegration() {
         }
     }
 
-    // Outlook login handler
-    const handleOutlookLogin = async () => {
-        if (!window.Msal || !scriptsLoaded.microsoft) {
-            toast.error('Microsoft API not ready. Please wait and try again.')
-            return
-        }
-
-        try {
-            setOutlookConnecting(true)
-
-            const msalConfig = {
-                auth: {
-                    clientId: MICROSOFT_CLIENT_ID,
-                    authority: 'https://login.microsoftonline.com/common',
-                    redirectUri: window.location.origin
-                },
-                cache: {
-                    cacheLocation: 'sessionStorage',
-                    storeAuthStateInCookie: true
-                }
-            }
-
-            const msalInstance = new window.Msal.UserAgentApplication(msalConfig)
-
-            const loginResponse = await msalInstance.loginPopup({
-                scopes: ['https://graph.microsoft.com/mail.read', 'profile', 'openid', 'email'],
-                prompt: 'select_account'
-            })
-
-            const tokenResponse = await msalInstance.acquireTokenSilent({
-                scopes: ['https://graph.microsoft.com/mail.read'],
-                account: loginResponse.account
-            })
-
-            const credentials = {
-                access_token: tokenResponse.accessToken,
-                refresh_token: 'MSAL_MANAGED',
-                expires_in: Math.floor((tokenResponse.expiresOn.getTime() - Date.now()) / 1000)
-            }
-
-            await saveOutlookCredentials(credentials)
-            toast.success('Outlook connected successfully!')
-            await checkIntegrationStatus()
-            
-        } catch (error: any) {
-            console.error('Outlook login failed:', error)
-            if (error.errorCode === 'user_cancelled') {
-                toast.error('Login cancelled by user')
-            } else {
-                toast.error('Outlook login failed. Please try again.')
-            }
-        } finally {
-            setOutlookConnecting(false)
-        }
-    }
+   
 
     // Disconnect Gmail
     const handleGmailDisconnect = async () => {
@@ -254,21 +191,7 @@ export default function EmailIntegration() {
         }
     }
 
-    // Disconnect Outlook
-    const handleOutlookDisconnect = async () => {
-        try {
-            setOutlookDisconnecting(true)
-            await disconnectOutlook()
-            toast.success('Outlook disconnected successfully!')
-            await checkIntegrationStatus()
-        } catch (error: any) {
-            console.error('Failed to disconnect Outlook:', error)
-            const errorMessage = error.response?.data?.message || 'Failed to disconnect Outlook. Please try again.'
-            toast.error(errorMessage)
-        } finally {
-            setOutlookDisconnecting(false)
-        }
-    }
+    
 
     const formatConnectedDate = (dateString: string) => {
         try {
@@ -325,8 +248,8 @@ export default function EmailIntegration() {
         description: string
         apiReady: boolean
     }) => (
-        <Card className="w-full max-w-sm text-center shadow-lg rounded-2xl">
-            <CardContent className="flex flex-col items-center p-6 space-y-6">
+        <Card className="w-full max-w-sm text-center min-h-[550px] shadow-lg rounded-2xl">
+                <CardContent className="flex flex-col items-center p-6 space-y-6">
                 {/* Icon with status indicator */}
                 <div className="relative">
                     <div className="bg-blue-500 text-white p-4 rounded-full shadow-md">
@@ -406,8 +329,8 @@ export default function EmailIntegration() {
                 title="Gmail"
                 icon={<SiGmail size={50} />}
                 connected={emailStatus?.gmail?.connected || false}
-                email={emailStatus?.gmail?.email}
-                connectedAt={emailStatus?.gmail?.connected_at}
+                email={emailStatus?.gmail?.email ?? null}
+                connectedAt={emailStatus?.gmail?.connected_at ?? null}
                 expiresAt={emailStatus?.gmail?.expires_at}
                 onConnect={handleGmailLogin}
                 onDisconnect={handleGmailDisconnect}
@@ -416,21 +339,6 @@ export default function EmailIntegration() {
                 description="Connect your Gmail with Arches CRM to bring all conversations in one place. Stay on top of client communication without switching tabs. Work smarter with a unified, streamlined workflow."
                 apiReady={scriptsLoaded.google}
             />
-
-            {/* <EmailCard
-                title="Outlook"
-                icon={<SiMicrosoftoutlook size={50} />}
-                connected={emailStatus?.outlook?.connected || false}
-                email={emailStatus?.outlook?.email}
-                connectedAt={emailStatus?.outlook?.connected_at}
-                expiresAt={emailStatus?.outlook?.expires_at}
-                onConnect={handleOutlookLogin}
-                onDisconnect={handleOutlookDisconnect}
-                connecting={outlookConnecting}
-                disconnecting={outlookDisconnecting}
-                description="Connect your Outlook with Arches CRM to centralize all your email communications. Enhance productivity with seamless email integration and unified client management."
-                apiReady={scriptsLoaded.microsoft}
-            /> */}
         </div>
     )
 }
