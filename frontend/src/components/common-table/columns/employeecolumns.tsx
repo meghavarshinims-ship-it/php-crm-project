@@ -1,6 +1,6 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { EllipsisVertical, Loader2 } from 'lucide-react'
+import { Check, EllipsisVertical, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -32,7 +32,7 @@ export interface Employee {
 export const getEmployeeColumns = ({
     selectedRows,
     toggleRow,
-    onTerminateSuccess,
+    onStatusChangeSuccess,
 }: any): ColumnDef<Employee, any>[] => [
         {
             accessorKey: 'id',
@@ -51,7 +51,8 @@ export const getEmployeeColumns = ({
                             }}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
-                        <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span>
+                        {/* <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span> */}
+                        <span className="font-bold text-[#64748B]">{emp.employeeId}</span>
                     </div>
                 )
             },
@@ -159,20 +160,25 @@ export const getEmployeeColumns = ({
                 const [popoverOpen, setPopoverOpen] = useState(false);
                 const [dialogOpen, setDialogOpen] = useState(false);
                 const [loading, setLoading] = useState(false);
+                const status = emp.status?.toLowerCase() ?? "";
 
                 const onEdit = () => {
                     setPopoverOpen(true);
                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
                 };
 
-                const handleTerminate = async () => {
+                const handleToggleStatus = async () => {
                     setLoading(true);
                     try {
                         await terminateEmployee(emp.id);
-                        onTerminateSuccess?.(emp.id);
-                        toast.success('Employee terminated successfully!');
+                        // onTerminateSuccess?.(emp.id);
+                        const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
+                        onStatusChangeSuccess?.(emp.id, newStatus);
+                        toast.success(
+                            newStatus === "Inactive" ? "Employee terminated successfully!" : "Employee activated successfully!", { duration: 3000 });
                     } catch (error) {
-                        toast.error('Termination failed!');
+                        toast.error(
+                            emp.status?.toLowerCase() === "active" ? "Termination failed!" : "Activation failed!", { duration: 3000 });
                         console.error("Termination failed", error);
                     } finally {
                         setLoading(false);
@@ -182,7 +188,6 @@ export const getEmployeeColumns = ({
                 };
                 useEffect(() => {
                     if (dialogOpen) setPopoverOpen(true);
-                    // Optionally, when dialog closes, also close popover
                     if (!dialogOpen) setPopoverOpen(false);
                 }, [dialogOpen]);
                 // const onActivationLink = () => {
@@ -221,15 +226,16 @@ export const getEmployeeColumns = ({
                                             setDialogOpen(true);
                                         }}
                                     >
-                                        <img src={cancelicon} alt="cancelIcon" />
-                                        Terminate
+                                        {status === "active" ? <img src={cancelicon} alt="cancelIcon" /> : <Check className='w-4 h-4' />}
+                                        {/* <img src={cancelicon} alt="cancelIcon" /> */}
+                                        {status === "active" ? "Terminate" : "Activate"}
                                     </button>
                                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                                         <DialogContent className="sm:max-w-[425px]">
                                             <DialogHeader>
-                                                <DialogTitle>Terminate Employee</DialogTitle>
+                                                <DialogTitle>{status === "active" ? "Terminate" : "Activate"} Employee</DialogTitle>
                                                 <DialogDescription>
-                                                    Are you sure you want to terminate {emp.first_name} {emp.last_name}?
+                                                    Are you sure you want to {status === "active" ? "terminate" : "activate"} {emp.first_name} {emp.last_name}?
                                                 </DialogDescription>
                                             </DialogHeader>
                                             <DialogFooter>
@@ -239,17 +245,17 @@ export const getEmployeeColumns = ({
                                                     </Button>
                                                 </DialogClose>
                                                 <Button
-                                                    onClick={handleTerminate}
-                                                    variant="destructive"
+                                                    onClick={handleToggleStatus}
+                                                    variant={status === "active" ? "destructive" : "default"}
                                                     disabled={loading}
                                                 >
                                                     {loading ? (
                                                         <>
                                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                            Terminating...
+                                                            {status === "active" ? "Terminating..." : "Activating..."}
                                                         </>
                                                     ) : (
-                                                        'Terminate'
+                                                        status === "active" ? "Terminate" : "Activate"
                                                     )}
                                                 </Button>
                                             </DialogFooter>
