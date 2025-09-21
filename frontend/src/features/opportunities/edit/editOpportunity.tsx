@@ -1387,7 +1387,7 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
 
             {expanded && (
                 <div
-                    className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]"
+                    className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
                     onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
                 >
                     <div className="flex items-center justify-between gap-2">
