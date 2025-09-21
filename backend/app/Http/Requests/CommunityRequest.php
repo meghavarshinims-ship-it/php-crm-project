@@ -84,6 +84,12 @@ class CommunityRequest extends FormRequest
 
             'community_types' => ["nullable", "array"],
             'community_types.*' => ["nullable", Rule::exists("tenant.community_types", "id")],
+            'code' => ['nullable', 'string', 'max:255'],
+            'highlights' => ['nullable', 'string', 'max:255'],
+            'starting_price' => ['nullable', 'string', 'max:255'],
+            'guarantee' => ['nullable', 'string'],
+            'eco_features' => ['nullable', 'string'],
+            'page_url' => ['nullable', 'url', 'max:255'],
         ];
 
         if ($this->isMethod('POST')) {

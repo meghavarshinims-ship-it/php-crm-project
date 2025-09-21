@@ -27,6 +27,7 @@ import { useParams } from '@tanstack/react-router'
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
     data: TData[] | any[]
+    disableRowClick?: boolean;
 }
 
 
@@ -87,7 +88,8 @@ export function CustomFooter() {
 
 export function CommonTable<TData extends RowData>({
     columns,
-    data
+    data,
+    disableRowClick,
 }: CommonTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [openEditDialog, setOpenEditDialog] = useState(false)
@@ -108,7 +110,7 @@ export function CommonTable<TData extends RowData>({
     const handleOpenEditDialog = (id: any, contact_id: any) => {
         // setOpenEditDialog(true)
         // router.history.replace(`/${identifier}/opportunities?id=${id}&contact_id=${contact_id}`);
-        navigate({to: `/${identifier}/opportunities/edit/opportunity?id=${id}&contact_id=${contact_id}`});
+        navigate({ to: `/${identifier}/opportunities/edit/opportunity?id=${id}&contact_id=${contact_id}` });
     }
     return (
         <div className="space-y-4">
@@ -129,7 +131,10 @@ export function CommonTable<TData extends RowData>({
                     </TableHeader>
                     <TableBody>
                         {table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
+                            <TableRow key={row.id}
+                                // className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
+                                className={`group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 ${disableRowClick ? '' : 'cursor-pointer'
+                                    }`}
                                 onClick={(event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id, row.original.contact_id) : null }}
                             >
                                 {row.getVisibleCells().map((cell) => (

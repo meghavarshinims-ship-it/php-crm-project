@@ -61,6 +61,7 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 
+use App\Http\Controllers\Api\CommunityFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -68,11 +69,6 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
-
-
-
-
 
 Route::prefix('v1')->group(function () {
 
@@ -169,6 +165,9 @@ Route::prefix('v1')->group(function () {
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
+
+            // Get Floor Plan options
+            Route::get('/floor-plan-options', 'getFloorPlanOptions');
         });
 
         // Audit Logs
@@ -215,6 +214,8 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
+        Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
+
         // Product Type Categories
         //----------------------------------
         Route::apiResource("product-type-categories", ProductTypeCategoryController::class);
@@ -230,6 +231,17 @@ Route::prefix('v1')->group(function () {
         // Update Communities files
         //----------------------------------
         Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
+
+        // Community File Management
+        Route::prefix('community-file-management/{community}')->group(function () {
+            Route::get('files', [CommunityFileController::class, 'index']);
+            Route::post('files', [CommunityFileController::class, 'store']);
+            Route::get('files/{fileId}', [CommunityFileController::class, 'show']);
+            Route::put('files/{fileId}', [CommunityFileController::class, 'update']);
+            Route::delete('files/{fileId}', [CommunityFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
+        });
 
         // Export Communities
         //----------------------------------
