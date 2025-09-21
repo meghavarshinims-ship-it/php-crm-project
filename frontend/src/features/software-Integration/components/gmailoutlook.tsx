@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { SiGmail} from "react-icons/si"
+import { SiGmail } from "react-icons/si"
 import { useEffect, useState, useRef } from "react"
 import { toast } from "sonner"
 import {
@@ -33,7 +33,7 @@ export default function EmailIntegration() {
     const [gmailConnecting, setGmailConnecting] = useState(false)
     const [gmailDisconnecting, setGmailDisconnecting] = useState(false)
     const [scriptsLoaded, setScriptsLoaded] = useState({ google: false, microsoft: false })
-    
+
     const googleTokenClientRef = useRef<any>(null)
 
     const GOOGLE_CLIENT_ID = import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID;
@@ -95,7 +95,7 @@ export default function EmailIntegration() {
                 await checkIntegrationStatus()
             } catch (error) {
                 console.error('Failed to load external APIs:', error)
-                toast.error('Failed to load authentication libraries. Please refresh the page.')
+                toast.error('Failed to load authentication libraries. Please refresh the page.', { duration: 3000 })
             }
         }
 
@@ -106,15 +106,15 @@ export default function EmailIntegration() {
     const handleGoogleTokenResponse = async (response: any) => {
         if (response.error) {
             console.error('Google token error:', response.error)
-            toast.error('Gmail login failed. Please try again.')
+            toast.error('Gmail login failed. Please try again.', { duration: 3000 })
             setGmailConnecting(false)
             return
         }
 
         try {
-            
-            
-            
+
+
+
 
             const credentials = {
                 access_token: response.access_token,
@@ -123,12 +123,12 @@ export default function EmailIntegration() {
             }
 
             await saveGmailCredentials(credentials)
-            toast.success('Gmail connected successfully!')
+            toast.success('Gmail connected successfully!', { duration: 3000 })
             await checkIntegrationStatus()
-            
+
         } catch (error: any) {
             console.error('Failed to save Gmail credentials:', error)
-            toast.error('Failed to connect Gmail. Please try again.')
+            toast.error('Failed to connect Gmail. Please try again.', { duration: 3000 })
         } finally {
             setGmailConnecting(false)
         }
@@ -150,48 +150,71 @@ export default function EmailIntegration() {
     // Gmail login handler using new Google Identity Services
     const handleGmailLogin = async () => {
         if (!googleTokenClientRef.current || !scriptsLoaded.google) {
-            toast.error('Google API not ready. Please wait and try again.')
+            toast.error('Google API not ready. Please wait and try again.', { duration: 3000 })
             return
         }
 
+        // try {
+        //     setGmailConnecting(true)
+
+        //     // Request access token using the new OAuth2 token client
+        //     googleTokenClientRef.current.requestAccessToken({
+        //         prompt: 'consent'
+        //     });
+
+        // } catch (error: any) {
+        //     console.error('Gmail login failed:', error)
+        //     toast.error('Gmail login failed. Please try again.', { duration: 3000 })
+        //     setGmailConnecting(false)
+        // }
         try {
-            setGmailConnecting(true)
-            
             // Request access token using the new OAuth2 token client
             googleTokenClientRef.current.requestAccessToken({
-                prompt: 'consent'
-            });
-            
+                prompt: "consent",
+                callback: (response: any) => {
+                    if (response?.access_token) {
+                        // ✅ Only set true when user actually approved login
+                        setGmailConnecting(true)
+                        console.log("Access Token:", response.access_token)
+                        toast.success("Gmail connected!", { duration: 3000 })
+                    } else {
+                        // ❌ User closed the popup or denied
+                        setGmailConnecting(false)
+                        toast.error("Gmail login cancelled.", { duration: 3000 })
+                    }
+                },
+            })
         } catch (error: any) {
-            console.error('Gmail login failed:', error)
-            toast.error('Gmail login failed. Please try again.')
+            console.error("Gmail login failed:", error)
+            toast.error("Gmail login failed. Please try again.", { duration: 3000 })
             setGmailConnecting(false)
         }
+
     }
 
-   
+
 
     // Disconnect Gmail
     const handleGmailDisconnect = async () => {
         try {
             setGmailDisconnecting(true)
             await disconnectGmail()
-            toast.success('Gmail disconnected successfully!')
+            toast.success('Gmail disconnected successfully!', { duration: 3000 })
             await checkIntegrationStatus()
-            
+
             // Note: Google Identity Services doesn't have a direct sign-out method
             // The token will expire naturally or you can revoke it server-side
-            
+
         } catch (error: any) {
             console.error('Failed to disconnect Gmail:', error)
             const errorMessage = error.response?.data?.message || 'Failed to disconnect Gmail. Please try again.'
-            toast.error(errorMessage)
+            toast.error(errorMessage, { duration: 3000 })
         } finally {
             setGmailDisconnecting(false)
         }
     }
 
-    
+
 
     const formatConnectedDate = (dateString: string) => {
         try {
@@ -221,19 +244,19 @@ export default function EmailIntegration() {
         return connected ? 'text-green-600' : 'text-gray-600'
     }
 
-    const EmailCard = ({ 
-        title, 
-        icon, 
-        connected, 
-        email, 
-        connectedAt, 
+    const EmailCard = ({
+        title,
+        icon,
+        connected,
+        email,
+        connectedAt,
         expiresAt,
-        onConnect, 
-        onDisconnect, 
-        connecting, 
-        disconnecting, 
+        onConnect,
+        onDisconnect,
+        connecting,
+        disconnecting,
         description,
-        apiReady
+        // apiReady
     }: {
         title: string
         icon: React.ReactNode
@@ -246,10 +269,10 @@ export default function EmailIntegration() {
         connecting: boolean
         disconnecting: boolean
         description: string
-        apiReady: boolean
+        // apiReady: boolean
     }) => (
         <Card className="w-full max-w-sm text-center min-h-[550px] shadow-lg rounded-2xl">
-                <CardContent className="flex flex-col items-center p-6 space-y-6">
+            <CardContent className="flex flex-col items-center p-6 space-y-6">
                 {/* Icon with status indicator */}
                 <div className="relative">
                     <div className="bg-blue-500 text-white p-4 rounded-full shadow-md">
@@ -265,9 +288,9 @@ export default function EmailIntegration() {
                 <div>
                     <h2 className="text-xl font-semibold font-funnel">{title}</h2>
                     <p className={`text-sm mt-1 font-funnel ${getStatusColor(connected)}`}>
-                        {loading ? 'Checking status...' : 
-                         !apiReady ? 'Loading API...' :
-                         connected ? 'Connected' : 'Not Connected'}
+                        {loading ? 'Checking status...' :
+                            //  !apiReady ? 'Loading API...' :
+                            connected ? 'Connected' : 'Not Connected'}
                     </p>
                 </div>
 
@@ -289,7 +312,7 @@ export default function EmailIntegration() {
 
                 {/* Description */}
                 <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
-                    {connected 
+                    {connected
                         ? `Your ${title} account is connected and ready to sync emails.`
                         : description
                     }
@@ -300,15 +323,15 @@ export default function EmailIntegration() {
                     className={`w-full font-medium font-funnel py-2 rounded-xl ${connected
                         ? 'bg-red-600 hover:bg-red-700 text-white'
                         : 'bg-blue-600 hover:bg-blue-700 text-white'
-                    }`}
+                        }`}
                     onClick={connected ? onDisconnect : onConnect}
-                    disabled={loading || connecting || disconnecting || !apiReady}
+                    disabled={loading || connecting || disconnecting /*|| !apiReady*/}
                 >
-                    {loading ? 'Checking...' : 
-                     !apiReady ? 'Loading API...' :
-                     connecting ? 'Connecting...' : 
-                     disconnecting ? 'Disconnecting...' : 
-                     connected ? 'Disconnect' : 'Connect'}
+                    {loading ? 'Checking...' :
+                        /*!apiReady ? 'Loading API...' :*/
+                        connecting ? 'Connecting...' :
+                            disconnecting ? 'Disconnecting...' :
+                                connected ? 'Disconnect' : 'Connect'}
                 </Button>
 
                 {/* Token Expiry Warning - Same as WhatsApp */}
@@ -337,7 +360,7 @@ export default function EmailIntegration() {
                 connecting={gmailConnecting}
                 disconnecting={gmailDisconnecting}
                 description="Connect your Gmail with Arches CRM to bring all conversations in one place. Stay on top of client communication without switching tabs. Work smarter with a unified, streamlined workflow."
-                apiReady={scriptsLoaded.google}
+            // apiReady={scriptsLoaded.google}
             />
         </div>
     )
