@@ -29,14 +29,6 @@ function AddPhoneNumberSkeleton() {
                 <Skeleton className="h-4 w-full max-w-xs rounded-md" />
             </div>
 
-            <Skeleton className="h-3 w-full rounded-md" />
-            <Skeleton className="h-3 w-5/6 rounded-md" />
-
-            <Skeleton className="h-8 w-full rounded-lg" />
-
-            <Skeleton className="h-5 w-3/6 rounded-md mt-4" />
-
-            <Skeleton className="h-12 w-full rounded-lg" />
 
             <div className="h-4 w-1/2 mt-2" />
 
@@ -134,12 +126,12 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                     .filter((msg): msg is string => typeof msg === 'string');
 
                 if (messages.length > 0) {
-                    messages.forEach((msg) => toast.error(msg, { duration: 4000 }));
+                    messages.forEach((msg) => toast.error(msg, { duration: 3000 }));
                 } else {
-                    toast.error(responseMessage, { duration: 4000 });
+                    toast.error(responseMessage, { duration: 3000 });
                 }
             } else {
-                toast.error(responseMessage, { duration: 4000 });
+                toast.error(responseMessage, { duration: 3000 });
             }
 
             setError(responseMessage);
@@ -210,8 +202,11 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                                 country="us"
                                 value={phoneNumber}
                                 onChange={setPhoneNumber}
-                                inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
-                                dropdownClass="z-50"
+                                // inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
+                                inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+                                buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+                                dropdownClass="overflow-auto top-8"
+                                // dropdownClass="z-50"
                                 enableAreaCodes={true}
                                 disableDropdown={false}
                                 enableSearch={true}

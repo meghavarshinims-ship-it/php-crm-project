@@ -149,10 +149,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             setContactSuggestions([]);
         }
 
-        setIsContactDropdownOpen(true);
         validateField("contact_name", value);
     };
-
     const handleSelectContact = async (contact: Contact) => {
         const fullName = `${contact.first_name} ${contact.last_name}`;
         setFormData((prev) => ({
@@ -182,8 +180,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     };
 
     const handleContactInputFocus = () => {
-        setIsContactDropdownOpen(true);
-
         if (!contact || contact.length === 0) {
             setContactSuggestions([]);
             return;
