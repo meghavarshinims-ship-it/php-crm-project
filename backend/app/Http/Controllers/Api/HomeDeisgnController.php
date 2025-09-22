@@ -64,4 +64,10 @@ class HomeDeisgnController extends Controller
         $homeDesign->delete();
         return apiResponse(200, "Home design deleted successfully");
     }
+    public function getHomeDesigns(Request $request)
+    {
+        $homeDesigns = HomeDesign::select('id', 'name')->get();
+
+        return apiResponse(200, "Home Designs retrieved successfully", $homeDesigns);
+    }
 }
