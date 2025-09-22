@@ -87,7 +87,14 @@ export const getEmployees = async () => {
   return data.data;
 };
 export const getFollowUps = async () => {
-  const { data } = await axios.get(`/follow-ups`);
+  const { data } = await axios.get(`/follow-ups`,  {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+     params: {
+      limit: "all",
+    },
+  })
   return data.data;
 };
 export const getInterested = async () => {

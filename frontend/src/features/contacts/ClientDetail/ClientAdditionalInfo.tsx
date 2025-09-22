@@ -19,6 +19,9 @@ import {
     Check,
     X,
     Phone,
+    Videotape,
+    Download,
+    Play,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -51,7 +54,9 @@ import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { getWhatsAppStatus } from "@/api/whatsapp";
+import { getTwilioDetails } from "@/api/twilio";
 
 
 
@@ -62,6 +67,7 @@ type CallRecord = {
     };
     formatted_created_at: string;
     formatted_duration: string;
+    recording_url?: string
 };
 
 type TransformedCall = {
@@ -70,6 +76,7 @@ type TransformedCall = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
@@ -89,7 +96,6 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             day: "2-digit",
             year: "numeric",
         });
-
         // Build transformed call object
         const call: TransformedCall = {
             id: String(item.id),
@@ -99,6 +105,9 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             duration: item.formatted_duration,
         };
 
+        if (item?.recording_url) {
+            call.recording_url = item.recording_url
+        }
         // Push into grouped object
         if (!acc[monthYear]) {
             acc[monthYear] = [];
@@ -114,17 +123,27 @@ type CallCardProps = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
     onDelete?: () => void;
 }
 
-function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
+function CallCard({ number, type, date, duration, recording_url, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
+                {recording_url && recording_url !== "" && (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <Videotape className="w-4 h-4 text-red-300" />
+                            <p className="text-md text-[#8E8E8E]">Recording</p>
+                            <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} />
+                        </div>
+                    </>
+                )}
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
 
@@ -191,6 +210,9 @@ const formateMessageLog = (messages: any[]) => {
                 formattedMessage.text = message.template_data?.preview_text || message.template_data.body || "Template message",
                 formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : undefined
         }
+        if (message.attachments.length > 0) {
+            formattedMessage.attachments = message.attachments
+        }
         grouped[dateKey].push(formattedMessage)
     })
 
@@ -221,6 +243,13 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
     const chatsLoading = useContactStore((state) => state.chatsLoading);
 
     let lastDate = "";
+    const downloadFileFromChat = (url: any, name: any) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.target = "_blank";
+        link.click();
+    }
     return (
         <div className="space-y-4">
             {chatsLoading ? (
@@ -301,7 +330,29 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                 </div>
                                             )}
 
-                                            <div className="whitespace-pre-line">{msg.text}</div>
+                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.attachments && msg.attachments.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-2">
+                                                    {msg.attachments.map((attachment: any, idx: number) => {
+                                                        return (
+                                                            attachment.type === 'image/jpeg' || attachment.type === 'image/png' || attachment.type === 'image/jpg' ?
+                                                                (<div key={idx} className="flex items-center">
+                                                                    <img
+                                                                        src={attachment.url}
+                                                                        alt={`Attachment ${idx}`}
+                                                                        className="w-40 h-40 object-cover rounded-md"
+                                                                    />
+                                                                </div>)
+                                                                : (
+                                                                    <div key={idx} className="flex items-center gap-3">
+                                                                        <p>{attachment.file_name}</p>
+                                                                        <Download className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => downloadFileFromChat(attachment.url, attachment.file_name)} />
+                                                                    </div>
+                                                                )
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
 
                                             {/* Template Button Display */}
                                             {msg.isTemplate && msg.templateData?.button_text && (
@@ -390,6 +441,8 @@ interface ChatSectionProps {
 
 
 function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
@@ -418,6 +471,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
+    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
 
     // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
@@ -723,6 +777,21 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    useEffect(() => {
+        const checkWhatsAppStatus = async () => {
+            try {
+                const response = await getWhatsAppStatus()
+                if (response.connected) {
+                    setWhatsAppStatus(true)
+                } else {
+                    setWhatsAppStatus(false)
+                }
+            } catch (error) {
+                console.error('Error checking WhatsApp status:', error);
+            }
+        }
+        checkWhatsAppStatus()
+    }, []);
 
     return (
         <>
@@ -890,14 +959,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             </div>
                         )
                     ) : (
-                        contactData.dnd_whatsapp === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
-                            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                                    <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                                    <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                        contactData.dnd_whatsapp === 1 ? (
+                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
                                 </div>
-                            </div>
-                        ))
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                    >
+                                        Connect WhatsApp
+                                    </Button>
+                                </div>
+                            ))
                     }
                 </>
             }
@@ -1105,7 +1184,7 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
 
             {expanded && (
                 <div
-                    className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]"
+                    className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
                     onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
                 >
                     <div className="flex items-center justify-between gap-2">
@@ -1652,6 +1731,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
+    const [twilioConfig, setTwilioConfig] = useState({
+        TWILIO_SID: "",
+        TWILIO_TOKEN: "",
+        TWILIO_FROM: "",
+        TWILIO_API_KEY: "",
+        TWILIO_API_SECRET: "",
+        TWILIO_APP_SID: "",
+    })
+
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
     const handleSearchChange = (value: string) => {
         setSearchValues((prev: any) => ({
@@ -1785,25 +1873,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
-    };
+    }
 
-    // const handleMakeCall = async (toNumber: string,) => {
-    //     const request = {
-    //         contact_id: contactId,
-    //         to_number: toNumber,
-    //         record_call: true,
-    //         twiml_url: null
-    //     }
-    //     try {
-    //         const response = await makeCall(request);
-    //         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-    //         setInitiatedCallId(response.id)
-    //         // toast.success('Call started successfully!', { duration: 3000 })
-    //     } catch (error) {
-    //         toast.error('Failed to start call!', { duration: 3000 })
-    //     }
-
-    // };
+    const fetchTwilioDetails = async () => {
+        try {
+            const twilioDetails = await getTwilioDetails()
+            if (twilioDetails !== null) {
+                const data = JSON.parse(twilioDetails.value)
+                setTwilioConfig(data)
+            }
+        } catch (error) {
+            console.error('Error fetching Twilio details:', error)
+        }
+    }
 
     const refreshData = () => {
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
@@ -1825,6 +1907,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             fetchAllTasks()
             fetchContactById()
             fetchCallLogs()
+            fetchTwilioDetails()
         } catch (error) {
 
         }
@@ -2023,7 +2106,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
                                                     // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
-                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
@@ -2036,7 +2119,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
                                                     setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
-                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id)
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
@@ -2084,19 +2167,22 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <div key={month} className="space-y-3">
                                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                                     {filteredLogs.length > 0 && (
-                                        filteredLogs.map((call: any, idx: number) => (
-                                            <CallCard
-                                                key={idx}
-                                                number={call.number}
-                                                type={call.type}
-                                                date={call.date}
-                                                duration={call.duration}
-                                                onDelete={() => {
-                                                    setDeleteCallLogId(call.id);
-                                                    setOpenConfirmDeleteCallLog(true);
-                                                }}
-                                            />
-                                        ))
+                                        filteredLogs.map((call: any, idx: number) => {
+                                            return (
+                                                <CallCard
+                                                    key={idx}
+                                                    number={call.number}
+                                                    type={call.type}
+                                                    date={call.date}
+                                                    duration={call.duration}
+                                                    recording_url={call.recording_url}
+                                                    onDelete={() => {
+                                                        setDeleteCallLogId(call.id);
+                                                        setOpenConfirmDeleteCallLog(true);
+                                                    }}
+                                                />
+                                            )
+                                        })
                                     )}
                                 </div>
                             );
