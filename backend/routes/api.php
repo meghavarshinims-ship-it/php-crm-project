@@ -63,6 +63,8 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\DropdownController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -169,6 +171,9 @@ Route::prefix('v1')->group(function () {
 
             // Get Floor Plan options
             Route::get('/floor-plan-options', 'getFloorPlanOptions');
+
+            // Get Community
+            Route::get('/get-communities', 'getCommunity');
         });
 
         // Audit Logs
@@ -259,6 +264,7 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
 
         // Home Designs  file management
         //----------------------------------
@@ -620,6 +626,13 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/communities', [DropdownController::class, 'communities']);
+Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
 
 // Handle preflight requests
 Route::options('{any}', function () {

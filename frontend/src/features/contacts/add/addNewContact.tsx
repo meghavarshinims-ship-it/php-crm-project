@@ -494,7 +494,7 @@ function AddContact(): React.ReactElement {
     if (!error) return null
 
     return (
-      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute bottom-[-32px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
+      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute top-17 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
         <AlertCircle className="w-4 h-4" />
         <span>{error.message}</span>
       </div>
@@ -771,7 +771,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
 
-                <InputField
+                {/* <InputField
                   name="officeNo"
                   label="Office No *"
                   placeholder="Enter Office No"
@@ -780,6 +780,13 @@ function AddContact(): React.ReactElement {
                     required: { value: true, message: "Office number is required" },
                   }}
                   handleInputTrim={handleInputTrim}
+                /> */}
+
+                <PhoneInputField
+                  name="officeNo"
+                  label="Office No *"
+                  placeholder="Enter Office No"
+                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 />
 
                 <SelectField
@@ -1040,7 +1047,13 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 />
 
-                <InputField
+                <PhoneInputField
+                  name="secondaryPhone"
+                  label="Cell Phone"
+                  placeholder="Enter Cell Phone"
+                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                />
+                {/* <InputField
                   name="secondaryPhone"
                   label="Cell Phone"
                   placeholder="Enter Cell Phone"
@@ -1058,7 +1071,7 @@ function AddContact(): React.ReactElement {
                     }
                   }}
                   handleInputTrim={handleInputTrim}
-                />
+                /> */}
               </div>
             </section>
 

@@ -39,14 +39,14 @@ class CommunityBuilder extends Builder
     public function whereStatus($statusName)
     {
         return $this->whereHas('status', function ($query) use ($statusName) {
-            $query->where('status', 'LIKE', '%' . $statusName . '%');
+            $query->where('id', '=', $statusName);
         });
     }
 
     public function whereRegion($regionName)
     {
         return $this->whereHas('region', function ($query) use ($regionName) {
-            $query->where('name', 'LIKE', '%' . $regionName . '%');
+            $query->where('id', '=', $regionName);
         });
     }
 
