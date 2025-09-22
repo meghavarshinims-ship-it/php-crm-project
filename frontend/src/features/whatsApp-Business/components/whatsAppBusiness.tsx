@@ -184,7 +184,7 @@ export const PhoneNumberListView = () => {
                     <>
                         <CommonTable columns={phoneColumns} data={data} />
                         {data.length > 0 && (
-                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                            <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="phone" />
                         )}
                     </>
 
