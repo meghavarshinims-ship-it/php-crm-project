@@ -184,4 +184,10 @@ class CommonController extends Controller
 
         return apiResponse(200, "Activity Logs retrived successfully", $activityLogs);
     }
+
+    public function getCommunity(Request $request)
+    {
+        $communities = Community::select('id','name')->get();
+        return apiResponse(200, "Community retrived successfully", $communities);
+    }
 }
