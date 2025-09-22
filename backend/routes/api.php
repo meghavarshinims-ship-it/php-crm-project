@@ -171,6 +171,9 @@ Route::prefix('v1')->group(function () {
 
             // Get Floor Plan options
             Route::get('/floor-plan-options', 'getFloorPlanOptions');
+
+            // Get Community
+            Route::get('/get-communities', 'getCommunity');
         });
 
         // Audit Logs
@@ -261,6 +264,7 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
 
         // Home Designs  file management
         //----------------------------------
