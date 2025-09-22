@@ -2312,7 +2312,6 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
     }
 
     const fetchMessagesLogs = async (type?: any, setChatLoading?: any) => {
-        debugger
         try {
             if (contact_id === undefined) return
             const response = await getMessagesLogs(contact_id, type)

@@ -18,7 +18,7 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { Check, CheckCheck, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, X } from "lucide-react";
+import { Check, CheckCheck, Download, Loader2, Mail, MessageSquareMore, PhoneIcon, Play, Search, Smile, Trash2, Videotape, X } from "lucide-react";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, /*makeCall ,*/ sendMessage, updateEmailLog } from "@/api/contact";
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
@@ -32,7 +32,7 @@ import { getOpportunityById, updateOpportunity, getContact, getEmployees, getInd
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
-import { useParams, useSearch } from '@tanstack/react-router'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
@@ -83,8 +83,8 @@ interface Contact {
 }
 import { format, isToday, isYesterday } from "date-fns";
 import ConfirmDeleteCallLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteCallLog";
-// import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
-// import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
+import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
+import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog";
 import { PhoneCallPopup } from "@/features/contacts/ClientDetail/dialogs/PhoneCallPopup";
 import { getFileIcons } from "@/features/contacts/ClientDetail/common/CreationModel";
@@ -95,6 +95,8 @@ import StartWithTemplateModal from "@/features/contacts/ClientDetail/dialogs/Sta
 import { WhatsAppTemplatePopup } from "@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup";
 import PhoneInput from "react-phone-input-2";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
+import { getWhatsAppStatus } from "@/api/whatsapp";
+import MediaPreview from "@/features/contacts/ClientDetail/dialogs/MediaPreview";
 import { getTwilioDetails } from "@/api/twilio";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
@@ -344,6 +346,7 @@ type CallRecord = {
     };
     formatted_created_at: string;
     formatted_duration: string;
+    recording_url?: string
 };
 
 type TransformedCall = {
@@ -352,6 +355,7 @@ type TransformedCall = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
@@ -380,7 +384,9 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             date: formattedDate,
             duration: item.formatted_duration,
         };
-
+        if (item?.recording_url) {
+            call.recording_url = item.recording_url
+        }
         // Push into grouped object
         if (!acc[monthYear]) {
             acc[monthYear] = [];
@@ -396,10 +402,11 @@ type CallCardProps = {
     type: string;
     date: string;
     duration: string;
+    recording_url?: string
     onDelete?: () => void;
 }
 
-function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
+function CallCard({ number, type, date, duration, recording_url, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
             <div className="flex flex-col gap-1">
@@ -407,6 +414,15 @@ function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
+                {recording_url && recording_url !== "" && (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <Videotape className="w-4 h-4 text-red-300" />
+                            <p className="text-md text-[#8E8E8E]">Recording</p>
+                            <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} />
+                        </div>
+                    </>
+                )}
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
 
@@ -494,6 +510,13 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
     };
 
     let lastDate = "";
+    const downloadFileFromChat = (url: any, name: any) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.target = "_blank";
+        link.click();
+    }
     return (
         <div className="space-y-4">
             {messages.length === 0 && initialMessages.length > 0 ? (
@@ -575,8 +598,29 @@ function MessagesList({ messages, initialMessages, isWhatsApp, MessageStatusIcon
                                                 </div>
                                             )}
 
-                                            <div className="whitespace-pre-line">{msg.text}</div>
-
+                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.attachments && msg.attachments.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-2">
+                                                    {msg.attachments.map((attachment: any, idx: number) => {
+                                                        return (
+                                                            attachment.type === 'image/jpeg' || attachment.type === 'image/png' || attachment.type === 'image/jpg' ?
+                                                                (<div key={idx} className="flex items-center">
+                                                                    <img
+                                                                        src={attachment.url}
+                                                                        alt={`Attachment ${idx}`}
+                                                                        className="w-40 h-40 object-cover rounded-md"
+                                                                    />
+                                                                </div>)
+                                                                : (
+                                                                    <div key={idx} className="flex items-center gap-3">
+                                                                        <p>{attachment.file_name}</p>
+                                                                        <Download className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => downloadFileFromChat(attachment.url, attachment.file_name)} />
+                                                                    </div>
+                                                                )
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
                                             {/* Template Button Display */}
                                             {msg.isTemplate && msg.templateData?.button_text && (
                                                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] rounded-lg p-2 mt-2 w-full">
@@ -664,12 +708,17 @@ interface ChatSectionProps {
 
 
 function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
+    const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
+    const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
+    const [attachments, setAttachments] = useState<File[]>([])
     // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
@@ -690,6 +739,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
+    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
 
     // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
@@ -882,20 +932,19 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     };
 
-    // File handling (existing functionality)
-    // const handleDeviceUploadClick = () => {
-    //     fileInputFromDeviceRef.current?.click();
-    // };
+    const handleDeviceUploadClick = () => {
+        // Trigger hidden file input click
+        fileInputFromDeviceRef.current?.click();
+    };
 
-    // const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    //     const files = event.target.files;
-    //     if (files && files.length > 0) {
-    //         console.log("Selected file(s):", files);
-    //         const formData = new FormData();
-    //         formData.append("file", files[0]);
-    //         // Handle file upload logic here
-    //     }
-    // };
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files && files.length > 0) {
+            setAttachmentFileTrigger(true);
+            const newFiles = Array.from(files)
+            setAttachments((prev) => [...prev, ...newFiles])
+        }
+    }
 
     // Message status icon component
     const MessageStatusIcon = ({ status }: { status?: Message['status'] }) => {
@@ -934,6 +983,21 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    useEffect(() => {
+        const checkWhatsAppStatus = async () => {
+            try {
+                const response = await getWhatsAppStatus()
+                if (response.connected) {
+                    setWhatsAppStatus(true)
+                } else {
+                    setWhatsAppStatus(false)
+                }
+            } catch (error) {
+                console.error('Error checking WhatsApp status:', error);
+            }
+        }
+        checkWhatsAppStatus()
+    }, []);
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -1002,108 +1066,124 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 />
             </div>
 
+            {attachmentFileTrigger ? (
+                <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
+            ) : (
+                <>
+                    {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData.dnd_whatsapp !== 1) ? (
+                        contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
+                            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                                    <PopoverTrigger asChild>
+                                        <div data-popover-trigger>
+                                            <Button variant="ghost" size="icon">
+                                                <Smile className="w-5 h-5" />
+                                            </Button>
+                                        </div>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
+                                        <div className="grid grid-cols-5 gap-2 p-2">
+                                            {emojis.map(emoji => (
+                                                <Button
+                                                    key={emoji}
+                                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                                    variant="ghost"
+                                                    onClick={() => {
+                                                        handleEmojiClick(emoji);
+                                                        setShowEmojiPicker(false);
+                                                    }}
+                                                >
+                                                    {emoji}
+                                                </Button>
+                                            ))}
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
 
-            {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData.dnd_whatsapp !== 1) ? (
-                contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                            <PopoverTrigger asChild>
-                                <div data-popover-trigger>
-                                    <Button variant="ghost" size="icon">
-                                        <Smile className="w-5 h-5" />
+                                <input
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSend(contactData?.phone_no.replace(/\D/g, ""))}
+                                    className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                    placeholder="Start typing..."
+                                />
+
+                                {isWhatsApp && <Popover>
+                                    <PopoverTrigger asChild>
+                                        <img
+                                            src="/images/ClientInfoIcons/linkIcon1.svg"
+                                            alt="linkIcon"
+                                            className="w-4 h-4 cursor-pointer"
+                                        />
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" side="top" align="end">
+                                        <div className="flex flex-col gap-2">
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                onClick={handleDeviceUploadClick}
+                                            >
+                                                <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                                <span className="text-xs font-semibold">Upload from Device</span>
+                                            </div>
+
+                                            <input
+                                                type="file"
+                                                ref={fileInputFromDeviceRef}
+                                                className="hidden"
+                                                onChange={handleFileChange}
+                                                accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
+                                            />
+
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                onClick={() => {
+                                                    console.log("Open media storage picker");
+                                                }}
+                                            >
+                                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
+                                                <span className="text-xs font-semibold">Upload from Media Storage</span>
+                                            </div>
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>}
+
+                                <button onClick={() => handleSend(contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
+                                    {loading ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <>
+                                            {input.trim() === '' ? (
+                                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                            ) : (
+                                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                            )}
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        )
+                    ) : (
+                        contactData.dnd_whatsapp === 1 ? (
+                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                    >
+                                        Connect WhatsApp
                                     </Button>
                                 </div>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
-                                <div className="grid grid-cols-5 gap-2 p-2">
-                                    {emojis.map(emoji => (
-                                        <Button
-                                            key={emoji}
-                                            className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
-                                            variant="ghost"
-                                            onClick={() => {
-                                                handleEmojiClick(emoji);
-                                                setShowEmojiPicker(false);
-                                            }}
-                                        >
-                                            {emoji}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </PopoverContent>
-                        </Popover>
-
-                        <input
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSend(contactData?.phone_no.replace(/\D/g, ""))}
-                            className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                            placeholder="Start typing..."
-                        />
-
-                        {/* <Popover>
-                            <PopoverTrigger asChild>
-                                <img
-                                    src="/images/ClientInfoIcons/linkIcon1.svg"
-                                    alt="linkIcon"
-                                    className="w-4 h-4 cursor-pointer"
-                                />
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" side="top" align="end">
-                                <div className="flex flex-col gap-2">
-                                    <div
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                        onClick={handleDeviceUploadClick}
-                                    >
-                                        <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                        <span className="text-xs font-semibold">Upload from Device</span>
-                                    </div>
-
-                                    <input
-                                        type="file"
-                                        ref={fileInputFromDeviceRef}
-                                        className="hidden"
-                                        onChange={handleFileChange}
-                                    />
-
-                                    <div
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                        onClick={() => {
-                                            console.log("Open media storage picker");
-                                        }}
-                                    >
-                                        <img src={uploadFromMediaIcon} alt="Upload From Media" />
-                                        <span className="text-xs font-semibold">Upload from Media Storage</span>
-                                    </div>
-                                </div>
-                            </PopoverContent>
-                        </Popover> */}
-
-                        <button onClick={() => handleSend(contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
-                            {loading ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                                <>
-                                    {input.trim() === '' ? (
-                                        <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
-                                    ) : (
-                                        <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
-                                    )}
-                                </>
-                            )}
-                        </button>
-                    </div>
-                )
-            ) : (
-                contactData.dnd_whatsapp === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                            <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                            <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
-                        </div>
-                    </div>
-                ))
-            }
+                            ))
+                    }
+                </>
+            )}
 
 
             <StartWithTemplateModal
@@ -1307,7 +1387,7 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
 
             {expanded && (
                 <div
-                    className="px-4 pb-4 text-sm text-gray-700 h-[257px] ml-6 mt-[-20px]"
+                    className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
                     onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
                 >
                     <div className="flex items-center justify-between gap-2">

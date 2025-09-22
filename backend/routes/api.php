@@ -169,6 +169,9 @@ Route::prefix('v1')->group(function () {
 
             // Get Floor Plan options
             Route::get('/floor-plan-options', 'getFloorPlanOptions');
+
+            // Get Community
+            Route::get('/get-communities', 'getCommunity');
         });
 
         // Audit Logs

@@ -11,12 +11,25 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('communities', function (Blueprint $table) {
-            /*  $table->string('code')->nullable()->after('community_terms_description');
-             $table->string('highlights')->nullable()->after('code'); */
-            $table->string('starting_price')->nullable()->after('code');
-            $table->text('guarantee')->nullable()->after('starting_price');
-            $table->text('eco_features')->nullable()->after('guarantee');
-            $table->string('page_url')->nullable()->after('eco_features');
+            if (!Schema::hasColumn('communities', 'code')) {
+                $table->string('code')->nullable()->after('community_terms_description');
+            }
+    
+            if (!Schema::hasColumn('communities', 'highlights')) {
+                $table->string('highlights')->nullable()->after('code');
+            }
+    
+            if (!Schema::hasColumn('communities', 'starting_price')) {
+                $table->string('starting_price')->nullable()->after('highlights');
+            }
+    
+            if (!Schema::hasColumn('communities', 'available_specs')) {
+                $table->string('available_specs')->nullable()->after('starting_price');
+            }
+    
+            if (!Schema::hasColumn('communities', 'page_url')) {
+                $table->string('page_url')->nullable()->after('available_specs');
+            }
         });
     }
 
@@ -30,8 +43,7 @@ return new class extends Migration {
                 'code',
                 'highlights',
                 'starting_price',
-                'guarantee',
-                'eco_features',
+                'available_specs',
                 'page_url',
             ]);
         });
