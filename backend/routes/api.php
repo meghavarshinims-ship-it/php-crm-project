@@ -589,8 +589,7 @@ Route::prefix('v1')->group(function () {
 
         // Check Grammer endpoints
         //----------------------------------
-        Route::post("grammar-gemini", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGemini']);
-        Route::post("grammar-openai", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGpt']);
+        Route::post("fix-grammar", [GrammarController::class, 'fixGrammar']);
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);

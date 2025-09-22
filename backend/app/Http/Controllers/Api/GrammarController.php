@@ -58,9 +58,13 @@ class GrammarController extends Controller
         ]);
     }
 
-    public function fixGrammerThroughGpt(Request $request)
+    public function fixGrammar(Request $request)
     {
         $request->validate([
+            "provider" => [
+                "required",
+                Rule::in(["OpenAI", "Gemini"])
+            ],
             'text' => 'required|string',
             'action' => 'nullable|string',
             'tone' => 'nullable|string'
@@ -76,104 +80,81 @@ class GrammarController extends Controller
                 Remove unnecessary special characters (****, ###, @@@, etc.) 
                 so the text is clean and professional:\n\n$text";
         } else {
-            $prompt = match ($action) {
-                'improve'  => "Improve the writing of the following text:\n\n$text",
-                'shorten'  => "Make the following text shorter but keep the meaning:\n\n$text",
-                'lengthen' => "Make the following text longer and more detailed:\n\n$text",
-                'tone'     => "Rewrite the following text in a {$tone} tone. Return only one rewritten version:\n\n$text",
-                default    => "Rewrite the text:\n\n$text",
-            };
+            $prompt = $this->fetchPrompt($action, $tone, $text);
         }
 
         // 🔑 Fetch from DB (OpenAI provider)
-        $integration = Integration::where("provider", "OpenAI")->first();
+        $integration = Integration::where("provider", $request->provider)->first();
+
         if (!$integration) {
             return response()->json([
-                "error" => "OpenAI provider not configured"
+                "error" => $request->provider . " provider not configured"
             ], 400);
         }
 
         $model = $integration->key;   // e.g., gpt-4o-mini
         $apiKey = $integration->value; // your API key stored in DB
 
-        $response = Http::withHeaders([
-            'Authorization' => "Bearer $apiKey",
-            'Content-Type'  => 'application/json',
-        ])->post("https://api.openai.com/v1/chat/completions", [
-            "model" => $model,
-            "messages" => [
-                ["role" => "system", "content" => "You are a helpful assistant for grammar correction."],
-                ["role" => "user", "content" => $prompt]
-            ],
-            "temperature" => 0.7,
-        ]);
+        if ($request->provider == "OpenAI") {
+            $response = Http::withHeaders([
+                'Authorization' => "Bearer $apiKey",
+                'Content-Type'  => 'application/json',
+            ])->post("https://api.openai.com/v1/chat/completions", [
+                "model" => $model,
+                "messages" => [
+                    ["role" => "system", "content" => "You are a helpful assistant for grammar correction."],
+                    ["role" => "user", "content" => $prompt]
+                ],
+                "temperature" => 0.7,
+            ]);
+        } else {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+            ])->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=$apiKey", [
+                "contents" => [
+                    [
+                        "parts" => [
+                            ["text" => $prompt]
+                        ]
+                    ]
+                ]
+            ]);
+        }  
 
         $result = $response->json();
+
+        if ($request->provider == "OpenAI") {
+            $result = $result['choices'][0]['message']['content'] ?? 'No result';
+        } else {
+            $result = $result['candidates'][0]['content']['parts'][0]['text'] ?? 'No result';
+        }
 
         return response()->json([
             'original' => $text,
             'action' => $action,
             'tone' => $tone,
-            'result' => $result['choices'][0]['message']['content'] ?? 'No result'
+            'result' => $result
         ]);
     }
 
-    public function fixGrammerThroughGemini(Request $request)
+    public function fetchPrompt($action, $tone, $text)
     {
-        $request->validate([
-            'text' => 'required|string',
-            'action' => 'nullable|string',
-            'tone' => 'nullable|string'
-        ]);
+        $prompt = match ($action) {
+            'improve' => "Rewrite the following text so it reads smoothly, is grammatically perfect, and uses natural, fluent English. Enhance clarity, flow, and vocabulary choice without changing the meaning:\n\n$text",
+            'shorten' => "Make the following text shorter and more concise. Remove unnecessary words and simplify sentences while keeping the meaning:\n\n$text",
+            'lengthen' => "Expand the following text with more details, examples, or explanations. Keep the original meaning but make it richer and more descriptive:\n\n$text",
+            'tone' => match (strtolower($tone)) {
+                'professional' => "Rewrite the following text in a formal and professional tone. Avoid casual language or slang:\n\n$text",
+                'friendly'     => "Rewrite the following text in a warm, approachable, and friendly tone:\n\n$text",
+                'creative'     => "Rewrite the following text in a creative and imaginative way. Use expressive language while keeping the meaning:\n\n$text",
+                'casual'       => "Rewrite the following text in a casual, conversational tone as if talking to a friend:\n\n$text",
+                'persuasive'   => "Rewrite the following text in a persuasive tone that motivates or convinces the reader:\n\n$text",
+                default        => "Rewrite the following text in a {$tone} tone:\n\n$text",
+            },
 
-        $text = $request->input('text');
-        $action = $request->input('action');
-        $tone = $request->input('tone');
+            default => "Fix grammar, spelling, and punctuation in the following text. Remove unnecessary special characters (****, ###, etc.) so the text is clean:\n\n$text",
+        };
 
-        if (!$action) {
-            $prompt = "Fix grammar, spelling, and punctuation (commas, full stops, etc.) in the following text. 
-                Also remove any unnecessary special characters (like ****, ###, @@@, etc.) 
-                so the text is clean and professional:\n\n$text";
-        } else {
-            $prompt = match ($action) {
-                'improve'  => "Improve the writing of the following text:\n\n$text",
-                'shorten'  => "Make the following text shorter but keep the meaning:\n\n$text",
-                'lengthen' => "Make the following text longer and more detailed:\n\n$text",
-                'tone'     => "Rewrite the following text in a {$tone} tone. Return only one rewritten version:\n\n$text",
-                default    => "Rewrite the text:\n\n$text",
-            };
-        }
-
-        // 🔑 Fetch from DB (Gemini provider)
-        $integration = Integration::where("provider", "Gemini")->first();
-        if (!$integration) {
-            return response()->json([
-                "error" => "Gemini provider not configured"
-            ], 400);
-        }
-
-        $model = $integration->key;   // e.g., gemini-1.5-flash-latest
-        $apiKey = $integration->value; // your API key stored in DB
-
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=$apiKey", [
-            "contents" => [
-                [
-                    "parts" => [
-                        ["text" => $prompt]
-                    ]
-                ]
-            ]
-        ]);
-
-        $result = $response->json();
-
-        return response()->json([
-            'original' => $text,
-            'action' => $action,
-            'tone' => $tone,
-            'result' => $result['candidates'][0]['content']['parts'][0]['text'] ?? 'No result'
-        ]);
+        return $prompt;
     }
 }
