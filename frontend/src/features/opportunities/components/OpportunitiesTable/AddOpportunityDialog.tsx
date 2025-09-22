@@ -1049,7 +1049,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             align="start"
                                             sideOffset={4}
                                             style={{ width: 'var(--radix-popover-trigger-width)' }}
-                                            className="p-2 max-h-[200px] overflow-y-auto"
+                                            className="p-0 max-h-[200px] overflow-y-auto"
                                         >
                                             {tags.length === 0 ? (
                                                 <div className="px-4 py-2 text-muted-foreground text-sm">

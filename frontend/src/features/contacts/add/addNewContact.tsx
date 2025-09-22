@@ -123,6 +123,7 @@ function AddContact(): React.ReactElement {
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCitiesLoading, setIsCitiesLoading] = useState(false);
+  const [isStateLoading, setIsStateLoading] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
 
 
@@ -300,11 +301,14 @@ function AddContact(): React.ReactElement {
     }
     const fetchStates = async () => {
       try {
+        setIsStateLoading(true);
         const res = await getStatesByCountry(selectedCountryId);
         setAllStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
         // setCities([]); // Clear cities if country changes
       } catch (err) {
         console.error('Failed to load states:', err);
+      } finally {
+        setIsStateLoading(false);
       }
     };
     fetchStates();
@@ -815,6 +819,7 @@ function AddContact(): React.ReactElement {
                     form.setValue('state', val);
                     form.setValue('city', '');
                   }}
+                  loading={isStateLoading}
                 // disabled={!selectedCountryId || states.length === 0}
                 />
 
@@ -834,17 +839,17 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Zip Code"
                   // type="number"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     pattern: (value: unknown) => {
-                  //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                  //         return 'Zip code must be 5 digits.'
-                  //       }
-                  //       return true
-                  //     }
-                  //   }
-                  // }}
-                  handleInputTrim={handleInputTrim}
+                // rules={{
+                //   validate: {
+                //     pattern: (value: unknown) => {
+                //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                //         return 'Zip code must be 5 digits.'
+                //       }
+                //       return true
+                //     }
+                //   }
+                // }}
+                // handleInputTrim={handleInputTrim}
                 />
 
                 <SelectField
