@@ -27,10 +27,10 @@ class Integration extends Model
 
     // Provider constants
     const PROVIDER_WHATSAPP = 'whatsapp';
-    const PROVIDER_TELEGRAM = 'telegram';
-    const PROVIDER_EMAIL = 'email';
     const PROVIDER_EDIFICE = 'edifice';
     const PROVIDER_LINKHIVE = 'linkhive';
+    const PROVIDER_GMAIL = 'gmail';
+    const PROVIDER_OUTLOOK = 'outlook';
     const PROVIDER_TWILIO = 'twilio';
 
     /**

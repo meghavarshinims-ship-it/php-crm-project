@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Integration - OAuth Token Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .login-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .btn-gmail {
+            background-color: #db4437;
+            color: white;
+        }
+        .btn-gmail:hover {
+            background-color: #c23321;
+        }
+        .btn-outlook {
+            background-color: #0078d4;
+            color: white;
+        }
+        .btn-outlook:hover {
+            background-color: #106ebe;
+        }
+        .btn-clear {
+            background-color: #6c757d;
+            color: white;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .btn-clear:hover {
+            background-color: #5a6268;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .token-display {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .token-display h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-family: Arial, sans-serif;
+        }
+        .token-value {
+            background-color: white;
+            padding: 10px;
+            border-radius: 3px;
+            margin: 5px 0;
+            border: 1px solid #dee2e6;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        .copy-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OAuth Token Generator</h1>
+        <p style="text-align: center; color: #6c757d;">Generate access tokens for Gmail and Outlook integration</p>
+
+        <!-- Status Messages -->
+        <div id="status-messages"></div>
+
+        <!-- Gmail Section -->
+        <div class="login-section">
+            <h2>Gmail OAuth2</h2>
+            
+            <div class="input-group">
+                <label for="google-client-id">Google Client ID:</label>
+                <input type="text" id="google-client-id" placeholder="Enter your Google OAuth2 Client ID">
+            </div>
+            
+            <button id="gmail-login" class="btn btn-gmail">🔗 Get Gmail Tokens</button>
+            <button id="gmail-clear" class="btn btn-clear">Clear Tokens</button>
+            
+            <div id="gmail-tokens" class="token-display" style="display: none;">
+                <h4>Gmail OAuth Tokens</h4>
+                <div>
+                    <strong>Access Token:</strong>
+                    <button class="copy-btn" onclick="copyToClipboard('gmail-access-token')">Copy</button>
+                    <div id="gmail-access-token" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Refresh Token:</strong>
+                    <button class="copy-btn" onclick="copyToClipboard('gmail-refresh-token')">Copy</button>
+                    <div id="gmail-refresh-token" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Expires In:</strong>
+                    <div id="gmail-expires-in" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Email:</strong>
+                    <div id="gmail-email" class="token-value"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outlook Section -->
+        <div class="login-section">
+            <h2>Outlook OAuth2</h2>
+            
+            <div class="input-group">
+                <label for="microsoft-client-id">Microsoft Client ID:</label>
+                <input type="text" value="3a919c45-e899-443f-8c37-661939d9081d" id="microsoft-client-id" placeholder="Enter your Microsoft App Client ID">
+            </div>
+            
+            <button id="outlook-login" class="btn btn-outlook">🔗 Get Outlook Tokens</button>
+            <button id="outlook-clear" class="btn btn-clear">Clear Tokens</button>
+            
+            <div id="outlook-tokens" class="token-display" style="display: none;">
+                <h4>Outlook OAuth Tokens</h4>
+                <div>
+                    <strong>Access Token:</strong>
+                    <button class="copy-btn" onclick="copyToClipboard('outlook-access-token')">Copy</button>
+                    <div id="outlook-access-token" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Refresh Token:</strong>
+                    <button class="copy-btn" onclick="copyToClipboard('outlook-refresh-token')">Copy</button>
+                    <div id="outlook-refresh-token" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Expires In:</strong>
+                    <div id="outlook-expires-in" class="token-value"></div>
+                </div>
+                <div>
+                    <strong>Email:</strong>
+                    <div id="outlook-email" class="token-value"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google OAuth2 Script -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    
+    <!-- Microsoft Graph SDK - Using newer version -->
+    <script src="https://alcdn.msauth.net/lib/1.4.18/js/msal.min.js"></script>
+
+    <script>
+        // Utility functions
+        function showMessage(message, type = 'info') {
+            const statusDiv = document.getElementById('status-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `status ${type}`;
+            messageDiv.textContent = message;
+            statusDiv.appendChild(messageDiv);
+            
+            // Remove message after 5 seconds
+            setTimeout(() => {
+                if (statusDiv.contains(messageDiv)) {
+                    statusDiv.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showMessage('Copied to clipboard!', 'success');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showMessage('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        function displayGmailTokens(tokens) {
+            document.getElementById('gmail-access-token').textContent = tokens.access_token;
+            document.getElementById('gmail-refresh-token').textContent = tokens.refresh_token || 'Not provided';
+            document.getElementById('gmail-expires-in').textContent = tokens.expires_in + ' seconds';
+            document.getElementById('gmail-email').textContent = tokens.email || 'Not available';
+            document.getElementById('gmail-tokens').style.display = 'block';
+        }
+
+        function displayOutlookTokens(tokens) {
+            document.getElementById('outlook-access-token').textContent = tokens.access_token;
+            document.getElementById('outlook-refresh-token').textContent = tokens.refresh_token || 'MSAL handles refresh';
+            document.getElementById('outlook-expires-in').textContent = tokens.expires_in + ' seconds';
+            document.getElementById('outlook-email').textContent = tokens.email || 'Not available';
+            document.getElementById('outlook-tokens').style.display = 'block';
+        }
+
+        function clearGmailTokens() {
+            document.getElementById('gmail-tokens').style.display = 'none';
+            document.getElementById('gmail-access-token').textContent = '';
+            document.getElementById('gmail-refresh-token').textContent = '';
+            document.getElementById('gmail-expires-in').textContent = '';
+            document.getElementById('gmail-email').textContent = '';
+        }
+
+        function clearOutlookTokens() {
+            document.getElementById('outlook-tokens').style.display = 'none';
+            document.getElementById('outlook-access-token').textContent = '';
+            document.getElementById('outlook-refresh-token').textContent = '';
+            document.getElementById('outlook-expires-in').textContent = '';
+            document.getElementById('outlook-email').textContent = '';
+        }
+
+        // Gmail OAuth2 Implementation
+        let gapi_loaded = false;
+        
+        function initializeGoogleAuth() {
+            return new Promise((resolve, reject) => {
+                const clientId = document.getElementById('google-client-id').value.trim();
+                
+                if (!clientId) {
+                    reject(new Error('Please enter Google Client ID'));
+                    return;
+                }
+                
+                if (gapi_loaded) {
+                    resolve();
+                    return;
+                }
+                
+                gapi.load('auth2', () => {
+                    gapi.auth2.init({
+                        client_id: clientId
+                    }).then(() => {
+                        gapi_loaded = true;
+                        resolve();
+                    }).catch(reject);
+                });
+            });
+        }
+
+        async function handleGmailLogin() {
+            try {
+                await initializeGoogleAuth();
+                
+                const authInstance = gapi.auth2.getAuthInstance();
+                const user = await authInstance.signIn({
+                    scope: 'https://www.googleapis.com/auth/gmail.readonly profile email'
+                });
+                
+                const authResponse = user.getAuthResponse();
+                const profile = user.getBasicProfile();
+                
+                const tokens = {
+                    access_token: authResponse.access_token,
+                    refresh_token: authResponse.refresh_token || 'Not provided by Google',
+                    expires_in: authResponse.expires_in,
+                    email: profile.getEmail()
+                };
+                
+                displayGmailTokens(tokens);
+                showMessage('Gmail tokens generated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Gmail login error:', error);
+                showMessage(`Gmail error: ${error.message}`, 'error');
+            }
+        }
+
+        // Microsoft OAuth2 Implementation - Simplified approach
+        let msalInstance = null;
+
+        function getMsalConfig() {
+            const clientId = document.getElementById('microsoft-client-id').value.trim();
+            
+            if (!clientId) {
+                throw new Error('Please enter Microsoft Client ID');
+            }
+            
+            return {
+                auth: {
+                    clientId: clientId,
+                    authority: 'https://login.microsoftonline.com/common',
+                    redirectUri: window.location.href,
+                    postLogoutRedirectUri: window.location.href,
+                    navigateToLoginRequestUrl: false
+                },
+                cache: {
+                    cacheLocation: 'localStorage',
+                    storeAuthStateInCookie: false
+                },
+                system: {
+                    loadFrameTimeout: 6000
+                }
+            };
+        }
+
+        async function handleOutlookLogin() {
+            try {
+                showMessage('Starting Microsoft authentication...', 'info');
+                
+                // Clear any existing cache
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Create new MSAL instance
+                const config = getMsalConfig();
+                msalInstance = new Msal.UserAgentApplication(config);
+                
+                const requestObj = {
+                    scopes: ['https://graph.microsoft.com/mail.read'],
+                    prompt: 'select_account'
+                };
+
+                showMessage('Opening Microsoft login popup...', 'info');
+                
+                // Use loginPopup for better error handling
+                const loginResponse = await new Promise((resolve, reject) => {
+                    msalInstance.loginPopup(requestObj)
+                        .then(resolve)
+                        .catch(reject);
+                });
+
+                console.log('Login response:', loginResponse);
+
+                if (!loginResponse || !loginResponse.account) {
+                    throw new Error('No account information received from Microsoft');
+                }
+
+                showMessage('Getting access token...', 'info');
+
+                // Get access token
+                const tokenRequest = {
+                    scopes: ['https://graph.microsoft.com/mail.read'],
+                    account: loginResponse.account
+                };
+
+                const tokenResponse = await new Promise((resolve, reject) => {
+                    msalInstance.acquireTokenSilent(tokenRequest)
+                        .then(resolve)
+                        .catch(error => {
+                            console.log('Silent token failed, trying popup:', error);
+                            // If silent fails, try popup
+                            msalInstance.acquireTokenPopup(tokenRequest)
+                                .then(resolve)
+                                .catch(reject);
+                        });
+                });
+
+                console.log('Token response:', tokenResponse);
+
+                if (!tokenResponse || !tokenResponse.accessToken) {
+                    throw new Error('No access token received from Microsoft');
+                }
+
+                const tokens = {
+                    access_token: tokenResponse.accessToken,
+                    refresh_token: 'MSAL handles refresh automatically',
+                    expires_in: tokenResponse.expiresOn ? Math.floor((new Date(tokenResponse.expiresOn).getTime() - Date.now()) / 1000) : 3600,
+                    email: loginResponse.account.userName || loginResponse.account.name || 'Not available'
+                };
+
+                displayOutlookTokens(tokens);
+                showMessage('Outlook tokens generated successfully!', 'success');
+
+            } catch (error) {
+                console.error('Outlook login error:', error);
+                
+                let errorMessage = 'Unknown error occurred';
+                
+                if (error.message) {
+                    errorMessage = error.message;
+                } else if (error.errorMessage) {
+                    errorMessage = error.errorMessage;
+                } else if (error.errorCode) {
+                    switch (error.errorCode) {
+                        case 'user_cancelled':
+                            errorMessage = 'Login was cancelled by user';
+                            break;
+                        case 'access_denied':
+                            errorMessage = 'Access denied by user or administrator';
+                            break;
+                        case 'consent_required':
+                            errorMessage = 'User consent required';
+                            break;
+                        default:
+                            errorMessage = `Error code: ${error.errorCode}`;
+                    }
+                }
+
+                showMessage(`Outlook error: ${errorMessage}`, 'error');
+                
+                // Clear cache on error
+                try {
+                    if (msalInstance) {
+                        msalInstance.clearCache();
+                    }
+                    localStorage.clear();
+                    sessionStorage.clear();
+                } catch (clearError) {
+                    console.warn('Failed to clear cache:', clearError);
+                }
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gmail buttons
+            document.getElementById('gmail-login').addEventListener('click', handleGmailLogin);
+            document.getElementById('gmail-clear').addEventListener('click', clearGmailTokens);
+            
+            // Outlook buttons
+            document.getElementById('outlook-login').addEventListener('click', handleOutlookLogin);
+            document.getElementById('outlook-clear').addEventListener('click', function() {
+                clearOutlookTokens();
+                
+                // Clear MSAL cache and instance
+                try {
+                    if (msalInstance) {
+                        msalInstance.clearCache();
+                        msalInstance = null;
+                    }
+                    localStorage.clear();
+                    sessionStorage.clear();
+                } catch (error) {
+                    console.warn('Error clearing MSAL cache:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

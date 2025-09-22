@@ -16,10 +16,10 @@ class StatusesTableSeeder extends Seeder
         $now = Carbon::now();
 
         $statuses = [
-            'released',
-            'coming soon',
-            'development',
-            'completed',
+            'Released',
+            'Coming soon',
+            'Development',
+            'Completed',
         ];
 
         foreach ($statuses as $status) {

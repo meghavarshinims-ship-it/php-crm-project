@@ -2,6 +2,7 @@ import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import SoftwareIntegration, { TwilioConnect } from './components/softwareIntegration'
+import EmailIntegration from './components/gmailoutlook'
 
 export default function softwareIntegrationPage() {
     return (
@@ -18,6 +19,8 @@ export default function softwareIntegrationPage() {
             <Main className="pt-5 flex items-center">
                 <SoftwareIntegration />
                 <TwilioConnect />
+                {/* Email Integration Section */}
+                <EmailIntegration />
             </Main>
         </EmployeesProvider>
     )

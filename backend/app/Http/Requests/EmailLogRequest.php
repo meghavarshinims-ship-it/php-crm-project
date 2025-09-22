@@ -32,7 +32,7 @@ class EmailLogRequest extends FormRequest
             ],
             "to_email" => [
                 "required",
-                "email:rfc,dns",
+                //"email:rfc,dns",
             ],
             'subject' => ["nullable", "string"],
             'body' => ["nullable", "string"],
