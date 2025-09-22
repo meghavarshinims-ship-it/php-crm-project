@@ -262,6 +262,7 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
 
         // Home Designs  file management
         //----------------------------------
