@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('communities', function (Blueprint $table) {
             $table->string('code')->nullable()->after('community_terms_description');
             $table->string('highlights')->nullable()->after('code');
-            $table->string('starting_price')->nullable()->after('floor_plan');
+            $table->string('starting_price')->nullable()->after('highlights');
             $table->string('available_specs')->nullable()->after('starting_price');
             $table->string('page_url')->nullable()->after('available_specs');
         });
@@ -30,8 +30,7 @@ return new class extends Migration
                 'code',
                 'highlights',
                 'starting_price',
-                'guarantee',
-                'eco_features',
+                'available_specs',
                 'page_url',
             ]);
         });
