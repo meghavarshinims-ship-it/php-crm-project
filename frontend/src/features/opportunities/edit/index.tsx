@@ -13,7 +13,7 @@ function Index({ component, title }: { component: React.ReactElement, title: str
                 <p className="text-lg font-semibold">{title}</p>
             </PageHeader>
 
-            <Main className="bg-white overflow-hidden">
+            <Main className="bg-white">
                 {component}
             </Main>
         </EmployeesProvider>
