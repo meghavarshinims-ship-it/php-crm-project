@@ -63,6 +63,9 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\RolePermissionController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -92,6 +95,15 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
 
+        Route::prefix('roles-permissions')->group(function () {
+            Route::get('roles', [RolePermissionController::class, 'listRoles']);
+            Route::post('roles', [RolePermissionController::class, 'createRole']);
+            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
+            Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
+            Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
+
+        });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -593,8 +605,7 @@ Route::prefix('v1')->group(function () {
 
         // Check Grammer endpoints
         //----------------------------------
-        Route::post("grammar-gemini", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGemini']);
-        Route::post("grammar-openai", [App\Http\Controllers\Api\GrammarController::class, 'fixGrammerThroughGpt']);
+        Route::post("fix-grammar", [GrammarController::class, 'fixGrammar']);
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
@@ -625,6 +636,13 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/communities', [DropdownController::class, 'communities']);
+Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
 
 // Handle preflight requests
 Route::options('{any}', function () {

@@ -34,6 +34,8 @@ export default function ViewTemplate(type: any) {
     });
     const [templateStatus, setTemplateStatus] = useState();
     const [chartData, setChartData] = useState<any[]>([]);
+    const [name, setName] = useState<any[]>([]);
+
 
     const [originalData, setOriginalData] = useState<any[]>([]); // keep full data
 
@@ -55,7 +57,6 @@ export default function ViewTemplate(type: any) {
         if (templateViewId) {
             getViewTemplateById(templateViewId)
                 .then((emp) => {
-
                     setAnalytics({
                         messages_sent: emp.analytics.messages_sent ?? 0,
                         messages_delivered: emp.analytics.messages_delivered ?? 0,
@@ -80,6 +81,10 @@ export default function ViewTemplate(type: any) {
                             from: emp.date_range.start_date ? new Date(emp.date_range.start_date) : undefined,
                             to: emp.date_range.end_date ? new Date(emp.date_range.end_date) : undefined,
                         });
+                    }
+
+                    if (emp.template.name) {
+                        setName(emp.template.name)
                     }
 
                 })
@@ -145,7 +150,7 @@ export default function ViewTemplate(type: any) {
                 {/* Left side */}
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                        <span className="font-medium">Insights - start</span>
+                        <span className="font-medium">{name}</span>
                         <span
                             className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 
                                       ${templateStatus === "APPROVED"
@@ -156,7 +161,7 @@ export default function ViewTemplate(type: any) {
                         </span>
                     </div>
                     <div>
-                        <span>Approved</span>
+                        <span>{templateStatus}</span>
                     </div>
                 </div>
 

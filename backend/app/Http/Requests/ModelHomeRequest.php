@@ -15,20 +15,28 @@ class ModelHomeRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            "model_home_id" => ["nullable"],
-            "floor_plan" => ["nullable"],
-            "community" => ["nullable"],
-            "status" => ["nullable"],
-            "home_address" => ["nullable"],
-            "region" => ["nullable"],
-            "latitude" => ["nullable"],
-            "longitude" => ["nullable"],
-            "area_sqft" => ["nullable"],
-            "bedrooms" => ["nullable"],
-            "bathrooms" => ["nullable"],
-            "garage_capacity" => ["nullable"],
-            "stories" => ["nullable"],
-            "lot_size" => ["nullable"],
+            "model_home_id"       => ["nullable", "alpha_num"],
+            "floor_plan"          => ["nullable"],
+            "community_id"        => ["nullable", "integer", "exists:tenant.communities,id"],
+            "model_status"        => ["nullable", Rule::in(['open','under_construction','closed','coming_soon'])],
+            "status"              => ["nullable", Rule::in(['active','inactive'])],
+            "design_id"           => ["nullable", "integer", "exists:tenant.home_designs,id"],
+            "visiting_hours"      => ["nullable", "json"],
+            "sales_rep_id"        => ["nullable", "integer", "exists:tenant.employees,id"],
+            "marketing_description" => ["nullable", "string"],
+            "virtual_tour_url"    => ["nullable", "url"],
+            "video_url"           => ["nullable", "url"],
+
+            "home_address"        => ["nullable", "string"],
+            "region"              => ["nullable", "string"],
+            "latitude"            => ["nullable", "numeric"],
+            "longitude"           => ["nullable", "numeric"],
+            "area_sqft"           => ["nullable", "numeric"],
+            "bedrooms"            => ["nullable", "integer"],
+            "bathrooms"           => ["nullable", "integer"],
+            "garage_capacity"     => ["nullable", "integer"],
+            "stories"             => ["nullable", "integer"],
+            "lot_size"            => ["nullable", "numeric"],
         ];
 
         // For POST (create)
@@ -38,11 +46,11 @@ class ModelHomeRequest extends FormRequest
                 Rule::unique("tenant.model_homes", "name")->whereNull("deleted_at"),
             ];
 
-            $rules['banner'] = ['nullable', 'file', 'mimes:jpg,png', 'max:2048'];
-            $rules['elevation'] = ['nullable', 'file', 'max:2048'];
-            $rules['floor_plan'] = ['nullable', 'file', 'max:2048'];
-            $rules["photos"] = ["nullable", "file", "max:2048"];
-            $rules["interior"] = ["nullable", "file", "max:2048"];
+            $rules['banner']     = ['nullable', 'file', 'mimes:jpg,png,jpeg', 'max:2048'];
+            $rules['elevation']  = ['nullable', 'file', 'mimes:jpg,png,jpeg', 'max:2048'];
+            $rules['floor_plan'] = ['nullable', 'file', 'mimes:jpg,png,jpeg', 'max:2048'];
+            $rules['photos']     = ['nullable', 'file', 'mimes:jpg,png,jpeg', 'max:2048'];
+            $rules['interior']   = ['nullable', 'file', 'mimes:jpg,png,jpeg', 'max:2048'];
         }
 
         // For PUT/PATCH (update)
@@ -50,7 +58,7 @@ class ModelHomeRequest extends FormRequest
             $modelHome = $this->route('model_home');
 
             $rules['name'] = [
-                'sometimes', // only validate if field is present
+                'sometimes', // only validate if present
                 'required',
                 Rule::unique('tenant.model_homes', 'name')
                     ->whereNull("deleted_at")
