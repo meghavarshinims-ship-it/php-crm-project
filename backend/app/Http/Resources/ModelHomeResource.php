@@ -15,30 +15,39 @@ class ModelHomeResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            "id"              => $this->id,
-            "name"            => $this->name,
-            "mode_home_id"    => $this->mode_home_id,
-            "floor_plan"      => $this->floor_plan,
-            "community"       => $this->community,
-            "status"          => $this->status,
+            "id"                 => $this->id,
+            "name"               => $this->name,
+            "model_home_id"      => $this->model_home_id ?? null,
+            "floor_plan"         => $this->floor_plan ?? null,
+            "community_id"       => $this->community_id,
+            "model_status"       => $this->model_status,
+            "status"             => $this->status,
 
-            "home_address"    => $this->home_address,
-            "region"          => $this->region,
-            "latitude"        => $this->latitude,
-            "longitude"       => $this->longitude,
+            "design_id"          => $this->design_id,
+            "visiting_hours"     => $this->visiting_hours ? json_decode($this->visiting_hours) : null,
+            "sales_rep_id"       => $this->sales_rep_id,
 
-            "area_sqft"       => $this->area_sqft,
-            "bedrooms"        => $this->bedrooms,
-            "bathrooms"       => $this->bathrooms,
-            "garage_capacity" => $this->garage_capacity,
-            "stories"         => $this->stories,
-            "lot_size"        => $this->lot_size,
+            "marketing_description" => $this->marketing_description,
+            "virtual_tour_url"      => $this->virtual_tour_url,
+            "video_url"             => $this->video_url,
 
-            "banner" => $this->getImage("banner"),
-            "elevation" => $this->getImage("elevation"),
-            "floor_plan" => $this->getImage("floor_plan"),
-            "photos" => $this->getImage("photos"),
-            "interior" => $this->getImage("interior"),
+            "home_address"       => $this->home_address,
+            "region"             => $this->region,
+            "latitude"           => $this->latitude,
+            "longitude"          => $this->longitude,
+
+            "area_sqft"          => $this->area_sqft,
+            "bedrooms"           => $this->bedrooms,
+            "bathrooms"          => $this->bathrooms,
+            "garage_capacity"    => $this->garage_capacity,
+            "stories"            => $this->stories,
+            "lot_size"           => $this->lot_size,
+
+            "banner"             => $this->getImage("banner"),
+            "elevation"          => $this->getImage("elevation"),
+            "floor_plan_image"   => $this->getImage("floor_plan"),
+            "photos"             => $this->getImage("photos"),
+            "interior"           => $this->getImage("interior"),
         ];
     }
 }

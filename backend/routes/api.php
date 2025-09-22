@@ -63,6 +63,8 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\DropdownController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -621,6 +623,9 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/communities', [DropdownController::class, 'communities']);
+Route::get('/home-designs', [DropdownController::class, 'homeDesigns']);
 
 // Handle preflight requests
 Route::options('{any}', function () {
