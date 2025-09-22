@@ -50,54 +50,6 @@ class CallService
         ];
     }
 
-    /** Make an outbound call */
-    public function makeCall(Contact $contact, array $data, string $tenant): Call
-    {
-        try {
-            $toNumber = $data['to_number'];
-
-            $params = [
-                'url' => route('twilio.voice-response') . '?tenant=' . $tenant,
-                'statusCallback' => route('twilio.call-status') . '?tenant=' . $tenant,
-                'recordingStatusCallback' => route('twilio.recording-callback') . '?tenant=' . $tenant,
-                'statusCallbackMethod' => 'POST',
-            ];
-
-            if (!empty($data['record_call'])) {
-                $params['record'] = true;
-                $params['recordingStatusCallback'] = route('twilio.recording-callback', ['tenant' => $tenant]);
-            }
-
-            // ✅ Call only ONCE (no double ringing)
-            $twilioCall = $this->twilioClient->calls->create(
-                $toNumber,
-                $this->fromNumber,
-                $params
-            );
-
-            return $contact->calls()->create([
-                'twilio_call_sid' => $twilioCall->sid,
-                'from_number'     => $this->fromNumber,
-                'to_number'       => $toNumber,
-                'direction'       => 'outbound-api',
-                'status'          => $twilioCall->status ?? 'initiated',
-                'call_type'       => 'outbound-api',
-                'is_recorded'     => $data['record_call'] ?? false,
-                'twilio_response' => $twilioCall->toArray(),
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Call failed', ['error' => $e->getMessage()]);
-            return $contact->calls()->create([
-                'from_number'     => $this->fromNumber,
-                'to_number'       => $data['to_number'],
-                'direction'       => 'outbound-api',
-                'status'          => 'failed',
-                'is_recorded'     => false,
-                'twilio_response' => ['error' => $e->getMessage()],
-            ]);
-        }
-    }
-
     public function handleCallStatus(array $data): bool
     {
         // saving parent call sid instead of call sid because we are not getting call sid in recording callback
@@ -139,7 +91,6 @@ class CallService
     public function handleRecordingCallback(array $data): bool
     {
         // saving parent call sid instead of call sid because we are not getting call sid in recording callback
-        
         $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
 
         if (!$call) {
@@ -166,38 +117,24 @@ class CallService
         return true;
     }
 
-    public function endCall(Call $call): bool
+    public function handleTranscriptionCallback(array $data): bool
     {
-        try {
-            $this->twilioClient->calls($call->twilio_call_sid)
-                ->update(['status' => 'completed']);
+        // Twilio sends TranscriptionSid, TranscriptionUrl, TranscriptionStatus, etc.
+        logger("hi from transcription", $data);
 
-            $call->update([
-                'status'        => 'completed',
-                'call_end_time' => now(),
-            ]);
+        $call = Call::where('twilio_call_sid', $data['CallSid'] ?? null)->first();
 
-            return true;
-        } catch (\Exception $e) {
-            Log::error("Failed to end call", ['error' => $e->getMessage()]);
-            return false;
+        if (!$call) {
+            return false; // we only update existing call
         }
-    }
 
-    public function muteUnmuteCall(Call $call, bool $mute): bool
-    {
-        try {
-            $this->twilioClient->calls($call->twilio_call_sid)
-                ->update(['muted' => $mute]);
+        $call->update([
+            'transcription_sid'  => $data['TranscriptionSid'] ?? null,
+            'transcription_url'  => $data['TranscriptionUrl'] ?? null,
+            'transcription_status' => $data['TranscriptionStatus'] ?? null,
+            // if you wanted text: 'transcription_text' => $data['TranscriptionText'] ?? null,
+        ]);
 
-            $call->update(['is_muted' => $mute]);
-            return true;
-        } catch (\Exception $e) {
-            Log::error("Failed to " . ($mute ? "mute" : "unmute") . " call", [
-                'error'    => $e->getMessage(),
-                'call_sid' => $call->twilio_call_sid,
-            ]);
-            return false;
-        }
+        return true;
     }
 }

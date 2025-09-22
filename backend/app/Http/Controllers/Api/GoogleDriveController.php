@@ -247,6 +247,28 @@ class GoogleDriveController extends Controller
             ]);
 
             [$client, $drive] = $this->googleClientFromTenant();
+            $parentId = $request->input('parent_id', 'root');
+            $folderName = trim($request->name);
+
+            // ✅ Check if folder already exists
+            $query = sprintf(
+                "name = '%s' and mimeType = 'application/vnd.google-apps.folder' and '%s' in parents and trashed = false",
+                addslashes($folderName),
+                $parentId
+            );
+
+            $existingFolders = $drive->files->listFiles([
+                'q' => $query,
+                'fields' => 'files(id, name)',
+            ]);
+
+            if (count($existingFolders->getFiles()) > 0) {
+                return response()->json([
+                    'message' => 'Folder already exists',
+                    'id' => $existingFolders->getFiles()[0]->getId(),
+                    'name' => $existingFolders->getFiles()[0]->getName()
+                ], 409); // 409 Conflict
+            }
 
             $fileMetadata = new DriveFile([
                 'name' => $request->name,

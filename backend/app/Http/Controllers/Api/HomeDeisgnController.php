@@ -17,11 +17,12 @@ class HomeDeisgnController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $homeDesigns = HomeDesign::paginate($limit);
+        $homeDesigns = HomeDesign::applyFilters($request->all())
+            ->paginateData($limit);
 
         $homeDesigns = HomeDesignResource::collection($homeDesigns);
 
-        return apiResponse(200, "Home Design retrived successfully", $homeDesigns);
+        return apiResponse(200, "Home designs retrieved successfully", $homeDesigns);
     }
 
     /**
@@ -30,10 +31,9 @@ class HomeDeisgnController extends Controller
     public function store(HomeDesignRequest $request)
     {
         $homeDesign = HomeDesign::createFromRequest($request);
-
         $homeDesign = new HomeDesignResource($homeDesign);
 
-        return apiResponse(200, "Home Design saved successfully", $homeDesign);
+        return apiResponse(200, "Home design saved successfully", $homeDesign);
     }
 
     /**
@@ -42,8 +42,7 @@ class HomeDeisgnController extends Controller
     public function show(HomeDesign $homeDesign)
     {
         $homeDesign = new HomeDesignResource($homeDesign);
-
-        return apiResponse(200, "Home Design retrived successfully", $homeDesign);
+        return apiResponse(200, "Home design retrieved successfully", $homeDesign);
     }
 
     /**
@@ -51,11 +50,10 @@ class HomeDeisgnController extends Controller
      */
     public function update(HomeDesignRequest $request, HomeDesign $homeDesign)
     {
-        $homeDesign->updateFromRequest($request);
-
+        $homeDesign = $homeDesign->updateFromRequest($request);
         $homeDesign = new HomeDesignResource($homeDesign);
 
-        return apiResponse(200, "Home Design updated successfully", $homeDesign);
+        return apiResponse(200, "Home design updated successfully", $homeDesign);
     }
 
     /**
@@ -64,7 +62,12 @@ class HomeDeisgnController extends Controller
     public function destroy(HomeDesign $homeDesign)
     {
         $homeDesign->delete();
+        return apiResponse(200, "Home design deleted successfully");
+    }
+    public function getHomeDesigns(Request $request)
+    {
+        $homeDesigns = HomeDesign::select('id', 'name')->get();
 
-        return apiResponse(200, "Home Design deleted successfully");
+        return apiResponse(200, "Home Designs retrieved successfully", $homeDesigns);
     }
 }
