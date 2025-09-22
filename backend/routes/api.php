@@ -64,6 +64,7 @@ use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\RolePermissionController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -94,6 +95,15 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
 
+        Route::prefix('roles-permissions')->group(function () {
+            Route::get('roles', [RolePermissionController::class, 'listRoles']);
+            Route::post('roles', [RolePermissionController::class, 'createRole']);
+            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
+            Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
+            Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
+
+        });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
