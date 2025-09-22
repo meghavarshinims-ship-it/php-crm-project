@@ -11,11 +11,25 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('communities', function (Blueprint $table) {
-            $table->string('code')->nullable()->after('community_terms_description');
-            $table->string('highlights')->nullable()->after('code');
-            $table->string('starting_price')->nullable()->after('highlights');
-            $table->string('available_specs')->nullable()->after('starting_price');
-            $table->string('page_url')->nullable()->after('available_specs');
+            if (!Schema::hasColumn('communities', 'code')) {
+                $table->string('code')->nullable()->after('community_terms_description');
+            }
+    
+            if (!Schema::hasColumn('communities', 'highlights')) {
+                $table->string('highlights')->nullable()->after('code');
+            }
+    
+            if (!Schema::hasColumn('communities', 'starting_price')) {
+                $table->string('starting_price')->nullable()->after('highlights');
+            }
+    
+            if (!Schema::hasColumn('communities', 'available_specs')) {
+                $table->string('available_specs')->nullable()->after('starting_price');
+            }
+    
+            if (!Schema::hasColumn('communities', 'page_url')) {
+                $table->string('page_url')->nullable()->after('available_specs');
+            }
         });
     }
 
