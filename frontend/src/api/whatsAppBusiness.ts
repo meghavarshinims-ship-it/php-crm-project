@@ -27,6 +27,11 @@ export const getEditTemplateById = async (id: number) => {
     return data.data;
 };
 
+export const getSearchTemplateValues = async (value: any) => {
+    const { data } = await axios.get(`/whatsapp-templates?search=${value}`);
+    return data.data;
+};
+
 export const getViewTemplateById = async (id: number) => {
     const { data } = await axios.get(`/whatsapp-templates/${id}/report`);
     return data.data;
@@ -43,8 +48,8 @@ export const getMetaBusinessStatus = async (): Promise<any> => {
     return data.data;
 };
 
-// export const getBusinessAnalticsSummary = async (): Promise<any> => {
-//     const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/analytics/summary?start_date=2025-08-12`);
-//     return data.data;
-// };
+export const getBusinessAnalticsSummary = async (start_date: any, end_date: any): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/analytics/summary?start_date=${start_date}&end_date=${end_date}`);
+    return data.data;
+};
 
