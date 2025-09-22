@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('roles', function (Blueprint $table) {
             $table->enum('status', ['active', 'inactive'])->default('active')->after('slug');
+            $table->boolean('is_protected')->default(false)->after('description')->comment('If true, role cannot be inactivated or deleted');
         });
     }
 
@@ -20,6 +21,7 @@ return new class extends Migration
     {
         Schema::table('roles', function (Blueprint $table) {
             $table->dropColumn('status');
+             $table->dropColumn('is_protected');
         });
     }
 };
