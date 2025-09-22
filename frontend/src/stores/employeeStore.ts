@@ -19,6 +19,23 @@ interface EmployeeStore {
   setSearchedValue: (val: string) => void;
   statusFilter: string;
   setStatusFilter: (status: string) => void;
+page: number;
+  setPage: (page: number) => void;
+  metaData: {
+    meta: {
+      current_page: number;
+      last_page: number;
+      per_page: number;
+      total: number;
+    };
+    links: {
+      first: string | null;
+      last: string | null;
+      prev: string | null;
+      next: string | null;
+    };
+  };
+  setMetaData: (metaData: any) => void;
 }
 export const useEmployeeStore = create<EmployeeStore>((set) => ({
   employees: [],
@@ -27,4 +44,21 @@ export const useEmployeeStore = create<EmployeeStore>((set) => ({
   setSearchedValue: (val) => set({ searchedValue: val }),
   statusFilter: "",
   setStatusFilter: (status) => set({ statusFilter: status }),
-}));
+  page: 1,
+  setPage: (page) => set({ page }),
+  metaData: {
+    meta: {
+      current_page: 1,
+      last_page: 1,
+      per_page: 10,
+      total: 0,
+    },
+    links: {
+      first: null,
+      last: null,
+      prev: null,
+      next: null,
+    },
+  },
+  setMetaData: (metaData) => set({ metaData }),
+}))
