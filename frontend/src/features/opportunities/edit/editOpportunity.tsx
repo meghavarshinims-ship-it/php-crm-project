@@ -380,7 +380,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
-            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
+            type: item.contact?.phone_no && contactDataById?.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
             date: formattedDate,
             duration: item.formatted_duration,
         };
@@ -1000,6 +1000,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     }, []);
     return (
         <>
+        <div className="h-full flex flex-col justify-between">
+            
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
@@ -1065,6 +1067,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     MessageStatusIcon={MessageStatusIcon}
                 />
             </div>
+        </div>
 
             {attachmentFileTrigger ? (
                 <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
@@ -2832,7 +2835,7 @@ const EditOpportunities = ({ }) => {
             const data = transformCalls(response, opportunityData)
             setCallLogsData(data)
         } catch (error) {
-
+            console.log(error)
         }
     }
     const fetchEmailLogs = async () => {
@@ -2897,9 +2900,7 @@ const EditOpportunities = ({ }) => {
     }, [showTextChat])
 
     // useEffect(() => {
-    //     if (id && open) {
-    //         getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
-    //     }
+    //     getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
     //     fetchAllNotes()
     //     fetchAllTasks()
     //     fetchCallLogs()
@@ -2909,7 +2910,7 @@ const EditOpportunities = ({ }) => {
     //     } else {
     //         fetchMessagesLogs("WHATSAPP")
     //     }
-    // }, [id, open])
+    // }, [])
     useEffect(() => {
         if (id) {
             getOpportunityById(id)
@@ -2933,12 +2934,12 @@ const EditOpportunities = ({ }) => {
 
 
     return (
-        <div className="rounded-xl p-2 h-full min-h-[365px] flex flex-col">
+        <div className="rounded-xl p-2 h-full  flex flex-col">
             <Tabs onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
             }} value={activeTab}>
-                <TabsList className="grid grid-cols-28 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-28 gap-2 w-full bg-white border-1 border-gray-100 sticky top-[65px] z-20">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}
@@ -2953,7 +2954,7 @@ const EditOpportunities = ({ }) => {
                         </TabsTrigger>
                     ))}
                 </TabsList>
-                <div className="overflow-y-auto pr-1 space-y-4 max-h-[50vh]" style={{
+                <div className="overflow-y-auto pr-1 space-y-4 " style={{
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
                 }}>
