@@ -45,7 +45,7 @@ export interface ICalendar {
     | {
         value: string
         unit: DURATION_TYPE
-      } // e.g. "45 minutes"
+      } | any
   date_updated: string // e.g. "September 16, 2025"
   weekly_availability: WeeklyAvailability
   type: CALENDAR_TYPE

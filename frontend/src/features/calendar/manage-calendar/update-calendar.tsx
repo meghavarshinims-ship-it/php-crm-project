@@ -129,7 +129,7 @@ export default function UpdateCalendar() {
         })
       })
 
-      const payload = {
+      const payload: any = {
         type: formData.type,
         name: formData.calendarName,
         custom_url: formData?.customUrl,
