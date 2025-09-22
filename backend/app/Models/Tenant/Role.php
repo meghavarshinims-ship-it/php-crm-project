@@ -12,6 +12,7 @@ class Role extends Model
         'name',
         'slug', 
         'status',
+        'is_protected',
         'description',
         'permission'
     ];
