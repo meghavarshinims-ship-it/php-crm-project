@@ -1,4 +1,4 @@
-import Index from '@/features/model-homes/add'
+import Index from '@/features/model-homes/add/Index'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(

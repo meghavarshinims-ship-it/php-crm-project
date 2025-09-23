@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 // import { saveCommunity } from "@/api/Community"
 
 const schema = z.object({
-    communityName: z.string().min(1, "Subdivision Name is required"),
+    communityName: z.string().min(1, "communityPage Name is required"),
     communityCode: z.string().optional(),
     builderName: z.string().optional(),
     propertyType: z.string().optional(),
@@ -49,7 +49,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const SubDivision = () => {
+const CommunityPage = (type:any) => {
     const [geoCoordinates, setGeoCoordinates] = useState("")
 
 
@@ -94,7 +94,7 @@ const SubDivision = () => {
     const { register, handleSubmit, setValue, formState: { errors } } = form
 
 
-    const onSubmit1 = (data: FormValues) => {
+    const onSubmit = (data: FormValues) => {
         // const formData = {
         //     name: data.communityName,
         //     code: data.communityCode,
@@ -119,7 +119,7 @@ const SubDivision = () => {
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit1)} className="w-full space-y-8">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-8">
 
             {/* Basic Information */}
             <div className="space-y-6">
@@ -351,4 +351,4 @@ const SubDivision = () => {
     )
 }
 
-export default SubDivision
+export default CommunityPage
