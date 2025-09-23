@@ -3,7 +3,7 @@ import {
     getCountries,
     getStatesByCountry,
 } from "@/api/contact";
-import { createEmployee, getEmployeeById, updateEmployee } from "@/api/Employee";
+import { createEmployee, getEmployeeById, updateEmployee, updateEmployeeProfile } from "@/api/Employee";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AxiosError } from "axios";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -195,6 +195,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         emergency_mobile_no: "",
         emergency_relationship: "",
         profile_picture: "",
+        calendar_id: "",
+        language_id: "",
+        signature_description: "",
+        is_signature_enabled: "",
+        is_signature_quoted: "",
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -262,7 +267,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         if (!selectedCountryId) {
             setStates([]);
             setCities([]);
-            setFormData((prev) => ({ ...prev, state: "", city: "" }));
+            // setFormData((prev) => ({ ...prev, state: "", city: "" }));
             return;
         }
         const fetchStates = async () => {
@@ -275,7 +280,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     }))
                 );
                 setCities([]);
-                setFormData((prev) => ({ ...prev, state: "", city: "" }));
+                // setFormData((prev) => ({ ...prev, state: "", city: "" }));
             } catch {
                 toast.error("Failed to load states.", { duration: 3000 });
             }
@@ -287,7 +292,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     useEffect(() => {
         if (!selectedStateId) {
             setCities([]);
-            setFormData((prev) => ({ ...prev, city: "" }));
+            // setFormData((prev) => ({ ...prev, city: "" }));
             return;
         }
         const fetchCities = async () => {
@@ -299,7 +304,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         value: String(c.id),
                     }))
                 );
-                setFormData((prev) => ({ ...prev, city: "" }));
+                // setFormData((prev) => ({ ...prev, city: "" }));
             } catch {
                 toast.error("Failed to load cities.", { duration: 3000 });
             }
@@ -338,10 +343,19 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         emergency_mobile_no: emp.emergency_mobile_no || "",
                         emergency_relationship: emp.emergency_relationship || "",
                         profile_picture: emp.profile_picture || "",
+                        calendar_id: emp.calendar_id || "",
+                        language_id: emp.language_id || "",
+                        signature_description: emp.signature_description || '',
+                        is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
+                        is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
                     };
-                    setFormData(empData);
+                    setFormData(empData as any);
                     // setInitialFormData(empData);
                     setLoading(false);
+                    if (empData.country) {
+                        setSelectedCountryId(empData.country);
+                        setSelectedStateId(empData.state);
+                    }
                 })
                 .catch(() => {
                     toast.error("Failed to load employee data.", { duration: 3000 });
@@ -361,7 +375,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     }, [formData.country, countries, selectedCountryId]);
 
     useEffect(() => {
-        if (formData.state && states.length && selectedStateId !== formData.state) {
+        if (formData.state && states.length && !selectedStateId) {
             setSelectedStateId(formData.state);
         }
     }, [formData.state, states, selectedStateId]);
@@ -372,10 +386,67 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             if (!cityExists) {
                 setFormData((prev) => ({ ...prev, city: "" }));
             }
-        } else {
-            setFormData((prev) => ({ ...prev, city: "" }));
         }
+        // else {
+        //     setFormData((prev) => ({ ...prev, city: "" }));
+        // }
     }, [cities, formData.city]);
+
+    // useEffect(() => {
+    //     if (currentEmployeeId) {
+    //         setLoading(true);
+    //         getEmployeeById(currentEmployeeId)
+    //             .then((emp) => {
+    //                 const empData = {
+    //                     username: emp.username || "",
+    //                     password: "",
+    //                     first_name: emp.first_name || "",
+    //                     last_name: emp.last_name || "",
+    //                     work_email: emp.work_email || "",
+    //                     personal_email: emp.personal_email || "",
+    //                     mobile_no: emp.mobile_no || "",
+    //                     work_phone_no: emp.work_phone_no || "",
+    //                     employee_id: emp.employee_id || "",
+    //                     country: emp.country_id ? String(emp.country_id) : "",
+    //                     state: emp.state_id ? String(emp.state_id) : "",
+    //                     city: emp.city_id ? String(emp.city_id) : "",
+    //                     address: emp.address || "",
+    //                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
+    //                     job_title: emp.job_title || "",
+    //                     employee_role: emp.employee_role || "",
+    //                     salary_type: emp.salary_type || "",
+    //                     current_pay: emp.current_pay || "",
+    //                     salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
+    //                     emergency_first_name: emp.emergency_first_name || "",
+    //                     emergency_last_name: emp.emergency_last_name || "",
+    //                     emergency_email: emp.emergency_email || "",
+    //                     emergency_mobile_no: emp.emergency_mobile_no || "",
+    //                     emergency_relationship: emp.emergency_relationship || "",
+    //                     profile_picture: emp.profile_picture || "",
+    //                     calendar_id: emp.calendar_id || "",
+    //                     language_id: emp.language_id || "",
+    //                     signature_description: emp.signature_description || '',
+    //                     is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
+    //                     is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
+    //                 };
+    //                 setFormData(empData as any);
+    //                 // setInitialFormData(empData);
+    //                 setLoading(false);
+    //                 if (emp.country) {
+    //                     setSelectedCountryId(emp.country.id);
+    //                     setSelectedStateId(emp.state.id);
+    //                 }
+    //             })
+    //             .catch(() => {
+    //                 toast.error("Failed to load employee data.", { duration: 3000 });
+    //                 setLoading(false);
+    //             });
+    //     } else {
+    //         // resetForm();
+    //         // setInitialFormData(null);
+    //     }
+    // }, [currentEmployeeId]);
+
 
     const fieldRequiredMessages: Record<string, string> = {
         username: "Username is required.",
@@ -390,6 +461,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         city: "City selection is required.",
         address: "Address is required.",
         mobile_no: "Mobile number is required.",
+        work_phone_no: "work phone number is required.",
         job_title: "Job title is required."
     };
 
@@ -462,6 +534,12 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 error = "Please enter a valid phone number.";
             }
         }
+        if (field.endsWith("mobile_no") || field.endsWith("work_phone_no")) {
+            const numericLength = value.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                error = "Please enter a valid phone number.";
+            }
+        }
         // if (
         //     (field.endsWith("mobile_no") || field === "work_phone_no") &&
         //     value &&
@@ -496,6 +574,16 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             const newFormData = { ...prev, [field]: value };
 
 
+            if (errors[field]) {
+                // If field is required, and now filled, remove error
+                if (value.trim().length > 0) {
+                    setErrors(prevErrors => {
+                        const newErrors = { ...prevErrors };
+                        delete newErrors[field];
+                        return newErrors;
+                    });
+                }
+            }
             // Validate work and personal email are not identical
             if (
                 (field === "work_email" || field === "personal_email") &&
@@ -600,7 +688,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // });
         // setErrors({});
     };
-    const inputRef = useRef<HTMLInputElement>(null);
+    // const inputRef = useRef<HTMLInputElement>(null);
     // const validateEmails = () => {
     //     if (workEmail.trim() && personalEmail.trim() && workEmail.trim() === personalEmail.trim()) {
     //         setError('Work email and personal email cannot be the same.');
@@ -609,6 +697,12 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     //     setError('');
     //     return true;
     // };
+    function formatPhoneNumber(value: string) {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length !== 10) return value;
+        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -652,15 +746,41 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     }
                 });
 
-                if (profileFile) {
-                    allFields.remove_profile_picture = true;
-                    delete allFields.profile_picture;
-                } else {
-                    if (!formData.profile_picture) {
-                        delete allFields.profile_picture;
-                    }
-                }
+                // if (profileFile) {
+                //     allFields.remove_profile_picture = true;
+                //     delete allFields.profile_picture;
+                // } else {
+                //     if (!formData.profile_picture) {
+                //         delete allFields.profile_picture;
+                //     }
+                // }
 
+                await updateEmployee(employeeId, allFields);
+                if (profileFile) {
+                    const profilePayload = new FormData();
+                    profilePayload.append('profile_picture', profileFile);
+
+                    profilePayload.append('first_name', formData.first_name || '');
+                    profilePayload.append('last_name', formData.last_name || '');
+                    profilePayload.append('work_email', formData.work_email || '');
+                    profilePayload.append('personal_email', formData.personal_email || '');
+                    // profilePayload.append('mobile_no', formData.mobile_no || '');
+                    // profilePayload.append('work_phone_no', formData.work_phone_no || '');
+                    profilePayload.append('mobile_no', formData.mobile_no ? formatPhoneNumber(formData.mobile_no) : '');
+                    profilePayload.append('work_phone_no', formData.work_phone_no ? formatPhoneNumber(formData.work_phone_no) : '');
+
+
+                    profilePayload.append('calendar_id', formData.calendar_id ? String(formData.calendar_id) : '');
+                    profilePayload.append('language_id', formData.language_id ? String(formData.language_id) : '');
+                    profilePayload.append('signature_description', formData.signature_description || '');
+                    profilePayload.append('is_signature_enabled', formData.is_signature_enabled ? '1' : '0');
+                    profilePayload.append('is_signature_quoted', formData.is_signature_quoted ? '1' : '0');
+
+                    // remove_profile_picture flag for replacing existing image
+                    profilePayload.append('remove_profile_picture', formData.profile_picture ? '1' : '0');
+
+                    await updateEmployeeProfile(profilePayload);
+                }
                 await updateEmployee(employeeId, allFields);
                 toast.success("Employee updated successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
@@ -842,7 +962,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
 
                     {[
-                        { label: "Employee ID", field: "employee_id", required: true },
+                        // { label: "Employee ID", field: "employee_id", required: true },
                         { label: "First Name", field: "first_name", required: true },
                         { label: "Last Name", field: "last_name", required: true },
                         { label: "Work Email", field: "work_email", required: true },
@@ -916,7 +1036,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             <SelectContent side="bottom">
                                 <div className="px-4 py-2 sticky top-0 bg-white z-10">
                                     <input
-                                        ref={inputRef}
+                                        // ref={inputRef}
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={countrySearchTerm}
@@ -1048,9 +1168,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             placeholder="Enter Address"
                             value={formData.address}
                             onChange={(e) => handleChange("address", e.target.value)}
-                            className="resize-none rounded-md"
+                            className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight `}
                             aria-invalid={!!errors.address}
                             aria-describedby="address-error"
+                            maxLength={300}
                         />
                         {errors.address && (
                             <p
@@ -1197,7 +1318,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 />
                             )}
 
-                            {errors[field] && (
+                            {/* {errors[field] && (
                                 <p
                                     id={`${field}-error`}
                                     className="flex items-center gap-1 text-xs text-destructive mt-1"
@@ -1205,7 +1326,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                     <AlertCircle className="w-4 h-4" />
                                     {errors[field]}
                                 </p>
-                            )}
+                            )} */}
                         </div>
                     ))}
                 </div>
