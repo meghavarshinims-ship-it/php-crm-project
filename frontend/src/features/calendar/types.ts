@@ -50,6 +50,16 @@ export interface ICalendar {
   weekly_availability: WeeklyAvailability
   type: CALENDAR_TYPE
   logo: string
+  meeting_colour?: string
+  slot_interval?:
+    | string
+    | DURATION_TYPE
+    | {
+        value: string
+        unit: DURATION_TYPE
+      }
+  timezone?: number
+  timezone_id?: number
 }
 
 export interface Meta {

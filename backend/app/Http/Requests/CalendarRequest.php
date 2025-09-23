@@ -91,6 +91,12 @@ class CalendarRequest extends FormRequest
                     ->whereNull('deleted_at')
                     ->ignore($this->route('calendar')->id),
             ];
+
+            unset($rules['meeting_duration']);
+            unset($rules['weekly_availability']);
+            unset($rules['weekly_availability.*']);
+            unset($rules['weekly_availability.*.*.start_time']);
+            unset($rules['weekly_availability.*.*.end_time']);
         }
 
         return $rules;
