@@ -75,6 +75,7 @@ type TransformedCall = {
     number: string;
     type: string;
     date: string;
+    time: string;
     duration: string;
     recording_url?: string
 };
@@ -96,12 +97,19 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             day: "2-digit",
             year: "numeric",
         });
+
+        const time = dateObj.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+        })
         // Build transformed call object
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
             type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
             date: formattedDate,
+            time: time,
             duration: item.formatted_duration,
         };
 
@@ -122,12 +130,13 @@ type CallCardProps = {
     number: string;
     type: string;
     date: string;
+    time: string;
     duration: string;
     recording_url?: string
     onDelete?: () => void;
 }
 
-function CallCard({ number, type, date, duration, recording_url, onDelete }: CallCardProps) {
+function CallCard({ number, type, date, time, duration, recording_url, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
             <div className="flex flex-col gap-2">
@@ -151,6 +160,7 @@ function CallCard({ number, type, date, duration, recording_url, onDelete }: Cal
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
                 <div className="flex flex-col items-start sm:items-end gap-1">
                     <p className="text-xs text-[#535862]">{date}</p>
+                    <p className="text-xs text-[#535862]">{time}</p>
                     <p className="text-xs text-gray-500">
                         <span className="text-[#8E8E8E]">Duration: </span>
                         <span className="font-semibold text-black">{duration}</span>
@@ -2175,6 +2185,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     number={call.number}
                                                     type={call.type}
                                                     date={call.date}
+                                                    time={call.time}
                                                     duration={call.duration}
                                                     recording_url={call.recording_url}
                                                     onDelete={() => {

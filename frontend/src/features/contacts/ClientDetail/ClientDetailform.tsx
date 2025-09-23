@@ -94,6 +94,7 @@ interface FormInputProps {
     placeholder: string;
     type?: string;
     onChangeFn?: () => void
+    externalError?: string
 }
 
 interface PhoneInputProps {
@@ -155,7 +156,7 @@ type Tag = {
     id: number | string;
     name: string;
 };
-const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn }) => (
+const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn, externalError }) => (
     <FormField
         control={control}
         name={name}
@@ -182,9 +183,9 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                         }}
                     />
                 </FormControl>
-                {error && (
+                {(error || externalError) && (
                     <div className="text-destructive text-sm">
-                        {error.message}
+                        {error?.message || externalError}
                     </div>
                 )}
             </FormItem>
@@ -689,17 +690,21 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     );
 };
 
-const handleVerifyEmail = async (email: string, setVerified: any) => {
+const handleVerifyEmail = async (email: string, setVerified: any, setError: any) => {
     try {
         const response = await verifyEmail({ email: email })
         if (response.verified) {
-            toast.success('Email is verified', { duration: 3000 })
+            // toast.success('Email is verified', { duration: 3000 })
             setVerified(true)
         } else {
+            setError(response?.details?.deliverability)
             toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
         }
     } catch (error) {
-        toast.error('Failed to verify email!', { duration: 3000 })
+        // toast.error('Failed to verify email!', { duration: 3000 })
+        setError('Failed to verify email!')
+    } finally {
+        setTimeout(() => setError(''), 3000)
     }
 }
 
@@ -849,6 +854,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
+    const [verifyingPersonalEmailError, setVerifyingPersonalEmailError] = useState('');
+    const [verifyingWorkEmailError, setVerifyingWorkEmailError] = useState('');
     const [verifyingEmail, setVerifyingEmail] = useState(false);
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
 
@@ -1354,20 +1361,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             />
 
                             <div className='relative'>
-                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} />
-                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
+                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
+                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
                                 {verifiedPersonalEmail ? (
-                                    <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                    <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
                                 ) : verifyingPersonalEmail ? (
-                                    <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                    <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
                                     <span
-                                        className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                        className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
                                             await handleVerifyEmail(
                                                 form.getValues("email"),
-                                                setVerifiedPersonalEmail
+                                                setVerifiedPersonalEmail,
+                                                setVerifyingPersonalEmailError
                                             );
                                             setVerifyingPersonalEmail(false); // stop spinner
                                         }}
@@ -1377,20 +1385,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 )}
                             </div>
                             <div className='relative'>
-                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} />
+                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
                                 {
                                     verifiedWorkEmail ? (
-                                        <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                        <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
                                     ) : verifyingEmail ? (
-                                        <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                        <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
                                         <span
-                                            className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
                                                 await handleVerifyEmail(
                                                     form.getValues("business_email"),
-                                                    setVerifiedWorkEmail
+                                                    setVerifiedWorkEmail,
+                                                    setVerifyingWorkEmailError
                                                 );
                                                 setVerifyingEmail(false); // stop spinner
                                             }}
