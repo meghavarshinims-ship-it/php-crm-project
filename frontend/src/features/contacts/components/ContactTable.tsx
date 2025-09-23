@@ -170,7 +170,7 @@ export default function ContactTable() {
                             <p className="text-sm mt-2">No contacts found.</p>
                         </div>
                     )
-                        : <CommonTable<Contact> columns={columns} data={contactData} />}
+                        : <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />

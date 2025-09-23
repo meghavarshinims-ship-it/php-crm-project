@@ -11,7 +11,7 @@ import {
   CommandList,
   CommandEmpty,
 } from "@/components/ui/command"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
 
 type SearchableSelectProps = {
@@ -28,13 +28,21 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
 
   const createTagFunctionality = async () => {
     setTag({ name: typedValue})
-    seTypedValue("")
   }
+
+  useEffect(() => {
+    const tag = tagsData.find((tag: any) => tag.name === typedValue)
+    if (tag && tag.name === typedValue) {
+      setSelectedTags([{id: tag.id, name: tag.name}])
+      seTypedValue("")
+      setOpen(false)
+    }
+  }, [tagsData])
   return (
     <Popover open={open} onOpenChange={setOpen} >
       <PopoverTrigger asChild>
         <Button variant="outline" className="justify-start">
-          {selectedTags.length > 0 ? selectedTags.map((tag) => tag.name).join(", ") : "Select a tags"}
+          {selectedTags.length > 0 ? selectedTags.map((tag) => tag.name).join(", ") : "Create or Search tags"}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 min-w-[375px] w-auto">
@@ -42,9 +50,10 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
           <CommandInput placeholder="Search tags..." value={typedValue} onChangeCapture={(e) => seTypedValue((e.target as HTMLInputElement).value)} />
           <CommandList>
             <CommandEmpty>
-              <p className="text-center text-muted-foreground">
+              {/* <p className="text-center text-muted-foreground">
                 No match found.
-              </p>
+              </p> */}
+              <p className="text-center text-muted-foreground">Click below to add new</p>
               <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}+</Button>
             </CommandEmpty>
             {tagsData.map((opt: {id: number, name: string}) => (
