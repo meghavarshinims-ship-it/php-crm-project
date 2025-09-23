@@ -182,17 +182,37 @@ class PermissionsSeeder extends Seeder
 
         $allPermissions = Permission::all();
 
-        // Assign all permissions to Super Admin
-        $superAdminRole = Role::where('slug', 'super_admin')->first();
-        if ($superAdminRole) {
-            $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
+        $roles = [
+            'super_admin' => 'Super Admin',
+            'employee'    => 'Employee',
+            'sales_agent' => 'Sales Agent',
+            'supervisor'  => 'Supervisor',
+        ];
+
+        foreach ($roles as $slug => $name) {
+            $role = Role::firstOrCreate(
+                ['slug' => $slug],
+                ['name' => $name]
+            );
+
+            // Protect all roles
+            $role->is_protected = true;
+            $role->save();
         }
 
-        // Assign limited permissions to Employee role (exclude 'settings' and 'employees' modules)
-        $employeeRole = Role::where('slug', 'employee')->first();
-        if ($employeeRole) {
-            $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees']);
-            $employeeRole->permissions()->sync($employeePermissions->pluck('id'));
+        // Assign all permissions to Super Admin
+        $superAdminRole = Role::where('slug', 'super_admin')->first();
+        $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
+
+        // Employee-type permissions (exclude 'settings' and 'employees')
+        $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees'])->pluck('id');
+
+        // Assign employee permissions to Employee, Sales Agent, and Supervisor
+        foreach (['employee', 'sales_agent', 'supervisor'] as $slug) {
+            $role = Role::where('slug', $slug)->first();
+            $role->permissions()->sync($employeePermissions);
         }
+
+        $this->command->info('Permissions and roles seeded successfully.');
     }
 }

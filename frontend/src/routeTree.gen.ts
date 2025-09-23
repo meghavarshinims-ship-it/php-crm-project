@@ -65,6 +65,8 @@ import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './rout
 import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
+import { Route as IdentifierAuthenticatedModelHomesEditIndexImport } from './routes/$identifier/_authenticated/model-homes/edit/index'
+import { Route as IdentifierAuthenticatedModelHomesAddIndexImport } from './routes/$identifier/_authenticated/model-homes/add/index'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
 import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
@@ -426,6 +428,20 @@ const IdentifierAuthenticatedContactsAddContactRoute =
   IdentifierAuthenticatedContactsAddContactImport.update({
     id: '/contacts/addContact',
     path: '/contacts/addContact',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedModelHomesEditIndexRoute =
+  IdentifierAuthenticatedModelHomesEditIndexImport.update({
+    id: '/model-homes/edit/',
+    path: '/model-homes/edit/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedModelHomesAddIndexRoute =
+  IdentifierAuthenticatedModelHomesAddIndexImport.update({
+    id: '/model-homes/add/',
+    path: '/model-homes/add/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -930,6 +946,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedCalendarIdIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/model-homes/add/': {
+      id: '/$identifier/_authenticated/model-homes/add/'
+      path: '/model-homes/add'
+      fullPath: '/$identifier/model-homes/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesAddIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/model-homes/edit/': {
+      id: '/$identifier/_authenticated/model-homes/edit/'
+      path: '/model-homes/edit'
+      fullPath: '/$identifier/model-homes/edit'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesEditIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
   }
 }
 
@@ -996,6 +1026,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  IdentifierAuthenticatedModelHomesAddIndexRoute: typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  IdentifierAuthenticatedModelHomesEditIndexRoute: typeof IdentifierAuthenticatedModelHomesEditIndexRoute
 }
 
 const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
@@ -1065,6 +1097,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
     IdentifierAuthenticatedCalendarIdIndexRoute:
       IdentifierAuthenticatedCalendarIdIndexRoute,
+    IdentifierAuthenticatedModelHomesAddIndexRoute:
+      IdentifierAuthenticatedModelHomesAddIndexRoute,
+    IdentifierAuthenticatedModelHomesEditIndexRoute:
+      IdentifierAuthenticatedModelHomesEditIndexRoute,
   }
 
 const IdentifierAuthenticatedRouteRouteWithChildren =
@@ -1213,6 +1249,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -1273,6 +1311,8 @@ export interface FileRoutesByTo {
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
 }
 
 export interface FileRoutesById {
@@ -1339,6 +1379,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/_authenticated/model-homes/add/': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/_authenticated/model-homes/edit/': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -1404,6 +1446,8 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/edit/pipeline'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/calendar/$id'
+    | '/$identifier/model-homes/add'
+    | '/$identifier/model-homes/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1463,6 +1507,8 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/edit/pipeline'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/calendar/$id'
+    | '/$identifier/model-homes/add'
+    | '/$identifier/model-homes/edit'
   id:
     | '__root__'
     | '/'
@@ -1527,6 +1573,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/opportunities/edit/pipeline'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
     | '/$identifier/_authenticated/calendar/$id/'
+    | '/$identifier/_authenticated/model-homes/add/'
+    | '/$identifier/_authenticated/model-homes/edit/'
   fileRoutesById: FileRoutesById
 }
 
@@ -1625,7 +1673,9 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/opportunities/edit/opportunity",
         "/$identifier/_authenticated/opportunities/edit/pipeline",
         "/$identifier/_authenticated/view-template/view/$templateViewId",
-        "/$identifier/_authenticated/calendar/$id/"
+        "/$identifier/_authenticated/calendar/$id/",
+        "/$identifier/_authenticated/model-homes/add/",
+        "/$identifier/_authenticated/model-homes/edit/"
       ]
     },
     "/$identifier/clerk": {
@@ -1875,6 +1925,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/calendar/$id/": {
       "filePath": "$identifier/_authenticated/calendar/$id/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/add/": {
+      "filePath": "$identifier/_authenticated/model-homes/add/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/edit/": {
+      "filePath": "$identifier/_authenticated/model-homes/edit/index.tsx",
       "parent": "/$identifier/_authenticated"
     }
   }

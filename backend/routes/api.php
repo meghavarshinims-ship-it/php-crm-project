@@ -84,7 +84,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-
+    
+    Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
+    Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
@@ -94,6 +96,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+        // Route::get('/dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
 
         Route::prefix('roles-permissions')->group(function () {
             Route::get('roles', [RolePermissionController::class, 'listRoles']);
@@ -404,12 +407,10 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
-        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
 
         //Calendar Appointment
-        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
-        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);  
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
@@ -500,25 +501,25 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
-        Route::middleware('permission:settings.whatsapp')->group(function () {
-            Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
-            Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
-            Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
-            Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
-            Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
+        
+        Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
+        Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
+        Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
+        Route::get('/whatsapp-templates/{template}/status', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getStatus']);
+        Route::post('/whatsapp-templates/sync', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'syncTemplates']);
 
-            Route::post('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'store']);
-            Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
-            Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
-            Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
-            Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
-            // Template analytics using Facebook API
-            Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
-            Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
+        Route::post('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'store']);
+        Route::put('/whatsapp-phone-numbers/{phoneNumber}/status', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'updateStatus']);
+        Route::delete('/whatsapp-phone-numbers/{phoneNumber}', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'destroy']);
+        Route::get('/whatsapp-phone-numbers/available', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'getAvailablePhoneNumbers']);
+        Route::get('/whatsapp-phone-numbers', [App\Http\Controllers\Api\WhatsAppPhoneNumberController::class, 'index']);
+        // Template analytics using Facebook API
+        Route::get('/whatsapp-templates/{template}/report', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplateReport']);
+        Route::get('/whatsapp-templates/analytics/summary', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getTemplatesAnalyticsSummary']);
 
-            Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
+        Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
 
-        });
+       
 
         // Update employee opportunity settings
         //----------------------------------
@@ -541,22 +542,16 @@ Route::prefix('v1')->group(function () {
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
         Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
+        Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
-        Route::middleware('permission:whatsapp.create')->group(function () {
-            Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
-        });
+        
+        Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
 
-        Route::middleware(['permission:whatsapp.edit'])->group(function () {
-            Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
-        });
+        Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
 
-        Route::middleware(['permission:whatsapp.delete'])->group(function () {
-            Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
-        });
-
-        Route::middleware(['permission:whatsapp.send'])->group(function () {
-            Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
-        });
+        Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
+   
+        Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
 
         Route::prefix('integrations/whatsapp')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
@@ -579,6 +574,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 
         //edifice integration

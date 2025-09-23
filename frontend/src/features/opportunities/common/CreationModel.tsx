@@ -164,24 +164,34 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                     </div> */}
                     <div className="flex items-center gap-2">
                         <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
-                        <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
+                        <p className="font-semibold">{profileData.name || ''}</p>
                     </div>
                     <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
                         <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                             <PopoverTrigger asChild>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-xs text-gray-500">Start Date</p>
+                                    <p className="text-xs text-gray-500">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
                                     <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
                                 </div>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                                 <Calendar
                                     mode="single"
-                                    selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
+                                    selected={
+                                        taskReq.start_date
+                                            ? new Date(taskReq.start_date + "T00:00") // treat as local midnight
+                                            : undefined
+                                    }
                                     captionLayout="label"
                                     onSelect={(date) => {
                                         startCalendarSetOpen(false)
-                                        setTaskReq({ ...taskReq, start_date: date?.toISOString().split("T")[0] as string })
+                                        if (date) {
+                                            // format as YYYY-MM-DD using local date
+                                            const year = date.getFullYear()
+                                            const month = String(date.getMonth() + 1).padStart(2, "0")
+                                            const day = String(date.getDate()).padStart(2, "0")
+                                            setTaskReq({ ...taskReq, start_date: `${year}-${month}-${day}` })
+                                        }
                                     }}
                                 />
                             </PopoverContent>
@@ -190,20 +200,31 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                     <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
                         <PopoverTrigger asChild>
                             <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500">Due Date</p>
+                                <p className="text-xs text-gray-500">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
                                 <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
                             </div>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                             <Calendar
                                 mode="single"
-                                selected={taskReq.due_date ? new Date(taskReq.due_date) : undefined}
+                                selected={
+                                    taskReq.due_date
+                                        ? new Date(taskReq.due_date + "T00:00")
+                                        : undefined
+                                }
                                 captionLayout="label"
                                 onSelect={(date) => {
                                     dueCalendarSetOpen(false)
-                                    setTaskReq({ ...taskReq, due_date: date?.toISOString().split("T")[0] as string })
+                                    if (date) {
+                                        // format as YYYY-MM-DD using local date
+                                        const year = date.getFullYear()
+                                        const month = String(date.getMonth() + 1).padStart(2, "0")
+                                        const day = String(date.getDate()).padStart(2, "0")
+                                        setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
+                                    }
                                 }}
                             />
+
                         </PopoverContent>
                     </Popover>
                 </div>

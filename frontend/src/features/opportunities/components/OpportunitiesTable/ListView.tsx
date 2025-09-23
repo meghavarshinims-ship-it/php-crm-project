@@ -189,7 +189,7 @@ export const ListView = ({ tabsValue }: any) => {
                         {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                         {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                     </Card>
-                    <DataTableNewPagination table={oppTable} children={<CustomFooter />} />
+                    <DataTableNewPagination table={oppTable} children={<CustomFooter />} moduleName="opportunities" />
                 </>
                 ) :
                 (
@@ -204,7 +204,7 @@ export const ListView = ({ tabsValue }: any) => {
                             {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                             {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                         </Card>
-                        <DataTableNewPagination table={pipTable} children={<CustomFooter />} />
+                        <DataTableNewPagination table={pipTable} children={<CustomFooter />} moduleName="pipeline" />
                     </>
                 )}
         </div>

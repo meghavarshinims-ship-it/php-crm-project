@@ -116,7 +116,9 @@ class RolePermissionController extends Controller
             ]);
 
             $role = Role::on('tenant')->findOrFail($request->role_id);
-
+            if ($role->is_protected) {
+                return apiResponse(403, 'This role is protected and cannot be inactivated.');
+            }
             $role->status = $request->status;
             $role->save();
 

@@ -29,6 +29,7 @@ class EmployeeExport implements FromCollection, WithHeadings
                 "email" => $employee->personal_email ?? '',
                 "job_title" => $employee->job_title ?? '',
                 "city" => $employee->city->name ?? '',
+                "status"      => $employee->is_active ? 'Active' : 'Inactive',
                 
             ];
         }
@@ -44,6 +45,7 @@ class EmployeeExport implements FromCollection, WithHeadings
             "Email",
             "Job Title",
             "City",
+            "Status",
         ];
     }
 }

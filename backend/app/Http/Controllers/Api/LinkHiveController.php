@@ -99,7 +99,7 @@ class LinkHiveController extends Controller
                 Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
                 Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $response->body());
 
-                return apiResponse(400, 'Failed to create LinkHive account', [
+                return apiResponse(400, 'Failed to Create Linqhive Account', [
                     'error' => $response->body()
                 ]);
             }
@@ -111,7 +111,7 @@ class LinkHiveController extends Controller
                 Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
                 Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $linkHiveResponse['message'] ?? 'Unknown error');
 
-                return apiResponse(400, 'Failed to create LinkHive account', [
+                return apiResponse(400, 'Failed to Create Linqhive Account', [
                     'error' => $linkHiveResponse['message'] ?? 'Unknown error',
                     'link_hive_response' => $linkHiveResponse
                 ]);
@@ -143,7 +143,7 @@ class LinkHiveController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to create LinkHive account', [
+            Log::error('Failed to Create Linqhive Account', [
                 'error' => $e->getMessage(),
                 'email' => $company->email ?? null,
             ]);
@@ -151,7 +151,7 @@ class LinkHiveController extends Controller
             Integration::setValue(Integration::PROVIDER_LINKHIVE, 'account_status', 'failed');
             Integration::setValue(Integration::PROVIDER_LINKHIVE, 'error_message', $e->getMessage());
 
-            return apiResponse(500, 'Failed to create LinkHive account', [
+            return apiResponse(500, 'Failed to Create Linqhive Account', [
                 'error' => $e->getMessage(),
             ]);
         }

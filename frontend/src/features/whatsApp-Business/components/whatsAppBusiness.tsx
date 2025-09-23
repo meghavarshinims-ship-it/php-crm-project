@@ -1,4 +1,4 @@
-import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getWhatsappOpen } from "@/api/whatsAppBusiness";
+import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getSearchTemplateValues, getWhatsappOpen } from "@/api/whatsAppBusiness";
 import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
 import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
@@ -184,7 +184,7 @@ export const PhoneNumberListView = () => {
                     <>
                         <CommonTable columns={phoneColumns} data={data} />
                         {data.length > 0 && (
-                            <DataTableNewPagination table={table} children={<CustomFooter />} />
+                            <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="phone" />
                         )}
                     </>
 
@@ -228,13 +228,7 @@ export const WhatsAppBusiness = () => {
         })
     })
 
-    // useEffect(() => {
-    //     getBusinessAnalticsSummary().then((data: any) => {
-    //         if (data.total_analytics.messages_sent) (
-    //             setTotalMessageSent(data.total_analytics.messages_sent)
-    //         )
-    //     })
-    // })
+
 
     useEffect(() => {
         getAllWhatsappTemplates().then((data) => {
@@ -270,6 +264,20 @@ export const WhatsAppBusiness = () => {
             console.error(`Error navigating to edit page for ID ${id}:`, error);
         }
     }
+    let value = ""
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        value = e.target.value;
+
+
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            getSearchTemplateValues(value).then((data: any) => {
+                setTemplates(data);
+            });
+        }
+    };
     return (
         <main className=" -translate-y-5">
             {/* ✅ Token Expiry Popup */}
@@ -365,7 +373,7 @@ export const WhatsAppBusiness = () => {
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
                             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                                <Input type="text" placeholder="Search" className="pl-9 w-full" />
+                                <Input type="text" placeholder="Search" className="pl-9 w-full" onChange={handleSearchChange} onKeyDown={handleKeyDown} />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
                                 <Button className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
@@ -390,7 +398,7 @@ export const WhatsAppBusiness = () => {
                                                         if (comp.format === "TEXT") {
                                                             return (
                                                                 <CardTitle className="text-base font-semibold" key={i}>
-                                                                    {comp.text} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                    {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
                                                                 </CardTitle>
                                                             );
                                                         } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
