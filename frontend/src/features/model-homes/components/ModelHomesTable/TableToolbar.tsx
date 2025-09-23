@@ -1,18 +1,16 @@
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
-import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
-
-const statusList = ["All", "Active", "Inactive"];
+import { SingleSelectDropdown } from "@/components/common-table/selectDropDown/SingleSelectDropdown";
 
 type Props = {
     onExportClick?: () => void;
 };
 
+
 const TableToolbar = React.memo(({ onExportClick }: Props) => {
-    const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
-    const [searchInput, setSearchInput] = useState(searchedValue);
+    const [searchInput, setSearchInput] = useState('');
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
     const menuRef = useRef(null);
     const navigate = useNavigate();
@@ -33,7 +31,7 @@ const TableToolbar = React.memo(({ onExportClick }: Props) => {
 
     useEffect(() => {
         const handler = setTimeout(() => {
-            setSearchedValue(searchInput.trim());
+            setSearchInput(searchInput.trim());
         }, 500);
 
         return () => clearTimeout(handler);
@@ -65,7 +63,7 @@ const TableToolbar = React.memo(({ onExportClick }: Props) => {
                 </div>
 
                 {/* Status Filter Button */}
-                <div className="relative w-full sm:w-auto" ref={menuRef}>
+                {/* <div className="relative w-full sm:w-auto" ref={menuRef}>
                     <Button
                         variant="outline"
                         className="h-10 w-full sm:w-auto flex items-center justify-between text-sm"
@@ -91,6 +89,40 @@ const TableToolbar = React.memo(({ onExportClick }: Props) => {
                             ))}
                         </div>
                     )}
+                </div> */}
+                <div className="flex gap-4">
+                    <SingleSelectDropdown
+                        label="Community"
+                        placeholder="Community"
+                        options={[
+                            { label: "Greenwood", value: "greenwood" },
+                            { label: "Riverbend", value: "riverbend" },
+                            { label: "Hilltop", value: "hilltop" },
+                        ]}
+                        onChange={(opt) => console.log("Community selected:", opt)}
+                        clearTrigger={true}
+                    />
+
+                    <SingleSelectDropdown
+                        label="Home Design"
+                        placeholder="Design"
+                        options={[
+                            { label: "Modern", value: "modern" },
+                            { label: "Colonial", value: "colonial" },
+                            { label: "Ranch", value: "ranch" },
+                        ]}
+                        onChange={(opt) => console.log("Design selected:", opt)}
+                    />
+
+                    <SingleSelectDropdown
+                        label="Status"
+                        placeholder="Status"
+                        options={[
+                            { label: "Active", value: "active" },
+                            { label: "Inactive", value: "inactive" },
+                        ]}
+                        onChange={(opt) => console.log("Status selected:", opt)}
+                    />
                 </div>
             </div>
 

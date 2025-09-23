@@ -44,6 +44,13 @@ class Calendar extends Model implements AuditableContract
         return new CalendarBuilder($builder);
     }
 
+     public function getLogoAttribute()
+    {
+        $logo = $this->attributes['logo'] ?? null;
+
+        return $logo ? url("storage/{$logo}") : null;
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         // Switch connection dynamically if not already switched
