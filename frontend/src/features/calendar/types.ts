@@ -21,6 +21,16 @@ interface WeeklyAvailability {
   [day: string]: TimeSlot[] // e.g. "Mon", "Tue", etc.
 }
 
+export enum DURATION_TYPE {
+  MINUTES = 'minutes',
+  HOURS = 'hour',
+}
+
+export enum CALENDAR_TYPE {
+  PERSONAL = 'Personal',
+  EVENT = 'Event',
+}
+
 export interface ICalendar {
   id: number
   name: string
@@ -29,11 +39,27 @@ export interface ICalendar {
   unique_id: string
   custom_url: string
   status: 'active' | 'inactive' // adjust if there are more statuses
-  meeting_duration: string // e.g. "45 minutes"
+  meeting_duration:
+    | string
+    | DURATION_TYPE
+    | {
+        value: string
+        unit: DURATION_TYPE
+      } | any
   date_updated: string // e.g. "September 16, 2025"
   weekly_availability: WeeklyAvailability
-  type: string
+  type: CALENDAR_TYPE
   logo: string
+  meeting_colour?: string
+  slot_interval?:
+    | string
+    | DURATION_TYPE
+    | {
+        value: string
+        unit: DURATION_TYPE
+      }
+  timezone?: number
+  timezone_id?: number
 }
 
 export interface Meta {

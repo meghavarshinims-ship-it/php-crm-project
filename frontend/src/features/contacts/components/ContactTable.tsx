@@ -175,7 +175,7 @@ export default function ContactTable() {
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
             </Card>
-            {contactData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
+            {contactData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="contacts" />}
         </>
     )
 }

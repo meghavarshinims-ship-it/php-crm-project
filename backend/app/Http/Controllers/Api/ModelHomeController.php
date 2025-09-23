@@ -7,7 +7,6 @@ use App\Http\Requests\ModelHomeRequest;
 use App\Http\Resources\ModelHomeResource;
 use App\Models\Tenant\ModelHome;
 use Illuminate\Http\Request;
-use App\Models\Tenant\GalleryCategory;
 use App\Http\Requests\ModelhomesFileRequest;
 
 class ModelHomeController extends Controller
@@ -23,16 +22,7 @@ class ModelHomeController extends Controller
 
         $modelHomes = ModelHomeResource::collection($modelHomes);
 
-        $gallery_categories = GalleryCategory::getModelHomeCategories();
-
-        $status = [
-            'open'              => 'Open',
-            'under_construction'=> 'Under Construction',
-            'closed'            => 'Closed',
-            'coming_soon'       => 'Coming Soon',
-        ];
-
-        return apiResponse( 200, "Model Homes retrieved successfully", compact('modelHomes', 'status', 'gallery_categories'));
+        return apiResponse( 200, "Model Homes retrieved successfully", $modelHomes);
     }
 
     /**

@@ -201,11 +201,11 @@ function SitesView() {
         setDisconnectLoading(true);
         try {
             await disconnectEdificeAccount();
-            toast.success("Disconnected successfully.", { duration: 3000 });
+            toast.success("Disconnected from Edifice successfully.", { duration: 3000 });
             setEdificeStatus({ exists: false });
             setDisconnectModalOpen(false);
         } catch (error) {
-            toast.error("Failed to disconnect.", { duration: 3000 });
+            toast.error("Failed to disconnect from Edifice.", { duration: 3000 });
             console.error("Disconnect error:", error);
         } finally {
             setDisconnectLoading(false);

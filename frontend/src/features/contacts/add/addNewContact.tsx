@@ -123,6 +123,7 @@ function AddContact(): React.ReactElement {
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCitiesLoading, setIsCitiesLoading] = useState(false);
+  const [isStateLoading, setIsStateLoading] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
 
 
@@ -300,11 +301,14 @@ function AddContact(): React.ReactElement {
     }
     const fetchStates = async () => {
       try {
+        setIsStateLoading(true);
         const res = await getStatesByCountry(selectedCountryId);
         setAllStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
         // setCities([]); // Clear cities if country changes
       } catch (err) {
         console.error('Failed to load states:', err);
+      } finally {
+        setIsStateLoading(false);
       }
     };
     fetchStates();
@@ -494,7 +498,7 @@ function AddContact(): React.ReactElement {
     if (!error) return null
 
     return (
-      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute bottom-[-32px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
+      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute top-17 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
         <AlertCircle className="w-4 h-4" />
         <span>{error.message}</span>
       </div>
@@ -771,7 +775,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
 
-                <InputField
+                {/* <InputField
                   name="officeNo"
                   label="Office No *"
                   placeholder="Enter Office No"
@@ -780,6 +784,13 @@ function AddContact(): React.ReactElement {
                     required: { value: true, message: "Office number is required" },
                   }}
                   handleInputTrim={handleInputTrim}
+                /> */}
+
+                <PhoneInputField
+                  name="officeNo"
+                  label="Office No *"
+                  placeholder="Enter Office No"
+                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 />
 
                 <SelectField
@@ -808,6 +819,7 @@ function AddContact(): React.ReactElement {
                     form.setValue('state', val);
                     form.setValue('city', '');
                   }}
+                  loading={isStateLoading}
                 // disabled={!selectedCountryId || states.length === 0}
                 />
 
@@ -827,17 +839,17 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Zip Code"
                   // type="number"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     pattern: (value: unknown) => {
-                  //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                  //         return 'Zip code must be 5 digits.'
-                  //       }
-                  //       return true
-                  //     }
-                  //   }
-                  // }}
-                  handleInputTrim={handleInputTrim}
+                // rules={{
+                //   validate: {
+                //     pattern: (value: unknown) => {
+                //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                //         return 'Zip code must be 5 digits.'
+                //       }
+                //       return true
+                //     }
+                //   }
+                // }}
+                // handleInputTrim={handleInputTrim}
                 />
 
                 <SelectField
@@ -1040,7 +1052,13 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 />
 
-                <InputField
+                <PhoneInputField
+                  name="secondaryPhone"
+                  label="Cell Phone"
+                  placeholder="Enter Cell Phone"
+                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                />
+                {/* <InputField
                   name="secondaryPhone"
                   label="Cell Phone"
                   placeholder="Enter Cell Phone"
@@ -1058,7 +1076,7 @@ function AddContact(): React.ReactElement {
                     }
                   }}
                   handleInputTrim={handleInputTrim}
-                />
+                /> */}
               </div>
             </section>
 

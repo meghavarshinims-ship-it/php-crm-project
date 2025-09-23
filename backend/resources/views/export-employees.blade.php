@@ -1,17 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Employees PDF</title>
     <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 12px;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
-            font-family: sans-serif;
         }
         th, td {
             border: 1px solid #000;
             padding: 6px;
             text-align: left;
+            word-break: break-word;
         }
         th {
             background: #f0f0f0;
@@ -28,6 +33,7 @@
                 <th>Email</th>
                 <th>Job Title</th>
                 <th>City</th>
+                <th>Status</th>
             </tr>
         </thead>
         <tbody>
@@ -38,6 +44,7 @@
                     <td>{{ $employee['email'] }}</td>
                     <td>{{ $employee['job_title'] }}</td>
                     <td>{{ $employee['city'] }}</td>
+                    <td>{{ $employee['status'] }}</td>
                 </tr>
             @endforeach
         </tbody>

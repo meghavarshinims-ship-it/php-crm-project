@@ -105,7 +105,7 @@ export const InputField = ({
                   placeholder={placeholder}
                   {...field}
                   rows={1}
-                  maxLength={150}
+                  maxLength={300}
                   onChange={(e) => {
                     const value = handleInputTrim ? handleInputTrim(e.target.value) : e.target.value
                     field.onChange(value)
@@ -126,7 +126,6 @@ export const InputField = ({
                     const isPhone = [
                       "cellPhone",
                       "homePhone",
-                      "zipCode",
                       "realtorPhone",
                       "secondaryPhone",
                     ].includes(name)

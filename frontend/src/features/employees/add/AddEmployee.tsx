@@ -847,6 +847,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         { label: "Last Name", field: "last_name", required: true },
                         { label: "Work Email", field: "work_email", required: true },
                         { label: "Personal Email", field: "personal_email", required: true },
+                        { label: "Mobile Number", field: "mobile_no", required: true },
+                        { label: "Work Phone Number", field: "work_phone_no", required: true },
                     ].map(({ label, field, required }) => (
                         <div className="space-y-2" key={field}>
                             <Label>
@@ -952,7 +954,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 setSelectedStateId(val);
                                 setStateSearchTerm('');
                             }}
-                            disabled={!states.length}
+                        // disabled={!states.length}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select State" />
@@ -996,7 +998,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 handleChange("city", val);
                                 setCitySearchTerm('');
                             }}
-                            disabled={!cities.length}
+                        // disabled={!cities.length}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select City" />
