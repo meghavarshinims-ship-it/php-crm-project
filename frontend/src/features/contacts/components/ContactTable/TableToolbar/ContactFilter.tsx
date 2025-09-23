@@ -5,6 +5,7 @@ import { useContactStore } from '@/stores/contactStore'
 import { getContacts } from '@/api/contact'
 import { FormattedContact, RawContact } from '@/types/contact'
 import { transformContactData } from '../table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
@@ -60,12 +61,18 @@ export function FilterBlock() {
   return (
     <>
       {/* Filter Toggle Button */}
-      <Button variant="secondary" size="icon" onClick={() => setIsOpen(true)} className='bg-white border-[1.5px] border-gray-300 hover:bg-gray-300'>
-        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3 5.5H12M1 1H14M6 10H9" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="secondary" size="icon" onClick={() => setIsOpen(true)} className='bg-white border-[1.5px] border-gray-300 hover:bg-gray-300'>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 5.5H12M1 1H14M6 10H9" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Filters</p>
+        </TooltipContent>
+      </Tooltip>
 
       {/* Overlay */}
       {isOpen && (
@@ -153,7 +160,7 @@ export function FilterBlock() {
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
           <Button variant="outline" onClick={() => handleResetFilter(setAdvancedFilters)} className='h-[44px] w-[144px] text-sm'>Reset</Button>
-          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'  disabled={!checkAnyFieldFilled(advancedFilter)}>Apply</Button>
+          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>Apply</Button>
         </div>
       </div>
     </>

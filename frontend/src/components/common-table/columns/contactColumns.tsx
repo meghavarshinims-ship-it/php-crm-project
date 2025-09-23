@@ -64,6 +64,7 @@ export const getContactColumns = ({
           <div className="flex items-center gap-3 ml-2 w-[250px]">
             <Checkbox
               checked={!!selectedRows[contact.id]}
+              onClick={(e) => e.stopPropagation()}
               onCheckedChange={() => toggleRow(contact)}
               className='scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
             />
@@ -143,38 +144,38 @@ export const getContactColumns = ({
         )
       },
     },
-    {
-      accessorKey: 'Priority',
-      header: () => (<div className="font-bold text-black cursor-pointer flex items-center gap-1">Priority</div>),
-      cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
-      ),
-    },
-    {
-      accessorKey: 'assigned agent',
-      header: () => (
-        <div
-          className="font-bold text-black cursor-pointer"
-        >
-          <div className="flex items-center gap-1">
-            Assigned Agent
-          </div>
-        </div>
-      ),
-      cell: ({ row }) => {
-        const agent = row.original.agent
-        return (
-          <div className="flex items-center gap-2">
-            <Avatar className="w-5 h-5">
-              {/* <AvatarImage src={agent.avatar} /> */}
-              <AvatarImage src="" />
-              <AvatarFallback>{agent.name[0]}</AvatarFallback>
-            </Avatar>
-            <span className="text-sm">{agent.name}</span>
-          </div>
-        )
-      },
-    },
+    // {
+    //   accessorKey: 'Priority',
+    //   header: () => (<div className="font-bold text-black cursor-pointer flex items-center gap-1">Priority</div>),
+    //   cell: ({ row }) => (
+    //     <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
+    //   ),
+    // },
+    // {
+    //   accessorKey: 'assigned agent',
+    //   header: () => (
+    //     <div
+    //       className="font-bold text-black cursor-pointer"
+    //     >
+    //       <div className="flex items-center gap-1">
+    //         Assigned Agent
+    //       </div>
+    //     </div>
+    //   ),
+    //   cell: ({ row }) => {
+    //     const agent = row.original.agent
+    //     return (
+    //       <div className="flex items-center gap-2">
+    //         <Avatar className="w-5 h-5">
+    //           {/* <AvatarImage src={agent.avatar} /> */}
+    //           <AvatarImage src="" />
+    //           <AvatarFallback>{agent.name[0]}</AvatarFallback>
+    //         </Avatar>
+    //         <span className="text-sm">{agent.name}</span>
+    //       </div>
+    //     )
+    //   },
+    // },
     {
       accessorKey: 'date',
       header: ({ column }) => (
@@ -202,7 +203,7 @@ export const getContactColumns = ({
         return (
           <div className="relative flex items-center">
             <Popover>
-              <PopoverTrigger asChild>
+              <PopoverTrigger asChild onClick={(e)=> e.stopPropagation()}>
                 <Button size="icon" variant="ghost">
                   <MoreVertical className="w-4 h-4" />
                 </Button>
