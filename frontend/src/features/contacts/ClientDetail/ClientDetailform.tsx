@@ -641,7 +641,7 @@ const FormTextarea: React.FC<FormTextareaProps> = ({ control, name, label, place
             <FormItem>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
-                    <Textarea placeholder={placeholder} {...field} maxLength={50} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
+                    <Textarea placeholder={placeholder} {...field} maxLength={300} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
                 </FormControl>
             </FormItem>
         )}
