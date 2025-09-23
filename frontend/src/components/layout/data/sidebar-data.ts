@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
- // ManageHomeDesignIcon,
+  ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -78,6 +78,11 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ManageEmployeeIcon,
           },
           {
+            title: 'Home Design',
+            url: `/${identifier}/Home-design`,
+            icon: ManageEmployeeIcon,
+          },
+          {
             title: "Sites",
             url: `/${identifier}/Sites`,
             icon: SitesIcon,
@@ -118,11 +123,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_lot`,
           //   icon: ManageLotIcon,
           // },
-          // {
-          //   title: "Model Homes",
-          //   url: `/${identifier}/model-homes`,
-          //   icon: ManageHomeDesignIcon,
-          // },
+          {
+            title: "Model Homes",
+            url: `/${identifier}/model-homes`,
+            icon: ManageHomeDesignIcon,
+          },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
