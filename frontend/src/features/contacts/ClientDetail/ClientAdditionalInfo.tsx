@@ -21,7 +21,6 @@ import {
     Phone,
     Videotape,
     Download,
-    Play,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -57,6 +56,7 @@ import { useTwilioClient } from "@/hooks/useTwilioClient";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { getWhatsAppStatus } from "@/api/whatsapp";
 import { getTwilioDetails } from "@/api/twilio";
+import AudioPlayerPopup from "./dialogs/AudioPlayerPopup";
 
 
 
@@ -140,7 +140,8 @@ function CallCard({ number, type, date, duration, recording_url, onDelete }: Cal
                         <div className="flex items-center gap-2">
                             <Videotape className="w-4 h-4 text-red-300" />
                             <p className="text-md text-[#8E8E8E]">Recording</p>
-                            <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} />
+                            {/* <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} /> */}
+                            <AudioPlayerPopup recording_url={recording_url} />
                         </div>
                     </>
                 )}
@@ -2007,7 +2008,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
+                                className="items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
                             >
                                 <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
                                 <span className="hidden sm:inline">Filters</span>

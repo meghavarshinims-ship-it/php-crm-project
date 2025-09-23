@@ -11,18 +11,24 @@ import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog from './dialogs/ExportImportDialog'
-import { createTag, getContacts, getPriorities, /*getRealtors,*/ getTags } from '@/api/contact'
+import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from 'sonner';
 import { Search } from 'lucide-react'
 import { transformContactData } from './table'
 import { FormattedContact, RawContact } from '@/types/contact'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
-    const [priorities, setPriorities] = useState<{ label: string; value: number | string }[]>([])
+    // const [priorities, setPriorities] = useState<{ label: string; value: number | string }[]>([])
     const [tagsOption, setTagsOption] = useState<{ label: string; value: number | string }[]>([])
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
@@ -41,7 +47,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     //     name: string
     //     id: number
     // }
-    type Priority = string
+    // type Priority = string
 
     const changeStatusOptions = [
         { label: 'Protect', value: 'protect' },
@@ -83,15 +89,15 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     //         }
     //     })
     // }
-    const preparePrioritiesData = (data: Priority[]) => {
-        return data.map((priority: Priority) => {
-            const value = priority.split('-')[0] + ' - ' + priority.split('-')[1]
-            return {
-                label: value,
-                value: priority
-            }
-        })
-    }
+    // const preparePrioritiesData = (data: Priority[]) => {
+    //     return data.map((priority: Priority) => {
+    //         const value = priority.split('-')[0] + ' - ' + priority.split('-')[1]
+    //         return {
+    //             label: value,
+    //             value: priority
+    //         }
+    //     })
+    // }
 
     const prepareTagsOptionData = (data: { id: number, name: string }[]) => {
         return data.map((tag: { id: number, name: string }) => {
@@ -101,7 +107,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
             }
         })
     }
-    
+
     const handleSearchContact = async (value: any) => {
         const params = new URLSearchParams()
         params.append("first_name", value)
@@ -118,16 +124,16 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     useEffect(() => {
         const fetchDropdownData = async () => {
             // const realtors = await getRealtors()
-            const priorities = await getPriorities()
+            // const priorities = await getPriorities()
             const tags = await getTags()
             // if (realtors.length > 0) {
             //     const prepared = prepareRealtorData(realtors)
             //     setRealtors(prepared)
             // }
-            if (priorities.length > 0) {
-                const prepared = preparePrioritiesData(priorities)
-                setPriorities(prepared)
-            }
+            // if (priorities.length > 0) {
+            //     const prepared = preparePrioritiesData(priorities)
+            //     setPriorities(prepared)
+            // }
             if (tags.length > 0) {
                 const prepared = prepareTagsOptionData(tags)
                 setTagsOption(prepared)
@@ -179,15 +185,16 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                 {/* Left: Search + Filters */}
                 <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 
-                    <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                    {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
                     <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />
                     <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                     {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                     <Button
                         variant="ghost"
-                        className="text-sm text-black flex items-center gap-0"
+                        className={`${!clearAllFilters ? 'hidden': 'text-sm text-black flex items-center gap-0'}`}
                         onClick={() => { setClearAllFilters(true) }}
+                        disabled={!clearAllFilters}
                     >
                         <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
                         Clear Filter
@@ -213,47 +220,102 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                             />
                         </svg>
                     </Button> */}
-                    <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                    </Button>
-                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleAddTags} disabled={!selectedRows}>
-                        <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M10.948 4.64426L10.9437 4.64424M13.0934 1.39352L9.16605 1.09142C8.81786 1.06463 8.47535 1.19134 8.22841 1.43827L1.85038 7.81631C1.38321 8.28348 1.38321 9.04091 1.85038 9.50808L6.07981 13.7375C6.54698 14.2047 7.30441 14.2047 7.77158 13.7375L14.1496 7.35948C14.3966 7.11254 14.5233 6.77003 14.4965 6.42184L14.1944 2.49451C14.1491 1.90621 13.6817 1.43877 13.0934 1.39352Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
 
-                    </Button>
-                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleRemoveTags} disabled={!selectedRows}>
-                        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g clip-path="url(#clip0_1108_3024)">
-                                <path d="M13.948 7.64426L13.9437 7.64424M16.0934 4.39352L12.1661 4.09142C11.8179 4.06463 11.4753 4.19134 11.2284 4.43827L4.85038 10.8163C4.38321 11.2835 4.38321 12.0409 4.85038 12.5081L9.07981 16.7375C9.54698 17.2047 10.3044 17.2047 10.7716 16.7375L17.1496 10.3595C17.3966 10.1125 17.5233 9.77003 17.4965 9.42184L17.1944 5.49451C17.1491 4.90621 16.6817 4.43877 16.0934 4.39352Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                                <path d="M3 4.08789H6" stroke="#111322" stroke-linecap="round" />
-                            </g>
-                            <defs>
-                                <clipPath id="clip0_1108_3024">
-                                    <rect width="18" height="18" fill="white" transform="translate(0.5 0.0878906)" />
-                                </clipPath>
-                            </defs>
-                        </svg>
+                    <TooltipProvider>
+                        <div className="flex gap-2">
+                            {/* Add Contact */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
+                                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Add Contact</p>
+                                </TooltipContent>
+                            </Tooltip>
 
+                            {/* Add Tags */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleAddTags} disabled={!selectedRows}>
+                                        <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M10.948 4.64426L10.9437 4.64424M13.0934 1.39352L9.16605 1.09142C8.81786 1.06463 8.47535 1.19134 8.22841 1.43827L1.85038 7.81631C1.38321 8.28348 1.38321 9.04091 1.85038 9.50808L6.07981 13.7375C6.54698 14.2047 7.30441 14.2047 7.77158 13.7375L14.1496 7.35948C14.3966 7.11254 14.5233 6.77003 14.4965 6.42184L14.1944 2.49451C14.1491 1.90621 13.6817 1.43877 13.0934 1.39352Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Add Tags</p>
+                                </TooltipContent>
+                            </Tooltip>
 
-                    </Button>
-                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleDeleteContact} disabled={!selectedRows}>
-                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M1.22223 3.79412H12.7778M5.55556 11.4412V6.85294M8.44445 11.4412V6.85294M9.8889 14.5H4.11112C3.31337 14.5 2.66667 13.8153 2.66667 12.9706V4.55882C2.66667 4.13649 2.99002 3.79412 3.3889 3.79412H10.6111C11.01 3.79412 11.3333 4.13649 11.3333 4.55882V12.9706C11.3333 13.8153 10.6866 14.5 9.8889 14.5ZM5.55556 3.79412H8.44445C8.84332 3.79412 9.16667 3.45175 9.16667 3.02941V2.26471C9.16667 1.84237 8.84332 1.5 8.44445 1.5H5.55556C5.15669 1.5 4.83334 1.84237 4.83334 2.26471V3.02941C4.83334 3.45175 5.15669 3.79412 5.55556 3.79412Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                            {/* Remove Tags */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleRemoveTags} disabled={!selectedRows}>
+                                        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <g clip-path="url(#clip0_1108_3024)">
+                                                <path d="M13.948 7.64426L13.9437 7.64424M16.0934 4.39352L12.1661 4.09142C11.8179 4.06463 11.4753 4.19134 11.2284 4.43827L4.85038 10.8163C4.38321 11.2835 4.38321 12.0409 4.85038 12.5081L9.07981 16.7375C9.54698 17.2047 10.3044 17.2047 10.7716 16.7375L17.1496 10.3595C17.3966 10.1125 17.5233 9.77003 17.4965 9.42184L17.1944 5.49451C17.1491 4.90621 16.6817 4.43877 16.0934 4.39352Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                                <path d="M3 4.08789H6" stroke="#111322" stroke-linecap="round" />
+                                            </g>
+                                            <defs>
+                                                <clipPath id="clip0_1108_3024">
+                                                    <rect width="18" height="18" fill="white" transform="translate(0.5 0.0878906)" />
+                                                </clipPath>
+                                            </defs>
+                                        </svg>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Remove Tags</p>
+                                </TooltipContent>
+                            </Tooltip>
 
-                    </Button>
-                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("import")}>
-                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </Button>
-                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("export")}>
-                        <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                            {/* Delete Contact */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleDeleteContact} disabled={!selectedRows}>
+                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M1.22223 3.79412H12.7778M5.55556 11.4412V6.85294M8.44445 11.4412V6.85294M9.8889 14.5H4.11112C3.31337 14.5 2.66667 13.8153 2.66667 12.9706V4.55882C2.66667 4.13649 2.99002 3.79412 3.3889 3.79412H10.6111C11.01 3.79412 11.3333 4.13649 11.3333 4.55882V12.9706C11.3333 13.8153 10.6866 14.5 9.8889 14.5ZM5.55556 3.79412H8.44445C8.84332 3.79412 9.16667 3.45175 9.16667 3.02941V2.26471C9.16667 1.84237 8.84332 1.5 8.44445 1.5H5.55556C5.15669 1.5 4.83334 1.84237 4.83334 2.26471V3.02941C4.83334 3.45175 5.15669 3.79412 5.55556 3.79412Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
 
-                    </Button>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Delete Contact</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {/* Import */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("import")}>
+                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Import</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {/* Export */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("export")}>
+                                        <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Export</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
 
                     {/* <MultiSelect /> */}
 

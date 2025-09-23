@@ -18,7 +18,7 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { Check, CheckCheck, Download, Loader2, Mail, MessageSquareMore, PhoneIcon, Play, Search, Smile, Trash2, Videotape, X } from "lucide-react";
+import { Check, CheckCheck, Download, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, Videotape, X } from "lucide-react";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, /*makeCall ,*/ sendMessage, updateEmailLog } from "@/api/contact";
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
@@ -98,6 +98,7 @@ import { useTwilioClient } from "@/hooks/useTwilioClient";
 import { getWhatsAppStatus } from "@/api/whatsapp";
 import MediaPreview from "@/features/contacts/ClientDetail/dialogs/MediaPreview";
 import { getTwilioDetails } from "@/api/twilio";
+import AudioPlayerPopup from "@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -419,7 +420,7 @@ function CallCard({ number, type, date, duration, recording_url, onDelete }: Cal
                         <div className="flex items-center gap-2">
                             <Videotape className="w-4 h-4 text-red-300" />
                             <p className="text-md text-[#8E8E8E]">Recording</p>
-                            <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} />
+                             <AudioPlayerPopup recording_url={recording_url} />
                         </div>
                     </>
                 )}
@@ -1871,7 +1872,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                                 </p>
                                 <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                                     <div
-                                        className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:bg-[var(--crm-btnHover-color)] h-2 rounded-full transition-all"
+                                        className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] h-2 rounded-full transition-all"
                                         style={{ width: `${progress}%` }}
                                     />
                                 </div>
@@ -2706,7 +2707,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                         <Button className="w-[155px] h-[48px]" variant="outline">
                             Cancel
                         </Button>
-                        <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:bg-[var(--crm-btnHover-color)] text-white" type="submit" disabled={loading}>
+                        <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white" type="submit" disabled={loading}>
                             {loading ? "Updating..." : "Update"}
                         </Button>
                     </div>
