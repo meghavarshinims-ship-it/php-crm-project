@@ -24,7 +24,7 @@ steps:
  
 pipelines:                 
   branches:
-    development:
+    dev:
       - step: *build-test-sonarcloud       
         size : 2x
      
