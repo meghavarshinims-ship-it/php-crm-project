@@ -646,4 +646,64 @@ class GoogleDriveController extends Controller
 
         return response()->json(['error' => 'File not found'], 404);
     }
+
+    public function breadcrumbs(Request $request)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        $folderId = $request->input('folder_id', 'root');
+
+        try {
+            [$client, $drive] = $this->googleClientFromTenant();
+
+            $breadcrumbs = [];
+
+            // If root
+            if ($folderId === 'root') {
+                $breadcrumbs[] = [
+                    'id' => 'root',
+                    'name' => 'My Drive',
+                    'is_root' => true
+                ];
+                return response()->json($breadcrumbs);
+            }
+
+            $currentId = $folderId;
+            while ($currentId && $currentId !== 'root') {
+                $file = $drive->files->get($currentId, ['fields' => 'id, name, parents']);
+                $breadcrumbs[] = [
+                    'id' => $file->getId(),
+                    'name' => $file->getName(),
+                    'is_root' => false
+                ];
+
+                // Step to parent if exists
+                $parents = $file->getParents();
+                $currentId = $parents ? $parents[0] : null;
+            }
+
+            // Finally add root
+            $breadcrumbs[] = [
+                'id' => 'root',
+                'name' => 'My Drive',
+                'is_root' => true
+            ];
+
+            // Reverse to get root → child → current
+            $breadcrumbs = array_reverse($breadcrumbs);
+
+            return response()->json($breadcrumbs);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'google_token_invalid',
+                'message' => $e->getMessage(),
+                'action' => 'Please reconnect your Google Drive account.'
+            ], 401);
+        }
+    }
 }
