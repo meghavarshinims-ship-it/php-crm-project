@@ -10,1286 +10,975 @@
 
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
-import { Route as authSignIn2RouteImport } from './routes/(auth)/sign-in-2'
-import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
-import { Route as authOtpRouteImport } from './routes/(auth)/otp'
-import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
-import { Route as IdentifierClerkRouteRouteImport } from './routes/$identifier/clerk/route'
-import { Route as IdentifierAuthenticatedRouteRouteImport } from './routes/$identifier/_authenticated/route'
-import { Route as IdentifierAuthenticatedIndexRouteImport } from './routes/$identifier/_authenticated/index'
-import { Route as Identifiererrors503RouteImport } from './routes/$identifier/(errors)/503'
-import { Route as Identifiererrors500RouteImport } from './routes/$identifier/(errors)/500'
-import { Route as Identifiererrors404RouteImport } from './routes/$identifier/(errors)/404'
-import { Route as Identifiererrors403RouteImport } from './routes/$identifier/(errors)/403'
-import { Route as Identifiererrors401RouteImport } from './routes/$identifier/(errors)/401'
-import { Route as IdentifierauthSignUpRouteImport } from './routes/$identifier/(auth)/sign-up'
-import { Route as IdentifierauthSignIn2RouteImport } from './routes/$identifier/(auth)/sign-in-2'
-import { Route as IdentifierauthSignInRouteImport } from './routes/$identifier/(auth)/sign-in'
-import { Route as IdentifierauthOtpRouteImport } from './routes/$identifier/(auth)/otp'
-import { Route as IdentifierauthForgotPasswordRouteImport } from './routes/$identifier/(auth)/forgot-password'
-import { Route as IdentifierClerkAuthenticatedRouteRouteImport } from './routes/$identifier/clerk/_authenticated/route'
-import { Route as IdentifierClerkauthRouteRouteImport } from './routes/$identifier/clerk/(auth)/route'
-import { Route as IdentifierAuthenticatedSettingsRouteRouteImport } from './routes/$identifier/_authenticated/settings/route'
-import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexRouteImport } from './routes/$identifier/_authenticated/whatsApp-Business/index'
-import { Route as IdentifierAuthenticatedViewTemplateIndexRouteImport } from './routes/$identifier/_authenticated/view-template/index'
-import { Route as IdentifierAuthenticatedUsersIndexRouteImport } from './routes/$identifier/_authenticated/users/index'
-import { Route as IdentifierAuthenticatedTasksIndexRouteImport } from './routes/$identifier/_authenticated/tasks/index'
-import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexRouteImport } from './routes/$identifier/_authenticated/software-Integration/index'
-import { Route as IdentifierAuthenticatedSitesIndexRouteImport } from './routes/$identifier/_authenticated/sites/index'
-import { Route as IdentifierAuthenticatedSettingsIndexRouteImport } from './routes/$identifier/_authenticated/settings/index'
-import { Route as IdentifierAuthenticatedOpportunitiesIndexRouteImport } from './routes/$identifier/_authenticated/opportunities/index'
-import { Route as IdentifierAuthenticatedMyProfileIndexRouteImport } from './routes/$identifier/_authenticated/my-profile/index'
-import { Route as IdentifierAuthenticatedModelHomesIndexRouteImport } from './routes/$identifier/_authenticated/model-homes/index'
-import { Route as IdentifierAuthenticatedMediaStorageIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/index'
-import { Route as IdentifierAuthenticatedHelpCenterIndexRouteImport } from './routes/$identifier/_authenticated/help-center/index'
-import { Route as IdentifierAuthenticatedEmployeesIndexRouteImport } from './routes/$identifier/_authenticated/employees/index'
-import { Route as IdentifierAuthenticatedCreateTemplateIndexRouteImport } from './routes/$identifier/_authenticated/create-template/index'
-import { Route as IdentifierAuthenticatedContactsIndexRouteImport } from './routes/$identifier/_authenticated/contacts/index'
-import { Route as IdentifierAuthenticatedComingSoonIndexRouteImport } from './routes/$identifier/_authenticated/coming-soon/index'
-import { Route as IdentifierAuthenticatedChatsIndexRouteImport } from './routes/$identifier/_authenticated/chats/index'
-import { Route as IdentifierAuthenticatedCalendarIndexRouteImport } from './routes/$identifier/_authenticated/calendar/index'
-import { Route as IdentifierAuthenticatedAppsIndexRouteImport } from './routes/$identifier/_authenticated/apps/index'
-import { Route as IdentifierAuthenticatedCommunityCreationsIndexRouteImport } from './routes/$identifier/_authenticated/Community-Creations/index'
-import { Route as IdentifierAuthenticatedBusinessProfileIndexRouteImport } from './routes/$identifier/_authenticated/Business-Profile/index'
-import { Route as IdentifierClerkAuthenticatedUserManagementRouteImport } from './routes/$identifier/clerk/_authenticated/user-management'
-import { Route as IdentifierClerkauthSignUpRouteImport } from './routes/$identifier/clerk/(auth)/sign-up'
-import { Route as IdentifierClerkauthSignInRouteImport } from './routes/$identifier/clerk/(auth)/sign-in'
-import { Route as IdentifierAuthenticatedSettingsNotificationsRouteImport } from './routes/$identifier/_authenticated/settings/notifications'
-import { Route as IdentifierAuthenticatedSettingsDisplayRouteImport } from './routes/$identifier/_authenticated/settings/display'
-import { Route as IdentifierAuthenticatedSettingsAppearanceRouteImport } from './routes/$identifier/_authenticated/settings/appearance'
-import { Route as IdentifierAuthenticatedSettingsAccountRouteImport } from './routes/$identifier/_authenticated/settings/account'
-import { Route as IdentifierAuthenticatedContactsClientDetailRouteImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
-import { Route as IdentifierAuthenticatedContactsAddContactRouteImport } from './routes/$identifier/_authenticated/contacts/addContact'
-import { Route as IdentifierAuthenticatedModelHomesEditIndexRouteImport } from './routes/$identifier/_authenticated/model-homes/edit/index'
-import { Route as IdentifierAuthenticatedModelHomesAddIndexRouteImport } from './routes/$identifier/_authenticated/model-homes/add/index'
-import { Route as IdentifierAuthenticatedCalendarIdIndexRouteImport } from './routes/$identifier/_authenticated/calendar/$id/index'
-import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
-import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
-import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
-import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
-import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
-import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdRouteImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
-import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddRouteImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
-import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRouteImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
+// Import Routes
 
-const IdentifierRouteImport = createFileRoute('/$identifier')()
+import { Route as rootRoute } from './routes/__root'
+import { Route as IndexImport } from './routes/index'
+import { Route as authSignUpImport } from './routes/(auth)/sign-up'
+import { Route as authSignIn2Import } from './routes/(auth)/sign-in-2'
+import { Route as authSignInImport } from './routes/(auth)/sign-in'
+import { Route as authOtpImport } from './routes/(auth)/otp'
+import { Route as authForgotPasswordImport } from './routes/(auth)/forgot-password'
+import { Route as IdentifierClerkRouteImport } from './routes/$identifier/clerk/route'
+import { Route as IdentifierAuthenticatedRouteImport } from './routes/$identifier/_authenticated/route'
+import { Route as IdentifierAuthenticatedIndexImport } from './routes/$identifier/_authenticated/index'
+import { Route as Identifiererrors503Import } from './routes/$identifier/(errors)/503'
+import { Route as Identifiererrors500Import } from './routes/$identifier/(errors)/500'
+import { Route as Identifiererrors404Import } from './routes/$identifier/(errors)/404'
+import { Route as Identifiererrors403Import } from './routes/$identifier/(errors)/403'
+import { Route as Identifiererrors401Import } from './routes/$identifier/(errors)/401'
+import { Route as IdentifierauthSignUpImport } from './routes/$identifier/(auth)/sign-up'
+import { Route as IdentifierauthSignIn2Import } from './routes/$identifier/(auth)/sign-in-2'
+import { Route as IdentifierauthSignInImport } from './routes/$identifier/(auth)/sign-in'
+import { Route as IdentifierauthOtpImport } from './routes/$identifier/(auth)/otp'
+import { Route as IdentifierauthForgotPasswordImport } from './routes/$identifier/(auth)/forgot-password'
+import { Route as IdentifierClerkAuthenticatedRouteImport } from './routes/$identifier/clerk/_authenticated/route'
+import { Route as IdentifierClerkauthRouteImport } from './routes/$identifier/clerk/(auth)/route'
+import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$identifier/_authenticated/settings/route'
+import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexImport } from './routes/$identifier/_authenticated/whatsApp-Business/index'
+import { Route as IdentifierAuthenticatedViewTemplateIndexImport } from './routes/$identifier/_authenticated/view-template/index'
+import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
+import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
+import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
+import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
+import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
+import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
+import { Route as IdentifierAuthenticatedModelHomesIndexImport } from './routes/$identifier/_authenticated/model-homes/index'
+import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
+import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
+import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
+import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './routes/$identifier/_authenticated/create-template/index'
+import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
+import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
+import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
+import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
+import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
+import { Route as IdentifierAuthenticatedHomeDesignIndexImport } from './routes/$identifier/_authenticated/Home-Design/index'
+import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
+import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
+import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
+import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
+import { Route as IdentifierClerkauthSignInImport } from './routes/$identifier/clerk/(auth)/sign-in'
+import { Route as IdentifierAuthenticatedSettingsNotificationsImport } from './routes/$identifier/_authenticated/settings/notifications'
+import { Route as IdentifierAuthenticatedSettingsDisplayImport } from './routes/$identifier/_authenticated/settings/display'
+import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './routes/$identifier/_authenticated/settings/appearance'
+import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
+import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
+import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
+import { Route as IdentifierAuthenticatedModelHomesEditIndexImport } from './routes/$identifier/_authenticated/model-homes/edit/index'
+import { Route as IdentifierAuthenticatedModelHomesAddIndexImport } from './routes/$identifier/_authenticated/model-homes/add/index'
+import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
+import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
+import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
+import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
+import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
+import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
+import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
+import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
+import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
 
-const IdentifierRoute = IdentifierRouteImport.update({
+// Create Virtual Routes
+
+const IdentifierImport = createFileRoute('/$identifier')()
+
+// Create/Update Routes
+
+const IdentifierRoute = IdentifierImport.update({
   id: '/$identifier',
   path: '/$identifier',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+
+const IndexRoute = IndexImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const authSignUpRoute = authSignUpRouteImport.update({
+
+const authSignUpRoute = authSignUpImport.update({
   id: '/(auth)/sign-up',
   path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const authSignIn2Route = authSignIn2RouteImport.update({
+
+const authSignIn2Route = authSignIn2Import.update({
   id: '/(auth)/sign-in-2',
   path: '/sign-in-2',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const authSignInRoute = authSignInRouteImport.update({
+
+const authSignInRoute = authSignInImport.update({
   id: '/(auth)/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const authOtpRoute = authOtpRouteImport.update({
+
+const authOtpRoute = authOtpImport.update({
   id: '/(auth)/otp',
   path: '/otp',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
+
+const authForgotPasswordRoute = authForgotPasswordImport.update({
   id: '/(auth)/forgot-password',
   path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const IdentifierClerkRouteRoute = IdentifierClerkRouteRouteImport.update({
+
+const IdentifierClerkRouteRoute = IdentifierClerkRouteImport.update({
   id: '/clerk',
   path: '/clerk',
   getParentRoute: () => IdentifierRoute,
 } as any)
+
 const IdentifierAuthenticatedRouteRoute =
-  IdentifierAuthenticatedRouteRouteImport.update({
+  IdentifierAuthenticatedRouteImport.update({
     id: '/_authenticated',
     getParentRoute: () => IdentifierRoute,
   } as any)
+
 const IdentifierAuthenticatedIndexRoute =
-  IdentifierAuthenticatedIndexRouteImport.update({
+  IdentifierAuthenticatedIndexImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
-const Identifiererrors503Route = Identifiererrors503RouteImport.update({
+
+const Identifiererrors503Route = Identifiererrors503Import.update({
   id: '/(errors)/503',
   path: '/503',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const Identifiererrors500Route = Identifiererrors500RouteImport.update({
+
+const Identifiererrors500Route = Identifiererrors500Import.update({
   id: '/(errors)/500',
   path: '/500',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const Identifiererrors404Route = Identifiererrors404RouteImport.update({
+
+const Identifiererrors404Route = Identifiererrors404Import.update({
   id: '/(errors)/404',
   path: '/404',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const Identifiererrors403Route = Identifiererrors403RouteImport.update({
+
+const Identifiererrors403Route = Identifiererrors403Import.update({
   id: '/(errors)/403',
   path: '/403',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const Identifiererrors401Route = Identifiererrors401RouteImport.update({
+
+const Identifiererrors401Route = Identifiererrors401Import.update({
   id: '/(errors)/401',
   path: '/401',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const IdentifierauthSignUpRoute = IdentifierauthSignUpRouteImport.update({
+
+const IdentifierauthSignUpRoute = IdentifierauthSignUpImport.update({
   id: '/(auth)/sign-up',
   path: '/sign-up',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const IdentifierauthSignIn2Route = IdentifierauthSignIn2RouteImport.update({
+
+const IdentifierauthSignIn2Route = IdentifierauthSignIn2Import.update({
   id: '/(auth)/sign-in-2',
   path: '/sign-in-2',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const IdentifierauthSignInRoute = IdentifierauthSignInRouteImport.update({
+
+const IdentifierauthSignInRoute = IdentifierauthSignInImport.update({
   id: '/(auth)/sign-in',
   path: '/sign-in',
   getParentRoute: () => IdentifierRoute,
 } as any)
-const IdentifierauthOtpRoute = IdentifierauthOtpRouteImport.update({
+
+const IdentifierauthOtpRoute = IdentifierauthOtpImport.update({
   id: '/(auth)/otp',
   path: '/otp',
   getParentRoute: () => IdentifierRoute,
 } as any)
+
 const IdentifierauthForgotPasswordRoute =
-  IdentifierauthForgotPasswordRouteImport.update({
+  IdentifierauthForgotPasswordImport.update({
     id: '/(auth)/forgot-password',
     path: '/forgot-password',
     getParentRoute: () => IdentifierRoute,
   } as any)
+
 const IdentifierClerkAuthenticatedRouteRoute =
-  IdentifierClerkAuthenticatedRouteRouteImport.update({
+  IdentifierClerkAuthenticatedRouteImport.update({
     id: '/_authenticated',
     getParentRoute: () => IdentifierClerkRouteRoute,
   } as any)
-const IdentifierClerkauthRouteRoute =
-  IdentifierClerkauthRouteRouteImport.update({
-    id: '/(auth)',
-    getParentRoute: () => IdentifierClerkRouteRoute,
-  } as any)
+
+const IdentifierClerkauthRouteRoute = IdentifierClerkauthRouteImport.update({
+  id: '/(auth)',
+  getParentRoute: () => IdentifierClerkRouteRoute,
+} as any)
+
 const IdentifierAuthenticatedSettingsRouteRoute =
-  IdentifierAuthenticatedSettingsRouteRouteImport.update({
+  IdentifierAuthenticatedSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedWhatsAppBusinessIndexRoute =
-  IdentifierAuthenticatedWhatsAppBusinessIndexRouteImport.update({
+  IdentifierAuthenticatedWhatsAppBusinessIndexImport.update({
     id: '/whatsApp-Business/',
     path: '/whatsApp-Business/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedViewTemplateIndexRoute =
-  IdentifierAuthenticatedViewTemplateIndexRouteImport.update({
+  IdentifierAuthenticatedViewTemplateIndexImport.update({
     id: '/view-template/',
     path: '/view-template/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedUsersIndexRoute =
-  IdentifierAuthenticatedUsersIndexRouteImport.update({
+  IdentifierAuthenticatedUsersIndexImport.update({
     id: '/users/',
     path: '/users/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedTasksIndexRoute =
-  IdentifierAuthenticatedTasksIndexRouteImport.update({
+  IdentifierAuthenticatedTasksIndexImport.update({
     id: '/tasks/',
     path: '/tasks/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSoftwareIntegrationIndexRoute =
-  IdentifierAuthenticatedSoftwareIntegrationIndexRouteImport.update({
+  IdentifierAuthenticatedSoftwareIntegrationIndexImport.update({
     id: '/software-Integration/',
     path: '/software-Integration/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSitesIndexRoute =
-  IdentifierAuthenticatedSitesIndexRouteImport.update({
+  IdentifierAuthenticatedSitesIndexImport.update({
     id: '/sites/',
     path: '/sites/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSettingsIndexRoute =
-  IdentifierAuthenticatedSettingsIndexRouteImport.update({
+  IdentifierAuthenticatedSettingsIndexImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedOpportunitiesIndexRoute =
-  IdentifierAuthenticatedOpportunitiesIndexRouteImport.update({
+  IdentifierAuthenticatedOpportunitiesIndexImport.update({
     id: '/opportunities/',
     path: '/opportunities/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedMyProfileIndexRoute =
-  IdentifierAuthenticatedMyProfileIndexRouteImport.update({
+  IdentifierAuthenticatedMyProfileIndexImport.update({
     id: '/my-profile/',
     path: '/my-profile/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedModelHomesIndexRoute =
-  IdentifierAuthenticatedModelHomesIndexRouteImport.update({
+  IdentifierAuthenticatedModelHomesIndexImport.update({
     id: '/model-homes/',
     path: '/model-homes/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedMediaStorageIndexRoute =
-  IdentifierAuthenticatedMediaStorageIndexRouteImport.update({
+  IdentifierAuthenticatedMediaStorageIndexImport.update({
     id: '/media-storage/',
     path: '/media-storage/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedHelpCenterIndexRoute =
-  IdentifierAuthenticatedHelpCenterIndexRouteImport.update({
+  IdentifierAuthenticatedHelpCenterIndexImport.update({
     id: '/help-center/',
     path: '/help-center/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedEmployeesIndexRoute =
-  IdentifierAuthenticatedEmployeesIndexRouteImport.update({
+  IdentifierAuthenticatedEmployeesIndexImport.update({
     id: '/employees/',
     path: '/employees/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedCreateTemplateIndexRoute =
-  IdentifierAuthenticatedCreateTemplateIndexRouteImport.update({
+  IdentifierAuthenticatedCreateTemplateIndexImport.update({
     id: '/create-template/',
     path: '/create-template/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedContactsIndexRoute =
-  IdentifierAuthenticatedContactsIndexRouteImport.update({
+  IdentifierAuthenticatedContactsIndexImport.update({
     id: '/contacts/',
     path: '/contacts/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedComingSoonIndexRoute =
-  IdentifierAuthenticatedComingSoonIndexRouteImport.update({
+  IdentifierAuthenticatedComingSoonIndexImport.update({
     id: '/coming-soon/',
     path: '/coming-soon/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedChatsIndexRoute =
-  IdentifierAuthenticatedChatsIndexRouteImport.update({
+  IdentifierAuthenticatedChatsIndexImport.update({
     id: '/chats/',
     path: '/chats/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedCalendarIndexRoute =
-  IdentifierAuthenticatedCalendarIndexRouteImport.update({
+  IdentifierAuthenticatedCalendarIndexImport.update({
     id: '/calendar/',
     path: '/calendar/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedAppsIndexRoute =
-  IdentifierAuthenticatedAppsIndexRouteImport.update({
+  IdentifierAuthenticatedAppsIndexImport.update({
     id: '/apps/',
     path: '/apps/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
+const IdentifierAuthenticatedHomeDesignIndexRoute =
+  IdentifierAuthenticatedHomeDesignIndexImport.update({
+    id: '/Home-Design/',
+    path: '/Home-Design/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedCommunityCreationsIndexRoute =
-  IdentifierAuthenticatedCommunityCreationsIndexRouteImport.update({
+  IdentifierAuthenticatedCommunityCreationsIndexImport.update({
     id: '/Community-Creations/',
     path: '/Community-Creations/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedBusinessProfileIndexRoute =
-  IdentifierAuthenticatedBusinessProfileIndexRouteImport.update({
+  IdentifierAuthenticatedBusinessProfileIndexImport.update({
     id: '/Business-Profile/',
     path: '/Business-Profile/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierClerkAuthenticatedUserManagementRoute =
-  IdentifierClerkAuthenticatedUserManagementRouteImport.update({
+  IdentifierClerkAuthenticatedUserManagementImport.update({
     id: '/user-management',
     path: '/user-management',
     getParentRoute: () => IdentifierClerkAuthenticatedRouteRoute,
   } as any)
-const IdentifierClerkauthSignUpRoute =
-  IdentifierClerkauthSignUpRouteImport.update({
-    id: '/sign-up',
-    path: '/sign-up',
-    getParentRoute: () => IdentifierClerkauthRouteRoute,
-  } as any)
-const IdentifierClerkauthSignInRoute =
-  IdentifierClerkauthSignInRouteImport.update({
-    id: '/sign-in',
-    path: '/sign-in',
-    getParentRoute: () => IdentifierClerkauthRouteRoute,
-  } as any)
+
+const IdentifierClerkauthSignUpRoute = IdentifierClerkauthSignUpImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => IdentifierClerkauthRouteRoute,
+} as any)
+
+const IdentifierClerkauthSignInRoute = IdentifierClerkauthSignInImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => IdentifierClerkauthRouteRoute,
+} as any)
+
 const IdentifierAuthenticatedSettingsNotificationsRoute =
-  IdentifierAuthenticatedSettingsNotificationsRouteImport.update({
+  IdentifierAuthenticatedSettingsNotificationsImport.update({
     id: '/notifications',
     path: '/notifications',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSettingsDisplayRoute =
-  IdentifierAuthenticatedSettingsDisplayRouteImport.update({
+  IdentifierAuthenticatedSettingsDisplayImport.update({
     id: '/display',
     path: '/display',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSettingsAppearanceRoute =
-  IdentifierAuthenticatedSettingsAppearanceRouteImport.update({
+  IdentifierAuthenticatedSettingsAppearanceImport.update({
     id: '/appearance',
     path: '/appearance',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedSettingsAccountRoute =
-  IdentifierAuthenticatedSettingsAccountRouteImport.update({
+  IdentifierAuthenticatedSettingsAccountImport.update({
     id: '/account',
     path: '/account',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedContactsClientDetailRoute =
-  IdentifierAuthenticatedContactsClientDetailRouteImport.update({
+  IdentifierAuthenticatedContactsClientDetailImport.update({
     id: '/contacts/clientDetail',
     path: '/contacts/clientDetail',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedContactsAddContactRoute =
-  IdentifierAuthenticatedContactsAddContactRouteImport.update({
+  IdentifierAuthenticatedContactsAddContactImport.update({
     id: '/contacts/addContact',
     path: '/contacts/addContact',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedModelHomesEditIndexRoute =
-  IdentifierAuthenticatedModelHomesEditIndexRouteImport.update({
+  IdentifierAuthenticatedModelHomesEditIndexImport.update({
     id: '/model-homes/edit/',
     path: '/model-homes/edit/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedModelHomesAddIndexRoute =
-  IdentifierAuthenticatedModelHomesAddIndexRouteImport.update({
+  IdentifierAuthenticatedModelHomesAddIndexImport.update({
     id: '/model-homes/add/',
     path: '/model-homes/add/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedCalendarIdIndexRoute =
-  IdentifierAuthenticatedCalendarIdIndexRouteImport.update({
+  IdentifierAuthenticatedCalendarIdIndexImport.update({
     id: '/calendar/$id/',
     path: '/calendar/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute =
-  IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport.update({
+  IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport.update({
     id: '/view-template/view/$templateViewId',
     path: '/view-template/view/$templateViewId',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedOpportunitiesEditPipelineRoute =
-  IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport.update({
+  IdentifierAuthenticatedOpportunitiesEditPipelineImport.update({
     id: '/opportunities/edit/pipeline',
     path: '/opportunities/edit/pipeline',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedOpportunitiesEditOpportunityRoute =
-  IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport.update({
+  IdentifierAuthenticatedOpportunitiesEditOpportunityImport.update({
     id: '/opportunities/edit/opportunity',
     path: '/opportunities/edit/opportunity',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedOpportunitiesAddPipelineRoute =
-  IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport.update({
+  IdentifierAuthenticatedOpportunitiesAddPipelineImport.update({
     id: '/opportunities/add/pipeline',
     path: '/opportunities/add/pipeline',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedOpportunitiesAddOpportunityRoute =
-  IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport.update({
+  IdentifierAuthenticatedOpportunitiesAddOpportunityImport.update({
     id: '/opportunities/add/opportunity',
     path: '/opportunities/add/opportunity',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedEmployeesEditEmployeeIdRoute =
-  IdentifierAuthenticatedEmployeesEditEmployeeIdRouteImport.update({
+  IdentifierAuthenticatedEmployeesEditEmployeeIdImport.update({
     id: '/employees/edit/$employeeId',
     path: '/employees/edit/$employeeId',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedEmployeesAddemployeeAddRoute =
-  IdentifierAuthenticatedEmployeesAddemployeeAddRouteImport.update({
+  IdentifierAuthenticatedEmployeesAddemployeeAddImport.update({
     id: '/employees/Addemployee/add',
     path: '/employees/Addemployee/add',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+
 const IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute =
-  IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRouteImport.update({
+  IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport.update({
     id: '/create-template/edit/$templateEditId',
     path: '/create-template/edit/$templateEditId',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/$identifier': typeof IdentifierAuthenticatedRouteRouteWithChildren
-  '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
-  '/forgot-password': typeof authForgotPasswordRoute
-  '/otp': typeof authOtpRoute
-  '/sign-in': typeof authSignInRoute
-  '/sign-in-2': typeof authSignIn2Route
-  '/sign-up': typeof authSignUpRoute
-  '/$identifier/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
-  '/$identifier/clerk/': typeof IdentifierClerkauthRouteRouteWithChildren
-  '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
-  '/$identifier/otp': typeof IdentifierauthOtpRoute
-  '/$identifier/sign-in': typeof IdentifierauthSignInRoute
-  '/$identifier/sign-in-2': typeof IdentifierauthSignIn2Route
-  '/$identifier/sign-up': typeof IdentifierauthSignUpRoute
-  '/$identifier/401': typeof Identifiererrors401Route
-  '/$identifier/403': typeof Identifiererrors403Route
-  '/$identifier/404': typeof Identifiererrors404Route
-  '/$identifier/500': typeof Identifiererrors500Route
-  '/$identifier/503': typeof Identifiererrors503Route
-  '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
-  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
-  '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
-  '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
-  '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
-  '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
-  '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
-  '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
-  '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
-  '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
-  '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
-  '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
-  '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
-  '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
-  '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
-  '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
-  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
-  '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
-  '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
-  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
-  '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
-  '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
-  '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
-  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
-  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
-  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
-  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
-}
-export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/$identifier': typeof IdentifierAuthenticatedIndexRoute
-  '/forgot-password': typeof authForgotPasswordRoute
-  '/otp': typeof authOtpRoute
-  '/sign-in': typeof authSignInRoute
-  '/sign-in-2': typeof authSignIn2Route
-  '/sign-up': typeof authSignUpRoute
-  '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
-  '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
-  '/$identifier/otp': typeof IdentifierauthOtpRoute
-  '/$identifier/sign-in': typeof IdentifierauthSignInRoute
-  '/$identifier/sign-in-2': typeof IdentifierauthSignIn2Route
-  '/$identifier/sign-up': typeof IdentifierauthSignUpRoute
-  '/$identifier/401': typeof Identifiererrors401Route
-  '/$identifier/403': typeof Identifiererrors403Route
-  '/$identifier/404': typeof Identifiererrors404Route
-  '/$identifier/500': typeof Identifiererrors500Route
-  '/$identifier/503': typeof Identifiererrors503Route
-  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
-  '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
-  '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
-  '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
-  '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
-  '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
-  '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
-  '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
-  '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
-  '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
-  '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
-  '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
-  '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
-  '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
-  '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
-  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
-  '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
-  '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
-  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
-  '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
-  '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
-  '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
-  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
-  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
-  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
-  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
-}
-export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/$identifier': typeof IdentifierRouteWithChildren
-  '/$identifier/_authenticated': typeof IdentifierAuthenticatedRouteRouteWithChildren
-  '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
-  '/(auth)/forgot-password': typeof authForgotPasswordRoute
-  '/(auth)/otp': typeof authOtpRoute
-  '/(auth)/sign-in': typeof authSignInRoute
-  '/(auth)/sign-in-2': typeof authSignIn2Route
-  '/(auth)/sign-up': typeof authSignUpRoute
-  '/$identifier/_authenticated/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
-  '/$identifier/clerk/(auth)': typeof IdentifierClerkauthRouteRouteWithChildren
-  '/$identifier/clerk/_authenticated': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
-  '/$identifier/(auth)/forgot-password': typeof IdentifierauthForgotPasswordRoute
-  '/$identifier/(auth)/otp': typeof IdentifierauthOtpRoute
-  '/$identifier/(auth)/sign-in': typeof IdentifierauthSignInRoute
-  '/$identifier/(auth)/sign-in-2': typeof IdentifierauthSignIn2Route
-  '/$identifier/(auth)/sign-up': typeof IdentifierauthSignUpRoute
-  '/$identifier/(errors)/401': typeof Identifiererrors401Route
-  '/$identifier/(errors)/403': typeof Identifiererrors403Route
-  '/$identifier/(errors)/404': typeof Identifiererrors404Route
-  '/$identifier/(errors)/500': typeof Identifiererrors500Route
-  '/$identifier/(errors)/503': typeof Identifiererrors503Route
-  '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
-  '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
-  '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
-  '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
-  '/$identifier/_authenticated/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
-  '/$identifier/_authenticated/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
-  '/$identifier/clerk/(auth)/sign-in': typeof IdentifierClerkauthSignInRoute
-  '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
-  '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
-  '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
-  '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
-  '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
-  '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
-  '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
-  '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
-  '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
-  '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
-  '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
-  '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
-  '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
-  '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
-  '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
-  '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
-  '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
-  '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
-  '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
-  '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
-  '/$identifier/_authenticated/model-homes/add/': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
-  '/$identifier/_authenticated/model-homes/edit/': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
-}
-export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/$identifier'
-    | '/$identifier/clerk'
-    | '/forgot-password'
-    | '/otp'
-    | '/sign-in'
-    | '/sign-in-2'
-    | '/sign-up'
-    | '/$identifier/settings'
-    | '/$identifier/clerk/'
-    | '/$identifier/forgot-password'
-    | '/$identifier/otp'
-    | '/$identifier/sign-in'
-    | '/$identifier/sign-in-2'
-    | '/$identifier/sign-up'
-    | '/$identifier/401'
-    | '/$identifier/403'
-    | '/$identifier/404'
-    | '/$identifier/500'
-    | '/$identifier/503'
-    | '/$identifier/'
-    | '/$identifier/contacts/addContact'
-    | '/$identifier/contacts/clientDetail'
-    | '/$identifier/settings/account'
-    | '/$identifier/settings/appearance'
-    | '/$identifier/settings/display'
-    | '/$identifier/settings/notifications'
-    | '/$identifier/clerk/sign-in'
-    | '/$identifier/clerk/sign-up'
-    | '/$identifier/clerk/user-management'
-    | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
-    | '/$identifier/apps'
-    | '/$identifier/calendar'
-    | '/$identifier/chats'
-    | '/$identifier/coming-soon'
-    | '/$identifier/contacts'
-    | '/$identifier/create-template'
-    | '/$identifier/employees'
-    | '/$identifier/help-center'
-    | '/$identifier/media-storage'
-    | '/$identifier/model-homes'
-    | '/$identifier/my-profile'
-    | '/$identifier/opportunities'
-    | '/$identifier/settings/'
-    | '/$identifier/sites'
-    | '/$identifier/software-Integration'
-    | '/$identifier/tasks'
-    | '/$identifier/users'
-    | '/$identifier/view-template'
-    | '/$identifier/whatsApp-Business'
-    | '/$identifier/create-template/edit/$templateEditId'
-    | '/$identifier/employees/Addemployee/add'
-    | '/$identifier/employees/edit/$employeeId'
-    | '/$identifier/opportunities/add/opportunity'
-    | '/$identifier/opportunities/add/pipeline'
-    | '/$identifier/opportunities/edit/opportunity'
-    | '/$identifier/opportunities/edit/pipeline'
-    | '/$identifier/view-template/view/$templateViewId'
-    | '/$identifier/calendar/$id'
-    | '/$identifier/model-homes/add'
-    | '/$identifier/model-homes/edit'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/$identifier'
-    | '/forgot-password'
-    | '/otp'
-    | '/sign-in'
-    | '/sign-in-2'
-    | '/sign-up'
-    | '/$identifier/clerk'
-    | '/$identifier/forgot-password'
-    | '/$identifier/otp'
-    | '/$identifier/sign-in'
-    | '/$identifier/sign-in-2'
-    | '/$identifier/sign-up'
-    | '/$identifier/401'
-    | '/$identifier/403'
-    | '/$identifier/404'
-    | '/$identifier/500'
-    | '/$identifier/503'
-    | '/$identifier/contacts/addContact'
-    | '/$identifier/contacts/clientDetail'
-    | '/$identifier/settings/account'
-    | '/$identifier/settings/appearance'
-    | '/$identifier/settings/display'
-    | '/$identifier/settings/notifications'
-    | '/$identifier/clerk/sign-in'
-    | '/$identifier/clerk/sign-up'
-    | '/$identifier/clerk/user-management'
-    | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
-    | '/$identifier/apps'
-    | '/$identifier/calendar'
-    | '/$identifier/chats'
-    | '/$identifier/coming-soon'
-    | '/$identifier/contacts'
-    | '/$identifier/create-template'
-    | '/$identifier/employees'
-    | '/$identifier/help-center'
-    | '/$identifier/media-storage'
-    | '/$identifier/model-homes'
-    | '/$identifier/my-profile'
-    | '/$identifier/opportunities'
-    | '/$identifier/settings'
-    | '/$identifier/sites'
-    | '/$identifier/software-Integration'
-    | '/$identifier/tasks'
-    | '/$identifier/users'
-    | '/$identifier/view-template'
-    | '/$identifier/whatsApp-Business'
-    | '/$identifier/create-template/edit/$templateEditId'
-    | '/$identifier/employees/Addemployee/add'
-    | '/$identifier/employees/edit/$employeeId'
-    | '/$identifier/opportunities/add/opportunity'
-    | '/$identifier/opportunities/add/pipeline'
-    | '/$identifier/opportunities/edit/opportunity'
-    | '/$identifier/opportunities/edit/pipeline'
-    | '/$identifier/view-template/view/$templateViewId'
-    | '/$identifier/calendar/$id'
-    | '/$identifier/model-homes/add'
-    | '/$identifier/model-homes/edit'
-  id:
-    | '__root__'
-    | '/'
-    | '/$identifier'
-    | '/$identifier/_authenticated'
-    | '/$identifier/clerk'
-    | '/(auth)/forgot-password'
-    | '/(auth)/otp'
-    | '/(auth)/sign-in'
-    | '/(auth)/sign-in-2'
-    | '/(auth)/sign-up'
-    | '/$identifier/_authenticated/settings'
-    | '/$identifier/clerk/(auth)'
-    | '/$identifier/clerk/_authenticated'
-    | '/$identifier/(auth)/forgot-password'
-    | '/$identifier/(auth)/otp'
-    | '/$identifier/(auth)/sign-in'
-    | '/$identifier/(auth)/sign-in-2'
-    | '/$identifier/(auth)/sign-up'
-    | '/$identifier/(errors)/401'
-    | '/$identifier/(errors)/403'
-    | '/$identifier/(errors)/404'
-    | '/$identifier/(errors)/500'
-    | '/$identifier/(errors)/503'
-    | '/$identifier/_authenticated/'
-    | '/$identifier/_authenticated/contacts/addContact'
-    | '/$identifier/_authenticated/contacts/clientDetail'
-    | '/$identifier/_authenticated/settings/account'
-    | '/$identifier/_authenticated/settings/appearance'
-    | '/$identifier/_authenticated/settings/display'
-    | '/$identifier/_authenticated/settings/notifications'
-    | '/$identifier/clerk/(auth)/sign-in'
-    | '/$identifier/clerk/(auth)/sign-up'
-    | '/$identifier/clerk/_authenticated/user-management'
-    | '/$identifier/_authenticated/Business-Profile/'
-    | '/$identifier/_authenticated/Community-Creations/'
-    | '/$identifier/_authenticated/apps/'
-    | '/$identifier/_authenticated/calendar/'
-    | '/$identifier/_authenticated/chats/'
-    | '/$identifier/_authenticated/coming-soon/'
-    | '/$identifier/_authenticated/contacts/'
-    | '/$identifier/_authenticated/create-template/'
-    | '/$identifier/_authenticated/employees/'
-    | '/$identifier/_authenticated/help-center/'
-    | '/$identifier/_authenticated/media-storage/'
-    | '/$identifier/_authenticated/model-homes/'
-    | '/$identifier/_authenticated/my-profile/'
-    | '/$identifier/_authenticated/opportunities/'
-    | '/$identifier/_authenticated/settings/'
-    | '/$identifier/_authenticated/sites/'
-    | '/$identifier/_authenticated/software-Integration/'
-    | '/$identifier/_authenticated/tasks/'
-    | '/$identifier/_authenticated/users/'
-    | '/$identifier/_authenticated/view-template/'
-    | '/$identifier/_authenticated/whatsApp-Business/'
-    | '/$identifier/_authenticated/create-template/edit/$templateEditId'
-    | '/$identifier/_authenticated/employees/Addemployee/add'
-    | '/$identifier/_authenticated/employees/edit/$employeeId'
-    | '/$identifier/_authenticated/opportunities/add/opportunity'
-    | '/$identifier/_authenticated/opportunities/add/pipeline'
-    | '/$identifier/_authenticated/opportunities/edit/opportunity'
-    | '/$identifier/_authenticated/opportunities/edit/pipeline'
-    | '/$identifier/_authenticated/view-template/view/$templateViewId'
-    | '/$identifier/_authenticated/calendar/$id/'
-    | '/$identifier/_authenticated/model-homes/add/'
-    | '/$identifier/_authenticated/model-homes/edit/'
-  fileRoutesById: FileRoutesById
-}
-export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  IdentifierRoute: typeof IdentifierRouteWithChildren
-  authForgotPasswordRoute: typeof authForgotPasswordRoute
-  authOtpRoute: typeof authOtpRoute
-  authSignInRoute: typeof authSignInRoute
-  authSignIn2Route: typeof authSignIn2Route
-  authSignUpRoute: typeof authSignUpRoute
-}
+// Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/$identifier': {
-      id: '/$identifier'
-      path: '/$identifier'
-      fullPath: '/$identifier'
-      preLoaderRoute: typeof IdentifierRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
     }
-    '/(auth)/sign-up': {
-      id: '/(auth)/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof authSignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(auth)/sign-in-2': {
-      id: '/(auth)/sign-in-2'
-      path: '/sign-in-2'
-      fullPath: '/sign-in-2'
-      preLoaderRoute: typeof authSignIn2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(auth)/sign-in': {
-      id: '/(auth)/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof authSignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(auth)/otp': {
-      id: '/(auth)/otp'
-      path: '/otp'
-      fullPath: '/otp'
-      preLoaderRoute: typeof authOtpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(auth)/forgot-password': {
-      id: '/(auth)/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof authForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$identifier/clerk': {
-      id: '/$identifier/clerk'
-      path: '/clerk'
-      fullPath: '/$identifier/clerk'
-      preLoaderRoute: typeof IdentifierClerkRouteRouteImport
-      parentRoute: typeof IdentifierRoute
+    '/$identifier': {
+      id: '/$identifier'
+      path: '/$identifier'
+      fullPath: '/$identifier'
+      preLoaderRoute: typeof IdentifierImport
+      parentRoute: typeof rootRoute
     }
     '/$identifier/_authenticated': {
       id: '/$identifier/_authenticated'
       path: '/$identifier'
       fullPath: '/$identifier'
-      preLoaderRoute: typeof IdentifierAuthenticatedRouteRouteImport
+      preLoaderRoute: typeof IdentifierAuthenticatedRouteImport
       parentRoute: typeof IdentifierRoute
     }
-    '/$identifier/_authenticated/': {
-      id: '/$identifier/_authenticated/'
-      path: '/'
-      fullPath: '/$identifier/'
-      preLoaderRoute: typeof IdentifierAuthenticatedIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/(errors)/503': {
-      id: '/$identifier/(errors)/503'
-      path: '/503'
-      fullPath: '/$identifier/503'
-      preLoaderRoute: typeof Identifiererrors503RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(errors)/500': {
-      id: '/$identifier/(errors)/500'
-      path: '/500'
-      fullPath: '/$identifier/500'
-      preLoaderRoute: typeof Identifiererrors500RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(errors)/404': {
-      id: '/$identifier/(errors)/404'
-      path: '/404'
-      fullPath: '/$identifier/404'
-      preLoaderRoute: typeof Identifiererrors404RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(errors)/403': {
-      id: '/$identifier/(errors)/403'
-      path: '/403'
-      fullPath: '/$identifier/403'
-      preLoaderRoute: typeof Identifiererrors403RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(errors)/401': {
-      id: '/$identifier/(errors)/401'
-      path: '/401'
-      fullPath: '/$identifier/401'
-      preLoaderRoute: typeof Identifiererrors401RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(auth)/sign-up': {
-      id: '/$identifier/(auth)/sign-up'
-      path: '/sign-up'
-      fullPath: '/$identifier/sign-up'
-      preLoaderRoute: typeof IdentifierauthSignUpRouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(auth)/sign-in-2': {
-      id: '/$identifier/(auth)/sign-in-2'
-      path: '/sign-in-2'
-      fullPath: '/$identifier/sign-in-2'
-      preLoaderRoute: typeof IdentifierauthSignIn2RouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(auth)/sign-in': {
-      id: '/$identifier/(auth)/sign-in'
-      path: '/sign-in'
-      fullPath: '/$identifier/sign-in'
-      preLoaderRoute: typeof IdentifierauthSignInRouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(auth)/otp': {
-      id: '/$identifier/(auth)/otp'
-      path: '/otp'
-      fullPath: '/$identifier/otp'
-      preLoaderRoute: typeof IdentifierauthOtpRouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/(auth)/forgot-password': {
-      id: '/$identifier/(auth)/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/$identifier/forgot-password'
-      preLoaderRoute: typeof IdentifierauthForgotPasswordRouteImport
-      parentRoute: typeof IdentifierRoute
-    }
-    '/$identifier/clerk/_authenticated': {
-      id: '/$identifier/clerk/_authenticated'
-      path: ''
+    '/$identifier/clerk': {
+      id: '/$identifier/clerk'
+      path: '/clerk'
       fullPath: '/$identifier/clerk'
-      preLoaderRoute: typeof IdentifierClerkAuthenticatedRouteRouteImport
-      parentRoute: typeof IdentifierClerkRouteRoute
+      preLoaderRoute: typeof IdentifierClerkRouteImport
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/clerk/(auth)': {
-      id: '/$identifier/clerk/(auth)'
-      path: '/'
-      fullPath: '/$identifier/clerk/'
-      preLoaderRoute: typeof IdentifierClerkauthRouteRouteImport
-      parentRoute: typeof IdentifierClerkRouteRoute
+    '/(auth)/forgot-password': {
+      id: '/(auth)/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof authForgotPasswordImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/otp': {
+      id: '/(auth)/otp'
+      path: '/otp'
+      fullPath: '/otp'
+      preLoaderRoute: typeof authOtpImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-in': {
+      id: '/(auth)/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof authSignInImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-in-2': {
+      id: '/(auth)/sign-in-2'
+      path: '/sign-in-2'
+      fullPath: '/sign-in-2'
+      preLoaderRoute: typeof authSignIn2Import
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/sign-up': {
+      id: '/(auth)/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof authSignUpImport
+      parentRoute: typeof rootRoute
     }
     '/$identifier/_authenticated/settings': {
       id: '/$identifier/_authenticated/settings'
       path: '/settings'
       fullPath: '/$identifier/settings'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsRouteRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/whatsApp-Business/': {
-      id: '/$identifier/_authenticated/whatsApp-Business/'
-      path: '/whatsApp-Business'
-      fullPath: '/$identifier/whatsApp-Business'
-      preLoaderRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/view-template/': {
-      id: '/$identifier/_authenticated/view-template/'
-      path: '/view-template'
-      fullPath: '/$identifier/view-template'
-      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/users/': {
-      id: '/$identifier/_authenticated/users/'
-      path: '/users'
-      fullPath: '/$identifier/users'
-      preLoaderRoute: typeof IdentifierAuthenticatedUsersIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/tasks/': {
-      id: '/$identifier/_authenticated/tasks/'
-      path: '/tasks'
-      fullPath: '/$identifier/tasks'
-      preLoaderRoute: typeof IdentifierAuthenticatedTasksIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/software-Integration/': {
-      id: '/$identifier/_authenticated/software-Integration/'
-      path: '/software-Integration'
-      fullPath: '/$identifier/software-Integration'
-      preLoaderRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/sites/': {
-      id: '/$identifier/_authenticated/sites/'
-      path: '/sites'
-      fullPath: '/$identifier/sites'
-      preLoaderRoute: typeof IdentifierAuthenticatedSitesIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/settings/': {
-      id: '/$identifier/_authenticated/settings/'
+    '/$identifier/clerk/(auth)': {
+      id: '/$identifier/clerk/(auth)'
       path: '/'
-      fullPath: '/$identifier/settings/'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+      fullPath: '/$identifier/clerk/'
+      preLoaderRoute: typeof IdentifierClerkauthRouteImport
+      parentRoute: typeof IdentifierClerkRouteImport
     }
-    '/$identifier/_authenticated/opportunities/': {
-      id: '/$identifier/_authenticated/opportunities/'
-      path: '/opportunities'
-      fullPath: '/$identifier/opportunities'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/clerk/_authenticated': {
+      id: '/$identifier/clerk/_authenticated'
+      path: ''
+      fullPath: '/$identifier/clerk'
+      preLoaderRoute: typeof IdentifierClerkAuthenticatedRouteImport
+      parentRoute: typeof IdentifierClerkRouteImport
     }
-    '/$identifier/_authenticated/my-profile/': {
-      id: '/$identifier/_authenticated/my-profile/'
-      path: '/my-profile'
-      fullPath: '/$identifier/my-profile'
-      preLoaderRoute: typeof IdentifierAuthenticatedMyProfileIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/(auth)/forgot-password': {
+      id: '/$identifier/(auth)/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/$identifier/forgot-password'
+      preLoaderRoute: typeof IdentifierauthForgotPasswordImport
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/model-homes/': {
-      id: '/$identifier/_authenticated/model-homes/'
-      path: '/model-homes'
-      fullPath: '/$identifier/model-homes'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/(auth)/otp': {
+      id: '/$identifier/(auth)/otp'
+      path: '/otp'
+      fullPath: '/$identifier/otp'
+      preLoaderRoute: typeof IdentifierauthOtpImport
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/media-storage/': {
-      id: '/$identifier/_authenticated/media-storage/'
-      path: '/media-storage'
-      fullPath: '/$identifier/media-storage'
-      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/help-center/': {
-      id: '/$identifier/_authenticated/help-center/'
-      path: '/help-center'
-      fullPath: '/$identifier/help-center'
-      preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/employees/': {
-      id: '/$identifier/_authenticated/employees/'
-      path: '/employees'
-      fullPath: '/$identifier/employees'
-      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/create-template/': {
-      id: '/$identifier/_authenticated/create-template/'
-      path: '/create-template'
-      fullPath: '/$identifier/create-template'
-      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/contacts/': {
-      id: '/$identifier/_authenticated/contacts/'
-      path: '/contacts'
-      fullPath: '/$identifier/contacts'
-      preLoaderRoute: typeof IdentifierAuthenticatedContactsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/coming-soon/': {
-      id: '/$identifier/_authenticated/coming-soon/'
-      path: '/coming-soon'
-      fullPath: '/$identifier/coming-soon'
-      preLoaderRoute: typeof IdentifierAuthenticatedComingSoonIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/chats/': {
-      id: '/$identifier/_authenticated/chats/'
-      path: '/chats'
-      fullPath: '/$identifier/chats'
-      preLoaderRoute: typeof IdentifierAuthenticatedChatsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/calendar/': {
-      id: '/$identifier/_authenticated/calendar/'
-      path: '/calendar'
-      fullPath: '/$identifier/calendar'
-      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/apps/': {
-      id: '/$identifier/_authenticated/apps/'
-      path: '/apps'
-      fullPath: '/$identifier/apps'
-      preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/Community-Creations/': {
-      id: '/$identifier/_authenticated/Community-Creations/'
-      path: '/Community-Creations'
-      fullPath: '/$identifier/Community-Creations'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/_authenticated/Business-Profile/': {
-      id: '/$identifier/_authenticated/Business-Profile/'
-      path: '/Business-Profile'
-      fullPath: '/$identifier/Business-Profile'
-      preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
-    '/$identifier/clerk/_authenticated/user-management': {
-      id: '/$identifier/clerk/_authenticated/user-management'
-      path: '/user-management'
-      fullPath: '/$identifier/clerk/user-management'
-      preLoaderRoute: typeof IdentifierClerkAuthenticatedUserManagementRouteImport
-      parentRoute: typeof IdentifierClerkAuthenticatedRouteRoute
-    }
-    '/$identifier/clerk/(auth)/sign-up': {
-      id: '/$identifier/clerk/(auth)/sign-up'
-      path: '/sign-up'
-      fullPath: '/$identifier/clerk/sign-up'
-      preLoaderRoute: typeof IdentifierClerkauthSignUpRouteImport
-      parentRoute: typeof IdentifierClerkauthRouteRoute
-    }
-    '/$identifier/clerk/(auth)/sign-in': {
-      id: '/$identifier/clerk/(auth)/sign-in'
+    '/$identifier/(auth)/sign-in': {
+      id: '/$identifier/(auth)/sign-in'
       path: '/sign-in'
-      fullPath: '/$identifier/clerk/sign-in'
-      preLoaderRoute: typeof IdentifierClerkauthSignInRouteImport
-      parentRoute: typeof IdentifierClerkauthRouteRoute
+      fullPath: '/$identifier/sign-in'
+      preLoaderRoute: typeof IdentifierauthSignInImport
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/settings/notifications': {
-      id: '/$identifier/_authenticated/settings/notifications'
-      path: '/notifications'
-      fullPath: '/$identifier/settings/notifications'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsNotificationsRouteImport
-      parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+    '/$identifier/(auth)/sign-in-2': {
+      id: '/$identifier/(auth)/sign-in-2'
+      path: '/sign-in-2'
+      fullPath: '/$identifier/sign-in-2'
+      preLoaderRoute: typeof IdentifierauthSignIn2Import
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/settings/display': {
-      id: '/$identifier/_authenticated/settings/display'
-      path: '/display'
-      fullPath: '/$identifier/settings/display'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsDisplayRouteImport
-      parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+    '/$identifier/(auth)/sign-up': {
+      id: '/$identifier/(auth)/sign-up'
+      path: '/sign-up'
+      fullPath: '/$identifier/sign-up'
+      preLoaderRoute: typeof IdentifierauthSignUpImport
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/settings/appearance': {
-      id: '/$identifier/_authenticated/settings/appearance'
-      path: '/appearance'
-      fullPath: '/$identifier/settings/appearance'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsAppearanceRouteImport
-      parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+    '/$identifier/(errors)/401': {
+      id: '/$identifier/(errors)/401'
+      path: '/401'
+      fullPath: '/$identifier/401'
+      preLoaderRoute: typeof Identifiererrors401Import
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/settings/account': {
-      id: '/$identifier/_authenticated/settings/account'
-      path: '/account'
-      fullPath: '/$identifier/settings/account'
-      preLoaderRoute: typeof IdentifierAuthenticatedSettingsAccountRouteImport
-      parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+    '/$identifier/(errors)/403': {
+      id: '/$identifier/(errors)/403'
+      path: '/403'
+      fullPath: '/$identifier/403'
+      preLoaderRoute: typeof Identifiererrors403Import
+      parentRoute: typeof IdentifierImport
     }
-    '/$identifier/_authenticated/contacts/clientDetail': {
-      id: '/$identifier/_authenticated/contacts/clientDetail'
-      path: '/contacts/clientDetail'
-      fullPath: '/$identifier/contacts/clientDetail'
-      preLoaderRoute: typeof IdentifierAuthenticatedContactsClientDetailRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/(errors)/404': {
+      id: '/$identifier/(errors)/404'
+      path: '/404'
+      fullPath: '/$identifier/404'
+      preLoaderRoute: typeof Identifiererrors404Import
+      parentRoute: typeof IdentifierImport
+    }
+    '/$identifier/(errors)/500': {
+      id: '/$identifier/(errors)/500'
+      path: '/500'
+      fullPath: '/$identifier/500'
+      preLoaderRoute: typeof Identifiererrors500Import
+      parentRoute: typeof IdentifierImport
+    }
+    '/$identifier/(errors)/503': {
+      id: '/$identifier/(errors)/503'
+      path: '/503'
+      fullPath: '/$identifier/503'
+      preLoaderRoute: typeof Identifiererrors503Import
+      parentRoute: typeof IdentifierImport
+    }
+    '/$identifier/_authenticated/': {
+      id: '/$identifier/_authenticated/'
+      path: '/'
+      fullPath: '/$identifier/'
+      preLoaderRoute: typeof IdentifierAuthenticatedIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/contacts/addContact': {
       id: '/$identifier/_authenticated/contacts/addContact'
       path: '/contacts/addContact'
       fullPath: '/$identifier/contacts/addContact'
-      preLoaderRoute: typeof IdentifierAuthenticatedContactsAddContactRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsAddContactImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/model-homes/edit/': {
-      id: '/$identifier/_authenticated/model-homes/edit/'
-      path: '/model-homes/edit'
-      fullPath: '/$identifier/model-homes/edit'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesEditIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/contacts/clientDetail': {
+      id: '/$identifier/_authenticated/contacts/clientDetail'
+      path: '/contacts/clientDetail'
+      fullPath: '/$identifier/contacts/clientDetail'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsClientDetailImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/model-homes/add/': {
-      id: '/$identifier/_authenticated/model-homes/add/'
-      path: '/model-homes/add'
-      fullPath: '/$identifier/model-homes/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesAddIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/settings/account': {
+      id: '/$identifier/_authenticated/settings/account'
+      path: '/account'
+      fullPath: '/$identifier/settings/account'
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsAccountImport
+      parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
     }
-    '/$identifier/_authenticated/calendar/$id/': {
-      id: '/$identifier/_authenticated/calendar/$id/'
-      path: '/calendar/$id'
-      fullPath: '/$identifier/calendar/$id'
-      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIdIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/settings/appearance': {
+      id: '/$identifier/_authenticated/settings/appearance'
+      path: '/appearance'
+      fullPath: '/$identifier/settings/appearance'
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsAppearanceImport
+      parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
     }
-    '/$identifier/_authenticated/view-template/view/$templateViewId': {
-      id: '/$identifier/_authenticated/view-template/view/$templateViewId'
-      path: '/view-template/view/$templateViewId'
-      fullPath: '/$identifier/view-template/view/$templateViewId'
-      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/settings/display': {
+      id: '/$identifier/_authenticated/settings/display'
+      path: '/display'
+      fullPath: '/$identifier/settings/display'
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsDisplayImport
+      parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
     }
-    '/$identifier/_authenticated/opportunities/edit/pipeline': {
-      id: '/$identifier/_authenticated/opportunities/edit/pipeline'
-      path: '/opportunities/edit/pipeline'
-      fullPath: '/$identifier/opportunities/edit/pipeline'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/settings/notifications': {
+      id: '/$identifier/_authenticated/settings/notifications'
+      path: '/notifications'
+      fullPath: '/$identifier/settings/notifications'
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsNotificationsImport
+      parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
     }
-    '/$identifier/_authenticated/opportunities/edit/opportunity': {
-      id: '/$identifier/_authenticated/opportunities/edit/opportunity'
-      path: '/opportunities/edit/opportunity'
-      fullPath: '/$identifier/opportunities/edit/opportunity'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/clerk/(auth)/sign-in': {
+      id: '/$identifier/clerk/(auth)/sign-in'
+      path: '/sign-in'
+      fullPath: '/$identifier/clerk/sign-in'
+      preLoaderRoute: typeof IdentifierClerkauthSignInImport
+      parentRoute: typeof IdentifierClerkauthRouteImport
     }
-    '/$identifier/_authenticated/opportunities/add/pipeline': {
-      id: '/$identifier/_authenticated/opportunities/add/pipeline'
-      path: '/opportunities/add/pipeline'
-      fullPath: '/$identifier/opportunities/add/pipeline'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/clerk/(auth)/sign-up': {
+      id: '/$identifier/clerk/(auth)/sign-up'
+      path: '/sign-up'
+      fullPath: '/$identifier/clerk/sign-up'
+      preLoaderRoute: typeof IdentifierClerkauthSignUpImport
+      parentRoute: typeof IdentifierClerkauthRouteImport
     }
-    '/$identifier/_authenticated/opportunities/add/opportunity': {
-      id: '/$identifier/_authenticated/opportunities/add/opportunity'
-      path: '/opportunities/add/opportunity'
-      fullPath: '/$identifier/opportunities/add/opportunity'
-      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/clerk/_authenticated/user-management': {
+      id: '/$identifier/clerk/_authenticated/user-management'
+      path: '/user-management'
+      fullPath: '/$identifier/clerk/user-management'
+      preLoaderRoute: typeof IdentifierClerkAuthenticatedUserManagementImport
+      parentRoute: typeof IdentifierClerkAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/employees/edit/$employeeId': {
-      id: '/$identifier/_authenticated/employees/edit/$employeeId'
-      path: '/employees/edit/$employeeId'
-      fullPath: '/$identifier/employees/edit/$employeeId'
-      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/Business-Profile/': {
+      id: '/$identifier/_authenticated/Business-Profile/'
+      path: '/Business-Profile'
+      fullPath: '/$identifier/Business-Profile'
+      preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/employees/Addemployee/add': {
-      id: '/$identifier/_authenticated/employees/Addemployee/add'
-      path: '/employees/Addemployee/add'
-      fullPath: '/$identifier/employees/Addemployee/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    '/$identifier/_authenticated/Community-Creations/': {
+      id: '/$identifier/_authenticated/Community-Creations/'
+      path: '/Community-Creations'
+      fullPath: '/$identifier/Community-Creations'
+      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/Home-Design/': {
+      id: '/$identifier/_authenticated/Home-Design/'
+      path: '/Home-Design'
+      fullPath: '/$identifier/Home-Design'
+      preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/apps/': {
+      id: '/$identifier/_authenticated/apps/'
+      path: '/apps'
+      fullPath: '/$identifier/apps'
+      preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/calendar/': {
+      id: '/$identifier/_authenticated/calendar/'
+      path: '/calendar'
+      fullPath: '/$identifier/calendar'
+      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/chats/': {
+      id: '/$identifier/_authenticated/chats/'
+      path: '/chats'
+      fullPath: '/$identifier/chats'
+      preLoaderRoute: typeof IdentifierAuthenticatedChatsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/coming-soon/': {
+      id: '/$identifier/_authenticated/coming-soon/'
+      path: '/coming-soon'
+      fullPath: '/$identifier/coming-soon'
+      preLoaderRoute: typeof IdentifierAuthenticatedComingSoonIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/contacts/': {
+      id: '/$identifier/_authenticated/contacts/'
+      path: '/contacts'
+      fullPath: '/$identifier/contacts'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/create-template/': {
+      id: '/$identifier/_authenticated/create-template/'
+      path: '/create-template'
+      fullPath: '/$identifier/create-template'
+      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/employees/': {
+      id: '/$identifier/_authenticated/employees/'
+      path: '/employees'
+      fullPath: '/$identifier/employees'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/help-center/': {
+      id: '/$identifier/_authenticated/help-center/'
+      path: '/help-center'
+      fullPath: '/$identifier/help-center'
+      preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/media-storage/': {
+      id: '/$identifier/_authenticated/media-storage/'
+      path: '/media-storage'
+      fullPath: '/$identifier/media-storage'
+      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/model-homes/': {
+      id: '/$identifier/_authenticated/model-homes/'
+      path: '/model-homes'
+      fullPath: '/$identifier/model-homes'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/my-profile/': {
+      id: '/$identifier/_authenticated/my-profile/'
+      path: '/my-profile'
+      fullPath: '/$identifier/my-profile'
+      preLoaderRoute: typeof IdentifierAuthenticatedMyProfileIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/': {
+      id: '/$identifier/_authenticated/opportunities/'
+      path: '/opportunities'
+      fullPath: '/$identifier/opportunities'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/settings/': {
+      id: '/$identifier/_authenticated/settings/'
+      path: '/'
+      fullPath: '/$identifier/settings/'
+      preLoaderRoute: typeof IdentifierAuthenticatedSettingsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedSettingsRouteImport
+    }
+    '/$identifier/_authenticated/sites/': {
+      id: '/$identifier/_authenticated/sites/'
+      path: '/sites'
+      fullPath: '/$identifier/sites'
+      preLoaderRoute: typeof IdentifierAuthenticatedSitesIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/software-Integration/': {
+      id: '/$identifier/_authenticated/software-Integration/'
+      path: '/software-Integration'
+      fullPath: '/$identifier/software-Integration'
+      preLoaderRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/tasks/': {
+      id: '/$identifier/_authenticated/tasks/'
+      path: '/tasks'
+      fullPath: '/$identifier/tasks'
+      preLoaderRoute: typeof IdentifierAuthenticatedTasksIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/users/': {
+      id: '/$identifier/_authenticated/users/'
+      path: '/users'
+      fullPath: '/$identifier/users'
+      preLoaderRoute: typeof IdentifierAuthenticatedUsersIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/view-template/': {
+      id: '/$identifier/_authenticated/view-template/'
+      path: '/view-template'
+      fullPath: '/$identifier/view-template'
+      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/whatsApp-Business/': {
+      id: '/$identifier/_authenticated/whatsApp-Business/'
+      path: '/whatsApp-Business'
+      fullPath: '/$identifier/whatsApp-Business'
+      preLoaderRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/create-template/edit/$templateEditId': {
       id: '/$identifier/_authenticated/create-template/edit/$templateEditId'
       path: '/create-template/edit/$templateEditId'
       fullPath: '/$identifier/create-template/edit/$templateEditId'
-      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+      preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/employees/Addemployee/add': {
+      id: '/$identifier/_authenticated/employees/Addemployee/add'
+      path: '/employees/Addemployee/add'
+      fullPath: '/$identifier/employees/Addemployee/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/employees/edit/$employeeId': {
+      id: '/$identifier/_authenticated/employees/edit/$employeeId'
+      path: '/employees/edit/$employeeId'
+      fullPath: '/$identifier/employees/edit/$employeeId'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/add/opportunity': {
+      id: '/$identifier/_authenticated/opportunities/add/opportunity'
+      path: '/opportunities/add/opportunity'
+      fullPath: '/$identifier/opportunities/add/opportunity'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/add/pipeline': {
+      id: '/$identifier/_authenticated/opportunities/add/pipeline'
+      path: '/opportunities/add/pipeline'
+      fullPath: '/$identifier/opportunities/add/pipeline'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/edit/opportunity': {
+      id: '/$identifier/_authenticated/opportunities/edit/opportunity'
+      path: '/opportunities/edit/opportunity'
+      fullPath: '/$identifier/opportunities/edit/opportunity'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/opportunities/edit/pipeline': {
+      id: '/$identifier/_authenticated/opportunities/edit/pipeline'
+      path: '/opportunities/edit/pipeline'
+      fullPath: '/$identifier/opportunities/edit/pipeline'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/view-template/view/$templateViewId': {
+      id: '/$identifier/_authenticated/view-template/view/$templateViewId'
+      path: '/view-template/view/$templateViewId'
+      fullPath: '/$identifier/view-template/view/$templateViewId'
+      preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/calendar/$id/': {
+      id: '/$identifier/_authenticated/calendar/$id/'
+      path: '/calendar/$id'
+      fullPath: '/$identifier/calendar/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedCalendarIdIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/model-homes/add/': {
+      id: '/$identifier/_authenticated/model-homes/add/'
+      path: '/model-homes/add'
+      fullPath: '/$identifier/model-homes/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesAddIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/model-homes/edit/': {
+      id: '/$identifier/_authenticated/model-homes/edit/'
+      path: '/model-homes/edit'
+      fullPath: '/$identifier/model-homes/edit'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesEditIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
   }
 }
+
+// Create and export the route tree
 
 interface IdentifierAuthenticatedSettingsRouteRouteChildren {
   IdentifierAuthenticatedSettingsAccountRoute: typeof IdentifierAuthenticatedSettingsAccountRoute
@@ -1325,6 +1014,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
+  IdentifierAuthenticatedHomeDesignIndexRoute: typeof IdentifierAuthenticatedHomeDesignIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1369,6 +1059,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedBusinessProfileIndexRoute,
     IdentifierAuthenticatedCommunityCreationsIndexRoute:
       IdentifierAuthenticatedCommunityCreationsIndexRoute,
+    IdentifierAuthenticatedHomeDesignIndexRoute:
+      IdentifierAuthenticatedHomeDesignIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
@@ -1514,6 +1206,412 @@ const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
   IdentifierRouteChildren,
 )
 
+export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
+  '/$identifier': typeof IdentifierAuthenticatedRouteRouteWithChildren
+  '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/forgot-password': typeof authForgotPasswordRoute
+  '/otp': typeof authOtpRoute
+  '/sign-in': typeof authSignInRoute
+  '/sign-in-2': typeof authSignIn2Route
+  '/sign-up': typeof authSignUpRoute
+  '/$identifier/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
+  '/$identifier/clerk/': typeof IdentifierClerkauthRouteRouteWithChildren
+  '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
+  '/$identifier/otp': typeof IdentifierauthOtpRoute
+  '/$identifier/sign-in': typeof IdentifierauthSignInRoute
+  '/$identifier/sign-in-2': typeof IdentifierauthSignIn2Route
+  '/$identifier/sign-up': typeof IdentifierauthSignUpRoute
+  '/$identifier/401': typeof Identifiererrors401Route
+  '/$identifier/403': typeof Identifiererrors403Route
+  '/$identifier/404': typeof Identifiererrors404Route
+  '/$identifier/500': typeof Identifiererrors500Route
+  '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
+  '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
+  '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
+  '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
+  '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
+  '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
+  '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
+  '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
+  '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
+  '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
+  '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
+  '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
+  '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
+  '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
+  '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
+  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
+}
+
+export interface FileRoutesByTo {
+  '/': typeof IndexRoute
+  '/$identifier': typeof IdentifierAuthenticatedIndexRoute
+  '/forgot-password': typeof authForgotPasswordRoute
+  '/otp': typeof authOtpRoute
+  '/sign-in': typeof authSignInRoute
+  '/sign-in-2': typeof authSignIn2Route
+  '/sign-up': typeof authSignUpRoute
+  '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
+  '/$identifier/otp': typeof IdentifierauthOtpRoute
+  '/$identifier/sign-in': typeof IdentifierauthSignInRoute
+  '/$identifier/sign-in-2': typeof IdentifierauthSignIn2Route
+  '/$identifier/sign-up': typeof IdentifierauthSignUpRoute
+  '/$identifier/401': typeof Identifiererrors401Route
+  '/$identifier/403': typeof Identifiererrors403Route
+  '/$identifier/404': typeof Identifiererrors404Route
+  '/$identifier/500': typeof Identifiererrors500Route
+  '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
+  '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
+  '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
+  '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
+  '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
+  '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
+  '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
+  '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
+  '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
+  '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
+  '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
+  '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
+  '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
+  '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
+  '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
+  '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
+  '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/model-homes/edit': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
+}
+
+export interface FileRoutesById {
+  __root__: typeof rootRoute
+  '/': typeof IndexRoute
+  '/$identifier': typeof IdentifierRouteWithChildren
+  '/$identifier/_authenticated': typeof IdentifierAuthenticatedRouteRouteWithChildren
+  '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
+  '/(auth)/forgot-password': typeof authForgotPasswordRoute
+  '/(auth)/otp': typeof authOtpRoute
+  '/(auth)/sign-in': typeof authSignInRoute
+  '/(auth)/sign-in-2': typeof authSignIn2Route
+  '/(auth)/sign-up': typeof authSignUpRoute
+  '/$identifier/_authenticated/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
+  '/$identifier/clerk/(auth)': typeof IdentifierClerkauthRouteRouteWithChildren
+  '/$identifier/clerk/_authenticated': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/$identifier/(auth)/forgot-password': typeof IdentifierauthForgotPasswordRoute
+  '/$identifier/(auth)/otp': typeof IdentifierauthOtpRoute
+  '/$identifier/(auth)/sign-in': typeof IdentifierauthSignInRoute
+  '/$identifier/(auth)/sign-in-2': typeof IdentifierauthSignIn2Route
+  '/$identifier/(auth)/sign-up': typeof IdentifierauthSignUpRoute
+  '/$identifier/(errors)/401': typeof Identifiererrors401Route
+  '/$identifier/(errors)/403': typeof Identifiererrors403Route
+  '/$identifier/(errors)/404': typeof Identifiererrors404Route
+  '/$identifier/(errors)/500': typeof Identifiererrors500Route
+  '/$identifier/(errors)/503': typeof Identifiererrors503Route
+  '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
+  '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
+  '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
+  '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
+  '/$identifier/_authenticated/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
+  '/$identifier/_authenticated/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/clerk/(auth)/sign-in': typeof IdentifierClerkauthSignInRoute
+  '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
+  '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
+  '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
+  '/$identifier/_authenticated/Home-Design/': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
+  '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
+  '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
+  '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
+  '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
+  '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
+  '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
+  '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
+  '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
+  '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
+  '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
+  '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
+  '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
+  '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
+  '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
+  '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
+  '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
+  '/$identifier/_authenticated/model-homes/add/': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/_authenticated/model-homes/edit/': typeof IdentifierAuthenticatedModelHomesEditIndexRoute
+}
+
+export interface FileRouteTypes {
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | '/'
+    | '/$identifier'
+    | '/$identifier/clerk'
+    | '/forgot-password'
+    | '/otp'
+    | '/sign-in'
+    | '/sign-in-2'
+    | '/sign-up'
+    | '/$identifier/settings'
+    | '/$identifier/clerk/'
+    | '/$identifier/forgot-password'
+    | '/$identifier/otp'
+    | '/$identifier/sign-in'
+    | '/$identifier/sign-in-2'
+    | '/$identifier/sign-up'
+    | '/$identifier/401'
+    | '/$identifier/403'
+    | '/$identifier/404'
+    | '/$identifier/500'
+    | '/$identifier/503'
+    | '/$identifier/'
+    | '/$identifier/contacts/addContact'
+    | '/$identifier/contacts/clientDetail'
+    | '/$identifier/settings/account'
+    | '/$identifier/settings/appearance'
+    | '/$identifier/settings/display'
+    | '/$identifier/settings/notifications'
+    | '/$identifier/clerk/sign-in'
+    | '/$identifier/clerk/sign-up'
+    | '/$identifier/clerk/user-management'
+    | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
+    | '/$identifier/Home-Design'
+    | '/$identifier/apps'
+    | '/$identifier/calendar'
+    | '/$identifier/chats'
+    | '/$identifier/coming-soon'
+    | '/$identifier/contacts'
+    | '/$identifier/create-template'
+    | '/$identifier/employees'
+    | '/$identifier/help-center'
+    | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
+    | '/$identifier/my-profile'
+    | '/$identifier/opportunities'
+    | '/$identifier/settings/'
+    | '/$identifier/sites'
+    | '/$identifier/software-Integration'
+    | '/$identifier/tasks'
+    | '/$identifier/users'
+    | '/$identifier/view-template'
+    | '/$identifier/whatsApp-Business'
+    | '/$identifier/create-template/edit/$templateEditId'
+    | '/$identifier/employees/Addemployee/add'
+    | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/opportunities/add/opportunity'
+    | '/$identifier/opportunities/add/pipeline'
+    | '/$identifier/opportunities/edit/opportunity'
+    | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/view-template/view/$templateViewId'
+    | '/$identifier/calendar/$id'
+    | '/$identifier/model-homes/add'
+    | '/$identifier/model-homes/edit'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/$identifier'
+    | '/forgot-password'
+    | '/otp'
+    | '/sign-in'
+    | '/sign-in-2'
+    | '/sign-up'
+    | '/$identifier/clerk'
+    | '/$identifier/forgot-password'
+    | '/$identifier/otp'
+    | '/$identifier/sign-in'
+    | '/$identifier/sign-in-2'
+    | '/$identifier/sign-up'
+    | '/$identifier/401'
+    | '/$identifier/403'
+    | '/$identifier/404'
+    | '/$identifier/500'
+    | '/$identifier/503'
+    | '/$identifier/contacts/addContact'
+    | '/$identifier/contacts/clientDetail'
+    | '/$identifier/settings/account'
+    | '/$identifier/settings/appearance'
+    | '/$identifier/settings/display'
+    | '/$identifier/settings/notifications'
+    | '/$identifier/clerk/sign-in'
+    | '/$identifier/clerk/sign-up'
+    | '/$identifier/clerk/user-management'
+    | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
+    | '/$identifier/Home-Design'
+    | '/$identifier/apps'
+    | '/$identifier/calendar'
+    | '/$identifier/chats'
+    | '/$identifier/coming-soon'
+    | '/$identifier/contacts'
+    | '/$identifier/create-template'
+    | '/$identifier/employees'
+    | '/$identifier/help-center'
+    | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
+    | '/$identifier/my-profile'
+    | '/$identifier/opportunities'
+    | '/$identifier/settings'
+    | '/$identifier/sites'
+    | '/$identifier/software-Integration'
+    | '/$identifier/tasks'
+    | '/$identifier/users'
+    | '/$identifier/view-template'
+    | '/$identifier/whatsApp-Business'
+    | '/$identifier/create-template/edit/$templateEditId'
+    | '/$identifier/employees/Addemployee/add'
+    | '/$identifier/employees/edit/$employeeId'
+    | '/$identifier/opportunities/add/opportunity'
+    | '/$identifier/opportunities/add/pipeline'
+    | '/$identifier/opportunities/edit/opportunity'
+    | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/view-template/view/$templateViewId'
+    | '/$identifier/calendar/$id'
+    | '/$identifier/model-homes/add'
+    | '/$identifier/model-homes/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/$identifier'
+    | '/$identifier/_authenticated'
+    | '/$identifier/clerk'
+    | '/(auth)/forgot-password'
+    | '/(auth)/otp'
+    | '/(auth)/sign-in'
+    | '/(auth)/sign-in-2'
+    | '/(auth)/sign-up'
+    | '/$identifier/_authenticated/settings'
+    | '/$identifier/clerk/(auth)'
+    | '/$identifier/clerk/_authenticated'
+    | '/$identifier/(auth)/forgot-password'
+    | '/$identifier/(auth)/otp'
+    | '/$identifier/(auth)/sign-in'
+    | '/$identifier/(auth)/sign-in-2'
+    | '/$identifier/(auth)/sign-up'
+    | '/$identifier/(errors)/401'
+    | '/$identifier/(errors)/403'
+    | '/$identifier/(errors)/404'
+    | '/$identifier/(errors)/500'
+    | '/$identifier/(errors)/503'
+    | '/$identifier/_authenticated/'
+    | '/$identifier/_authenticated/contacts/addContact'
+    | '/$identifier/_authenticated/contacts/clientDetail'
+    | '/$identifier/_authenticated/settings/account'
+    | '/$identifier/_authenticated/settings/appearance'
+    | '/$identifier/_authenticated/settings/display'
+    | '/$identifier/_authenticated/settings/notifications'
+    | '/$identifier/clerk/(auth)/sign-in'
+    | '/$identifier/clerk/(auth)/sign-up'
+    | '/$identifier/clerk/_authenticated/user-management'
+    | '/$identifier/_authenticated/Business-Profile/'
+    | '/$identifier/_authenticated/Community-Creations/'
+    | '/$identifier/_authenticated/Home-Design/'
+    | '/$identifier/_authenticated/apps/'
+    | '/$identifier/_authenticated/calendar/'
+    | '/$identifier/_authenticated/chats/'
+    | '/$identifier/_authenticated/coming-soon/'
+    | '/$identifier/_authenticated/contacts/'
+    | '/$identifier/_authenticated/create-template/'
+    | '/$identifier/_authenticated/employees/'
+    | '/$identifier/_authenticated/help-center/'
+    | '/$identifier/_authenticated/media-storage/'
+    | '/$identifier/_authenticated/model-homes/'
+    | '/$identifier/_authenticated/my-profile/'
+    | '/$identifier/_authenticated/opportunities/'
+    | '/$identifier/_authenticated/settings/'
+    | '/$identifier/_authenticated/sites/'
+    | '/$identifier/_authenticated/software-Integration/'
+    | '/$identifier/_authenticated/tasks/'
+    | '/$identifier/_authenticated/users/'
+    | '/$identifier/_authenticated/view-template/'
+    | '/$identifier/_authenticated/whatsApp-Business/'
+    | '/$identifier/_authenticated/create-template/edit/$templateEditId'
+    | '/$identifier/_authenticated/employees/Addemployee/add'
+    | '/$identifier/_authenticated/employees/edit/$employeeId'
+    | '/$identifier/_authenticated/opportunities/add/opportunity'
+    | '/$identifier/_authenticated/opportunities/add/pipeline'
+    | '/$identifier/_authenticated/opportunities/edit/opportunity'
+    | '/$identifier/_authenticated/opportunities/edit/pipeline'
+    | '/$identifier/_authenticated/view-template/view/$templateViewId'
+    | '/$identifier/_authenticated/calendar/$id/'
+    | '/$identifier/_authenticated/model-homes/add/'
+    | '/$identifier/_authenticated/model-homes/edit/'
+  fileRoutesById: FileRoutesById
+}
+
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  IdentifierRoute: typeof IdentifierRouteWithChildren
+  authForgotPasswordRoute: typeof authForgotPasswordRoute
+  authOtpRoute: typeof authOtpRoute
+  authSignInRoute: typeof authSignInRoute
+  authSignIn2Route: typeof authSignIn2Route
+  authSignUpRoute: typeof authSignUpRoute
+}
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IdentifierRoute: IdentifierRouteWithChildren,
@@ -1523,6 +1621,349 @@ const rootRouteChildren: RootRouteChildren = {
   authSignIn2Route: authSignIn2Route,
   authSignUpRoute: authSignUpRoute,
 }
-export const routeTree = rootRouteImport
+
+export const routeTree = rootRoute
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+/* ROUTE_MANIFEST_START
+{
+  "routes": {
+    "__root__": {
+      "filePath": "__root.tsx",
+      "children": [
+        "/",
+        "/$identifier",
+        "/(auth)/forgot-password",
+        "/(auth)/otp",
+        "/(auth)/sign-in",
+        "/(auth)/sign-in-2",
+        "/(auth)/sign-up"
+      ]
+    },
+    "/": {
+      "filePath": "index.tsx"
+    },
+    "/$identifier": {
+      "filePath": "$identifier/_authenticated",
+      "children": [
+        "/$identifier/_authenticated",
+        "/$identifier/clerk",
+        "/$identifier/(auth)/forgot-password",
+        "/$identifier/(auth)/otp",
+        "/$identifier/(auth)/sign-in",
+        "/$identifier/(auth)/sign-in-2",
+        "/$identifier/(auth)/sign-up",
+        "/$identifier/(errors)/401",
+        "/$identifier/(errors)/403",
+        "/$identifier/(errors)/404",
+        "/$identifier/(errors)/500",
+        "/$identifier/(errors)/503"
+      ]
+    },
+    "/$identifier/_authenticated": {
+      "filePath": "$identifier/_authenticated/route.tsx",
+      "parent": "/$identifier",
+      "children": [
+        "/$identifier/_authenticated/settings",
+        "/$identifier/_authenticated/",
+        "/$identifier/_authenticated/contacts/addContact",
+        "/$identifier/_authenticated/contacts/clientDetail",
+        "/$identifier/_authenticated/Business-Profile/",
+        "/$identifier/_authenticated/Community-Creations/",
+        "/$identifier/_authenticated/Home-Design/",
+        "/$identifier/_authenticated/apps/",
+        "/$identifier/_authenticated/calendar/",
+        "/$identifier/_authenticated/chats/",
+        "/$identifier/_authenticated/coming-soon/",
+        "/$identifier/_authenticated/contacts/",
+        "/$identifier/_authenticated/create-template/",
+        "/$identifier/_authenticated/employees/",
+        "/$identifier/_authenticated/help-center/",
+        "/$identifier/_authenticated/media-storage/",
+        "/$identifier/_authenticated/model-homes/",
+        "/$identifier/_authenticated/my-profile/",
+        "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/sites/",
+        "/$identifier/_authenticated/software-Integration/",
+        "/$identifier/_authenticated/tasks/",
+        "/$identifier/_authenticated/users/",
+        "/$identifier/_authenticated/view-template/",
+        "/$identifier/_authenticated/whatsApp-Business/",
+        "/$identifier/_authenticated/create-template/edit/$templateEditId",
+        "/$identifier/_authenticated/employees/Addemployee/add",
+        "/$identifier/_authenticated/employees/edit/$employeeId",
+        "/$identifier/_authenticated/opportunities/add/opportunity",
+        "/$identifier/_authenticated/opportunities/add/pipeline",
+        "/$identifier/_authenticated/opportunities/edit/opportunity",
+        "/$identifier/_authenticated/opportunities/edit/pipeline",
+        "/$identifier/_authenticated/view-template/view/$templateViewId",
+        "/$identifier/_authenticated/calendar/$id/",
+        "/$identifier/_authenticated/model-homes/add/",
+        "/$identifier/_authenticated/model-homes/edit/"
+      ]
+    },
+    "/$identifier/clerk": {
+      "filePath": "$identifier/clerk/route.tsx",
+      "parent": "/$identifier",
+      "children": [
+        "/$identifier/clerk/(auth)",
+        "/$identifier/clerk/_authenticated"
+      ]
+    },
+    "/(auth)/forgot-password": {
+      "filePath": "(auth)/forgot-password.tsx"
+    },
+    "/(auth)/otp": {
+      "filePath": "(auth)/otp.tsx"
+    },
+    "/(auth)/sign-in": {
+      "filePath": "(auth)/sign-in.tsx"
+    },
+    "/(auth)/sign-in-2": {
+      "filePath": "(auth)/sign-in-2.tsx"
+    },
+    "/(auth)/sign-up": {
+      "filePath": "(auth)/sign-up.tsx"
+    },
+    "/$identifier/_authenticated/settings": {
+      "filePath": "$identifier/_authenticated/settings/route.tsx",
+      "parent": "/$identifier/_authenticated",
+      "children": [
+        "/$identifier/_authenticated/settings/account",
+        "/$identifier/_authenticated/settings/appearance",
+        "/$identifier/_authenticated/settings/display",
+        "/$identifier/_authenticated/settings/notifications",
+        "/$identifier/_authenticated/settings/"
+      ]
+    },
+    "/$identifier/clerk/(auth)": {
+      "filePath": "$identifier/clerk/(auth)/route.tsx",
+      "parent": "/$identifier/clerk",
+      "children": [
+        "/$identifier/clerk/(auth)/sign-in",
+        "/$identifier/clerk/(auth)/sign-up"
+      ]
+    },
+    "/$identifier/clerk/_authenticated": {
+      "filePath": "$identifier/clerk/_authenticated/route.tsx",
+      "parent": "/$identifier/clerk",
+      "children": [
+        "/$identifier/clerk/_authenticated/user-management"
+      ]
+    },
+    "/$identifier/(auth)/forgot-password": {
+      "filePath": "$identifier/(auth)/forgot-password.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(auth)/otp": {
+      "filePath": "$identifier/(auth)/otp.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(auth)/sign-in": {
+      "filePath": "$identifier/(auth)/sign-in.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(auth)/sign-in-2": {
+      "filePath": "$identifier/(auth)/sign-in-2.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(auth)/sign-up": {
+      "filePath": "$identifier/(auth)/sign-up.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(errors)/401": {
+      "filePath": "$identifier/(errors)/401.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(errors)/403": {
+      "filePath": "$identifier/(errors)/403.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(errors)/404": {
+      "filePath": "$identifier/(errors)/404.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(errors)/500": {
+      "filePath": "$identifier/(errors)/500.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/(errors)/503": {
+      "filePath": "$identifier/(errors)/503.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/_authenticated/": {
+      "filePath": "$identifier/_authenticated/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/contacts/addContact": {
+      "filePath": "$identifier/_authenticated/contacts/addContact.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/contacts/clientDetail": {
+      "filePath": "$identifier/_authenticated/contacts/clientDetail.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/settings/account": {
+      "filePath": "$identifier/_authenticated/settings/account.tsx",
+      "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/settings/appearance": {
+      "filePath": "$identifier/_authenticated/settings/appearance.tsx",
+      "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/settings/display": {
+      "filePath": "$identifier/_authenticated/settings/display.tsx",
+      "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/settings/notifications": {
+      "filePath": "$identifier/_authenticated/settings/notifications.tsx",
+      "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/clerk/(auth)/sign-in": {
+      "filePath": "$identifier/clerk/(auth)/sign-in.tsx",
+      "parent": "/$identifier/clerk/(auth)"
+    },
+    "/$identifier/clerk/(auth)/sign-up": {
+      "filePath": "$identifier/clerk/(auth)/sign-up.tsx",
+      "parent": "/$identifier/clerk/(auth)"
+    },
+    "/$identifier/clerk/_authenticated/user-management": {
+      "filePath": "$identifier/clerk/_authenticated/user-management.tsx",
+      "parent": "/$identifier/clerk/_authenticated"
+    },
+    "/$identifier/_authenticated/Business-Profile/": {
+      "filePath": "$identifier/_authenticated/Business-Profile/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/Community-Creations/": {
+      "filePath": "$identifier/_authenticated/Community-Creations/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/Home-Design/": {
+      "filePath": "$identifier/_authenticated/Home-Design/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/apps/": {
+      "filePath": "$identifier/_authenticated/apps/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/calendar/": {
+      "filePath": "$identifier/_authenticated/calendar/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/chats/": {
+      "filePath": "$identifier/_authenticated/chats/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/coming-soon/": {
+      "filePath": "$identifier/_authenticated/coming-soon/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/contacts/": {
+      "filePath": "$identifier/_authenticated/contacts/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/create-template/": {
+      "filePath": "$identifier/_authenticated/create-template/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/employees/": {
+      "filePath": "$identifier/_authenticated/employees/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/help-center/": {
+      "filePath": "$identifier/_authenticated/help-center/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/media-storage/": {
+      "filePath": "$identifier/_authenticated/media-storage/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/": {
+      "filePath": "$identifier/_authenticated/model-homes/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/my-profile/": {
+      "filePath": "$identifier/_authenticated/my-profile/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/": {
+      "filePath": "$identifier/_authenticated/opportunities/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/settings/": {
+      "filePath": "$identifier/_authenticated/settings/index.tsx",
+      "parent": "/$identifier/_authenticated/settings"
+    },
+    "/$identifier/_authenticated/sites/": {
+      "filePath": "$identifier/_authenticated/sites/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/software-Integration/": {
+      "filePath": "$identifier/_authenticated/software-Integration/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/tasks/": {
+      "filePath": "$identifier/_authenticated/tasks/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/users/": {
+      "filePath": "$identifier/_authenticated/users/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/view-template/": {
+      "filePath": "$identifier/_authenticated/view-template/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/whatsApp-Business/": {
+      "filePath": "$identifier/_authenticated/whatsApp-Business/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/create-template/edit/$templateEditId": {
+      "filePath": "$identifier/_authenticated/create-template/edit/$templateEditId.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/employees/Addemployee/add": {
+      "filePath": "$identifier/_authenticated/employees/Addemployee/add.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/employees/edit/$employeeId": {
+      "filePath": "$identifier/_authenticated/employees/edit/$employeeId.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/add/opportunity": {
+      "filePath": "$identifier/_authenticated/opportunities/add/opportunity.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/add/pipeline": {
+      "filePath": "$identifier/_authenticated/opportunities/add/pipeline.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/edit/opportunity": {
+      "filePath": "$identifier/_authenticated/opportunities/edit/opportunity.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/opportunities/edit/pipeline": {
+      "filePath": "$identifier/_authenticated/opportunities/edit/pipeline.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/view-template/view/$templateViewId": {
+      "filePath": "$identifier/_authenticated/view-template/view/$templateViewId.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/calendar/$id/": {
+      "filePath": "$identifier/_authenticated/calendar/$id/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/add/": {
+      "filePath": "$identifier/_authenticated/model-homes/add/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/edit/": {
+      "filePath": "$identifier/_authenticated/model-homes/edit/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    }
+  }
+}
+ROUTE_MANIFEST_END */

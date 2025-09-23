@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
- ManageHomeDesignIcon,
+  ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -75,6 +75,11 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Community',
             url: `/${identifier}/Community-Creations`,
+            icon: ManageEmployeeIcon,
+          },
+          {
+            title: 'Home Design',
+            url: `/${identifier}/Home-design`,
             icon: ManageEmployeeIcon,
           },
           {
