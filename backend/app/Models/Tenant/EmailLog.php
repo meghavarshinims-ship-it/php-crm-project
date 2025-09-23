@@ -30,7 +30,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     protected $casts = [
         'cc' => 'array',
         'bcc' => 'array',
-        "sent_at" => "date",
+        "sent_at" => "datetime",
         'is_favorite' => 'boolean',
         'is_read' => 'boolean',
     ];
