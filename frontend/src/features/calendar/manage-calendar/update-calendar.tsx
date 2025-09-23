@@ -1,99 +1,74 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams, useRouter } from '@tanstack/react-router'
-import { Loader, Loader2, Trash2, UploadCloudIcon } from 'lucide-react'
+import * as z from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useParams } from '@tanstack/react-router'
+import clsx from 'clsx'
+import { CircleX, Loader2, UploadCloudIcon } from 'lucide-react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { SearchableSelect } from '@/components/ui/searchable-dropdown'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { SearchableSelect } from '@/components/ui/searchable-dropdown'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { useGetCalendar } from '../hooks/useGetCalendar'
 import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { useUpdateCalendar } from '../hooks/useUpdateCalendar'
 import { useUploadCalendarLogo } from '../hooks/useUploadCalendarLogo'
+import { ICalendar } from '../types'
+import AvailabilityScheduler from './Availability'
 
-const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const calendarSchema = z.object({
+  calendarName: z.string().min(1, 'Calendar name is required'),
+  description: z.string().optional(),
+  teamMember: z.string().min(1, 'Team member is required'),
+  customUrl: z.string().min(1, 'Custom URL is required'),
+  logo: z.string().optional(),
+  meeting_colour: z.string().min(1, 'Please select a meeting colour'),
+})
+
+type CalendarForm = z.infer<typeof calendarSchema>
 
 export default function UpdateCalendar() {
-  const router = useRouter()
-  const { id, identifier } = useParams({
+  const { id } = useParams({
     from: '/$identifier/_authenticated/calendar/$id/',
   })
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const { data: calendarData, isLoading: isLoadingCalendar } =
-    useGetCalendar(id)
-
+  const { data: calendarData } = useGetCalendar(id)
   const { mutateAsync: updateCalendar, isPending: isUpdating } =
     useUpdateCalendar()
-  const { mutateAsync: uploadLogo, isPending: isUploading } =
-    useUploadCalendarLogo()
 
-  const [formData, setFormData] = useState({
-    calendarName: '',
-    teamMember: '',
-    description: '',
-    customUrl: '',
-    meetingDuration: '',
-    durationType: 'Minutes',
-    selectedDays: [] as string[],
-    startTime: '',
-    endTime: '',
-    type: '',
-    logo: '',
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const [searchValue, setSearchValue] = useState('')
+
+  const form = useForm<CalendarForm>({
+    resolver: zodResolver(calendarSchema),
+    defaultValues: {
+      calendarName: '',
+      description: '',
+      teamMember: '',
+      customUrl: '',
+      logo: '',
+      meeting_colour: '',
+    },
   })
 
-  useEffect(() => {
-    if (!calendarData) return
-    setFormData({
-      calendarName: calendarData.name || '',
-      teamMember: calendarData.team_member_id
-        ? calendarData.team_member_id.toString()
-        : '',
-      description: calendarData.description || '',
-      customUrl: calendarData.custom_url || '',
-      meetingDuration: calendarData.meeting_duration
-        ? calendarData.meeting_duration.split(' ')[0]
-        : '',
-      durationType: calendarData.meeting_duration
-        ? calendarData.meeting_duration.split(' ')[1]
-        : 'minute',
-      selectedDays: Object.keys(calendarData.weekly_availability || {}),
-      startTime:
-        calendarData.weekly_availability &&
-        Object.values(calendarData.weekly_availability)[0] &&
-        calendarData.weekly_availability[
-          Object.keys(calendarData.weekly_availability)[0]
-        ][0]
-          ? calendarData.weekly_availability[
-              Object.keys(calendarData.weekly_availability)[0]
-            ][0].start_time
-          : '',
-      endTime:
-        calendarData.weekly_availability &&
-        Object.values(calendarData.weekly_availability)[0] &&
-        calendarData.weekly_availability[
-          Object.keys(calendarData.weekly_availability)[0]
-        ][0]
-          ? calendarData.weekly_availability[
-              Object.keys(calendarData.weekly_availability)[0]
-            ][0].end_time
-          : '',
-      type: calendarData.type || '',
-      logo: calendarData.logo || '',
-    })
-  }, [calendarData])
+  const { setValue, watch } = form
+  const logo = watch('logo')
 
-  const [searchValue, setSearchValue] = useState('')
+  const { mutateAsync: uploadLogo, isPending: isUploading } =
+    useUploadCalendarLogo()
 
   // Debounce search value to avoid too many API calls
   const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
@@ -105,64 +80,29 @@ export default function UpdateCalendar() {
     }
   )
 
-  const handleDayToggle = (dayId: string, checked: boolean) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedDays: checked
-        ? [...prev.selectedDays, dayId]
-        : prev.selectedDays.filter((d) => d !== dayId),
-    }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      const schedule: Record<string, any> = {}
-
-      formData.selectedDays.forEach((day) => {
-        if (!schedule[day]) {
-          schedule[day] = []
-        }
-        schedule[day].push({
-          start_time: formData.startTime,
-          end_time: formData.endTime,
-        })
-      })
-
-      const payload = {
-        type: formData.type,
-        name: formData.calendarName,
-        custom_url: formData?.customUrl,
-        meeting_duration: `${formData.meetingDuration} ${formData.durationType}`,
-        description: formData.description,
-        team_member_id: parseInt(formData.teamMember, 10),
-        weekly_availability: schedule,
-      }
-
-      await updateCalendar({ calendarId: id, updatedData: payload })
-
-      toast.success(`Calendar updated successfully!`, { duration: 2000 })
-      router.navigate({
-        to: '/$identifier/calendar',
-        params: {
-          identifier,
-        },
-      })
-    } catch (error) {
-      toast.error(`Calendar update failed!`, { duration: 2000 })
-    }
-  }
+  useEffect(() => {
+    if (!calendarData) return
+    setValue('calendarName', calendarData.name || '')
+    setValue('description', calendarData.description || '')
+    setValue('logo', calendarData.logo || '')
+    setValue('teamMember', calendarData.team_member_id?.toString() || '')
+    setValue(
+      'customUrl',
+      calendarData.name
+        ? calendarData.name.toLowerCase().replace(/\s+/g, '-')
+        : ''
+    )
+    setValue('meeting_colour', calendarData.meeting_colour || '')
+  }, [calendarData, setValue])
 
   const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      setFileError(null)
       await uploadLogo({ calendarId: id, file, isRemove: 0 })
       const reader = new FileReader()
       reader.onloadend = () => {
-        setFormData((prev) => ({
-          ...prev,
-          logo: reader.result as string,
-        }))
+        setValue('logo', reader.result as string)
       }
       reader.readAsDataURL(file)
     }
@@ -170,295 +110,292 @@ export default function UpdateCalendar() {
 
   const deleteLogo = async () => {
     await uploadLogo({ calendarId: id, file: new File([], ''), isRemove: 1 })
-    setFormData((prev) => ({ ...prev, logo: '' }))
+    setValue('logo', '')
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  if (isLoadingCalendar) {
-    return (
-      <div className='flex h-60 w-full items-center justify-center'>
-        <Loader className='h-8 w-8 animate-spin' />
-      </div>
-    )
+  const onSubmit = async (data: CalendarForm) => {
+    console.log('✅ Submit payload:', data)
+    if (!logo) {
+      setFileError('Please upload a logo')
+      return
+    }
+
+    updateCalendar({
+      calendarId: id,
+      updatedData: {
+        name: data.calendarName,
+        description: data.description,
+        team_member_id: parseInt(data.teamMember, 10),
+        logo: data.logo,
+        meeting_colour: data.meeting_colour,
+        custom_url: data.calendarName.toLowerCase().replace(/\s+/g, '-'),
+      },
+    })
+      .then(() => {
+        toast.success('Calendar updated successfully!', { duration: 3000 })
+      })
+      .catch((error) => {
+        toast.error(`Failed to update calendar: ${error.message}`, {
+          duration: 3000,
+        })
+      })
   }
 
+  const calendarName = form.watch('calendarName')
+
   return (
-    <div className='p-4 sm:p-6'>
-      <form onSubmit={handleSubmit} className='space-y-8'>
-        {/* Calendar Name and Team Member Row */}
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-          <div className='space-y-2'>
-            <Label htmlFor='calendarName'>Calendar Name</Label>
-            <Input
-              id='calendarName'
-              placeholder='Enter Calendar Name'
-              value={formData.calendarName}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  calendarName: e.target.value,
-                }))
-              }
-            />
-          </div>
-          <div className='space-y-2'>
-            <Label htmlFor='teamMember'>Team Member</Label>
-
-            <SearchableSelect
-              value={formData.teamMember}
-              onValueChange={(value) =>
-                setFormData((prev) => ({ ...prev, teamMember: value }))
-              }
-              placeholder='Select Team Member'
-              searchPlaceholder='Search team members...'
-              emptyMessage='No team member found.'
-              className='w-full'
-              onSearch={async (value) => {
-                setSearchValue(value)
-                return []
-              }}
-              searchResults={
-                teamMember?.data?.map((el) => ({
-                  label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
-                  value: el.id?.toString(),
-                })) ?? []
-              }
-              isLoading={teamMemberLoading}
-              debounceMs={300}
-            />
-          </div>
-
-          <div className='space-y-2'>
-            <Label htmlFor='teamMember'>Calendar Type</Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value) =>
-                setFormData((prev) => ({ ...prev, type: value }))
-              }
-            >
-              <SelectTrigger className='w-full rounded-l-none border-l-0'>
-                <SelectValue placeholder='Select a type' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='Personal'>Personal</SelectItem>
-                <SelectItem value='Event'>Event</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+    <div>
+      <Form {...form}>
+        <div>
+          <h1 className='text-2xl font-semibold text-gray-900'>
+            {calendarName}
+          </h1>
+          <p className='mt-1 text-sm text-gray-500'>
+            ID: {calendarData?.unique_id}
+          </p>
         </div>
+        <div className='my-4 w-full border-b border-gray-200' />
 
-        {/* Description */}
-        <div className='space-y-2'>
-          <Label htmlFor='description'>Description</Label>
-          <Textarea
-            id='description'
-            placeholder='Enter Description'
-            value={formData.description}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                description: e.target.value,
-              }))
-            }
-            className='min-h-[120px] w-full resize-none'
-          />
-        </div>
-
-        {/* Custom URL and Meeting Duration Row */}
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-          <div className='space-y-2'>
-            <Label htmlFor='customUrl'>Custom URL</Label>
-            <div className='flex'>
-              <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
-                /widget/bookings/
-              </div>
-              <Input
-                id='customUrl'
-                placeholder='Enter URL'
-                value={formData.customUrl}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    customUrl: e.target.value,
-                  }))
-                }
-                className='rounded-l-none border-l-0 focus:border-l'
-              />
-            </div>
-          </div>
-          <div className='space-y-2'>
-            <Label htmlFor='meetingDuration'>Meeting Duration</Label>
-            <div className='flex'>
-              <Input
-                id='meetingDuration'
-                placeholder='Enter Duration'
-                value={formData.meetingDuration}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    meetingDuration: e.target.value,
-                  }))
-                }
-                className='rounded-r-none border-r-0'
-              />
-              <Select
-                value={formData.durationType}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, durationType: value }))
-                }
-              >
-                <SelectTrigger className='w-32 rounded-l-none border-l-0'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='minute'>Minutes</SelectItem>
-                  <SelectItem value='hour'>Hours</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className='relative space-y-2'>
-            <input
-              ref={fileInputRef}
-              type='file'
-              accept='image/*'
-              className='hidden'
-              onChange={handleLogoChange}
-            />
-            <Button
-              type='button'
-              variant='outline'
-              className='mt-6 flex w-full items-center justify-center'
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-            >
-              {isUploading ? (
-                <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-              ) : (
-                <UploadCloudIcon className='mr-2 h-4 w-4' />
-              )}
-              {formData.logo && fileInputRef.current?.files?.[0]
-                ? fileInputRef.current.files[0].name
-                : 'Upload Calendar Logo'}
-            </Button>
-            {formData.logo && (
-              <div className='relative mt-2 inline-block'>
-                {isUploading && (
-                  <div className='absolute inset-0 z-10 flex items-center justify-center rounded-md bg-white/70'>
-                    <Loader2 className='h-6 w-6 animate-spin text-gray-500' />
-                  </div>
-                )}
-                <img
-                  src={formData.logo}
-                  alt='Calendar Logo'
-                  className='mt-3 h-24 w-24 rounded-md border object-cover'
-                />
-                <Button
-                  type='button'
-                  size={'icon'}
-                  variant={'destructive'}
-                  className='absolute top-2 -right-9 h-7 w-7 rounded-full border bg-white shadow-md hover:bg-gray-100'
-                  onClick={deleteLogo}
-                  aria-label='Remove logo'
+        <div>
+          <Tabs defaultValue='meeting-details'>
+            <div className='w-full border-b border-gray-200'>
+              <TabsList className='flex p-0'>
+                <TabsTrigger
+                  value='meeting-details'
+                  className='data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-0 border-b-2 border-transparent bg-transparent p-2 px-4 py-2 font-medium text-gray-500 transition-colors'
                 >
-                  <Trash2 className='text-destructive h-4 w-4' />
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Booking Availability */}
-        <div className='space-y-4'>
-          <div>
-            <h3 className='text-primary text-lg font-medium'>
-              Booking Availability
-            </h3>
-            <p className='text-sm text-[#64748B]'>Asia/ Dubai (UTC +4:00)</p>
-          </div>
-
-          <div className='space-y-4'>
-            <div className='flex flex-wrap items-center justify-between gap-4'>
-              {/* Days of Week */}
-              <div className='flex flex-1 flex-wrap justify-around gap-4'>
-                {weekDays.map((day: any) => (
-                  <div key={day.id} className='flex items-center space-x-2'>
-                    <Checkbox
-                      id={day}
-                      checked={formData.selectedDays.includes(day)}
-                      onCheckedChange={(checked) =>
-                        handleDayToggle(day, checked as boolean)
-                      }
-                      disabled={['Sun', 'Sat'].includes(day)}
-                    />
-                    <Label
-                      htmlFor={day}
-                      className='text-sm leading-none font-medium'
-                    >
-                      {day}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-
-              {/* Time Range */}
-              <div className='flex items-center gap-2'>
-                <div className='relative'>
-                  <Input
-                    type='time'
-                    value={formData.startTime}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        startTime: e.target.value,
-                      }))
-                    }
-                    className='w-28 pr-8'
-                  />
-                </div>
-                <span className='text-sm text-gray-500'>to</span>
-                <div className='relative'>
-                  <Input
-                    type='time'
-                    value={formData.endTime}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        endTime: e.target.value,
-                      }))
-                    }
-                    className='w-28 pr-8'
-                  />
-                </div>
-              </div>
+                  Meeting Details
+                </TabsTrigger>
+                <TabsTrigger
+                  value='availability'
+                  className='data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-0 border-b-2 border-transparent bg-transparent p-2 px-4 py-2 font-medium text-gray-500 transition-colors'
+                >
+                  Availability
+                </TabsTrigger>
+              </TabsList>
             </div>
-          </div>
-        </div>
+            <TabsContent value='meeting-details'>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <div className='grid grid-cols-2 gap-4'>
+                  <div className='relative space-y-2'>
+                    <div className='flex gap-2'>
+                      <div>
+                        {logo && (
+                          <img
+                            src={logo}
+                            alt='Calendar Logo'
+                            className='h-12 w-12'
+                          />
+                        )}
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        type='file'
+                        accept='image/*'
+                        className='hidden'
+                        onChange={handleLogoChange}
+                      />
+                      <div>
+                        <div className='font-bold'>Calendar Logo</div>
+                        <Button
+                          type='button'
+                          size='sm'
+                          variant='outline'
+                          className={clsx(
+                            'mt-1',
+                            logo && 'border-destructive text-destructive'
+                          )}
+                          onClick={async () =>
+                            logo
+                              ? await deleteLogo()
+                              : fileInputRef.current?.click()
+                          }
+                          disabled={isUploading}
+                        >
+                          {isUploading ? (
+                            <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                          ) : logo ? (
+                            <CircleX className='mr-2 h-4 w-4' />
+                          ) : (
+                            <UploadCloudIcon className='mr-2 h-4 w-4' />
+                          )}
+                          {logo ? 'Remove' : 'Upload'}
+                        </Button>
+                      </div>
+                    </div>
+                    <span className='text-destructive'>{fileError}</span>
+                  </div>
+                  <div className='relative space-y-2'>
+                    <div className='space-y-2'>
+                      <FormField
+                        control={form.control}
+                        name='calendarName'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Calendar Name</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder='Enter Calendar Name'
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
 
-        {/* Action Buttons */}
-        <div className='flex flex-col gap-3 pt-6 sm:flex-row sm:justify-end'>
-          <Button
-            type='button'
-            variant='outline'
-            size='lg'
-            onClick={() =>
-              router.navigate({
-                to: '/$identifier/calendar',
-                params: {
-                  identifier,
-                },
-              })
-            }
-          >
-            Cancel
-          </Button>
-          <Button type='submit' size='lg' disabled={isUpdating}>
-            {isUpdating && <Loader className='h-4 w-4 animate-spin' />}
-            Update
-          </Button>
+                  <div className='col-span-2 space-y-2'>
+                    <FormField
+                      control={form.control}
+                      name='description'
+                      render={({ field }) => (
+                        <FormItem className='col-span-2'>
+                          <FormLabel>Description</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder='Enter Description'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className='col-span-2 my-4 border-b border-gray-200' />
+
+                  <div className='relative space-y-2'>
+                    <FormField
+                      control={form.control}
+                      name='teamMember'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Team Member</FormLabel>
+                          <FormControl>
+                            <SearchableSelect
+                              value={field.value}
+                              onValueChange={field.onChange}
+                              placeholder='Select Team Member'
+                              searchPlaceholder='Search team members...'
+                              emptyMessage='No team member found.'
+                              className='w-full'
+                              onSearch={async (value) => {
+                                setSearchValue(value)
+                                return []
+                              }}
+                              searchResults={
+                                teamMember?.data?.map((el) => ({
+                                  label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
+                                  value: el.id?.toString(),
+                                })) ?? []
+                              }
+                              isLoading={teamMemberLoading}
+                              debounceMs={300}
+                              // reuse your teamMember + search logic
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className='relative space-y-2'>
+                    <FormField
+                      control={form.control}
+                      name='customUrl'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Custom URL</FormLabel>
+                          <FormControl>
+                            <div className='flex'>
+                              <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
+                                /widget/bookings/
+                              </div>
+                              <Input
+                                {...field}
+                                className='rounded-l-none border-l-0'
+                                disabled
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className='col-span-2 mt-4'>
+                    <FormField
+                      control={form.control}
+                      name='meeting_colour'
+                      render={({ field }) => (
+                        <FormItem className='col-span-2'>
+                          <FormLabel>Meeting Color</FormLabel>
+                          <FormControl>
+                            <div className='flex items-center gap-3'>
+                              {[
+                                '#ef4444',
+                                '#22c55e',
+                                '#3b82f6',
+                                '#f59e0b',
+                                '#8b5cf6',
+                                '#fb923c',
+                                '#4d7c0f',
+                              ].map((color) => (
+                                <Button
+                                  key={color}
+                                  type='button'
+                                  size='icon'
+                                  onClick={() => field.onChange(color)}
+                                  className={cn(
+                                    'rounded-md transition-all',
+                                    field.value === color
+                                      ? 'ring-2 ring-black'
+                                      : 'ring-0'
+                                  )}
+                                  style={{ backgroundColor: color }}
+                                />
+                              ))}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className='col-span-2 mt-4 text-right'>
+                    <Button
+                      size={'lg'}
+                      className='w-[150px]'
+                      disabled={isUpdating}
+                      type='submit'
+                    >
+                      {isUpdating ? (
+                        <Loader2 className='h-4 w-4 animate-spin' />
+                      ) : null}
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </TabsContent>
+            <TabsContent value='availability'>
+              <AvailabilityScheduler
+                id={id}
+                availability={
+                  calendarData?.weekly_availability as ICalendar['weekly_availability']
+                }
+                slot_interval={calendarData?.slot_interval}
+                slot_interval_type='minutes'
+                meeting_duration={calendarData?.meeting_duration}
+              />
+            </TabsContent>
+          </Tabs>
         </div>
-      </form>
+      </Form>
     </div>
   )
 }
