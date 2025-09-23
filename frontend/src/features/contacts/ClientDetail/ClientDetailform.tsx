@@ -1142,44 +1142,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     }
 
     const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
-        // <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
-        //             <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
-        //         </div>
         return (
             <>
-                {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
-                    <div key={i} className='bg-[#F9F9FF] p-3 rounded-md'>
-                        {Icon === Folder ? (
-                            <img
-                                src="/images/clientdetail/folder.svg"
-                                alt="folder"
-                                className="w-4 h-4 cursor-pointer"
-                                onClick={() => setActiveTab("document")}
-                            />
-                        ) : (
-                            <Icon className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]" onClick={() => {
-                                switch (Icon) {
-                                    case Mail:
-                                        setActiveTab("email");
-                                        break;
-                                    case Phone:
-                                        setActiveTab("call");
-                                        break;
-                                    case MessageSquareMore:
-                                        setActiveTab("chat");
-                                        break;
-                                    case Folder:
-                                        setActiveTab("notes");
-                                        break;
-                                    case Tag:
-                                        // setActiveTab("task");
-                                        setOpenShowAllTags(true);
-                                        break;
-                                }
-                            }} />
-                        )}
-                    </div>
-                ))} */}
                 {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
                     const iconMap: Record<any, any> = {
                         MessageSquareMore: MessageSquareMoreIcon,
@@ -1192,42 +1156,39 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
 
                     return (
-                        <div key={i} className="bg-[#F9F9FF] p-3 rounded-md">
+                        <div key={i} className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+                            onClick={() => {
+                                switch (Icon) {
+                                    case MessageSquareMore:
+                                        setActiveTab("chat")
+                                        break
+                                    case Folder:
+                                        setActiveTab("document")
+                                        break
+                                    case Tag:
+                                        setOpenShowAllTags(true)
+                                        break
+                                    case MessageCircle:
+                                        setActiveTab("chat")
+                                        break
+                                    case Mail:
+                                        setActiveTab("email")
+                                        break
+                                    case Phone:
+                                        setActiveTab("call")
+                                        break
+                                }
+                            }}
+                        >
                             {isCustomImg ? (
                                 <img
                                     src={iconMap[Icon.displayName || Icon.name]}
                                     // alt={Icon.name.toLowerCase()}
                                     className="w-4 h-4 cursor-pointer"
-                                    onClick={() => {
-                                        switch (Icon) {
-                                            case MessageSquareMore:
-                                                setActiveTab("chat")
-                                                break
-                                            case Folder:
-                                                setActiveTab("document")
-                                                break
-                                            case Tag:
-                                                setOpenShowAllTags(true)
-                                                break
-                                            case MessageCircle:
-                                                setActiveTab("chat")
-                                                break
-                                        }
-                                    }}
                                 />
                             ) : (
                                 <Icon
                                     className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
-                                    onClick={() => {
-                                        switch (Icon) {
-                                            case Mail:
-                                                setActiveTab("email")
-                                                break
-                                            case Phone:
-                                                setActiveTab("call")
-                                                break
-                                        }
-                                    }}
                                 />
                             )}
                         </div>
