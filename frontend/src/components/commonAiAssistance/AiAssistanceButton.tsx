@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import AiAssistancePopup from "./AiAssistancePopup";
+import { fixGrammar } from "@/api/apiAssistance";
 
 interface AiAssistanceButtonProps {
   label?: string;
@@ -17,6 +18,20 @@ const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
 and had some extracts to admire, and some new observations of threadbare morality
 to listen to. Catherine and Lydia had information for them of a different sort.`
   );
+
+   
+
+   const handleRefine = (option: string) => {
+    const payload ={
+      provider: "OpenAI",
+      text: option,
+      action: "improve", 
+      tone: "professional"
+    }
+    console.log("option--->", option);
+    const data = fixGrammar(payload);
+    console.log("data------------------->>", data)
+    };
 
   return (
     <div className="relative inline-block">
@@ -50,7 +65,7 @@ to listen to. Catherine and Lydia had information for them of a different sort.`
           text={text}
           setText={setText}
           onClose={() => setOpen(false)}
-          onRefine={() => alert("Refine clicked!")}
+          onRefine={handleRefine}
           onInsert={(val) => alert(`Inserted text:\n${val}`)}
         />
       )}
