@@ -19,6 +19,8 @@ import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
+import AiAssistancePopup from "@/components/commonAiAssistance/AiAssistancePopup";
 
 function resetObj() {
     return {
@@ -165,11 +167,15 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 <div
                     ref={textRef}
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                />
-                {/* </div> */}
+                    
+                    
+                >
+               
+                </div>
+                 <AiAssistancePopup></AiAssistancePopup>
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
                         <div
@@ -194,8 +200,8 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
-
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+                <AiAssistanceButton></AiAssistanceButton>
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>

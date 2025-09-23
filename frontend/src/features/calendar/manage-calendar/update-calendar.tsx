@@ -26,7 +26,7 @@ import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { useUpdateCalendar } from '../hooks/useUpdateCalendar'
 import { useUploadCalendarLogo } from '../hooks/useUploadCalendarLogo'
 import { ICalendar } from '../types'
-import AvailabilityScheduler from './Availability'
+import AvailabilityScheduler from './availability'
 
 const calendarSchema = z.object({
   calendarName: z.string().min(1, 'Calendar name is required'),
