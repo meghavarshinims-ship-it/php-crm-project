@@ -1,0 +1,35 @@
+image: atlassian/default-image:2
+clone:
+  depth: full   
+  
+options:
+  docker: true
+  size: 2x
+   
+steps:
+  - step: &build-test-sonarcloud
+      name: Build, test and analyze on SonarCloud        
+        - sonar
+      size: 2x
+      caches:
+        - docker
+      script:          
+        - pipe: sonarsource/sonarcloud-scan:2.0.0
+          variables:
+            EXTRA_ARGS: -Dsonar.organization=\"hexagonitsolutions\" -Dsonar.projectKey=\"hexagonitsolutions_crm\"-Dsonar.host.url=\"https://sonarcloud.io\" -Dsonar.sources=\".\" -Dsonar.projectDescription=\"crm\" -Dsonar.eslint.reportPaths=\"report.json\" -Dsonar.php.coverage.reportPaths=\"codeCoverage/coverage.xml\" -Dsonar.php.tests.reportPath=\"codeCoverage/test.xml\"
+            SONAR_SCANNER_OPTS: -Xmx1024m
+            DEBUG: "true"        
+   
+# Template PHP Build 
+ 
+pipelines:                 
+  branches:
+    development:
+      - step: *build-test-sonarcloud       
+        size : 2x
+     
+      
+definitions:
+  services:
+    docker:
+      memory: 7128   
