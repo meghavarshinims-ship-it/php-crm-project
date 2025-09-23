@@ -20,7 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
-import AiAssistancePopup from "@/components/commonAiAssistance/AiAssistancePopup";
+//import AiAssistancePopup from "@/components/commonAiAssistance/AiAssistancePopup";
 
 function resetObj() {
     return {
@@ -175,7 +175,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 >
                
                 </div>
-                 <AiAssistancePopup></AiAssistancePopup>
+                 {/* <AiAssistancePopup></AiAssistancePopup> */}
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
                         <div
