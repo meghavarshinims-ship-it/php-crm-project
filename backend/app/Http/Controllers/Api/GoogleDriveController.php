@@ -59,8 +59,11 @@ class GoogleDriveController extends Controller
     {
         $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            // Google Drive specific implementation
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        try {
             [$client, $drive] = $this->googleClientFromTenant();
 
             $folderId = $request->input('folder', 'root');
@@ -77,7 +80,6 @@ class GoogleDriveController extends Controller
             if ($search) {
                 $query .= " and name contains '{$search}'";
             }
-
 
             $params = [
                 'q' => $query,
@@ -97,7 +99,6 @@ class GoogleDriveController extends Controller
             $totalFolders = 0;
             $formattedFiles = [];
 
-            // Process each file/folder
             foreach ($files as $file) {
                 $isFolder = strpos($file->getMimeType(), 'folder') !== false;
 
@@ -122,7 +123,7 @@ class GoogleDriveController extends Controller
                     'is_folder' => $isFolder
                 ];
 
-                // If it's a folder, get the asset count immediately
+                // If it's a folder, get the asset count
                 if ($isFolder) {
                     try {
                         $countQuery = "'{$file->getId()}' in parents and trashed = false";
@@ -145,7 +146,7 @@ class GoogleDriveController extends Controller
                 $formattedFiles[] = $fileData;
             }
 
-            // Apply custom sorting to all files
+            // Apply custom sorting
             $this->applySorting($formattedFiles, $sortBy, $sortDirection);
 
             return response()->json([
@@ -153,7 +154,7 @@ class GoogleDriveController extends Controller
                 'total' => count($formattedFiles),
                 'total_files' => $totalFiles,
                 'total_folders' => $totalFolders,
-                'folder_counts' => [], // Legacy field, now counts are in folder objects directly
+                'folder_counts' => [],
                 'nextPageToken' => $result->getNextPageToken(),
                 'page' => $request->input('page', 1),
                 'per_page' => $pageSize,
@@ -161,11 +162,15 @@ class GoogleDriveController extends Controller
                 'sort_direction' => $sortDirection,
                 'current_folder' => $folderId
             ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'google_token_invalid',
+                'message' => $e->getMessage(),
+                'action' => 'Please reconnect your Google Drive account.'
+            ], 401);
         }
-
-        // Add other providers (local storage, etc.) here
-        return response()->json(['error' => 'Provider not supported'], 400);
     }
+
 
     /**
      * Apply custom sorting to the files array
@@ -242,6 +247,28 @@ class GoogleDriveController extends Controller
             ]);
 
             [$client, $drive] = $this->googleClientFromTenant();
+            $parentId = $request->input('parent_id', 'root');
+            $folderName = trim($request->name);
+
+            // ✅ Check if folder already exists
+            $query = sprintf(
+                "name = '%s' and mimeType = 'application/vnd.google-apps.folder' and '%s' in parents and trashed = false",
+                addslashes($folderName),
+                $parentId
+            );
+
+            $existingFolders = $drive->files->listFiles([
+                'q' => $query,
+                'fields' => 'files(id, name)',
+            ]);
+
+            if (count($existingFolders->getFiles()) > 0) {
+                return response()->json([
+                    'message' => 'Folder already exists',
+                    'id' => $existingFolders->getFiles()[0]->getId(),
+                    'name' => $existingFolders->getFiles()[0]->getName()
+                ], 409); // 409 Conflict
+            }
 
             $fileMetadata = new DriveFile([
                 'name' => $request->name,
@@ -535,7 +562,29 @@ class GoogleDriveController extends Controller
         $client->setClientSecret($conf->client_secret);
         $client->setAccessType('offline');
         $client->setScopes(['https://www.googleapis.com/auth/drive']);
-        $client->fetchAccessTokenWithRefreshToken($conf->refresh_token);
+
+        $accessToken = $client->fetchAccessTokenWithRefreshToken($conf->refresh_token);
+
+        if (isset($accessToken['error'])) {
+            // Throw exception with clear message
+            throw new \Exception(
+                $accessToken['error_description'] ?? $accessToken['error']
+            );
+        }
+
+        $client->setAccessToken($accessToken);
+
+        if ($client->isAccessTokenExpired()) {
+            $accessToken = $client->fetchAccessTokenWithRefreshToken($conf->refresh_token);
+
+            if (isset($accessToken['error'])) {
+                throw new \Exception(
+                    $accessToken['error_description'] ?? $accessToken['error']
+                );
+            }
+
+            $client->setAccessToken($accessToken);
+        }
 
         $service = new Drive($client);
         return [$client, $service];

@@ -56,7 +56,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                     })) || [{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true }];
                     setStages(formattedStages);
                 } catch (error) {
-                    toast.error("Failed to load pipeline data");
+                    toast.error("Failed to load pipeline data", { duration: 3000 });
                 } finally {
                     setLoading(false);
                 }
@@ -155,7 +155,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                     .filter((msg): msg is string => typeof msg === "string");
 
                 if (messages.length > 0) {
-                    messages.forEach((msg) => toast.error(msg));
+                    messages.forEach((msg) => toast.error(msg, { duration: 3000 }));
                 } else {
                     toast.error(responseMessage, { duration: 3000 });
                 }

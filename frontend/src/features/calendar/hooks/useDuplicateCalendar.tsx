@@ -1,0 +1,18 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { duplicateCalendar } from '../api/duplicate-calendar'
+
+export const useDuplicateCalendar = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => duplicateCalendar(id),
+    onSuccess: () => {
+      toast.success('Calendar duplicated successfully', { duration: 3000 })
+      // Optionally, you can add success handling here
+      queryClient.invalidateQueries({ queryKey: ['list-calendars'] })
+    },
+    onError: () => {
+      toast.error('Failed to duplicate calendar', { duration: 3000 })
+    },
+  })
+}

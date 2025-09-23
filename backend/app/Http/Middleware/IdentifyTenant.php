@@ -12,13 +12,13 @@ class IdentifyTenant
 {
     public function handle(Request $request, Closure $next)
     {
-        if ($request->is('api/google-callback')) {
+        if ($request->is('api/google-callback') || $request->is('api/webhooks/twilio/sms')) {
             return $next($request);
         }
 
         if ($request->is('api/webhooks/twilio/*')) {
-            // tenant comes from {tenant} route param
-            $tenantIdentifier = $request->route('tenant');
+            $tenantIdentifier = $request->input('tenant'); // ✅ query param instead of route
+            
             $request->attributes->set('requestIdentifier', $tenantIdentifier);
 
             $company = Company::where('identifier', $tenantIdentifier)->first();

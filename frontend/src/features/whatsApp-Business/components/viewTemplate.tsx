@@ -13,14 +13,13 @@ import { DateRange } from "react-day-picker"
 import { useNavigate } from '@tanstack/react-router'
 import { Info, Check } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, } from "@/components/ui/tooltip"
-import { getViewTemplateById } from "@/api/whatsAppBusiness"
+import { getBusinessAnalticsSummary, getViewTemplateById } from "@/api/whatsAppBusiness"
 
 
 export default function ViewTemplate(type: any) {
     let params: any;
     let templateViewId: any;
     if (type?.type === "view") {
-        console.log("type==========>", type);
 
         params = useParams({ from: "/$identifier/_authenticated/view-template/view/$templateViewId" });
         templateViewId = params.templateViewId ? Number(params.templateViewId) : null;
@@ -34,20 +33,41 @@ export default function ViewTemplate(type: any) {
         spam_complaints: 0,
     });
     const [templateStatus, setTemplateStatus] = useState();
-    // const [chartData, setChartData] = useState<any[]>([]);
-    // console.log("chartData===========>", chartData);
-
     const [chartData, setChartData] = useState<any[]>([]);
-    console.log("chartdata=======>", chartData);
+    const [name, setName] = useState<any[]>([]);
+
 
     const [originalData, setOriginalData] = useState<any[]>([]); // keep full data
-    console.log("orginaldataaa==========>", originalData);
+
 
 
     const [date, setDate] = React.useState<DateRange | undefined>({
         from: new Date(2025, 0, 1),
         to: new Date(2025, 0, 2),
     })
+    const range = {
+        from: new Date(date?.from ?? 0),
+        to: new Date(date?.to ?? 0)
+    };
+
+    const formatDate = (date: Date) => {
+        // toISOString gives UTC, so slice the date part
+        return date.toISOString().split("T")[0];
+    };
+
+    // convert
+    const formatted = {
+        start_date: formatDate(range.from),
+        end_date: formatDate(range.to)
+    };
+    useEffect(() => {
+        getBusinessAnalticsSummary(formatted.start_date, formatted.end_date).then((data: any) => {
+            if (data.total_analytics.messages_sent) {
+                // setDate(formatted.start_date, formatted.end_date)
+            }
+        })
+    })
+
 
     const handleCreateTemplate = async () => {
         try {
@@ -60,7 +80,7 @@ export default function ViewTemplate(type: any) {
         if (templateViewId) {
             getViewTemplateById(templateViewId)
                 .then((emp) => {
-                    console.log("empppp===============>", emp);
+
                     setAnalytics({
                         messages_sent: emp.analytics.messages_sent ?? 0,
                         messages_delivered: emp.analytics.messages_delivered ?? 0,
@@ -71,7 +91,7 @@ export default function ViewTemplate(type: any) {
                     }
                     if (emp.chart_data) {
                         const formattedData = emp.chart_data.map((item: any) => ({
-                            date: new Date(item.date), // make sure your API sends a date field
+                            date: new Date(item.date),
                             month: `${item.month} ${item.day}`,
                             value: item.messages_sent,
                         }));
@@ -85,6 +105,10 @@ export default function ViewTemplate(type: any) {
                             from: emp.date_range.start_date ? new Date(emp.date_range.start_date) : undefined,
                             to: emp.date_range.end_date ? new Date(emp.date_range.end_date) : undefined,
                         });
+                    }
+
+                    if (emp.template.name) {
+                        setName(emp.template.name)
                     }
 
                 })
@@ -150,7 +174,7 @@ export default function ViewTemplate(type: any) {
                 {/* Left side */}
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                        <span className="font-medium">Insights - start</span>
+                        <span className="font-medium">{name}</span>
                         <span
                             className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 
                                       ${templateStatus === "APPROVED"
@@ -161,7 +185,7 @@ export default function ViewTemplate(type: any) {
                         </span>
                     </div>
                     <div>
-                        <span>Approved</span>
+                        <span>{templateStatus}</span>
                     </div>
                 </div>
 

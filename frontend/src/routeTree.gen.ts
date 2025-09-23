@@ -44,6 +44,7 @@ import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
+import { Route as IdentifierAuthenticatedModelHomesIndexImport } from './routes/$identifier/_authenticated/model-homes/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
@@ -53,6 +54,7 @@ import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
+import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
@@ -282,6 +284,13 @@ const IdentifierAuthenticatedMyProfileIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedModelHomesIndexRoute =
+  IdentifierAuthenticatedModelHomesIndexImport.update({
+    id: '/model-homes/',
+    path: '/model-homes/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedMediaStorageIndexRoute =
   IdentifierAuthenticatedMediaStorageIndexImport.update({
     id: '/media-storage/',
@@ -342,6 +351,13 @@ const IdentifierAuthenticatedAppsIndexRoute =
   IdentifierAuthenticatedAppsIndexImport.update({
     id: '/apps/',
     path: '/apps/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCommunityCreationsIndexRoute =
+  IdentifierAuthenticatedCommunityCreationsIndexImport.update({
+    id: '/Community-Creations/',
+    path: '/Community-Creations/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -711,6 +727,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/Community-Creations/': {
+      id: '/$identifier/_authenticated/Community-Creations/'
+      path: '/Community-Creations'
+      fullPath: '/$identifier/Community-Creations'
+      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/apps/': {
       id: '/$identifier/_authenticated/apps/'
       path: '/apps'
@@ -772,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/media-storage'
       fullPath: '/$identifier/media-storage'
       preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/model-homes/': {
+      id: '/$identifier/_authenticated/model-homes/'
+      path: '/model-homes'
+      fullPath: '/$identifier/model-homes'
+      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/my-profile/': {
@@ -938,6 +968,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -947,6 +978,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  IdentifierAuthenticatedModelHomesIndexRoute: typeof IdentifierAuthenticatedModelHomesIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
@@ -977,6 +1009,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedBusinessProfileIndexRoute:
       IdentifierAuthenticatedBusinessProfileIndexRoute,
+    IdentifierAuthenticatedCommunityCreationsIndexRoute:
+      IdentifierAuthenticatedCommunityCreationsIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
@@ -995,6 +1029,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedHelpCenterIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
+    IdentifierAuthenticatedModelHomesIndexRoute:
+      IdentifierAuthenticatedModelHomesIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
@@ -1148,6 +1184,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1157,6 +1194,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -1206,6 +1244,7 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1215,6 +1254,7 @@ export interface FileRoutesByTo {
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -1270,6 +1310,7 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
+  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1279,6 +1320,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
+  '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -1333,6 +1375,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1342,6 +1385,7 @@ export interface FileRouteTypes {
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings/'
@@ -1390,6 +1434,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
+    | '/$identifier/Community-Creations'
     | '/$identifier/apps'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1399,6 +1444,7 @@ export interface FileRouteTypes {
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/media-storage'
+    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/settings'
@@ -1452,6 +1498,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/Business-Profile/'
+    | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
@@ -1461,6 +1508,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
     | '/$identifier/_authenticated/media-storage/'
+    | '/$identifier/_authenticated/model-homes/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/settings/'
@@ -1550,6 +1598,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/Business-Profile/",
+        "/$identifier/_authenticated/Community-Creations/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
@@ -1559,6 +1608,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
         "/$identifier/_authenticated/media-storage/",
+        "/$identifier/_authenticated/model-homes/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/sites/",
@@ -1711,6 +1761,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/Business-Profile/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/Community-Creations/": {
+      "filePath": "$identifier/_authenticated/Community-Creations/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/apps/": {
       "filePath": "$identifier/_authenticated/apps/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -1745,6 +1799,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/media-storage/": {
       "filePath": "$identifier/_authenticated/media-storage/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/model-homes/": {
+      "filePath": "$identifier/_authenticated/model-homes/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/my-profile/": {

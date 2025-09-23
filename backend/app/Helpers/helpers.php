@@ -10,36 +10,53 @@ use App\Models\Tenant\Region;
 use App\Models\Tenant\Tag;
 use OwenIt\Auditing\Models\Audit;
 
-function apiResponse($code, $message, $data = [])
+function apiResponse($code, $message, $data = [], $customMeta = [])
 {
+
+    // Ensure $customMeta is always an array
+    $customMeta = $customMeta ?? [];
+
     // If data is a resource collection with paginator
     if ($data instanceof \Illuminate\Http\Resources\Json\ResourceCollection && $data->resource instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator) {
+        $paginator = $data->resource;
+
+        // Base pagination meta
+        $paginationMeta = [
+            'current_page' => $paginator->currentPage(),
+            'last_page'    => $paginator->lastPage(),
+            'per_page'     => $paginator->perPage(),
+            'total'        => $paginator->total(),
+        ];
+
+        // Merge pagination, resource additional meta, and custom meta safely
+        $meta = array_merge($paginationMeta, $customMeta);
+        
         return response()->json([
             'code' => $code,
             'message' => $message,
             'data' => $data->collection,
-            'meta' => $data->resource->toArray()['meta'] ?? [
-                'current_page' => $data->currentPage(),
-                'last_page' => $data->lastPage(),
-                'per_page' => $data->perPage(),
-                'total' => $data->total(),
-            ],
+            'meta' =>  $meta ,
             'links' => $data->resource->toArray()['links'] ?? [],
         ], $code);
     }
 
     // If data is a paginator
     if ($data instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator) {
+        
+        $paginationMeta = [
+            'current_page' => $data->currentPage(),
+            'last_page'    => $data->lastPage(),
+            'per_page'     => $data->perPage(),
+            'total'        => $data->total(),
+        ];
+
+        $meta = array_merge($paginationMeta, $customMeta);
+
         return response()->json([
             'code' => $code,
             'message' => $message,
             'data' => $data->items(),
-            'meta' => [
-                'current_page' => $data->currentPage(),
-                'last_page' => $data->lastPage(),
-                'per_page' => $data->perPage(),
-                'total' => $data->total(),
-            ],
+            'meta' => $meta,
             'links' => [
                 'first' => $data->url(1),
                 'last' => $data->url($data->lastPage()),

@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeDesignFileController;
+use App\Http\Controllers\Api\HomeDesignStoryController;
 use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\IndustryTypeController;
@@ -57,6 +59,12 @@ use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
+use App\Http\Controllers\Api\CalendarAppointmentController;
+use App\Http\Controllers\Api\GrammarController;
+use App\Http\Controllers\Api\TwilioSetupController;
+use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\RolePermissionController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -65,11 +73,6 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
-
-
-
-
 
 Route::prefix('v1')->group(function () {
 
@@ -81,7 +84,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    
+
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
@@ -92,6 +95,15 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
 
+        Route::prefix('roles-permissions')->group(function () {
+            Route::get('roles', [RolePermissionController::class, 'listRoles']);
+            Route::post('roles', [RolePermissionController::class, 'createRole']);
+            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
+            Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
+            Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
+
+        });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -166,6 +178,12 @@ Route::prefix('v1')->group(function () {
             // Save Realtors
             //----------------------------------
             Route::post('/realtors', 'saveRealtors');
+
+            // Get Floor Plan options
+            Route::get('/floor-plan-options', 'getFloorPlanOptions');
+
+            // Get Community
+            Route::get('/get-communities', 'getCommunity');
         });
 
         // Audit Logs
@@ -180,7 +198,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("message-logs/{contact}", [MessageLogsController::class, "getMessageLogs"]);
 
-        
+
         Route::get('/contacts/{contact}/can-send-custom-message', [App\Http\Controllers\Api\MessageLogsController::class, 'canSendCustomMessage']);
 
         // Delete message logs
@@ -195,9 +213,6 @@ Route::prefix('v1')->group(function () {
 
         // Get message statistics for a contact
         Route::get("message-logs/{contact}/stats", [MessageLogsController::class, "getMessageStats"]);
-
-        // Twilio Webhook for incoming messages
-        Route::post("twilio/webhook", [MessageLogsController::class, "receiveIncoming"])->name("twilio.callback");
 
         // Tags
         //----------------------------------
@@ -215,6 +230,8 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
+        Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
+
         // Product Type Categories
         //----------------------------------
         Route::apiResource("product-type-categories", ProductTypeCategoryController::class);
@@ -231,6 +248,17 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("community-files/{community}", [CommunityController::class, "updateCommunityFiles"]);
 
+        // Community File Management
+        Route::prefix('community-file-management/{community}')->group(function () {
+            Route::get('files', [CommunityFileController::class, 'index']);
+            Route::post('files', [CommunityFileController::class, 'store']);
+            Route::get('files/{fileId}', [CommunityFileController::class, 'show']);
+            Route::put('files/{fileId}', [CommunityFileController::class, 'update']);
+            Route::delete('files/{fileId}', [CommunityFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
+        });
+
         // Export Communities
         //----------------------------------
         Route::post("export-communities", CommunityExportController::class);
@@ -246,6 +274,26 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
+
+        // Home Designs  file management
+        //----------------------------------
+
+        Route::prefix('home-design-file-management/{homeDesign}')->group(function () {
+            Route::get('files', [HomeDesignFileController::class, 'index']);
+            Route::post('files', [HomeDesignFileController::class, 'store']);
+            Route::get('files/{fileId}', [HomeDesignFileController::class, 'show']);
+            Route::put('files/{fileId}', [HomeDesignFileController::class, 'update']);
+            Route::delete('files/{fileId}', [HomeDesignFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [HomeDesignFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [HomeDesignFileController::class, 'updateSortOrder']);
+        });
+
+
+        //Home Design stories
+        //----------------------------------
+
+        Route::apiResource('home-design-stories', HomeDesignStoryController::class);
 
         // Import contacts
         //----------------------------------
@@ -303,17 +351,12 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::prefix('calls')->group(function () {
             Route::get('/', [CallController::class, 'getCalls']);
-            Route::post('/make', [CallController::class, 'makeCall'])->middleware('throttle:10,1');
-            // Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
-            // Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-            // Route::post('/recording-callback', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
             Route::get('/{call}/recording', [CallController::class, 'getRecording']);
             Route::delete('/{call}', [CallController::class, 'deleteCallLog']);
             Route::get('/{contact}/stats', [CallController::class, 'getCallStats']);
-            Route::post('/{call}/end', [CallController::class, 'endCall']);
-            Route::post('/{call}/mute', [CallController::class, 'muteCall']);
-            Route::post('/{call}/unmute', [CallController::class, 'unmuteCall']);
         });
+
+        Route::get('/twilio/token', [CallController::class, 'getToken']);
 
         // Email endpoints
         //----------------------------------
@@ -329,7 +372,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
 
         // Opportunities
-        //----------------------------------    
+        //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
         // Update Opportunity
@@ -361,6 +404,17 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
+        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
+
+
+        //Calendar Appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
+        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+        Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
+
+        Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
+        Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
         // Languages
         //----------------------------------
@@ -441,7 +495,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
         Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
 
-        // Email Templates  
+        // Email Templates
         Route::apiResource('email-templates', EmailTemplateController::class);
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
@@ -473,7 +527,7 @@ Route::prefix('v1')->group(function () {
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
-        
+
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
@@ -510,7 +564,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
         });
 
-       
+
         // Filesentry endpoints
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
@@ -538,7 +592,29 @@ Route::prefix('v1')->group(function () {
             Route::post('/create-account', [App\Http\Controllers\Api\LinkHiveController::class, 'createAccount']);
             Route::get('/status', [App\Http\Controllers\Api\LinkHiveController::class, 'getStatus']);
             Route::post('/disconnect', [App\Http\Controllers\Api\LinkHiveController::class, 'disconnect']);
+            Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']);
         });
+        // Email Integration Routes
+        Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
+        Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
+        Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
+        Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+        Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+        Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
+
+        // Check Grammer endpoints
+        //----------------------------------
+        Route::post("fix-grammar", [GrammarController::class, 'fixGrammar']);
+
+        Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
+        Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+
+        // Twilio master setup endpoints
+        //----------------------------------
+        Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
+        Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
+        Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
     });
 });
 
@@ -552,10 +628,21 @@ Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatus
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
 Route::prefix('webhooks/twilio')->group(function () {
-    Route::post('/status/{tenant}', [CallController::class, 'callStatus'])->name('twilio.call-status');
-    Route::post('/voice-response/{tenant}', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
-    Route::post('/recording/{tenant}', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
+    Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
+    Route::post('/recording', [CallController::class, 'recordingCallback'])->name('twilio.recording-callback');
+    Route::post('transcription', [CallController::class, 'transcriptionCallback'])
+        ->name('twilio.transcription-callback');
+
+    Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/communities', [DropdownController::class, 'communities']);
+Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
 
 // Handle preflight requests
 Route::options('{any}', function () {

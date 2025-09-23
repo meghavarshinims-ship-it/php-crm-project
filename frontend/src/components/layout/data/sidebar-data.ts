@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
-  // ManageHomeDesignIcon,
+ // ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -73,6 +73,11 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ManageEmployeeIcon,
           },
           {
+            title: 'Community',
+            url: `/${identifier}/Community-Creations`,
+            icon: ManageEmployeeIcon,
+          },
+          {
             title: "Sites",
             url: `/${identifier}/Sites`,
             icon: SitesIcon,
@@ -114,8 +119,8 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: ManageLotIcon,
           // },
           // {
-          //   title: "Home Design",
-          //   url: `/${identifier}/coming-soon?page=manage_home_design`,
+          //   title: "Model Homes",
+          //   url: `/${identifier}/model-homes`,
           //   icon: ManageHomeDesignIcon,
           // },
           // {
@@ -143,14 +148,14 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-              user?.role?.name === 'Super Administrator'
+                user?.role?.name === 'Super Administrator'
                 ? [
-                    {
-                      title: 'Business Profile',
-                      url: `/${identifier}/business-profile`,
-                      icon: AddEmployeeIcon,
-                    },
-                  ]
+                  {
+                    title: 'Business Profile',
+                    url: `/${identifier}/business-profile`,
+                    icon: AddEmployeeIcon,
+                  },
+                ]
                 : []),
               {
                 title: 'Software Integration',

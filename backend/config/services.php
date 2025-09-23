@@ -38,6 +38,9 @@ return [
         'sid' => env('TWILIO_SID'),
         'token' => env('TWILIO_TOKEN'),
         'from' => env('TWILIO_FROM'),
+        "api_key" => env("TWILIO_API_KEY"),
+        "api_secret" => env("TWILIO_API_SECRET"),
+        'app_sid' => env('TWILIO_APP_SID'),
         'whatsapp_from' => env('TWILIO_FROM_WHATSAPP'),
     ],
     'sendgrid' => [
@@ -70,5 +73,15 @@ return [
 
     "filesentry" => [
         "url" => env("FILESENTRY_URL")
-    ]
+    ],
+    'google_email' => [
+        'client_id' => env('EMAIL_GOOGLE_CLIENT_ID'),
+        'client_secret' => env('EMAIL_GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('EMAIL_GOOGLE_REDIRECT_URI'),
+    ],
+    'microsoft_email' => [
+        'client_id' => env('EMAIL_MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('EMAIL_MICROSOFT_CLIENT_SECRET'),
+        'redirect' => env('EMAIL_MICROSOFT_REDIRECT_URI'),
+    ],
 ];

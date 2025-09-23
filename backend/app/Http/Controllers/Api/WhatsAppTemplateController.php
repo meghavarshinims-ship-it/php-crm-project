@@ -28,12 +28,36 @@ class WhatsAppTemplateController extends Controller
     /**
      * Get all templates
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
-            $templates = WhatsAppTemplate::orderBy('created_at', 'desc')->get();
+            $query = WhatsAppTemplate::query();
 
-            return apiResponse(200, 'Templates retrieved successfully', $templates);
+            // Search by name 
+            if ($search = $request->query('search')) {
+                $query->whereRaw("LOWER(REPLACE(name, '_', ' ')) LIKE ?", ['%' . strtolower(str_replace('_', ' ', $search)) . '%']);
+            }
+
+            $templates = $query->orderBy('created_at', 'desc')->get();
+
+            // Format name for each template
+            $templateData = $templates->map(function ($template) {
+                return [
+                    'id' => $template->id,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
+                    'language' => $template->language,
+                    'category' => $template->category,
+                    'components' => $template->components,
+                    'media_urls' => $template->media_urls,
+                    'status' => $template->status,
+                    'template_id' => $template->template_id,
+                    'rejection_reason' => $template->rejection_reason,
+                    'created_at' => $template->created_at,
+                    'updated_at' => $template->updated_at,
+                ];
+            });
+
+            return apiResponse(200, 'Templates retrieved successfully', $templateData);
         } catch (\Exception $e) {
             return apiResponse(500, 'Error retrieving templates', ['error' => $e->getMessage()]);
         }
@@ -491,7 +515,7 @@ class WhatsAppTemplateController extends Controller
             return apiResponse(200, 'Template report retrieved successfully', [
                 'template' => [
                     'id' => $template->id,
-                    'name' => $template->name,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
                     'status' => $template->status,
                     'language' => $template->language,
                     'category' => $template->category,

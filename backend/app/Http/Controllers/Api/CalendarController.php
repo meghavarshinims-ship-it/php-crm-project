@@ -6,8 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CalendarRequest;
 use App\Http\Resources\CalendarResource;
 use App\Models\Tenant\Calendar;
+use App\Models\Timezone;
+use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
 use Illuminate\Http\UploadedFile;
+use Auth;
 use Illuminate\Support\Facades\Storage;
 
 class CalendarController extends Controller
@@ -17,12 +22,32 @@ class CalendarController extends Controller
      */
     public function index(Request $request)
     {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-        $calendars = Calendar::with('teamMember')->applyFilters($request->all())
-            ->paginateData($limit);
-        $calendars = CalendarResource::collection($calendars);
+        try {
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $calendars = Calendar::with('teamMember')->applyFilters($request->all())
+                ->paginateData($limit);
+            $calendarResources = CalendarResource::collection($calendars);
 
-        return apiResponse(200, "Calendars retrived successfully", $calendars);
+            $profileController = new BusinessProfileController();
+            $profileResponse   = $profileController->getBusinessProfile($request);
+            $profile = $profileResponse->getData(true);
+            $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
+            $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
+
+            $customMeta = [
+                'company_timezone' => $timezone ? [
+                    'id'           => $timezone->id,
+                    'name'         => $timezone->name,
+                    'offset'       => $timezone->offset,
+                    'abbreviation' => $timezone->abbreviation,
+                ] : null,
+            ];
+
+            return apiResponse(200, "Calendars retrieved successfully", $calendarResources, $customMeta);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
+        }
     }
 
     /**
@@ -30,11 +55,15 @@ class CalendarController extends Controller
      */
     public function store(CalendarRequest $request)
     {
-        $calendar = Calendar::createFromRequest($request);
+        try {
+            $calendar = Calendar::createFromRequest($request);
+            $calendar = new CalendarResource($calendar);
 
-        $calendar = new CalendarResource($calendar);
+            return apiResponse(200, "Calendar saved successfully", $calendar);
 
-        return apiResponse(200, "Calendar saved successfully", $calendar);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to save calendar: " . $e->getMessage());
+        }
     }
 
     /**
@@ -42,9 +71,12 @@ class CalendarController extends Controller
      */
     public function show(Calendar $calendar)
     {
-        $calendar = new CalendarResource($calendar);
-
-        return apiResponse(200, "Calendar retrived successfully", $calendar);
+        try {
+            $calendar = new CalendarResource($calendar);
+            return apiResponse(200, "Calendar retrieved successfully", $calendar);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to retrieve calendar: " . $e->getMessage());
+        }
     }
 
     /**
@@ -52,11 +84,13 @@ class CalendarController extends Controller
      */
     public function update(CalendarRequest $request, Calendar $calendar)
     {
-        $calendar->updateFromRequest($request);
-
-        $calendar = new CalendarResource($calendar);
-
-        return apiResponse(200, "Calendar updated successfully", $calendar);
+        try {
+            $calendar->updateFromRequest($request);
+            $calendar = new CalendarResource($calendar);
+            return apiResponse(200, "Calendar updated successfully", $calendar);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update calendar: " . $e->getMessage());
+        }
     }
 
     /**
@@ -64,78 +98,91 @@ class CalendarController extends Controller
      */
     public function destroy(Calendar $calendar)
     {
-        $calendar->delete();
-
-        return apiResponse(200, "Calendar deleted successfully");
+        try {
+            $calendar->delete();
+            return apiResponse(200, "Calendar deleted successfully");
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete calendar: " . $e->getMessage());
+        }
     }
 
     public function duplicate($id)
     {
-        $calendar = Calendar::findOrFail($id);
+        try {
+            $calendar = Calendar::findOrFail($id);
+            $newCalendar = $calendar->replicate();
+            $newCalendar->unique_id = null;
 
-        $newCalendar = $calendar->replicate();
+            $baseName = $calendar->name . ' Clone';
+            $newName = $this->generateUniqueValue(Calendar::class, 'name', $baseName);
 
-        $newCalendar->unique_id = null;
+            $baseUrl = $calendar->custom_url . '-clone';
+            $newUrl = $this->generateUniqueValue(Calendar::class, 'custom_url', $baseUrl);
 
-        $baseName = $calendar->name . ' Clone';
-        $newName = $this->generateUniqueValue(Calendar::class, 'name', $baseName);
+            $newCalendar->name = $newName;
+            $newCalendar->custom_url = $newUrl;
+            $newCalendar->save();
 
-        $baseUrl = $calendar->custom_url . '-clone';
-        $newUrl = $this->generateUniqueValue(Calendar::class, 'custom_url', $baseUrl);
-
-        $newCalendar->name = $newName;
-        $newCalendar->custom_url = $newUrl;
-        $newCalendar->save();
-
-        return apiResponse(200, "Calendar duplicated successfully", new CalendarResource($newCalendar));
+            return apiResponse(200, "Calendar duplicated successfully", new CalendarResource($newCalendar));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to duplicate calendar: " . $e->getMessage());
+        }
     }
 
     public function archive($id)
     {
-        $calendar = Calendar::findOrFail($id);
+        try {
+            $calendar = Calendar::findOrFail($id);
+            $calendar->is_archive = $calendar->is_archive ? 0 : 1;
+            $calendar->save();
 
-        // Toggle archive flag
-        $calendar->is_archive = $calendar->is_archive ? 0 : 1;
-        $calendar->save();
-
-        $message = $calendar->is_archive ? 'Calendar archived successfully' : 'Calendar unarchived successfully';
-
-        return apiResponse(200, $message, new CalendarResource($calendar));
+            $message = $calendar->is_archive ? 'Calendar archived successfully' : 'Calendar unarchived successfully';
+            return apiResponse(200, $message, new CalendarResource($calendar));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to archive/unarchive calendar: " . $e->getMessage());
+        }
     }
 
     public function toggleStatus($id)
     {
-        $calendar = Calendar::findOrFail($id);
-        $calendar->status = $calendar->status === 'active' ? 'inactive' : 'active';
-        $calendar->save();
+        try {
+            $calendar = Calendar::findOrFail($id);
+            $calendar->status = $calendar->status === 'active' ? 'inactive' : 'active';
+            $calendar->save();
 
-        return apiResponse(200, "Calendar status updated to {$calendar->status}", new CalendarResource($calendar));
+            return apiResponse(200, "Calendar status updated to {$calendar->status}", new CalendarResource($calendar));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update calendar status: " . $e->getMessage());
+        }
     }
 
     public function updateAvailability(Request $request, $id)
     {
-        // Prepare string durations (like "30 minutes") into H:i:s
-        $this->prepareDurations($request);
+        try {
+            $this->prepareDurations($request);
 
-        $validated = $request->validate([
-            'timezone_id' => 'required|int|max:255',
-            'meeting_duration' => 'required|date_format:H:i:s',
-            'slot_interval' => 'required|date_format:H:i:s',
-            'weekly_availability' => 'required|array|min:1',
-            'weekly_availability.*' => 'array|min:1',
-            'weekly_availability.*.*.start_time' => 'required|date_format:H:i',
-            'weekly_availability.*.*.end_time'   => 'required|date_format:H:i|after:weekly_availability.*.*.start_time',
-        ]);
+            $validated = $request->validate([
+                'timezone_id' => 'required|int|max:255',
+                'meeting_duration' => 'required|date_format:H:i:s',
+                'slot_interval' => 'required|date_format:H:i:s',
+                'weekly_availability' => 'required|array|min:1',
+                'weekly_availability.*' => 'array|min:1',
+                'weekly_availability.*.*.start_time' => 'required|date_format:H:i',
+                'weekly_availability.*.*.end_time'   => 'required|date_format:H:i|after:weekly_availability.*.*.start_time',
+            ]);
 
-        $calendar = Calendar::findOrFail($id);
+            $calendar = Calendar::findOrFail($id);
 
-        $calendar->timezone_id = $validated['timezone_id'];
-        $calendar->weekly_availability = $validated['weekly_availability'];
-        $calendar->meeting_duration = $validated['meeting_duration']; // "HH:MM:SS"
-        $calendar->slot_interval = $validated['slot_interval'];       // "HH:MM:SS"
-        $calendar->save();
+            $calendar->timezone_id = $validated['timezone_id'];
+            $calendar->weekly_availability = $validated['weekly_availability'];
+            $calendar->meeting_duration = $validated['meeting_duration'];
+            $calendar->slot_interval = $validated['slot_interval'];
+            $calendar->save();
 
-        return apiResponse(200, "Availability updated successfully", new CalendarResource($calendar));
+            return apiResponse(200, "Availability updated successfully", new CalendarResource($calendar));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update availability: " . $e->getMessage());
+        }
     }
 
     /**
@@ -181,8 +228,8 @@ class CalendarController extends Controller
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'scheduling_link' => $baseUrl . '/schedule/' . $calendar->custom_url,
-                'permanent_link'  => $baseUrl . '/calendar/' . $calendar->unique_id,
+                'scheduling_link' => $baseUrl . 'schedule/' . $calendar->custom_url,
+                'permanent_link'  => $baseUrl . 'calendar/' . $calendar->unique_id,
             ]
         ]);
     }
@@ -202,32 +249,155 @@ class CalendarController extends Controller
 
     public function uploadCalendarLogo(Request $request, Calendar $calendar)
     {
-        $data = $request->validate([
-            'logo'        => 'nullable|image|max:2048', // max 2MB, only images
-            'remove_logo' => 'nullable|boolean',
-        ]);
+        try {
+            $data = $request->validate([
+                'logo'        => 'nullable|image|max:2048', // max 2MB, only images
+                'remove_logo' => 'nullable|boolean',
+            ]);
 
-        // ✅ Remove existing logo if requested
-        if ($request->remove_logo && $calendar->logo) {
-            Storage::disk('public')->delete($calendar->logo);
-            $data['logo'] = null;
-        }
-
-        // ✅ Upload new logo
-        if ($request->hasFile('logo') && $request->file('logo') instanceof UploadedFile) {
-            // Delete old logo if exists
-            if ($calendar->logo) {
+            // Remove existing logo if requested
+            if ($request->remove_logo && $calendar->logo) {
                 Storage::disk('public')->delete($calendar->logo);
+                $data['logo'] = null;
             }
 
-            // Store new file in public storage
-            $data['logo'] = $request->file('logo')->store('calendar_logos', 'public');
+            // Upload new logo
+            if ($request->hasFile('logo') && $request->file('logo') instanceof UploadedFile) {
+                // Delete old logo if exists
+                if ($calendar->logo) {
+                    Storage::disk('public')->delete($calendar->logo);
+                }
+
+                // Store new file in public storage
+                $data['logo'] = $request->file('logo')->store('calendar_logos', 'public');
+            }
+
+            unset($data['remove_logo']);
+
+            $calendar->update($data);
+
+            return apiResponse(200, "Calendar logo updated successfully", new CalendarResource($calendar));
+            
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update calendar logo: " . $e->getMessage());
+        }
+    }
+
+    public function appointmentAvailability(Request $request, $calendarId)
+    {
+        try {
+            $date = $request->query('date'); // e.g. 2025-09-15
+            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+
+            if (!$date) {
+                return apiResponse(422, 'Date is required');
+            }
+
+            $carbonDate = Carbon::parse($date, optional($calendar->timezone)->name ?? config('app.timezone'));
+            $dayName = $carbonDate->format('D'); // Mon, Tue, Wed...
+
+            $weeklyAvailability = $calendar->weekly_availability ?? [];
+            $dayAvailability = $weeklyAvailability[$dayName] ?? [];
+
+            $slots = [];
+
+            if (!empty($dayAvailability)) {
+                $meetingDuration = $this->timeToMinutes($calendar->meeting_duration); // e.g. 30
+                $slotInterval    = $this->timeToMinutes($calendar->slot_interval ?? '00:30:00');   // e.g. 15
+
+                foreach ($dayAvailability as $range) {
+                    $start = Carbon::parse("{$date} {$range['start_time']}", $calendar->timezone->name ?? config('app.timezone'));
+                    $end   = Carbon::parse("{$date} {$range['end_time']}", $calendar->timezone->name ?? config('app.timezone'));
+
+                    while ($start->copy()->addMinutes($meetingDuration)->lte($end)) {
+                        $slotEnd = $start->copy()->addMinutes($meetingDuration);
+
+                        // Check if the slot overlaps with any existing appointment
+                        $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
+                            ->where('record_status', 1)
+                            ->where(function ($q) use ($start, $slotEnd) {
+                                $q->where('start_time', '<', $slotEnd)
+                                ->where('end_time', '>', $start);
+                            })->exists();
+
+                        if (!$isBooked) {
+                            $slots[] = [
+                                'start_time' => $start->format('h:i A'),
+                                'end_time'   => $slotEnd->format('h:i A'),
+                            ];
+                        }
+
+                        // Move to next slot
+                        $start->addMinutes($slotInterval);
+                    }
+                }
+            }
+
+            $calendarData = [
+                'id'                 => $calendar->id,
+                'name'               => $calendar->name,
+                'description'        => $calendar->description,
+                'meeting_duration'   => $this->formatDuration($calendar->meeting_duration),
+                'slot_interval'      => $this->formatDuration($calendar->slot_interval),
+                'timezone_id'        => $calendar->timezone_id,
+                'timezone'           => optional($calendar->timezone)->name,
+                'meeting_colour'     => $calendar->meeting_colour,
+                'weekly_availability'=> $calendar->weekly_availability,
+            ];
+
+        return response()->json([
+            'code' => 200,
+            'message' => empty($slots)
+                ? 'No available slots for the selected date'
+                : 'Availability fetched successfully',
+            'data' => [
+                'calendar' => $calendarData,
+                'date' => $date,
+                'slots' => $slots,
+                'available_days' => array_keys($weeklyAvailability)
+            ]
+            ]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch appointment availability: " . $e->getMessage());
+        }
+    }
+
+   
+    /**
+     * Convert TIME (H:i:s) to minutes
+     */
+    private function timeToMinutes($time)
+    {
+        if (!$time) {
+            return 0;
         }
 
-        unset($data['remove_logo']);
+        $parts = explode(':', $time); // H:i:s
+        $hours = (int) $parts[0];
+        $minutes = (int) $parts[1];
 
-        $calendar->update($data);
-
-        return apiResponse(200, "Calendar logo updated successfully", new CalendarResource($calendar));
+        return ($hours * 60) + $minutes;
     }
+
+    /**
+     * Format time into human readable string
+     * e.g. 00:30:00 => "30 minutes"
+     */
+    private function formatDuration($time)
+    {
+        $minutes = $this->timeToMinutes($time);
+
+        if ($minutes < 60) {
+            return $minutes . ' minutes';
+        }
+
+        $hours = floor($minutes / 60);
+        $remaining = $minutes % 60;
+
+        return $remaining > 0
+            ? "{$hours}h {$remaining}m"
+            : "{$hours} hours";
+    }
+   
 }
