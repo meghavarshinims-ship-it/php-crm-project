@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import MediaStorage from '@/features/media-storage'
+import MediaStorage from '@/features/media-storage/index'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 
 export const Route = createFileRoute(
