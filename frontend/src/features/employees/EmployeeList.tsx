@@ -196,7 +196,7 @@ const EmployeeListView = () => {
                 </CardContent>
             </Card>
 
-            {employeeData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
+            {employeeData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="employees" />}
 
             <ExportEmployeeDialog
                 open={exportDialogOpen}
