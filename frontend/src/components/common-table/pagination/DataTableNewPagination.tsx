@@ -16,9 +16,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 interface Props<T> {
     table: Table<T>;
     children?: React.ReactNode;
+    moduleName: string
 }
 
-export function DataTableNewPagination<T>({ table }: Props<T>) {
+export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
     const page = useContactStore((state) => state.page);
     const setPage = useContactStore((state) => state.setPage);
     const setMetaData = useContactStore((state) => state.setMetaData);
@@ -29,22 +30,23 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
     const perPage = metaData?.meta?.per_page ?? 20;
 
     useEffect(() => {
-        // ✅ fetch meta data every time page changes
-        getContactsMetaData().then((res) => {
-            if (res?.meta) {
-                setMetaData({
-                    meta: res.meta,
-                    links: res.links,
-                });
-            }
-        });
-
-        getContactsByPage(page).then((res) => {
-            const data: FormattedContact[] = transformContactData(
-                res as unknown as RawContact[]
-            );
-            useContactStore.setState({ contacts: data });
-        });
+        if (moduleName === "contacts") {
+            getContactsMetaData().then((res) => {
+                if (res?.meta) {
+                    setMetaData({
+                        meta: res.meta,
+                        links: res.links,
+                    });
+                }
+            });
+    
+            getContactsByPage(page).then((res) => {
+                const data: FormattedContact[] = transformContactData(
+                    res as unknown as RawContact[]
+                );
+                useContactStore.setState({ contacts: data });
+            });
+        }
     }, [page, setMetaData]);
 
     const generatePages = () => {
