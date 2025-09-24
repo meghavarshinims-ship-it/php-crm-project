@@ -206,7 +206,7 @@ export default function AddCalendarModal() {
       const payload = {
         type: data.type as CALENDAR_TYPE,
         name: data.calendarName,
-        custom_url: `/${identifier}/widget/bookings/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
+        custom_url: `/${identifier}/widget/booking/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
         meeting_duration: `${data.meetingDuration} ${data.durationType}`,
         description: data.description,
         team_member_id: Number.parseInt(data.teamMember, 10),
