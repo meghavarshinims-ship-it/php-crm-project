@@ -16,9 +16,6 @@ import { FileItem, STORAGE_PROVIDERS } from './types'
 
 export default function MediaStorage() {
   const router = useRouter()
-  const searchParams = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
 
   const {
     search,

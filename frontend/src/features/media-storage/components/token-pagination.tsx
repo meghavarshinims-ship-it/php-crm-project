@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,7 +22,6 @@ export function TokenPagination({
   onPerPageChange,
   nextPageToken,
   prevPageToken,
-  onPageChange,
 }: Props) {
   const params = useParams({
     from: '/$identifier/_authenticated/media-storage/',
