@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tenant\Employee;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -24,7 +25,11 @@ class EmployeeProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        $user = $this->user();
+        if ($this->employee_id) {
+            $user = Employee::find($this->employee_id);
+        } else {
+            $user = $this->user();
+        }
 
         return [
             "first_name" => [
