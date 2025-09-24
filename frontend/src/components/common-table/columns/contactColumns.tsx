@@ -132,7 +132,8 @@ export const getContactColumns = ({
             {tags.length > 3 && (
               <span
                 className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation()
                   setOpenShowAllTags(true)
                   setTagsData(tags)
                 }}

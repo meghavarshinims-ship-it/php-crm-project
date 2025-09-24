@@ -112,7 +112,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         </div>
                     </div>
                     <div className="flex gap-2 items-center">
-                        {/* <Select onValueChange={(value) => {
+                        <Select onValueChange={(value) => {
                             handlePipelineChange(value, setSelectedPipeline);
                             // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
                         }}>
@@ -134,7 +134,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                                     )}
                                 </SelectGroup>
                             </SelectContent>
-                        </Select> */}
+                        </Select>
                         {/* <AddOpportunityDialog /> */}
                         <Button
                             variant="default"
