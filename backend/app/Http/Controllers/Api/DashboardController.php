@@ -163,7 +163,7 @@ class DashboardController extends Controller
 
             $response = [
                 'total_revenue_chart' => [
-                    'labels' => $revenueArray['labels'] ?? [],
+                    'total_revenue' => $revenueArray['total_revenue'] ?? [],
                     'data'   => $revenueArray['data'] ?? [],
                 ],
             ];
@@ -190,16 +190,14 @@ class DashboardController extends Controller
 
             $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
             $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
-            // Revenue chart
-            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+            
 
          
             $pipelineStats = app(OpportunityService::class)->getPipelineRevenueStats($request);
 
-
+            
             $response = [
-               'sales_pipeline' => $pipelineStats['data'] ?? [],
+               'sales_pipeline' => $pipelineStats ?? [],
             ];
 
             return response()->json([

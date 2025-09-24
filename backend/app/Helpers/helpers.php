@@ -1,11 +1,14 @@
 <?php
 
 use App\Models\City;
+use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
+use Illuminate\Support\Str;
 use App\Models\Tenant\MessageLog;
+use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Region;
 use App\Models\Tenant\Tag;
 use OwenIt\Auditing\Models\Audit;
@@ -152,7 +155,9 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
-                    return ucfirst($field) . ' changed';
+                    return \Illuminate\Support\Str::of($field)
+                        ->replace('_', ' ')
+                        ->title() . ' updated';
             }
         }
     }
@@ -195,6 +200,14 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
     $request = request();
     $user = $request->user();
 
+    if (class_basename($model) == class_basename(Contact::class)) {
+        $contactId = $model->id;
+    } elseif (isset($model->contact_id)) {
+        $contactId = $model->contact_id;
+    } else {
+        $contactId = null;
+    }
+
     // If $old or $new is a string (custom message), directly log it
     if (is_string($old) || is_string($new)) {
         Audit::create([
@@ -209,7 +222,7 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'tags' => $isRelation ? "relations" : null,
-            "contact_id" => class_basename($model) == class_basename(Contact::class) ? $model->id : null
+            "contact_id" => $contactId
         ]);
         return;
     }
@@ -237,6 +250,190 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
         'ip_address' => $request->ip(),
         'user_agent' => $request->userAgent(),
         'tags' => $isRelation ? "relations" : null,
-        "contact_id" => class_basename($model) == class_basename(Contact::class) ? $model->id : null
+        "contact_id" => $contactId
     ]);
+}
+
+function getDashboardAuditTitle($audit)
+{
+    static $lookups = null;
+    if (!$lookups) {
+        $lookups = preloadAuditLookups();
+    }
+
+    $classBaseName = class_basename($audit->auditable_type);
+    $contact = $audit->contact_id ? Contact::find($audit->contact_id) : null;
+
+    $oldValues = is_array($audit->old_values)
+        ? $audit->old_values
+        : (json_decode($audit->old_values, true) ?: []);
+
+    $newValues = is_array($audit->new_values)
+        ? $audit->new_values
+        : (json_decode($audit->new_values, true) ?: []);
+
+    // Format field changes
+    $formatChanges = function ($oldValues, $newValues) use ($lookups) {
+        $changes = [];
+
+        foreach ($newValues as $field => $new) {
+            $old = $oldValues[$field] ?? null;
+
+            $oldFormatted = mapFieldValue($field, $old, $lookups);
+            $newFormatted = mapFieldValue($field, $new, $lookups);
+
+            if ((is_array($old) || is_array($new)) && !in_array($field, ['tags','cities','followers','homeRequirements'])) {
+                $changes[] = Str::of($field)->snake()->replace('_', ' ')->title() . " was updated";
+                continue;
+            }
+
+            if ($oldFormatted != $newFormatted) {
+                $label = Str::of($field)->snake()->replace('_', ' ')->title();
+
+                // Handle many-to-many type fields
+                if (in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
+                    if (empty($oldFormatted) && !empty($newFormatted)) {
+                        $changes[] = "{$label} added: {$newFormatted}";
+                    } elseif (!empty($oldFormatted) && empty($newFormatted)) {
+                        $changes[] = "{$label} removed: {$oldFormatted}";
+                    } else {
+                        $changes[] = "{$label} changed from {$oldFormatted} to {$newFormatted}";
+                    }
+                } else {
+                    // Handle scalar fields
+                    if (empty($oldFormatted) && !empty($newFormatted)) {
+                        $changes[] = "{$label} set to {$newFormatted}";
+                    } elseif (!empty($oldFormatted) && empty($newFormatted)) {
+                        $changes[] = "{$label} cleared (was {$oldFormatted})";
+                    } else {
+                        $changes[] = "{$label} changed from {$oldFormatted} to {$newFormatted}";
+                    }
+                }
+            }
+        }
+
+        return $changes;
+    };
+
+    switch ($classBaseName) {
+        case 'Contact':
+            if ($audit->event === "created") {
+                return "Contact {$newValues['first_name']} {$newValues['last_name']} was created";
+            }
+            if ($audit->event === "updated") {
+                $changes = $formatChanges($oldValues, $newValues);
+                return !empty($changes)
+                    ? "Contact {$contact?->first_name} {$contact?->last_name} was updated: " . implode(', ', $changes)
+                    : "Contact {$contact?->first_name} {$contact?->last_name} was updated";
+            }
+            if ($audit->event === "deleted") {
+                return "Contact {$oldValues['first_name']} {$oldValues['last_name']} was deleted";
+            }
+            break;
+
+        case 'Opportunity':
+            $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
+            if ($audit->event === "created") {
+                return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name} {$contact->last_name}" : '');
+            }
+            if ($audit->event === "updated") {
+                $changes = $formatChanges($oldValues, $newValues);
+                return !empty($changes)
+                    ? "Opportunity {$oppName} was updated: " . implode(', ', $changes)
+                    : "Opportunity {$oppName} was updated";
+            }
+            if ($audit->event === "deleted") {
+                return "Opportunity {$oppName} was deleted";
+            }
+            break;
+
+        case 'CalendarAppointment':
+            if ($audit->event === "created") {
+                $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
+                return "Calendar appointment {$title} was created" . ($contact ? " with {$contact->first_name} {$contact->last_name}" : '');
+            }
+            break;
+
+        case 'EmailLog':
+            if ($audit->event === "created") {
+                $toEmail = $newValues['to_email'] ?? $audit->auditable['to_email'] ?? null;
+                return $toEmail
+                    ? "Email was sent to {$toEmail}" . ($contact ? " regarding {$contact->first_name} {$contact->last_name}" : '')
+                    : "Email was sent" . ($contact ? " regarding {$contact->first_name} {$contact->last_name}" : '');
+            }
+            if ($audit->event === "updated") {
+                $changes = $formatChanges($oldValues, $newValues);
+                return !empty($changes)
+                    ? "Email was updated: " . implode(', ', $changes)
+                    : "Email was updated";
+            }
+            break;
+
+        case 'MessageLog':
+            if ($audit->event === "created") {
+                $msg = $newValues['message'] ?? null;
+                return "Message was sent" 
+                    . ($contact ? " to {$contact->first_name} {$contact->last_name}" : '') 
+                    . ($msg ? ": {$msg}" : '');
+            }
+
+            if ($audit->event === "updated") {
+                $msg = $newValues['message'] ?? null;
+                return "Message was receieved" 
+                    . ($contact ? " from {$contact->first_name} {$contact->last_name}" : '') 
+                    . ($msg ? ": {$msg}" : '');
+            }
+            break;
+
+        case 'Call':
+            if ($audit->event === "created") {
+                return "Call was initiated" . ($contact ? " with {$contact->first_name} {$contact->last_name}" : '');
+            }
+            break;
+    }
+
+    return "Activity was recorded" . ($contact ? " for {$contact->first_name} {$contact->last_name}" : '');
+}
+
+function preloadAuditLookups()
+{
+    return [
+        'tags'      => Tag::pluck('name', 'id')->toArray(),
+        'cities'    => City::pluck('name', 'id')->toArray(),
+        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
+        'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
+        'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
+    ];
+}
+
+function mapFieldValue($field, $value, $lookups)
+{
+    if (empty($value)) return '';
+
+    // Convert strings like "1,2" to array
+    if (is_string($value) && str_contains($value, ',')) {
+        $value = explode(',', $value);
+    }
+    if (!is_array($value)) {
+        $value = [$value];
+    }
+
+    $value = array_map(function ($v) {
+        return is_scalar($v) ? $v : json_encode($v);
+    }, $value);
+
+    switch ($field) {
+        case 'tags':
+            return collect($value)->map(fn($id) => $lookups['tags'][$id] ?? $id)->implode(', ');
+        case 'cities':
+            return collect($value)->map(fn($id) => $lookups['cities'][$id] ?? $id)->implode(', ');
+        case 'followers':
+            return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
+        case 'opportunity_stage_id':
+            return collect($value)->map(fn($id) => $lookups['stages'][$id] ?? $id)->implode(', ');
+        case 'homeRequirements':
+            return collect($value)->map(fn($id) => $lookups['homeRequirements'][$id] ?? $id)->implode(', ');
+        default:
+            return implode(', ', $value);
+    }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, useParams, useSearch } from '@tanstack/react-router'
 import {
   Folder as FolderIcon,
   LoaderCircle,
@@ -24,7 +25,6 @@ import { RenameDialog } from './rename-dialog'
 
 export const FolderCard = ({
   folder,
-  onSelect,
   isTrashEnabled,
 }: {
   folder: Folder
@@ -36,6 +36,12 @@ export const FolderCard = ({
   const [isLoading, setLoading] = useState(false)
   const [actionsOpen, setActionsOpen] = useState(false)
   const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
+  const searchParams = useSearch({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
+  const params = useParams({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
 
   const { mutateAsync: rename } = useRenameFile()
   const { mutateAsync: deleteFile } = useDeleteFile()
@@ -112,115 +118,124 @@ export const FolderCard = ({
   }
 
   return (
-    <Card
-      className='flex w-full cursor-pointer flex-col justify-between rounded-lg border border-gray-200 bg-white px-2 py-2 shadow-sm transition-shadow hover:shadow-md'
-      onClick={() => onSelect?.(folder)}
+    <Link
+      to='/$identifier/media-storage'
+      search={{
+        ...searchParams,
+        folder: folder.id,
+      }}
+      params={params}
     >
-      <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-3 overflow-hidden'>
-          <FolderIcon
-            width={24}
-            className='fill-primary border-primary stroke-primary'
-          />
-          <div className='overflow-hidden'>
-            <p className='truncate font-medium'>{folder.name}</p>
-            <p className='truncate text-sm text-gray-500'>
-              {folder.assetCount} Assets
-            </p>
+      <Card
+        className='flex w-full cursor-pointer flex-col justify-between rounded-lg border border-gray-200 bg-white px-2 py-2 shadow-sm transition-shadow hover:shadow-md'
+        // onClick={() => onSelect?.(folder)}
+      >
+        <div className='flex items-center justify-between'>
+          <div className='flex items-center gap-3 overflow-hidden'>
+            <FolderIcon
+              width={24}
+              className='fill-primary border-primary stroke-primary'
+            />
+            <div className='overflow-hidden'>
+              <p className='truncate font-medium'>{folder.name}</p>
+              <p className='truncate text-sm text-gray-500'>
+                {folder.assetCount} Assets
+              </p>
+            </div>
           </div>
-        </div>
 
-        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
-          <PopoverTrigger asChild>
-            <button
-              className='rounded p-1 hover:bg-gray-100'
+          <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+            <PopoverTrigger asChild>
+              <button
+                className='rounded p-1 hover:bg-gray-100'
+                onClick={(e) => e.stopPropagation()}
+              >
+                <MoreVertical className='h-4 w-4' />
+              </button>
+            </PopoverTrigger>
+
+            <PopoverContent
+              align='end'
+              side='bottom'
+              className='w-40 p-1'
               onClick={(e) => e.stopPropagation()}
             >
-              <MoreVertical className='h-4 w-4' />
-            </button>
-          </PopoverTrigger>
+              {!isTrashEnabled ? (
+                <>
+                  <button
+                    className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                    onClick={openRenameDialog}
+                  >
+                    <PencilLine className='h-4 w-4' />
+                    Rename
+                  </button>
 
-          <PopoverContent
-            align='end'
-            side='bottom'
-            className='w-40 p-1'
-            onClick={(e) => e.stopPropagation()}
-          >
-            {!isTrashEnabled ? (
-              <>
-                <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-                  onClick={openRenameDialog}
-                >
-                  <PencilLine className='h-4 w-4' />
-                  Rename
-                </button>
+                  <button
+                    className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                    onClick={handleRemove}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className='h-4 w-4 animate-spin' />
+                    ) : (
+                      <Trash2 className='h-4 w-4' />
+                    )}
+                    Move to trash
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                    onClick={handleRestore}
+                    disabled={loadingRestore}
+                  >
+                    {loadingRestore ? (
+                      <LoaderCircle className='h-4 w-4 animate-spin' />
+                    ) : (
+                      <RotateCcw className='h-4 w-4 rotate-18' />
+                    )}
+                    Restore
+                  </button>
 
-                <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-                  onClick={handleRemove}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <LoaderCircle className='h-4 w-4 animate-spin' />
-                  ) : (
-                    <Trash2 className='h-4 w-4' />
-                  )}
-                  Move to trash
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-                  onClick={handleRestore}
-                  disabled={loadingRestore}
-                >
-                  {loadingRestore ? (
-                    <LoaderCircle className='h-4 w-4 animate-spin' />
-                  ) : (
-                    <RotateCcw className='h-4 w-4 rotate-18' />
-                  )}
-                  Restore
-                </button>
+                  <button
+                    className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
+                    onClick={() => setConfirmDeleteDialog(true)}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className='h-4 w-4 animate-spin' />
+                    ) : (
+                      <Trash2 className='h-4 w-4' />
+                    )}
+                    Delete
+                  </button>
+                </>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
 
-                <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
-                  onClick={() => setConfirmDeleteDialog(true)}
-                >
-                  {isLoading ? (
-                    <LoaderCircle className='h-4 w-4 animate-spin' />
-                  ) : (
-                    <Trash2 className='h-4 w-4' />
-                  )}
-                  Delete
-                </button>
-              </>
-            )}
-          </PopoverContent>
-        </Popover>
-      </div>
+        {!isTrashEnabled && (
+          <RenameDialog
+            key={folder.id} // Ensure the dialog resets when a different folder is selected
+            open={isRenameOpen}
+            currentFileName={folder?.name}
+            onRename={handleRename}
+            onOpenChange={setIsRenameOpen}
+            isLoading={isLoading}
+          />
+        )}
 
-      {!isTrashEnabled && (
-        <RenameDialog
-          key={folder.id} // Ensure the dialog resets when a different folder is selected
-          open={isRenameOpen}
-          currentFileName={folder?.name}
-          onRename={handleRename}
-          onOpenChange={setIsRenameOpen}
-          isLoading={isLoading}
-        />
-      )}
-
-      {isTrashEnabled && (
-        <DeleteConfirmDialog
-          itemName={folder.name}
-          open={confirmDeleteDialog}
-          onOpenChange={setConfirmDeleteDialog}
-          onConfirm={handleDeletePermanent}
-          isLoading={loadingDelete}
-        />
-      )}
-    </Card>
+        {isTrashEnabled && (
+          <DeleteConfirmDialog
+            itemName={folder.name}
+            open={confirmDeleteDialog}
+            onOpenChange={setConfirmDeleteDialog}
+            onConfirm={handleDeletePermanent}
+            isLoading={loadingDelete}
+          />
+        )}
+      </Card>
+    </Link>
   )
 }

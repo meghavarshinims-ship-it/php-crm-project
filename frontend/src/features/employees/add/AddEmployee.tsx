@@ -1045,7 +1045,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     console.log('Updating profile picture');
                     const profilePayload = new FormData();
 
-                    profilePayload.append('id', String(employeeId));
+                    profilePayload.append('employee_id', String(employeeId));
+                    // profilePayload.append('employee_id', formData.employee_id || '');
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
 
@@ -1328,7 +1329,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             Country<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`country-${countries.length}`}
                             value={formData.country}
                             open={countrySelectOpen}
                             onOpenChange={(open) => {
@@ -1353,9 +1353,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={countrySearchTerm}
-                                        onChange={(e) => setCountrySearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setCountrySearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setCountrySelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />
@@ -1384,7 +1392,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             State<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`state-${states.length}-${formData.country}`}
                             value={formData.state}
                             open={stateSelectOpen}
                             onOpenChange={(open) => {
@@ -1409,9 +1416,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={stateSearchTerm}
-                                        onChange={(e) => setStateSearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setStateSearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setStateSelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />
@@ -1440,7 +1455,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             City<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`city-${cities.length}-${formData.state}`}
                             value={formData.city}
                             open={citySelectOpen}
                             onOpenChange={(open) => {
@@ -1464,9 +1478,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={citySearchTerm}
-                                        onChange={(e) => setCitySearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setCitySearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setCitySelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />

@@ -16,6 +16,7 @@ import { FileItem, STORAGE_PROVIDERS } from './types'
 
 export default function MediaStorage() {
   const router = useRouter()
+
   const {
     search,
     onSearch,
@@ -170,20 +171,6 @@ export default function MediaStorage() {
         {folders.length > 0 && (
           <FoldersSection
             folders={folders ?? []}
-            onFolderSelect={(folder) =>
-              router.navigate({
-                to: '/$identifier/media-storage',
-                //@ts-ignore
-                search: (old) => ({
-                  page: old?.page,
-                  per_page: old?.per_page,
-                  search: old?.search,
-                  sort_by: old?.sort_by,
-                  sort_direction: old?.sort_direction,
-                  folder: folder.id,
-                }),
-              })
-            }
             isTrashEnabled={isTrashEnabled}
           />
         )}
