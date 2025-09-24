@@ -30,7 +30,7 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
                         All tags listed below
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[90px] overflow-y-auto">
+                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
                     {tagsData.map((tag, i) => (
                         <span
                             key={i}

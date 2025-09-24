@@ -541,6 +541,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
         Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
+        Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
         
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
@@ -572,6 +573,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 
         //edifice integration
