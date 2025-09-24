@@ -146,4 +146,105 @@ class DashboardController extends Controller
             ], 500);
         }
     }
+
+    public function revenue_chart(Request $request)
+    {
+        try {
+            $limit = $request->get('limit', config('crm.limit'));
+
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+            // Revenue chart
+            $revenueData = app(OpportunityService::class)->getRevenueChart(
+                new Request(['start_date' => $startDate, 'end_date' => $endDate])
+            );
+            $revenueArray = $revenueData->getData(true);
+
+
+            $response = [
+                'total_revenue_chart' => [
+                    'labels' => $revenueArray['labels'] ?? [],
+                    'data'   => $revenueArray['data'] ?? [],
+                ],
+            ];
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Dashboard data retrieved successfully',
+                'data'   => $response
+            ]);
+
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'code'    => 500,
+                'message' => 'Something went wrong',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+    public function sales_pipeline(Request $request)
+    {
+        try {
+            $limit = $request->get('limit', config('crm.limit'));
+
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+            // Revenue chart
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+
+         
+            $pipelineStats = app(OpportunityService::class)->getPipelineRevenueStats($request);
+
+
+            $response = [
+               'sales_pipeline' => $pipelineStats['data'] ?? [],
+            ];
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Dashboard data retrieved successfully',
+                'data'   => $response
+            ]);
+
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'code'    => 500,
+                'message' => 'Something went wrong',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+    public function lead_report(Request $request)
+    {
+        try {
+            $limit = $request->get('limit', config('crm.limit'));
+
+            $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+            $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+
+            // Fetch source and pipeline stats
+            $sourceStats = app(OpportunityService::class)->getSourceStats($request);
+
+            $response = [
+               'lead_source_report' => $sourceStats['data'] ?? [],
+            ];
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Dashboard data retrieved successfully',
+                'data'   => $response
+            ]);
+
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'code'    => 500,
+                'message' => 'Something went wrong',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
 }
