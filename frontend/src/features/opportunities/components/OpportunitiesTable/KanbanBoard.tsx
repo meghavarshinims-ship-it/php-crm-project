@@ -55,7 +55,7 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
             draggable
             onClick={(e) => {
                 e.stopPropagation()
-                navigate({to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}`});
+                navigate({ to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}` });
                 // setOpenEditDialog(true)
             }}
             onDragStart={(e) => {
@@ -264,7 +264,7 @@ export default function KanbanBoard({ type, data }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
@@ -273,6 +273,8 @@ export default function KanbanBoard({ type, data }: any) {
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
                     setColumns(mappedColumns)
+                    const pipelineId = selectedPipeline ? selectedPipeline : data[0]?.pipline?.id
+                    setSelectedPipeline(pipelineId)
                 }
             } catch (error) {
                 console.error("Error fetching stages:", error)
@@ -379,11 +381,25 @@ export default function KanbanBoard({ type, data }: any) {
                     <p className="text-gray-500">No Deals Found</p>
                 </div>
             ) : (
-                <div className="flex gap-4 p-6 overflow-x-auto">
-                    {columns.map((col) => (
-                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                    ))}
-                </div>
+                <>
+                    <div className="flex gap-4 p-6 overflow-x-auto">
+                        {columns
+                            .filter(col => col.pipeline?.id == selectedPipeline) // :small_blue_diamond: filter first
+                            .map(col => (
+                                <Column
+                                    key={col.id}
+                                    column={col}
+                                    onDrop={handleDrop}
+                                    setOpenEditDialog={setOpenEditDialog}
+                                />
+                            ))}
+                    </div>
+                </>
+                // <div className="flex gap-4 p-6 overflow-x-auto">
+                //     {columns.map((col) => (
+                //         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                //     ))}
+                // </div>
             )}
             <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
