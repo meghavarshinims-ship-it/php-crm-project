@@ -16,6 +16,11 @@ export const updateEmployee = async (id: number | string, payload: any) => {
   const { data } = await axios.put(`/employees/${id}`, payload);
   return data;
 };
+export const updateEmployeeProfile = async (payload: any) => {
+  const { data } = await axios.post(`/employee-profile`, payload);
+  return data;
+};
+
 export const terminateEmployee = async (id: number | string) => {
   const { data } = await axios.put(`/employees/${id}/terminate`);
   return data;

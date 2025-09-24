@@ -2,7 +2,7 @@ import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } f
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
-import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg';
+// import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { useContactStore } from '@/stores/contactStore';
 import { format } from 'date-fns';
 import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle, Loader2 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
@@ -94,6 +94,7 @@ interface FormInputProps {
     placeholder: string;
     type?: string;
     onChangeFn?: () => void
+    externalError?: string
 }
 
 interface PhoneInputProps {
@@ -105,11 +106,11 @@ interface PhoneInputProps {
     onCountryCodeChange?: (code: string) => void;
 }
 
-interface DocumentUploadInputProps {
-    control: Control<ContactFormValues>;
-    name: FieldPath<ContactFormValues>;
-    label: string;
-}
+// interface DocumentUploadInputProps {
+//     control: Control<ContactFormValues>;
+//     name: FieldPath<ContactFormValues>;
+//     label: string;
+// }
 
 interface DatePickerInputProps {
     control: Control<ContactFormValues>;
@@ -155,7 +156,7 @@ type Tag = {
     id: number | string;
     name: string;
 };
-const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn }) => (
+const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn, externalError }) => (
     <FormField
         control={control}
         name={name}
@@ -182,9 +183,9 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                         }}
                     />
                 </FormControl>
-                {error && (
+                {(error || externalError) && (
                     <div className="text-destructive text-sm">
-                        {error.message}
+                        {error?.message || externalError}
                     </div>
                 )}
             </FormItem>
@@ -318,154 +319,154 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
 
 
 
-function FileUpload({ field, setSelectedFile }: any) {
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [isDragging, setIsDragging] = useState(false);
+// function FileUpload({ field, setSelectedFile }: any) {
+//     const fileInputRef = useRef<HTMLInputElement>(null);
+//     const [isDragging, setIsDragging] = useState(false);
 
-    const handleFiles = (files: FileList | null) => {
-        if (files && files[0]) {
-            const file = files[0];
-            setSelectedFile(file);
-            field.onChange(file);
-        }
-    };
+//     const handleFiles = (files: FileList | null) => {
+//         if (files && files[0]) {
+//             const file = files[0];
+//             setSelectedFile(file);
+//             field.onChange(file);
+//         }
+//     };
 
-    return (
-        <div
-            className={`flex items-center justify-center p-3 border-2 border-dashed rounded-lg cursor-pointer transition-colors
-                ${isDragging ? "border-blue-500 bg-blue-50" : "border-[var(--crm-btn-color)]"}`}
-            onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                handleFiles(e.dataTransfer.files);
-            }}
-            onClick={() => fileInputRef.current?.click()}
-        >
-            <img src={uploadFolderInFormIcon} alt=".." />
-            <div className='flex items-center gap-1 ml-2'>
-                <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
-                <span className="hidden sm:inline text-xs whitespace-nowrap">
-                    <span className="text-gray-500">to Upload or drag and drop</span>
-                </span>
-                <span className="sm:hidden">
-                    Click to Upload
-                </span>
-            </div>
+//     return (
+//         <div
+//             className={`flex items-center justify-center p-3 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+//                 ${isDragging ? "border-blue-500 bg-blue-50" : "border-[var(--crm-btn-color)]"}`}
+//             onDragOver={(e) => {
+//                 e.preventDefault();
+//                 setIsDragging(true);
+//             }}
+//             onDragLeave={() => setIsDragging(false)}
+//             onDrop={(e) => {
+//                 e.preventDefault();
+//                 setIsDragging(false);
+//                 handleFiles(e.dataTransfer.files);
+//             }}
+//             onClick={() => fileInputRef.current?.click()}
+//         >
+//             <img src={uploadFolderInFormIcon} alt=".." />
+//             <div className='flex items-center gap-1 ml-2'>
+//                 <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+//                 <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                     <span className="text-gray-500">to Upload or drag and drop</span>
+//                 </span>
+//                 <span className="sm:hidden">
+//                     Click to Upload
+//                 </span>
+//             </div>
 
-            {/* Hidden file input */}
-            <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                className="hidden"
-                onChange={(e) => handleFiles(e.target.files)}
-            />
-        </div>
-    );
-}
+//             {/* Hidden file input */}
+//             <input
+//                 ref={fileInputRef}
+//                 type="file"
+//                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                 className="hidden"
+//                 onChange={(e) => handleFiles(e.target.files)}
+//             />
+//         </div>
+//     );
+// }
 
 
-const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
-    control,
-    name,
-    label,
-}) => {
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+// const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
+//     control,
+//     name,
+//     label,
+// }) => {
+//     const fileInputRef = useRef<HTMLInputElement | null>(null);
+//     const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-    return (
-        <FormField
-            control={control}
-            name={name}
-            render={({ field }) => (
-                <FormItem>
-                    <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
-                    <FormControl>
-                        {/* <div>
-                            <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="flex-1 text-left text-sm sm:text-base text-blue-600 px-4 py-2  "
-                                >
-                                    <span className="hidden sm:inline text-xs whitespace-nowrap">
-                                        Click to Upload <span className="text-gray-500">or drag and drop</span>
-                                    </span>
+//     return (
+//         <FormField
+//             control={control}
+//             name={name}
+//             render={({ field }) => (
+//                 <FormItem>
+//                     <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
+//                     <FormControl>
+//                         {/* <div>
+//                             <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
+//                                 <button
+//                                     type="button"
+//                                     onClick={() => fileInputRef.current?.click()}
+//                                     className="flex-1 text-left text-sm sm:text-base text-blue-600 px-4 py-2  "
+//                                 >
+//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                                         Click to Upload <span className="text-gray-500">or drag and drop</span>
+//                                     </span>
 
-                                    <span className="sm:hidden">
-                                        Click to Upload
-                                    </span>
-                                </button>
+//                                     <span className="sm:hidden">
+//                                         Click to Upload
+//                                     </span>
+//                                 </button>
 
-                                <div className="bg-gray-50 px-4 py-2 border-t sm:border-t-0 sm:border-l border-gray-300 text-sm sm:text-base font-medium text-gray-800 flex items-center justify-center gap-1">
-                                    <Upload className="w-3 h-3" />
-                                    <span className="hidden sm:inline text-xs">Upload</span>
-                                </div>
-                            </div>
+//                                 <div className="bg-gray-50 px-4 py-2 border-t sm:border-t-0 sm:border-l border-gray-300 text-sm sm:text-base font-medium text-gray-800 flex items-center justify-center gap-1">
+//                                     <Upload className="w-3 h-3" />
+//                                     <span className="hidden sm:inline text-xs">Upload</span>
+//                                 </div>
+//                             </div>
 
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                        setSelectedFile(file);
-                                        field.onChange(file);
-                                    }
-                                }}
-                            />
+//                             <input
+//                                 ref={fileInputRef}
+//                                 type="file"
+//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                                 className="hidden"
+//                                 onChange={(e) => {
+//                                     const file = e.target.files?.[0];
+//                                     if (file) {
+//                                         setSelectedFile(file);
+//                                         field.onChange(file);
+//                                     }
+//                                 }}
+//                             />
 
-                            {selectedFile && (
-                                <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
-                            )}
-                        </div> */}
-                        <>
-                            {/* <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
-                                onClick={() => fileInputRef.current?.click()}
-                            >
-                                <img src={uploadFolderInFormIcon} alt=".." />
-                                <div className='flex items-center gap-1'>
-                                    <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
-                                    <span className="hidden sm:inline text-xs whitespace-nowrap">
-                                        <span className="text-gray-500">to Upload or drag and drop</span>
-                                    </span>
-                                    <span className="sm:hidden">
-                                        Click to Upload
-                                    </span>
-                                </div>
-                            </Button> */}
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                        setSelectedFile(file);
-                                        field.onChange(file);
-                                    }
-                                }}
-                            />
-                            <FileUpload selectedFile={selectedFile} setSelectedFile={setSelectedFile} />
+//                             {selectedFile && (
+//                                 <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
+//                             )}
+//                         </div> */}
+//                         <>
+//                             {/* <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
+//                                 onClick={() => fileInputRef.current?.click()}
+//                             >
+//                                 <img src={uploadFolderInFormIcon} alt=".." />
+//                                 <div className='flex items-center gap-1'>
+//                                     <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                                         <span className="text-gray-500">to Upload or drag and drop</span>
+//                                     </span>
+//                                     <span className="sm:hidden">
+//                                         Click to Upload
+//                                     </span>
+//                                 </div>
+//                             </Button> */}
+//                             <input
+//                                 ref={fileInputRef}
+//                                 type="file"
+//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                                 className="hidden"
+//                                 onChange={(e) => {
+//                                     const file = e.target.files?.[0];
+//                                     if (file) {
+//                                         setSelectedFile(file);
+//                                         field.onChange(file);
+//                                     }
+//                                 }}
+//                             />
+//                             <FileUpload selectedFile={selectedFile} setSelectedFile={setSelectedFile} />
 
-                            {selectedFile && (
-                                <p className="mt-1 text-sm truncate text-[var(--crm-btn-color)] font-semibold text-center">{selectedFile.name}</p>
-                            )}
-                        </>
-                    </FormControl>
-                </FormItem>
-            )}
-        />
-    );
-};
+//                             {selectedFile && (
+//                                 <p className="mt-1 text-sm truncate text-[var(--crm-btn-color)] font-semibold text-center">{selectedFile.name}</p>
+//                             )}
+//                         </>
+//                     </FormControl>
+//                 </FormItem>
+//             )}
+//         />
+//     );
+// };
 
 export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     control,
@@ -641,7 +642,7 @@ const FormTextarea: React.FC<FormTextareaProps> = ({ control, name, label, place
             <FormItem>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
-                    <Textarea placeholder={placeholder} {...field} maxLength={50} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
+                    <Textarea placeholder={placeholder} {...field} maxLength={300} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
                 </FormControl>
             </FormItem>
         )}
@@ -689,17 +690,21 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     );
 };
 
-const handleVerifyEmail = async (email: string, setVerified: any) => {
+const handleVerifyEmail = async (email: string, setVerified: any, setError: any) => {
     try {
         const response = await verifyEmail({ email: email })
         if (response.verified) {
-            toast.success('Email is verified', { duration: 3000 })
+            // toast.success('Email is verified', { duration: 3000 })
             setVerified(true)
         } else {
+            setError(response?.details?.deliverability)
             toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
         }
     } catch (error) {
-        toast.error('Failed to verify email!', { duration: 3000 })
+        // toast.error('Failed to verify email!', { duration: 3000 })
+        setError('Failed to verify email!')
+    } finally {
+        setTimeout(() => setError(''), 3000)
     }
 }
 
@@ -849,6 +854,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
+    const [verifyingPersonalEmailError, setVerifyingPersonalEmailError] = useState('');
+    const [verifyingWorkEmailError, setVerifyingWorkEmailError] = useState('');
     const [verifyingEmail, setVerifyingEmail] = useState(false);
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
 
@@ -1354,20 +1361,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             />
 
                             <div className='relative'>
-                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} />
-                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[55%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
+                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
+                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
                                 {verifiedPersonalEmail ? (
-                                    <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                    <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
                                 ) : verifyingPersonalEmail ? (
-                                    <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                    <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
                                     <span
-                                        className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                        className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
                                             await handleVerifyEmail(
                                                 form.getValues("email"),
-                                                setVerifiedPersonalEmail
+                                                setVerifiedPersonalEmail,
+                                                setVerifyingPersonalEmailError
                                             );
                                             setVerifyingPersonalEmail(false); // stop spinner
                                         }}
@@ -1377,20 +1385,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 )}
                             </div>
                             <div className='relative'>
-                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} />
+                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
                                 {
                                     verifiedWorkEmail ? (
-                                        <CircleCheckBig className="absolute top-[55%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                        <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
                                     ) : verifyingEmail ? (
-                                        <Loader2 className="absolute top-[55%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                        <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
                                         <span
-                                            className="absolute top-[55%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
                                                 await handleVerifyEmail(
                                                     form.getValues("business_email"),
-                                                    setVerifiedWorkEmail
+                                                    setVerifiedWorkEmail,
+                                                    setVerifyingWorkEmailError
                                                 );
                                                 setVerifyingEmail(false); // stop spinner
                                             }}
@@ -1410,7 +1419,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 options={homeTypeOptions}
                             />
 
-                            <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" />
+                            {/* <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" /> */}
 
 
                             <FormSelect control={form.control} name="knowAboutUs" label="How did you hear about us" placeholder="Select" options={hearAboutOptions} />
