@@ -13,12 +13,13 @@ import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { SingleEmailSelect } from "@/features/contacts/ClientDetail/common/CreationModel";
+import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
-
+    const [bodyText, setBodyText] = useState("")
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
@@ -42,8 +43,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    setBodyText(e.currentTarget.textContent || "")
+                }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -51,7 +55,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
 
                 <TextEditorToolbar targetRef={textRef} />
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -80,7 +85,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
     const [loading, setLoading] = useState(false)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
-
+    const [bodyText, setBodyText] = useState("")
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
             toast.error('Please enter title', { duration: 3000 })
@@ -146,8 +151,11 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -157,7 +165,20 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             </div>
 
             {/* Here add the toolbar section for editing text. */}
-            <div className="flex justify-between items-center">
+            <div className="">
+                <div className="flex justify-end gap-3 mb-4">
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                    <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
+                        {loading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Adding...
+                            </>
+                        ) : (
+                            'Add Task'
+                        )}
+                    </Button>
+                </div>
                 <div className="flex items-center gap-4">
                     {/* <div className="flex items-center gap-2">
                         <img src={profileIcon} alt="" className="h-4 w-4" />
@@ -229,16 +250,8 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                         </PopoverContent>
                     </Popover>
                 </div>
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
-                    {loading ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
-                        </>
-                    ) : (
-                        'Add Task'
-                    )}
-                </Button>
+                
+                
             </div>
         </div>
     )
@@ -279,6 +292,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         attachments: []
     });
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [bodyText, setBodyText] = useState("")
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -394,12 +408,16 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             <div>
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    setBodyText(e.currentTarget.textContent || "")
+                }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                />
-                {/* </div> */}
+                >
+               
+                </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
                         <div
@@ -425,7 +443,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>

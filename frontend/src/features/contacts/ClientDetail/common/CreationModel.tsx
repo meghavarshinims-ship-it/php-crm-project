@@ -113,7 +113,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         attachments: []
     });
     const [attachedFileData, setAttachedFileData] = useState([])
-    const [bodyText, setBodyText] = useState("") as any
+    const [bodyText, setBodyText] = useState("")
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -302,6 +302,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     const [loading, setLoading] = useState(false)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const [bodyText, setBodyText] = useState("")
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
@@ -326,7 +327,10 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
+                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
+        setBodyText(e.currentTarget.textContent || "")
+      }
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -334,7 +338,8 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
 
                 <TextEditorToolbar targetRef={textRef} />
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -359,6 +364,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
+    const [bodyText, setBodyText] = useState("")
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
@@ -430,8 +436,11 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
+                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
+        setBodyText(e.currentTarget.textContent || "")
+      }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -441,7 +450,23 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             </div>
 
             {/* Here add the toolbar section for editing text. */}
-            <div className="flex justify-between items-center">
+            <div className="">
+                
+                 
+                
+                <div className="flex justify-end gap-3 mb-4">
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                    <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
+                        {loading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Adding...
+                            </>
+                        ) : (
+                            'Add Task'
+                        )}
+                    </Button>
+                </div>
                 <div className="flex items-center gap-4">
                     {/* <div className="flex items-center gap-2">
                         <img src={profileIcon} alt="" className="h-4 w-4" />
@@ -509,16 +534,6 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                         </PopoverContent>
                     </Popover>
                 </div>
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
-                    {loading ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
-                        </>
-                    ) : (
-                        'Add Task'
-                    )}
-                </Button>
             </div>
         </div>
     )

@@ -122,6 +122,10 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "string"
             ],
+            "source" => [
+                "nullable",
+                "string"
+            ],
 
             'communities' => ["nullable", "array"],
             'communities.*' => ["nullable", Rule::exists("tenant.communities", "id")->whereNull("deleted_at")],
@@ -277,6 +281,7 @@ class ContactRequest extends FormRequest
                 "home_phone_number_country_code",
                 "is_email_verified",
                 "is_business_email_verified",
+                "source"
             ])
             ->merge([
                 "owner_id" => $this->owner_id ?? $user->id,
