@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +15,7 @@ type Props = {
   onPerPageChange: (perPage: number) => void
   nextPageToken: string | null | undefined
   prevPageToken: string | null | undefined
-  onPageChange: (token: string | null) => void
+  onPageChange?: (token: string | null) => void // Make optional since we're using Link
 }
 
 export function TokenPagination({
@@ -24,24 +25,72 @@ export function TokenPagination({
   prevPageToken,
   onPageChange,
 }: Props) {
-  const [currentPage, setCurrentPage] = useState(1)
+  const params = useParams({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
+  const searchParams = useSearch({
+    from: '/$identifier/_authenticated/media-storage/',
+  })
 
-  const handleNext = () => {
-    if (!nextPageToken) return
-    setCurrentPage((p) => p + 1)
-    onPageChange(nextPageToken)
+  // Calculate current page based on whether we have tokens
+  const getCurrentPage = () => {
+    if (!searchParams.pageToken && !searchParams.prevPageToken) return 1
+    if (searchParams.page) return Number(searchParams.page)
+    // If we have pageToken but no page, we're at least on page 2
+    return searchParams.pageToken ? 2 : 1
   }
 
-  const handlePrev = () => {
-    if (!prevPageToken) return
-    console.log(prevPageToken === '-1')
-    if (parseInt(prevPageToken) === -1) {
-      onPageChange(null)
-      setCurrentPage(1)
-      return
+  const currentPage = getCurrentPage()
+
+  // Helper function to create search params for navigation
+  const createSearchParams = (
+    overrides: Partial<typeof searchParams> = {}
+  ) => ({
+    page: searchParams.page,
+    per_page: searchParams.per_page,
+    search: searchParams.search,
+    sort_by: searchParams.sort_by,
+    sort_direction: searchParams.sort_direction,
+    folder: searchParams.folder,
+    ...overrides,
+  })
+
+  // Check if we can go to previous page
+  const canGoPrev = () => {
+    return currentPage > 1 || !!prevPageToken
+  }
+
+  // Check if we can go to next page
+  const canGoNext = () => {
+    return !!nextPageToken
+  }
+
+  // Create previous page search params
+  const getPrevSearchParams = () => {
+    if (currentPage === 2 || (prevPageToken && prevPageToken === '-1')) {
+      // Going back to first page
+      return createSearchParams({
+        page: 1,
+        pageToken: undefined,
+        prevPageToken: undefined,
+      })
     }
-    setCurrentPage((p) => Math.max(1, p - 1))
-    onPageChange(prevPageToken)
+
+    return createSearchParams({
+      page: Math.max(1, currentPage - 1),
+      pageToken: prevPageToken || undefined,
+      prevPageToken: searchParams.prevPageToken || undefined,
+    })
+  }
+
+  // Create next page search params
+  const getNextSearchParams = () => {
+    return createSearchParams({
+      page: currentPage + 1,
+      pageToken: nextPageToken || undefined,
+      prevPageToken:
+        searchParams.pageToken || searchParams.prevPageToken || '-1',
+    })
   }
 
   return (
@@ -53,9 +102,7 @@ export function TokenPagination({
           onValueChange={(val) => onPerPageChange(Number(val))}
         >
           <SelectTrigger className='w-20'>
-            <button type='button' className='w-20'>
-              <SelectValue />
-            </button>
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value='5'>5</SelectItem>
@@ -69,25 +116,44 @@ export function TokenPagination({
 
       {/* Pagination Controls */}
       <div className='flex items-center gap-2'>
-        <Button
-          variant='outline'
-          size='icon'
-          onClick={handlePrev}
-          disabled={!prevPageToken}
-        >
-          <ChevronLeft className='h-4 w-4' />
-        </Button>
+        {/* Previous Button */}
+        {canGoPrev() ? (
+          <Link
+            to='/$identifier/media-storage'
+            params={params}
+            // @ts-ignore
+            search={getPrevSearchParams()}
+          >
+            <Button variant='outline' size='icon'>
+              <ChevronLeft className='h-4 w-4' />
+            </Button>
+          </Link>
+        ) : (
+          <Button variant='outline' size='icon' disabled>
+            <ChevronLeft className='h-4 w-4' />
+          </Button>
+        )}
 
-        <span className='text-sm font-medium'>{currentPage}</span>
+        {/* Current Page Display */}
+        <span className='px-2 text-sm font-medium'>{currentPage}</span>
 
-        <Button
-          variant='outline'
-          size='icon'
-          onClick={handleNext}
-          disabled={!nextPageToken}
-        >
-          <ChevronRight className='h-4 w-4' />
-        </Button>
+        {/* Next Button */}
+        {canGoNext() ? (
+          <Link
+            to='/$identifier/media-storage'
+            params={params}
+            // @ts-ignore
+            search={getNextSearchParams()}
+          >
+            <Button variant='outline' size='icon'>
+              <ChevronRight className='h-4 w-4' />
+            </Button>
+          </Link>
+        ) : (
+          <Button variant='outline' size='icon' disabled>
+            <ChevronRight className='h-4 w-4' />
+          </Button>
+        )}
       </div>
     </div>
   )
