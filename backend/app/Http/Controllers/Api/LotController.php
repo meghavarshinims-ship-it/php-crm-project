@@ -14,7 +14,7 @@ class LotController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $lots = Lot::with(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule'])
+        $lots = Lot::with(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus'])
             ->applyFilters($request->all())
             ->paginateData($limit);
 
@@ -42,14 +42,14 @@ class LotController extends Controller
         if ($request->lot_image) {
             $lot->addMediaFromRequest('lot_image')->toMediaCollection("lot_image");
         }
-        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule']));
+        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
 
         return apiResponse(200, "Lot saved successfully", $lot);
     }
 
     public function show(Lot $lot)
     {
-        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule']));
+        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
 
         return apiResponse(200, "Lot retrieved successfully", $lot);
     }
@@ -73,7 +73,7 @@ class LotController extends Controller
             );
         }
 
-        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule']));
+        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
 
         return apiResponse(200, "Lot updated successfully", $lot);
     }
