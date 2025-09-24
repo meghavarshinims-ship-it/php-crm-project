@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             GalleryCategorySeeder::class,
             ProductTypeCategorySeeder::class,
             StatusesTableSeeder::class,
+            OpenAISeeder::class
         ]);
     }
 }
