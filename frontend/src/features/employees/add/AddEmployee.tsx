@@ -1045,7 +1045,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     console.log('Updating profile picture');
                     const profilePayload = new FormData();
 
-                    profilePayload.append('id', String(employeeId));
+                    profilePayload.append('employee_id', String(employeeId));
+                    // profilePayload.append('employee_id', formData.employee_id || '');
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
 
