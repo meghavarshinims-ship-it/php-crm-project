@@ -24,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AxiosError } from "axios";
-import { format, set } from "date-fns";
+import { format } from "date-fns";
 import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
