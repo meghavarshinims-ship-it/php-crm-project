@@ -12,17 +12,6 @@ interface CalendarSidebarProps {
   onUsersChange: (users: string[]) => void
 }
 
-const users = [
-  'Terry Stanton',
-  'Phillip Vetrovs',
-  'Miracle Curtis',
-  'Jakob Levin',
-  'Omar Kenter',
-  'Kaiya Vetrovs',
-  'Cristofer Dias',
-  'Marilyn Westervelt',
-]
-
 export function CalendarSidebar({
   selectedUsers,
   onUsersChange,

@@ -105,7 +105,7 @@ const CommunityPage = () => {
     formState: { errors },
   } = form
 
-  const onSubmit = (data: FormValues) => {
+  const onSubmit = () => {
     // const formData = {
     //     name: data.communityName,
     //     code: data.communityCode,
