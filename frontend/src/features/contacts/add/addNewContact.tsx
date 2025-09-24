@@ -498,7 +498,7 @@ function AddContact(): React.ReactElement {
     if (!error) return null
 
     return (
-      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute top-17 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
+      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
         <AlertCircle className="w-4 h-4" />
         <span>{error.message}</span>
       </div>

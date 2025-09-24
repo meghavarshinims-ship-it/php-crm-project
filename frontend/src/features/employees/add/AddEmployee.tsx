@@ -3,7 +3,7 @@ import {
     getCountries,
     getStatesByCountry,
 } from "@/api/contact";
-import { createEmployee, getEmployeeById, updateEmployee } from "@/api/Employee";
+import { createEmployee, getEmployeeById, updateEmployee, updateEmployeeProfile } from "@/api/Employee";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -195,6 +195,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         emergency_mobile_no: "",
         emergency_relationship: "",
         profile_picture: "",
+        calendar_id: "",
+        language_id: "",
+        signature_description: "",
+        is_signature_enabled: "",
+        is_signature_quoted: "",
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -218,6 +223,9 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [stateSearchTerm, setStateSearchTerm] = useState('');
     const [citySearchTerm, setCitySearchTerm] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [countrySelectOpen, setCountrySelectOpen] = useState(false);
+    const [stateSelectOpen, setStateSelectOpen] = useState(false);
+    const [citySelectOpen, setCitySelectOpen] = useState(false);
 
 
     // Filtered arrays for options
@@ -258,113 +266,250 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     }, []);
 
     // Load states dynamically when country changes
+    // useEffect(() => {
+    //     if (!selectedCountryId) {
+    //         setStates([]);
+    //         setCities([]);
+    //         // setFormData((prev) => ({ ...prev, state: "", city: "" }));
+    //         return;
+    //     }
+    //     const fetchStates = async () => {
+    //         try {
+    //             const res = await getStatesByCountry(Number(selectedCountryId));
+    //             setStates(
+    //                 res.map((s: { id: number; name: string }) => ({
+    //                     label: s.name,
+    //                     value: String(s.id),
+    //                 }))
+    //             );
+    //             setCities([]);
+    //             // setFormData((prev) => ({ ...prev, state: "", city: "" }));
+    //         } catch {
+    //             toast.error("Failed to load states.", { duration: 3000 });
+    //         }
+    //     };
+    //     fetchStates();
+    // }, [selectedCountryId]);
+
+    // // Load cities dynamically when state changes
+    // useEffect(() => {
+    //     if (!selectedStateId) {
+    //         setCities([]);
+    //         // setFormData((prev) => ({ ...prev, city: "" }));
+    //         return;
+    //     }
+    //     const fetchCities = async () => {
+    //         try {
+    //             const res = await getCitiesByState(Number(selectedStateId));
+    //             setCities(
+    //                 res.map((c: { id: number; name: string }) => ({
+    //                     label: c.name,
+    //                     value: String(c.id),
+    //                 }))
+    //             );
+    //             // setFormData((prev) => ({ ...prev, city: "" }));
+    //         } catch {
+    //             toast.error("Failed to load cities.", { duration: 3000 });
+    //         }
+    //     };
+    //     fetchCities();
+    // }, [selectedStateId]);
+
+    useEffect(() => {
+        if (!currentEmployeeId) return;
+
+        const loadEmployeeAndCascadeData = async () => {
+            setLoading(true);
+            try {
+                const emp = await getEmployeeById(currentEmployeeId);
+
+                const empData = {
+                    username: emp.username || "",
+                    password: "",
+                    first_name: emp.first_name || "",
+                    last_name: emp.last_name || "",
+                    work_email: emp.work_email || "",
+                    personal_email: emp.personal_email || "",
+                    mobile_no: emp.mobile_no || "",
+                    work_phone_no: emp.work_phone_no || "",
+                    employee_id: emp.employee_id || "",
+                    country: emp.country_id ? String(emp.country_id) : "",
+                    state: emp.state_id ? String(emp.state_id) : "",
+                    city: emp.city_id ? String(emp.city_id) : "",
+                    address: emp.address || "",
+                    dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
+                    job_title: emp.job_title || "",
+                    employee_role: emp.employee_role || "",
+                    salary_type: emp.salary_type || "",
+                    current_pay: emp.current_pay || "",
+                    salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
+                    emergency_first_name: emp.emergency_first_name || "",
+                    emergency_last_name: emp.emergency_last_name || "",
+                    emergency_email: emp.emergency_email || "",
+                    emergency_mobile_no: emp.emergency_mobile_no || "",
+                    emergency_relationship: emp.emergency_relationship || "",
+                    profile_picture: emp.profile_picture || "",
+                    calendar_id: emp.calendar_id || "",
+                    language_id: emp.language_id || "",
+                    signature_description: emp.signature_description || '',
+                    is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
+                    is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
+                };
+
+                // Load cascade data sequentially and set form data at the end
+                if (empData.country) {
+                    console.log('Loading states for country:', empData.country);
+                    try {
+                        const statesRes = await getStatesByCountry(Number(empData.country));
+                        const statesData = statesRes.map((s: { id: number; name: string }) => ({
+                            label: s.name,
+                            value: String(s.id),
+                        }));
+                        setStates(statesData);
+                        console.log('States loaded:', statesData);
+
+                        if (empData.state) {
+                            console.log('Loading cities for state:', empData.state);
+                            try {
+                                const citiesRes = await getCitiesByState(Number(empData.state));
+                                const citiesData = citiesRes.map((c: { id: number; name: string }) => ({
+                                    label: c.name,
+                                    value: String(c.id),
+                                }));
+                                setCities(citiesData);
+                                console.log('Cities loaded:', citiesData);
+                            } catch (error) {
+                                console.error('Error loading cities:', error);
+                                toast.error("Failed to load cities.", { duration: 3000 });
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error loading states:', error);
+                        toast.error("Failed to load states.", { duration: 3000 });
+                    }
+                }
+
+                // Set form data AFTER all options are loaded
+                setFormData(empData as any);
+
+                // Set selected IDs
+                setSelectedCountryId(empData.country);
+                setSelectedStateId(empData.state);
+
+                console.log('Form data set with values - Country:', empData.country, 'State:', empData.state, 'City:', empData.city);
+
+            } catch (error) {
+                console.error('Error loading employee:', error);
+                toast.error("Failed to load employee data.", { duration: 3000 });
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadEmployeeAndCascadeData();
+    }, [currentEmployeeId]);
+
+
+
+    // useEffect(() => {
+    //     if (formData.country && countries.length && selectedCountryId !== formData.country) {
+    //         setSelectedCountryId(formData.country);
+    //     }
+    // }, [formData.country, countries, selectedCountryId]);
+
+    // useEffect(() => {
+    //     if (formData.state && states.length && !selectedStateId) {
+    //         setSelectedStateId(formData.state);
+    //     }
+    // }, [formData.state, states, selectedStateId]);
+    useEffect(() => {
+        // Force re-render of Select components when states are loaded and we have a state value
+        if (currentEmployeeId && states.length > 0 && formData.state && !selectedStateId) {
+            setSelectedStateId(formData.state);
+            console.log('Setting selected state ID from form data:', formData.state);
+        }
+    }, [states, formData.state, currentEmployeeId, selectedStateId]);
+
+    useEffect(() => {
+        // Force re-render of Select components when cities are loaded and we have a city value
+        if (currentEmployeeId && cities.length > 0 && formData.city) {
+            console.log('Cities loaded, form city value:', formData.city);
+            // Verify that the city exists in the loaded cities
+            const cityExists = cities.some(city => city.value === formData.city);
+            console.log('City exists in options:', cityExists);
+        }
+    }, [cities, formData.city, currentEmployeeId]);
+
     useEffect(() => {
         if (!selectedCountryId) {
             setStates([]);
             setCities([]);
-            setFormData((prev) => ({ ...prev, state: "", city: "" }));
             return;
         }
+
+        // Skip if this is the initial load in edit mode and we already have states
+        if (currentEmployeeId && states.length > 0 && formData.country === selectedCountryId) {
+            return;
+        }
+
         const fetchStates = async () => {
             try {
+                console.log('Fetching states for country:', selectedCountryId); // Debug log
                 const res = await getStatesByCountry(Number(selectedCountryId));
-                setStates(
-                    res.map((s: { id: number; name: string }) => ({
-                        label: s.name,
-                        value: String(s.id),
-                    }))
-                );
-                setCities([]);
-                setFormData((prev) => ({ ...prev, state: "", city: "" }));
-            } catch {
+                const statesData = res.map((s: { id: number; name: string }) => ({
+                    label: s.name,
+                    value: String(s.id),
+                }));
+                setStates(statesData);
+
+                // Only clear form data if not in edit mode or if country actually changed
+                if (!currentEmployeeId || formData.country !== selectedCountryId) {
+                    setCities([]);
+                    setFormData((prev) => ({ ...prev, state: "", city: "" }));
+                }
+            } catch (error) {
+                console.error('Error in country change:', error);
                 toast.error("Failed to load states.", { duration: 3000 });
             }
         };
+
         fetchStates();
     }, [selectedCountryId]);
 
-    // Load cities dynamically when state changes
+    // Handle state changes - FIXED to work in both add and edit mode
     useEffect(() => {
         if (!selectedStateId) {
             setCities([]);
-            setFormData((prev) => ({ ...prev, city: "" }));
             return;
         }
+
+        // Skip if this is the initial load in edit mode and we already have cities
+        if (currentEmployeeId && cities.length > 0 && formData.state === selectedStateId) {
+            return;
+        }
+
         const fetchCities = async () => {
             try {
+                console.log('Fetching cities for state:', selectedStateId); // Debug log
                 const res = await getCitiesByState(Number(selectedStateId));
-                setCities(
-                    res.map((c: { id: number; name: string }) => ({
-                        label: c.name,
-                        value: String(c.id),
-                    }))
-                );
-                setFormData((prev) => ({ ...prev, city: "" }));
-            } catch {
+                const citiesData = res.map((c: { id: number; name: string }) => ({
+                    label: c.name,
+                    value: String(c.id),
+                }));
+                setCities(citiesData);
+
+                // Only clear form data if not in edit mode or if state actually changed
+                if (!currentEmployeeId || formData.state !== selectedStateId) {
+                    setFormData((prev) => ({ ...prev, city: "" }));
+                }
+            } catch (error) {
+                console.error('Error in state change:', error);
                 toast.error("Failed to load cities.", { duration: 3000 });
             }
         };
+
         fetchCities();
     }, [selectedStateId]);
-
-    useEffect(() => {
-        if (currentEmployeeId) {
-            setLoading(true);
-            getEmployeeById(currentEmployeeId)
-                .then((emp) => {
-                    const empData = {
-                        username: emp.username || "",
-                        password: "",
-                        first_name: emp.first_name || "",
-                        last_name: emp.last_name || "",
-                        work_email: emp.work_email || "",
-                        personal_email: emp.personal_email || "",
-                        mobile_no: emp.mobile_no || "",
-                        work_phone_no: emp.work_phone_no || "",
-                        employee_id: emp.employee_id || "",
-                        country: emp.country_id ? String(emp.country_id) : "",
-                        state: emp.state_id ? String(emp.state_id) : "",
-                        city: emp.city_id ? String(emp.city_id) : "",
-                        address: emp.address || "",
-                        dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
-                        job_title: emp.job_title || "",
-                        employee_role: emp.employee_role || "",
-                        salary_type: emp.salary_type || "",
-                        current_pay: emp.current_pay || "",
-                        salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
-                        emergency_first_name: emp.emergency_first_name || "",
-                        emergency_last_name: emp.emergency_last_name || "",
-                        emergency_email: emp.emergency_email || "",
-                        emergency_mobile_no: emp.emergency_mobile_no || "",
-                        emergency_relationship: emp.emergency_relationship || "",
-                        profile_picture: emp.profile_picture || "",
-                    };
-                    setFormData(empData);
-                    // setInitialFormData(empData);
-                    setLoading(false);
-                })
-                .catch(() => {
-                    toast.error("Failed to load employee data.", { duration: 3000 });
-                    setLoading(false);
-                });
-        } else {
-            // resetForm();
-            // setInitialFormData(null);
-        }
-    }, [currentEmployeeId]);
-
-
-    useEffect(() => {
-        if (formData.country && countries.length && selectedCountryId !== formData.country) {
-            setSelectedCountryId(formData.country);
-        }
-    }, [formData.country, countries, selectedCountryId]);
-
-    useEffect(() => {
-        if (formData.state && states.length && selectedStateId !== formData.state) {
-            setSelectedStateId(formData.state);
-        }
-    }, [formData.state, states, selectedStateId]);
 
     useEffect(() => {
         if (cities.length) {
@@ -372,10 +517,67 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             if (!cityExists) {
                 setFormData((prev) => ({ ...prev, city: "" }));
             }
-        } else {
-            setFormData((prev) => ({ ...prev, city: "" }));
         }
+        // else {
+        //     setFormData((prev) => ({ ...prev, city: "" }));
+        // }
     }, [cities, formData.city]);
+
+    // useEffect(() => {
+    //     if (currentEmployeeId) {
+    //         setLoading(true);
+    //         getEmployeeById(currentEmployeeId)
+    //             .then((emp) => {
+    //                 const empData = {
+    //                     username: emp.username || "",
+    //                     password: "",
+    //                     first_name: emp.first_name || "",
+    //                     last_name: emp.last_name || "",
+    //                     work_email: emp.work_email || "",
+    //                     personal_email: emp.personal_email || "",
+    //                     mobile_no: emp.mobile_no || "",
+    //                     work_phone_no: emp.work_phone_no || "",
+    //                     employee_id: emp.employee_id || "",
+    //                     country: emp.country_id ? String(emp.country_id) : "",
+    //                     state: emp.state_id ? String(emp.state_id) : "",
+    //                     city: emp.city_id ? String(emp.city_id) : "",
+    //                     address: emp.address || "",
+    //                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
+    //                     job_title: emp.job_title || "",
+    //                     employee_role: emp.employee_role || "",
+    //                     salary_type: emp.salary_type || "",
+    //                     current_pay: emp.current_pay || "",
+    //                     salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
+    //                     emergency_first_name: emp.emergency_first_name || "",
+    //                     emergency_last_name: emp.emergency_last_name || "",
+    //                     emergency_email: emp.emergency_email || "",
+    //                     emergency_mobile_no: emp.emergency_mobile_no || "",
+    //                     emergency_relationship: emp.emergency_relationship || "",
+    //                     profile_picture: emp.profile_picture || "",
+    //                     calendar_id: emp.calendar_id || "",
+    //                     language_id: emp.language_id || "",
+    //                     signature_description: emp.signature_description || '',
+    //                     is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
+    //                     is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
+    //                 };
+    //                 setFormData(empData as any);
+    //                 // setInitialFormData(empData);
+    //                 setLoading(false);
+    //                 if (emp.country) {
+    //                     setSelectedCountryId(emp.country.id);
+    //                     setSelectedStateId(emp.state.id);
+    //                 }
+    //             })
+    //             .catch(() => {
+    //                 toast.error("Failed to load employee data.", { duration: 3000 });
+    //                 setLoading(false);
+    //             });
+    //     } else {
+    //         // resetForm();
+    //         // setInitialFormData(null);
+    //     }
+    // }, [currentEmployeeId]);
+
 
     const fieldRequiredMessages: Record<string, string> = {
         username: "Username is required.",
@@ -390,6 +592,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         city: "City selection is required.",
         address: "Address is required.",
         mobile_no: "Mobile number is required.",
+        work_phone_no: "work phone number is required.",
         job_title: "Job title is required."
     };
 
@@ -462,6 +665,12 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 error = "Please enter a valid phone number.";
             }
         }
+        if (field.endsWith("mobile_no") || field.endsWith("work_phone_no")) {
+            const numericLength = value.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                error = "Please enter a valid phone number.";
+            }
+        }
         // if (
         //     (field.endsWith("mobile_no") || field === "work_phone_no") &&
         //     value &&
@@ -495,8 +704,38 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         setFormData(prev => {
             const newFormData = { ...prev, [field]: value };
 
+            // Handle country change
+            if (field === "country") {
+                setSelectedCountryId(value);
+                // Reset state and city when country changes (except during initial load)
+                if (!currentEmployeeId || prev.country !== value) {
+                    newFormData.state = "";
+                    newFormData.city = "";
+                    setSelectedStateId("");
+                }
+            }
 
-            // Validate work and personal email are not identical
+            // Handle state change  
+            if (field === "state") {
+                setSelectedStateId(value);
+                // Reset city when state changes (except during initial load)
+                if (!currentEmployeeId || prev.state !== value) {
+                    newFormData.city = "";
+                }
+            }
+
+            // Rest of your existing handleChange logic...
+            if (errors[field]) {
+                if (value.trim().length > 0) {
+                    setErrors(prevErrors => {
+                        const newErrors = { ...prevErrors };
+                        delete newErrors[field];
+                        return newErrors;
+                    });
+                }
+            }
+
+            // Email validation logic...
             if (
                 (field === "work_email" || field === "personal_email") &&
                 newFormData.work_email.trim() !== '' &&
@@ -509,7 +748,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     personal_email: 'Work email and personal email cannot be the same',
                 }));
             } else {
-                // Clear error if not matching
                 setErrors(prevErrors => {
                     const newErrors = { ...prevErrors };
                     delete newErrors.work_email;
@@ -520,6 +758,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
             return newFormData;
         });
+
+        // Employee ID validation
         if (field === "employee_id") {
             if (!alphanumericRegex.test(value) && value !== "") {
                 setErrors(prev => ({ ...prev, employee_id: "Employee ID must be alphanumeric only" }));
@@ -530,6 +770,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 });
             }
         }
+
+        // Name validation
         if (field === "first_name" || field === "last_name") {
             const errorMsg = validateNameField(field === "first_name" ? "First name" : "Last name", value);
             setErrors(prevErrors => {
@@ -600,7 +842,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // });
         // setErrors({});
     };
-    const inputRef = useRef<HTMLInputElement>(null);
+    // const inputRef = useRef<HTMLInputElement>(null);
     // const validateEmails = () => {
     //     if (workEmail.trim() && personalEmail.trim() && workEmail.trim() === personalEmail.trim()) {
     //         setError('Work email and personal email cannot be the same.');
@@ -609,6 +851,12 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     //     setError('');
     //     return true;
     // };
+    function formatPhoneNumber(value: string) {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length !== 10) return value;
+        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -652,15 +900,41 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     }
                 });
 
-                if (profileFile) {
-                    allFields.remove_profile_picture = true;
-                    delete allFields.profile_picture;
-                } else {
-                    if (!formData.profile_picture) {
-                        delete allFields.profile_picture;
-                    }
-                }
+                // if (profileFile) {
+                //     allFields.remove_profile_picture = true;
+                //     delete allFields.profile_picture;
+                // } else {
+                //     if (!formData.profile_picture) {
+                //         delete allFields.profile_picture;
+                //     }
+                // }
 
+                await updateEmployee(employeeId, allFields);
+                if (profileFile) {
+                    const profilePayload = new FormData();
+                    profilePayload.append('profile_picture', profileFile);
+
+                    profilePayload.append('first_name', formData.first_name || '');
+                    profilePayload.append('last_name', formData.last_name || '');
+                    profilePayload.append('work_email', formData.work_email || '');
+                    profilePayload.append('personal_email', formData.personal_email || '');
+                    // profilePayload.append('mobile_no', formData.mobile_no || '');
+                    // profilePayload.append('work_phone_no', formData.work_phone_no || '');
+                    profilePayload.append('mobile_no', formData.mobile_no ? formatPhoneNumber(formData.mobile_no) : '');
+                    profilePayload.append('work_phone_no', formData.work_phone_no ? formatPhoneNumber(formData.work_phone_no) : '');
+
+
+                    profilePayload.append('calendar_id', formData.calendar_id ? String(formData.calendar_id) : '');
+                    profilePayload.append('language_id', formData.language_id ? String(formData.language_id) : '');
+                    profilePayload.append('signature_description', formData.signature_description || '');
+                    profilePayload.append('is_signature_enabled', formData.is_signature_enabled ? '1' : '0');
+                    profilePayload.append('is_signature_quoted', formData.is_signature_quoted ? '1' : '0');
+
+                    // remove_profile_picture flag for replacing existing image
+                    profilePayload.append('remove_profile_picture', formData.profile_picture ? '1' : '0');
+
+                    await updateEmployeeProfile(profilePayload);
+                }
                 await updateEmployee(employeeId, allFields);
                 toast.success("Employee updated successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
@@ -842,7 +1116,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
 
                     {[
-                        { label: "Employee ID", field: "employee_id", required: true },
+                        // { label: "Employee ID", field: "employee_id", required: true },
                         { label: "First Name", field: "first_name", required: true },
                         { label: "Last Name", field: "last_name", required: true },
                         { label: "Work Email", field: "work_email", required: true },
@@ -895,19 +1169,25 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         </div>
                     ))}
 
-
-
-
                     <div className="space-y-2">
                         <Label>
                             Country<span className="text-destructive">*</span>
                         </Label>
                         <Select
+                            key={`country-${countries.length}`}
                             value={formData.country}
+                            open={countrySelectOpen}
+                            onOpenChange={(open) => {
+                                setCountrySelectOpen(open);
+                                if (!open) {
+                                    setCountrySearchTerm(''); // Clear search when dropdown closes
+                                }
+                            }}
                             onValueChange={(val) => {
                                 handleChange("country", val);
                                 setSelectedCountryId(val);
                                 setCountrySearchTerm('');
+                                setCountrySelectOpen(false);
                             }}
                         >
                             <SelectTrigger className="w-full">
@@ -916,12 +1196,14 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             <SelectContent side="bottom">
                                 <div className="px-4 py-2 sticky top-0 bg-white z-10">
                                     <input
-                                        ref={inputRef}
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={countrySearchTerm}
                                         onChange={(e) => setCountrySearchTerm(e.target.value)}
-                                        onClick={e => e.stopPropagation()}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onFocus={(e) => e.stopPropagation()}
+                                        autoFocus={false}
                                     />
                                 </div>
                                 {filteredCountries.length > 0 ? (
@@ -948,13 +1230,21 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             State<span className="text-destructive">*</span>
                         </Label>
                         <Select
+                            key={`state-${states.length}-${formData.country}`}
                             value={formData.state}
+                            open={stateSelectOpen}
+                            onOpenChange={(open) => {
+                                setStateSelectOpen(open);
+                                if (!open) {
+                                    setStateSearchTerm(''); // Clear search when dropdown closes
+                                }
+                            }}
                             onValueChange={(val) => {
                                 handleChange("state", val);
                                 setSelectedStateId(val);
                                 setStateSearchTerm('');
+                                setStateSelectOpen(false);
                             }}
-                        // disabled={!states.length}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select State" />
@@ -966,7 +1256,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         placeholder="Search..."
                                         value={stateSearchTerm}
                                         onChange={(e) => setStateSearchTerm(e.target.value)}
-                                        onClick={e => e.stopPropagation()}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onFocus={(e) => e.stopPropagation()}
+                                        autoFocus={false}
                                     />
                                 </div>
                                 {filteredStates.length > 0 ? (
@@ -993,12 +1286,20 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             City<span className="text-destructive">*</span>
                         </Label>
                         <Select
+                            key={`city-${cities.length}-${formData.state}`}
                             value={formData.city}
+                            open={citySelectOpen}
+                            onOpenChange={(open) => {
+                                setCitySelectOpen(open);
+                                if (!open) {
+                                    setCitySearchTerm(''); // Clear search when dropdown closes
+                                }
+                            }}
                             onValueChange={(val) => {
                                 handleChange("city", val);
                                 setCitySearchTerm('');
+                                setCitySelectOpen(false);
                             }}
-                        // disabled={!cities.length}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select City" />
@@ -1010,7 +1311,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         placeholder="Search..."
                                         value={citySearchTerm}
                                         onChange={(e) => setCitySearchTerm(e.target.value)}
-                                        onClick={e => e.stopPropagation()}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onFocus={(e) => e.stopPropagation()}
+                                        autoFocus={false}
                                     />
                                 </div>
                                 {filteredCities.length > 0 ? (
@@ -1048,9 +1352,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             placeholder="Enter Address"
                             value={formData.address}
                             onChange={(e) => handleChange("address", e.target.value)}
-                            className="resize-none rounded-md"
+                            className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight `}
                             aria-invalid={!!errors.address}
                             aria-describedby="address-error"
+                            maxLength={300}
                         />
                         {errors.address && (
                             <p
@@ -1197,7 +1502,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 />
                             )}
 
-                            {errors[field] && (
+                            {/* {errors[field] && (
                                 <p
                                     id={`${field}-error`}
                                     className="flex items-center gap-1 text-xs text-destructive mt-1"
@@ -1205,7 +1510,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                     <AlertCircle className="w-4 h-4" />
                                     {errors[field]}
                                 </p>
-                            )}
+                            )} */}
                         </div>
                     ))}
                 </div>
