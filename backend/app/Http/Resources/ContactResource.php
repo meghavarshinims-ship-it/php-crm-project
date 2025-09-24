@@ -79,6 +79,7 @@ class ContactResource extends JsonResource
             "home_phone_number_country_code" => $this->home_phone_number_country_code,
             "is_email_verified" => $this->is_email_verified,
             "is_business_email_verified" => $this->is_business_email_verified,
+            "source" => $this->source,
 
             "agent" => new EmployeeResource(
                 $this->agent

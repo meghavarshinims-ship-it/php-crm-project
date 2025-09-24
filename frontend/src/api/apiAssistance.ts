@@ -13,6 +13,5 @@ export const fixGrammar = async (option:any) => {
       "Content-Type": "application/json",
     },
   });
-  return data.data;
+  return data;
 };
-
