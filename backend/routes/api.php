@@ -200,7 +200,11 @@ Route::prefix('v1')->group(function () {
 
         // Audit Logs
         //----------------------------------
-        Route::get("activities/{contact}", AuditsController::class);
+        Route::get("activities/{contact}", [AuditsController::class, "getContactAuditLogs"]);
+
+        // Audit Logs
+        //----------------------------------
+        Route::get("activities", [AuditsController::class, "getAuditLogs"]);
 
         // Send message
         //----------------------------------
