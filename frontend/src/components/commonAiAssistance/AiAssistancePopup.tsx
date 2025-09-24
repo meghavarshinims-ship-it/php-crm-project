@@ -4,7 +4,7 @@ interface AiAssistancePopupProps {
   text: string;
   setText: (val: string) => void;
   onClose: () => void;
-  onRefine: (option: string) => void;
+  onRefine: (action: string, label: string) => void;
   onInsert: (val: string) => void;
 }
 
@@ -18,13 +18,19 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   const [showRefineMenu, setShowRefineMenu] = useState(false);
   const [showToneSubmenu, setShowToneSubmenu] = useState(false);
 
+  const handleInsert = (event:any) => {
+    console.log("event--->", event);
+    setText(event)
+
+  }
+
   return (
     <div className="absolute left-[65px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
       {/* Textarea */}
       <textarea
         className="w-full h-32 resize-none rounded-md border border-gray-300 p-2 text-gray-800 text-sm leading-relaxed focus:outline-blue-500"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) =>handleInsert(e.target.value)}
       />
 
       {/* Actions */}
@@ -73,7 +79,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => {
-                    onRefine("Improve writing");
+                    onRefine("action","Improve writing");
                     setShowRefineMenu(false);
                   }}
                 >
@@ -102,7 +108,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
-                            onRefine("Tone: Professional");
+                            onRefine("Tone", "Professional");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -114,7 +120,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
-                            onRefine("Tone: Friendly");
+                            onRefine("Tone", "Friendly");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -126,7 +132,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
-                            onRefine("Tone: Creative");
+                            onRefine("Tone", "Creative");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -138,7 +144,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
-                            onRefine("Tone: Casual");
+                            onRefine("Tone", "Casual");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -150,7 +156,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
-                            onRefine("Tone: Persuasive");
+                            onRefine("Tone", "Persuasive");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -167,7 +173,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => {
-                    onRefine("Make longer");
+                    onRefine("action","Make longer");
                     setShowRefineMenu(false);
                   }}
                 >
@@ -178,7 +184,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={() => {
-                    onRefine("Make shorter");
+                    onRefine("action","Make shorter");
                     setShowRefineMenu(false);
                   }}
                 >

@@ -20,7 +20,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
-import AiAssistancePopup from "@/components/commonAiAssistance/AiAssistancePopup";
 
 function resetObj() {
     return {
@@ -57,6 +56,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         attachments: []
     });
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [bodyText, setBodyText] = useState("") as any
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -166,7 +166,11 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             <div>
                 <div
                     ref={textRef}
-                    contentEditable
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+        setBodyText(e.currentTarget.textContent || "")
+      }
+
+      contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
@@ -175,7 +179,11 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 >
                
                 </div>
-                 <AiAssistancePopup></AiAssistancePopup>
+
+                
+                
+                 {/* <AiAssistancePopup></AiAssistancePopup> */}
+
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
                         <div
@@ -201,7 +209,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton></AiAssistanceButton>
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
@@ -215,6 +223,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             </div>
         </div>
     )
+    
 }
 
 const NotesModel = ({ contact_id }: { contact_id: number }) => {
@@ -746,7 +755,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
             <div className="flex justify-end">
                 <Button
-                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
                     disabled={loading}
                     onClick={handleAddDocument}
                 >
