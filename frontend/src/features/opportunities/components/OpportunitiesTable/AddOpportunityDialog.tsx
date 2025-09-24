@@ -831,33 +831,35 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div> */}
 
                                 <div className="space-y-2">
-                                    {isStagesLoading ? (
-                                        <Loader size={20} />
-                                    ) : (
-                                        <>
-                                            <Label>Stage</Label>
-                                            <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}
-                                                value={formData.opportunity_stage_id || ""}
-                                            // disabled={!!stageId}
-                                            >                                        <SelectTrigger className="w-full">
-                                                    <SelectValue placeholder="Select Stage" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {stages.length > 0 ? (
-                                                        stages.map((stage) => (
-                                                            <SelectItem key={stage.id} value={stage.id.toString()}>
-                                                                {stage.name}
-                                                            </SelectItem>
-                                                        ))
-                                                    ) : (
-                                                        <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                            No data found
-                                                        </div>
-                                                    )}
-                                                </SelectContent>
-                                            </Select>
-                                        </>
-                                    )}
+                                    <>
+                                        <Label>Stage</Label>
+                                        <Select
+                                            onValueChange={(val) => handleChange("opportunity_stage_id", val)}
+                                            value={formData.opportunity_stage_id || ""}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder="Select Stage" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {isStagesLoading ? (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm flex items-center justify-center">
+                                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900 mr-2"></div>
+                                                        Loading stages...
+                                                    </div>
+                                                ) : stages.length > 0 ? (
+                                                    stages.map((stage) => (
+                                                        <SelectItem key={stage.id} value={stage.id.toString()}>
+                                                            {stage.name}
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                        No data found
+                                                    </div>
+                                                )}
+                                            </SelectContent>
+                                        </Select>
+                                    </>
                                 </div>
 
                                 <div className="space-y-2">

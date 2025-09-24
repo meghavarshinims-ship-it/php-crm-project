@@ -21,7 +21,7 @@ export function ShareCalendarModal({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(data?.data?.scheduling_link as string)
+      await navigator.clipboard.writeText(data?.data?.custom_url as string)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
@@ -64,7 +64,7 @@ export function ShareCalendarModal({
             <div className='flex gap-3'>
               <Input
                 id='scheduling-link'
-                value={isLoading ? '' : data?.data?.scheduling_link}
+                value={isLoading ? '' : data?.data?.custom_url}
                 readOnly
                 disabled={isLoading}
                 className='flex-1 rounded-lg border-2 border-blue-200 bg-white px-4 py-3 text-blue-600 focus:border-blue-400 focus:ring-0'
@@ -72,7 +72,7 @@ export function ShareCalendarModal({
               />
               <Button
                 onClick={handleCopy}
-                disabled={isLoading || !data?.data?.scheduling_link}
+                disabled={isLoading || !data?.data?.custom_url}
                 className='flex min-w-[100px] items-center gap-2 rounded-lg px-6 py-3 font-medium text-white'
               >
                 {isLoading ? (

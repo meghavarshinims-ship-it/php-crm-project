@@ -28,6 +28,7 @@ interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
     data: TData[] | any[]
     disableRowClick?: boolean;
+    toggleRow?: any
 }
 
 
@@ -90,6 +91,7 @@ export function CommonTable<TData extends RowData>({
     columns,
     data,
     disableRowClick,
+    toggleRow
 }: CommonTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [openEditDialog, setOpenEditDialog] = useState(false)
@@ -135,7 +137,29 @@ export function CommonTable<TData extends RowData>({
                                 // className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
                                 className={`group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 ${disableRowClick ? '' : 'cursor-pointer'
                                     }`}
-                                onClick={(event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id, row.original.contact_id) : null }}
+                                onClick={() => {
+                                    let value = row.getVisibleCells()[0].column.id;
+                                    if (table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id === "tags") {
+                                        value = table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id
+                                    }
+
+                                    switch (value) {
+                                        case "Opportunity Name":
+                                            handleOpenEditDialog(row.original.id, row.original.contact_id)
+                                            break;
+                                        case "tags":
+                                            const contact = row.original;
+                                            toggleRow(contact);
+                                            navigate({to: `/${identifier}/contacts/clientDetail?id=${contact.id}`});
+
+                                            break;
+
+                                        default:
+                                            break;
+                                    }
+                                }
+                                    // (event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id, row.original.contact_id) : null }
+                                }
                             >
                                 {row.getVisibleCells().map((cell) => (
                                     <TableCell key={cell.id} className={`${cell.column.id === "name" || cell.column.id === "Opportunity Name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>

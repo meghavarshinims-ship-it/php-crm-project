@@ -14,7 +14,11 @@ class EmployeeProfileController extends Controller
 {
     public function updateEmployeeProfile(EmployeeProfileRequest $request)
     {
-        $employee = $request->user();
+        if ($request->employee_id) {
+            $employee = Employee::find($request->employee_id);
+        } else {
+            $employee = $request->user();
+        }
 
         $data = $request->validated();
 
@@ -57,7 +61,11 @@ class EmployeeProfileController extends Controller
 
     public function getEmployeeProfile(Request $request)
     {
-        $employee = $request->user();
+        if ($request->employee_id) {
+            $employee = Employee::find($request->employee_id);
+        } else {
+            $employee = $request->user();
+        }
 
         $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
 

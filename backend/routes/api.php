@@ -63,6 +63,10 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\LotController;
+use App\Http\Controllers\Api\ConstructionTrackingController;
+use App\Http\Controllers\Api\PreConstructionScheduleController;
+use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
 use App\Http\Controllers\Api\RolePermissionController;
 
@@ -84,7 +88,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-
+    
+    Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
+    Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
@@ -94,6 +100,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+        // Route::get('/dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+        Route::get('/dashboard_metrics', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+        Route::get('/dashboard-tasks', [\App\Http\Controllers\Api\DashboardController::class, 'task_list']);
+        Route::get('/dashboard-revenue-task', [\App\Http\Controllers\Api\DashboardController::class, 'revenue_chart']);
+        Route::get('/dashboard-sales-pipeline', [\App\Http\Controllers\Api\DashboardController::class, 'sales_pipeline']);
+        Route::get('/dashboard-lead-report', [\App\Http\Controllers\Api\DashboardController::class, 'lead_report']);
 
         Route::prefix('roles-permissions')->group(function () {
             Route::get('roles', [RolePermissionController::class, 'listRoles']);
@@ -404,12 +416,10 @@ Route::prefix('v1')->group(function () {
         Route::put('calendars/{id}/availability', [CalendarController::class, 'updateAvailability']);
         Route::get('calendars/{id}/share-calendar', [CalendarController::class, 'shareCalendar']);
         Route::post('/calendars/{calendar}/upload-logo', [CalendarController::class, 'uploadCalendarLogo']);
-        Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
 
         //Calendar Appointment
-        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);                  // List appointments
-        Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']); // Book appointment
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);  
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
@@ -541,6 +551,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('/drive-hard-delete/{id}', [GoogleDriveController::class, 'hardDelete']);
         Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
+        Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
         
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
@@ -572,6 +583,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 
         //edifice integration
@@ -608,6 +620,17 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
+
+        // Lots
+        Route::apiResource("lots", LotController::class);
+        // Construction Tracking
+        Route::apiResource("construction-trackings", ConstructionTrackingController::class);
+        // Pre-Construction Schedules
+        Route::apiResource("pre-construction-schedules", PreConstructionScheduleController::class);
+
+        // Lot Statuses
+        Route::apiResource("lot-statuses", LotStatusController::class);
+        Route::get('lot-statuses-active', [LotStatusController::class, 'getAllActive']);
     });
 });
 

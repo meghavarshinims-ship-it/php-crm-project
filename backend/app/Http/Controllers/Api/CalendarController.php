@@ -219,7 +219,7 @@ class CalendarController extends Controller
     }
 
 
-    public function shareCalendar($id){
+    public function shareCalendar(Request $request, $id){
         $calendar = Calendar::findOrFail($id);
 
         $baseUrl = config('app.url');
@@ -228,8 +228,7 @@ class CalendarController extends Controller
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'scheduling_link' => $baseUrl . 'schedule/' . $calendar->custom_url,
-                'permanent_link'  => $baseUrl . 'calendar/' . $calendar->unique_id,
+                'custom_url' => url($baseUrl .''.$calendar->custom_url.'?calendar_id='.$id),
             ]
         ]);
     }
@@ -342,6 +341,8 @@ class CalendarController extends Controller
                 'timezone_id'        => $calendar->timezone_id,
                 'timezone'           => optional($calendar->timezone)->name,
                 'meeting_colour'     => $calendar->meeting_colour,
+                'calendar_type'      => $calendar->type,
+                'logo'      => $calendar->logo,
                 'weekly_availability'=> $calendar->weekly_availability,
             ];
 

@@ -107,8 +107,7 @@ export default function AvailabilityScheduler({
   id,
   availability,
   slot_interval,
-  meeting_duration,
-  slot_interval_type,
+  meeting_duration
 }: {
   id: string
   availability: ICalendar['weekly_availability']

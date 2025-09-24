@@ -7,7 +7,8 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 use Illuminate\Support\Facades\Schema;
 use App\Models\PersonalAccessToken;
-
+use App\Models\Tenant\Lot;
+use App\Observers\LotObserver;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -26,5 +27,6 @@ class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         Schema::defaultStringLength(191);
         MigrationMacros::register();
+        Lot::observe(LotObserver::class);
     }
 }

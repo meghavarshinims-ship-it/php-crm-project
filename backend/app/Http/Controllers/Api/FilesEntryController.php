@@ -5,25 +5,49 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Filesentry;
-use Google\Service\FirebaseRealtimeDatabase\ReenableDatabaseInstanceRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
 
 class FilesEntryController extends Controller
 {
+    /**
+     * Attach system + tenant headers to every request
+     */
+    protected function httpWithSystemHeaders()
+    {
+        $company = Company::first();
+        $masterCompany = $company->masterCompany;
+
+        $tenant = $masterCompany->identifier;
+
+        return Http::withHeaders([
+            'X-Source-System' => 'arches-crm',
+            'X-Tenant'        => $tenant,
+        ]);
+    }
+
     public function register(Request $request)
     {
         $first = Filesentry::first();
 
         if (!$first) {
             $company = Company::first();
-
             $masterCompany = $company->masterCompany;
 
-            $register = Filesentry::register($masterCompany->identifier, $masterCompany->email, "123456789");
+            $url = config("services.filesentry.url") . "/api/signup";
+
+            $response = $this->httpWithSystemHeaders()
+                ->asMultipart()
+                ->post($url, [
+                    'username' => $masterCompany->identifier,
+                    'Email'    => $masterCompany->email,
+                    'password' => "123456789",
+                ]);
+
+            return response()->json($response->json(), $response->status());
         }
 
-        return response()->json(['message' => 'Profile created']);
+        return response()->json(['message' => 'Profile already exists']);
     }
 
     public function login(Request $request)
@@ -32,31 +56,32 @@ class FilesEntryController extends Controller
 
         $url = config("services.filesentry.url") . "/api/signin";
 
-        $response = Http::asMultipart()->post($url, [
-            'email' => $filesEntry->email,
-            'password' => decrypt($filesEntry->password)
-        ]);
+        $response = $this->httpWithSystemHeaders()
+            ->asMultipart()
+            ->post($url, [
+                'email'    => $filesEntry->email,
+                'password' => decrypt($filesEntry->password),
+            ]);
 
-        // Check if request was successful
         if ($response->successful()) {
             $data = $response->json();
 
             $filesEntry->update([
-                "token" =>  $data["data"][0]["token"]
+                "token" => $data["data"][0]["token"],
             ]);
 
             return response()->json([
-                'success' => true,
-                'status' => $response->status(),
-                'message' => "login successfull",
-                "filesEntry" => $filesEntry
+                'success'     => true,
+                'status'      => $response->status(),
+                'message'     => "login successful",
+                "filesEntry"  => $filesEntry,
             ]);
         }
 
         return response()->json([
-            'error' => true,
-            'status' => $response->status(),
-            'message' => $response->body() ?? 'Login failed'
+            'error'   => true,
+            'status'  => $response->status(),
+            'message' => $response->body() ?? 'Login failed',
         ]);
     }
 
@@ -66,8 +91,8 @@ class FilesEntryController extends Controller
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
-                'error' => true,
-                'message' => 'No authentication token found. Please login first.'
+                'error'   => true,
+                'message' => 'No authentication token found. Please login first.',
             ], 401);
         }
 
@@ -75,14 +100,11 @@ class FilesEntryController extends Controller
         $page     = max(1, (int) $request->input('pageToken', 1));
         $perPage  = max(1, (int) $request->input('per_page', 50));
 
-        // 🔄 Fetch recursively (flattened)
         $files = $this->fetchFilesFlat($filesEntry->token, $folderId, $request);
 
-        // Count files & folders
         $totalFiles   = $this->countFiles($files);
         $totalFolders = $this->countFolders($files);
 
-        // ✅ Custom pagination (same as before)
         $offset   = ($page - 1) * $perPage;
         $paginated = array_slice($files, $offset, $perPage);
 
@@ -91,8 +113,8 @@ class FilesEntryController extends Controller
             'total'          => count($files),
             'total_files'    => $totalFiles,
             'total_folders'  => $totalFolders,
-            'folder_counts'  => [], // keep for compatibility
-            'nextPageToken'  => $request->has("pageToken") ? $page + 1 : 1, // Filesentry doesn’t provide
+            'folder_counts'  => [],
+            'nextPageToken'  => $request->has("pageToken") ? $page + 1 : 1,
             'pageToken'      => $page,
             'per_page'       => $perPage,
             'sort_by'        => $request->input('sort_by', 'name'),
@@ -101,9 +123,6 @@ class FilesEntryController extends Controller
         ]);
     }
 
-    /**
-     * Recursive fetch for folders/files - FLATTENED
-     */
     private function fetchFilesFlat($token, $parentId = 0, $request)
     {
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/getFileList";
@@ -126,7 +145,7 @@ class FilesEntryController extends Controller
             $params['search_key'] = $request->input('search');
         }
 
-        $response = Http::get($url, $params);
+        $response = $this->httpWithSystemHeaders()->get($url, $params);
 
         if (!$response->successful()) {
             return [];
@@ -151,14 +170,11 @@ class FilesEntryController extends Controller
                 'date_formatted' => $this->formatDate($file['modified_at'] ?? null),
                 'mimetype'       => $file['img_type'] ?? null,
                 'url'            => $file['file_path'] ?? null,
-                'webViewLink'    => $isFolder
-                    ? null
-                    : ($file['file_path'] ?? null),
+                'webViewLink'    => $isFolder ? null : ($file['file_path'] ?? null),
                 'thumbnailLink'  => $file['thumbnail_path'] ?? null,
                 'is_folder'      => $isFolder,
             ];
 
-            // 🔄 If it's a folder → get child count only
             if ($isFolder) {
                 $children = $this->fetchFilesFlat($token, $file['key'], $request);
 
@@ -211,7 +227,7 @@ class FilesEntryController extends Controller
     public function createFolder(Request $request)
     {
         $request->validate([
-            'name'   => 'required|string',
+            'name'      => 'required|string',
             'parent_id' => 'nullable',
         ]);
 
@@ -220,7 +236,7 @@ class FilesEntryController extends Controller
         $url = config("services.filesentry.url") . "/api/createFolder";
 
         $params = [
-            "token" => $filesEntry->token,
+            "token"       => $filesEntry->token,
             'folder_name' => $request->name,
         ];
 
@@ -228,29 +244,29 @@ class FilesEntryController extends Controller
             $params["parent_folder"] = $request->parent_id;
         }
 
-        $response = Http::asMultipart()->get($url, $params);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
         if ($response->successful()) {
             $data = $response->json();
 
             return response()->json([
-                'message' => 'Folder created',
-                'folder_id' => $data["folder_id"],
-                'name' => $request->name
+                'message'   => 'Folder created',
+                'folder_id' => $data["folder_id"] ?? null,
+                'name'      => $request->name,
             ]);
         }
 
         return response()->json([
-            'error' => true,
-            'status' => $response->status(),
-            'message' => $response->body() ?? 'Folder not created'
+            'error'   => true,
+            'status'  => $response->status(),
+            'message' => $response->body() ?? 'Folder not created',
         ]);
     }
 
     public function renameFolder(Request $request, $path)
     {
         $request->validate([
-            'name'   => 'required|string',
+            'name' => 'required|string',
         ]);
 
         $filesEntry = Filesentry::first();
@@ -258,25 +274,25 @@ class FilesEntryController extends Controller
         $url = config("services.filesentry.url") . "/api/createFolder";
 
         $params = [
-            "token" => $filesEntry->token,
+            "token"       => $filesEntry->token,
             'folder_name' => $request->name,
-            'id' => $path,
+            'id'          => $path,
         ];
 
-        $response = Http::asMultipart()->get($url, $params);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
         if ($response->successful()) {
             return response()->json([
-                'message' => 'Folder Rename',
+                'message'   => 'Folder renamed',
                 'folder_id' => $path,
-                'name' => $request->name
+                'name'      => $request->name,
             ]);
         }
 
         return response()->json([
-            'error' => true,
-            'status' => $response->status(),
-            'message' => $response->body() ?? 'Folder not Rename'
+            'error'   => true,
+            'status'  => $response->status(),
+            'message' => $response->body() ?? 'Folder not renamed',
         ]);
     }
 
@@ -286,23 +302,23 @@ class FilesEntryController extends Controller
 
         $url = config("services.filesentry.url") . "/api/deleteFiles/" . $filesEntry->token . "/" . $path;
 
-        $response = Http::asMultipart()->get($url);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url);
 
         if ($response->successful()) {
             return response()->json(['message' => 'Moved to trash']);
         }
 
         return response()->json([
-            'error' => true,
-            'status' => $response->status(),
-            'message' => $response->body() ?? 'Not deleted'
+            'error'   => true,
+            'status'  => $response->status(),
+            'message' => $response->body() ?? 'Not deleted',
         ]);
     }
 
     public function upload(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|max:51200',
+            'file'      => 'required|file|max:51200',
             'parent_id' => 'nullable',
         ]);
 
@@ -316,7 +332,7 @@ class FilesEntryController extends Controller
                 'contents' => $filesEntry->token,
             ],
             [
-                'name'     => 'hexa_file[]',  // ✅ must be array key
+                'name'     => 'hexa_file[]',
                 'contents' => fopen($request->file('file')->getRealPath(), 'r'),
                 'filename' => $request->file('file')->getClientOriginalName(),
             ],
@@ -329,25 +345,24 @@ class FilesEntryController extends Controller
             ];
         }
 
-        $response = Http::asMultipart()->post($url, $multipart);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->post($url, $multipart);
 
         if ($response->successful()) {
             $json = $response->json();
-
             $uploadedFile = $json['data'][0];
 
             return response()->json([
                 'message' => 'Uploaded',
-                'id' => $uploadedFile['key'],
-                'name' => $uploadedFile['title_of_assest'],
-                'url' => $uploadedFile['file_path'],
+                'id'      => $uploadedFile['key'],
+                'name'    => $uploadedFile['title_of_assest'],
+                'url'     => $uploadedFile['file_path'],
             ]);
         }
 
         return response()->json([
             'error'   => true,
             'status'  => $response->status(),
-            'message' => $response->body() ?? 'Error in file upload'
+            'message' => $response->body() ?? 'Error in file upload',
         ]);
     }
 
@@ -357,23 +372,21 @@ class FilesEntryController extends Controller
 
         $url = config("services.filesentry.url") . "/api/hexaFileDownload/" . $filesEntry->token . "/" . $path;
 
-        $response = Http::asMultipart()->get($url);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url);
 
         if ($response->successful()) {
             $json = $response->json();
             $downloadUrl = $json['data'][0]['shared_path'];
 
-            // Get file content
             $fileResponse = Http::get($downloadUrl);
 
             if (!$fileResponse->ok()) {
                 return response()->json([
                     'success' => false,
-                    'msg' => 'Failed to download file',
+                    'msg'     => 'Failed to download file',
                 ], 400);
             }
 
-            // Extract filename from ID (or you can hit another API for metadata if available)
             $filename = "downloaded_file_" . $path;
 
             return response($fileResponse->body(), 200)
@@ -394,7 +407,7 @@ class FilesEntryController extends Controller
 
         $url = config("services.filesentry.url") . "/api/hexaFileDownload/" . $filesEntry->token . "/" . $path;
 
-        $response = Http::get($url);
+        $response = $this->httpWithSystemHeaders()->get($url);
 
         if ($response->successful() && !empty($response['data'][0]['shared_path'])) {
             $json = $response->json();
@@ -420,7 +433,7 @@ class FilesEntryController extends Controller
 
         $url = config("services.filesentry.url") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
 
-        $response = Http::get($url);
+        $response = $this->httpWithSystemHeaders()->get($url);
 
         if ($response->successful()) {
             return response()->json($response->json());
@@ -439,8 +452,8 @@ class FilesEntryController extends Controller
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
-                'error' => true,
-                'message' => 'No authentication token found. Please login first.'
+                'error'   => true,
+                'message' => 'No authentication token found. Please login first.',
             ], 401);
         }
 
@@ -449,7 +462,7 @@ class FilesEntryController extends Controller
 
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/listAllTrash";
 
-        $response = Http::asForm()->post($url, [
+        $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
             "token" => $filesEntry->token,
             "start" => ($page - 1) * $perPage,
             "end"   => $perPage,
@@ -469,7 +482,7 @@ class FilesEntryController extends Controller
         $results = [];
 
         foreach ($files as $file) {
-            $isFolder = false; // trash won’t have nested recursion
+            $isFolder = false;
 
             $fileData = [
                 'type'           => $isFolder ? 'dir' : 'file',
@@ -491,7 +504,7 @@ class FilesEntryController extends Controller
 
         return response()->json([
             'data'           => $results,
-            'total'          => $data['total'] ?? count($files), // use API's total if provided
+            'total'          => $data['total'] ?? count($files),
             'total_files'    => collect($results)->where('is_folder', false)->count(),
             'total_folders'  => collect($results)->where('is_folder', true)->count(),
             'folder_counts'  => [],
@@ -510,20 +523,19 @@ class FilesEntryController extends Controller
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
-                'error' => true,
-                'message' => 'No authentication token found. Please login first.'
+                'error'   => true,
+                'message' => 'No authentication token found. Please login first.',
             ], 401);
         }
 
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/restoreTrashFile";
 
-        // Filesentry API expects restore_id_list as a JSON array string
         $payload = [
-            "token"          => $filesEntry->token,
-            "restore_id_list"=> json_encode([["IDS" => (string) $id]]),
+            "token"           => $filesEntry->token,
+            "restore_id_list" => json_encode([["IDS" => (string) $id]]),
         ];
 
-        $response = Http::asForm()->post($url, $payload);
+        $response = $this->httpWithSystemHeaders()->asForm()->post($url, $payload);
 
         if ($response->successful()) {
             return response()->json(['message' => 'Restored']);
@@ -535,5 +547,64 @@ class FilesEntryController extends Controller
             'message' => 'Failed to restore file',
             'error'   => $response->json(),
         ], 400);
+    }
+
+    public function getBreadCrums(Request $request)
+    {
+        $filesEntry = Filesentry::first();
+
+        if (!$filesEntry || !$filesEntry->token) {
+            return response()->json([
+                'error'   => true,
+                'message' => 'No authentication token found. Please login first.',
+            ], 401);
+        }
+
+        $folderId = $request->input('folder_id', null);
+
+        if (!$folderId) {
+            return response()->json([
+                'error'   => true,
+                'message' => 'Folder ID is required',
+            ], 400);
+        }
+
+        // 🔗 Call Filesentry API
+        $url = rtrim(config("services.filesentry.url"), "/") . "/api/getBreadCrumb";
+
+        $response = $this->httpWithSystemHeaders()->get($url, [
+            "token"   => $filesEntry->token,
+            "file_id" => $folderId,
+        ]);
+
+        if (!$response->successful()) {
+            return response()->json([
+                'error'   => true,
+                'status'  => $response->status(),
+                'message' => $response->body() ?? 'Failed to fetch breadcrumb',
+            ], 400);
+        }
+
+        $data = $response->json();
+        $crumbs = $data['data'] ?? [];
+
+        $breadcrumbs = [];
+
+        // Always include root
+        $breadcrumbs[] = [
+            "id"       => "root",
+            "name"     => "My Filesentry",
+            "is_root"  => true,
+        ];
+
+        foreach ($crumbs as $index => $crumb) {
+            $breadcrumbs[] = [
+                "id"       => $crumb['id'] ?? null,
+                "name"     => $crumb['folder_name'] ?? 'Unknown',
+                "is_root"  => false,
+            ];
+        }
+
+        return response()->json($breadcrumbs);
     }
 }

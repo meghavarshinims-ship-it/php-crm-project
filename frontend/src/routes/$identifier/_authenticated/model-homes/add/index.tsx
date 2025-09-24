@@ -1,12 +1,12 @@
-import Index from '@/features/model-homes/add/Index'
+//import Index from '@/features/model-homes/add'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(
-  '/$identifier/_authenticated/model-homes/add/',
+  '/$identifier/_authenticated/model-homes/add/'
 )({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  return <Index />
+  // return <Index />
 }
