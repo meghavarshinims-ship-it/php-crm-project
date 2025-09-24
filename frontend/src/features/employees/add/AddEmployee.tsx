@@ -1045,17 +1045,19 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     console.log('Updating profile picture');
                     const profilePayload = new FormData();
 
-                    profilePayload.append('id', String(employeeId));
+                    profilePayload.append('employee_id', String(employeeId));
+                    // profilePayload.append('employee_id', formData.employee_id || '');
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
 
                     if (profileFile) {
                         profilePayload.append('profile_picture', profileFile);
                     }
+                    profilePayload.append('remove_profile_picture', '1');
 
-                    if (removeProfile) {
-                        profilePayload.append('remove_profile_picture', '1');
-                    }
+                    // if (removeProfile) {
+                    //     profilePayload.append('remove_profile_picture', '1');
+                    // }
 
                     await updateEmployeeProfile(profilePayload);
                 }
