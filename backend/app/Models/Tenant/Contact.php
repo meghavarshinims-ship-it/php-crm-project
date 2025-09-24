@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use App\Models\Tenant\Call;
+use App\Models\Tenant\Opportunity;
 use App\Models\Timezone;
 
 class Contact extends Model implements HasMedia, AuditableContract
@@ -107,6 +108,11 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function calls()
     {
         return $this->hasMany(Call::class);
+    }
+
+    public function opportunities()
+    {
+        return $this->hasMany(Opportunity::class, 'contact_id', 'id');
     }
 
     public function owner()
