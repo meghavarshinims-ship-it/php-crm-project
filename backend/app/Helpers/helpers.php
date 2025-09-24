@@ -347,7 +347,7 @@ function getDashboardAuditTitle($audit)
             }
             break;
 
-        case 'Appointment':
+        case 'CalendarAppointment':
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
                 return "Calendar appointment {$title} was created" . ($contact ? " with {$contact->first_name} {$contact->last_name}" : '');

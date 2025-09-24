@@ -53,10 +53,10 @@ class AuditsController extends Controller
                         ->whereIn('event', ['created', 'updated']);
                 });
 
-                $query->orWhere(function ($sub) {
-                    $sub->where('auditable_type', CalendarAppointment::class)
-                        ->whereIn('event', ['created']);
-                });
+                // $query->orWhere(function ($sub) {
+                //     $sub->where('auditable_type', CalendarAppointment::class)
+                //         ->whereIn('event', ['created']);
+                // });
 
                 $query->orWhere(function ($sub) {
                     $sub->where('auditable_type', EmailLog::class)
