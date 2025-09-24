@@ -1,0 +1,67 @@
+'use client'
+
+import { LoaderCircle } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { useAppointments } from './appointment-provider'
+
+export function TimeSlots() {
+  const { calendarAvailability, formData, setFormData, isLoading } =
+    useAppointments()
+  const timeSlots = calendarAvailability?.slots?.map((slot) => ({
+    time: slot.start_time,
+    available: true,
+    highlighted: false, // You can add logic to determine if a slot should be highlighted
+  }))
+
+  const onTimeSelect = (time: string) => {
+    setFormData((prev) => ({ ...prev, selected_time: time }))
+  }
+
+  if (isLoading) {
+    return (
+      <div className='text-muted-foreground py-8 text-center'>
+        <LoaderCircle className='mx-auto animate-spin' />
+      </div>
+    )
+  }
+
+  if (!formData.start_time) {
+    return (
+      <div className='text-muted-foreground py-8 text-center'>
+        Please select a date first
+      </div>
+    )
+  }
+
+  if (timeSlots?.length === 0) {
+    return (
+      <div className='text-muted-foreground py-8 text-center'>
+        No available time slots for the selected date
+      </div>
+    )
+  }
+
+  return (
+    <div className='grid grid-cols-2 gap-3'>
+      {timeSlots?.map((slot, index) => (
+        <Button
+          key={index}
+          variant='outline'
+          size='sm'
+          disabled={!slot.available}
+          className={cn(
+            'h-10 justify-start text-sm',
+            formData.selected_time === slot.time &&
+              'bg-primary text-primary-foreground border-primary',
+            slot.highlighted && 'bg-warning/10 text-warning border-warning/30',
+            !slot.available && 'cursor-not-allowed opacity-50'
+          )}
+          onClick={() => slot.available && onTimeSelect(slot.time)}
+        >
+          {slot.time}
+        </Button>
+      ))}
+    </div>
+  )
+}

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useParams } from '@tanstack/react-router'
 import { CirclePlus, Loader } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -105,6 +106,9 @@ const calendarFormSchema = z
 type CalendarFormData = z.infer<typeof calendarFormSchema>
 
 export default function AddCalendarModal() {
+  const { identifier } = useParams({
+    from: '/$identifier/_authenticated/calendar/',
+  })
   const { mutateAsync: createCalendar, isPending: isCreating } =
     useCreateCalendar()
   const [open, setOpen] = useState(false)
@@ -202,7 +206,7 @@ export default function AddCalendarModal() {
       const payload = {
         type: data.type as CALENDAR_TYPE,
         name: data.calendarName,
-        custom_url: data.calendarName.replace(/\s+/g, '-').toLowerCase(),
+        custom_url: `/${identifier}/widget/bookings/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
         meeting_duration: `${data.meetingDuration} ${data.durationType}`,
         description: data.description,
         team_member_id: Number.parseInt(data.teamMember, 10),
@@ -346,7 +350,7 @@ export default function AddCalendarModal() {
                   <Label htmlFor='customUrl'>Custom URL</Label>
                   <div className='flex'>
                     <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
-                      /widget/bookings/
+                      /{identifier}/widget/bookings/
                     </div>
                     <Input
                       id='customUrl'
