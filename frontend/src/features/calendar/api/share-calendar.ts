@@ -4,7 +4,7 @@ interface ShareCalendarResponse {
   status: string
   message: string
   data: {
-    scheduling_link: string
+    custom_url: string
     permanent_link: string
   }
 }

@@ -35,7 +35,7 @@ export function useTwilioClient(setOpen?: any) {
     }, []);
 
     const makeCall = async (phoneNumber: string, identifier: any, refreshData?: any, contact_id?: any, from_no?: any) => {
-        if (!device || from_no !== '') return;
+        if (!device || from_no.length === 0) return;
 
         const connection = await device.connect({
             params: {
@@ -54,6 +54,16 @@ export function useTwilioClient(setOpen?: any) {
         });
 
         connection.on("disconnect", () => {
+            setOpen(false)
+            refreshData?.()
+        });
+
+        connection.on('reject', () => {
+            setOpen(false)
+            refreshData?.()
+        });
+
+        connection.on('cancel', () => {
             setOpen(false)
             refreshData?.()
         });

@@ -216,7 +216,6 @@ export default function MediaStorage() {
                   pageToken: token,
                   prevPageToken: old?.pageToken || -1,
                 }),
-                replace: true,
               })
             }}
             onPerPageChange={(perPage) => {
@@ -231,7 +230,6 @@ export default function MediaStorage() {
                   sort_direction: old?.sort_direction,
                   folder: old?.folder,
                 }),
-                replace: true,
               })
             }}
             prevPageToken={prevPageToken || null}

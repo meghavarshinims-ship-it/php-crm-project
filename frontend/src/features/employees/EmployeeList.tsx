@@ -5,7 +5,6 @@ import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable
 import { getEmployeeColumns } from "@/components/common-table/columns/employeecolumns";
 import EmployeeTableToolbar from "./EmployeeTableToolbar";
 import { useEmployeeStore } from '@/stores/employeeStore';
-// import { getEmployees } from "@/api/Opportunity";
 import ExportEmployeeDialog from "./dialog/ExportDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
@@ -39,6 +38,7 @@ type Employee = {
     profile_picture: string | null;
     status: string;
 };
+
 const mapEmployeeStatus = (emp: EmployeeApiResponse): Employee => ({
     id: emp.id,
     employeeId: emp.employee_id,
@@ -86,13 +86,30 @@ function EmployeeTableSkeleton() {
         </Card>
     );
 }
+
+function EmployeeTableContentSkeleton() {
+    return (
+        <div className="divide-y">
+            {[...Array(6)].map((_, row) => (
+                <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                    {[...Array(6)].map((_, col) => (
+                        <Skeleton key={col} className="h-4 w-24" />
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
 const EmployeeListView = () => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
     const [employeeData, setEmployeeData] = useState<Employee[]>([]);
     const { searchedValue, statusFilter } = useEmployeeStore();
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true); // Initial loading
+    const [searchLoading, setSearchLoading] = useState(false); // Search-only loading
     const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([]);
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
 
     useEffect(() => {
         // Update selected list when selectedRows or employeeData change
@@ -112,7 +129,14 @@ const EmployeeListView = () => {
 
     useEffect(() => {
         const fetchEmployees = async () => {
-            setLoading(true);
+            // Only show full skeleton on initial load
+            if (isInitialLoad) {
+                setLoading(true);
+            } else {
+                // Show search loading for subsequent searches
+                setSearchLoading(true);
+            }
+
             try {
                 // Map status text to is_active param: Active -> 1, Inactive -> 0, All -> undefined
                 let isActiveParam: number | undefined;
@@ -132,12 +156,17 @@ const EmployeeListView = () => {
                 console.error("Failed to fetch employees", error);
                 setEmployeeData([]);
             } finally {
-                setLoading(false);
+                if (isInitialLoad) {
+                    setLoading(false);
+                    setIsInitialLoad(false);
+                } else {
+                    setSearchLoading(false);
+                }
             }
         };
 
         fetchEmployees();
-    }, [searchedValue, statusFilter]);
+    }, [searchedValue, statusFilter, isInitialLoad]);
 
     const onStatusChangeSuccess = (employeeId: number, newStatus: "Active" | "Inactive") => {
         setEmployeeData(prev =>
@@ -190,13 +219,27 @@ const EmployeeListView = () => {
                         <Card>
                             <p className="text-center text-gray-500 py-6">No data found</p>
                         </Card>
+                    ) : searchLoading ? (
+                        // Show only table content skeleton during search
+                        <div className="border rounded-md">
+                            <div className="bg-[#F3F4F8] h-[50px] border-b">
+                                <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                                    {[...Array(6)].map((_, i) => (
+                                        <Skeleton key={i} className="h-4 w-20" />
+                                    ))}
+                                </div>
+                            </div>
+                            <EmployeeTableContentSkeleton />
+                        </div>
                     ) : (
                         <CommonTable columns={employeeColumns} data={employeeData} disableRowClick={true} />
                     )}
                 </CardContent>
             </Card>
 
-            {employeeData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
+            {employeeData.length > 0 && !searchLoading && (
+                <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="employees" />
+            )}
 
             <ExportEmployeeDialog
                 open={exportDialogOpen}

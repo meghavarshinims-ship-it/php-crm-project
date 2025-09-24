@@ -11,6 +11,8 @@ class Role extends Model
     protected $fillable = [
         'name',
         'slug', 
+        'status',
+        'is_protected',
         'description',
         'permission'
     ];

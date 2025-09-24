@@ -170,12 +170,12 @@ export default function ContactTable() {
                             <p className="text-sm mt-2">No contacts found.</p>
                         </div>
                     )
-                        : <CommonTable<Contact> columns={columns} data={contactData} />}
+                        : <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
             </Card>
-            {contactData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} />}
+            {contactData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="contacts" />}
         </>
     )
 }

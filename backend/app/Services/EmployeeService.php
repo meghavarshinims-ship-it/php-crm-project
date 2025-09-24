@@ -80,7 +80,8 @@ class EmployeeService
 
             $roleService = app(\App\Services\RoleService::class);
             $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
-            $data['role_id'] = $role->id;
+            $data['role_id'] = $data['role_id'];
+            $data['timezone_id'] = $data['timezone_id'];
             $data['permission'] = json_encode($role->permission);
             $language = Language::first();
             if($language){

@@ -145,6 +145,10 @@ class MessageLogsController extends Controller
 
     public function smsWebhook(Request $request)
     {
+        $data = $request->all();
+        
+        logger("Hi from sms webhook", $data);
+        
         $toNumber = $request->input('To');   // Your Twilio number
         $fromNumber = $request->input('From'); // Customer number
         $body = $request->input('Body');
@@ -169,9 +173,11 @@ class MessageLogsController extends Controller
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
+        
+        $normalizeForm = ltrim($fromNumber, '+');
 
         // 3. Save SMS into tenant DB
-        $contact = Contact::where('phone_no', $fromNumber)->first();
+        $contact = Contact::where('phone_no', $normalizeForm)->first();
 
         if (!$contact) {
             $contact = Contact::create([
