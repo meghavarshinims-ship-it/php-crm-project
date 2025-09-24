@@ -1052,10 +1052,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     if (profileFile) {
                         profilePayload.append('profile_picture', profileFile);
                     }
+                    profilePayload.append('remove_profile_picture', '1');
 
-                    if (removeProfile) {
-                        profilePayload.append('remove_profile_picture', '1');
-                    }
+                    // if (removeProfile) {
+                    //     profilePayload.append('remove_profile_picture', '1');
+                    // }
 
                     await updateEmployeeProfile(profilePayload);
                 }
