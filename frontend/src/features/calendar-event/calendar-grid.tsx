@@ -48,17 +48,11 @@ const mockEvents: Record<string, CalendarEvent[]> = {
   ],
 }
 
-export function CalendarGrid({
-  currentDate,
-  viewType,
-  selectedUsers,
-}: CalendarGridProps) {
+export function CalendarGrid({ currentDate }: CalendarGridProps) {
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
-
   // Get first day of month and calculate grid
   const firstDay = new Date(year, month, 1)
-  const lastDay = new Date(year, month + 1, 0)
   const startDate = new Date(firstDay)
   startDate.setDate(startDate.getDate() - firstDay.getDay() + 1) // Start from Monday
 

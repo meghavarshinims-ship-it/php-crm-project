@@ -21,7 +21,6 @@ interface CalendarDayProps {
 }
 
 export function CalendarDay({
-  date,
   dayNumber,
   isCurrentMonth,
   events,
