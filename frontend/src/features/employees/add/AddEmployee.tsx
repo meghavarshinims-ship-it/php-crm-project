@@ -851,11 +851,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     //     setError('');
     //     return true;
     // };
-    function formatPhoneNumber(value: string) {
-        const digits = value.replace(/\D/g, '');
-        if (digits.length !== 10) return value;
-        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-    }
+
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -913,28 +909,23 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 if (profileFile) {
                     const profilePayload = new FormData();
                     profilePayload.append('profile_picture', profileFile);
+                    profilePayload.append('id', String(employeeId));
 
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
-                    profilePayload.append('work_email', formData.work_email || '');
-                    profilePayload.append('personal_email', formData.personal_email || '');
-                    // profilePayload.append('mobile_no', formData.mobile_no || '');
-                    // profilePayload.append('work_phone_no', formData.work_phone_no || '');
-                    profilePayload.append('mobile_no', formData.mobile_no ? formatPhoneNumber(formData.mobile_no) : '');
-                    profilePayload.append('work_phone_no', formData.work_phone_no ? formatPhoneNumber(formData.work_phone_no) : '');
+                    profilePayload.append('profile_picture', profileFile);
 
+                    if (!formData.profile_picture) {
+                        profilePayload.append('profile_picture', formData.profile_picture || '');
+                    }
 
-                    profilePayload.append('calendar_id', formData.calendar_id ? String(formData.calendar_id) : '');
-                    profilePayload.append('language_id', formData.language_id ? String(formData.language_id) : '');
-                    profilePayload.append('signature_description', formData.signature_description || '');
-                    profilePayload.append('is_signature_enabled', formData.is_signature_enabled ? '1' : '0');
-                    profilePayload.append('is_signature_quoted', formData.is_signature_quoted ? '1' : '0');
-
-                    // remove_profile_picture flag for replacing existing image
-                    profilePayload.append('remove_profile_picture', formData.profile_picture ? '1' : '0');
+                    if (formData.profile_picture && profileFile) {
+                        profilePayload.append('remove_profile_picture', '1');
+                    }
 
                     await updateEmployeeProfile(profilePayload);
                 }
+
                 await updateEmployee(employeeId, allFields);
                 toast.success("Employee updated successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });

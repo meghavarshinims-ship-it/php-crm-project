@@ -29,8 +29,8 @@ class EmployeeRequest extends FormRequest
             'password' => [$employeeId ? 'nullable' : 'required', 'string', 'min:6'],
 
             // Personal Details
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
             'work_email' => [
                 'required',
                 'email',
@@ -63,16 +63,16 @@ class EmployeeRequest extends FormRequest
                     ? 'unique:tenant.employees,work_phone_no,' . $employeeId
                     : 'unique:tenant.employees,work_phone_no'
             ],
-            'country_id' => 'required|exists:countries,id',
-            'state_id' => 'required|exists:states,id',
-            'city_id' => 'required|exists:cities,id',
-            'address' => 'required|string|max:255',
+            'country_id' => 'nullable|exists:countries,id',
+            'state_id' => 'nullable|exists:states,id',
+            'city_id' => 'nullable|exists:cities,id',
+            'address' => 'nullable|string|max:255',
             'profile_picture' => 'nullable|image|max:2048',
             'date_of_birth' => 'nullable|date',
             'profile_picture' => 'nullable|image|max:2048',
 
             // Work Details
-            'job_title' => 'required|string|max:255',
+            'job_title' => 'nullable|string|max:255',
 
 
             // Pay Details

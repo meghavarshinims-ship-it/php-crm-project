@@ -1,37 +1,58 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import AiAssistancePopup from "./AiAssistancePopup";
 import { fixGrammar } from "@/api/apiAssistance";
 
 interface AiAssistanceButtonProps {
   label?: string;
   className?: string;
+  body?: any;
+  setBodyText: (val: string) => void;
+  textRef: any
 }
 
-const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
-  label = "AI Assistance",
-  className = "",
-}) => {
+// const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
+//   label = "AI Assistance",
+//   className = "",
+//   body = "",
+// }) => {
+const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({ body = "",label = "AI Assistance",className = "",setBodyText,textRef }) => {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const [text, setText] = useState(
-    `They found Mary, as usual, deep in the study of thorough-bass and human nature;
-and had some extracts to admire, and some new observations of threadbare morality
-to listen to. Catherine and Lydia had information for them of a different sort.`
-  );
+  const [text, setText] = useState("");
 
    
 
-   const handleRefine = (option: string) => {
-    const payload ={
+  //  const handleRefine = (option: string) => {
+  const handleRefine = (action: string, label: string) => {
+
+  let payload = {};
+  if(action === "Tone"){
+    payload ={
       provider: "OpenAI",
-      text: option,
-      action: "improve", 
-      tone: "professional"
+      text: text,
+      tone: label
     }
-    console.log("option--->", option);
-    const data = fixGrammar(payload);
-    console.log("data------------------->>", data)
+  }else{
+    payload ={
+      provider: "OpenAI",
+      text: text,
+      action: label,  
+    }
+  }
+
+    fixGrammar(payload).then((res) => {
+      console.log("res==>", res)
+      setText(res?.result);
+    }).catch((err) => {
+      console.log("err==>", err)
+    });
+    
     };
+
+useEffect(() => {
+    setText(body);
+}, [body]);
+
 
   return (
     <div className="relative inline-block">
@@ -66,9 +87,16 @@ to listen to. Catherine and Lydia had information for them of a different sort.`
           setText={setText}
           onClose={() => setOpen(false)}
           onRefine={handleRefine}
-          onInsert={(val) => alert(`Inserted text:\n${val}`)}
+          onInsert={(val) => {
+            setText(val); // internal state
+            setBodyText(val); // parent state
+            if (textRef?.current) {
+              textRef.current.innerText = val; // ✅ update UI
+            }
+          }}
         />
       )}
+      
     </div>
   );
 };
