@@ -586,7 +586,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         last_name: "Last name is required.",
         work_email: "Work email is required.",
         personal_email: "Personal email is required.",
-        employee_id: "Employee ID is required.",
+        // employee_id: "Employee ID is required.",
         country: "Country selection is required.",
         state: "State selection is required.",
         city: "City selection is required.",
@@ -606,7 +606,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             "last_name",
             "work_email",
             "personal_email",
-            "employee_id",
+            // "employee_id",
             "country",
             "state",
             "city",
@@ -684,11 +684,139 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
     const validateForm = (): boolean => {
         let isValid = true;
-        Object.entries(formData).forEach(([field, value]) => {
-            if (!validateField(field, value)) isValid = false;
+        const newErrors: Record<string, string> = {};
+
+        // Define required fields based on mode
+        let requiredFields = [
+            "username",
+            "password",
+            "first_name",
+            "last_name",
+            "work_email",
+            "personal_email",
+            "country",
+            "state",
+            "city",
+            "address",
+            "mobile_no",
+            "work_phone_no",
+            "job_title"
+        ];
+
+        // Add employee_id to required fields ONLY in add mode
+        if (employeeId) {
+            requiredFields.push("employee_id");
+        }
+
+        // Validate required fields
+        requiredFields.forEach(field => {
+            const value = formData[field as keyof typeof formData];
+            if (!value || (typeof value === 'string' && value.trim() === '')) {
+                newErrors[field] = fieldRequiredMessages[field] || `${field} is required`;
+                isValid = false;
+            }
         });
+
+        // Email format validation
+        if (formData.work_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.work_email)) {
+            newErrors.work_email = "Please enter a valid work email address";
+            isValid = false;
+        }
+
+        if (formData.personal_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.personal_email)) {
+            newErrors.personal_email = "Please enter a valid personal email address";
+            isValid = false;
+        }
+
+        // Check if emails are the same
+        if (formData.work_email && formData.personal_email &&
+            formData.work_email.trim() === formData.personal_email.trim()) {
+            newErrors.work_email = "Work email and personal email cannot be the same";
+            newErrors.personal_email = "Work email and personal email cannot be the same";
+            isValid = false;
+        }
+
+        // Phone validation
+        if (formData.mobile_no) {
+            const numericLength = formData.mobile_no.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                newErrors.mobile_no = "Please enter a valid mobile number";
+                isValid = false;
+            }
+        }
+
+        if (formData.work_phone_no) {
+            const numericLength = formData.work_phone_no.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                newErrors.work_phone_no = "Please enter a valid work phone number";
+                isValid = false;
+            }
+        }
+
+        // Password validation (required for add mode, optional for edit)
+        if (!employeeId && formData.password) {
+            const password = formData.password;
+            if (password.length < 8) {
+                newErrors.password = "Password must be at least 8 characters long";
+                isValid = false;
+            } else if (!/[A-Z]/.test(password)) {
+                newErrors.password = "Include at least one uppercase letter";
+                isValid = false;
+            } else if (!/[a-z]/.test(password)) {
+                newErrors.password = "Include at least one lowercase letter";
+                isValid = false;
+            } else if (!/\d/.test(password)) {
+                newErrors.password = "Include at least one number";
+                isValid = false;
+            } else if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(password)) {
+                newErrors.password = "Include at least one special character";
+                isValid = false;
+            }
+        }
+
+        // Name validation
+        const nameRegex = /^[A-Za-z\s'-]+$/;
+        if (formData.first_name && !nameRegex.test(formData.first_name)) {
+            newErrors.first_name = "First name must contain alphabetic characters only";
+            isValid = false;
+        }
+
+        if (formData.last_name && !nameRegex.test(formData.last_name)) {
+            newErrors.last_name = "Last name must contain alphabetic characters only";
+            isValid = false;
+        }
+
+        // Employee ID validation (only for add mode)
+        const alphanumericRegex = /^[a-zA-Z0-9]+$/;
+        if (!employeeId && formData.employee_id && !alphanumericRegex.test(formData.employee_id)) {
+            newErrors.employee_id = "Employee ID must be alphanumeric only";
+            isValid = false;
+        }
+
+        // Emergency email validation (optional)
+        if (formData.emergency_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emergency_email)) {
+            newErrors.emergency_email = "Please enter a valid emergency email address";
+            isValid = false;
+        }
+
+        // Emergency phone validation (optional)
+        if (formData.emergency_mobile_no) {
+            const numericLength = formData.emergency_mobile_no.replace(/\D/g, "").length;
+            if (numericLength < 10 || numericLength > 15) {
+                newErrors.emergency_mobile_no = "Please enter a valid emergency mobile number";
+                isValid = false;
+            }
+        }
+
+        setErrors(newErrors);
+
+        console.log('Form validation result:', isValid);
+        console.log('Validation errors:', newErrors);
+        console.log('Employee ID (edit mode):', employeeId);
+
         return isValid;
     };
+
     const nameRegex = /^[A-Za-z\s'-]+$/;
     const validateNameField = (fieldName: string, value: string): string | null => {
         if (!value) return null;
@@ -856,15 +984,23 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!validateForm()) return;
-        // if (!validateEmails()) return;
+        console.log('Form submission started, employeeId:', employeeId);
+        console.log('Form data:', formData);
+
+        if (!validateForm()) {
+            console.log('Form validation failed');
+            console.log('Current errors:', errors);
+            return;
+        }
+
         setLoading(true);
 
         try {
             if (employeeId) {
+                console.log('Updating employee with ID:', employeeId);
+
                 const allFields: Record<string, any> = {
                     username: formData.username,
-                    password: formData.password,
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     work_email: formData.work_email,
@@ -873,22 +1009,27 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     work_phone_no: formData.work_phone_no,
                     country_id: formData.country ? Number(formData.country) : undefined,
                     state_id: formData.state ? Number(formData.state) : undefined,
-                    city: formData.city,
                     city_id: formData.city ? Number(formData.city) : undefined,
                     address: formData.address,
-                    date_of_birth: formData.dob,
+                    date_of_birth: formData.dob || undefined,
                     job_title: formData.job_title,
-                    employee_role: formData.employee_role,
-                    salary_type: formData.salary_type,
+                    employee_role: formData.employee_role || undefined,
+                    salary_type: formData.salary_type || undefined,
                     current_pay: formData.current_pay ? Number(formData.current_pay) : undefined,
-                    salary_effective_date: formData.salary_effective_date,
-                    emergency_first_name: formData.emergency_first_name,
-                    emergency_last_name: formData.emergency_last_name,
-                    emergency_email: formData.emergency_email,
-                    emergency_mobile_no: formData.emergency_mobile_no,
-                    emergency_relationship: formData.emergency_relationship,
+                    salary_effective_date: formData.salary_effective_date || undefined,
+                    emergency_first_name: formData.emergency_first_name || undefined,
+                    emergency_last_name: formData.emergency_last_name || undefined,
+                    emergency_email: formData.emergency_email || undefined,
+                    emergency_mobile_no: formData.emergency_mobile_no || undefined,
+                    emergency_relationship: formData.emergency_relationship || undefined,
                 };
 
+                // Add password only if provided
+                if (formData.password && formData.password.trim()) {
+                    allFields.password = formData.password;
+                }
+
+                // Remove undefined/null/empty values
                 Object.keys(allFields).forEach(key => {
                     const val = allFields[key];
                     if (val === undefined || val === null || (typeof val === "string" && val.trim() === "")) {
@@ -896,69 +1037,89 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     }
                 });
 
-                // if (profileFile) {
-                //     allFields.remove_profile_picture = true;
-                //     delete allFields.profile_picture;
-                // } else {
-                //     if (!formData.profile_picture) {
-                //         delete allFields.profile_picture;
-                //     }
-                // }
-
+                console.log('Calling updateEmployee API with fields:', allFields);
                 await updateEmployee(employeeId, allFields);
-                if (profileFile) {
-                    const profilePayload = new FormData();
-                    profilePayload.append('profile_picture', profileFile);
-                    profilePayload.append('id', String(employeeId));
 
+                // Handle profile picture separately if needed
+                if (profileFile || removeProfile) {
+                    console.log('Updating profile picture');
+                    const profilePayload = new FormData();
+
+                    profilePayload.append('id', String(employeeId));
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
-                    profilePayload.append('profile_picture', profileFile);
 
-                    if (!formData.profile_picture) {
-                        profilePayload.append('profile_picture', formData.profile_picture || '');
+                    if (profileFile) {
+                        profilePayload.append('profile_picture', profileFile);
                     }
+                    profilePayload.append('remove_profile_picture', '1');
 
-                    if (formData.profile_picture && profileFile) {
-                        profilePayload.append('remove_profile_picture', '1');
-                    }
+                    // if (removeProfile) {
+                    //     profilePayload.append('remove_profile_picture', '1');
+                    // }
 
                     await updateEmployeeProfile(profilePayload);
                 }
 
-                await updateEmployee(employeeId, allFields);
                 toast.success("Employee updated successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
             } else {
+                // ADD MODE
+                console.log('Creating new employee');
+
                 const formDataPayload = new FormData();
 
+                // Add all form fields
                 Object.entries(formData).forEach(([key, value]) => {
                     if (value !== "" && value !== null && value !== undefined && key !== 'profile_picture') {
-                        formDataPayload.append(key, value);
+                        console.log(`Adding field ${key}:`, value);
+                        formDataPayload.append(key, String(value));
                     }
                 });
 
-                if (formData.country) formDataPayload.append("country_id", String(Number(formData.country)));
-                if (formData.state) formDataPayload.append("state_id", String(Number(formData.state)));
-                if (formData.city) formDataPayload.append("city_id", String(Number(formData.city)));
+                // Add location IDs
+                if (formData.country) {
+                    console.log('Adding country_id:', formData.country);
+                    formDataPayload.append("country_id", formData.country);
+                }
+                if (formData.state) {
+                    console.log('Adding state_id:', formData.state);
+                    formDataPayload.append("state_id", formData.state);
+                }
+                if (formData.city) {
+                    console.log('Adding city_id:', formData.city);
+                    formDataPayload.append("city_id", formData.city);
+                }
 
+                // Add profile picture if exists
                 if (profileFile) {
+                    console.log('Adding profile picture file');
                     formDataPayload.append("profile_picture", profileFile);
                 }
 
-                await createEmployee(formDataPayload);
+                // Debug: Log all FormData entries
+                console.log('FormData entries:');
+                for (let [key, value] of formDataPayload.entries()) {
+                    console.log(key, ':', value);
+                }
+
+                console.log('Calling createEmployee API');
+                const response = await createEmployee(formDataPayload);
+                console.log('Employee created successfully:', response);
+
                 toast.success("Employee created successfully!", { duration: 3000 });
                 navigate({ to: `/${identifier}/employees` });
-                // resetForm();
             }
         } catch (err: any) {
             const error = err as AxiosError<any>;
             console.error("Form submission failed:", error);
+            console.error("Error response:", error.response?.data);
 
             const responseMessage = error.response?.data?.message || "Something went wrong while submitting the form.";
             const fieldErrors = error.response?.data?.errors;
 
             if (fieldErrors && typeof fieldErrors === 'object') {
+                console.log('Field errors:', fieldErrors);
                 const messages = Object.values(fieldErrors)
                     .flat()
                     .filter((msg): msg is string => typeof msg === 'string');
@@ -975,12 +1136,22 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             setLoading(false);
         }
     };
-
     const submitButtonLabel = loading
         ? "Saving..."
         : currentEmployeeId
             ? "Update"
             : "Submit";
+
+    const personalDetailsFields = [
+        // Only include Employee ID field in add mode
+        ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
+        { label: "First Name", field: "first_name", required: true },
+        { label: "Last Name", field: "last_name", required: true },
+        { label: "Work Email", field: "work_email", required: true },
+        { label: "Personal Email", field: "personal_email", required: true },
+        { label: "Mobile Number", field: "mobile_no", required: true },
+        { label: "Work Phone Number", field: "work_phone_no", required: true },
+    ];
 
     if (loadingStatic) return <AddEmployeeSkeleton />;
 
@@ -1106,15 +1277,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         />
                     </div>
 
-                    {[
-                        // { label: "Employee ID", field: "employee_id", required: true },
-                        { label: "First Name", field: "first_name", required: true },
-                        { label: "Last Name", field: "last_name", required: true },
-                        { label: "Work Email", field: "work_email", required: true },
-                        { label: "Personal Email", field: "personal_email", required: true },
-                        { label: "Mobile Number", field: "mobile_no", required: true },
-                        { label: "Work Phone Number", field: "work_phone_no", required: true },
-                    ].map(({ label, field, required }) => (
+                    {personalDetailsFields.map(({ label, field, required }) => (
                         <div className="space-y-2" key={field}>
                             <Label>
                                 {label}

@@ -228,7 +228,7 @@ class CalendarController extends Controller
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'custom_url' => url($baseUrl .'/'.$calendar->custom_url.'?calendar_id='.$id),
+                'custom_url' => url($baseUrl .''.$calendar->custom_url.'?calendar_id='.$id),
             ]
         ]);
     }

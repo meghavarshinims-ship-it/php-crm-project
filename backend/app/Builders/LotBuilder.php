@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Builders;
+
+use Illuminate\Database\Eloquent\Builder;
+
+class LotBuilder extends Builder
+{
+    public function paginateData($limit)
+    {
+        $this->latest();
+
+        if ($limit == 'all') {
+            return $this->get();
+        }
+
+        return $this->paginate($limit);
+    }
+
+    public function whereLotNumber($lotNumber)
+    {
+        return $this->where('lot_number', 'LIKE', '%' . $lotNumber . '%');
+    }
+
+    public function whereCommunity($communityId)
+    {
+        return $this->where('community_id', $communityId);
+    }
+
+    public function whereLotNumberInCommunity($lotNumber, $communityId)
+    {
+        return $this->where('lot_number', $lotNumber)
+                   ->where('community_id', $communityId);
+    }
+    
+    public function whereLotStatus($lotStatusId)
+    {
+        return $this->where('lot_status_id', $lotStatusId);
+    }
+
+    // public function whereSalesStatus($salesStatus)
+    // {
+    //     return $this->where('sales_status', $salesStatus);
+    // }
+
+    public function wherePhase($phase)
+    {
+        return $this->where('phase', $phase);
+    }
+
+    public function whereHomeDesign($homeDesignId)
+    {
+        return $this->where('home_design_id', $homeDesignId);
+    }
+
+    public function applyFilters(array $filters)
+    {
+        $filters = collect($filters);
+
+        if ($filters->has('lot_number')) {
+            $this->whereLotNumber($filters->get('lot_number'));
+        }
+
+        if ($filters->has('community_id')) {
+            $this->whereCommunity($filters->get('community_id'));
+        }
+
+        if ($filters->has('lot_status_id')) {
+            $this->whereLotStatus($filters->get('lot_status_id'));
+        }
+
+        if ($filters->has('sales_status')) {
+            $this->whereSalesStatus($filters->get('sales_status'));
+        }
+
+        if ($filters->has('phase')) {
+            $this->wherePhase($filters->get('phase'));
+        }
+
+        if ($filters->has('home_design_id')) {
+            $this->whereHomeDesign($filters->get('home_design_id'));
+        }
+
+        if ($filters->get('order_by_field')) {
+            $orderBy = $filters->get('order_by') ?? 'desc';
+            $this->orderBy($filters->get('order_by_field'), $orderBy);
+        }
+
+        return $this;
+    }
+}
