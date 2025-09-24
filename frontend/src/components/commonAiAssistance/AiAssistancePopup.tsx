@@ -1,4 +1,5 @@
 import React, { useState , useRef, useEffect } from "react";
+import { Skeleton } from "../ui/skeleton";
 
 interface AiAssistancePopupProps {
   text: string;
@@ -6,7 +7,28 @@ interface AiAssistancePopupProps {
   onClose: () => void;
   onRefine: (action: string, label: string) => void;
   onInsert: (val: string) => void;
+  loading: boolean;
 }
+
+const SkeletonLoader: React.FC = () => {
+  return (
+    <>
+    <div className="animate-pulse space-y-3">
+      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+      <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+    </div>
+     <div className="flex items-center justify-between p-4 border-b">
+          <Skeleton className="h-8 w-40" />
+          <div className="flex gap-2">
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-8 w-24" />
+          </div>
+      </div>
+    </>
+    
+  );
+};
 
 const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   text,
@@ -14,6 +36,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   onClose,
   onRefine,
   onInsert,
+  loading,
 }) => {
   const [showRefineMenu, setShowRefineMenu] = useState(false);
   const [showToneSubmenu, setShowToneSubmenu] = useState(false);
@@ -50,13 +73,19 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   }
 
   return (
-    <div className="absolute left-[65px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
+    <div className="absolute left-[65px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px] [@media(min-width:1920px)]:w-[590px] 
+    [@media(min-width:1920px)]:left-[-50px]">
       {/* Textarea */}
+      {loading ? (
+  <SkeletonLoader />   // show while loading
+) : (<>
       <textarea
         className="w-full h-32 resize-none rounded-md border border-gray-300 p-2 text-gray-800 text-sm leading-relaxed focus:outline-blue-500"
         value={text}
         onChange={(e) =>handleInsert(e.target.value)}
       />
+
+</>)}
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-4 relative">
