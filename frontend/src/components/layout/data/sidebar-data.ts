@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
- ManageHomeDesignIcon,
+  ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -54,7 +54,7 @@ export function getSidebarData(identifier: any): SidebarData {
           // },
           {
             title: 'Calendar',
-            url: `/${identifier}/calendar`,
+            url: `/${identifier}/calendar-view`,
             icon: CalendarIcon,
           },
           {
@@ -78,7 +78,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ManageEmployeeIcon,
           },
           {
-            title: "Sites",
+            title: 'Sites',
             url: `/${identifier}/Sites`,
             icon: SitesIcon,
           },
@@ -119,7 +119,7 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: ManageLotIcon,
           // },
           {
-            title: "Model Homes",
+            title: 'Model Homes',
             url: `/${identifier}/model-homes`,
             icon: ManageHomeDesignIcon,
           },
@@ -148,14 +148,14 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-                user?.role?.name === 'Super Administrator'
+              user?.role?.name === 'Super Administrator'
                 ? [
-                  {
-                    title: 'Business Profile',
-                    url: `/${identifier}/business-profile`,
-                    icon: AddEmployeeIcon,
-                  },
-                ]
+                    {
+                      title: 'Business Profile',
+                      url: `/${identifier}/business-profile`,
+                      icon: AddEmployeeIcon,
+                    },
+                  ]
                 : []),
               {
                 title: 'Software Integration',
@@ -166,6 +166,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'WhatsApp Business',
                 url: `/${identifier}/whatsapp-business`,
                 icon: AddEmployeeIcon,
+              },
+              {
+                title: 'Calendar Master',
+                url: `/${identifier}/calendar`,
+                icon: CalendarIcon,
               },
             ],
           },

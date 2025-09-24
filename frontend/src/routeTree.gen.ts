@@ -53,6 +53,7 @@ import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$i
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
+import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
@@ -347,6 +348,13 @@ const IdentifierAuthenticatedCalendarIndexRoute =
   IdentifierAuthenticatedCalendarIndexImport.update({
     id: '/calendar/',
     path: '/calendar/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCalendarViewIndexRoute =
+  IdentifierAuthenticatedCalendarViewIndexImport.update({
+    id: '/calendar-view/',
+    path: '/calendar-view/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -765,6 +773,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/calendar-view/': {
+      id: '/$identifier/_authenticated/calendar-view/'
+      path: '/calendar-view'
+      fullPath: '/$identifier/calendar-view'
+      preLoaderRoute: typeof IdentifierAuthenticatedCalendarViewIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/calendar/': {
       id: '/$identifier/_authenticated/calendar/'
       path: '/calendar'
@@ -1015,6 +1030,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
+  IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -1060,6 +1076,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCommunityCreationsIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
+    IdentifierAuthenticatedCalendarViewIndexRoute:
+      IdentifierAuthenticatedCalendarViewIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
       IdentifierAuthenticatedCalendarIndexRoute,
     IdentifierAuthenticatedChatsIndexRoute:
@@ -1240,6 +1258,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -1303,6 +1322,7 @@ export interface FileRoutesByTo {
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -1372,6 +1392,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
@@ -1440,6 +1461,7 @@ export interface FileRouteTypes {
     | '/$identifier/Business-Profile'
     | '/$identifier/Community-Creations'
     | '/$identifier/apps'
+    | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
@@ -1502,6 +1524,7 @@ export interface FileRouteTypes {
     | '/$identifier/Business-Profile'
     | '/$identifier/Community-Creations'
     | '/$identifier/apps'
+    | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
@@ -1569,6 +1592,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/Business-Profile/'
     | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/apps/'
+    | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
@@ -1673,6 +1697,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/Business-Profile/",
         "/$identifier/_authenticated/Community-Creations/",
         "/$identifier/_authenticated/apps/",
+        "/$identifier/_authenticated/calendar-view/",
         "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
@@ -1842,6 +1867,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/apps/": {
       "filePath": "$identifier/_authenticated/apps/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/calendar-view/": {
+      "filePath": "$identifier/_authenticated/calendar-view/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar/": {
