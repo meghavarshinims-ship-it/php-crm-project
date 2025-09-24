@@ -908,6 +908,9 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 await updateEmployee(employeeId, allFields);
                 if (profileFile) {
                     const profilePayload = new FormData();
+                    profilePayload.append('profile_picture', profileFile);
+                    profilePayload.append('id', String(employeeId));
+
                     profilePayload.append('first_name', formData.first_name || '');
                     profilePayload.append('last_name', formData.last_name || '');
                     profilePayload.append('profile_picture', profileFile);
