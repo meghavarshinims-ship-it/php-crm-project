@@ -63,6 +63,10 @@ use App\Http\Controllers\Api\CalendarAppointmentController;
 use App\Http\Controllers\Api\GrammarController;
 use App\Http\Controllers\Api\TwilioSetupController;
 use App\Http\Controllers\Api\CommunityFileController;
+use App\Http\Controllers\Api\LotController;
+use App\Http\Controllers\Api\ConstructionTrackingController;
+use App\Http\Controllers\Api\PreConstructionScheduleController;
+use App\Http\Controllers\Api\LotStatusController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -604,6 +608,17 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
+
+        // Lots
+        Route::apiResource("lots", LotController::class);
+        // Construction Tracking
+        Route::apiResource("construction-trackings", ConstructionTrackingController::class);
+        // Pre-Construction Schedules
+        Route::apiResource("pre-construction-schedules", PreConstructionScheduleController::class);
+
+        // Lot Statuses
+        Route::apiResource("lot-statuses", LotStatusController::class);
+        Route::get('lot-statuses-active', [LotStatusController::class, 'getAllActive']);
     });
 });
 
