@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState , useRef, useEffect } from "react";
+import { Skeleton } from "../ui/skeleton";
 
 interface AiAssistancePopupProps {
   text: string;
@@ -6,7 +7,28 @@ interface AiAssistancePopupProps {
   onClose: () => void;
   onRefine: (action: string, label: string) => void;
   onInsert: (val: string) => void;
+  loading: boolean;
 }
+
+const SkeletonLoader: React.FC = () => {
+  return (
+    <>
+    <div className="animate-pulse space-y-3">
+      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+      <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+    </div>
+     <div className="flex items-center justify-between p-4 border-b">
+          <Skeleton className="h-8 w-40" />
+          <div className="flex gap-2">
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-8 w-24" />
+          </div>
+      </div>
+    </>
+    
+  );
+};
 
 const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   text,
@@ -14,9 +36,35 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   onClose,
   onRefine,
   onInsert,
+  loading,
 }) => {
   const [showRefineMenu, setShowRefineMenu] = useState(false);
   const [showToneSubmenu, setShowToneSubmenu] = useState(false);
+
+  const refineMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close refine menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        refineMenuRef.current &&
+        !refineMenuRef.current.contains(event.target as Node)
+      ) {
+        setShowRefineMenu(false);
+        setShowToneSubmenu(false);
+      }
+    };
+
+    if (showRefineMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showRefineMenu]);
 
   const handleInsert = (event:any) => {
     console.log("event--->", event);
@@ -25,13 +73,19 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   }
 
   return (
-    <div className="absolute left-[65px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
+    <div className="absolute left-[65px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px] [@media(min-width:1920px)]:w-[590px] 
+    [@media(min-width:1920px)]:left-[-50px]">
       {/* Textarea */}
+      {loading ? (
+  <SkeletonLoader />   // show while loading
+) : (<>
       <textarea
         className="w-full h-32 resize-none rounded-md border border-gray-300 p-2 text-gray-800 text-sm leading-relaxed focus:outline-blue-500"
         value={text}
         onChange={(e) =>handleInsert(e.target.value)}
       />
+
+</>)}
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-4 relative">
@@ -56,7 +110,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
           </button>
 
           {showRefineMenu && (
-            <div className="absolute right-[53px] mt-2 w-60 rounded-md border bg-white shadow-lg z-20">
+            <div ref={refineMenuRef} className="absolute right-[53px] mt-2 w-60 rounded-md border bg-white shadow-lg z-20">
                 <div className="px-3 py-2 text-gray-500 text-xs border-b flex items-center gap-2">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M7.51392 6.44029L6.97045 4.89396C6.95982 4.86312 6.94012 4.83641 6.91406 4.81752C6.888 4.79863 6.85686 4.78848 6.82494 4.78848C6.79302 4.78848 6.76188 4.79863 6.73582 4.81752C6.70975 4.83641 6.69005 4.86312 6.67943 4.89396L6.13596 6.44029C5.83776 7.288 5.36071 8.05788 4.73882 8.69505C4.11693 9.33222 3.36551 9.82099 2.53812 10.1265L1.02887 10.6833C0.999071 10.6945 0.973343 10.7148 0.955168 10.7415C0.936993 10.7682 0.927246 10.7999 0.927246 10.8324C0.927246 10.8649 0.936993 10.8967 0.955168 10.9233C0.973343 10.95 0.999071 10.9703 1.02887 10.9815L2.53812 11.5383C3.36551 11.8439 4.11693 12.3326 4.73882 12.9698C5.36071 13.607 5.83776 14.3768 6.13596 15.2245L6.67943 16.7709C6.69036 16.8014 6.71017 16.8278 6.7362 16.8464C6.76222 16.865 6.7932 16.875 6.82494 16.875C6.85668 16.875 6.88766 16.865 6.91368 16.8464C6.93971 16.8278 6.95952 16.8014 6.97045 16.7709L7.51392 15.2245C7.81212 14.3768 8.28917 13.607 8.91106 12.9698C9.53295 12.3326 10.2844 11.8439 11.1118 11.5383L12.621 10.9815C12.6508 10.9703 12.6765 10.95 12.6947 10.9233C12.7129 10.8967 12.7226 10.8649 12.7226 10.8324C12.7226 10.7999 12.7129 10.7682 12.6947 10.7415C12.6765 10.7148 12.6508 10.6945 12.621 10.6833L11.1118 10.1265C10.2844 9.82099 9.53295 9.33222 8.91106 8.69505C8.28917 8.05788 7.81212 7.288 7.51392 6.44029Z" fill="url(#paint0_linear_1941_101669)"/>
@@ -95,6 +149,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center"
                   onMouseEnter={() => setShowToneSubmenu(true)}
                   onMouseLeave={() => setShowToneSubmenu(false)}
+                  onClick={() => setShowToneSubmenu(true)}
                 >
                    <span className="flex justify-between items-center gap-2"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M8.38991 4.71151C8.36977 4.62314 8.32022 4.54422 8.24936 4.4877C8.1785 4.43117 8.09055 4.40039 7.99991 4.40039C7.90927 4.40039 7.82132 4.43117 7.75047 4.4877C7.67961 4.54422 7.63005 4.62314 7.60991 4.71151L7.38851 5.68491C7.33835 5.90547 7.22687 6.10737 7.06692 6.26732C6.90698 6.42726 6.70508 6.53875 6.48451 6.58891L5.51131 6.81031C5.42294 6.83045 5.34403 6.88001 5.2875 6.95086C5.23098 7.02172 5.2002 7.10967 5.2002 7.20031C5.2002 7.29095 5.23098 7.3789 5.2875 7.44976C5.34403 7.52061 5.42294 7.57017 5.51131 7.59031L6.48451 7.81171C6.70508 7.86187 6.90698 7.97335 7.06692 8.1333C7.22687 8.29325 7.33835 8.49514 7.38851 8.71571L7.60991 9.68891C7.63005 9.77728 7.67961 9.85619 7.75047 9.91272C7.82132 9.96924 7.90927 10 7.99991 10C8.09055 10 8.1785 9.96924 8.24936 9.91272C8.32022 9.85619 8.36977 9.77728 8.38991 9.68891L8.61131 8.71571C8.66148 8.49514 8.77296 8.29325 8.93291 8.1333C9.09285 7.97335 9.29475 7.86187 9.51531 7.81171L10.4887 7.59031C10.5771 7.57017 10.656 7.52061 10.7125 7.44976C10.769 7.3789 10.7998 7.29095 10.7998 7.20031C10.7998 7.10967 10.769 7.02172 10.7125 6.95086C10.656 6.88001 10.5771 6.83045 10.4887 6.81031L9.51531 6.58891C9.29475 6.53875 9.09285 6.42726 8.93291 6.26732C8.77296 6.10737 8.66148 5.90547 8.61131 5.68491L8.38991 4.71151ZM7.12751 7.20031C7.50293 7.00863 7.80824 6.70332 7.99991 6.32791C8.19159 6.70332 8.4969 7.00863 8.87231 7.20031C8.4969 7.39199 8.19159 7.6973 7.99991 8.07271C7.80824 7.6973 7.50293 7.39199 7.12751 7.20031Z" fill="#444CE7"/>
@@ -103,13 +158,14 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   Change tone</span>
                   <span className="ml-2">›</span>  
                   {showToneSubmenu && (
-                    <div className="absolute left-full top-0 ml-1 w-40 rounded-md border bg-white shadow-lg z-70">
+                    <div className="absolute left-full top-0 ml-0 w-40 rounded-md border bg-white shadow-lg z-70">
                       <ul className="text-sm text-gray-700">
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={() => {
                             onRefine("Tone", "Professional");
                             setShowRefineMenu(false);
+                            setShowToneSubmenu(false);
                           }}
                         >
                             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -202,7 +258,12 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
         {/* Insert */}
         <button
           className="bg-[#444CE7] text-white px-3 py-1 rounded-[6px] text-sm hover:bg-blue-700"
-          onClick={() => onInsert(text)}
+          onClick={() => {
+            if (text.trim() !== "") {
+              onInsert(text);   // ✅ update text
+              onClose();        // ✅ close popup only if not empty
+            }
+          }}
         >
           Insert
         </button>

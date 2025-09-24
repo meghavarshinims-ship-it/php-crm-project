@@ -101,6 +101,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         // Route::get('/dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+        Route::get('/dashboard_metrics', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+        Route::get('/dashboard-tasks', [\App\Http\Controllers\Api\DashboardController::class, 'task_list']);
+        Route::get('/dashboard-revenue-task', [\App\Http\Controllers\Api\DashboardController::class, 'revenue_chart']);
+        Route::get('/dashboard-sales-pipeline', [\App\Http\Controllers\Api\DashboardController::class, 'sales_pipeline']);
+        Route::get('/dashboard-lead-report', [\App\Http\Controllers\Api\DashboardController::class, 'lead_report']);
 
         Route::prefix('roles-permissions')->group(function () {
             Route::get('roles', [RolePermissionController::class, 'listRoles']);

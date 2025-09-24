@@ -19,12 +19,14 @@ const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({ body = "",label
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [text, setText] = useState("");
+    const [loading, setLoading] = useState(false);
+  
 
    
 
   //  const handleRefine = (option: string) => {
-  const handleRefine = (action: string, label: string) => {
-
+  const handleRefine = async (action: string, label: string) => {
+setLoading(true)
   let payload = {};
   if(action === "Tone"){
     payload ={
@@ -40,13 +42,22 @@ const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({ body = "",label
     }
   }
 
-    fixGrammar(payload).then((res) => {
-      console.log("res==>", res)
-      setText(res?.result);
-    }).catch((err) => {
-      console.log("err==>", err)
-    });
-    
+    // fixGrammar(payload).then((res) => {
+    //   console.log("res==>", res)
+    //   setText(res?.result);
+    // }).catch((err) => {
+    //   console.log("err==>", err)
+    // });
+    try {
+    const res = await fixGrammar(payload);
+    console.log("res==>", res);
+    setText(res?.result);
+  } catch (err) {
+    console.log("err==>", err);
+  } finally {
+    setLoading(false); 
+  }
+    // setLoading(false)
     };
 
 useEffect(() => {
@@ -87,6 +98,7 @@ useEffect(() => {
           setText={setText}
           onClose={() => setOpen(false)}
           onRefine={handleRefine}
+          loading={loading}
           onInsert={(val) => {
             setText(val); // internal state
             setBodyText(val); // parent state

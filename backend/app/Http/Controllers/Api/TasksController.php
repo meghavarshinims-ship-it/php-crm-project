@@ -23,9 +23,14 @@ class TasksController extends Controller
             $query->where('contact_id', $request->contact_id);
         } elseif ($request->filled('opportunity_id')) {
             $query->where('opportunity_id', $request->opportunity_id);
+        } elseif ($request->has('all_tasks')) {
+            $query = $query;
         } else {
+            $tasks = $query->paginateData($limit);
+
+            $tasks = TaskResource::collection($tasks);
             // return empty paginated data
-            return apiResponse(200, "Tasks retrieved successfully", TaskResource::collection(collect([])));
+            return apiResponse(200, "Tasks retrieved successfully", $tasks);
         }
 
         $tasks = $query->paginateData($limit);
