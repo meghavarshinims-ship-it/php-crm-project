@@ -53,7 +53,9 @@ export function TokenPagination({
           onValueChange={(val) => onPerPageChange(Number(val))}
         >
           <SelectTrigger className='w-20'>
-            <SelectValue />
+            <button type='button' className='w-20'>
+              <SelectValue />
+            </button>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value='5'>5</SelectItem>
