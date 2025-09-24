@@ -210,14 +210,21 @@ class OpportunityService
             return $monthItems->sum(fn($item) => (float)$item->opportunity_value);
         });
 
-        // Fill missing months with 0
+        // Build the final array
         $months = collect(range(1, 12))->map(fn($m) => Carbon::create()->month($m)->format('F'));
-        $chartData = $months->map(fn($month) => $revenueByMonth->get($month, 0));
+
+        $chartData = collect([['month' => '', 'value' => null]]); // placeholder first element
+
+        foreach ($months as $month) {
+            $chartData->push([
+                'month' => $month,
+                'value' => $revenueByMonth->get($month, 0),
+            ]);
+        }
 
         return response()->json([
-            'labels' => $months,   // x-axis
-            'data' => $chartData,  // y-axis
-            'total_revenue' => $chartData->sum(),
+            'data' => $chartData,
+            'total_revenue' => $chartData->sum('value'),
             'start_date' => $startDate,
             'end_date' => $endDate,
         ]);
@@ -265,50 +272,50 @@ class OpportunityService
     }
 
     public function getPipelineRevenueStats($request)
-{
-    $query = Opportunity::with('pipline');
+    {
+        $query = Opportunity::with('pipline');
 
-    // Optional: filter by date range
-    if ($request->filled('start_date')) {
-        $query->whereDate('created_at', '>=', $request->start_date);
-    }
+        // Optional: filter by date range
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
 
-    if ($request->filled('end_date')) {
-        $query->whereDate('created_at', '<=', $request->end_date);
-    }
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
 
-    // Optional: filter by specific pipeline
-    if ($request->filled('pipeline_id')) {
-        $query->where('pipline_id', $request->pipeline_id);
-    }
+        // Optional: filter by specific pipeline
+        if ($request->filled('pipeline_id')) {
+            $query->where('pipline_id', $request->pipeline_id);
+        }
 
-    $opportunities = $query->get();
+        $opportunities = $query->get();
 
-    // Group by pipeline
-    $grouped = $opportunities->groupBy(fn($item) => $item->pipline ? $item->pipline->name : 'Unknown');
+        // Group by pipeline
+        $grouped = $opportunities->groupBy(fn($item) => $item->pipline ? $item->pipline->name : 'Unknown');
 
-    $data = $grouped->map(function ($items, $pipelineName) {
-        $totalLeads = $items->count();
-        $totalRevenue = $items->sum(fn($item) => (float) $item->opportunity_value);
+        $data = $grouped->map(function ($items, $pipelineName) {
+            $totalLeads = $items->count();
+            $totalRevenue = $items->sum(fn($item) => (float) $item->opportunity_value);
+
+            return [
+                'pipeline' => $pipelineName,
+                'total_leads' => $totalLeads,
+                'total_revenue' => $totalRevenue,
+            ];
+        })->values();
+
+        // Overall totals
+        $totals = [
+            'total_leads' => $opportunities->count(),
+            'total_revenue' => $opportunities->sum(fn($item) => (float) $item->opportunity_value),
+        ];
 
         return [
-            'pipeline' => $pipelineName,
-            'total_leads' => $totalLeads,
-            'total_revenue' => $totalRevenue,
+            'data' => $data,
+            'total' => $totals,
         ];
-    })->values();
-
-    // Overall totals
-    $totals = [
-        'total_leads' => $opportunities->count(),
-        'total_revenue' => $opportunities->sum(fn($item) => (float) $item->opportunity_value),
-    ];
-
-    return [
-        'data' => $data,
-        'total' => $totals,
-    ];
-}
+    }
 
 
 }
