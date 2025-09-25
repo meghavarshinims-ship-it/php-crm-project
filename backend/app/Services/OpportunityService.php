@@ -80,9 +80,9 @@ class OpportunityService
         $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
         return [
-            'total_closed_revenue'  => (float) $totalClosedRevenue,
-            'this_month_revenue'    => (float) $thisMonthRevenue,
-            'last_month_revenue'    => (float) $lastMonthRevenue,
+            'total_closed_revenue'  => number_format($totalClosedRevenue),
+            'this_month_revenue'    => number_format($thisMonthRevenue),
+            'last_month_revenue'    =>   number_format($lastMonthRevenue),
             'points_change'         => round($pointsChange, 2),
             'percentage_change'     => round($percentageChange, 2),
             'trend'                 => $trend, // increase / decrease / no change
@@ -194,41 +194,51 @@ class OpportunityService
 
     public function getRevenueChart(Request $request)
     {
-        // Get date range from request, default to start of year till today
-        $startDate = $request->get('start_date', Carbon::now()->startOfYear()->toDateString());
-        $endDate = $request->get('end_date', Carbon::now()->toDateString());
+        try {
+            // Get date range from request, default to start of year till today
+            $startDate = $request->get('start_date', Carbon::now()->startOfYear()->toDateString());
+            $endDate = $request->get('end_date', Carbon::now()->toDateString());
 
-        // Fetch opportunities within date range
-        $opportunities = Opportunity::whereBetween('created_at', [$startDate, $endDate])
-            ->whereNotNull('opportunity_value') // only opportunities with value
-            ->get();
+            // Fetch opportunities within date range
+            $opportunities = Opportunity::whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $endDate)
+                ->whereNotNull('opportunity_value')
+                ->get();
 
-        // Group by month
-        $revenueByMonth = $opportunities->groupBy(function($item) {
-            return Carbon::parse($item->created_at)->format('F'); // e.g., 'January'
-        })->map(function($monthItems) {
-            return $monthItems->sum(fn($item) => (float)$item->opportunity_value);
-        });
+            // Group by month (short names e.g. Jan, Feb, Mar)
+            $revenueByMonth = $opportunities->groupBy(function ($item) {
+                return Carbon::parse($item->created_at)->format('M');
+            })->map(function ($monthItems) {
+                return $monthItems->sum(fn($item) => (float) $item->opportunity_value);
+            });
 
-        // Build the final array
-        $months = collect(range(1, 12))->map(fn($m) => Carbon::create()->month($m)->format('F'));
+            // Build the final array with Jan, Feb, ...
+            $months = collect(range(1, 12))->map(fn($m) => Carbon::create()->month($m)->format('M'));
 
-        $chartData = collect([['month' => '', 'value' => null]]); // placeholder first element
+            $chartData = collect([['month' => '', 'value' => null]]); // placeholder first element
 
-        foreach ($months as $month) {
-            $chartData->push([
-                'month' => $month,
-                'value' => $revenueByMonth->get($month, 0),
+            foreach ($months as $month) {
+                $chartData->push([
+                    'month' => $month,
+                    'value' => $revenueByMonth->get($month, 0),
+                ]);
+            }
+
+            return response()->json([
+                'data' => $chartData,
+                'total_revenue' => number_format($chartData->sum('value')),
+                'start_date' => $startDate,
+                'end_date' => $endDate,
             ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong while generating revenue chart.',
+                'error' => $e->getMessage(),
+            ], 500);
         }
-
-        return response()->json([
-            'data' => $chartData,
-            'total_revenue' => $chartData->sum('value'),
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
     }
+
 
     public function getSourceStats($request)
     {
@@ -308,7 +318,7 @@ class OpportunityService
         // Overall totals
         $totals = [
             'total_leads' => $opportunities->count(),
-            'total_revenue' => $opportunities->sum(fn($item) => (float) $item->opportunity_value),
+            'total_revenue' => number_format($opportunities->sum(fn($item) => (float) $item->opportunity_value)),
         ];
 
         return [
