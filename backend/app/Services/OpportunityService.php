@@ -310,10 +310,10 @@ class OpportunityService
             $totalLeads = $items->count();
             $totalValue = $items->sum(fn($item) => (float) $item->opportunity_value);
 
-            // Dynamic status counts
-            $statusCounts = $items->groupBy(fn($item) => $item->opportunityStatus ? $item->opportunityStatus->status : 'unknown')
-                                ->map(fn($group) => $group->count())
-                                ->toArray();
+            
+            $statusCounts = $items->groupBy(fn($item) => strtolower($item->opportunityStatus->status ?? 'unknown'))
+                ->map(fn($group) => $group->count())
+                ->toArray();
 
             $winRate = $totalLeads > 0 ? (($statusCounts['won'] ?? 0) / $totalLeads) * 100 : 0;
 
@@ -322,7 +322,7 @@ class OpportunityService
                 'total_leads' => $totalLeads,
                 'total_value' => $totalValue,
                 'win_rate' => round($winRate, 2),
-            ], $statusCounts); // merge dynamic statuses
+            ], $statusCounts);
         })->values();
 
         return [
