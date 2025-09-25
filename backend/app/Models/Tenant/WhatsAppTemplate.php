@@ -13,11 +13,13 @@ class WhatsAppTemplate extends Model
         'components',
         'status',
         'template_id',
-        'rejection_reason'
+        'rejection_reason',
+        'media_urls'
     ];
 
     protected $casts = [
-        'components' => 'array'
+        'components' => 'array',
+        'media_urls' => 'array'
     ];
     protected $table = 'whatsapp_templates';
 
@@ -31,6 +33,12 @@ class WhatsAppTemplate extends Model
     const CATEGORY_MARKETING = 'MARKETING';
     const CATEGORY_UTILITY = 'UTILITY';
     const CATEGORY_AUTHENTICATION = 'AUTHENTICATION';
+
+    const CATEGORIES = [
+        self::CATEGORY_MARKETING,
+        self::CATEGORY_UTILITY,
+        self::CATEGORY_AUTHENTICATION
+    ];
 
     /**
      * Get header component

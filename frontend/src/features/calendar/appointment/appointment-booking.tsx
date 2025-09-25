@@ -1,0 +1,135 @@
+'use client'
+
+import { useState } from 'react'
+import { format, parse, set } from 'date-fns'
+import { useParams, useRouter, useSearch } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { useUpdateAppointment } from '../hooks/useUpdateAppointment'
+import { useAppointments } from './appointment-provider'
+import { AppointmentStep } from './appointment-step'
+import { ContactStep } from './contact-step'
+
+export type BookingData = {
+  selectedDate: Date | null
+  selectedTime: string | null
+  firstName: string
+  lastName: string
+  phone: string
+  email: string
+  additionalInfo: string
+  consent: boolean
+}
+
+export function AppointmentBooking() {
+  const router = useRouter()
+  const { identifier } = useParams({
+    from: '/$identifier/widget/booking/$calendarName/',
+  })
+  const [currentStep, setCurrentStep] = useState<'appointment' | 'contact'>(
+    'appointment'
+  )
+  const { calendar_id } = useSearch({
+    from: '/$identifier/widget/booking/$calendarName/',
+  })
+
+  const { formData, calendarAvailability } = useAppointments()
+  const { mutateAsync: updateAppointment, isPending } = useUpdateAppointment()
+  const [bookingData, setBookingData] = useState<BookingData>({
+    selectedDate: null,
+    selectedTime: null,
+    firstName: '',
+    lastName: '',
+    phone: '',
+    email: '',
+    additionalInfo: '',
+    consent: false,
+  })
+
+  const handleNext = () => {
+    setCurrentStep('contact')
+  }
+
+  const handleBack = () => {
+    setCurrentStep('appointment')
+  }
+
+  const handleBookingDataChange = (data: Partial<BookingData>) => {
+    setBookingData((prev) => ({ ...prev, ...data }))
+  }
+
+  const handleSchedule = () => {
+    console.log('Scheduling appointment:', bookingData)
+
+    function combineDateAndTime(date: Date, time: string): string {
+      // Parse the time string into a Date object (today's date doesn't matter)
+      console.log('Parsed time:', time)
+      const parsedTime = parse(time, 'hh:mm a', new Date())
+      console.log('Parsed time:', parsedTime)
+
+      // Merge the hours and minutes into the date
+      const combined = set(date, {
+        hours: parsedTime.getHours(),
+        minutes: parsedTime.getMinutes(),
+        seconds: 0,
+        milliseconds: 0,
+      })
+
+      return format(combined, 'yyyy-MM-dd HH:mm')
+    }
+
+    const endTime = calendarAvailability?.slots.find(
+      (el) => el.start_time === formData.selected_time
+    )?.end_time
+
+    console.log(endTime, formData.selected_time)
+
+    // Handle appointment scheduling logic here
+    updateAppointment({
+      first_name: bookingData.firstName,
+      last_name: bookingData.lastName,
+      email: bookingData.email,
+      phone: bookingData.phone,
+      calendar_id: calendar_id as number,
+      start_time: combineDateAndTime(
+        formData.start_time,
+        formData.selected_time as string
+      ),
+      end_time: combineDateAndTime(formData.start_time, endTime as string),
+      additional_info: bookingData.additionalInfo,
+    })
+      .then(() => {
+        toast.success('Appointment scheduled successfully!', { duration: 3000 })
+        router.navigate({
+          to: '/$identifier/calendar',
+          params: {
+            identifier: identifier,
+          },
+        })
+      })
+      .catch(() => {
+        toast.error('Failed to schedule appointment. Please try again.', {
+          duration: 3000,
+        })
+      })
+  }
+
+  return (
+    <div className='mx-auto max-w-6xl p-6'>
+      {currentStep === 'appointment' ? (
+        <AppointmentStep
+          bookingData={bookingData}
+          onDataChange={handleBookingDataChange}
+          onNext={handleNext}
+        />
+      ) : (
+        <ContactStep
+          bookingData={bookingData}
+          onDataChange={handleBookingDataChange}
+          onBack={handleBack}
+          onSchedule={handleSchedule}
+          isPending={isPending}
+        />
+      )}
+    </div>
+  )
+}

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MessageLog extends Model implements AuditableContract, HasMedia
 {
@@ -23,7 +24,7 @@ class MessageLog extends Model implements AuditableContract, HasMedia
     ];
 
     protected $casts = [
-        "created_at" => "date"
+        "created_at" => "datetime"
     ];
 
     protected $appends = [
@@ -70,5 +71,9 @@ class MessageLog extends Model implements AuditableContract, HasMedia
     public function loggable()
     {
         return $this->morphTo();
+    }
+    public function whatsAppTemplate(): BelongsTo
+    {
+        return $this->belongsTo(WhatsAppTemplate::class, 'template_id');
     }
 }

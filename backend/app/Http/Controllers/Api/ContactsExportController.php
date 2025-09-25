@@ -28,11 +28,13 @@ class ContactsExportController extends Controller
 
         $contacts = $contacts->map(function($contact) {
             return [
-                "name" => $contact->first_name . ' ' . $contact->last_name,
+                "name" => $contact->first_name,
+                "email" => $contact->email,
                 "phone_no" => $contact->phone_no ?? '-',
                 "tags" => $contact->tags->pluck('name')->implode(', ') ?: '-',
                 "agent" => $contact->agent ? $contact->agent->work_email : '-',
                 "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
+                "Priority" => $contact->priority ?? '-'
             ];
         });
 

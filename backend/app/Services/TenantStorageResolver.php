@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Tenant\Filesentry;
 use App\Models\Tenant\FileSentryIntegration;
 use App\Models\Tenant\GoogleDriveIntegration;
 use App\Models\Tenant\MediaStorageSetting;
@@ -45,21 +46,21 @@ class TenantStorageResolver
             ]);
         }
 
-        // if ($setting->provider === 'filesentry') {
-        //     $conf = FileSentryIntegration::firstOrFail();
+        if ($setting->provider === 'filesentry') {
+            $conf = Filesentry::firstOrFail();
 
-        //     return Storage::build([
-        //         'driver' => 's3',
-        //         'key'    => $conf->access_key,
-        //         'secret' => $conf->secret_key,
-        //         'region' => $conf->region ?: 'auto',
-        //         'bucket' => $conf->bucket,
-        //         'endpoint' => $conf->endpoint,
-        //         'use_path_style_endpoint' => $conf->use_path_style,
-        //         'root' => $setting->root_path ?: $conf->root_path, // optional prefix under bucket
-        //         'throw' => true,
-        //     ]);
-        // }
+            return Storage::build([
+                'driver' => 's3',
+                'key'    => $conf->access_key,
+                'secret' => $conf->secret_key,
+                'region' => $conf->region ?: 'auto',
+                'bucket' => $conf->bucket,
+                'endpoint' => $conf->endpoint,
+                'use_path_style_endpoint' => $conf->use_path_style,
+                'root' => $setting->root_path ?: $conf->root_path, // optional prefix under bucket
+                'throw' => true,
+            ]);
+        }
 
         throw new HttpResponseException(response()->json([
             'status' => 'not_connected',

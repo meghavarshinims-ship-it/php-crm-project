@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { STORAGE_PROVIDERS } from '../types'
 import StorageToggle from './drive-status'
 
 export const MediaStorageHeader = ({
@@ -11,7 +12,7 @@ export const MediaStorageHeader = ({
 }: {
   searchQuery: string
   onSearch: (query: string) => void
-  handleChangeDrive: (value: string) => void
+  handleChangeDrive: (value: STORAGE_PROVIDERS) => void
   isLoading?: boolean
   storageDrive: string
 }) => (

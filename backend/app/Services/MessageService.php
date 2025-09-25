@@ -10,25 +10,60 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
-use App\Services\WhatsAppTokenService;
+use App\Models\Tenant\WhatsAppPhoneNumber;
+use App\Models\Tenant\Integration;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class MessageService
 {
     protected $twilioClient;
 
+    protected $fromNumber;
+
     public function __construct()
     {
-        $this->twilioClient = new Client(
-            config('services.twilio.sid'),
-            config('services.twilio.token')
-        );
+        // Don’t fetch from tenant DB here — only initialize empty
+        $this->twilioClient = null;
+        $this->fromNumber = null;
     }
+
+    /**
+     * Initialize Twilio client from tenant integration dynamically
+     */
+    protected function initTwilio()
+    {
+        if ($this->twilioClient) {
+            return; // already initialized
+        }
+
+        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+
+        if (!$integration) {
+            throw new \Exception("Twilio integration not configured for this tenant!");
+        }
+
+        $value = json_decode($integration->value);
+
+        $sid   = $value->TWILIO_SID ?? null;
+        $token = $value->TWILIO_TOKEN ?? null;
+        $from  = $value->TWILIO_FROM ?? null;
+
+        if (!$sid || !$token || !$from) {
+            throw new \Exception("Twilio credentials missing in DB integration!");
+        }
+
+        $this->twilioClient = new \Twilio\Rest\Client($sid, $token);
+        $this->fromNumber   = $from;
+    }
+
 
     /**
      * Send a message via Twilio
      */
     public function send($model, $type, $to, $message, $attachments = [])
     {
+        $this->initTwilio();
+        
         $tenant = request()->attributes->get('requestIdentifier');
 
         // Step 1: Create log first
@@ -51,13 +86,18 @@ class MessageService
 
         try {
             $params = [
-                'from' => config('services.twilio.from'),
+                'from' => $this->fromNumber,
                 'body' => $message,
             ];
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
-                $params['from'] = "whatsapp:" . config('services.meta.whatsapp_from');
+                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+                if ($activeWhatsAppNumber) {
+                    $params['from'] = "whatsapp:" . $activeWhatsAppNumber->display_phone_number;
+                } else {
+                    throw new \Exception('No active WhatsApp phone number found');
+                }
                 $to = "whatsapp:{$to}";
 
                 $mediaUrls = $log->getMedia('attachments')->map->getFullUrl()->toArray();
@@ -159,6 +199,8 @@ class MessageService
      */
     public function fetchMessages(\DateTime $dateFrom, int $limit = 50): array
     {
+        $this->initTwilio();
+
         try {
             $messages = $this->twilioClient->messages->read([
                 'dateSentAfter' => $dateFrom,
@@ -564,43 +606,87 @@ class MessageService
 
     public function sendWhatsAppMessage(Contact $contact, string $phoneNo, string $message, $attachments = [])
     {
-        $phoneNumberId = config('services.meta.phone_number_id');
-        $version = config('services.meta.version', 'v22.0');
-        
-        $accessToken = config('services.meta.token');
-        
-        // Use the token service to get a valid token
-        //$tokenService = new WhatsAppTokenService();
-        //$accessToken = $tokenService->getValidToken();
-
-
+        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+        if ($activeWhatsAppNumber) {
+            $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
+        } else {
+            throw new \Exception('No active WhatsApp phone number found');
+        }
+        $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+    
         if (!$phoneNumberId || !$accessToken) {
             throw new \Exception('WhatsApp API credentials not configured');
         }
         
-        $endpoint = "https://graph.facebook.com/{$version}/{$phoneNumberId}/messages";
+        $endpoint = "https://graph.facebook.com/v23.0/{$phoneNumberId}/messages";
         $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
         
         // Check if contact has messaged us in the last 24 hours
         $canSendText = $this->canSendCustomTextMessage($contact);
-       // $canSendText = true;
         
         if ($canSendText) {
-            // Send custom text message
-            $payload = [
-                'messaging_product' => 'whatsapp',
-                'recipient_type' => 'individual',
-                'to' => $cleanPhoneNo,
-                'type' => 'text',
-                'text' => [
-                    'preview_url' => false,
-                    'body' => $message
-                ]
-            ];
-            
-            Log::info('Sending WhatsApp text message (within 24h window)');
+            // Handle attachments for custom message
+            if (!empty($attachments)) {
+                // For WhatsApp, we can only send one media at a time
+                $attachment = $attachments[0]; // Take first attachment
+                
+                // Upload media to WhatsApp
+                $mediaResult = $this->uploadMediaToWhatsApp($attachment);
+                
+                if (!$mediaResult['success']) {
+                    throw new \Exception('Failed to upload media: ' . $mediaResult['error']);
+                }
+                
+                // Determine media type
+                $mimeType = $attachment->getMimeType();
+                $mediaType = 'document'; // default
+                
+                if (str_starts_with($mimeType, 'image/')) {
+                    $mediaType = 'image';
+                } elseif (str_starts_with($mimeType, 'video/')) {
+                    $mediaType = 'video';
+                } elseif (str_starts_with($mimeType, 'audio/')) {
+                    $mediaType = 'audio';
+                }
+                
+                // Send media message
+                $payload = [
+                    'messaging_product' => 'whatsapp',
+                    'recipient_type' => 'individual',
+                    'to' => $cleanPhoneNo,
+                    'type' => $mediaType,
+                    $mediaType => [
+                        'id' => $mediaResult['media_id']
+                    ]
+                ];
+                
+                // Add caption for image, video, document
+                if (in_array($mediaType, ['image', 'video', 'document']) && !empty($message)) {
+                    $payload[$mediaType]['caption'] = $message;
+                }
+                
+                Log::info('Sending WhatsApp media message', [
+                    'media_type' => $mediaType,
+                    'media_id' => $mediaResult['media_id'],
+                    'has_caption' => !empty($message)
+                ]);
+            } else {
+                // Send text message without media
+                $payload = [
+                    'messaging_product' => 'whatsapp',
+                    'recipient_type' => 'individual',
+                    'to' => $cleanPhoneNo,
+                    'type' => 'text',
+                    'text' => [
+                        'preview_url' => false,
+                        'body' => $message
+                    ]
+                ];
+                
+                Log::info('Sending WhatsApp text message (within 24h window)');
+            }
         } else {
-            // Send template message
+            // Send template message (outside 24h window - attachments not supported in templates)
             $payload = [
                 'messaging_product' => 'whatsapp',
                 'to' => $cleanPhoneNo,
@@ -642,7 +728,193 @@ class MessageService
                 'response' => $response->json(),
             ];
         }
+    } 
+
+    /**
+     * Send WhatsApp template message
+     */
+    public function sendWhatsAppTemplate(Contact $contact, string $phoneNo, int $templateId, array $parameters = []): MessageLog
+    {
+        try {
+            // Get template details
+            $template = WhatsAppTemplate::findOrFail($templateId);
+            
+            // Get WhatsApp credentials from integrations
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            if ($activeWhatsAppNumber) {
+                $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
+            } else {
+                throw new \Exception('No active WhatsApp phone number found');
+            }
+            
+            if (!$accessToken || !$phoneNumberId) {
+                throw new \Exception('WhatsApp integration not configured');
+            }
+            $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
+            // Prepare template payload
+            $payload = [
+                'messaging_product' => 'whatsapp',
+                'to' => $cleanPhoneNo,
+                'type' => 'template',
+                'template' => [
+                    'name' => $template->name,
+                    'language' => [
+                        'code' => $template->language ?? 'en'
+                    ]
+                ]
+            ];
+
+            // Add parameters if provided
+            if (!empty($parameters)) {
+                $payload['template']['components'] = [
+                    [
+                        'type' => 'body',
+                        'parameters' => array_map(function($param) {
+                            return ['type' => 'text', 'text' => $param];
+                        }, $parameters)
+                    ]
+                ];
+            }
+
+            // Send template message via Facebook Graph API
+            $response = Http::withToken($accessToken)
+                ->post("https://graph.facebook.com/v23.0/{$phoneNumberId}/messages", $payload);
+
+            // Create message log
+            $messageLog = $contact->messageLogs()->create([
+                'type' => MessageLog::TYPE_WHATSAPP,
+                'to' => $phoneNo,
+                'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                'status' => $response->successful(),
+                'response' => json_encode($response->json()),
+                'direction' => 'outgoing',
+                'is_read' => true,
+                'template_id' => $templateId,
+                'template_name' => $template->name,
+                'template_parameters' => json_encode($parameters)
+            ]);
+
+            if ($response->successful()) {
+                Log::info('WhatsApp template message sent successfully', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $templateId,
+                    'template_name' => $template->name,
+                    'phone_no' => $phoneNo,
+                    'message_log_id' => $messageLog->id
+                ]);
+            } else {
+                Log::error('Failed to send WhatsApp template message', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $templateId,
+                    'phone_no' => $phoneNo,
+                    'error' => $response->json(),
+                    'status_code' => $response->status()
+                ]);
+            }
+
+            return $messageLog;
+
+        } catch (\Exception $e) {
+            Log::error('Error sending WhatsApp template message', [
+                'contact_id' => $contact->id,
+                'template_id' => $templateId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            // Create failed message log
+            return $contact->messageLogs()->create([
+                'type' => MessageLog::TYPE_WHATSAPP,
+                'to' => $phoneNo,
+                'message' => "Failed to send template: " . $e->getMessage(),
+                'status' => false,
+                'response' => json_encode(['error' => $e->getMessage()]),
+                'direction' => 'outgoing',
+                'is_read' => true,
+                'template_id' => $templateId
+            ]);
+        }
     }
+
+    /**
+     * Upload media to WhatsApp and get media ID
+     */
+    private function uploadMediaToWhatsApp($file): array
+    {
+        try {
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+    
+            if (!$activeWhatsAppNumber || !$accessToken) {
+                return [
+                    'success' => false,
+                    'error' => 'WhatsApp configuration not found'
+                ];
+            }
+    
+            $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
+    
+            // Upload media using cURL
+            $curl = curl_init();
+    
+            $postFields = [
+                'messaging_product' => 'whatsapp',
+                'file' => new \CURLFile(
+                    $file->getRealPath(),
+                    $file->getMimeType(),
+                    $file->getClientOriginalName()
+                )
+            ];
+    
+            curl_setopt_array($curl, [
+                CURLOPT_URL => "https://graph.facebook.com/v23.0/{$phoneNumberId}/media",
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => [
+                    'Authorization: Bearer ' . $accessToken,
+                ],
+                CURLOPT_POSTFIELDS => $postFields,
+                CURLOPT_TIMEOUT => 60,
+            ]);
+    
+            $response = curl_exec($curl);
+            $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($curl);
+            curl_close($curl);
+    
+            if ($curlError) {
+                throw new \Exception('cURL error: ' . $curlError);
+            }
+    
+            $responseData = json_decode($response, true);
+    
+            if ($httpCode === 200 && isset($responseData['id'])) {
+                return [
+                    'success' => true,
+                    'media_id' => $responseData['id']
+                ];
+            }
+    
+            return [
+                'success' => false,
+                'error' => $responseData['error']['message'] ?? 'Failed to upload media'
+            ];
+    
+        } catch (\Exception $e) {
+            Log::error('Error uploading media to WhatsApp', [
+                'error' => $e->getMessage()
+            ]);
+    
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+    
+   
 
     public function canSendCustomTextMessage(Contact $contact): bool
     {

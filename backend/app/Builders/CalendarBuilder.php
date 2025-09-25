@@ -24,6 +24,24 @@ class CalendarBuilder extends Builder
         });
     }
 
+    public function whereStatus(string $status)
+    {
+        return $this->where('status', $status);
+    }
+
+    public function whereType(string $type)
+    {
+        return $this->where('type', $type);
+    }
+
+    public function whereTeamMemberName(string $name)
+    {
+        return $this->whereHas('teamMember', function ($q) use ($name) {
+            $q->where('first_name', 'LIKE', "%{$name}%")
+              ->orWhere('last_name', 'LIKE', "%{$name}%");
+        });
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
@@ -32,6 +50,28 @@ class CalendarBuilder extends Builder
             $this->whereName($filters->get('name'));
         }
 
+        if ($filters->has('status') && $filters->get('status')) {
+            $this->whereStatus($filters->get('status'));
+        }
+
+        if ($filters->has('type') && $filters->get('type')) {
+            $this->whereType($filters->get('type'));
+        }
+
+        if ($filters->has('team_member_name') && $filters->get('team_member_name')) {
+            $this->whereTeamMemberName($filters->get('team_member_name'));
+        }
+        
+        if ($filters->has('q') && $filters->get('q')) {
+            $this->search($filters->get('q'));
+        }
+
         return $this;
+    }
+    public function search(string $term)
+    {
+        return $this->where(function ($query) use ($term) {
+            $query->where('name', 'LIKE', "%{$term}%");
+        });
     }
 }

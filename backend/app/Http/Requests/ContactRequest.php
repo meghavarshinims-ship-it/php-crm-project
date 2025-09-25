@@ -29,27 +29,37 @@ class ContactRequest extends FormRequest
     {
         $rules = [
             "first_name" => ["required", "string", "max:255"],
-            "last_name" => ["required", "string", "max:255"],
+            "last_name" => ["nullable", "string", "max:255"],
             "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
             "nick_name" => ["nullable", "string", "max:100"],
             "email" => [
-                "nullable",
+                "required",
                 "email:rfc,dns",
                 Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
+            "is_email_verified" => ["nullable", "boolean"],
             "phone_no" => [
-                "nullable",
+                "required",
                 "min:5",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
             ],
-            "status" => ["required", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
+            "phone_number_country_code" => [
+                "nullable"
+            ],
+            "home_phone_no" => [
+                "nullable", 
+                "min:5", 
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'
+            ],
+            "home_phone_number_country_code" => ["nullable"],
+            "status" => ["nullable", Rule::in([Contact::STATUS_PROTECT, Contact::STATUS_UNPROTECT])],
+            "owner_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             "sell_through" => ["nullable", "boolean"],
             "lease_through" => ["nullable", "boolean"],
             "password" => ["nullable", "min:8", "max:30"],
-            "home_phone_no" => ["required", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
             "address" => ["nullable", "string", "max:500"],
-            "office_no" => ["required", "string", "max:30"],
+            "office_no" => ["nullable", "string", "max:30"],
             "city_id" => ["nullable", Rule::exists("cities", "id")],
             "country_id" => ["nullable", Rule::exists("countries", "id")],
             "state_id" => ["nullable", Rule::exists("states", "id")],
@@ -77,6 +87,7 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "email:rfc,dns"
             ],
+            "is_business_email_verified" => ["nullable", "boolean"],
             "is_email_subscribed" => ["nullable", "boolean"],
             "is_message_subscribed" => ["nullable", "boolean"],
             "first_contact_date" => ["nullable", 'date'],
@@ -111,6 +122,10 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "string"
             ],
+            "source" => [
+                "nullable",
+                "string"
+            ],
 
             'communities' => ["nullable", "array"],
             'communities.*' => ["nullable", Rule::exists("tenant.communities", "id")->whereNull("deleted_at")],
@@ -129,6 +144,9 @@ class ContactRequest extends FormRequest
 
             'home_designs' => ["nullable", "array"],
             'home_designs.*' => ["nullable", Rule::exists("tenant.home_designs", "id")->whereNull("deleted_at")],
+
+            'followers' => ["nullable", "array"],
+            'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
 
             //Secondary contacts
             "secondary_contacts" => ["nullable", "array"],
@@ -185,22 +203,12 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
         }
 
         return $rules;
-    }
-
-    public function withValidator($validator)
-    {
-        $validator->after(function ($validator) {
-            if (empty($this->email) && empty($this->phone_no)) {
-                $validator->errors()->add('email', 'Either email or phone number is required.');
-                $validator->errors()->add('phone_no', 'Either email or phone number is required.');
-            }
-        });
     }
 
     public function getContactPayload()
@@ -259,8 +267,14 @@ class ContactRequest extends FormRequest
                 "intend_to_buy",
                 "employer_name",
                 "special_instruction",
+                "phone_number_country_code",
+                "home_phone_number_country_code",
+                "is_email_verified",
+                "is_business_email_verified",
+                "source"
             ])
             ->merge([
+                "owner_id" => $this->owner_id ?? $user->id,
                 "agent_id" => $checkEmployee ? $user->id : null,
                 "agent_assign_date" => $checkEmployee ? now() : null,
             ])

@@ -16,9 +16,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 interface Props<T> {
     table: Table<T>;
     children?: React.ReactNode;
+    moduleName: string
 }
 
-export function DataTableNewPagination<T>({ table }: Props<T>) {
+export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
     const page = useContactStore((state) => state.page);
     const setPage = useContactStore((state) => state.setPage);
     const setMetaData = useContactStore((state) => state.setMetaData);
@@ -29,22 +30,23 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
     const perPage = metaData?.meta?.per_page ?? 20;
 
     useEffect(() => {
-        // ✅ fetch meta data every time page changes
-        getContactsMetaData().then((res) => {
-            if (res?.meta) {
-                setMetaData({
-                    meta: res.meta,
-                    links: res.links,
-                });
-            }
-        });
-
-        getContactsByPage(page).then((res) => {
-            const data: FormattedContact[] = transformContactData(
-                res as unknown as RawContact[]
-            );
-            useContactStore.setState({ contacts: data });
-        });
+        if (moduleName === "contacts") {
+            getContactsMetaData().then((res) => {
+                if (res?.meta) {
+                    setMetaData({
+                        meta: res.meta,
+                        links: res.links,
+                    });
+                }
+            });
+    
+            getContactsByPage(page).then((res) => {
+                const data: FormattedContact[] = transformContactData(
+                    res as unknown as RawContact[]
+                );
+                useContactStore.setState({ contacts: data });
+            });
+        }
     }, [page, setMetaData]);
 
     const generatePages = () => {
@@ -95,9 +97,9 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                             setPage(page - 1);
                         }
                     }}
-                    className="text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    <ChevronLeft /> Go Back
+                    <ChevronLeft className="text-[var(--crm-btn-color)]" /> Go Back
                 </Button>
 
                 {/* Page numbers */}
@@ -114,8 +116,8 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                                 size="sm"
                                 className={
                                     p === page
-                                        ? "bg-blue-600 text-white"
-                                        : "text-gray-700 hover:text-blue-600"
+                                        ? "bg-[var(--crm-btn-color)] text-white rounded w-[48px] h-[40px] hover:bg-[var(--crm-btnHover-color)]"
+                                        : "text-gray-700 hover:text-[var(--crm-btn-color)]"
                                 }
                                 onClick={() => {
                                     table.setPageIndex((p as number) - 1);
@@ -139,9 +141,9 @@ export function DataTableNewPagination<T>({ table }: Props<T>) {
                             setPage(page + 1);
                         }
                     }}
-                    className="text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    Next <ChevronRight />
+                    Next <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
             </div>
 

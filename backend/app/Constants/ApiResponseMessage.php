@@ -16,6 +16,9 @@ class ApiResponseMessage
     public const EMPLOYEE_UPDATED = 'Employee updated successfully';
     public const EMPLOYEE_DELETED = 'Employee deleted successfully';
     public const EMPLOYEE_TERMINATED = 'Employee terminated successfully';
+    public const EMPLOYEE_REACTIVATED = 'Employee reactivated successfully';
+    public const SEARCH_SUCCESS = 'Employees retrieved successfully.';
+    public const SEARCH_NOT_FOUND = 'No employees found matching your search criteria.';
     public const  ATTACHMENT_UPLOADED = 'Attachments uploaded successfully.';
     public const  ATTACHMENT_DELETED = 'Attachment deleted successfully.';
     public const TASK_CREATED = 'Task created successfully.';

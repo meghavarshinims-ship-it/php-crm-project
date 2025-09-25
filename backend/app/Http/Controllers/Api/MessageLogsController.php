@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\MessageLogResource;
+use App\Models\Company;
+use OwenIt\Auditing\Models\Audit;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\MessageLog;
 use App\Services\MessageService;
@@ -21,29 +25,94 @@ class MessageLogsController extends Controller
     }
 
     public function send(SendMessageRequest $request, MessageService $messageService)
-    {
+    { 
         $validated = $request->validated();
         $contact = Contact::findOrFail($validated['contact_id']);
 
+        // Get attachments from request
         $attachments = $request->file('attachments', []);
 
-        $log = $messageService->send(
-            $contact,
-            $validated['type'],
-            $validated['phone_no'],
-            $validated['message'],
-            $attachments
-        );
+        // Special handling for WhatsApp messages
+        if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
+            // If template_id is provided, always send template (no 24h window check needed)
+            if (!empty($validated['template_id'])) {
+                Log::info('Sending WhatsApp template message', [
+                    'contact_id' => $contact->id,
+                    'template_id' => $validated['template_id'],
+                    'phone_no' => $validated['phone_no']
+                ]);
+                
+                $log = $messageService->sendWhatsAppTemplate(
+                    $contact,
+                    $validated['phone_no'],
+                    $validated['template_id'],
+                    $validated['template_parameters'] ?? []
+                );
+            } else {
+                // For custom messages, check 24-hour window
+                $canSendCustom = $this->messageService->canSendCustomTextMessage($contact);
+                
+                if (!$canSendCustom) {
+                    return apiResponse(422, 'Template message required (outside 24h window)', [
+                        'error' => 'template_id is required for this contact',
+                        'can_send_custom' => false,
+                        'reason' => 'Contact is outside 24-hour messaging window'
+                    ]);
+                }
+
+                // Can send custom message - handle with or without attachments
+                if (empty($validated['message']) && empty($attachments)) {
+                    return apiResponse(422, 'Message content or attachment is required', [
+                        'error' => 'Either message or attachment is required when sending custom WhatsApp message'
+                    ]);
+                }
+                
+                // Use WhatsApp-specific method that handles media upload
+                $result = $messageService->sendWhatsAppMessage(
+                    $contact,
+                    $validated['phone_no'],
+                    $validated['message'] ?? '',
+                    $attachments
+                );
+
+                // Create message log
+                $log = $contact->messageLogs()->create([
+                    'type' => MessageLog::TYPE_WHATSAPP,
+                    'to' => $validated['phone_no'],
+                    'message' => $validated['message'] ?? '[Media message]',
+                    'status' => $result->status,
+                    'response' => json_encode($result->response),
+                    'direction' => 'outgoing',
+                    'is_read' => true,
+                ]);
+
+                // Store attachments locally for record keeping
+                if (!empty($attachments)) {
+                    foreach ($attachments as $file) {
+                        $log->addMedia($file)->toMediaCollection('attachments');
+                    }
+                }
+            }
+        } else {
+            // For SMS and Email, use regular send method
+            $log = $messageService->send(
+                $contact,
+                $validated['type'],
+                $validated['phone_no'],
+                $validated['message'],
+                $attachments
+            );
+        }
 
         if ($log->status == false) {
             $statusCode = 500;
-            $message = "Failed to send message via Twilio";
+            $message = "Failed to send message";
         } else {
+            $contact->updateContactUpdatedAt();
             $statusCode = 200;
             $message = "Message sent successfully";
         }
         
-
         return apiResponse($statusCode, $message, $log);
     }
 
@@ -74,6 +143,97 @@ class MessageLogsController extends Controller
 
         return apiResponse(200, "Logs retrieved successfully", MessageLogResource::collection($logs));
     }
+
+    public function smsWebhook(Request $request)
+    {
+        $data = $request->all();
+        
+        logger("Hi from sms webhook", $data);
+        
+        $toNumber = $request->input('To');   // Your Twilio number
+        $fromNumber = $request->input('From'); // Customer number
+        $body = $request->input('Body');
+        $numMedia   = (int) $request->input('NumMedia', 0);
+
+        // 1. Find tenant dynamically by 'To' number
+        $company = Company::where('twilio_number', $toNumber)->first();
+
+        if (!$company) {
+            // ✅ Fallback to 'skad' if not found
+            $company = Company::where('identifier', 'skad')->first();
+
+            if (!$company) {
+                \Log::error("No tenant found and fallback 'skad' missing for SMS To: {$toNumber}");
+                return response('No tenant found', 404);
+            }
+
+            \Log::warning("No tenant found for {$toNumber}, falling back to skad");
+        }
+
+        // 2. Switch DB connection
+        Config::set('database.connections.tenant.database', $company->database_name);
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+        
+        $normalizeForm = ltrim($fromNumber, '+');
+
+        // 3. Save SMS into tenant DB
+        $contact = Contact::where('phone_no', $normalizeForm)->first();
+
+        MessageLog::disableAuditing();
+        $log = $contact->messageLogs()->create([
+            'type'      => MessageLog::TYPE_SMS,
+            'to'        => $toNumber,
+            'message'   => $body,
+            'status'    => true,
+            'response'  => json_encode($request->all()),
+            'direction' => 'inbound',
+            'is_read'   => false,
+        ]);
+        MessageLog::enableAuditing();
+
+        if ($numMedia > 0) {
+            for ($i = 0; $i < $numMedia; $i++) {
+                $mediaUrl = $request->input("MediaUrl{$i}");
+                $mediaType = $request->input("MediaContentType{$i}");
+
+                // Option A: Save as attachment (Spatie Media Library)
+                $log->addMediaFromUrl($mediaUrl)->usingFileName(
+                    "inbound_" . time() . "_{$i}." . explode('/', $mediaType)[1]
+                )->toMediaCollection('attachments');
+
+                // Option B (optional): Store raw URLs in DB
+                // $log->update([
+                //     'attachments' => json_encode([$mediaUrl, $mediaType])
+                // ]);
+            }
+        }
+
+        $user = $contact->agent;
+
+        Audit::create([
+            'user_id' => $user->id,
+            'user_type' => get_class($user),
+            'auditable_id' => $log->id,
+            'auditable_type' => get_class($log),
+            'event' => "updated",
+            'old_values' => null,
+            'new_values'    => [
+                'type'      => $log->type,
+                'to'        => $log->to,
+                'message'   => $log->message,
+                'direction' => $log->direction,
+            ],
+            'url' => $request->fullUrl(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'tags' => null,
+            "contact_id" => $contact->id
+        ]);
+
+        return response('OK', 200);
+    }
+
 
     public function deleteMessageLog(MessageLog $messageLog)
     {

@@ -6,7 +6,7 @@ import MediaStorage from './media-storage'
 export default function MediaStorageLayout() {
   return (
     <MediaStorageProvider>
-      <PageHeader>Contact</PageHeader>
+      <PageHeader>Media Storage</PageHeader>
       <Main className='h-screen bg-white pt-3 pl-3'>
         <MediaStorage />
       </Main>

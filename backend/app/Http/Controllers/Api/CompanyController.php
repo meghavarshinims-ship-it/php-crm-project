@@ -30,13 +30,13 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
 
-            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code']);
             $userData = $request->only(['name', 'email', 'password']);
             $employeeData = [
                 "password" => Hash::make($request->password),
                 "work_email" => $request->email,
                 "username" => $request->identifier,
-                "first_name" => $request->name,
+                "first_name" => ucfirst(strtolower($request->name)),
                 "mobile_no" => $request->phone,
                 "job_title" => "CEO"
             ];

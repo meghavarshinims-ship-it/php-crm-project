@@ -17,9 +17,9 @@ type Props = {
 
 const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
     const colorClasses = [
-          'bg-blue-100 text-[#30587B]',
-          'bg-green-100 text-[#378C5F]',
-          'bg-red-100 text-[#8C1F0F]',
+          'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+          'bg-[#FAFAFF] text-[#5925DC]',
+          'bg-[#FFFAF5] text-[#C4320A]',
         ]
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -30,7 +30,7 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
                         All tags listed below
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[90px] overflow-y-auto">
+                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
                     {tagsData.map((tag, i) => (
                         <span
                             key={i}

@@ -20,8 +20,26 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-        return Employee::with(['role']) // Add other relations as needed
-            ->orderBy('id', 'desc')
+        $query = Employee::with(["calendar","language",'role','country','city','state']);
+
+        // Search by name or email
+        if ($search = $request->get('q')) {
+            
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                ->orWhere('last_name', 'LIKE', "%{$search}%")
+                ->orWhere('personal_email', 'LIKE', "%{$search}%")
+                ->orWhere('work_email', 'LIKE', "%{$search}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            });
+        }
+
+        // Filter by is_active
+        if (!is_null($request->get('is_active'))) {
+            $query->where('is_active', $request->get('is_active'));
+        }
+
+        return $query->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 
@@ -42,6 +60,7 @@ class EmployeeService
     {
         return DB::transaction(function () use ($request) {
             $data = $request->all();
+            $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
@@ -61,9 +80,17 @@ class EmployeeService
 
             $roleService = app(\App\Services\RoleService::class);
             $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
-            $data['role_id'] = $role->id;
-            $data['permission'] = json_encode($role->permission);
-            $data["language_id"] = Language::first()->id;
+            $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
+            $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
+            $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
+            // $data['permission'] = json_encode($role->permission);
+            $language = Language::first();
+            if($language){
+                $data["language_id"] = $language->id;
+            }else{
+                $data["language_id"] = null;
+            }
+            
 
             $employee = Employee::create($data);
 
@@ -107,6 +134,7 @@ class EmployeeService
         return DB::transaction(function () use ($request, $id) {
             $employee = Employee::findOrFail($id);
             $data = $request->all();
+            $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
@@ -120,6 +148,10 @@ class EmployeeService
                 unset($data['password']);
             }
 
+
+            // $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
+            // $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
+            // $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
             $employee->update($data);
 
 
@@ -139,7 +171,27 @@ class EmployeeService
     public function terminateEmployee($id)
     {
         $employee = Employee::findOrFail($id);
-        $employee->is_active = 0;
+        $employee->is_active = !$employee->is_active;
         $employee->save();
+
+        return $employee;
     }
+
+    /**
+     * Search employees by name or email.
+    */
+    // public function searchEmployees(Request $request)
+    // {
+    //     $query = $request->get('q', '');
+
+    //     return Employee::with(['role', 'city', 'state', 'country'])
+    //         ->where(function ($q) use ($query) {
+    //             $q->where('first_name', 'LIKE', "%{$query}%")
+    //             ->orWhere('last_name', 'LIKE', "%{$query}%")
+    //             ->orWhere('personal_email', 'LIKE', "%{$query}%")
+    //             ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
+    //         })
+    //         ->orderBy('first_name', 'asc')->paginate($request->get('per_page', Pagination::PER_PAGE));
+    // }
+
 }

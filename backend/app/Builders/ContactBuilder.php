@@ -73,6 +73,16 @@ class ContactBuilder extends Builder
         $this->where('phone_no', $phoneNo);
     }
 
+    // ✅ New: Filter by tag(s)
+    public function whereTags($tags)
+    {
+        $tagIds = is_array($tags) ? $tags : explode(',', $tags);
+
+        return $this->whereHas('tags', function ($query) use ($tagIds) {
+            $query->whereIn('tags.id', $tagIds);
+        });
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
@@ -116,6 +126,10 @@ class ContactBuilder extends Builder
 
         if ($filters->get('phone_no')) {
             $this->wherePhoneNo($filters->get('phone_no'));
+        }
+
+        if ($filters->get('tags')) {
+            $this->whereTags($filters->get('tags'));
         }
 
         return $this;

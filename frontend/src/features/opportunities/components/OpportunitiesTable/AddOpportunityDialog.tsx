@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { AlertCircle, ChevronDown, X } from "lucide-react"
+import { AlertCircle, ChevronDown, CirclePlus, Loader, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -26,7 +26,10 @@ import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
-import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+// import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+import PhoneInput from "react-phone-input-2"
+import 'react-phone-input-2/lib/style.css';
+
 
 type Pipeline = {
     id: number
@@ -68,6 +71,66 @@ interface Contact {
     // Add more fields as needed
 }
 
+interface CustomPhoneInputProps {
+    label: string;
+    placeholder?: string;
+    value: string;
+    onChange: (value: string) => void;
+    onCountryCodeChange?: (code: string) => void;
+    error?: string;
+    readOnly?: boolean
+}
+export function CustomPhoneInput({
+    label,
+    placeholder,
+    value,
+    onChange,
+    onCountryCodeChange,
+    error,
+    readOnly = false,
+}: CustomPhoneInputProps) {
+    // const [dropdownOpen, setDropdownOpen] = useState(false);
+
+    return (
+        <div className="space-y-2">
+            <Label>{label}</Label>
+            <div className="">
+                <PhoneInput
+                    country="in"
+                    placeholder={placeholder}
+                    enableSearch
+                    value={value}
+                    onChange={(val, data) => {
+                        onChange(val);
+                        if (
+                            onCountryCodeChange &&
+                            data &&
+                            typeof data === "object" &&
+                            "dialCode" in data
+                        ) {
+                            onCountryCodeChange(data.dialCode || "");
+                        }
+                    }}
+                    // inputClass="w-full text-sm px-3 py-2 border-none outline-none"
+                    inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+                    buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+                    dropdownClass="overflow-auto top-8"
+                    containerClass="flex-1"
+                    // dropdownClass="z-50"
+                    buttonStyle={{ border: "none", background: "transparent" }}
+                    disabled={readOnly}
+                />
+            </div>
+            {error && (
+                <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                    <AlertCircle className="w-4 h-4" />
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}
+
 export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
     const [formData, setFormData] = useState({
@@ -82,6 +145,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         opportunity_value: "",
         owner_id: "",
         follower_id: "",
+        followers: [] as number[],
         business_name: "",
         opportunity_source: "",
         tags: [] as number[],
@@ -101,6 +165,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             opportunity_value: "",
             owner_id: "",
             follower_id: "",
+            followers: [],
             business_name: "",
             opportunity_source: "",
             tags: [] as number[],
@@ -123,6 +188,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([]);
     const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false);
+    const [isContactLoading, setIsContactLoading] = useState(false);
+    const [isStagesLoading, setIsStagesLoading] = useState(false);
     const contactInputRef = useRef<HTMLInputElement>(null);
     const contactDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -161,7 +228,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
     const handleSelectContact = async (contact: Contact) => {
         const fullName = `${contact.first_name} ${contact.last_name}`;
-        setFormData((prev) => ({
+        setFormData(prev => ({
             ...prev,
             contact_name: fullName,
             contact_id: contact.id.toString(),
@@ -170,25 +237,36 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         setIsContactDropdownOpen(false);
 
         try {
+            setIsContactLoading(true);
             const contactDetails = await getContactById(contact.id);
             if (contactDetails) {
-                setFormData((prev) => ({
+                setFormData(prev => ({
                     ...prev,
-                    email: contactDetails.email || "",
-                    phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
+                    email: contactDetails.email,
+                    phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : '',
                     tags: contact.tags.map(t => t.id),
                 }));
-                validateField("email", contactDetails.email || "");
-                validateField("phone_no", contactDetails.phone_no || "");
+
+                validateField('email', contactDetails.email);
+                validateField('phone_no', contactDetails.phone_no);
+
+                setErrors(prevErrors => ({
+                    ...prevErrors,
+                    contact_name: '',
+                    email: '',
+                    phone_no: '',
+                }));
             }
         } catch (error) {
-            console.error("Failed to fetch contact details:", error);
-            toast.error("Failed to fetch contact details.");
+            console.error("Failed to fetch contact details", error);
+            toast.error("Failed to fetch contact details.", { duration: 3000 });
+        } finally {
+            setIsContactLoading(false);
         }
     };
 
     const handleContactInputFocus = () => {
-        setIsContactDropdownOpen(true);
+        // setIsContactDropdownOpen(true);
 
         if (!contact || contact.length === 0) {
             setContactSuggestions([]);
@@ -251,12 +329,23 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
         return formatted
     }
+    const validate = (field: string, value: string) => {
+        let error = "";
+        if (field === "phone_no") {
+            if (!value) error = "Phone number is required.";
+            // else if (value.length < 10) error = "Phone number is too short.";
+        }
+        setErrors((prev) => ({ ...prev, [field]: error }));
+        return error === "";
+    };
+
 
     const handlePhoneChange = (value: string) => {
-        const formatted = formatPhoneNumber(value);
-        setFormData((prev) => ({ ...prev, phone_no: formatted }));
+        // const formatted = formatPhoneNumber(value);
+        setFormData((prev) => ({ ...prev, phone_no: value }));
         const digits = value.replace(/\D/g, "");
         validateField("phone_no", digits);
+        validate("phone_no", digits);
     };
 
 
@@ -275,14 +364,14 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             }
         }
 
-        if (field === "phone_no") {
-            const digits = value.replace(/\D/g, '');
-            if (!digits) {
-                error = "Phone number is required.";
-            } else if (digits.length !== 10) {
-                error = "Phone must be 10 digits.";
-            }
-        }
+        // if (field === "phone_no") {
+        //     const digits = value.replace(/\D/g, '');
+        //     if (!digits) {
+        //         error = "Phone number is required.";
+        //     } else if (digits.length !== 10) {
+        //         error = "Phone must be 10 digits.";
+        //     }
+        // }
 
         if (field === "opportunity_name") {
             if (!value.trim()) error = "Opportunity name is required."
@@ -362,6 +451,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             const dataToSend = Object.entries({
                 ...formData,
                 phone_no: formattedPhoneNo,
+                followers: formData.followers,
                 opportunity_value: formData.opportunity_value
                     ? Number(formData.opportunity_value)
                     : null,
@@ -421,12 +511,15 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     };
 
     const fetchStagesForPipeline = async (pipelineId: number) => {
+        setIsStagesLoading(true);
         try {
             const res = await getOpportunityStages(pipelineId);
             setStages(res);
             // console.log("stages", res);
         } catch (error) {
             console.error("Failed to fetch opportunity stages:", error);
+        } finally {
+            setIsStagesLoading(false);
         }
     };
 
@@ -467,28 +560,15 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         >
             <DialogTrigger asChild>
                 {type === "column" ? (
-                    <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" />
+                    <CirclePlus className="h-5 w-5 cursor-pointer hover:scale-110" />
                 ) : (
                     <Button
                         variant="default"
                         size="icon"
                         onClick={() => setIsDialogOpen(true)}
-                        className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
+                        className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                     >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 14 14"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <path
-                                fillRule="evenodd"
-                                clipRule="evenodd"
-                                d="M7.00008 12.8333C10.2217 12.8333 12.8334 10.2216 12.8334 6.99996C12.8334 3.7783 10.2217 1.16663 7.00008 1.16663C3.77842 1.16663 1.16675 3.7783 1.16675 6.99996C1.16675 10.2216 3.77842 12.8333 7.00008 12.8333ZM7.43758 5.24996C7.43758 5.00833 7.24171 4.81246 7.00008 4.81246C6.75846 4.81246 6.56258 5.00833 6.56258 5.24996L6.56258 6.56247H5.25008C5.00846 6.56247 4.81258 6.75835 4.81258 6.99997C4.81258 7.2416 5.00846 7.43747 5.25008 7.43747H6.56258V8.74996C6.56258 8.99158 6.75846 9.18746 7.00008 9.18746C7.24171 9.18746 7.43758 8.99158 7.43758 8.74996L7.43758 7.43747H8.75008C8.99171 7.43747 9.18758 7.2416 9.18758 6.99997C9.18758 6.75835 8.99171 6.56247 8.75008 6.56247H7.43758V5.24996Z"
-                                fill="white"
-                            />
-                        </svg>
+                        <CirclePlus className="h-4 w-4" />
                         {type === 'grid' ? 'Add Opportunity' : ''}
                     </Button>
                 )}
@@ -515,75 +595,6 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 Contact Details
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {/* <div className="relative space-y-2"> 
-                                    <Label>
-                                        Primary Contact Name
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select contact" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                {contact.length > 0 ? (
-                                                    contact.map((contact) => (
-                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
-                                                            {contact.first_name} {contact.last_name}
-                                                        </SelectItem>
-                                                    ))
-                                                ) : (
-                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                        No data found
-                                                    </div>
-                                                )}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        placeholder="Enter Primary Contact Name"
-                                        value={formData.contact_name}
-                                        onChange={(e) => handleContactNameChange(e.target.value)}
-                                        autoComplete="off"
-                                        className="w-full" // Ensures input is full width
-                                        onFocus={() => {
-                                            if (formData.contact_name.trim() !== "") {
-                                                setContactSuggestions(
-                                                    contact.filter(c =>
-                                                        `${c.first_name} ${c.last_name}`.toLowerCase().includes(formData.contact_name.toLowerCase())
-                                                    )
-                                                );
-                                            }
-                                        }}
-                                    />
-                                    {contactSuggestions.length > 0 && formData.contact_name.trim() !== "" && (
-                                        <ul className="absolute w-full bg-white border border-gray-300 rounded max-h-40 overflow-y-auto z-10 shadow-lg">
-                                            {contactSuggestions.map((contact) => (
-                                                <li
-                                                    key={contact.id}
-                                                    onClick={() => handleSelectContact(contact)}
-                                                    className="px-3 py-2 cursor-pointer hover:bg-gray-200 text-sm"
-                                                >
-                                                    {contact.first_name} {contact.last_name}
-                                                </li>
-                                            ))}
-                                            {!contactSuggestions.some(
-                                                (c) =>
-                                                    `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
-                                            ) && (
-                                                    <li className="px-3 py-2 text-sm text-gray-500">
-                                                        Add new contact: "<span className="font-semibold">{formData.contact_name}</span>"
-                                                    </li>
-                                                )}
-                                        </ul>
-                                    )}
-                                    {errors.contact_name && (
-                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.contact_name}
-                                        </p>
-                                    )}
-                                </div> */}
                                 <div className="relative space-y-2" ref={contactDropdownRef}>
                                     <Label>
                                         Primary Contact Name
@@ -593,7 +604,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                     <div className="relative">
                                         <Input
                                             ref={contactInputRef}
-                                            placeholder="Search or select contact"
+                                            placeholder="Search contact"
                                             value={formData.contact_name}
                                             onChange={(e) => handleContactNameChange(e.target.value)}
                                             onFocus={handleContactInputFocus}
@@ -675,16 +686,18 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                     <Input
                                         placeholder="Enter Primary Email"
                                         value={formData.email}
+                                        readOnly={true}
                                         onChange={(e) => handleChange("email", e.target.value)}
                                     />
                                     {errors.email && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
                                             {errors.email}
                                         </p>
                                     )}
+                                    {isContactLoading && <Loader size={20} />}
                                 </div>
-                                <div className="space-y-2">
+                                {/* <div className="space-y-2">
                                     <Label>Primary Phone No</Label>
                                     <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
                                         <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
@@ -717,7 +730,16 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             {errors.phone_no}
                                         </p>
                                     )}
-                                </div>
+                                </div> */}
+                                <CustomPhoneInput
+                                    label="Primary Phone No"
+                                    placeholder="Enter Primary Phone No"
+                                    value={formData.phone_no}
+                                    readOnly={true}
+                                    onChange={handlePhoneChange}
+                                    onCountryCodeChange={(code: string) => setFormData((prev) => ({ ...prev, phone_country_code: code }))}
+                                    error={errors.phone_no}
+                                />
                             </div>
                         </section>
 
@@ -738,7 +760,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                         }
                                     />
                                     {errors.opportunity_name && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
                                             {errors.opportunity_name}
                                         </p>
@@ -809,27 +831,35 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div> */}
 
                                 <div className="space-y-2">
-                                    <Label>Stage</Label>
-                                    <Select onValueChange={(val) => handleChange("opportunity_stage_id", val)}
-                                        value={formData.opportunity_stage_id || ""}
-                                    // disabled={!!stageId}
-                                    >                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select Stage" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {stages.length > 0 ? (
-                                                stages.map((stage) => (
-                                                    <SelectItem key={stage.id} value={stage.id.toString()}>
-                                                        {stage.name}
-                                                    </SelectItem>
-                                                ))
-                                            ) : (
-                                                <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                    No data found
-                                                </div>
-                                            )}
-                                        </SelectContent>
-                                    </Select>
+                                    <>
+                                        <Label>Stage</Label>
+                                        <Select
+                                            onValueChange={(val) => handleChange("opportunity_stage_id", val)}
+                                            value={formData.opportunity_stage_id || ""}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder="Select Stage" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {isStagesLoading ? (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm flex items-center justify-center">
+                                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900 mr-2"></div>
+                                                        Loading stages...
+                                                    </div>
+                                                ) : stages.length > 0 ? (
+                                                    stages.map((stage) => (
+                                                        <SelectItem key={stage.id} value={stage.id.toString()}>
+                                                            {stage.name}
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
+                                                        No data found
+                                                    </div>
+                                                )}
+                                            </SelectContent>
+                                        </Select>
+                                    </>
                                 </div>
 
                                 <div className="space-y-2">
@@ -892,7 +922,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                     </Select>
                                 </div>
 
-                                <div className="space-y-2">
+                                {/* <div className="space-y-2">
                                     <Label>Followers</Label>
                                     <Select
                                         onValueChange={(val) => handleChange("follower_id", val)}
@@ -915,6 +945,68 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             }
                                         </SelectContent>
                                     </Select>
+                                </div> */}
+                                <div className="space-y-2">
+                                    <Label>Followers</Label>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                className="w-full justify-between"
+                                            >
+                                                {!formData.followers || formData.followers.length === 0 ? (
+                                                    <span className="text-slate-500">Select Followers</span>
+                                                ) : formData.followers.length === 1 ? (
+                                                    employees.find(emp => emp.id === formData.followers[0])?.username || ""
+                                                ) : (
+                                                    `${formData.followers.length} selected`
+                                                )}
+                                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+
+                                        <PopoverContent
+                                            align="start"
+                                            sideOffset={4}
+                                            style={{ width: 'var(--radix-popover-trigger-width)' }}
+                                            className="p-2 max-h-[200px] overflow-y-auto"
+                                        >
+                                            {employees.length === 0 ? (
+                                                <div className="text-sm text-gray-500 p-2 text-center">
+                                                    No employees found
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col gap-2">
+                                                    {employees.map(emp => {
+                                                        const isSelected = formData.followers.includes(emp.id);
+                                                        const toggleFollower = () => {
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                followers: isSelected
+                                                                    ? prev.followers.filter(id => id !== emp.id)
+                                                                    : [...prev.followers, emp.id],
+                                                            }));
+                                                        };
+
+                                                        return (
+                                                            <label
+                                                                key={emp.id}
+                                                                className="flex items-center space-x-2 cursor-pointer"
+                                                            >
+                                                                <Checkbox
+                                                                    checked={isSelected}
+                                                                    onCheckedChange={toggleFollower}
+                                                                    className="h-5 w-5 border border-gray-300"
+                                                                />
+                                                                <span className="text-sm">{emp.username}</span>
+                                                            </label>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </PopoverContent>
+                                    </Popover>
                                 </div>
 
                                 <div className="space-y-2">
@@ -959,10 +1051,10 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             align="start"
                                             sideOffset={4}
                                             style={{ width: 'var(--radix-popover-trigger-width)' }}
-                                            className="p-2 max-h-[200px] overflow-y-auto"
+                                            className="p-0 max-h-[200px] overflow-y-auto"
                                         >
                                             {tags.length === 0 ? (
-                                                <div className="text-sm text-gray-500 p-2 text-center">
+                                                <div className="px-4 py-2 text-muted-foreground text-sm">
                                                     No tags found
                                                 </div>
                                             ) : (
@@ -1028,11 +1120,11 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
                     <div className="px-6 py-2 bg-background flex flex-col sm:flex-row justify-end gap-2 w-full">
                         <DialogClose asChild>
-                            <Button variant="outline" className="px-6" onClick={resetForm}>
+                            <Button variant="outline" className="w-[155px] h-[48px]" onClick={resetForm}>
                                 Cancel
                             </Button>
                         </DialogClose>
-                        <Button className="px-4 py-2 bg-primary text-white rounded-md"
+                        <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)]"
                             onClick={handleSubmit}>
                             Create
                         </Button>

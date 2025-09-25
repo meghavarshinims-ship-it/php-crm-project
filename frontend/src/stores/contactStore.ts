@@ -21,6 +21,10 @@ interface ContactState {
     page: number
     addAppointment: { contact_id: number, title: string, description: string, location: string, date: Date | undefined, time: string, meeting_link: string } 
     isAnyThingChangedInContactDetails: boolean
+    selectedWhatsAppTemplate: { id: number, name: string, preview_text: string, button_text: string, image: string, header: { type: string, text: string, image: string } }
+    chatsLoading: boolean
+    setChatsLoading: (loading: boolean) => void
+    setSelectedWhatsAppTemplate: (template: { id: number, name: string, preview_text: string, button_text: string, image: string, header: { type: string, text: string, image: string } }) => void
     setIsAnyThingChangedInContactDetails: (value: boolean) => void
     setAddAppointment: (appointment: { contact_id: number, title: string, description: string, location: string, date: Date | undefined, time: string, meeting_link: string }) => void
     setPage: (page: number) => void
@@ -64,6 +68,10 @@ export const useContactStore = create<ContactState>((set) => ({
     page: 1,
     addAppointment: {contact_id: 0, title: '', description: '', location: '', date: new Date(), time: '', meeting_link: '' },
     isAnyThingChangedInContactDetails: false,
+    selectedWhatsAppTemplate: { id: 0, name: '', preview_text: '', button_text: '', image: '', header: { type: '', text: '', image: '' } },
+    chatsLoading: false,
+    setChatsLoading: (loading) => set(() => ({ chatsLoading: loading })),
+    setSelectedWhatsAppTemplate: (template) => set(() => ({ selectedWhatsAppTemplate: template })),
     setIsAnyThingChangedInContactDetails: (value) => set(() => ({ isAnyThingChangedInContactDetails: value })),
     setAddAppointment: (appointment) => set(() => ({ addAppointment: appointment })),
     setPage: (page) => set(() => ({ page })),

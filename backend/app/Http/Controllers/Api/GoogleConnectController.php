@@ -117,6 +117,10 @@ class GoogleConnectController extends Controller
                     "client_secret" => config('services.google.client_secret'),
                     "refresh_token" => $token['refresh_token'],
                 ]);
+            } else {
+                $googleDriveIntegration->update([
+                    "refresh_token" => $token['refresh_token']
+                ]);
             }
 
             // $googleDriveIntegration->client_id = config('services.google.client_id');
@@ -134,8 +138,11 @@ class GoogleConnectController extends Controller
                     "status" => "connected",
                     "connected_at" => now(),
                 ]);
+            } else {
+                $mediaStorage->update([
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE
+                ]);
             }
-
             
             $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
             

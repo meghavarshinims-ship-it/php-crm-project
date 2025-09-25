@@ -1,7 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { EllipsisVertical } from 'lucide-react'
-import { useState } from 'react'
+import { Check, EllipsisVertical, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,9 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
 import { toast } from 'sonner'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+
 
 export interface Employee {
     id: number
@@ -25,10 +28,12 @@ export interface Employee {
     status?: string
 }
 
+
 export const getEmployeeColumns = ({
     selectedRows,
     toggleRow,
-}: any): ColumnDef<Employee>[] => [
+    onStatusChangeSuccess,
+}: any): ColumnDef<Employee, any>[] => [
         {
             accessorKey: 'id',
             header: () => (
@@ -44,9 +49,10 @@ export const getEmployeeColumns = ({
                                 e.stopPropagation()
                                 toggleRow(e, emp)
                             }}
-                            className="scale-125 border-[1.5px] border-[#E2E4E9]"
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
-                        <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span>
+                        {/* <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span> */}
+                        <span className="font-bold text-[#64748B]">{emp.employeeId}</span>
                     </div>
                 )
             },
@@ -59,17 +65,21 @@ export const getEmployeeColumns = ({
             ),
             cell: ({ row }) => {
                 const emp = row.original
+                function capitalize(str: string | undefined) {
+                    if (!str) return '';
+                    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+                }
                 return (
                     <div className="flex items-center gap-3">
                         <Avatar>
                             <AvatarImage src={emp?.profile_picture || ''} />
                             <AvatarFallback className="font-bold">
-                                {emp?.first_name?.charAt(0)}
+                                {emp?.first_name ? emp.first_name.charAt(0).toUpperCase() : "?"}
                             </AvatarFallback>
                         </Avatar>
                         <div>
                             <div className="font-bold">
-                                {`${emp?.first_name} ${emp?.last_name}`}
+                                {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
                             </div>
                             <div className="text-muted-foreground text-sm break-all">
                                 {emp.personal_email}
@@ -92,7 +102,29 @@ export const getEmployeeColumns = ({
             header: () => (
                 <div className="font-semibold w-[100px]">City</div>
             ),
-            cell: ({ row }) => <div>{row.original.city}</div>,
+            // cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
+            cell: ({ row }) => <div>{row?.original?.city || "-"}</div>,
+        },
+        {
+            accessorKey: 'status',
+            header: () => (
+                <div className="font-semibold w-[100px]">Status</div>
+            ),
+            cell: ({ row }) => {
+                const status = row.original.status ?? "Unknown";
+                const isActive = status.toLowerCase() === "active";
+                return (
+                    <div
+                        className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive
+                            ? "bg-[#E3F8EA] text-[#2AAE6C]"
+                            : "bg-[#FDE9EA] text-[#ED4C5C]"
+                            }`}
+                    >
+                        {status}
+                    </div>
+                );
+            },
+            size: 100,
         },
         // {
         //     id: 'action',
@@ -122,25 +154,42 @@ export const getEmployeeColumns = ({
             header: () => <div className="font-semibold">Action</div>,
             cell: ({ row }: any) => {
                 const emp = row.original;
-                const [open, setOpen] = useState(false);
+                // const [open, setOpen] = useState(false);
                 const { identifier } = useParams({ strict: false });
                 const navigate = useNavigate();
+                const [popoverOpen, setPopoverOpen] = useState(false);
+                const [dialogOpen, setDialogOpen] = useState(false);
+                const [loading, setLoading] = useState(false);
+                const status = emp.status?.toLowerCase() ?? "";
 
                 const onEdit = () => {
-                    setOpen(true);
+                    setPopoverOpen(true);
                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
                 };
 
-                const onTerminate = async () => {
-                    setOpen(false);
+                const handleToggleStatus = async () => {
+                    setLoading(true);
                     try {
                         await terminateEmployee(emp.id);
-                        toast.success('Employee terminated successfully!');
+                        // onTerminateSuccess?.(emp.id);
+                        const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
+                        onStatusChangeSuccess?.(emp.id, newStatus);
+                        toast.success(
+                            newStatus === "Inactive" ? "Employee terminated successfully!" : "Employee activated successfully!", { duration: 3000 });
                     } catch (error) {
-                        toast.error('Termination failed!');
+                        toast.error(
+                            emp.status?.toLowerCase() === "active" ? "Termination failed!" : "Activation failed!", { duration: 3000 });
                         console.error("Termination failed", error);
+                    } finally {
+                        setLoading(false);
+                        setDialogOpen(false);
+                        setPopoverOpen(false);
                     }
                 };
+                useEffect(() => {
+                    if (dialogOpen) setPopoverOpen(true);
+                    if (!dialogOpen) setPopoverOpen(false);
+                }, [dialogOpen]);
                 // const onActivationLink = () => {
                 //     setOpen(false)
                 //     // your activation link logic
@@ -155,7 +204,7 @@ export const getEmployeeColumns = ({
 
                 return (
                     <div className="relative flex items-center w-full">
-                        <Popover open={open} onOpenChange={setOpen}>
+                        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button size="icon" variant="ghost" aria-label="Open action menu">
                                     <EllipsisVertical className="w-4 h-4" />
@@ -171,12 +220,47 @@ export const getEmployeeColumns = ({
                                         Edit
                                     </button>
                                     <button
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
-                                        onClick={onTerminate}
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
+                                        onClick={() => {
+                                            // setPopoverOpen(false);
+                                            setDialogOpen(true);
+                                        }}
                                     >
-                                        <img src={cancelicon} alt="cancelIcon" />
-                                        Terminate
+                                        {status === "active" ? <img src={cancelicon} alt="cancelIcon" /> : <Check className='w-4 h-4' />}
+                                        {/* <img src={cancelicon} alt="cancelIcon" /> */}
+                                        {status === "active" ? "Terminate" : "Activate"}
                                     </button>
+                                    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                                        <DialogContent className="sm:max-w-[425px]">
+                                            <DialogHeader>
+                                                <DialogTitle>{status === "active" ? "Terminate" : "Activate"} Employee</DialogTitle>
+                                                <DialogDescription>
+                                                    Are you sure you want to {status === "active" ? "terminate" : "activate"} {emp.first_name} {emp.last_name}?
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <DialogFooter>
+                                                <DialogClose asChild>
+                                                    <Button variant="outline" disabled={loading}>
+                                                        Cancel
+                                                    </Button>
+                                                </DialogClose>
+                                                <Button
+                                                    onClick={handleToggleStatus}
+                                                    variant={status === "active" ? "destructive" : "default"}
+                                                    disabled={loading}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            {status === "active" ? "Terminating..." : "Activating..."}
+                                                        </>
+                                                    ) : (
+                                                        status === "active" ? "Terminate" : "Activate"
+                                                    )}
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
                                     {/* <button
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
 "

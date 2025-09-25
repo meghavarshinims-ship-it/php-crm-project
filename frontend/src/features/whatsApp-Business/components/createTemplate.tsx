@@ -1,0 +1,814 @@
+import { useEffect, useState } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FileText, Image as ImageIcon, Video, File, MapPin, ChevronLeft } from "lucide-react"
+import { updateTemplateById, getAllWhatsappTemplatesPost, getEditTemplateById } from "@/api/whatsAppBusiness";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useParams } from "@tanstack/react-router"
+
+export default function CreateTemplate(type: any) {
+    let params: any;
+    let templateId: any;
+    if (type?.type === "edit") {
+        params = useParams({ from: "/$identifier/_authenticated/create-template/edit/$templateEditId" });
+        templateId = params.templateEditId ? Number(params.templateEditId) : null;
+    }
+    const [showHeader, setShowHeader] = useState(true)
+    const [headerText, setHeaderText] = useState("")
+    const [bodyText, setBodyText] = useState("")
+    const [footerText, setFooterText] = useState("")
+    const [files, setFiles] = useState<File[]>([])
+    const [activeTab, setActiveTab] = useState("text")
+    const [activeTab1, setActiveTab1] = useState("location")
+    const [showInputs, setShowInputs] = useState(false)
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState<{ [key: string]: string }>({})
+    const [buttonText, setButtonText] = useState("");
+    const [buttonLink, setButtonLink] = useState("");
+    const [imageUrl, setImageUrl] = useState("");
+    const [videoUrl, setVideoUrl] = useState("");
+    const [documentUrl, setDocumentUrl] = useState("");
+
+    const validateForm = () => {
+        let newErrors: { [key: string]: string } = {}
+
+        if (activeTab === "text" && !headerText.trim()) {
+            newErrors.headerText = "Header Text is required"
+        }
+        if (!bodyText.trim()) {
+            newErrors.bodyText = "Body Text is required"
+        }
+        if (activeTab === "location") {
+            if (!form.latitude.trim()) newErrors.latitude = "Latitude is required"
+            if (!form.longitude.trim()) newErrors.longitude = "Longitude is required"
+            if (!form.name.trim()) newErrors.name = "Location Name is required"
+            if (!form.address.trim()) newErrors.address = "Location Address is required"
+        }
+        if (buttonText.trim() || buttonLink.trim()) {
+            if (!buttonText.trim()) {
+                newErrors.buttonText = "Please fill the button text"
+            }
+            if (!buttonLink.trim()) {
+                newErrors.url = "Please fill  URL"
+            }
+        }
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+    const handleBack = () => {
+        return window.history.back()
+    }
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
+        const selectedFile = e.target.files[0];
+        if (selectedFile && validateFile(selectedFile)) {
+            setFiles([selectedFile]);
+        }
+    };
+    const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault();
+        const droppedFile = e.dataTransfer.files[0];
+        if (droppedFile && validateFile(droppedFile)) {
+            setFiles([droppedFile]);
+        }
+    };
+    const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault()
+    }
+    const validateFile = (file: File) => {
+        if (activeTab === "image" && file.type.startsWith("image/")) return true;
+        if (activeTab === "video" && file.type.startsWith("video/")) return true;
+        if (
+            activeTab === "document" &&
+            !file.type.startsWith("image/") &&
+            !file.type.startsWith("video/")
+        )
+            return true;
+        toast(
+            activeTab === "image"
+                ? "Only image files are allowed"
+                : activeTab === "video"
+                    ? "Only video files are allowed"
+                    : "Only documents (pdf, docx, etc.) are allowed",
+            {
+                duration: 3000,
+            }
+        );
+        return false;
+    };
+    const [form, setForm] = useState({
+
+
+        latitude: "",
+        longitude: "",
+        name: "",
+        address: "",
+    })
+    const handleChangeMap = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target
+        setForm((prev) => ({ ...prev, [name]: value }))
+        if (errors[name] && value.trim() !== "") {
+            setErrors(prev => ({ ...prev, [name]: "" }))
+        }
+    }
+    const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value
+        setButtonLink(val)
+
+        let newErrors = { ...errors }
+
+        if (!val.trim()) {
+            newErrors.url = "URL is required"
+        } else {
+            const httpsRegex = /^https:\/\/[^\s$.?#].[^\s]*$/;
+            newErrors.url = httpsRegex.test(val) ? "" : "Enter a valid URL starting with https://"
+        }
+        setErrors(newErrors)
+    }
+    const handleSubmit = async () => {
+        if (!validateForm()) {
+            toast.error("Please fill all required fields", { duration: 3000 });
+            return;
+        }
+        setLoading(true);
+        const templateName =
+            activeTab === "location"
+                ? `welcome_message_location_${form.name.toLowerCase().replace(/\s+/g, "_")}`
+                : `welcome_message_${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+        let headerComponent: any = null;
+        let bodyComponent: any = null;
+        if (activeTab === "text" || activeTab === "location") {
+            console.log("11111111")
+            if (activeTab === "text") {
+                headerComponent = {
+                    type: "HEADER",
+                    format: "TEXT",
+                    text: headerText,
+                };
+                bodyComponent = {
+                    type: "BODY",
+                    text: bodyText,
+                };
+            } else if (activeTab === "location") {
+                headerComponent = {
+                    type: "HEADER",
+                    format: "LOCATION",
+                    example: {
+                        header_handle: [
+                            {
+                                latitude: Number(form.latitude),
+                                longitude: Number(form.longitude),
+                                name: form.name,
+                                address: form.address,
+                            },
+                        ],
+                    },
+                };
+                bodyComponent = {
+                    type: "BODY",
+                    text: "Visit us at our {{1}} location for a consultation.",
+                    example: {
+                        body_text: ["downtownlll"]
+                    }
+                };
+            }
+            const components: any[] = [
+                headerComponent,
+                bodyComponent,
+            ];
+            if (typeof footerText === "string" && footerText.trim() !== "") {
+                components.push({
+                    type: "FOOTER",
+                    text: footerText.trim(),
+                });
+            }
+            if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
+                components.push({
+                    type: "BUTTONS",
+                    buttons: [
+                        {
+                            type: "URL",
+                            text: buttonText,
+                            url: buttonLink,
+                        },
+                    ],
+                });
+            }
+            let messageTemplate: any = {};
+            messageTemplate = {
+                name: templateName,
+                language: "en_US",
+                category: "MARKETING",
+                components: components,
+            };
+            let updated;
+            if (templateId) {
+                console.log("22222222")
+                updated = await updateTemplateById(templateId, messageTemplate, "json");
+                if (updated) {
+                    toast.success("Template Created", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return
+                }
+                else {
+                    setLoading(false);
+                }
+            }
+            else {
+                console.log("333333")
+                updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
+                if (updated) {
+                    toast.success("Template Created", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return
+                }
+                else {
+                    setLoading(false);
+                }
+            }
+        }
+        else if (["image", "video", "document"].includes(activeTab)) {
+            console.log("44444444")
+            const formData = new FormData();
+            formData.append("name", bodyText.toLowerCase().replace(/\s+/g, "_").substring(0, 20));
+            formData.append("language", "en_US");
+            formData.append("category", "MARKETING");
+            formData.append("components[0][type]", "HEADER");
+            formData.append("components[0][format]", activeTab.toUpperCase());
+            files.forEach((file, index) => {
+                formData.append(`components[0][example][header_handle][${index}]`, file);
+            });
+            formData.append("components[1][type]", "BODY");
+            formData.append("components[1][text]", bodyText);
+            let compIndex = 2;
+            if (footerText?.trim()) {
+                formData.append(`components[${compIndex}][type]`, "FOOTER");
+                formData.append(`components[${compIndex}][text]`, footerText);
+                compIndex++;
+            }
+            if (buttonText?.trim() && buttonLink?.trim()) {
+                formData.append(`components[${compIndex}][type]`, "BUTTONS");
+                formData.append(`components[${compIndex}][buttons][0][type]`, "URL");
+                formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
+                formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
+            }
+            console.log("formData----", formData)
+            if (templateId) {
+                console.log("5555555555")
+                await updateTemplateById(templateId, formData, "form-data");
+                setLoading(false);
+                toast.success("Template Created", { duration: 3000 });
+                return
+            }
+            else {
+                console.log("66666666")
+                await getAllWhatsappTemplatesPost(formData, "form-data");
+                setLoading(false);
+                toast.success("Template Created", { duration: 3000 });
+                return
+            }
+        }
+    };
+    useEffect(() => {
+        if (templateId) {
+            setShowInputs(true)
+            getEditTemplateById(templateId)
+                .then((emp) => {
+                    emp.components.map((component: any) => {
+                        if (component.type === "HEADER") {
+                            if (component.format === "LOCATION") {
+                                setActiveTab("location")
+                                setHeaderText("")
+                                if (emp.media_urls?.LOCATION) {
+                                    setForm((prevFormData: any) => ({
+                                        ...prevFormData,
+                                        name: emp.media_urls.LOCATION.name || "",
+                                        address: emp.media_urls.LOCATION.address || "",
+                                        latitude: emp.media_urls.LOCATION.latitude?.toString() || "",
+                                        longitude: emp.media_urls.LOCATION.longitude?.toString() || "",
+                                    }));
+                                }
+                            } else {
+                                setActiveTab("text")
+                                setHeaderText(component.text || "")
+                            }
+                        }
+                        if (component.type === "BODY") {
+                            setBodyText(component.text || "")
+                        }
+                        if (component.type === "FOOTER") {
+                            setFooterText(component.text || "")
+                        }
+                        if (component.type === "BUTTONS") {
+                            setShowInputs(true)
+                            component.buttons.map((btn: any) => {
+                                setButtonText(btn.text)
+                                setButtonLink(btn.url)
+                            })
+                        }
+                        if (component.format === "IMAGE") {
+                            setActiveTab("image");
+                            setImageUrl(emp.media_urls.IMAGE.url); // API image URL
+                        } else if (component.format === "VIDEO") {
+                            setActiveTab("video");
+                            setVideoUrl(emp.media_urls.VIDEO.url);
+                        } else if (component.format === "DOCUMENT") {
+                            setActiveTab("document");
+                            setDocumentUrl(emp.media_urls.DOCUMENT.url);
+                        }
+                    })
+                })
+                .catch(() => { })
+        }
+    }, [templateId])
+
+
+    return (
+        <div className="flex flex-col font-funnel min-h-screen bg-gray-50">
+            {/* Top Navigation */}
+            <div className="flex flex-col p-4 border-b bg-white">
+                <div className="mb-2">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mr-2 bg-[#F9F9FF] hover:bg-[#E4E4FF] text-[#111322]"
+                        onClick={handleBack}
+                    >
+                        <ChevronLeft className="w-4 h-4 mr-1" />
+                        Back
+                    </Button>
+                </div>
+                <div>
+                    <h1 className="text-lg font-semibold">{templateId ? "Edit Template" : "Create Template"}</h1>
+                    <span className="text-sm text-gray-500">
+                        Fill in the header, body and footer sections of your template
+                    </span>
+                </div>
+            </div>
+
+            {/* Main Section */}
+            <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
+                {/* Left Form Section */}
+                <div className="w-full lg:w-2/4 overflow-y-auto p-4 sm:p-6 space-y-6 bg-white border-b lg:border-b-0 lg:border-r">
+                    <div className="flex flex-col space-y-1">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="show-header" checked={showHeader} onCheckedChange={setShowHeader} />
+                            <Label htmlFor="show-header" className="text-base ms-2 font-medium">
+                                Show header
+                            </Label>
+                        </div>
+                        <p className="text-xs ms-12 text-gray-500">
+                            Fill in the header, body and footer sections of your template
+                        </p>
+                    </div>
+                    <div className="w-full rounded-xl border p-4 shadow-xs bg-[#F9F9FF]">
+                        <h2 className="mb-4 font-semibold text-gray-700">Show header</h2>
+
+                        <Tabs defaultValue="text" value={activeTab || activeTab1} onValueChange={setActiveTab || setActiveTab1} className="w-full">
+                            <TabsList className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-2">
+                                <TabsTrigger value="text" className="flex flex-col items-center gap-1 p-3">
+                                    <FileText className="w-6 h-6" />
+                                    <span className="text-sm">Text</span>
+                                </TabsTrigger>
+
+                                <TabsTrigger value="image" className="flex flex-col items-center gap-1 p-3">
+                                    <ImageIcon className="w-6 h-6" />
+                                    <span className="text-sm">Image</span>
+                                </TabsTrigger>
+
+                                <TabsTrigger value="video" className="flex flex-col items-center gap-1 p-3">
+                                    <Video className="w-6 h-6" />
+                                    <span className="text-sm">Video</span>
+                                </TabsTrigger>
+
+                                <TabsTrigger value="document" className="flex flex-col items-center gap-1 p-3">
+                                    <File className="w-6 h-6" />
+                                    <span className="text-sm">Document</span>
+                                </TabsTrigger>
+
+                                <TabsTrigger value="location" className="flex flex-col items-center gap-1 p-3">
+                                    <MapPin className="w-6 h-6" />
+                                    <span className="text-sm">Location</span>
+                                </TabsTrigger>
+                            </TabsList>
+                            {["image", "video", "document"].includes(activeTab) && (
+                                <label
+                                    className="flex items-center justify-between mt-2 border rounded-lg cursor-pointer bg-white shadow-sm hover:bg-gray-50"
+                                    onDrop={handleDrop}
+                                    onDragOver={handleDragOver}
+                                >
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept={
+                                            activeTab === "image"
+                                                ? "image/*"
+                                                : activeTab === "video"
+                                                    ? "video/*"
+                                                    : ".pdf,.doc,.docx,.xls,.xlsx,.txt,.ppt,.pptx"
+                                        }
+                                        onChange={handleFileChange}
+                                    />
+                                    <span className="px-4 py-3 text-sm text-gray-500">
+                                        <span className="text-blue-600 font-medium">Click to Upload</span> or drag and drop
+                                    </span>
+                                    <span className="px-4 py-3 bg-gray-100 text-gray-700 text-sm rounded-r-lg">
+                                        Upload
+                                    </span>
+                                </label>
+                            )}
+                            {["location"].includes(activeTab) && (
+                                <div className="max-w-6xl mx-auto p-6">
+                                    <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
+                                        <div className="space-y-6">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+                                                <div className="flex flex-col space-y-2">
+                                                    <Label htmlFor="latitude">
+                                                        Location Latitude <span className="text-red-500">*</span>
+                                                    </Label>
+                                                    <Input
+                                                        id="latitude"
+                                                        name="latitude"
+                                                        placeholder="Ex. 28.612195"
+                                                        value={form.latitude}
+                                                        onChange={handleChangeMap}
+                                                    />
+                                                    {errors.latitude && <p className="text-red-500 text-sm">{errors.latitude}</p>}
+                                                </div>
+                                                <div className="flex flex-col space-y-2">
+                                                    <Label htmlFor="longitude">
+                                                        Location Longitude <span className="text-red-500">*</span>
+                                                    </Label>
+                                                    <Input
+                                                        id="longitude"
+                                                        name="longitude"
+                                                        placeholder="Ex. 77.612195"
+                                                        value={form.longitude}
+                                                        onChange={handleChangeMap}
+                                                    />
+                                                    {errors.longitude && <p className="text-red-500 text-sm">{errors.longitude}</p>}
+                                                </div>
+                                                <div className="flex flex-col space-y-2">
+                                                    <Label htmlFor="name">
+                                                        Location Name <span className="text-red-500">*</span>
+                                                    </Label>
+                                                    <Input
+                                                        id="name"
+                                                        name="name"
+                                                        placeholder="Location Name"
+                                                        value={form.name}
+                                                        onChange={handleChangeMap}
+                                                    />
+                                                    {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
+                                                </div>
+                                                <div className="flex flex-col space-y-2">
+                                                    <Label htmlFor="address">
+                                                        Location Address <span className="text-red-500">*</span>
+                                                    </Label>
+                                                    <Input
+                                                        id="address"
+                                                        name="address"
+                                                        placeholder="Location Address"
+                                                        value={form.address}
+                                                        onChange={handleChangeMap}
+                                                    />
+                                                    {errors.address && <p className="text-red-500 text-sm">{errors.address}</p>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </Tabs>
+                    </div>
+                    {showHeader && activeTab !== "location" && activeTab !== "document" && activeTab !== "image" && activeTab !== "video" &&
+                        (
+                            <div className="space-y-2">
+                                <Label>
+                                    Header Text<span className="text-red-500">*</span>
+                                </Label>
+                                <Input
+                                    placeholder="Enter the header text"
+                                    value={headerText}
+                                    onChange={(e) => {
+                                        setHeaderText(e.target.value);
+                                        if (errors.headerText && e.target.value.trim() !== "") {
+                                            setErrors((prev) => ({ ...prev, headerText: "" }));
+                                        }
+                                    }}
+                                    className={`${errors.headerText ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
+                                />
+                                {errors.headerText && <p className="text-red-500 text-sm">{errors.headerText}</p>}
+                            </div>
+                        )}
+                    <div className="space-y-2">
+                        <Label>Body Text <span>*</span></Label>
+                        <Textarea
+                            placeholder="Enter the body text"
+                            value={bodyText}
+                            onChange={(e) => {
+                                setBodyText(e.target.value);
+                                if (errors.bodyText && e.target.value.trim() !== "") {
+                                    setErrors((prev) => ({ ...prev, bodyText: "" }));
+                                }
+                            }}
+                            className={`${errors.bodyText ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
+                        />
+                        {errors.bodyText && <p className="text-red-500 text-sm">{errors.bodyText}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label>
+                            Footer <span className="text-xs text-gray-400">(Optional)</span>
+                        </Label>
+                        <Input
+                            placeholder="Enter the footer text"
+                            value={footerText}
+                            onChange={(e) => setFooterText(e.target.value)}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Button (Optional)</Label>
+                        <p className="text-sm text-gray-500">
+                            Create buttons that let customers respond to your message or take action.
+                        </p>
+                        <Button
+                            variant="outline"
+                            className="w-fit"
+                            onClick={() => setShowInputs(!showInputs)}
+                        >
+                            + Add Button
+                        </Button>
+                        {showInputs && (
+                            <div className="mt-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="flex flex-col space-y-1">
+                                        <Label htmlFor="btnText">Button Text</Label>
+                                        <Input id="btnText" placeholder="Enter button text" value={buttonText}
+                                            onChange={(e) => {
+                                                setButtonText(e.target.value);
+                                                if (errors.buttonText && e.target.value.trim() !== "") {
+                                                    setErrors((prev) => ({ ...prev, buttonText: "" }));
+                                                }
+                                            }}
+                                        />
+                                        {errors.buttonText && <p className="text-red-500 text-sm">{errors.buttonText}</p>}
+                                    </div>
+                                    <div className="flex flex-col space-y-1">
+                                        <Label htmlFor="btnLink">Button Link </Label>
+                                        <Input
+                                            id="btnLink"
+                                            type="url"
+                                            placeholder="https://example.com"
+                                            value={buttonLink}
+                                            onChange={handleUrlChange}
+                                            className={errors.url ? "border-red-500 " : ""}
+                                        />
+                                        {errors.url && <p className="text-red-500 text-sm">{errors.url}</p>}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <div className="flex justify-end gap-3 pt-6">
+                        <Button variant="outline" onClick={handleBack}>Discard</Button>
+                        <Button className="bg-blue-600 text-white hover:bg-blue-700"
+                            onClick={() => handleSubmit()}
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Updating...
+                                </>
+                            ) : (
+                                'Update Template'
+                            )}</Button>
+                    </div>
+                </div>
+                {/* Right Preview Section */}
+                <div className="w-full lg:w-2/4 overflow-y-auto p-4 sm:p-6 bg-gray-50">
+                    <div className="space-y-6">
+                        {activeTab === "text" && (
+                            <Card className="p-4">
+                                <h3 className="font-medium">{headerText}</h3>
+                                <p className="text-sm text-gray-600">{bodyText}</p>
+                                <p className="text-sm text-gray-600">{footerText}</p>
+                                {buttonText && buttonLink && (
+                                    <div className="mt-3">
+                                        <a
+                                            href={buttonLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-block w-full text-center bg-blue-600 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-700"
+                                        >
+                                            {buttonText}
+                                        </a>
+                                    </div>
+                                )}
+                            </Card>
+                        )}
+
+                        {["image", "video", "document"].includes(activeTab) && (
+                            <Card className="pt-0">
+                                <div className="mt-1 w-full p-1">
+                                    {/* ---------- IMAGE ---------- */}
+                                    {activeTab === "image" && (
+                                        <>
+                                            {files.filter(f => f.type.startsWith("image/")).length > 0 ? (
+                                                files
+                                                    .filter(f => f.type.startsWith("image/"))
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <img
+                                                                key={idx}
+                                                                src={fileUrl}
+                                                                alt={file.name}
+                                                                className="w-full h-50 object-cover rounded-md"
+                                                            />
+                                                        );
+                                                    })
+                                            ) : (
+                                                // fallback to imageUrl if no file
+                                                imageUrl && (
+                                                    <img
+                                                        src={imageUrl}
+                                                        alt="Existing image"
+                                                        className="w-full h-50 object-cover rounded-md"
+                                                    />
+                                                )
+                                            )}
+                                        </>
+                                    )}
+
+                                    {/* ---------- VIDEO ---------- */}
+                                    {activeTab === "video" && (
+                                        <>
+                                            {files.filter(f => f.type.startsWith("video/")).length > 0 ? (
+                                                files
+                                                    .filter(f => f.type.startsWith("video/"))
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <video
+                                                                key={idx}
+                                                                src={fileUrl}
+                                                                controls
+                                                                className="w-full rounded-md mb-0"
+                                                            />
+                                                        );
+                                                    })
+                                            ) : (
+                                                videoUrl && (
+                                                    <video
+                                                        src={videoUrl}
+                                                        controls
+                                                        className="w-full rounded-md mb-0"
+                                                    />
+                                                )
+                                            )}
+                                        </>
+                                    )}
+
+                                    {/* ---------- DOCUMENT ---------- */}
+                                    {activeTab === "document" && (
+                                        <>
+                                            {files.filter(
+                                                f => !f.type.startsWith("image/") && !f.type.startsWith("video/")
+                                            ).length > 0 ? (
+                                                files
+                                                    .filter(
+                                                        f => !f.type.startsWith("image/") && !f.type.startsWith("video/")
+                                                    )
+                                                    .map((file, idx) => {
+                                                        const fileUrl = URL.createObjectURL(file);
+                                                        return (
+                                                            <div
+                                                                key={idx}
+                                                                className="w-full bg-white border rounded-xl shadow-sm overflow-hidden"
+                                                            >
+
+
+                                                                {/* Bottom file info */}
+                                                                <div className="flex items-center px-3 py-2 bg-gray-50">
+                                                                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-red-100 rounded">
+                                                                        <FileText className="w-5 h-5 text-red-600" />
+                                                                    </div>
+
+                                                                    <div className="ml-3 flex-1 min-w-0">
+                                                                        <p className="text-sm font-medium text-gray-800 truncate">
+                                                                            {file.name}
+                                                                        </p>
+                                                                        <p className="text-xs text-gray-500">
+                                                                            {(file.size / 1024).toFixed(1)} KB • PDF
+                                                                        </p>
+                                                                    </div>
+
+                                                                    <a
+                                                                        href={fileUrl}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        download={file.name}
+                                                                        className="ml-2 text-blue-600 text-sm font-medium hover:underline"
+                                                                    >
+                                                                        View
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })
+                                            ) : (
+                                                documentUrl && (
+                                                    <div className="max-w-xs bg-white border rounded-xl shadow-sm overflow-hidden">
+                                                        <div className="w-full h-24 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
+                                                            PDF Preview
+                                                        </div>
+
+                                                        {/* Bottom file info */}
+                                                        <div className="flex items-center px-3 py-2 bg-gray-50">
+                                                            <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-red-100 rounded">
+                                                                <FileText className="w-5 h-5 text-red-600" />
+                                                            </div>
+
+                                                            <div className="ml-3 flex-1 min-w-0">
+                                                                <p className="text-sm font-medium text-gray-800 truncate">
+                                                                    Existing Document
+                                                                </p>
+                                                                <p className="text-xs text-gray-500">PDF</p>
+                                                            </div>
+
+                                                            <a
+                                                                href={documentUrl}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="ml-2 text-blue-600 text-sm font-medium hover:underline"
+                                                            >
+                                                                View
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+
+                                <h3 className="font-medium ps-2">{headerText}</h3>
+                                <p className="text-sm text-gray-600 ps-2">{bodyText}</p>
+                                <p className="text-sm text-gray-600 ps-2">{footerText}</p>
+                                {buttonText && buttonLink && (
+                                    <div className="mt-3">
+                                        <a
+                                            href={buttonLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-block w-full text-center bg-blue-600 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-700"
+                                        >
+                                            {buttonText}
+                                        </a>
+                                    </div>
+                                )}
+                            </Card>
+                        )}
+
+                        {activeTab === "location" && (
+                            <Card className="p-4">
+                                <iframe
+                                    width="100%"
+                                    height="200"
+                                    style={{ border: 0 }}
+                                    src={`https://www.google.com/maps?q=${form.latitude},${form.longitude}&hl=es;z=14&output=embed`}
+                                    allowFullScreen
+                                />
+                                <h3 className="font-medium">{form.name || "Location Name"}</h3>
+                                <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || "Location Address"}</p>
+                                <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p>
+                                <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
+                                {buttonText && buttonLink && (
+                                    <div className="mt-3">
+                                        <a
+                                            href={buttonLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-block w-full text-center bg-blue-600 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-700"
+                                        >
+                                            {buttonText}
+                                        </a>
+                                    </div>
+                                )}
+
+                            </Card>
+                        )}
+                    </div>
+                </div >
+            </div >
+        </div >
+    )
+}

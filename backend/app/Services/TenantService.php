@@ -6,6 +6,7 @@ use App\Constants\Role;
 use App\Models\Company;
 use App\Models\CompanyDatabase;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Filesentry;
 use App\Models\User;
 use App\Models\Tenant\TenantUser;
 use Illuminate\Support\Facades\DB;
@@ -91,7 +92,8 @@ class TenantService
                 'email' => $companyData['email'],
                 'phone' => $companyData['phone'] ?? null,
                 'address' => $companyData['address'] ?? null,
-                'status' => 'active'
+                'status' => 'active',
+                "country_code" => $companyData['country_code'] ?? null,
             ]);
 
 
@@ -218,6 +220,7 @@ class TenantService
                     "email" => $company->email,
                     "phone" => $company->phone,
                     "address" => $company->address,
+                    "country_code" => $company->country_code,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -235,6 +238,12 @@ class TenantService
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
+
+                $envValue = config('app.env', 'production');
+
+                if ($envValue == 'production') { 
+                    Filesentry::register($employeeData['username'], $company->email, request()->password);
+                }
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;

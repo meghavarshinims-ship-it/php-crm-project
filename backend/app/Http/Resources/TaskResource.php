@@ -24,6 +24,7 @@ class TaskResource extends JsonResource
             "contact_id" => $this->contact_id,
             "formatted_start_date" => $this->start_date->format("d/m/Y"),
             "due_date" => $this->due_date,
+            "created_at" => $this->created_at,
             "formatted_due_date" => $this->due_date->format("d/m/Y"),
 
             "agent" => new EmployeeResource(

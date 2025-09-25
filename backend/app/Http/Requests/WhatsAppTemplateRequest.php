@@ -22,66 +22,97 @@ class WhatsAppTemplateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $rules = [
-            'name' => [
-                'required',
-                'string',
-                'max:512',
-                'regex:/^[a-z0-9_]+$/',
-                'unique:tenant.whatsapp_templates,name'
+        return [
+            'name' => ['required', 'string', 'max:512', 'regex:/^[a-z0-9_]+$/'],
+            'language' => ['required', 'string', 'max:10'],
+            'category' => ['required', 'string', 'in:AUTHENTICATION,MARKETING,UTILITY'],
+            'components' => ['required', 'array', 'min:1'],
+            'components.*.type' => ['required', 'string', 'in:HEADER,BODY,FOOTER,BUTTONS'],
+            'components.*.format' => ['nullable', 'string', 'in:TEXT,IMAGE,VIDEO,DOCUMENT,LOCATION'],
+            'components.*.text' => ['required_if:components.*.type,BODY,FOOTER', 'string'],
+            
+            // Image/Video/Document header validation
+            'components.*.example.header_handle.*' => [
+                'required_if:components.*.format,IMAGE,VIDEO,DOCUMENT',
+                function ($attribute, $value, $fail) {
+                    $componentIndex = explode('.', $attribute)[1];
+                    $format = request()->input("components.{$componentIndex}.format");
+                    
+                    // Only apply file validation for media formats
+                    if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
+                        if (!is_file($value)) {
+                            $fail('The field must be a file.');
+                            return;
+                        }
+                        
+                        // File size validation
+                        if ($value->getSize() > 16384 * 1024) {
+                            $fail('File size must not exceed 16MB.');
+                            return;
+                        }
+                        
+                        // Format-specific validation
+                        if ($format === 'IMAGE') {
+                            if (!in_array($value->getClientOriginalExtension(), ['jpg', 'jpeg', 'png'])) {
+                                $fail('The image must be jpg, jpeg, or png format.');
+                            }
+                        } elseif ($format === 'VIDEO') {
+                            if (!in_array($value->getClientOriginalExtension(), ['mp4'])) {
+                                $fail('The video must be mp4 format.');
+                            }
+                        } elseif ($format === 'DOCUMENT') {
+                            if (!in_array($value->getClientOriginalExtension(), ['pdf'])) {
+                                $fail('The document must be pdf format.');
+                            }
+                        }
+                    } elseif ($format === 'LOCATION') {
+                        // For location format, validate it's an array with required location fields
+                        if (!is_array($value)) {
+                            $fail('Location data must be an array.');
+                            return;
+                        }
+                        
+                        $requiredFields = ['latitude', 'longitude', 'name', 'address'];
+                        foreach ($requiredFields as $field) {
+                            if (!isset($value[$field])) {
+                                $fail("Location data must include {$field}.");
+                                return;
+                            }
+                        }
+                        
+                        // Validate latitude and longitude ranges
+                        if (!is_numeric($value['latitude']) || $value['latitude'] < -90 || $value['latitude'] > 90) {
+                            $fail('Latitude must be between -90 and 90.');
+                        }
+                        if (!is_numeric($value['longitude']) || $value['longitude'] < -180 || $value['longitude'] > 180) {
+                            $fail('Longitude must be between -180 and 180.');
+                        }
+                    }
+                }
             ],
-            'language' => 'string',
-            'category' => 'required|in:MARKETING,UTILITY,AUTHENTICATION',
-            'components' => 'required|array|min:1',
             
-            // Component validation
-            'components.*.type' => 'required|in:HEADER,BODY,FOOTER,BUTTONS',
+            // Location header validation
+            // 'components.*.example.header_handle.*.latitude' => ['required_if:components.*.format,LOCATION', 'numeric', 'between:-90,90'],
+            // 'components.*.example.header_handle.*.longitude' => ['required_if:components.*.format,LOCATION', 'numeric', 'between:-180,180'],
+            // 'components.*.example.header_handle.*.name' => ['required_if:components.*.format,LOCATION', 'string', 'max:255'],
+            // 'components.*.example.header_handle.*.address' => ['required_if:components.*.format,LOCATION', 'string', 'max:255'],
             
-            // Header component validation
-            'components.*.format' => 'sometimes|in:TEXT,IMAGE,VIDEO,DOCUMENT',
-            'components.*.text' => 'sometimes|string',
+            // Body text examples
+            'components.*.example.body_text.*' => ['string'],
             
-            // Buttons component validation
-            'components.*.buttons' => 'sometimes|array',
-            'components.*.buttons.*.type' => 'sometimes|in:URL,PHONE_NUMBER,QUICK_REPLY,COPY_CODE',
-            'components.*.buttons.*.text' => 'sometimes|string',
-            'components.*.buttons.*.url' => 'sometimes|url',
-            'components.*.buttons.*.phone_number' => 'sometimes|string',
-            
-            // Example data validation
-            'components.*.example' => 'sometimes|array',
-            'components.*.example.body_text' => 'sometimes|array',
+            // Buttons
+            'components.*.buttons' => ['required_if:components.*.type,BUTTONS', 'array'],
         ];
-
-        // For update requests, make name unique except for current template
-        if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
-            $templateId = $this->route('template')?->id;
-            $rules['name'][4] = 'unique:whatsapp_templates,name,' . $templateId;
-        }
-
-        return $rules;
     }
 
     /**
-     * Get custom validation messages.
+     * Get custom messages for validator errors.
      */
     public function messages(): array
     {
         return [
-            'name.required' => 'Template name is required',
-            'name.regex' => 'Template name can only contain lowercase letters, numbers, and underscores',
-            'name.unique' => 'Template name already exists',
-            'name.max' => 'Template name cannot exceed 512 characters',
-            'category.required' => 'Category is required',
-            'category.in' => 'Category must be one of: MARKETING, UTILITY, AUTHENTICATION',
-            'components.required' => 'Components are required',
-            'components.array' => 'Components must be an array',
-            'components.min' => 'At least one component is required',
-            'components.*.type.required' => 'Component type is required',
-            'components.*.type.in' => 'Component type must be one of: HEADER, BODY, FOOTER, BUTTONS',
-            'components.*.format.in' => 'Header format must be one of: TEXT, IMAGE, VIDEO, DOCUMENT',
-            'components.*.buttons.*.type.in' => 'Button type must be one of: URL, PHONE_NUMBER, QUICK_REPLY, COPY_CODE',
-            'components.*.buttons.*.url.url' => 'Button URL must be a valid URL',
+            'name.regex' => 'Template name must contain only lowercase letters, numbers, and underscores.',
+            'components.*.example.header_handle.*.max' => 'File size must not exceed 16MB.',
         ];
     }
 
@@ -92,9 +123,9 @@ class WhatsAppTemplateRequest extends FormRequest
     {
         return [
             'name' => 'template name',
-            'category' => 'template category',
-            'components' => 'template components',
-            'language' => 'template language',
+            'language' => 'language',
+            'category' => 'category',
+            'components' => 'components',
         ];
     }
 
@@ -103,13 +134,13 @@ class WhatsAppTemplateRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        throw new HttpResponseException(
-            response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
+        throw new HttpResponseException(response()->json([
+            'code' => 422,
+            'message' => 'Validation failed',
+            'data' => [
                 'errors' => $validator->errors()
-            ], 422)
-        );
+            ]
+        ], 422));
     }
 
     /**
@@ -117,66 +148,69 @@ class WhatsAppTemplateRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        // Set default language if not provided
-        if (!$this->has('language')) {
-            $this->merge(['language' => 'en_US']);
-        }
-
-        // Ensure components types are uppercase
-        if ($this->has('components')) {
-            $components = $this->input('components');
-            foreach ($components as $index => $component) {
-                if (isset($component['type'])) {
-                    $components[$index]['type'] = strtoupper($component['type']);
-                }
-                
-                // Ensure button types are uppercase
-                if (isset($component['buttons'])) {
-                    foreach ($component['buttons'] as $buttonIndex => $button) {
-                        if (isset($button['type'])) {
-                            $components[$index]['buttons'][$buttonIndex]['type'] = strtoupper($button['type']);
-                        }
-                    }
-                }
-            }
-            $this->merge(['components' => $components]);
-        }
+        $this->trimStringValues();
+        $this->convertFormDataToNestedArrays();
     }
 
     /**
-     * Configure the validator instance.
+     * Trim all string values recursively
      */
-    public function withValidator($validator)
+    private function trimStringValues(): void
     {
-        $validator->after(function ($validator) {
-            $components = $this->input('components', []);
-            
-            foreach ($components as $index => $component) {
-                // Validate HEADER component requirements
-                if (isset($component['type']) && $component['type'] === 'HEADER') {
-                    if (!isset($component['format'])) {
-                        $validator->errors()->add("components.{$index}.format", 'Header component must have a format field');
-                    }
-                    
-                    if (isset($component['format']) && $component['format'] === 'TEXT' && !isset($component['text'])) {
-                        $validator->errors()->add("components.{$index}.text", 'Header component with TEXT format must have text field');
-                    }
-                }
-                
-                // Validate BODY component requirements
-                if (isset($component['type']) && $component['type'] === 'BODY') {
-                    if (!isset($component['text'])) {
-                        $validator->errors()->add("components.{$index}.text", 'Body component must have text field');
-                    }
-                }
-                
-                // Validate BUTTONS component requirements
-                if (isset($component['type']) && $component['type'] === 'BUTTONS') {
-                    if (!isset($component['buttons']) || !is_array($component['buttons']) || empty($component['buttons'])) {
-                        $validator->errors()->add("components.{$index}.buttons", 'Buttons component must have at least one button');
-                    }
-                }
+        $this->merge($this->recursiveTrim($this->all()));
+    }
+
+    /**
+     * Recursively trim string values
+     */
+    private function recursiveTrim($data)
+    {
+        if (is_array($data)) {
+            return array_map([$this, 'recursiveTrim'], $data);
+        } elseif (is_string($data)) {
+            return trim($data);
+        }
+        return $data;
+    }
+
+    /**
+     * Convert form data format to nested arrays
+     */
+    private function convertFormDataToNestedArrays(): void
+    {
+        $data = $this->all();
+        $converted = [];
+
+        foreach ($data as $key => $value) {
+            if (str_contains($key, '[')) {
+                $this->setNestedValue($converted, $key, $value);
+            } else {
+                $converted[$key] = $value;
             }
-        });
+        }
+
+        $this->replace($converted);
+    }
+
+    /**
+     * Set nested array value using dot notation key
+     */
+    private function setNestedValue(array &$array, string $key, $value): void
+    {
+        // Convert array notation to dot notation
+        $key = preg_replace('/\[(\w+)\]/', '.$1', $key);
+        $key = preg_replace('/^\./', '', $key);
+        
+        $keys = explode('.', $key);
+        $current = &$array;
+
+        foreach ($keys as $k) {
+            if (!isset($current[$k]) || !is_array($current[$k])) {
+                $current[$k] = [];
+            }
+            $current = &$current[$k];
+        }
+
+        $current = $value;
     }
 }

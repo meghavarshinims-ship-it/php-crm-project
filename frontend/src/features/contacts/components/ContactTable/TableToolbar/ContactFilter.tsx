@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { X } from 'lucide-react'
+import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from '@/stores/contactStore'
 import { getContacts } from '@/api/contact'
 import { FormattedContact, RawContact } from '@/types/contact'
 import { transformContactData } from '../table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
@@ -17,11 +18,11 @@ const getFilledFields = (obj: Record<string, any>) => {
 }
 
 const prepareRequestParams = (obj: Record<string, any>) => {
-      const params = new URLSearchParams()
-      Object.entries(obj).forEach(([key, value]) => {
-        params.append(key, value)
-      })
-      return params
+  const params = new URLSearchParams()
+  Object.entries(obj).forEach(([key, value]) => {
+    params.append(key, value)
+  })
+  return params
 }
 
 const handleApplyFilter = async (advancedFilter: any) => {
@@ -32,7 +33,7 @@ const handleApplyFilter = async (advancedFilter: any) => {
     const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
     useContactStore.setState({ contacts: data })
   } catch (error) {
-    
+
   }
 
 }
@@ -48,6 +49,10 @@ const handleResetFilter = (setAdvancedFilters: any) => {
   })
 }
 
+const checkAnyFieldFilled = (obj: Record<string, any>) => {
+  return Object.values(obj).some((value) => value !== "")
+}
+
 export function FilterBlock() {
   const [isOpen, setIsOpen] = useState(false)
   const advancedFilter = useContactStore((state) => state.advancedFilters)
@@ -56,34 +61,18 @@ export function FilterBlock() {
   return (
     <>
       {/* Filter Toggle Button */}
-      <Button variant="secondary" size="icon" onClick={() => setIsOpen(true)}>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 14 14"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M13.2709 4.08331C13.2709 4.32494 13.075 4.52081 12.8334 4.52081H1.16671C0.925083 4.52081 0.729208 4.32494 0.729208 4.08331C0.729208 3.84169 0.925083 3.64581 1.16671 3.64581H12.8334C13.075 3.64581 13.2709 3.84169 13.2709 4.08331Z"
-            fill="#535862"
-          />
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M11.5209 7C11.5209 7.24162 11.325 7.4375 11.0834 7.4375H2.91671C2.67508 7.4375 2.47921 7.24162 2.47921 7C2.47921 6.75838 2.67508 6.5625 2.91671 6.5625H11.0834C11.325 6.5625 11.5209 6.75838 11.5209 7Z"
-            fill="#535862"
-          />
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M9.77087 9.91669C9.77087 10.1583 9.575 10.3542 9.33337 10.3542H4.66671C4.42508 10.3542 4.22921 10.1583 4.22921 9.91669C4.22921 9.67506 4.42508 9.47919 4.66671 9.47919H9.33337C9.575 9.47919 9.77087 9.67506 9.77087 9.91669Z"
-            fill="#535862"
-          />
-        </svg>
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="secondary" size="icon" onClick={() => setIsOpen(true)} className='bg-white border-[1.5px] border-gray-300 hover:bg-gray-300'>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 5.5H12M1 1H14M6 10H9" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Filters</p>
+        </TooltipContent>
+      </Tooltip>
 
       {/* Overlay */}
       {isOpen && (
@@ -105,7 +94,7 @@ export function FilterBlock() {
             handleResetFilter(setAdvancedFilters)
             setIsOpen(false)
           }}>
-            <X className="h-5 w-5" />
+            <img src={clearSvg} alt="" className='h-5 w-5 ' />
           </button>
         </div>
 
@@ -170,8 +159,8 @@ export function FilterBlock() {
 
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={()=> handleResetFilter(setAdvancedFilters)}>Reset</Button>
-          <Button onClick={() => handleApplyFilter(advancedFilter)}>Apply</Button>
+          <Button variant="outline" onClick={() => handleResetFilter(setAdvancedFilters)} className='h-[44px] w-[144px] text-sm'>Reset</Button>
+          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>Apply</Button>
         </div>
       </div>
     </>

@@ -1,27 +1,38 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } from '@/api/contact';
+import FolderIcon from '@/assets/Contact/FolderIcon.svg';
+import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
+import TagIcon from '@/assets/Contact/TagsIcon.svg';
+// import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, MessageSquareMore, Folder, Tag, ChevronDown, Upload, Pencil } from 'lucide-react';
-import { useForm, Control, FieldPath } from "react-hook-form";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
+import { useContactStore } from '@/stores/contactStore';
 import { format } from 'date-fns';
-import { getContactById, getHomeRequirements, updateContactsBId } from '@/api/contact';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Control, Controller, FieldPath, useForm } from "react-hook-form";
+import PhoneInput from "react-phone-input-2";
+import 'react-phone-input-2/lib/style.css';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ContactFormValues {
     username: string;
     tags: string[];
     personalNo: string;
     workNo: string;
-    personalEmail: string;
-    workEmail: string;
+    phone_number_country_code: string;
+    home_phone_number_country_code: string;
+    email: string;
+    business_email: string;
     homeBudget: string;
     preferredArea: string;
     homeType: string;
@@ -58,13 +69,17 @@ interface ContactFormValues {
     brokerage: string;
     comment: string;
     documentUpload?: File | null;
-    email: string;
     first_name: string;
     home_phone_no: string;
     last_name: string;
     office_no: string;
     phone_no: string;
     status: string;
+    dnd_call: number,
+    dnd_mail: number,
+    dnd_sms: number,
+    dnd_whatsapp: number,
+    dnd_all: number
 }
 
 interface SelectOption {
@@ -78,6 +93,8 @@ interface FormInputProps {
     label: string;
     placeholder: string;
     type?: string;
+    onChangeFn?: () => void
+    externalError?: string
 }
 
 interface PhoneInputProps {
@@ -86,13 +103,14 @@ interface PhoneInputProps {
     label: string;
     placeholder: string;
     handleInputTrim?: (value: string) => string;
+    onCountryCodeChange?: (code: string) => void;
 }
 
-interface DocumentUploadInputProps {
-    control: Control<ContactFormValues>;
-    name: FieldPath<ContactFormValues>;
-    label: string;
-}
+// interface DocumentUploadInputProps {
+//     control: Control<ContactFormValues>;
+//     name: FieldPath<ContactFormValues>;
+//     label: string;
+// }
 
 interface DatePickerInputProps {
     control: Control<ContactFormValues>;
@@ -138,12 +156,12 @@ type Tag = {
     id: number | string;
     name: string;
 };
-const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text" }) => (
+const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn, externalError }) => (
     <FormField
         control={control}
         name={name}
         rules={{
-            pattern: name === "personalEmail" ? {
+            pattern: name === "email" ? {
                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                 message: "Invalid email address",
             } : undefined,
@@ -159,11 +177,15 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                         maxLength={50}
                         value={typeof field.value === "string" ? field.value : ""}
                         className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                        onChange={(e) => {
+                            field.onChange(e) // keep react-hook-form in sync
+                            onChangeFn?.() // trigger custom handler
+                        }}
                     />
                 </FormControl>
-                {error && (
+                {(error || externalError) && (
                     <div className="text-destructive text-sm">
-                        {error.message}
+                        {error?.message || externalError}
                     </div>
                 )}
             </FormItem>
@@ -187,131 +209,264 @@ const formatPhoneNumber = (value: string): string => {
     return formatted;
 };
 
-export const PhoneInput: React.FC<PhoneInputProps> = ({
+// export const PhoneInput: React.FC<PhoneInputProps> = ({
+//     control,
+//     name,
+//     label,
+//     placeholder,
+//     handleInputTrim,
+// }) => {
+//     return (
+//         <FormField
+//             control={control}
+//             name={name}
+//             render={({ field }) => (
+//                 <FormItem>
+//                     <FormLabel>{label}</FormLabel>
+//                     <FormControl>
+//                         <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
+//                             <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
+//                                 <img
+//                                     src="/images/clientdetail/flagIcon.svg"
+//                                     alt="US Flag"
+//                                     className="w-5 h-5 object-contain"
+//                                 />
+//                                 <ChevronDown className="w-3 h-3 text-gray-500" />
+//                             </div>
+
+//                             <input
+//                                 type="tel"
+//                                 inputMode="numeric"
+//                                 placeholder={placeholder}
+//                                 value={formatPhoneNumber(typeof field.value === "string" ? field.value : "")}
+//                                 onKeyDown={(e) => {
+//                                     const blockedKeys = [
+//                                         "ArrowUp",
+//                                         "ArrowDown",
+//                                         "e",
+//                                         "E",
+//                                         "+",
+//                                         "-",
+//                                         ".",
+//                                         " ",
+//                                     ];
+//                                     if (blockedKeys.includes(e.key)) {
+//                                         e.preventDefault();
+//                                     }
+//                                 }}
+//                                 onChange={(e) => {
+//                                     let value = e.target.value;
+
+//                                     value = handleInputTrim ? handleInputTrim(value) : value.trimStart();
+
+//                                     const digitsOnly = value.replace(/\D/g, "").slice(0, 10); // limit to 10 digits
+//                                     field.onChange(formatPhoneNumber(digitsOnly)); // store only raw digits
+//                                 }}
+//                                 className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
+//                             />
+//                         </div>
+//                     </FormControl>
+//                 </FormItem>
+//             )}
+//         />
+//     );
+// }
+export const PhoneInputField: React.FC<PhoneInputProps> = ({
     control,
     name,
     label,
     placeholder,
-    handleInputTrim,
+    onCountryCodeChange,
 }) => {
     return (
         <FormField
             control={control}
             name={name}
-            render={({ field }) => (
-                <FormItem>
-                    <FormLabel>{label}</FormLabel>
-                    <FormControl>
-                        <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
-                            <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
-                                <img
-                                    src="/images/clientdetail/flagIcon.svg"
-                                    alt="US Flag"
-                                    className="w-5 h-5 object-contain"
-                                />
-                                <ChevronDown className="w-3 h-3 text-gray-500" />
-                            </div>
+            render={({ field }) => {
+                const { value, onChange } = field;
 
-                            <input
-                                type="tel"
-                                inputMode="numeric"
-                                placeholder={placeholder}
-                                value={formatPhoneNumber(typeof field.value === "string" ? field.value : "")}
-                                onKeyDown={(e) => {
-                                    const blockedKeys = [
-                                        "ArrowUp",
-                                        "ArrowDown",
-                                        "e",
-                                        "E",
-                                        "+",
-                                        "-",
-                                        ".",
-                                        " ",
-                                    ];
-                                    if (blockedKeys.includes(e.key)) {
-                                        e.preventDefault();
+                return (
+                    <FormItem>
+                        <FormLabel>{label}</FormLabel>
+                        <FormControl>
+                            <PhoneInput
+                                country="in"
+                                enableSearch
+                                inputProps={{
+                                    name,
+                                    required: true,
+                                    placeholder,
+                                    autoFocus: false,
+                                }}
+                                inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
+                                containerClass="w-full"
+                                value={typeof value === "string" ? value : ""}
+                                onChange={(value, data) => {
+                                    onChange(value);
+                                    if (onCountryCodeChange && data && typeof data === "object") {
+                                        const dialCode = (data as any).dialCode || "";
+                                        onCountryCodeChange(dialCode);
                                     }
                                 }}
-                                onChange={(e) => {
-                                    let value = e.target.value;
-
-                                    value = handleInputTrim ? handleInputTrim(value) : value.trimStart();
-
-                                    const digitsOnly = value.replace(/\D/g, "").slice(0, 10); // limit to 10 digits
-                                    field.onChange(formatPhoneNumber(digitsOnly)); // store only raw digits
-                                }}
-                                className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
                             />
-                        </div>
-                    </FormControl>
-                </FormItem>
-            )}
+                        </FormControl>
+                    </FormItem>
+                );
+            }}
         />
     );
 };
 
-const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
-    control,
-    name,
-    label,
-}) => {
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-    return (
-        <FormField
-            control={control}
-            name={name}
-            render={({ field }) => (
-                <FormItem>
-                    <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
-                    <FormControl>
-                        <div>
-                            <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="flex-1 text-left text-sm sm:text-base text-blue-600 px-4 py-2  "
-                                >
-                                    <span className="hidden sm:inline text-xs whitespace-nowrap">
-                                        Click to Upload <span className="text-gray-500">or drag and drop</span>
-                                    </span>
 
-                                    <span className="sm:hidden">
-                                        Click to Upload
-                                    </span>
-                                </button>
+// function FileUpload({ field, setSelectedFile }: any) {
+//     const fileInputRef = useRef<HTMLInputElement>(null);
+//     const [isDragging, setIsDragging] = useState(false);
 
-                                <div className="bg-gray-50 px-4 py-2 border-t sm:border-t-0 sm:border-l border-gray-300 text-sm sm:text-base font-medium text-gray-800 flex items-center justify-center gap-1">
-                                    <Upload className="w-3 h-3" />
-                                    <span className="hidden sm:inline text-xs">Upload</span>
-                                </div>
-                            </div>
+//     const handleFiles = (files: FileList | null) => {
+//         if (files && files[0]) {
+//             const file = files[0];
+//             setSelectedFile(file);
+//             field.onChange(file);
+//         }
+//     };
 
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                        setSelectedFile(file);
-                                        field.onChange(file);
-                                    }
-                                }}
-                            />
+//     return (
+//         <div
+//             className={`flex items-center justify-center p-3 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+//                 ${isDragging ? "border-blue-500 bg-blue-50" : "border-[var(--crm-btn-color)]"}`}
+//             onDragOver={(e) => {
+//                 e.preventDefault();
+//                 setIsDragging(true);
+//             }}
+//             onDragLeave={() => setIsDragging(false)}
+//             onDrop={(e) => {
+//                 e.preventDefault();
+//                 setIsDragging(false);
+//                 handleFiles(e.dataTransfer.files);
+//             }}
+//             onClick={() => fileInputRef.current?.click()}
+//         >
+//             <img src={uploadFolderInFormIcon} alt=".." />
+//             <div className='flex items-center gap-1 ml-2'>
+//                 <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+//                 <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                     <span className="text-gray-500">to Upload or drag and drop</span>
+//                 </span>
+//                 <span className="sm:hidden">
+//                     Click to Upload
+//                 </span>
+//             </div>
 
-                            {selectedFile && (
-                                <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
-                            )}
-                        </div>
-                    </FormControl>
-                </FormItem>
-            )}
-        />
-    );
-};
+//             {/* Hidden file input */}
+//             <input
+//                 ref={fileInputRef}
+//                 type="file"
+//                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                 className="hidden"
+//                 onChange={(e) => handleFiles(e.target.files)}
+//             />
+//         </div>
+//     );
+// }
+
+
+// const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
+//     control,
+//     name,
+//     label,
+// }) => {
+//     const fileInputRef = useRef<HTMLInputElement | null>(null);
+//     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+//     return (
+//         <FormField
+//             control={control}
+//             name={name}
+//             render={({ field }) => (
+//                 <FormItem>
+//                     <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
+//                     <FormControl>
+//                         {/* <div>
+//                             <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
+//                                 <button
+//                                     type="button"
+//                                     onClick={() => fileInputRef.current?.click()}
+//                                     className="flex-1 text-left text-sm sm:text-base text-blue-600 px-4 py-2  "
+//                                 >
+//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                                         Click to Upload <span className="text-gray-500">or drag and drop</span>
+//                                     </span>
+
+//                                     <span className="sm:hidden">
+//                                         Click to Upload
+//                                     </span>
+//                                 </button>
+
+//                                 <div className="bg-gray-50 px-4 py-2 border-t sm:border-t-0 sm:border-l border-gray-300 text-sm sm:text-base font-medium text-gray-800 flex items-center justify-center gap-1">
+//                                     <Upload className="w-3 h-3" />
+//                                     <span className="hidden sm:inline text-xs">Upload</span>
+//                                 </div>
+//                             </div>
+
+//                             <input
+//                                 ref={fileInputRef}
+//                                 type="file"
+//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                                 className="hidden"
+//                                 onChange={(e) => {
+//                                     const file = e.target.files?.[0];
+//                                     if (file) {
+//                                         setSelectedFile(file);
+//                                         field.onChange(file);
+//                                     }
+//                                 }}
+//                             />
+
+//                             {selectedFile && (
+//                                 <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
+//                             )}
+//                         </div> */}
+//                         <>
+//                             {/* <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
+//                                 onClick={() => fileInputRef.current?.click()}
+//                             >
+//                                 <img src={uploadFolderInFormIcon} alt=".." />
+//                                 <div className='flex items-center gap-1'>
+//                                     <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
+//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
+//                                         <span className="text-gray-500">to Upload or drag and drop</span>
+//                                     </span>
+//                                     <span className="sm:hidden">
+//                                         Click to Upload
+//                                     </span>
+//                                 </div>
+//                             </Button> */}
+//                             <input
+//                                 ref={fileInputRef}
+//                                 type="file"
+//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+//                                 className="hidden"
+//                                 onChange={(e) => {
+//                                     const file = e.target.files?.[0];
+//                                     if (file) {
+//                                         setSelectedFile(file);
+//                                         field.onChange(file);
+//                                     }
+//                                 }}
+//                             />
+//                             <FileUpload selectedFile={selectedFile} setSelectedFile={setSelectedFile} />
+
+//                             {selectedFile && (
+//                                 <p className="mt-1 text-sm truncate text-[var(--crm-btn-color)] font-semibold text-center">{selectedFile.name}</p>
+//                             )}
+//                         </>
+//                     </FormControl>
+//                 </FormItem>
+//             )}
+//         />
+//     );
+// };
 
 export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     control,
@@ -450,7 +605,10 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-2">
+                                <PopoverContent
+                                    style={{ width: 'var(--radix-popover-trigger-width)' }}
+                                    className="p-2 max-h-[200px] overflow-y-auto"
+                                >
                                     <div className="flex flex-col gap-2">
                                         {options.map((option) => (
                                             <label
@@ -460,7 +618,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                                 <Checkbox
                                                     checked={selectedValues.includes(option.value)}
                                                     onCheckedChange={() => toggleValue(option.value)}
-                                                    className="border border-gray-300"
+                                                    className="border border-gray-300 bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                                                 />
                                                 <span>{option.label}</span>
                                             </label>
@@ -484,7 +642,7 @@ const FormTextarea: React.FC<FormTextareaProps> = ({ control, name, label, place
             <FormItem>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
-                    <Textarea placeholder={placeholder} {...field} maxLength={50} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
+                    <Textarea placeholder={placeholder} {...field} maxLength={300} className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight`} value={typeof field.value === 'string' ? field.value : ''} />
                 </FormControl>
             </FormItem>
         )}
@@ -532,6 +690,139 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     );
 };
 
+const handleVerifyEmail = async (email: string, setVerified: any, setError: any) => {
+    try {
+        const response = await verifyEmail({ email: email })
+        if (response.verified) {
+            // toast.success('Email is verified', { duration: 3000 })
+            setVerified(true)
+        } else {
+            setError(response?.details?.deliverability)
+            toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
+        }
+    } catch (error) {
+        // toast.error('Failed to verify email!', { duration: 3000 })
+        setError('Failed to verify email!')
+    } finally {
+        setTimeout(() => setError(''), 3000)
+    }
+}
+
+const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
+    if (isHeader) {
+        return (
+            <div className="py-2">
+                <h3 className="text-md font-semibold text-gray-900">{label}</h3>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex items-center justify-between py-3">
+            <label className="text-md text-gray-900 font-semibold">{label}</label>
+            {/* <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => onChange(e.target.checked)}
+                className="h-4 w-4 bg-[#EEF0FE] text-[var(--crm-btn-color)] border-[var(--crm-btn-color)]"
+            /> */}
+            <Checkbox
+                checked={checked}
+                onCheckedChange={(e) => onChange(e)}
+                className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
+            />
+        </div>
+    );
+};
+
+function ClientDetailSkeleton() {
+    return (
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+                {/* Avatar */}
+                <div className="relative w-12 h-12">
+                    <Skeleton className="w-12 h-12 rounded-full" />
+                    <Skeleton className="absolute bottom-0 right-0 w-5 h-5 rounded-md" />
+                </div>
+
+                {/* Name + tags */}
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-32" />
+                    <div className="flex gap-2 flex-wrap">
+                        <Skeleton className="h-5 w-16 rounded-md" />
+                        <Skeleton className="h-5 w-12 rounded-md" />
+                        <Skeleton className="h-5 w-10 rounded-md" />
+                    </div>
+                </div>
+
+                {/* Collapse arrow */}
+                <div className="ml-auto">
+                    <Skeleton className="w-5 h-5 rounded" />
+                </div>
+            </div>
+
+            {/* Sticky icons row */}
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b">
+                <div className="flex gap-2">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <Skeleton key={i} className="w-8 h-8 rounded-md" />
+                    ))}
+                </div>
+                <Skeleton className="w-8 h-8 rounded-md" />
+            </div>
+
+            {/* Form sections */}
+            <div className="w-full flex-1 overflow-y-auto px-4 mt-2 space-y-6">
+                {/* Contact Overview */}
+                <div>
+                    <Skeleton className="h-5 w-32 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
+
+                {/* General Info */}
+                <div>
+                    <Skeleton className="h-5 w-40 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Additional Info */}
+                <div>
+                    <Skeleton className="h-5 w-44 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 2 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Realtor Details */}
+                <div>
+                    <Skeleton className="h-5 w-40 mb-3" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className="h-10 w-full rounded-md" />
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Submit button */}
+            <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
+                <Skeleton className="h-10 w-full rounded-md" />
+            </div>
+        </div>
+    )
+}
+
 
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // const [collapsed, setCollapsed] = useState(true);
@@ -543,14 +834,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
-    const [uploadedProfileFile, setUploadedProfileFile] = useState<string | null>(null);
+    // const [uploadedProfileFile, setUploadedProfileFile] = useState<string | null>(null);
 
     //api data fetching
     const [countryOptions, setCountryOptions] = useState<SelectOption[]>([]);
     const [stateOptions, setStateOptions] = useState<SelectOption[]>([]);
     const [contact, setContact] = useState<any>(null);
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
-
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
     // const [cityOptions, setCityOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
     // const [priceRangeOptions, setPriceRangeOptions] = useState<SelectOption[]>([]); //Shaheer: Razak i commented because creating build issues
@@ -560,10 +852,17 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
     const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
+    const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
+    const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
+    const [verifyingPersonalEmailError, setVerifyingPersonalEmailError] = useState('');
+    const [verifyingWorkEmailError, setVerifyingWorkEmailError] = useState('');
+    const [verifyingEmail, setVerifyingEmail] = useState(false);
+    const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
+
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
-            username: '', tags: [], personalNo: '', workNo: '', personalEmail: '', workEmail: '',
+            username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
             homeBudget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
@@ -571,37 +870,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
             state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
-            first_name: '', last_name: '', email: '', phone_no: '', office_no: '', home_phone_no: '', status: ''
+            first_name: '', last_name: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
+            dnd_call: 0,
+            dnd_mail: 0,
+            dnd_sms: 0,
+            dnd_whatsapp: 0,
+            dnd_all: 0,
+            phone_number_country_code: '',
+            home_phone_number_country_code: '',
         }
     });
-
-    // useEffect(() => {
-    //     const fetchContactData = async () => {
-    //         try {
-    //             const response = await getContactsBId();
-    //             console.log('Contact Data:', response);
-
-
-    //         } catch (error) {
-    //             console.error('Failed to fetch contact data:', error);
-    //         }
-    //     };
-
-    //     fetchContactData();
-    // }, []);
-
-    // useEffect(() => {
-    //     const fetchHomeRequirements = async () => {
-    //         try {
-    //             const data = await getHomeRequirements();
-    //             console.log('Home Requirements Response:', data);
-    //         } catch (error) {
-    //             console.error('Error fetching home requirements:', error);
-    //         }
-    //     };
-
-    //     fetchHomeRequirements();
-    // }, []);
 
     useEffect(() => {
         const fetchContact = async () => {
@@ -614,7 +892,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 setContact(contact);
                 if (contact?.first_name || contact?.last_name) {
                     const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
-                    const profileUrl = contact?.profile || "/images/clientdetail/clientprofile.jpg";
+                    const profileUrl = contact?.profile || "";
                     setProfileData({ name: fullName, profileUrl });
                 }
 
@@ -632,10 +910,18 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                 // Prefill form fields
                 form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
-                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
-                form.setValue('personalEmail', contact.email || '');
-                form.setValue('workEmail', contact.business_email || '');
+                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
+                form.setValue('phone_no', contact.phone_no || '');
+
+                form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
+
+                form.setValue('home_phone_no', contact.home_phone_no || '');
+                form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
+
+
+                form.setValue('email', contact.email || '');
+                form.setValue('business_email', contact.business_email || '');
                 form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
                 form.setValue('homeType', contact.home_type || '');
                 form.setValue('intendToBuy', contact.intend_to_buy || '');
@@ -658,6 +944,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('state', contact.state_id ? String(contact.state_id) : '');
                 form.setValue('city', contact.city_id ? String(contact.city_id) : '');
                 form.setValue('zipCode', contact.zip_code || '');
+                form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
+                form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
+                form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
+                form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
+
                 // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
                 form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
                 form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
@@ -755,12 +1046,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 }
                 form.setValue('first_name', contact.first_name || '');
                 form.setValue('last_name', contact.last_name || '');
-                form.setValue('email', contact.email || '');
-                form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
                 form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
                 form.setValue('home_phone_no', contact.home_phone_no || '');
                 form.setValue('status', contact.status || '');
-
+                if (contact.email) {
+                    setVerifiedPersonalEmail(true);
+                }
+                if (contact.business_email) {
+                    setVerifiedWorkEmail(true);
+                }
 
             } catch (error) {
                 console.error('Error fetching contact:', error);
@@ -772,36 +1067,62 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         fetchContact();
     }, [form]);
 
+    const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
+        "dnd_call",
+        "dnd_mail",
+        "dnd_sms",
+        "dnd_whatsapp",
+        "dnd_all",
+    ]) as number[];
+
+    const values = [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp];
+    const allSelected = values.every((v) => v === 1);
+    const someSelected = values.some((v) => v === 1) && !allSelected;
+
+    // keep "select all" synced with individuals
+    useEffect(() => {
+        if (allSelected && dndAllChannels === 0) {
+            form.setValue("dnd_all", 1);
+        }
+        if (!allSelected && dndAllChannels === 1) {
+            form.setValue("dnd_all", 0);
+        }
+    }, [allSelected, dndAllChannels, form.setValue]);
+
+    // toggle all
+    const toggleAll = () => {
+        const next = allSelected ? 0 : 1;
+        form.setValue("dnd_call", next);
+        form.setValue("dnd_mail", next);
+        form.setValue("dnd_sms", next);
+        form.setValue("dnd_whatsapp", next);
+        form.setValue("dnd_all", next);
+    };
+
     // Handle form submission
     const onSubmit = async (data: ContactFormValues) => {
-        if (!Array.isArray(data.tags)) {
-            data.tags = [data.tags];
-        }
-        if (uploadedProfileFile && uploadedProfileFile.startsWith('data:image')) {
-            (data as any).profile = uploadedProfileFile;
-        } else {
-            delete (data as any).profile;
-        }
         setIsSubmitting(true);
-        try {
-            // console.log('Submitting form data:', data);
 
-            // Simulate API call delay
-            await updateContactsBId(data, contactId);
-            toast.success('Client details updated successfully', { duration: 3000 });
+        try {
+            const payload = {
+                ...data,
+                phone_no: data.phone_no,
+                phone_number_country_code: data.phone_number_country_code,
+                home_phone_no: data.home_phone_no,
+                home_phone_number_country_code: data.home_phone_number_country_code,
+            };
+
+            await updateContactsBId(payload, contactId);
+
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+
+            toast.success("Client details updated successfully", { duration: 3000 });
         } catch (error) {
-            console.error('Error submitting form:', error);
-            toast.error('Failed to update client details', { duration: 3000 });
+            toast.error("Failed to update client details: " + (error as any).message, { duration: 3000 });
         } finally {
             setIsSubmitting(false);
         }
     };
-
-    // const tagOptions: SelectOption[] = [
-    //     { value: "accounting", label: "Accounting" },
-    //     { value: "biotech", label: "BioTech" },
-    //     { value: "design", label: "Design" }
-    // ];
 
     const areaOptions: SelectOption[] = [
         { value: "downtown", label: "Downtown" },
@@ -809,47 +1130,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         { value: "countryside", label: "Countryside" }
     ];
 
-
-    // const genderOptions: SelectOption[] = [
-    //     { value: "male", label: "Male" },
-    //     { value: "female", label: "Female" },
-    //     { value: "other", label: "Other" }
-    // ];
-
-    // const countryOptions: SelectOption[] = [
-    //     { value: "usa", label: "United States" },
-    //     { value: "canada", label: "Canada" },
-    //     { value: "uk", label: "United Kingdom" },
-    //     { value: "india", label: "India" }
-    // ];
-
-    // const hearAboutOptions: SelectOption[] = [
-    //     { value: "website", label: "Website" },
-    //     { value: "friend", label: "Friend" },
-    //     { value: "social", label: "Social Media" },
-    //     { value: "referral", label: "Referral" }
-    // ];
-    // const homeTypeOptions = [
-    //     { label: 'Apartment', value: 'apartment' },
-    //     { label: 'Townhouse', value: 'townhouse' },
-    //     { label: 'Detached', value: 'detached' },
-    //     { label: 'Condo', value: 'condo' },
-    // ];
-
     const colorClasses = [
-        'bg-[#F1F5F9] text-[#0F172A]',
-        'bg-[#ECFEFF] text-[#0E7490]',
-        'bg-[#FFE4E6] text-[#E11D48]',
+        'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+        'bg-[#FAFAFF] text-[#5925DC]',
+        'bg-[#FFFAF5] text-[#C4320A]',
     ]
 
     if (isLoading) {
         return (
-            <div className="w-full rounded-xl border shadow-sm h-full flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                    <p className="mt-2 text-gray-600">Loading client details...</p>
-                </div>
-            </div>
+            <ClientDetailSkeleton />
         );
     }
 
@@ -862,62 +1151,60 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
         return (
             <>
-                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
-                    <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
-                        {Icon === Folder ? (
-                            <img
-                                src="/images/clientdetail/folder.svg"
-                                alt="folder"
-                                className="w-4 h-4 cursor-pointer"
-                                onClick={() => setActiveTab("document")}
-                            />
-                        ) : (
-                            <Icon className="w-4 h-4 cursor-pointer" onClick={() => {
+                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
+                    const iconMap: Record<any, any> = {
+                        MessageSquareMore: MessageSquareMoreIcon,
+                        Folder: FolderIcon,
+                        Tag: TagIcon,
+                        MessageCircle: "/images/clientdetail/whatsapp.svg"
+                    }
+
+                    const isCustomImg =
+                        Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
+
+                    return (
+                        <div key={i} className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+                            onClick={() => {
                                 switch (Icon) {
-                                    case Mail:
-                                        setActiveTab("email");
-                                        break;
-                                    case Phone:
-                                        setActiveTab("call");
-                                        break;
                                     case MessageSquareMore:
-                                        setActiveTab("chat");
-                                        break;
+                                        setActiveTab("chat")
+                                        break
                                     case Folder:
-                                        setActiveTab("notes");
-                                        break;
+                                        setActiveTab("document")
+                                        break
                                     case Tag:
-                                        // setActiveTab("task");
-                                        setOpenShowAllTags(true);
-                                        break;
+                                        setOpenShowAllTags(true)
+                                        break
+                                    case MessageCircle:
+                                        setActiveTab("chat")
+                                        break
+                                    case Mail:
+                                        setActiveTab("email")
+                                        break
+                                    case Phone:
+                                        setActiveTab("call")
+                                        break
                                 }
-                            }} />
-                        )}
-                    </div>
-                ))}
+                            }}
+                        >
+                            {isCustomImg ? (
+                                <img
+                                    src={iconMap[Icon.displayName || Icon.name]}
+                                    // alt={Icon.name.toLowerCase()}
+                                    className="w-4 h-4 cursor-pointer"
+                                />
+                            ) : (
+                                <Icon
+                                    className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
+                                />
+                            )}
+                        </div>
+                    )
+                })}
             </>
         );
     };
 
-    // const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const file = e.target.files?.[0];
-    //     if (!file) return;
-
-    //     const reader = new FileReader();
-    //     reader.onload = () => {
-    //         if (reader.readyState === 2) {
-    //             const previewUrl = reader.result as string;
-    //             const fullName = `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim();
-
-    //             setProfileData({ name: fullName, profileUrl: previewUrl });
-    //             setContact((prev: any) => ({
-    //                 ...prev,
-    //                 profile: previewUrl
-    //             }));
-    //         }
-    //     };
-    //     reader.readAsDataURL(file);
-    // };
     const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -926,7 +1213,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         reader.onload = () => {
             if (reader.readyState === 2) {
                 const previewUrl = reader.result as string;
-                setUploadedProfileFile(previewUrl);
+                // setUploadedProfileFile(previewUrl);
 
                 const fullName = `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim();
                 setProfileData({ name: fullName, profileUrl: previewUrl });
@@ -944,15 +1231,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
-                    <img
-                        src={contact?.profile || "/images/clientdetail/clientprofile.jpg"}
-                        onError={(e) => (e.currentTarget.src = "/images/clientdetail/clientprofile.jpg")}
-                        alt="avatar"
-                        className="w-12 h-12 rounded-full object-cover"
-                    />
+                    <Avatar className='w-12 h-12'>
+                        <AvatarImage src={contact?.profile} alt={'User'} />
+                        <AvatarFallback>
+                            {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
+                        </AvatarFallback>
+                    </Avatar>
                     <div className="absolute bottom-0 right-0 bg-white  rounded-md flex items-center justify-center  ">
                         <label htmlFor="profile-upload" className=" cursor-pointer text-sm">
-                            <Pencil className='w-5 h-5 ' />
+                            <Pencil className='w-5 h-5 bg-transparent' />
                         </label>
                     </div>
                     <input
@@ -1020,7 +1307,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     </div>
                 ))} */}
                 <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
-                <div className='bg-[#F5F5F2] p-1 rounded-md' onClick={() => setActiveTab("chat")}>
+                <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
                 </div>
                 <ShowAllTagsDialog
@@ -1046,12 +1333,82 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
                             <FormInput control={form.control} name="username" label="User Name" placeholder="Enter User Name" />
-                            <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} />
-                            <PhoneInput control={form.control} name="phone_no" label="Personal No" placeholder="Enter Mobile No" />
-                            <PhoneInput control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" />
+                            {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
+                            <FormMultiSelect
+                                control={form.control}
+                                name="tags"
+                                label="Tags"
+                                placeholder="Select Tags"
+                                options={tagOptions}
+                            />
 
-                            <FormInput control={form.control} name="personalEmail" label="Personal Email" placeholder="Enter Personal Email" />
-                            <FormInput control={form.control} name="workEmail" label="Work Email" placeholder="Enter Work Email" />
+                            {/* <PhoneInputField control={form.control} name="phone_no" label="Personal No" placeholder="Enter Mobile No" />
+                            <PhoneInputField control={form.control} name="office_no" label="Work No" placeholder="Enter Mobile No" /> */}
+                            <PhoneInputField
+                                control={form.control}
+                                name="phone_no"
+                                label="Personal No"
+                                placeholder="Enter Mobile No"
+                                onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                            />
+
+                            <PhoneInputField
+                                control={form.control}
+                                name="home_phone_no"
+                                label="Work No"
+                                placeholder="Enter Mobile No"
+                                onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                            />
+
+                            <div className='relative'>
+                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
+                                {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
+                                {verifiedPersonalEmail ? (
+                                    <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                ) : verifyingPersonalEmail ? (
+                                    <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                ) : (
+                                    <span
+                                        className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                        onClick={async () => {
+                                            setVerifyingPersonalEmail(true); // start spinner
+                                            await handleVerifyEmail(
+                                                form.getValues("email"),
+                                                setVerifiedPersonalEmail,
+                                                setVerifyingPersonalEmailError
+                                            );
+                                            setVerifyingPersonalEmail(false); // stop spinner
+                                        }}
+                                    >
+                                        Verify
+                                    </span>
+                                )}
+                            </div>
+                            <div className='relative'>
+                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
+                                {
+                                    verifiedWorkEmail ? (
+                                        <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                    ) : verifyingEmail ? (
+                                        <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                    ) : (
+                                        <span
+                                            className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            onClick={async () => {
+                                                setVerifyingEmail(true); // start spinner
+                                                await handleVerifyEmail(
+                                                    form.getValues("business_email"),
+                                                    setVerifiedWorkEmail,
+                                                    setVerifyingWorkEmailError
+                                                );
+                                                setVerifyingEmail(false); // stop spinner
+                                            }}
+                                        >
+                                            Verify
+                                        </span>
+                                    )}
+
+                            </div>
                             <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
                             <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />
                             <FormSelect
@@ -1062,7 +1419,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 options={homeTypeOptions}
                             />
 
-                            <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" />
+                            {/* <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" /> */}
 
 
                             <FormSelect control={form.control} name="knowAboutUs" label="How did you hear about us" placeholder="Select" options={hearAboutOptions} />
@@ -1109,6 +1466,124 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="city" label="City" placeholder="Enter City" />
                             <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
+                            {/* <Controller
+                                control={form.control}
+                                name="dnd_all" // helper, not submitted
+                                render={() => {
+                                    // read current values
+                                    const values = form.getValues(["dnd_call", "dnd_mail", "dnd_sms", "dnd_whatsapp"]);
+                                    const allSelected = values.every((v) => v === 1);
+
+                                    const toggleAll = () => {
+                                        const newValue = allSelected ? 0 : 1;
+                                        form.setValue("dnd_call", newValue);
+                                        form.setValue("dnd_mail", newValue);
+                                        form.setValue("dnd_sms", newValue);
+                                        form.setValue("dnd_whatsapp", newValue);
+                                    };
+
+                                    return (
+                                        <CheckboxRow
+                                            label="DND All Channels"
+                                            checked={allSelected}
+                                            onChange={toggleAll}
+                                        />
+                                    );
+                                }}
+                            /> */}
+                            <CheckboxRow
+                                label="DND All Channels"
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onChange={toggleAll}
+                            />
+
+                            <hr className="my-4" />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_call"
+                                render={({ field }) => {
+                                    return (
+                                        <CheckboxRow
+                                            label="Calls & Voicemails"
+                                            checked={field.value === 1}
+                                            onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                        />
+                                    )
+                                }}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_mail"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="Email"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_sms"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="Text Messages"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_whatsapp"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label="WhatsApp"
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+                            {/* <hr className="my-4" /> */}
+
+
+                            {/* <CheckboxRow label="DND" isHeader={true} />
+
+                            <CheckboxRow
+                                label="DND All Channels"
+                                checked={settings.dndAllChannels}
+                                onChange={() => handleToggleAll()}
+                            />
+
+                            <hr className="my-4" />
+
+                            <CheckboxRow
+                                label="Email"
+                                checked={settings.email}
+                                onChange={() => handleToggle('email')}
+                            />
+                            <CheckboxRow
+                                label="Text Messages"
+                                checked={settings.textMessages}
+                                onChange={() => handleToggle('textMessages')}
+                            />
+                            <CheckboxRow
+                                label="Calls & Voicemails"
+                                checked={settings.callsVoicemails}
+                                onChange={() => handleToggle('callsVoicemails')}
+                            />
+
+                            <CheckboxRow
+                                label="WhatsApp"
+                                checked={settings.whatsApp}
+                                onChange={() => handleToggle('whatsApp')}
+                            /> */}
+
                         </CollapsibleSection>
 
                         <CollapsibleSection
@@ -1134,8 +1609,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         >
                             <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
                             <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
-                            {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
-                            <PhoneInput control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
+                            <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" />
+                            <PhoneInputField control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
                         </CollapsibleSection>
@@ -1143,16 +1618,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
                         <Button
                             onClick={form.handleSubmit(onSubmit)}
-                            className="w-full"
+                            className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
                             {isSubmitting ? 'Updating...' : 'Update Client Details'}
                         </Button>
                     </div>
                 </Form>
-            </div>
+            </div >
             {/* </CollapsibleSection> */}
-        </div>
+        </div >
     )
 }
 

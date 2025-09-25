@@ -10,7 +10,7 @@ import documentSvg from '@/assets/Document.svg'
 import emailManagementSvg from '@/assets/Email Management.svg'
 import emplyeeListSvg from '@/assets/Employee List.svg'
 import manageEmployeeSvg from '@/assets/Manage Employee.svg'
-import manageHomeDesignSvg from '@/assets/Manage Home Design.svg'
+// import manageHomeDesignSvg from '@/assets/Manage Home Design.svg'
 import manageLotSvg from '@/assets/Manage Lot.svg'
 import manageModelHomesSvg from '@/assets/Manage Model Homes.svg'
 import manageRoleSvg from '@/assets/Manage Role.svg'
@@ -23,7 +23,9 @@ import emailMarketingSvg from '@/assets/emailMarketingIcon.svg'
 import DirectorySvg from '@/assets/folder-icon.svg'
 import GoogleDriveSvg from '@/assets/google-drive.svg'
 import NoFilesSvg from '@/assets/no-file.svg'
+import Sites from '@/assets/sites.svg'
 import { SvgIconWrapper } from './svg-icon-wrapper'
+import ModelHomesMenuIcon from '@/assets/ModelHomes/ModelHomesMenuIcon.svg'
 
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
@@ -59,7 +61,7 @@ export const ManageEmployeeIcon: React.ElementType = (props: any) => (
 )
 
 export const ManageHomeDesignIcon: React.ElementType = (props: any) => (
-  <SvgIconWrapper src={manageHomeDesignSvg} {...props} />
+  <SvgIconWrapper src={ModelHomesMenuIcon} {...props} />
 )
 
 export const ManageLotIcon: React.ElementType = (props: any) => (
@@ -116,4 +118,7 @@ export const DirectoryIcon: React.ElementType = (props: any) => (
 
 export const NoFilesIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={NoFilesSvg} {...props} />
+)
+export const SitesIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={Sites} {...props} />
 )

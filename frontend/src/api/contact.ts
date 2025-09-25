@@ -146,6 +146,11 @@ export const uploadContacts = async (formData: FormData) => {
   return data
 }
 
+export const checkCanSendCustomMessage = async (id: any) => {
+  const { data } = await axios.get(`/contacts/${id}/can-send-custom-message`)
+  return data.data
+}
+
 // Contact Details
 
 // -- Appointment
@@ -180,6 +185,16 @@ export const deleteMailLog = async (id: number) => {
   return data.data
 }
 
+export const updateEmailLog = async (id: number, body: any) => {
+  const { data } = await axios.put(`/email-logs/${id}`, body)
+  return data.data
+}
+
+export const verifyEmail = async (body: any) => {
+  const { data } = await axios.post(`/check-email`, body)
+  return data
+}
+
 // -- Message
 export const getMessagesLogs = async (id: number, type: string) => {
   const { data } = await axios.get(`/message-logs/${id}?type=${type}`)
@@ -188,6 +203,11 @@ export const getMessagesLogs = async (id: number, type: string) => {
 
 export const sendMessage = async (body: any) => {
   const { data } = await axios.post(`/message-log`, body)
+  return data.data
+}
+
+export const getApprovedWhatsAppTemplates = async () => {
+  const { data } = await axios.get(`/whatsapp-templates/approved`)
   return data.data
 }
 
@@ -250,4 +270,24 @@ export const makeCall = async (body: any) => {
 export const deleteCallLog = async (id: number) => {
   const { data } = await axios.delete(`/calls/${id}`)
   return data.data
+}
+
+export const endCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/end`)
+  return data.data
+}
+
+export const muteCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/mute`)
+  return data.data
+}
+
+export const unMuteCall = async (callId: number) => {
+  const { data } = await axios.post(`/calls/${callId}/unmute`)
+  return data.data
+}
+
+export const getCallTwilioToken = async () => {
+  const { data } = await axios.get(`/twilio/token`)
+  return data.token
 }

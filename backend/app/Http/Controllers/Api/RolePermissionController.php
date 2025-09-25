@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Tenant\Role;
+use App\Models\Tenant\Permission;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
+
+
+class RolePermissionController extends Controller
+{
+    // List all roles with their permissions
+    public function listRoles(Request $request)
+    {
+        try {
+            // Get search keyword from request
+            $search = $request->get('q', null);
+
+            $rolesQuery = Role::on('tenant')
+                ->with('permissions')
+                ->where('slug', '!=', 'super_admin'); // Exclude super_admin
+
+            // Apply search if provided
+            if ($search) {
+                $rolesQuery->where(function($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
+            }
+
+            $roles = $rolesQuery->paginate();
+
+            return apiResponse(200, 'Roles retrieved successfully', $roles);
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    // Create a new role
+    public function createRole(Request $request)
+    {
+        try {
+            $request->validate([
+                'name'          => 'required|string|unique:tenant.roles,name',
+                'permissions'   => 'nullable|array',
+                'permissions.*' => 'exists:tenant.permissions,id',
+            ]);
+
+            // Base slug
+            $baseSlug = Str::slug($request->name);
+            $slug = $baseSlug;
+            $counter = 1;
+
+            // Ensure slug is unique in DB
+            while (Role::on('tenant')->where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+
+            // Create role with default active status
+            $role = Role::on('tenant')->create([
+                'name'   => $request->name,
+                'slug'   => $slug,
+                'status' => 'active',
+            ]);
+
+            // Sync permissions if provided and not empty
+            if ($request->filled('permissions') && count($request->permissions) > 0) {
+                $role->permissions()->sync($request->permissions);
+            }
+
+            return apiResponse(201, 'Role created successfully', $role->load('permissions'));
+        } catch (ValidationException $e) {
+            return apiResponse(422, 'Validation failed', $e->errors());
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    // Assign permissions to a role
+    public function assignPermissions(Request $request, $roleId)
+    {
+        try {
+            $request->validate([
+                'permissions'   => 'required|array',
+                'permissions.*' => 'exists:tenant.permissions,id',
+            ]);
+
+            $role = Role::on('tenant')
+                ->with('permissions')
+                ->findOrFail($roleId);
+
+            $role->permissions()->sync($request->permissions);
+
+            return apiResponse(200, 'Permissions assigned successfully', $role->load('permissions'));
+        } catch (ModelNotFoundException $e) {
+            return apiResponse(404, 'Role not found');
+        } catch (ValidationException $e) {
+            return apiResponse(422, 'Validation failed', $e->errors());
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    // List all permissions
+    public function listPermissions()
+    {
+        try {
+            $allPermissions = Permission::on('tenant')->get();
+            return apiResponse(200, 'Permissions retrieved successfully', $allPermissions);
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function getRolePermissions($roleId)
+    {
+        try {
+            $role = Role::on('tenant')->with('permissions')->findOrFail($roleId);
+            return apiResponse(200, 'Role permissions retrieved successfully', [
+                'role' => $role->only(['id', 'name', 'slug','status']),
+                'permissions' => $role->permissions,
+            ]);
+        } catch (ModelNotFoundException $e) {
+            return apiResponse(404, 'Role not found');
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function updateRoleStatus(Request $request)
+    {
+        try {
+            $request->validate([
+                'role_id' => 'required|exists:tenant.roles,id',
+                'status'  => 'required|in:active,inactive',
+            ]);
+
+            $role = Role::on('tenant')->findOrFail($request->role_id);
+            if ($role->is_protected) {
+                return apiResponse(403, 'This role is protected and cannot be inactivated.');
+            }
+            $role->status = $request->status;
+            $role->save();
+
+            return apiResponse(200, 'Role status updated successfully', [
+                'id'     => $role->id,
+                'name'   => $role->name,
+                'slug'   => $role->slug,
+                'status' => $role->status,
+            ]);
+        } catch (ModelNotFoundException $e) {
+            return apiResponse(404, 'Role not found');
+        } catch (ValidationException $e) {
+            return apiResponse(422, 'Validation failed', $e->errors());
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function deleteRole($roleId)
+    {
+        try {
+            $role = Role::on('tenant')->findOrFail($roleId);
+
+            if ($role->is_protected) {
+                return apiResponse(403, 'This role is protected and cannot be deleted.');
+            }
+
+            // Find the general_user role
+            $generalUserRole = Role::on('tenant')->where('slug', 'general_user')->first();
+            if (!$generalUserRole) {
+                return apiResponse(404, 'General User role not found. Please create it first.');
+            }
+
+            // Update employees with this role → assign general_user role
+            \App\Models\Tenant\Employee::on('tenant')
+                ->where('role_id', $role->id)
+                ->update(['role_id' => $generalUserRole->id]);
+
+            // Detach permissions first (to avoid orphan pivot records)
+            $role->permissions()->detach();
+
+            // Delete role
+            $role->delete();
+
+            return apiResponse(200, 'Role deleted successfully. All affected employees moved to General User role.');
+        } catch (ModelNotFoundException $e) {
+            return apiResponse(404, 'Role not found');
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+}

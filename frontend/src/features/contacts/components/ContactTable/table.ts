@@ -10,13 +10,13 @@ function formatPhoneNumber(phone: string | undefined): string {
     return phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 }
 
-function formatDate(date: Date): string {
-    return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-    });
-}
+// function formatDate(date: Date): string {
+//     return date.toLocaleDateString("en-US", {
+//         month: "short",
+//         day: "2-digit",
+//         year: "numeric",
+//     });
+// }
 
 
 export function transformContactData(rawData: RawContact[]): FormattedContact[] {
@@ -27,14 +27,15 @@ export function transformContactData(rawData: RawContact[]): FormattedContact[] 
         phone: formatPhoneNumber(raw.phone_no || raw.home_phone_no || raw.office_no || ""),
         tags: raw.tags && raw.tags.length > 0 ? raw.tags : [],
         agent: {
-            name: raw.realtorInfo
-                ? `${capitalize(raw.realtorInfo.first_name)} ${capitalize(raw.realtorInfo.last_name)}`
+            name: raw.agent
+                ? `${capitalize(raw.agent?.first_name || '')} ${capitalize(raw.agent?.last_name || '')}`
                 : "N/A",
             // avatar: `https://i.pravatar.cc/40?u=${raw.id ?? index}`,
-            avatar: raw.profile,
+            avatar: raw?.agent?.profile_picture || '',
         },
-        date: formatDate(new Date()),
+        date: raw.formatted_agent_assign_date || '',
         privateProfile: raw.status === "PROTECT" ? true : false,
         priority: raw.priority,
+        profile: raw.profile || '',
     }));
 }

@@ -16,8 +16,8 @@ const defaultFields = [
     "Status",
     "Opportunity Owner",
     "Tags",
-    "Created On (+04)",
-    "Updated On (+04)",
+    "Created On ",
+    "Updated On ",
 ];
 
 // Field mapping for display names to API field names
@@ -29,14 +29,14 @@ const FIELD_MAPPING: any = {
     'Status': 'status',
     'Opportunity Owner': 'opportunity_owner',
     'Tags': 'tags',
-    'Created On (+04)': 'created_on',
-    'Updated On (+04)': 'updated_on',
+    'Created On ': 'created_on',
+    'Updated On ': 'updated_on',
     'Industry Type': 'industry_type',
-    'Last Status Change Date (+04)': 'last_status_change_date',
-    'Last Stage Change Date (+04)': 'last_stage_change_date',
-    'Days Since Last Stage Change Date (+04)': 'days_since_last_stage_change_date',
-    'Days Since Last Status Change Date (+04)': 'days_since_last_status_change_date',
-    'Days Since Last Update (+04)': 'days_since_last_update',
+    'Last Status Change Date ': 'last_status_change_date',
+    'Last Stage Change Date ': 'last_stage_change_date',
+    'Days Since Last Stage Change Date ': 'days_since_last_stage_change_date',
+    'Days Since Last Status Change Date ': 'days_since_last_status_change_date',
+    'Days Since Last Update ': 'days_since_last_update',
     'Business Name': 'business_name'
 }
 
@@ -106,7 +106,16 @@ function SortableList({
                             type="checkbox"
                             checked={selectedFields.includes(field)}
                             onChange={() => onToggle(field)}
-                            className="w-4 h-4 accent-indigo-500"
+                            className="
+                              w-5 h-5 rounded border-[1.5px] border-gray-300 bg-white
+                              shadow-none appearance-none cursor-pointer
+                              checked:bg-[#EEF0FE] checked:border-[var(--crm-btn-color)]
+                              relative
+                              after:content-['✓'] after:absolute after:inset-0
+                              after:flex after:items-center after:justify-center
+                              after:text-[12px] after:font-bold after:text-[var(--crm-btn-color)]
+                              checked:after:opacity-100 after:opacity-0
+                            "
                         />
                         <span className="text-sm font-medium">{field}</span>
                     </label>
@@ -147,8 +156,8 @@ export function ManageFieldsPanel({
                 "Status",
                 "Opportunity Owner",
                 "Tags",
-                "Created On (+04)",
-                "Updated On (+04)",
+                "Created On ",
+                "Updated On ",
             ];
         }
     });
@@ -165,11 +174,11 @@ export function ManageFieldsPanel({
             return {
                 "Other Details": [
                     "Industry Type",
-                    "Last Status Change Date (+04)",
-                    "Last Stage Change Date (+04)",
-                    "Days Since Last Stage Change Date (+04)",
-                    "Days Since Last Status Change Date (+04)",
-                    "Days Since Last Update (+04)",
+                    "Last Status Change Date ",
+                    "Last Stage Change Date ",
+                    "Days Since Last Stage Change Date ",
+                    "Days Since Last Status Change Date ",
+                    "Days Since Last Update ",
                     "Business Name",
                 ],
             };
@@ -286,8 +295,8 @@ export function ManageFieldsPanel({
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-black border-1`} onClick={() => setIsOpen(true)}>
-                <Settings className="w-[24px] h-[24px] text-muted-foreground" />
+            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`} onClick={() => setIsOpen(true)}>
+                <Settings className="w-[24px] h-[24px] text-black" />
                 {type === "grid" ? "Manage Fields" : ""}
             </Button>
 
@@ -324,8 +333,8 @@ export function ManageFieldsPanel({
                                     "Status",
                                     "Opportunity Owner",
                                     "Tags",
-                                    "Created On (+04)",
-                                    "Updated On (+04)",
+                                    "Created On ",
+                                    "Updated On ",
                                 ]
                             }
                         })
@@ -406,14 +415,14 @@ export function ManageFieldsPanel({
                                 "Status",
                                 "Opportunity Owner",
                                 "Tags",
-                                "Created On (+04)",
-                                "Updated On (+04)",
+                                "Created On ",
+                                "Updated On ",
                             ]
                         })
-                    }} className="px-8 py-6">
+                    }} className="w-[155px] h-[48px]">
                         Cancel
                     </Button>
-                    <Button className="px-8 py-6" onClick={handleApply}>
+                    <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]" onClick={handleApply}>
                         Apply
                     </Button>
                 </div>
@@ -483,12 +492,12 @@ export function getOpportunitiesColumnsFromConfig(
         return {
             accessorKey: fieldConfig.field,
             header: () => (
-                <div className="font-bold text-[#64676E] cursor-pointer min-w-[100px] w-auto">
+                <div className="font-bold text-black cursor-pointer min-w-[188px] w-auto">
                     {displayName}
                 </div>
             ),
             cell: ({ row }: any) => (
-                <div className="font-semibold text-[#64676E] min-w-[100px] w-auto">
+                <div className="font-semibold text-black min-w-[188px] w-auto">
                     {row.original[fieldConfig.field] || '-'}
                 </div>
             ),

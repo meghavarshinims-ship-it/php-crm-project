@@ -12,7 +12,7 @@ export default function Employees() {
   // const userList = userListSchema.parse(users)
   return (
     <EmployeesProvider>
-      <PageHeader>Employees</PageHeader>
+      <PageHeader>Employee</PageHeader>
       <Main>
         <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
           <div>
@@ -23,7 +23,7 @@ export default function Employees() {
           </div>
           {/* <EmployeesPrimaryButtons /> */}
         </div>
-        <div className='flex-1 overflow-auto px-4 lg:flex-row lg:space-y-0 lg:space-x-12'>
+        <div className='flex-1 px-4 lg:flex-row lg:space-y-0 lg:space-x-12'>
           {/* <EmployeesTable data={userList} columns={columns} /> */}
           <EmployeeLIst />
         </div>

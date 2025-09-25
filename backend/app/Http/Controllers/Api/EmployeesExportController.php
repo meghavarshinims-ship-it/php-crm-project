@@ -33,12 +33,19 @@ class EmployeesExportController extends Controller
             return [
                 "employee_id" => $employee->employee_id ?? '',
                 "name" => $employee->first_name . ' ' . $employee->last_name ?? '',
+                "email" => $employee->personal_email ?? '',
                 "job_title" => $employee->job_title ?? '',
                 "city" => $employee->city->name ?? '',
+                "status"      => $employee->is_active ? 'Active' : 'Inactive',
             ];
         });
 
-        $pdf = PDF::loadView('export-employees', ['employees' => $employees]);
+        $pdf = PDF::loadView('export-employees', ['employees' => $employees])
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+            ]);
 
         return $pdf->download($fileName);
     }

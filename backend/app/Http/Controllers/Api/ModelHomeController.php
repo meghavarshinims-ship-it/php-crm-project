@@ -7,6 +7,7 @@ use App\Http\Requests\ModelHomeRequest;
 use App\Http\Resources\ModelHomeResource;
 use App\Models\Tenant\ModelHome;
 use Illuminate\Http\Request;
+use App\Http\Requests\ModelhomesFileRequest;
 
 class ModelHomeController extends Controller
 {
@@ -21,7 +22,7 @@ class ModelHomeController extends Controller
 
         $modelHomes = ModelHomeResource::collection($modelHomes);
 
-        return apiResponse(200, "Model Homes retrived successfully", $modelHomes);
+        return apiResponse( 200, "Model Homes retrieved successfully", $modelHomes);
     }
 
     /**
@@ -66,5 +67,17 @@ class ModelHomeController extends Controller
         $modelHome->delete();
 
         return apiResponse(200, "Model Home deleted successfully");
+    }
+
+    public function updateMotelHomeFiles(ModelhomesFileRequest $request, ModelHome $modelHome)
+    {
+        $collection = $request->collection_type;
+        $modelHome->clearMediaCollection($collection);
+
+        if ($request->type === 'Update' && $request->hasFile($collection)) {
+            $modelHome->addMediaFromRequest($collection)->toMediaCollection($collection);
+        }
+
+        return apiResponse(200, "File updated successfully", new ModelHomeResource($modelHome));
     }
 }

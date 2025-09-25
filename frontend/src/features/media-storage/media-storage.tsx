@@ -8,12 +8,15 @@ import { ConnectionView } from './components/connection-view'
 import { MediaStorageControls } from './components/controls'
 import { CreateFolderDialog } from './components/create-folder-dialog'
 import { FilePreviewModal } from './components/file-preview'
+import { StorageLoading } from './components/storage-loading'
 import { TokenPagination } from './components/token-pagination'
 import { useMediaStorage } from './context/media-storage-context'
-import { FileItem } from './types'
+import { getFileType } from './helper'
+import { FileItem, STORAGE_PROVIDERS } from './types'
 
 export default function MediaStorage() {
   const router = useRouter()
+
   const {
     search,
     onSearch,
@@ -24,6 +27,8 @@ export default function MediaStorage() {
     driveStatus: { data: storage, isLoading, ...storageStatus },
     files,
     isLoading: loadingCreation,
+    updatingStorageProvider,
+    isTrashEnabled,
     handleChangeDrive,
     handleCreateFolder,
     handleUploadFiles,
@@ -95,7 +100,7 @@ export default function MediaStorage() {
     )
   }
 
-  if (storage?.provider === 'none') {
+  if (storage?.provider === STORAGE_PROVIDERS.NONE) {
     return <ConnectionView />
   }
 
@@ -131,13 +136,7 @@ export default function MediaStorage() {
     .map((folder) => ({
       id: folder.path,
       name: folder.name,
-      type: folder.mimetype?.startsWith('image/')
-        ? 'Image'
-        : folder.mimetype?.startsWith('video/')
-          ? 'Video'
-          : folder.mimetype?.startsWith('audio/')
-            ? 'Audio'
-            : 'Document',
+      type: getFileType((folder.mimetype as string) || ''),
       format: folder.mimetype || 'unknown',
       size: folder.size ? `${(folder.size / 1024).toFixed(2)} KB` : 'Unknown',
       thumbnail: folder.thumbnailLink || '',
@@ -172,29 +171,18 @@ export default function MediaStorage() {
         {folders.length > 0 && (
           <FoldersSection
             folders={folders ?? []}
-            onFolderSelect={(folder) =>
-              router.navigate({
-                to: '/$identifier/media-storage',
-                //@ts-ignore
-                search: (old) => ({
-                  page: old?.page,
-                  per_page: old?.per_page,
-                  search: old?.search,
-                  sort_by: old?.sort_by,
-                  sort_direction: old?.sort_direction,
-                  folder: folder.id,
-                }),
-              })
-            }
+            isTrashEnabled={isTrashEnabled}
           />
         )}
 
+        {updatingStorageProvider && <StorageLoading />}
         {/* Files Section */}
         <FilesSection
           // @ts-ignore
           files={fileItems ?? []}
           onFileSelect={setPreviewFile}
           viewMode={viewMode}
+          isTrashEnabled={isTrashEnabled}
         />
 
         {fileItems.length > 0 && (
@@ -215,7 +203,6 @@ export default function MediaStorage() {
                   pageToken: token,
                   prevPageToken: old?.pageToken || -1,
                 }),
-                replace: true,
               })
             }}
             onPerPageChange={(perPage) => {
@@ -230,7 +217,6 @@ export default function MediaStorage() {
                   sort_direction: old?.sort_direction,
                   folder: old?.folder,
                 }),
-                replace: true,
               })
             }}
             prevPageToken={prevPageToken || null}

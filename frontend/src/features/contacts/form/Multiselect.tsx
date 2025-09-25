@@ -142,7 +142,7 @@ export const MultiSelectField = ({
                         >
                           <Checkbox
                             checked={selectedValues.includes(option.value)}
-                            className="mr-2 text-sm"
+                            className="mr-2 text-sm data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                             onCheckedChange={() => toggleOption(option.value)}
                           />
                           <span className="text-sm">{option.label}</span>

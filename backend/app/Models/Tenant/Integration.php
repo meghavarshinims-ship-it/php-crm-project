@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Models\Tenant;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Integration extends Model
+{
+    protected $connection = 'tenant';
+    
+    use HasFactory;
+
+    protected $fillable = [
+        'provider',
+        'key',
+        'value',
+        'connected_at',
+        'last_sync_at',
+        'status',
+    ];
+
+    protected $casts = [
+        'connected_at' => 'datetime',
+        'last_sync_at' => 'datetime'
+    ];
+
+    // Provider constants
+    const PROVIDER_WHATSAPP = 'whatsapp';
+    const PROVIDER_EDIFICE = 'edifice';
+    const PROVIDER_LINKHIVE = 'linkhive';
+    const PROVIDER_GMAIL = 'gmail';
+    const PROVIDER_OUTLOOK = 'outlook';
+    const PROVIDER_TWILIO = 'twilio';
+
+    /**
+     * Get value by provider and key
+     */
+    public static function getValue(string $provider, string $key, $default = null)
+    {
+        $integration = self::where('provider', $provider)
+                          ->where('key', $key)
+                          ->first();
+        
+        return $integration ? $integration->value : $default;
+    }
+
+    /**
+     * Set value for provider and key
+     */
+    public static function setValue(string $provider, string $key, $value): void
+    {
+        self::updateOrCreate(
+            ['provider' => $provider, 'key' => $key],
+            [
+                'value' => $value,
+                'last_sync_at' => now()
+            ]
+        );
+    }
+
+    /**
+     * Get all WhatsApp credentials
+     */
+    public static function getWhatsAppCredentials(): array
+    {
+        $credentials = self::where('provider', self::PROVIDER_WHATSAPP)->get();
+        
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+        
+        return $result;
+    }
+
+    /**
+     * Check if WhatsApp is connected
+     */
+    public static function isWhatsAppConnected(): bool
+    {
+        return self::where('provider', self::PROVIDER_WHATSAPP)
+                  ->where('key', 'access_token')
+                  ->exists();
+    }
+
+    /**
+     * Get all Edifice credentials
+     */
+    public static function getEdificeCredentials(): array
+    {
+        $credentials = self::where('provider', self::PROVIDER_EDIFICE)->get();
+        
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+        
+        return $result;
+    }
+    /**
+     * Get all LinkHive credentials
+     */
+    public static function getLinkHiveCredentials(): array
+    {
+        $credentials = self::where('provider', self::PROVIDER_LINKHIVE)->get();
+
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+        
+        return $result;
+    }
+
+    /**
+     * Check if Edifice account is created
+     */
+    public static function isEdificeAccountCreated(): bool
+    {
+        return self::where('provider', self::PROVIDER_EDIFICE)
+                  ->where('key', 'account_status')
+                  ->whereIn('value', ['created', 'disconnected'])
+                  ->exists();
+    }
+    /**
+     * Check if LinkHive account is created
+     */
+    public static function isLinkHiveAccountCreated(): bool
+    {
+        return self::where('provider', self::PROVIDER_LINKHIVE)
+                  ->where('key', 'account_status')
+                  ->whereIn('value', ['created', 'disconnected'])
+                  ->exists();
+    }
+
+    /**
+     * Get Edifice account status
+     */
+    public static function getEdificeAccountStatus(): ?string
+    {
+        return self::getValue(self::PROVIDER_EDIFICE, 'account_status');
+    }
+    /**
+     * Get LinkHive account status
+     */
+    public static function getLinkHiveAccountStatus(): ?string
+    {
+        return self::getValue(self::PROVIDER_LINKHIVE, 'account_status');
+    }
+
+    /**
+     * Set Edifice account credentials
+     */
+    public static function setEdificeCredentials(array $credentials): void
+    {
+        foreach ($credentials as $key => $value) {
+            self::setValue(self::PROVIDER_EDIFICE, $key, $value);
+        }
+    }
+    /**
+     * Set LinkHive account credentials
+     */
+    public static function setLinkHiveCredentials(array $credentials): void
+    {
+        foreach ($credentials as $key => $value) {
+            self::setValue(self::PROVIDER_LINKHIVE, $key, $value);
+        }
+    }
+}

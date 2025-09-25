@@ -6,7 +6,7 @@ const OpportunitiesList = () => {
     return (
         <>
             <PageHeader>Opportunities</PageHeader>
-            <Main className='pt-3 pl-3 h-screen bg-[#F6F8FA]'>
+            <Main className='pt-3 pl-3 h-screen bg-white'>
                 <OpportunitiesTable />
             </Main>
         </>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Business Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #1877f2;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #166fe5;
+        }
+        .btn-success {
+            background: #42b883;
+        }
+        .btn-success:hover {
+            background: #369870;
+        }
+        .response-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .step {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #1877f2;
+            background: #f8f9fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🟢 WhatsApp Business Login Test</h1>
+        <p>This tool helps you test WhatsApp Business login and get the correct payload for your API.</p>
+
+        <div class="step">
+            <h3>Step 1: Configure Facebook App</h3>
+            <p>Make sure your Facebook App has:</p>
+            <ul>
+                <li>WhatsApp Business Management permission</li>
+                <li>Business Management permission</li>
+                <li>This domain added to Valid OAuth Redirect URIs</li>
+            </ul>
+            <input type="text" id="appId" value="1156605629670723" placeholder="Enter your Facebook App ID" style="width: 300px; padding: 8px; margin: 10px 0;">
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Login with Facebook</h3>
+            <button class="btn" onclick="loginWithFacebook()">🚀 Login with Facebook</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Get User Info</h3>
+            <button class="btn" onclick="getUserInfo()" id="getUserBtn" disabled>👤 Get User Info</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Test API Call</h3>
+            <input type="text" id="apiUrl" placeholder="Enter your API URL" value="http://localhost:8000/api/integrations/whatsapp/save-credentials" style="width: 100%; padding: 8px; margin: 10px 0;">
+            <button class="btn btn-success" onclick="testApiCall()" id="testApiBtn" disabled>🧪 Test API Call</button>
+        </div>
+
+        <div id="loginStatus"></div>
+        <div id="userInfo"></div>
+        <div id="payload"></div>
+        <div id="apiResponse"></div>
+    </div>
+
+    <script>
+        let accessToken = null;
+        let userInfo = null;
+
+        // Initialize Facebook SDK
+        function initFacebookSDK() {
+            const appId = document.getElementById('appId').value;
+            if (!appId) {
+                alert('Please enter your Facebook App ID first!');
+                return false;
+            }
+
+            if (window.FB) {
+                window.FB = null;
+            }
+
+            window.fbAsyncInit = function() {
+                FB.init({
+                    appId: appId,
+                    cookie: true,
+                    xfbml: true,
+                    version: 'v23.0'
+                });
+            };
+
+            // Load Facebook SDK
+            (function(d, s, id) {
+                var js, fjs = d.getElementsByTagName(s)[0];
+                if (d.getElementById(id)) return;
+                js = d.createElement(s); js.id = id;
+                js.src = "https://connect.facebook.net/en_US/sdk.js";
+                fjs.parentNode.insertBefore(js, fjs);
+            }(document, 'script', 'facebook-jssdk'));
+
+            return true;
+        }
+
+        function loginWithFacebook() {
+            if (!initFacebookSDK()) return;
+
+            setTimeout(() => {
+                FB.login(function(response) {
+                    console.log('Facebook Login Response:', response);
+                    
+                    if (response.status === 'connected') {
+                        accessToken = response.authResponse.accessToken;
+                        
+                        document.getElementById('loginStatus').innerHTML = `
+                            <div class="response-box success">
+                                ✅ Login Successful!
+                                Access Token: ${accessToken}
+                                User ID: ${response.authResponse.userID}
+                                Expires In: ${response.authResponse.expiresIn}
+                            </div>
+                        `;
+                        
+                        document.getElementById('getUserBtn').disabled = false;
+                        
+                    } else {
+                        document.getElementById('loginStatus').innerHTML = `
+                            <div class="response-box error">
+                                ❌ Login Failed: ${response.status}
+                                ${JSON.stringify(response, null, 2)}
+                            </div>
+                        `;
+                    }
+                }, {
+                    scope: 'whatsapp_business_management,business_management'
+                });
+            }, 1000);
+        }
+
+        function getUserInfo() {
+            if (!accessToken) {
+                alert('Please login first!');
+                return;
+            }
+
+            FB.api('/me', { fields: 'id,name,email' }, function(response) {
+                console.log('User Info Response:', response);
+                userInfo = response;
+                
+                document.getElementById('userInfo').innerHTML = `
+                    <div class="response-box success">
+                        <strong>👤 User Information:</strong>
+                        ${JSON.stringify(response, null, 2)}
+                    </div>
+                `;
+
+                // Create payload for API
+                const payload = {
+                    access_token: accessToken,
+                    user_id: response.id,
+                    user_name: response.name,
+                    user_email: response.email || null
+                };
+
+                document.getElementById('payload').innerHTML = `
+                    <div class="response-box">
+                        <strong>📦 Payload for API (Copy this for testing):</strong>
+                        ${JSON.stringify(payload, null, 2)}
+                    </div>
+                `;
+
+                document.getElementById('testApiBtn').disabled = false;
+            });
+        }
+
+        async function testApiCall() {
+            if (!accessToken || !userInfo) {
+                alert('Please complete login and get user info first!');
+                return;
+            }
+
+            const apiUrl = document.getElementById('apiUrl').value;
+            if (!apiUrl) {
+                alert('Please enter API URL!');
+                return;
+            }
+
+            const payload = {
+                access_token: accessToken,
+                user_id: userInfo.id,
+                user_name: userInfo.name,
+                user_email: userInfo.email || null
+            };
+
+            try {
+                document.getElementById('apiResponse').innerHTML = `
+                    <div class="response-box">
+                        🔄 Making API call...
+                    </div>
+                `;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const responseData = await response.json();
+                
+                document.getElementById('apiResponse').innerHTML = `
+                    <div class="response-box ${response.ok ? 'success' : 'error'}">
+                        <strong>🔗 API Response (${response.status}):</strong>
+                        ${JSON.stringify(responseData, null, 2)}
+                    </div>
+                `;
+
+            } catch (error) {
+                document.getElementById('apiResponse').innerHTML = `
+                    <div class="response-box error">
+                        <strong>❌ API Error:</strong>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Helper function to copy payload to clipboard
+        function copyPayload() {
+            if (!accessToken || !userInfo) {
+                alert('No payload available!');
+                return;
+            }
+
+            const payload = {
+                access_token: accessToken,
+                user_id: userInfo.id,
+                user_name: userInfo.name,
+                user_email: userInfo.email || null
+            };
+
+            navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => {
+                alert('Payload copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>

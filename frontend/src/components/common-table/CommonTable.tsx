@@ -20,13 +20,15 @@ import {
 import { Button } from '../ui/button'
 import { useContactStore } from '@/stores/contactStore'
 import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
-import { useRouter } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
-import { DataTableNewPagination } from './pagination/DataTableNewPagination'
+// import { DataTableNewPagination } from './pagination/DataTableNewPagination'
 
 interface CommonTableProps<TData extends RowData> {
     columns: ColumnDef<TData>[]
     data: TData[] | any[]
+    disableRowClick?: boolean;
+    toggleRow?: any
 }
 
 
@@ -37,7 +39,7 @@ interface CommonTableProps<TData extends RowData> {
 // function CustomFooter<T>({ table }: CustomFooterProps<T>) {
 // const totalPages = table.getPageCount()
 // const currentPage = table.getState().pagination.pageIndex + 1
-function CustomFooter() {
+export function CustomFooter() {
     const globalPageState = useContactStore((state) => state.page)
     const metaData = useContactStore((state) => state.metaData)
     const setPage = useContactStore((state) => state.setPage)
@@ -73,7 +75,7 @@ function CustomFooter() {
                             typeof page === "number" &&
                             setPage(page)
                         }
-                        className={`rounded-md w-8 h-8 ${page === globalPageState ? "bg-[#F8F8F8] text-black" : ""
+                        className={`rounded-md w-8 h-8 ${page === globalPageState ? "bg-[var(--crm-btn-color)] text-black" : ""
                             }`}
                     >
                         {page}
@@ -87,11 +89,13 @@ function CustomFooter() {
 
 export function CommonTable<TData extends RowData>({
     columns,
-    data
+    data,
+    disableRowClick,
+    toggleRow
 }: CommonTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [openEditDialog, setOpenEditDialog] = useState(false)
-    const router = useRouter();
+    const navigate = useNavigate()
     const { identifier } = useParams({ strict: false });
 
 
@@ -106,8 +110,9 @@ export function CommonTable<TData extends RowData>({
     })
 
     const handleOpenEditDialog = (id: any, contact_id: any) => {
-        setOpenEditDialog(true)
-        router.history.replace(`/${identifier}/opportunities?id=${id}&contact_id=${contact_id}`);
+        // setOpenEditDialog(true)
+        // router.history.replace(`/${identifier}/opportunities?id=${id}&contact_id=${contact_id}`);
+        navigate({ to: `/${identifier}/opportunities/edit/opportunity?id=${id}&contact_id=${contact_id}` });
     }
     return (
         <div className="space-y-4">
@@ -128,8 +133,33 @@ export function CommonTable<TData extends RowData>({
                     </TableHeader>
                     <TableBody>
                         {table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
-                                onClick={(event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id, row.original.contact_id) : null }}
+                            <TableRow key={row.id}
+                                // className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 cursor-pointer"
+                                className={`group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150 ${disableRowClick ? '' : 'cursor-pointer'
+                                    }`}
+                                onClick={() => {
+                                    let value = row.getVisibleCells()[0].column.id;
+                                    if (table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id === "tags") {
+                                        value = table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id
+                                    }
+
+                                    switch (value) {
+                                        case "Opportunity Name":
+                                            handleOpenEditDialog(row.original.id, row.original.contact_id)
+                                            break;
+                                        case "tags":
+                                            const contact = row.original;
+                                            toggleRow(contact);
+                                            navigate({to: `/${identifier}/contacts/clientDetail?id=${contact.id}`});
+
+                                            break;
+
+                                        default:
+                                            break;
+                                    }
+                                }
+                                    // (event) => { event.stopPropagation(); row.getVisibleCells()[0].column.id === "Opportunity Name" ? handleOpenEditDialog(row.original.id, row.original.contact_id) : null }
+                                }
                             >
                                 {row.getVisibleCells().map((cell) => (
                                     <TableCell key={cell.id} className={`${cell.column.id === "name" || cell.column.id === "Opportunity Name" && "sticky left-0 z-10 bg-white"} group-hover:bg-[#E7EBF5] transition-colors duration-150 will-change-transform`}>
@@ -142,7 +172,7 @@ export function CommonTable<TData extends RowData>({
                 </Table>
             </div>
             {/* <DataTablePagination table={table} children={<CustomFooter />} /> */}
-            <DataTableNewPagination table={table} children={<CustomFooter />} />
+            {/* <DataTableNewPagination table={table} children={<CustomFooter />} /> */}
             {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id === "Opportunity Name" && <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />}
         </div>
     )

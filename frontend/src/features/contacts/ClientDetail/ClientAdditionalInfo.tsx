@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import {
-    PhoneIcon,
     MessageSquareMore,
     Mail,
     Trash2,
@@ -15,10 +14,16 @@ import {
     CheckCheck,
     // ChevronDown,
     Loader2,
-    UploadIcon
+    UploadIcon,
+    Search,
+    Check,
+    X,
+    Phone,
+    Videotape,
+    Download,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
-import { getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage } from "@/api/contact";
+import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -29,6 +34,9 @@ import pdfIcon from "@/assets/PDF.svg"
 import jpgIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
+import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
+import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 
@@ -36,7 +44,20 @@ import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
 import { format, isToday, isYesterday } from "date-fns";
 import { cn } from "@/lib/utils";
-// import MediaPreview from "./dialogs/MediaPreview";
+import StartWithTemplateModal from "./dialogs/StartWithTemplateModal";
+import { WhatsAppTemplatePopup } from "./dialogs/WhatsAppTemplatePopup";
+import { Input } from "@/components/ui/input";
+import clearSvg from '@/assets/clearFilter.svg'
+import { Skeleton } from "@/components/ui/skeleton";
+import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import MediaPreview from "./dialogs/MediaPreview";
+import { useTwilioClient } from "@/hooks/useTwilioClient";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { getWhatsAppStatus } from "@/api/whatsapp";
+import { getTwilioDetails } from "@/api/twilio";
+import AudioPlayerPopup from "./dialogs/AudioPlayerPopup";
+
 
 
 type CallRecord = {
@@ -46,6 +67,7 @@ type CallRecord = {
     };
     formatted_created_at: string;
     formatted_duration: string;
+    recording_url?: string
 };
 
 type TransformedCall = {
@@ -53,7 +75,9 @@ type TransformedCall = {
     number: string;
     type: string;
     date: string;
+    time: string;
     duration: string;
+    recording_url?: string
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
@@ -74,15 +98,24 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             year: "numeric",
         });
 
+        const time = dateObj.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+        })
         // Build transformed call object
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
             type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
             date: formattedDate,
+            time: time,
             duration: item.formatted_duration,
         };
 
+        if (item?.recording_url) {
+            call.recording_url = item.recording_url
+        }
         // Push into grouped object
         if (!acc[monthYear]) {
             acc[monthYear] = [];
@@ -97,24 +130,37 @@ type CallCardProps = {
     number: string;
     type: string;
     date: string;
+    time: string;
     duration: string;
+    recording_url?: string
     onDelete?: () => void;
 }
 
-function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
+function CallCard({ number, type, date, time, duration, recording_url, onDelete }: CallCardProps) {
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
+                {recording_url && recording_url !== "" && (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <Videotape className="w-4 h-4 text-red-300" />
+                            <p className="text-md text-[#8E8E8E]">Recording</p>
+                            {/* <Play className="w-4 h-4 text-[#8E8E8E] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => window.open(recording_url, "_blank")} /> */}
+                            <AudioPlayerPopup recording_url={recording_url} />
+                        </div>
+                    </>
+                )}
                 <p className="text-xs text-[#8E8E8E]">{type}</p>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
                 <div className="flex flex-col items-start sm:items-end gap-1">
                     <p className="text-xs text-[#535862]">{date}</p>
+                    <p className="text-xs text-[#535862]">{time}</p>
                     <p className="text-xs text-gray-500">
                         <span className="text-[#8E8E8E]">Duration: </span>
                         <span className="font-semibold text-black">{duration}</span>
@@ -126,21 +172,6 @@ function CallCard({ number, type, date, duration, onDelete }: CallCardProps) {
             </div>
         </div>
     );
-}
-
-type Message = {
-    id: number;
-    sender: 'client' | 'me';
-    name: string;
-    text: string;
-    time: string;
-    avatar?: string;
-}
-
-type ChatSectionProps = {
-    isWhatsApp: boolean;
-    initialMessages: Message[];
-    contactId: number;
 }
 
 const getIndianTime = (date: string) => {
@@ -157,28 +188,41 @@ const getIndianTime = (date: string) => {
 
 const formateMessageLog = (messages: any[]) => {
     const grouped: Record<string, any[]> = {}
-
     messages.forEach((message) => {
-        const processedAt = JSON.parse(message.response).processed_at
+        const msgResponse = JSON.parse(message.response);
+        let processedAt = msgResponse?.processed_at;
+        !processedAt ? processedAt = message.formatted_created_at : processedAt
         const time = getIndianTime(processedAt)
 
         // Extract only the date part (without time)
         const dateKey = format(new Date(processedAt), "MMM dd, yyyy")
 
-        const formattedMessage = {
+        const formattedMessage: any = {
             id: message.id,
             sender:
-                message.loggable_type === "App\\Models\\Tenant\\Contact"
+                message.direction === "outgoing"
                     ? "me"
                     : "client",
             name: message.loggable.first_name,
             text: message.message,
             time,
             avatar: message.loggable.profile,
+            status: msgResponse.hasOwnProperty("error") ? "failed" : "sent"
         }
 
         if (!grouped[dateKey]) {
             grouped[dateKey] = []
+        }
+        if (message.hasOwnProperty("template_data") && message.is_template_message) {
+            const btnText = message.template_data.components.find((item: any) => item.type === "BUTTONS")
+            formattedMessage.isTemplate = true,
+                formattedMessage.templateData = message.template_data,
+                formattedMessage.templateData.button_text = btnText?.buttons[0].text,
+                formattedMessage.text = message.template_data?.preview_text || message.template_data.body || "Template message",
+                formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : undefined
+        }
+        if (message.attachments.length > 0) {
+            formattedMessage.attachments = message.attachments
         }
         grouped[dateKey].push(formattedMessage)
     })
@@ -201,18 +245,25 @@ function LoaderComp() {
     );
 }
 
-function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
+function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
     const getDateLabel = (date: Date) => {
         if (isToday(date)) return "Today";
         if (isYesterday(date)) return "Yesterday";
         return format(date, "dd MMM yyyy");
     };
+    const chatsLoading = useContactStore((state) => state.chatsLoading);
 
     let lastDate = "";
-
+    const downloadFileFromChat = (url: any, name: any) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.target = "_blank";
+        link.click();
+    }
     return (
         <div className="space-y-4">
-            {messages.length === 0 && initialMessages.length > 0 ? (
+            {chatsLoading ? (
                 <LoaderComp />
             ) : (
                 messages.map((msg: any) => {
@@ -236,11 +287,10 @@ function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
                                         } items-start`}
                                 >
                                     {!isMe && (
-                                        <img
-                                            src={msg.avatar}
-                                            className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
-                                            alt={msg.name}
-                                        />
+                                        <Avatar className='w-8 h-8 rounded-full mr-2 flex-shrink-0'>
+                                            <AvatarImage src={msg.avatar} alt={msg.name} />
+                                            <AvatarFallback className={`font-bold text-xs`}>{msg.name[0]}</AvatarFallback>
+                                        </Avatar>
                                     )}
                                     <div
                                         className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? "text-right" : "text-left"
@@ -251,25 +301,124 @@ function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
                                                 {msg.name}
                                             </div>
                                         )}
+
+
+
                                         <div
                                             className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
                                                 ? isWhatsApp
-                                                    ? "bg-[#25D366] text-white"
-                                                    : "bg-[#007AFF] text-white"
+                                                    ? msg.status === 'failed'
+                                                        ? "bg-red-100 text-red-300 border border-red-300"
+                                                        : "bg-[#25D366] text-white"
+                                                    : msg.status === 'failed'
+                                                        ? "bg-red-100 text-red-300 border border-red-300"
+                                                        : "bg-[#007AFF] text-white"
                                                 : "bg-[#F1F1F1] text-gray-900"
-                                                }`}
+                                                } ${msg.isTemplate ? "border-l-2 border-l-[var(--crm-btn-color)]" : ""}`}
                                         >
-                                            <div>{msg.text}</div>
+
+                                            {/* Template Message with Header Image */}
+                                            {msg.isTemplate && msg.headerImage && (
+                                                <div className="mb-2 w-full flex items-center justify-center mt-6">
+                                                    <img
+                                                        src={msg.headerImage}
+                                                        alt="Template Header"
+                                                        className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                                    />
+                                                </div>
+                                            )}
+                                            {/* Template Badge */}
+                                            {msg.isTemplate && (
+                                                <div className="text-[10px] opacity-60 mb-1 flex items-center gap-1">
+                                                    <span className="bg-blue-500 text-white px-1 py-0.5 rounded text-[8px]">
+                                                        TEMPLATE
+                                                    </span>
+                                                    {msg.templateData?.name && (
+                                                        <span className="truncate">
+                                                            {msg.templateData.name}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.attachments && msg.attachments.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-2">
+                                                    {msg.attachments.map((attachment: any, idx: number) => {
+                                                        return (
+                                                            attachment.type === 'image/jpeg' || attachment.type === 'image/png' || attachment.type === 'image/jpg' ?
+                                                                (<div key={idx} className="flex items-center">
+                                                                    <img
+                                                                        src={attachment.url}
+                                                                        alt={`Attachment ${idx}`}
+                                                                        className="w-40 h-40 object-cover rounded-md"
+                                                                    />
+                                                                </div>)
+                                                                : (
+                                                                    <div key={idx} className="flex items-center gap-3">
+                                                                        <p>{attachment.file_name}</p>
+                                                                        <Download className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110" onClick={() => downloadFileFromChat(attachment.url, attachment.file_name)} />
+                                                                    </div>
+                                                                )
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
+
+                                            {/* Template Button Display */}
+                                            {msg.isTemplate && msg.templateData?.button_text && (
+                                                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] rounded-lg p-2 mt-2 w-full">
+                                                    <div className="text-xs opacity-80 flex items-center justify-center gap-1">
+                                                        <span>{msg.templateData.button_text}</span>
+                                                    </div>
+                                                </Button>
+                                            )}
+
                                             <div
-                                                className={`text-[10px] mt-1 flex items-center ${isMe
-                                                    ? "justify-end text-white opacity-70"
+                                                className={`text-[10px] mt-1 flex items-center gap-1 ${isMe
+                                                    ? msg.status === 'failed'
+                                                        ? "justify-end text-red-600"
+                                                        : "justify-end text-white opacity-70"
                                                     : "justify-start text-gray-400"
                                                     }`}
                                             >
                                                 <span>{msg.time}</span>
-                                                {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
+                                                {isMe && MessageStatusIcon && (
+                                                    <MessageStatusIcon status={msg.status} />
+                                                )}
+                                                {/* Fallback status icon if MessageStatusIcon is not provided */}
+                                                {isMe && !MessageStatusIcon && (
+                                                    <>
+                                                        {msg.status === 'failed' ? (
+                                                            <X className="w-3 h-3 text-red-500" />
+                                                        ) : msg.status === 'sending' ? (
+                                                            <Loader2 className="w-3 h-3 animate-spin opacity-70" />
+                                                        ) : msg.status === 'delivered' ? (
+                                                            <CheckCheck className="w-3 h-3 opacity-70" />
+                                                        ) : msg.status === 'sent' ? (
+                                                            <Check className="w-3 h-3 opacity-70" />
+                                                        ) : (
+                                                            <CheckCheck className="w-3 h-3 opacity-70" />
+                                                        )}
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
+
+                                        {/* Failed Message Retry Option */}
+                                        {/* {isMe && msg.status === 'failed' && (
+                                            <div className="mt-1 text-right">
+                                                <button
+                                                    className="text-xs text-red-600 hover:text-red-800 underline"
+                                                    onClick={() => {
+                                                        // Add retry logic here
+                                                        console.log('Retry message:', msg.id);
+                                                    }}
+                                                >
+                                                    Retry
+                                                </button>
+                                            </div>
+                                        )} */}
                                     </div>
                                 </div>
                             </div>
@@ -281,90 +430,330 @@ function MessagesList({ messages, initialMessages, isWhatsApp }: any) {
     );
 }
 
-function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProps) {
+interface Message {
+    id: number;
+    sender: 'me' | 'other';
+    name: string;
+    text: string;
+    time: string;
+    status?: 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
+    isTemplate?: boolean;
+    templateData?: any;
+    headerImage?: string;
+}
+
+interface ChatSectionProps {
+    isWhatsApp: boolean;
+    initialMessages: any[];
+    contactId: number;
+    canSendCustomMessage: boolean;
+    contactData: any
+}
+
+
+function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
     const [input, setInput] = useState('');
-    // const [fromNumber, setFromNumber] = useState<string | null>(null)
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
-    // const [toNumber, setToNumber] = useState<string | null>(null)
     const [showEmojiPicker, setShowEmojiPicker] = useState(false)
     const [loading, setIsLoading] = useState(false);
-    const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
-    const emojis = ["😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰", "😘", "👍", "👎", "❤️", "🔥", "💯"];
+    const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
+    const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
+    const [attachments, setAttachments] = useState<File[]>([])
+    const emojis = [
+        "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
+        "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
+        "👍", "👎", "👏", "🙌", "🤝", "🙏", "👌", "✌️", "🤞", "👊",
+        "❤️", "💔", "💕", "💖", "💯", "🔥", "⭐", "🌟", "⚡", "🌈",
+        "🎉", "🥳", "🍀", "☀️", "🌙", "🌍", "📞", "💬", "✅", "❌"
+    ];
+
+    // Store states
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const selectedWhatsAppTemplate = useContactStore((state) => state.selectedWhatsAppTemplate)
+    const setSelectedWhatsAppTemplate = useContactStore((state) => state.setSelectedWhatsAppTemplate)
+
+    // Modal states
+    const [openStartWithTemplateModal, setOpenStartWithTemplateModal] = useState(false)
+    const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
+    const [templateList, setTemplateList] = useState([])
+    const [templateSend, setTemplateSend] = useState(false)
+    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
+
+    // Phone numbers
     const SMSfromNumbersArray = ["+12183046617"]
-    const SMStoNumbersArray = ["+919019095749"]
+    // const SMStoNumbersArray = ["+919019095749"]
     const WHATSAPPfromNumbersArray = ["+14155238886"]
-    const WHATSAPPtoNumbersArray = ["+918105231859"]
+    // const WHATSAPPtoNumbersArray = ["+918105231859"]
+
     const handleEmojiClick = (emoji: string) => {
         setInput(input + emoji);
     };
 
+    // Enhanced payload validation for templates
     const isPayloadValid = (payload: any) => {
         return (
             payload.type?.trim() !== "" &&
             payload.contact_id !== null &&
             payload.contact_id !== undefined &&
-            payload.contact_id !== 0 && // if 0 is not allowed
+            payload.contact_id !== 0 &&
             payload.phone_no !== null &&
-            payload.message?.trim() !== ""
+            (payload.message?.trim() !== "" || payload.template_data || payload.attachments.length > 0)
         )
     }
 
-    const handleSend = async () => {
-        if (!input.trim()) return;
-        const request = {
-            type: isWhatsApp ? "WHATSAPP" : "SMS",
+    // Prepare WhatsApp template message payload
+    const prepareTemplatePayload = (templateData: any) => {
+        const payload: any = {
+            type: "WHATSAPP",
             contact_id: contactId,
-            phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
-            // phone_no: toNumber,
-            message: input
-        }
-        if (isPayloadValid(request)) {
-            const newMessage: Message = {
-                id: Date.now(),
-                sender: 'me',
-                name: 'You',
-                text: input.trim(),
-                time: new Date().toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                }),
-            };
-            // setMessages((prev) => [...prev, newMessage]);
-            setMessages((prev) => {
-                const date = new Date(); // assume newMessage has date
-                const existingDateGroup = prev.find((group) => group.date === date);
+            phone_no: contactData?.phone_no.replace(/\D/g, ""),
+            template_id: templateData.id,
+            message: templateData.preview_text
+        };
 
-                if (existingDateGroup) {
-                    // Add to existing group
-                    return prev.map((group) =>
-                        group.date === date
-                            ? { ...group, messages: [...group.messages, newMessage] }
-                            : group
-                    );
-                } else {
-                    // Create new group
-                    return [...prev, { date, messages: [newMessage] }];
-                }
-            });
+        return payload;
+    };
+
+    // Create message object for UI display
+    const createMessageFromTemplate = (templateData: any, messageId: number): Message => {
+        const displayText = templateData.preview_text || templateData.body || "Template message";
+        return {
+            id: messageId,
+            sender: 'me',
+            name: 'You',
+            text: displayText,
+            time: new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+            }),
+            status: 'sending',
+            isTemplate: true,
+            templateData: templateData,
+            headerImage: templateData.header?.image ? `data:${templateData.header.image.mimeType};base64,${templateData.header.image.data}` : undefined
+        };
+    };
+
+    // Update message status
+    const updateMessageStatus = (messageId: number, status: Message['status']) => {
+        setMessages((prev) => {
+            return prev.map((group) => ({
+                ...group,
+                messages: group.messages.map((msg: Message) =>
+                    msg.id === messageId ? { ...msg, status } : msg
+                )
+            }));
+        });
+    };
+
+    // Add message to chat
+    const addMessageToChat = (newMessage: Message) => {
+        setMessages((prev) => {
+            const today = new Date().toDateString();
+            const existingDateGroup = prev.find((group) =>
+                new Date(group.date).toDateString() === today
+            );
+
+            if (existingDateGroup) {
+                return prev.map((group) =>
+                    new Date(group.date).toDateString() === today
+                        ? { ...group, messages: [...group.messages, newMessage] }
+                        : group
+                );
+            } else {
+                return [...prev, {
+                    date: new Date(),
+                    messages: [newMessage]
+                }];
+            }
+        });
+    };
+
+    // Handle template send
+    const handleTemplateSend = async () => {
+        if (!selectedWhatsAppTemplate) {
+            toast.error('Please select a template first!', { duration: 3000 });
+            return;
+        }
+
+        const messageId = Date.now();
+        const templateMessage = createMessageFromTemplate(selectedWhatsAppTemplate, messageId);
+        const templatePayload = prepareTemplatePayload(selectedWhatsAppTemplate);
+
+        // Add message to UI immediately
+        addMessageToChat(templateMessage);
+        setIsLoading(true);
+
+        try {
+            // Validate payload
+            if (!isPayloadValid(templatePayload)) {
+                console.error('Invalid template payload:', templatePayload);
+                throw new Error('Invalid template payload');
+            }
+
+            // Send template message
+            await sendMessage(templatePayload);
+
+            // Update message status to sent
+            updateMessageStatus(messageId, 'sent');
+
+            // Simulate delivery status (you can replace with actual webhook/polling)
+            setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
+
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            toast.success('Template message sent successfully!', { duration: 3000 });
+
+            // Clear selected template and close modals
+            setSelectedWhatsAppTemplate(null as any);
+            setOpenStartWithTemplate(false);
+            setOpenStartWithTemplateModal(false);
+
+        } catch (error) {
+            console.error('Error sending template:', error);
+            updateMessageStatus(messageId, 'failed');
+            toast.error('Failed to send template message!', { duration: 3000 });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Regular message send (existing functionality)
+    // const handleSend = async (number: string) => {
+    //     if (!input.trim()) return;
+
+    //     const messageId = Date.now();
+    //     const request = {
+    //         type: isWhatsApp ? "WHATSAPP" : "SMS",
+    //         contact_id: contactId,
+    //         // phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
+    //         phone_no: number,
+    //         message: input
+    //     };
+
+    //     if (isPayloadValid(request)) {
+    //         const newMessage: Message = {
+    //             id: messageId,
+    //             sender: 'me',
+    //             name: 'You',
+    //             text: input.trim(),
+    //             time: new Date().toLocaleTimeString([], {
+    //                 hour: '2-digit',
+    //                 minute: '2-digit',
+    //             }),
+    //             status: 'sending'
+    //         };
+
+    //         addMessageToChat(newMessage);
+    //         setIsLoading(true);
+
+    //         try {
+    //             await sendMessage(request);
+    //             updateMessageStatus(messageId, 'sent');
+
+    //             // Simulate delivery status
+    //             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
+
+    //             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+    //             toast.success('Message sent successfully!', { duration: 3000 });
+    //         } catch (error) {
+    //             console.error('Error sending message:', error);
+    //             updateMessageStatus(messageId, 'failed');
+    //             toast.error('Failed to send message!', { duration: 3000 });
+    //         } finally {
+    //             setIsLoading(false);
+    //         }
+
+    //         setInput('');
+    //     } else {
+    //         toast.error('Please check your message details!', { duration: 3000 });
+    //     }
+    // };
+
+    const handleSend = async (number: string, inputValue?: any) => {
+        const text = inputValue || input;
+        if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
+
+        const messageId = Date.now();
+        const type = isWhatsApp ? "WHATSAPP" : "SMS";
+
+        // ✅ Use FormData instead of JSON
+        const formData = new FormData();
+        formData.append("type", type);
+        formData.append("contact_id", contactId.toString());
+        formData.append("phone_no", number);
+        formData.append("message", text.trim());
+
+        if (attachments.length > 0 && type === "WHATSAPP") {
+            for (let i = 0; i < attachments.length; i++) {
+                formData.append("attachments[]", attachments[i]);
+            }
+        }
+
+        // Validation (your existing check)
+        if (isPayloadValid({ type, contact_id: contactId, phone_no: number, message: text.trim(), attachments })) {
+            const newMessage: Message = {
+                id: messageId,
+                sender: "me",
+                name: "You",
+                text: text.trim(),
+                time: new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                }),
+                status: "sending",
+            };
+
+            addMessageToChat(newMessage);
             setIsLoading(true);
+
             try {
-                await sendMessage(request)
-                setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-                toast.success('Message sent successfully!', { duration: 3000 })
+                // ✅ sendMessage now called with FormData
+                await sendMessage(formData);
+                updateMessageStatus(messageId, "sent");
+
+                // Simulate delivery status
+                setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+
+                setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+                toast.success("Message sent successfully!", { duration: 3000 });
             } catch (error) {
-                toast.error('Failed to send message!', { duration: 3000 })
+                console.error("Error sending message:", error);
+                updateMessageStatus(messageId, "failed");
+                toast.error("Failed to send message!", { duration: 3000 });
             } finally {
                 setIsLoading(false);
             }
-            setInput('');
+
+            setInput("");
         } else {
-            toast.error('Please select from and to number!', { duration: 3000 })
+            toast.error("Please check your message details!", { duration: 3000 });
         }
     };
+
+
+
+    // Message status icon component
+    const MessageStatusIcon = ({ status }: { status?: Message['status'] }) => {
+        switch (status) {
+            case 'sending':
+                return <Loader2 className="w-3 h-3 animate-spin opacity-70" />;
+            case 'sent':
+                return <Check className="w-3 h-3 opacity-70" />;
+            case 'delivered':
+                return <CheckCheck className="w-3 h-3 opacity-70" />;
+            case 'read':
+                return <CheckCheck className="w-3 h-3 text-blue-500" />;
+            case 'failed':
+                return <X className="w-3 h-3 text-red-500" />;
+            default:
+                return null;
+        }
+    };
+
 
     const handleDeviceUploadClick = () => {
         // Trigger hidden file input click
@@ -374,70 +763,73 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (files && files.length > 0) {
-            // console.log("Selected file(s):", files);
-
-            // Example: upload the file to server
-            const formData = new FormData();
-            formData.append("file", files[0]);
-
-            // axios.post("/upload", formData).then(...);
+            setAttachmentFileTrigger(true);
+            const newFiles = Array.from(files)
+            setAttachments((prev) => [...prev, ...newFiles])
         }
-    };
+    }
 
     useEffect(() => {
-        // setMessages(initialMessages);
         setMessages(
             [...initialMessages]
-                .reverse() // reverse groups (by date)
+                .reverse()
                 .map((group: any) => ({
                     ...group,
-                    messages: [...group.messages].reverse(), // reverse messages inside
+                    messages: [...group.messages].reverse(),
                 }))
         );
+    }, [initialMessages])
 
-    }, [initialMessages]);
+    // Listen for template selection and auto-send
+    useEffect(() => {
+        if (selectedWhatsAppTemplate && openStartWithTemplate === false && templateSend) {
+            // Template was prepared, now send it
+            handleTemplateSend();
+        }
+    }, [selectedWhatsAppTemplate]);
+
+    useEffect(() => {
+        const checkWhatsAppStatus = async () => {
+            try {
+                const response = await getWhatsAppStatus()
+                if (response.connected) {
+                    setWhatsAppStatus(true)
+                } else {
+                    setWhatsAppStatus(false)
+                }
+            } catch (error) {
+                console.error('Error checking WhatsApp status:', error);
+            }
+        }
+        checkWhatsAppStatus()
+    }, []);
+
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                {/* <div className="flex items-center gap-2">
-                    <img
-                        src="/images/clientdetail/clientprofile.jpg"
-                        className="w-8 h-8 rounded-full"
-                        alt="profile"
-                    />
-                    <span className="text-sm font-medium">Jerry Helfer</span>
-                </div> */}
                 <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-white text-sm">
-                        U
-                    </div>
-                    <span className="text-sm font-medium">{isWhatsApp ? '8105231859' : '9019095749'}</span>
+                    <Avatar className="w-8 h-8">
+                        <AvatarImage src={contactData?.profile} />
+                        <AvatarFallback>{contactData?.first_name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium">{contactData?.first_name}</span>
                 </div>
 
-                <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap">
+                <div className="flex items-center gap-6 text-sm text-gray-500 flex-wrap lg:justify-end">
                     {/* From */}
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
-                                {/* {fromNumber ? ( */}
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
-                                    {/* <span className="font-medium text-gray-800">{fromNumber.split("+")[1]}</span> */}
                                     <span className="font-medium text-gray-800">{isWhatsApp ? '14155238886' : '12183046617'}</span>
                                 </div>
-                                {/* // ) : ( */}
-                                {/* // <> */}
-                                {/* // <span>From</span> */}
-                                {/* // <ChevronDown className="w-4 h-4" /> */}
-                                {/* // </> */}
-                                {/* )} */}
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
                             {(isWhatsApp ? WHATSAPPfromNumbersArray : SMSfromNumbersArray).map((num) => (
                                 <span
                                     key={num}
-                                    // onClick={() => { setFromNumber(num); setFromPopOverOpen(false) }}
                                     onClick={() => { setFromPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
@@ -451,26 +843,16 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                     <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
-                                {/* {toNumber ? ( */}
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
-                                    {/* <span className="font-medium text-gray-800">{toNumber.split("+")[1].slice(2)}</span> */}
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? '8105231859' : '9019095749'}</span>
+                                    <span className="font-medium text-gray-800">{contactData?.phone_no.replace(/\D/g, "")}</span>
                                 </div>
-
-                                {/* // ) : ( */}
-                                {/* //     <> */}
-                                {/* //         <span>To</span> */}
-                                {/* //         <ChevronDown className="w-4 h-4" /> */}
-                                {/* //     </> */}
-                                {/* // )} */}
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {(isWhatsApp ? WHATSAPPtoNumbersArray : SMStoNumbersArray).map((num) => (
+                            {([contactData?.phone_no.replace(/\D/g, "")]).map((num) => (
                                 <span
                                     key={num}
-                                    // onClick={() => { setToNumber(num); setToPopOverOpen(false) }}
                                     onClick={() => { setToPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
@@ -482,194 +864,147 @@ function ChatSection({ isWhatsApp, initialMessages, contactId }: ChatSectionProp
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-hidden p-3 space-y-4 bg-white">
-                {/* <div className="flex justify-center text-xs text-gray-400">08/02/2025</div> */}
-
-                {/* <div className="flex justify-center text-xs text-gray-400">Today</div>
-                {messages.length === 0 && initialMessages.length > 0 ? <LoaderComp /> : messages.map((msg) => {
-                    const isMe = msg.sender === 'me';
-                    return (
-                        <div
-                            key={msg.id}
-                            className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}
-                        >
-                            {!isMe && (
-                                <img
-                                    src={msg.avatar}
-                                    className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
-                                    alt={msg.name}
-                                />
-                            )}
-                            <div className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'}`}>
-                                {!isMe && (
-                                    <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
-                                        {msg.name}
-                                    </div>
-                                )}
-                                <div
-                                    className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
-                                        ? isWhatsApp
-                                            ? 'bg-[#25D366] text-white'
-                                            : 'bg-[#007AFF] text-white'
-                                        : 'bg-[#F1F1F1] text-gray-900'
-                                        }`}
-                                >
-                                    <div>{msg.text}</div>
-                                    <div
-                                        className={`text-[10px] mt-1 flex items-center ${isMe
-                                            ? 'justify-end text-white opacity-70'
-                                            : 'justify-start text-gray-400'
-                                            }`}
-                                    >
-                                        <span>{msg.time}</span>
-                                        {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })} */}
-                <MessagesList messages={messages} initialMessages={initialMessages} isWhatsApp={isWhatsApp} />
-                {/* {messages.map((msg) => {
-                    const isMe = msg.sender === 'me';
-                    return (
-                        <div
-                            key={msg.id}
-                            className={`flex ${isMe ? 'justify-end' : 'justify-start'} items-start`}
-                        >
-                            {!isMe && (
-                                <img
-                                    src={msg.avatar}
-                                    className="w-8 h-8 rounded-full mr-2 flex-shrink-0"
-                                    alt={msg.name}
-                                />
-                            )}
-                            <div className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'}`}>
-                                {!isMe && (
-                                    <div className="text-xs text-gray-500 mb-1 ml-1 break-words">
-                                        {msg.name}
-                                    </div>
-                                )}
-                                <div
-                                    className={`inline-block text-sm rounded-2xl px-4 py-2 break-words ${isMe
-                                        ? isWhatsApp
-                                            ? 'bg-[#25D366] text-white'
-                                            : 'bg-[#007AFF] text-white'
-                                        : 'bg-[#F1F1F1] text-gray-900'
-                                        }`}
-                                >
-                                    <div>{msg.text}</div>
-                                    <div
-                                        className={`text-[10px] mt-1 flex items-center ${isMe
-                                            ? 'justify-end text-white opacity-70'
-                                            : 'justify-start text-gray-400'
-                                            }`}
-                                    >
-                                        <span>{msg.time}</span>
-                                        {isMe && <CheckCheck className="w-3 h-3 ml-1" />}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })} */}
-            </div>
-            {/* <div className="sticky bottom-0 left-0 right-0 top-0 bg-gray-200 border-t border-gray-200 h-[calc(100%-1px)] z-10">
-                <MediaPreview />
-            </div> */}
-
-            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                    <PopoverTrigger asChild>
-                        <div data-popover-trigger>
-                            <Button variant="ghost" size="icon">
-                                <Smile className="w-5 h-5" />
-                            </Button>
-                        </div>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-64">
-                        <div className="grid grid-cols-5 gap-2 p-2">
-                            {emojis.map(emoji => (
-                                <button
-                                    key={emoji}
-                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
-                                    onClick={() => {
-                                        handleEmojiClick(emoji);
-                                        setShowEmojiPicker(false);
-                                    }}
-                                >
-                                    {emoji}
-                                </button>
-                            ))}
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                <input
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                    placeholder="Start typing..."
+            <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`}>
+                <MessagesList
+                    messages={messages}
+                    isWhatsApp={isWhatsApp}
+                    MessageStatusIcon={MessageStatusIcon}
                 />
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <img
-                            src="/images/ClientInfoIcons/linkIcon1.svg"
-                            alt="linkIcon"
-                            className="w-4 h-4 cursor-pointer"
-                        />
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" side="top" align="end">
-                        <div className="flex flex-col gap-2">
-                            {/* Upload from Device */}
-                            <div
-                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                onClick={handleDeviceUploadClick}
-                            >
-                                <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                <span className="text-xs font-semibold">Upload from Device</span>
-                            </div>
-
-                            {/* Hidden File Input */}
-                            <input
-                                type="file"
-                                ref={fileInputFromDeviceRef}
-                                className="hidden"
-                                onChange={handleFileChange}
-                            />
-
-                            {/* Upload from Media Storage */}
-                            <div
-                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                onClick={() => {
-                                    // console.log("Open media storage picker");
-                                }}
-                            >
-                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
-                                <span className="text-xs font-semibold">Upload from Media Storage</span>
-                            </div>
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                {/* <img src="/images/ClientInfoIcons/AtIcon.svg" alt="AtIcon" className="w-4 h-4" /> */}
-                <button onClick={handleSend} disabled={input === ''}>
-                    {loading ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        </>
-                    ) : (
-                        <>
-                            {input.trim() === '' ? (
-                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
-                            ) : (
-                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
-                            )}
-                        </>
-                    )}
-                </button>
             </div>
-        </>
 
+            {attachmentFileTrigger ? (
+                <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
+            ) :
+                <>
+                    {/* {!isWhatsApp || (true && isWhatsApp && contactData.dnd_whatsapp !== 1) ? ( */}
+                    {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData.dnd_whatsapp !== 1) ? (
+                        contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
+                            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                                    <PopoverTrigger asChild>
+                                        <div data-popover-trigger>
+                                            <Button variant="ghost" size="icon">
+                                                <Smile className="w-5 h-5" />
+                                            </Button>
+                                        </div>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
+                                        <div className="grid grid-cols-5 gap-2 p-2">
+                                            {emojis.map(emoji => (
+                                                <Button
+                                                    key={emoji}
+                                                    className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                                    variant="ghost"
+                                                    onClick={() => {
+                                                        handleEmojiClick(emoji);
+                                                        setShowEmojiPicker(false);
+                                                    }}
+                                                >
+                                                    {emoji}
+                                                </Button>
+                                            ))}
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+
+                                <input
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSend(contactData?.phone_no.replace(/\D/g, ""))}
+                                    className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                    placeholder="Start typing..."
+                                />
+
+                                {isWhatsApp && <Popover>
+                                    <PopoverTrigger asChild>
+                                        <img
+                                            src="/images/ClientInfoIcons/linkIcon1.svg"
+                                            alt="linkIcon"
+                                            className="w-4 h-4 cursor-pointer"
+                                        />
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" side="top" align="end">
+                                        <div className="flex flex-col gap-2">
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                onClick={handleDeviceUploadClick}
+                                            >
+                                                <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                                <span className="text-xs font-semibold">Upload from Device</span>
+                                            </div>
+
+                                            <input
+                                                type="file"
+                                                ref={fileInputFromDeviceRef}
+                                                className="hidden"
+                                                onChange={handleFileChange}
+                                                accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
+                                            />
+
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                onClick={() => {
+                                                    console.log("Open media storage picker");
+                                                }}
+                                            >
+                                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
+                                                <span className="text-xs font-semibold">Upload from Media Storage</span>
+                                            </div>
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>}
+
+                                <button onClick={() => handleSend("+" + contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
+                                    {loading ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <>
+                                            {input.trim() === '' ? (
+                                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                            ) : (
+                                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                            )}
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        )
+                    ) : (
+                        contactData.dnd_whatsapp === 1 ? (
+                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                    >
+                                        Connect WhatsApp
+                                    </Button>
+                                </div>
+                            ))
+                    }
+                </>
+            }
+
+            <StartWithTemplateModal
+                open={openStartWithTemplateModal}
+                setOpen={setOpenStartWithTemplateModal}
+                setOpenTemplateEdit={setOpenStartWithTemplate}
+                setTemplateList={setTemplateList}
+                templateList={templateList}
+            />
+            <WhatsAppTemplatePopup
+                open={openStartWithTemplate}
+                setOpen={setOpenStartWithTemplate}
+                setTemplateSend={setTemplateSend}
+            />
+        </>
     );
 }
 
@@ -691,6 +1026,8 @@ type EmailHistoryProps = {
     activeTab?: string
     showCreationModel?: boolean;
     setOpenConfirmDelete: any
+    searchValues: any
+    toEmail: any
 }
 
 function groupEmailsByMonth(data: any) {
@@ -708,13 +1045,20 @@ function groupEmailsByMonth(data: any) {
             author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
             avatar:
                 email.contact?.profile ||
-                "/images/ClientInfoIcons/avatarTest.svg",
+                "",
             subject: email.subject,
-            content: email.body && email.body.length > 100 ? email.body.slice(0, 100) + "..." : email.body,
+            content: email.body,
             date: email.formatted_sent_at,
             tagCount: email.attachments?.length || undefined,
             isStarred: email.is_favorite || false,
-            isImportant: email.is_important || false, // if you have this field
+            isImportant: email.is_important || false,
+            emails: {
+                to: email.to_email,
+                cc: email.cc,
+                bcc: email.bcc
+            },
+            email: email?.contact?.email,
+            contactId: email?.contact?.id
         };
 
         // Add into the correct month-year group
@@ -727,15 +1071,224 @@ function groupEmailsByMonth(data: any) {
     }, {});
 }
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete }: EmailHistoryProps) {
+const handlePrint = (printContent: any) => {
+    if (!printContent) return;
+
+    const printWindow = window.open("", "_blank", "width=800,height=600");
+    if (printWindow) {
+        printWindow.document.write(`
+  <html>
+    <head>
+      <title>Print</title>
+      <style>
+        /* You can add Tailwind classes or custom styles here */
+        body { font-family: sans-serif; padding: 20px; }
+      </style>
+    </head>
+    <body>
+      ${printContent.innerHTML}
+    </body>
+  </html>
+`);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+}
+
+
+function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) => void }) {
+    const [expanded, setExpanded] = useState(false);
+    const emailCardRef = useRef<HTMLDivElement>(null);
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const handleEmailStar = async (id: any, isStarred: number) => {
+        try {
+            await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success(`Email marked as ${isStarred === 1 ? 'favorite' : 'normal'}.`, { duration: 3000 })
+        } catch (error) {
+            toast.error('Failed to star email!', { duration: 3000 })
+        }
+    }
+
+    return (
+        <div
+            key={email.id}
+            className="flex flex-col gap-2 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white cursor-pointer"
+            onClick={() => setExpanded((prev) => !prev)}
+        >
+            {/* Top Section */}
+            <div className="flex flex-row gap-2 items-start justify-between p-4 w-full">
+                <div className="flex flex-col gap-1 w-full">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                            <Avatar className='w-6 h-6'>
+                                <AvatarImage src={email.avatar} />
+                                {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                                <AvatarFallback className={`font-bold text-xs`}>
+                                    {email.author?.charAt(0)}
+                                </AvatarFallback>
+                            </Avatar>
+                            <span className="truncate">{email.author}</span>
+
+                            {email.isStarred ? (
+                                <img
+                                    src="/images/ClientInfoIcons/fullstar.svg"
+                                    alt="Important"
+                                    className="w-4 h-4"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEmailStar(email.id, 0);
+                                    }}
+                                />
+                            ) : (<img
+                                src="/images/ClientInfoIcons/emptystar.svg"
+                                alt="Starred"
+                                className="w-4 h-4"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEmailStar(email.id, 1);
+                                }}
+                            />)}
+                            {email.tagCount && (
+                                <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                                    <img
+                                        src="/images/ClientInfoIcons/linkicon.svg"
+                                        alt="Linked Tags"
+                                        className="w-3 h-3"
+                                    />
+                                    {email.tagCount.toString().padStart(2, "0")}
+                                </span>
+                            )}
+                        </div>
+
+                        <span className="text-xs text-[#535862]">{email.date}</span>
+                    </div>
+                    {!expanded && (
+                        <>
+                            <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
+                                {email.subject}
+                            </p>
+                            <p
+                                className={`text-sm text-gray-600 ${expanded ? "" : "line-clamp-2 sm:line-clamp-none"
+                                    }`}
+                            >
+                                {email.content && email.content.length > 100 ? email.content.slice(0, 100) + "..." : email.content}
+                            </p>
+
+                        </>
+                    )}
+                </div>
+
+                <button
+                    className="text-gray-400 hover:text-red-500"
+                    onClick={(e) => {
+                        e.stopPropagation(); // prevent expand toggle
+                        onDelete?.(email.id);
+                    }}
+                >
+                    <Trash2 className="w-4 h-4" />
+                </button>
+            </div>
+
+            {expanded && (
+                <div
+                    className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
+                    onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3 my-5">
+                            <span className="text-lg">{email.subject}</span>
+                            <img src={ShiftRightIcon} alt="" className="w-4 h-4" />
+                        </div>
+                        <img src={PrinterIcon} alt="" className="w-6 h-6" onClick={(e) => {
+                            e.stopPropagation();
+                            handlePrint(emailCardRef.current);
+                        }} />
+                    </div>
+
+                    <div className="flex gap-2">
+                        {/* <img
+                            src={email.avatar}
+                            alt={email.author || "Avatar"}
+                            className="w-8 h-8 rounded-full"
+                        /> */}
+                        <Avatar className='w-6 h-6'>
+                            <AvatarImage src={email.avatar} />
+                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                            <AvatarFallback className={`font-bold text-xs`}>
+                                {email.author?.charAt(0)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col" ref={emailCardRef}>
+                            <div>
+                                <span className="font-extrabold">{email.author}</span>
+                                <span className="text-gray-500 font-semibold"> &lt;{email.email}&gt;</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <span className="text-gray-500 font-semibold">to me</span>
+
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            className="p-0 bg-transparent border-none cursor-pointer"
+                                            onClick={(e) => e.stopPropagation()} // ✅ avoid bubbling
+                                        >
+                                            <img src={DownArrow} alt="" className="w-3 h-3 mt-1" />
+                                        </button>
+                                    </PopoverTrigger>
+
+                                    <PopoverContent
+                                        className="w-auto"
+                                        onClick={(e) => e.stopPropagation()} // ✅ prevent closing parent on click inside
+                                        align="start"
+                                    >
+                                        <span className="text-gray-500 font-semibold flex flex-col">
+                                            <div className="flex items-center gap-2">
+                                                to: <span className="text-black font-normal">{email?.emails?.to}</span>
+                                            </div>
+
+                                            {email.emails?.cc && (
+                                                <div className="flex items-center gap-2">
+                                                    cc: <span className="text-black font-normal">{email?.emails?.cc}</span>
+                                                </div>
+                                            )}
+                                            {email.emails?.bcc && (
+                                                <div className="flex items-center gap-2">
+                                                    bcc: <span className="text-black font-normal">{email?.emails?.bcc}</span>
+                                                </div>
+                                            )}
+                                        </span>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                            <p className="my-5">
+                                {email.content}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* <p className="my-5">
+                        {email.content}
+                    </p> */}
+                </div>
+            )}
+
+        </div>
+    );
+}
+
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, toEmail }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0);
-
     if (isEmpty) {
         return (
             <div>
-                {showCreationModel && <CreationModel mode={activeTab} />}
+                {showCreationModel && <CreationModel mode={activeTab} profileData={{ toEmail }} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
                     No email history available.
                 </div>
@@ -745,76 +1298,49 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} />}
-            {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
+            {showCreationModel && <CreationModel mode={activeTab} profileData={{ toEmail }} />}
+            {/* {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
                 <div key={month} className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
                     {emails.map((email: any) => (
-                        <div key={email.id} className="flex flex-row gap-2 items-start justify-between p-4 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white"                        >
-                            <div className="flex flex-col gap-1 w-full">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                                        <img
-                                            src={email.avatar}
-                                            alt={email.author || "Avatar"}
-                                            width={24}
-                                            height={24}
-                                            className="rounded-full shrink-0"
-                                        />
-                                        <span className="truncate">{email.author}</span>
-
-                                        {email.isStarred && (
-                                            <img
-                                                src="/images/ClientInfoIcons/emptystar.svg"
-                                                alt="Starred"
-                                                className="w-4 h-4"
-                                            />
-                                        )}
-                                        {email.isImportant && (
-                                            <img
-                                                src="/images/ClientInfoIcons/fullstar.svg"
-                                                alt="Important"
-                                                className="w-4 h-4"
-                                            />
-                                        )}
-                                        {email.tagCount && (
-                                            <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                                <img
-                                                    src="/images/ClientInfoIcons/linkicon.svg"
-                                                    alt="Linked Tags"
-                                                    className="w-3 h-3"
-                                                />
-                                                {email.tagCount.toString().padStart(2, "0")}
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    <span className="text-xs text-[#535862]">
-                                        {email.date}
-                                    </span>
-                                </div>
-
-                                <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
-                                    {email.subject}
-                                </p>
-                                <p className="text-sm text-gray-600 line-clamp-2 sm:line-clamp-none">
-                                    {email.content}
-                                </p>
-                            </div>
-                            <button
-                                className="text-gray-400 hover:text-red-500"
-                                onClick={() => {
-                                    setOpenConfirmDelete(true);
-                                    onDelete?.(email.id)
-                                }
-                                }
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        </div>
+                        <EmailCard
+                            key={email.id}
+                            email={email}
+                            onDelete={() => {
+                                setOpenConfirmDelete(true);
+                                onDelete?.(email.id);
+                            }}
+                        />
                     ))}
                 </div>
-            ))}
+            ))} */}
+            {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
+                // Filter emails for this month
+                const filteredEmails = emails.filter((email: any) =>
+                    email.subject?.toLowerCase().includes(searchValues.email.toLowerCase()) ||
+                    email.body?.toLowerCase().includes(searchValues.email.toLowerCase())
+                );
+
+                // Skip rendering if no emails match
+                if (filteredEmails.length === 0) return <div className="text-muted-foreground text-sm font-semibold text-center w-full">No emails found</div>;
+
+                return (
+                    <div key={month} className="space-y-3">
+                        <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                        {filteredEmails.map((email: any) => (
+                            <EmailCard
+                                key={email.id}
+                                email={email}
+                                onDelete={() => {
+                                    setOpenConfirmDelete(true);
+                                    onDelete?.(email.id);
+                                }}
+                            />
+                        ))}
+                    </div>
+                );
+            })}
+
         </div>
     );
 }
@@ -847,7 +1373,7 @@ function transformNotes(rawData: any[]) {
         const note = {
             id: String(item.id),
             author: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-            avatar: item.contact?.profile || "/images/ClientInfoIcons/avatarTest.svg",
+            avatar: item.contact?.profile || "",
             content: item.note,
             date: formattedDate,
         };
@@ -895,11 +1421,12 @@ function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
                                     )}
                                 </button>
                             )}
-                            <img
-                                src={avatar}
-                                alt={author || "Author"}
-                                className="w-6 h-6 rounded-full shrink-0"
-                            />
+                            <Avatar className='w-6 h-6'>
+                                <AvatarImage src={avatar} />
+                                <AvatarFallback className={`font-bold text-xs`}>
+                                    {author?.charAt(0)}
+                                </AvatarFallback>
+                            </Avatar>
                             <p className="font-semibold text-sm text-black truncate">{author}</p>
                         </div>
 
@@ -928,6 +1455,7 @@ type TaskCardProps = {
     date: string
     status: "Overdue" | "Completed" | "Upcoming"
     onDelete?: () => void
+    avatar: string
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -964,7 +1492,7 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
+function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps) {
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
         Completed: "bg-green-100 text-green-600",
@@ -980,11 +1508,12 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
                             <div className="flex items-center gap-2">
-                                <img
-                                    src="/images/ClientInfoIcons/avatarTest.svg"
-                                    alt="avatar"
-                                    className="rounded-full w-5 h-5"
-                                />
+                                <Avatar className='w-6 h-6'>
+                                    <AvatarImage src={avatar} />
+                                    <AvatarFallback className={`font-bold text-xs`}>
+                                        {user?.charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
@@ -994,7 +1523,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span>Start Date:</span>
+                                <span className="font-semibold">Start Date:</span>
                                 <span className="text-black font-medium">{date}</span>
                             </div>
                         </div>
@@ -1007,12 +1536,13 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                             </span>
 
                             <div className="items-center gap-2 hidden sm:invisible sm:flex">
-                                <img
-                                    src="/images/ClientInfoIcons/avatarTest.svg"
-                                    alt="avatar"
-                                    className="rounded-full w-5 h-5"
-                                />
-                                <p className="text-sm text-[#535862]">{user}</p>
+                                <Avatar className='w-6 h-6'>
+                                    <AvatarImage src={avatar} />
+                                    <AvatarFallback className={`font-bold text-xs`}>
+                                        {user?.charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
@@ -1021,7 +1551,7 @@ function TaskCard({ title, user, date, status, onDelete }: TaskCardProps) {
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
-                                <span>Due Date:</span>
+                                <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date}</span>
                             </div>
                         </div>
@@ -1123,9 +1653,60 @@ type IconConfig = {
     type: "image" | "component";
 }
 
+function ClientAdditionalInfoSkeleton() {
+    return (
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+            <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
+
+                {/* Tabs Header Skeleton */}
+                <TabsList className="grid grid-cols-12 gap-2 w-full bg-white border">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <TabsTrigger
+                            key={i}
+                            value={`tab-${i}`}
+                            className="col-span-2 rounded-md p-2"
+                        >
+                            <Skeleton className="h-4 w-12" />
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+
+                {/* Header Controls Skeleton */}
+                <div className="flex flex-wrap items-center gap-3 justify-between">
+                    <div className="flex gap-2">
+                        <Skeleton className="h-6 w-24" />
+                        <Skeleton className="h-6 w-16" />
+                        <Skeleton className="h-6 w-20" />
+                    </div>
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-20" />
+                        <Skeleton className="h-8 w-20" />
+                    </div>
+                </div>
+
+                {/* Content Area Skeleton */}
+                <div className="overflow-y-auto flex-1 space-y-4">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="border rounded-lg p-4 space-y-2 shadow-sm"
+                        >
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-3 w-2/3" />
+                            <Skeleton className="h-3 w-1/2" />
+                        </div>
+                    ))}
+                </div>
+            </Tabs>
+        </div>
+    );
+}
+
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
+    const [loading, setLoading] = useState(true)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const setChatsLoading = useContactStore((state) => state.setChatsLoading)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
     const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
@@ -1134,6 +1715,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [contactDataById, setContactDataById] = useState<any>([])
     const [emailLogsData, setEmailLogsData] = useState([])
     const [messageLogsData, setMessageLogsData] = useState<any[]>([])
+    const [canSendCustomMessage, setCanSendCustomMessage] = useState<any>(false)
     const [notesData, setNotesData] = useState<any[]>([])
     const [taskData, setTaskData] = useState<any[]>([])
     const [documentsData, setDocumentsData] = useState<any[]>([])
@@ -1148,6 +1730,34 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openDialPopover, setOpenDialPopover] = useState(false);
+    const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
+    const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
+    const { identifier } = useParams({ strict: false })
+    // const [initiatedCallId, setInitiatedCallId] = useState(0)
+    const [searchValues, setSearchValues] = useState<any>({
+        call: "",
+        chat: "",
+        email: "",
+        notes: "",
+        task: "",
+        document: "",
+    })
+    const [twilioConfig, setTwilioConfig] = useState({
+        TWILIO_SID: "",
+        TWILIO_TOKEN: "",
+        TWILIO_FROM: "",
+        TWILIO_API_KEY: "",
+        TWILIO_API_SECRET: "",
+        TWILIO_APP_SID: "",
+    })
+
+    const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
+    const handleSearchChange = (value: string) => {
+        setSearchValues((prev: any) => ({
+            ...prev,
+            [activeTab]: value,
+        }))
+    }
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -1162,8 +1772,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
             text: "Dial Now",
-            icon: "/images/ClientInfoIcons/Callplus.svg",
-            type: "image",
+            icon: <Phone className="w-5 h-5" />,
+            type: "component",
         },
         chat: {
             text: "Start Chat",
@@ -1194,7 +1804,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const rightButton = rightButtonConfig[activeTab];
 
     const tabs: { value: TabKey; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
-        { value: "call", label: "Call", icon: <PhoneIcon className="w-5 h-5" /> },
+        { value: "call", label: "Call", icon: <Phone className="w-5 h-5" /> },
         { value: "chat", label: "Text", icon: <MessageSquareMore className="w-5 h-5" /> },
         { value: "email", label: "Email", icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: "Notes", icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
@@ -1209,6 +1819,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             setCallLogsData(data)
         } catch (error) {
 
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -1222,13 +1834,24 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
     }
 
-    const fetchMessagesLogs = async (type?: any) => {
+    const fetchMessagesLogs = async (type?: any, setChatLoading?: any) => {
         try {
             const response = await getMessagesLogs(contactId, type)
             const data = formateMessageLog(response)
             setMessageLogsData(data)
         } catch (error) {
+            console.log(error)
+        } finally {
+            setChatLoading(false)
+        }
+    }
 
+    const verifyCanSendCustomMessage = async (contactId: number) => {
+        try {
+            const response = await checkCanSendCustomMessage(contactId)
+            setCanSendCustomMessage(response)
+        } catch (error) {
+            console.error('Error fetching contact:', error);
         }
     }
 
@@ -1261,48 +1884,92 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
-    };
+    }
 
-    const handleMakeCall = async (toNumber: string,) => {
-        const request = {
-            contact_id: contactId,
-            to_number: toNumber,
-            record_call: true,
-            twiml_url: null
-        }
+    const fetchTwilioDetails = async () => {
         try {
-            await makeCall(request);
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            toast.success('Call started successfully!', { duration: 3000 })
+            const twilioDetails = await getTwilioDetails()
+            if (twilioDetails !== null) {
+                const data = JSON.parse(twilioDetails.value)
+                setTwilioConfig(data)
+            }
         } catch (error) {
-            toast.error('Failed to start call!', { duration: 3000 })
+            console.error('Error fetching Twilio details:', error)
         }
-    };
+    }
+
+    const refreshData = () => {
+        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    }
 
     useEffect(() => {
-        fetchEmailLogs()
-        if (showTextChat) {
-            fetchMessagesLogs("SMS")
-        } else {
-            fetchMessagesLogs("WHATSAPP")
+        setLoading(true)
+        try {
+            fetchEmailLogs()
+            if (showTextChat) {
+                setChatsLoading(true)
+                fetchMessagesLogs("SMS", setChatsLoading)
+            } else {
+                setChatsLoading(true)
+                fetchMessagesLogs("WHATSAPP", setChatsLoading)
+                verifyCanSendCustomMessage(contactId)
+            }
+            fetchAllNotes()
+            fetchAllTasks()
+            fetchContactById()
+            fetchCallLogs()
+            fetchTwilioDetails()
+        } catch (error) {
+
         }
-        fetchAllNotes()
-        fetchAllTasks()
-        fetchContactById()
-        fetchCallLogs()
     }, [])
     useMemo(() => {
-        fetchEmailLogs()
-        if (showTextChat) {
-            fetchMessagesLogs("SMS")
-        } else {
-            fetchMessagesLogs("WHATSAPP")
+        try {
+            fetchEmailLogs()
+            if (showTextChat) {
+                fetchMessagesLogs("SMS", setChatsLoading)
+                setChatsLoading(true)
+            } else {
+                fetchMessagesLogs("WHATSAPP", setChatsLoading)
+                setChatsLoading(true)
+                verifyCanSendCustomMessage(contactId)
+            }
+            fetchAllNotes()
+            fetchAllTasks()
+            fetchContactById()
+            fetchCallLogs()
+        } catch (error) {
+
         }
-        fetchAllNotes()
-        fetchAllTasks()
-        fetchContactById()
-        fetchCallLogs()
     }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
+
+    // useEffect(() => {
+    //     let intervalId: NodeJS.Timeout | null = null;
+
+    //     const startPolling = () => {
+    //         intervalId = setInterval(() => {
+    //             if (showTextChat) {
+    //                 setChatsLoading(true);
+    //                 fetchMessagesLogs("SMS", setChatsLoading);
+    //             } else {
+    //                 setChatsLoading(true);
+    //                 fetchMessagesLogs("WHATSAPP", setChatsLoading);
+    //                 verifyCanSendCustomMessage(contactId);
+    //             }
+    //         }, 3000); // every 3 sec
+    //     };
+
+    //     startPolling();
+
+    //     return () => {
+    //         if (intervalId) clearInterval(intervalId); // cleanup when unmounted
+    //     };
+    // }, [showTextChat, contactId]);
+
+    if (loading) {
+        return <ClientAdditionalInfoSkeleton />
+    }
+
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
@@ -1314,17 +1981,17 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-7 data-[state=active]:grid-cols-8 gap-2 w-full">
-                    {tabs.map(({ value, label, icon, isImage }) => (
+                <TabsList className="grid grid-cols-12 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                    {tabs.map(({ value, label, /*icon, isImage*/ }) => (
                         <TabsTrigger
                             key={value}
                             value={value}
                             className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
-                 data-[state=active]:bg-[#64748B] data-[state=active]:text-white 
-                 data-[state=active]:border-2 data-[state=active]:border-[#cbd5e1] 
-                 rounded-md p-2 transition-all data-[state=active]:col-span-2"
+                 data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white 
+                 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
+                 rounded-md p-2 transition-all data-[state=active]:col-span-2 border-1 border-gray-300 col-span-2"
                         >
-                            {isImage ? (
+                            {/* {isImage ? (
                                 <img
                                     src={icon as string}
                                     alt={`${label}Icon`}
@@ -1335,10 +2002,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             ) : (
                                 icon
-                            )}
+                            )} */}
 
                             {/* Show label only on lg screens and only if active */}
-                            <span className="hidden lg:group-data-[state=active]:inline">{label}</span>
+                            <span className="text-xs">{label}</span>
                         </TabsTrigger>
                     ))}
                 </TabsList>
@@ -1347,14 +2014,29 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     {activeTab === "chat" ? (
                         <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
                     ) : (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
-                        >
-                            <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
-                            <span className="hidden sm:inline">Filters</span>
-                        </Button>
+                        <div className="flex items-center justify-between w-full mb-[-60px]">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
+                            >
+                                <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
+                                <span className="hidden sm:inline">Filters</span>
+                            </Button>
+                            <div className="relative">
+                                <Input
+                                    type="text"
+                                    className="w-full placeholder:p-0 pl-[30px] "
+                                    placeholder="Search"
+                                    value={searchValues[activeTab] || ""}
+                                    onChange={(e) => handleSearchChange(e.target.value)}
+                                />
+                                {(!searchValues[activeTab] || searchValues[activeTab].length === 0) && (
+                                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                )}
+                            </div>
+
+                        </div>
                     )}
 
                     {activeTab === "chat" ? (
@@ -1362,8 +2044,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <Button
                                 size="sm"
                                 className={`flex items-center gap-2 ${showTextChat
-                                    ? "bg-indigo-500 text-white"
-                                    : "bg-gray-200 text-gray-700"
+                                    ? "bg-[var(--crm-btn-color)] text-white"
+                                    : "bg-[#D3D6FB] text-gray-700"
                                     }`}
                                 onClick={handleSelectText}
                             >
@@ -1373,8 +2055,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <Button
                                 size="sm"
                                 className={`flex items-center gap-2 ${showWhatsAppChat
-                                    ? "bg-indigo-500 text-white"
-                                    : "bg-gray-200 text-gray-700"
+                                    ? "bg-[var(--crm-btn-color)] text-white"
+                                    : "bg-[#D3D6FB] text-gray-700"
                                     }`}
                                 onClick={handleSelectWhatsApp}
                             >
@@ -1385,13 +2067,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         rightButton.text !== 'Dial Now' ? (
-                            !showCreationModel ? <Button className="bg-[#5d5bd4] text-white flex items-center gap-2" onClick={() => {
+                            !showCreationModel ? <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]" onClick={() => {
                                 if (rightButton.text === 'Dial Now') {
                                     setOpenDialPopover(true)
                                 } else {
                                     setShowCreationModel(true)
                                 }
-                            }}>
+                            }}
+                                disabled={(activeTab === 'call' && contactDataById.dnd_call) || (activeTab === 'email' && contactDataById.dnd_mail) || contactDataById.dnd_all}
+                            >
                                 {rightButton.type === "image" ? (
                                     <img
                                         src={rightButton.icon as string}
@@ -1401,49 +2085,63 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 ) : (
                                     rightButton.icon
                                 )}
-                                {rightButton.text}
+                                {(activeTab === 'call' && contactDataById.dnd_call) || (activeTab === 'email' && contactDataById.dnd_mail) || contactDataById.dnd_all ? 'DND' : rightButton.text}
                             </Button> : (
                                 <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                    Discard
+                                    <img src={clearSvg} alt="" /> Discard
                                 </Button>
                             )
                         ) : (
-                            <Popover open={openDialPopover} onOpenChange={setOpenDialPopover}>
-                                <PopoverTrigger asChild>
-                                    <Button className="bg-[#5d5bd4] text-white flex items-center gap-2">
-                                        {rightButton.type === "image" ? (
-                                            <img
-                                                src={rightButton.icon as string}
-                                                alt={rightButton.text}
-                                                className="w-4 h-4 invert brightness-0 contrast-200"
-                                            />
-                                        ) : (
-                                            rightButton.icon
-                                        )}
-                                        {rightButton.text}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" side="bottom" align="end">
-                                    <div className="flex flex-col gap-2">
-                                        <div
-                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                            onClick={() => handleMakeCall("91" + contactDataById.phone_no?.replace(/\D/g, ""))}
-                                        >
-                                            <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
-                                            <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
-                                        </div>
-                                        <hr className="mx-4 my-0" />
-                                        <div
-                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
-                                            onClick={() => handleMakeCall("+91" + contactDataById.office_no?.replace(/\D/g, ""))}
-                                        >
-                                            <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
-                                            <span className="text-xs font-semibold">{contactDataById.office_no}</span>
-                                        </div>
+                            <>
+                                <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
+                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
+                                        <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
+                                            {rightButton.type === "image" ? (
+                                                <img
+                                                    src={rightButton.icon as string}
+                                                    alt={rightButton.text}
+                                                    className="w-4 h-4 invert brightness-0 contrast-200"
+                                                />
+                                            ) : (
+                                                rightButton.icon
+                                            )}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" side="bottom" align="end">
+                                        <div className="flex flex-col gap-2">
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.phone_no?.replace(/\D/g, ""));
+                                                    // handleMakeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""))
+                                                    makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
+                                            </div>
+                                            <hr className="mx-4 my-0" />
+                                            <div
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                onClick={() => {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactDataById.office_no?.replace(/\D/g, ""));
+                                                    makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
+                                                }}
+                                            >
+                                                <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                                                <span className="text-xs font-semibold">{contactDataById.office_no}</span>
+                                            </div>
 
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+                                <PhoneCallPopup open={openDialPopover} setOpen={setOpenDialPopover} number={selectedCallingNumber} hangUp={hangUp} toggleMute={toggleMute} refreshData={refreshData} />
+                            </>
                         )
                     )}
                 </div>
@@ -1460,56 +2158,76 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 No call history found.
                             </div>
-                        ) : (
-                            Object.entries(callLogsData).map(([month, logs]: any) => (
+                        ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
+                            // Filter call logs for this month
+                            const filteredLogs = logs.filter((call: any) =>
+                                call.number?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
+                                call.type?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
+                                call.date?.toLowerCase().includes(searchValues.call.toLowerCase())
+                            );
+
+                            if (filteredLogs.length === 0) {
+                                return (
+                                    <div className="text-center text-sm text-gray-500 font-semibold">
+                                        No calls found.
+                                    </div>
+                                )
+                            }
+
+                            return (
                                 <div key={month} className="space-y-3">
                                     <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                                    {logs.length > 0 ? (
-                                        logs.map((call: any, idx: number) => (
-                                            <CallCard
-                                                key={idx}
-                                                number={call.number}
-                                                type={call.type}
-                                                date={call.date}
-                                                duration={call.duration}
-                                                onDelete={() => {
-                                                    setDeleteCallLogId(call.id);
-                                                    setOpenConfirmDeleteCallLog(true);
-                                                }}
-                                            />
-                                        ))
-                                    ) : (
-                                        <div className="text-center text-sm text-gray-500">
-                                            No notes for this month
-                                        </div>
+                                    {filteredLogs.length > 0 && (
+                                        filteredLogs.map((call: any, idx: number) => {
+                                            return (
+                                                <CallCard
+                                                    key={idx}
+                                                    number={call.number}
+                                                    type={call.type}
+                                                    date={call.date}
+                                                    time={call.time}
+                                                    duration={call.duration}
+                                                    recording_url={call.recording_url}
+                                                    onDelete={() => {
+                                                        setDeleteCallLogId(call.id);
+                                                        setOpenConfirmDeleteCallLog(true);
+                                                    }}
+                                                />
+                                            )
+                                        })
                                     )}
                                 </div>
-                            ))
+                            );
+                        })
                         )}
                         <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={() => { }} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
                     <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                        {showTextChat && (
-                            <ChatSection
-                                isWhatsApp={false}
-                                initialMessages={messageLogsData}
-                                contactId={contactId}
-                            />
-                        )}
-                        {showWhatsAppChat && (
+                        {/* {showTextChat && ( */}
+                        <ChatSection
+                            isWhatsApp={!showTextChat}
+                            initialMessages={messageLogsData}
+                            contactId={contactId}
+                            canSendCustomMessage={canSendCustomMessage}
+                            contactData={contactDataById}
+                        />
+                        {/* )} */}
+                        {/* {showWhatsAppChat && (
                             <ChatSection
                                 isWhatsApp={true}
                                 initialMessages={messageLogsData}
                                 contactId={contactId}
+                                canSendCustomMessage={canSendCustomMessage}
+                                contactData={contactDataById}
                             />
-                        )}
+                        )} */}
                     </div>
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} toEmail={contactDataById.email} />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
@@ -1521,27 +2239,57 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 No notes available
                             </div>
                         ) : (
-                            Object.entries(notesData).map(([month, notes]) => (
-                                <div key={month} className="space-y-3">
-                                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                                    {notes.length > 0 ? (
-                                        notes.map((note: any) => (
-                                            <NoteCard
-                                                key={note.id}
-                                                {...note}
-                                                onDelete={() => {
-                                                    setDeleteNotesId(note.id);
-                                                    setOpenConfirmDeleteNotes(true);
-                                                }}
-                                            />
-                                        ))
-                                    ) : (
-                                        <div className="text-center text-sm text-gray-500">
-                                            No notes for this month
-                                        </div>
-                                    )}
-                                </div>
-                            ))
+                            // Object.entries(notesData).map(([month, notes]) => (
+                            //     <div key={month} className="space-y-3">
+                            //         <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                            //         {notes.length > 0 ? (
+                            //             notes.map((note: any) => (
+                            //                 <NoteCard
+                            //                     key={note.id}
+                            //                     {...note}
+                            //                     onDelete={() => {
+                            //                         setDeleteNotesId(note.id);
+                            //                         setOpenConfirmDeleteNotes(true);
+                            //                     }}
+                            //                 />
+                            //             ))
+                            //         ) : (
+                            //             <div className="text-center text-sm text-gray-500">
+                            //                 No notes for this month
+                            //             </div>
+                            //         )}
+                            //     </div>
+                            // )
+                            Object.entries(notesData).map(([month, notes]: [any, any]) => {
+                                // Filter notes for this month
+                                const filteredNotes = notes.filter((note: any) =>
+                                    note.title?.toLowerCase().includes(searchValues.notes.toLowerCase()) ||
+                                    note.content?.toLowerCase().includes(searchValues.notes.toLowerCase())
+                                );
+                                if (filteredNotes.length === 0) {
+                                    return (
+                                        <div className="text-center text-sm text-gray-500 font-semibold">
+                                            No notes found
+                                        </div>)
+                                }
+                                return (
+                                    <div key={month} className="space-y-3">
+                                        <h4 className="text-sm font-medium text-gray-500">{month}</h4>
+                                        {filteredNotes.length > 0 && (
+                                            filteredNotes.map((note: any) => (
+                                                <NoteCard
+                                                    key={note.id}
+                                                    {...note}
+                                                    onDelete={() => {
+                                                        setDeleteNotesId(note.id);
+                                                        setOpenConfirmDeleteNotes(true);
+                                                    }}
+                                                />
+                                            ))
+                                        )}
+                                    </div>
+                                );
+                            })
                         )}
                     </div>
                     <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
@@ -1558,24 +2306,64 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         No tasks available
                                     </div>
-                                ) : (Object.entries(taskData).map(([monthYear, tasks]) => (
-                                    <div key={monthYear}>
-                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                        {tasks.map((task: any, idx: number) => (
-                                            <TaskCard
-                                                key={idx}
-                                                title={task.title}
-                                                user={task.user}
-                                                date={task.date}
-                                                status={task.status}
-                                                onDelete={() => {
-                                                    setDeleteTaskId(task.id);
-                                                    setOpenConfirmDeleteTask(true);
-                                                }}
-                                            />
-                                        ))}
-                                    </div>
-                                )))}
+                                ) :
+                                    // (Object.entries(taskData).map(([monthYear, tasks]) => (
+                                    //     <div key={monthYear}>
+                                    //         <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                    //         {tasks.map((task: any, idx: number) => (
+                                    //             <TaskCard
+                                    //                 key={idx}
+                                    //                 title={task.title}
+                                    //                 user={task.user}
+                                    //                 date={task.date}
+                                    //                 status={task.status}
+                                    //                 onDelete={() => {
+                                    //                     setDeleteTaskId(task.id);
+                                    //                     setOpenConfirmDeleteTask(true);
+                                    //                 }}
+                                    //                 avatar={profileData?.profileUrl}
+                                    //             />
+                                    //         ))}
+                                    //     </div>
+                                    // )))
+                                    Object.entries(taskData).map(([monthYear, tasks]: [any, any]) => {
+                                        // Filter tasks for this month
+                                        const filteredTasks = tasks.filter((task: any) =>
+                                            task.title?.toLowerCase().includes(searchValues.task.toLowerCase()) ||
+                                            task.status?.toLowerCase().includes(searchValues.task.toLowerCase()) ||
+                                            task.user?.toLowerCase().includes(searchValues.task.toLowerCase())
+                                        );
+
+                                        if (filteredTasks.length === 0) {
+                                            return (
+                                                <div className="text-center text-sm text-gray-500 font-semibold">
+                                                    No tasks found
+                                                </div>)
+                                        }
+
+                                        return (
+                                            <div key={monthYear}>
+                                                <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                                {filteredTasks.length > 0 && (
+                                                    filteredTasks.map((task: any, idx: number) => (
+                                                        <TaskCard
+                                                            key={idx}
+                                                            title={task.title}
+                                                            user={task.user}
+                                                            date={task.date}
+                                                            status={task.status}
+                                                            onDelete={() => {
+                                                                setDeleteTaskId(task.id);
+                                                                setOpenConfirmDeleteTask(true);
+                                                            }}
+                                                            avatar={profileData?.profileUrl}
+                                                        />
+                                                    ))
+                                                )}
+                                            </div>
+                                        );
+                                    })
+                                }
                             </div>
                         </div>
                     </div>
@@ -1593,21 +2381,56 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         No documents available
                                     </div>
-                                ) : (Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (
-                                    <div key={monthYear} className="space-y-3">
-                                        <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                        {documents.map((document: any, idx: number) => (
-                                            <DocumentCard
-                                                key={idx}
-                                                file={document}
-                                                onDelete={() => {
-                                                    setDeleteDocumentId(document.id);
-                                                    setOpenConfirmDeleteDocument(true);
-                                                }}
-                                            />
-                                        ))}
-                                    </div>
-                                )))}
+                                ) : (
+                                    //     Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (
+                                    //     <div key={monthYear} className="space-y-3">
+                                    //         <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                    //         {documents.map((document: any, idx: number) => (
+                                    //             <DocumentCard
+                                    //                 key={idx}
+                                    //                 file={document}
+                                    //                 onDelete={() => {
+                                    //                     setDeleteDocumentId(document.id);
+                                    //                     setOpenConfirmDeleteDocument(true);
+                                    //                 }}
+                                    //             />
+                                    //         ))}
+                                    //     </div>
+                                    // ))
+                                    Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => {
+                                        // Filter documents for this month
+                                        const filteredDocuments = documents.filter((document: any) =>
+                                            document.name?.toLowerCase().includes(searchValues.document.toLowerCase()) ||
+                                            document.type?.toLowerCase().includes(searchValues.document.toLowerCase())
+                                        );
+
+                                        if (filteredDocuments.length === 0) {
+                                            return (
+                                                <div className="text-center text-sm text-gray-500 font-semibold">
+                                                    No documents found
+                                                </div>)
+
+                                        }
+                                        return (
+                                            <div key={monthYear} className="space-y-3">
+                                                <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
+                                                {filteredDocuments.length > 0 && (
+                                                    filteredDocuments.map((document: any, idx: number) => (
+                                                        <DocumentCard
+                                                            key={idx}
+                                                            file={document}
+                                                            onDelete={() => {
+                                                                setDeleteDocumentId(document.id);
+                                                                setOpenConfirmDeleteDocument(true);
+                                                            }}
+                                                        />
+                                                    ))
+                                                )}
+                                            </div>
+                                        );
+                                    })
+
+                                )}
                             </div>
                         </div>
                     </div>

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
@@ -12,12 +12,13 @@ import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
-
+    const [bodyText, setBodyText] = useState("")
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
@@ -41,8 +42,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    setBodyText(e.currentTarget.textContent || "")
+                }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -50,7 +54,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
 
                 <TextEditorToolbar targetRef={textRef} />
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -79,7 +84,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
     const [loading, setLoading] = useState(false)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
-
+    const [bodyText, setBodyText] = useState("")
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
             toast.error('Please enter title', { duration: 3000 })
@@ -102,7 +107,6 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 toast.error("Start date cannot be earlier than current date", { duration: 3000 })
                 setLoading(false)
                 return
-
             }
         } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
             toast.error("Please select start date and due date", { duration: 3000 })
@@ -146,8 +150,11 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
                 >
@@ -157,7 +164,20 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             </div>
 
             {/* Here add the toolbar section for editing text. */}
-            <div className="flex justify-between items-center">
+            <div className="">
+                <div className="flex justify-end gap-3 mb-4">
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                    <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
+                        {loading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Adding...
+                            </>
+                        ) : (
+                            'Add Task'
+                        )}
+                    </Button>
+                </div>
                 <div className="flex items-center gap-4">
                     {/* <div className="flex items-center gap-2">
                         <img src={profileIcon} alt="" className="h-4 w-4" />
@@ -165,24 +185,34 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                     </div> */}
                     <div className="flex items-center gap-2">
                         <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
-                        <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
+                        <p className="font-semibold">{profileData.name || ''}</p>
                     </div>
                     <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
                         <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                             <PopoverTrigger asChild>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-xs text-gray-500">Start Date</p>
+                                    <p className="text-xs text-gray-500">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
                                     <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
                                 </div>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                                 <Calendar
                                     mode="single"
-                                    selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
+                                    selected={
+                                        taskReq.start_date
+                                            ? new Date(taskReq.start_date + "T00:00") // treat as local midnight
+                                            : undefined
+                                    }
                                     captionLayout="label"
                                     onSelect={(date) => {
                                         startCalendarSetOpen(false)
-                                        setTaskReq({ ...taskReq, start_date: date?.toISOString().split("T")[0] as string })
+                                        if (date) {
+                                            // format as YYYY-MM-DD using local date
+                                            const year = date.getFullYear()
+                                            const month = String(date.getMonth() + 1).padStart(2, "0")
+                                            const day = String(date.getDate()).padStart(2, "0")
+                                            setTaskReq({ ...taskReq, start_date: `${year}-${month}-${day}` })
+                                        }
                                     }}
                                 />
                             </PopoverContent>
@@ -191,33 +221,36 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                     <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
                         <PopoverTrigger asChild>
                             <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500">Due Date</p>
+                                <p className="text-xs text-gray-500">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
                                 <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
                             </div>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto overflow-hidden p-0" align="start">
                             <Calendar
                                 mode="single"
-                                selected={taskReq.due_date ? new Date(taskReq.due_date) : undefined}
+                                selected={
+                                    taskReq.due_date
+                                        ? new Date(taskReq.due_date + "T00:00")
+                                        : undefined
+                                }
                                 captionLayout="label"
                                 onSelect={(date) => {
                                     dueCalendarSetOpen(false)
-                                    setTaskReq({ ...taskReq, due_date: date?.toISOString().split("T")[0] as string })
+                                    if (date) {
+                                        // format as YYYY-MM-DD using local date
+                                        const year = date.getFullYear()
+                                        const month = String(date.getMonth() + 1).padStart(2, "0")
+                                        const day = String(date.getDate()).padStart(2, "0")
+                                        setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
+                                    }
                                 }}
                             />
+
                         </PopoverContent>
                     </Popover>
                 </div>
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
-                    {loading ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
-                        </>
-                    ) : (
-                        'Add Task'
-                    )}
-                </Button>
+                
+                
             </div>
         </div>
     )
@@ -243,7 +276,7 @@ type RequestMailPayload = {
     body: string,
     attachments: string[]
 }
-const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
+const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { contact_id: number, refreshData: () => void, opportunityId: number, profileData: any }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -258,6 +291,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
         attachments: []
     });
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [bodyText, setBodyText] = useState("")
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -349,12 +383,18 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
         }
     };
 
+    useEffect(() => {
+        if (profileData?.toEmail) {
+            setRequestEmailObj({ ...requestEmailObj, to_email: profileData.toEmail })
+        }
+    }, [profileData?.toEmail])
+
 
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
             <div className="relative">
-                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} />
+                <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled />
                 <p className="absolute top-2 right-12 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
                 <p className="absolute top-2 right-2 text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
             </div>
@@ -364,12 +404,16 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             <div>
                 <div
                     ref={textRef}
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    setBodyText(e.currentTarget.textContent || "")
+                }
                     contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[120px] max-h-[300px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                />
-                {/* </div> */}
+                >
+               
+                </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
                         <div
@@ -395,8 +439,9 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
-            <div className="flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+            <div className="flex justify-end gap-3">
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -413,12 +458,12 @@ const EmailModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
 
 const CreationModel = ({ mode, profileData, refreshData }: any) => {
 
-    const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/' })
+    const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
         <Card>
             {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
             {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
-            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} profileData={profileData} />}
         </Card>
     )
 }

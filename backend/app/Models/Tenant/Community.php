@@ -152,6 +152,11 @@ class Community extends Model implements HasMedia, AuditableContract
         return $this->belongsToMany(CommunityType::class, 'community_community_type', "community_id", "community_type_id");
     }
 
+    public function lots()
+    {
+        return $this->hasMany(Lot::class);
+    }
+    
     public static function createFromRequest(CommunityRequest $request)
     {
         $community = self::create($request->getCommunityPayload());
@@ -220,5 +225,27 @@ class Community extends Model implements HasMedia, AuditableContract
         }
 
         return true;
+    }
+
+    public function files()
+    {
+        return $this->media()->where('collection_name', 'community_files');
+    }
+
+    /**
+     * Update the available_specs (total lots count) for this community
+     */
+    public function updateAvailableSpecs()
+    {
+        $totalLots = $this->lots()->count();
+        $this->update(['available_specs' => $totalLots]);
+    }
+
+    /**
+     * Get total lots count (convenience method)
+     */
+    public function getTotalLotsAttribute()
+    {
+        return $this->lots()->count();
     }
 }

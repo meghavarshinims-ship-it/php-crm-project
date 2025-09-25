@@ -6,8 +6,10 @@ import {
   File,
   FileImage,
   FileVideo,
+  LoaderCircle,
   MoreVertical,
   PencilLine,
+  RotateCcw,
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -34,13 +36,17 @@ import {
 } from '@/components/ui/table'
 import { useMediaStorage } from '../context/media-storage-context'
 import { useDeleteFile } from '../hooks/useDeleteFile'
+import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
+import { useRestoreFile } from '../hooks/useRestoreFile'
 import { FileItem } from '../types'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
 
 type Props = {
   files: FileItem[]
+  isTrashEnabled?: boolean
 }
 
 const FileIcon = ({
@@ -111,7 +117,7 @@ const FileIcon = ({
   }
 }
 
-export function FilesTable({ files }: Props) {
+export function FilesTable({ files, isTrashEnabled }: Props) {
   const { handleDownloadFile } = useMediaStorage()
 
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
@@ -123,8 +129,13 @@ export function FilesTable({ files }: Props) {
   const [isLoading, setLoading] = useState(false)
   const [selectedFile, setSelectedFile] = useState<FileItem | null>(null)
 
+  const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
+
   const { mutateAsync: rename } = useRenameFile()
   const { mutateAsync: deleteFile } = useDeleteFile()
+  const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
+  const { mutateAsync: deletePermanent, isPending: loadingDelete } =
+    useDeletePermanent()
 
   const handleSelectAll = (checked: boolean) => {
     setSelectAll(checked)
@@ -164,6 +175,38 @@ export function FilesTable({ files }: Props) {
     } finally {
       setLoading(false)
       setSelectedFile(null)
+    }
+  }
+
+  const handleRestore = async (file: FileItem) => {
+    try {
+      await restore(file.id)
+      toast.success('File restored successfully!.')
+    } catch (error) {
+      console.log(error)
+      toast.error('Failed to restore folder. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      // setActionsOpen(false)
+    }
+  }
+
+  const handleDeletePermanent = async () => {
+    try {
+      if (!selectedFile) return
+      await deletePermanent(selectedFile.id)
+      toast.success(`File ${selectedFile?.name} deleted permanently!`, {
+        duration: 3000,
+      })
+    } catch (error) {
+      console.error(`Error while deleting folder`, error)
+      toast.error('Failed to delete folder permanently. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      // setActionsOpen(false)
+      setConfirmDeleteDialog(false)
     }
   }
 
@@ -212,6 +255,13 @@ export function FilesTable({ files }: Props) {
                 setIsRenameOpen={setIsRenameOpen}
                 handleDownloadFile={handleDownloadFile}
                 deleteFile={deleteFile}
+                isTrashView={isTrashEnabled}
+                handleDelete={() => {
+                  setSelectedFile(file)
+                  setConfirmDeleteDialog(true)
+                }}
+                handleRestore={handleRestore}
+                isLoadingRestore={loadingRestore}
               />
             ))}
           </TableBody>
@@ -278,6 +328,15 @@ export function FilesTable({ files }: Props) {
           isLoading={isLoading}
         />
       )}
+      {isTrashEnabled && (
+        <DeleteConfirmDialog
+          open={confirmDeleteDialog}
+          onOpenChange={setConfirmDeleteDialog}
+          itemName={selectedFile?.name}
+          onConfirm={handleDeletePermanent}
+          isLoading={loadingDelete}
+        />
+      )}
     </div>
   )
 }
@@ -292,6 +351,11 @@ interface FileRowProps {
   setIsRenameOpen: (open: boolean) => void
   handleDownloadFile: (id: string, name: string) => Promise<void>
   deleteFile: (id: string) => Promise<void>
+  isTrashView?: boolean
+  handleRestore?: (file: FileItem) => Promise<void>
+  handleDelete?: () => void
+
+  isLoadingRestore?: boolean
 }
 
 export function FileRow({
@@ -304,6 +368,10 @@ export function FileRow({
   setIsRenameOpen,
   handleDownloadFile,
   deleteFile,
+  isTrashView,
+  handleRestore,
+  isLoadingRestore,
+  handleDelete,
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
@@ -341,45 +409,76 @@ export function FileRow({
           </PopoverTrigger>
 
           <PopoverContent align='end' side='bottom' className='w-40 p-0'>
-            <button
-              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-              onClick={() => {
-                setSelectedFile(file)
-                setIsRenameOpen(true)
-              }}
-            >
-              <PencilLine className='h-4 w-4' />
-              Rename
-            </button>
-            <button
-              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-              onClick={async () => {
-                setActionsOpen(false)
-                await handleDownloadFile(file.id, file.name)
-              }}
-            >
-              <Download className='h-4 w-4' />
-              Download
-            </button>
-            <button
-              className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
-              onClick={async () => {
-                try {
-                  await deleteFile(file.id)
-                  toast.success('File moved to trash', { duration: 3000 })
-                } catch (err) {
-                  console.error(err)
-                  toast.error('Failed to move file to trash', {
-                    duration: 3000,
-                  })
-                } finally {
-                  setActionsOpen(false)
-                }
-              }}
-            >
-              <Trash2 className='h-4 w-4' />
-              Move to trash
-            </button>
+            {isTrashView ? (
+              <>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={async () => {
+                    await handleRestore?.(file).finally(() =>
+                      setActionsOpen(false)
+                    )
+                  }}
+                  disabled={isLoadingRestore}
+                >
+                  {isLoadingRestore ? (
+                    <LoaderCircle className='h-4 w-4 animate-spin' />
+                  ) : (
+                    <RotateCcw className='h-4 w-4 rotate-18' />
+                  )}
+                  Restore
+                </button>
+
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
+                  onClick={() => handleDelete?.()}
+                >
+                  <Trash2 className='h-4 w-4' />
+                  Delete
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={() => {
+                    setSelectedFile(file)
+                    setIsRenameOpen(true)
+                  }}
+                >
+                  <PencilLine className='h-4 w-4' />
+                  Rename
+                </button>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={async () => {
+                    setActionsOpen(false)
+                    await handleDownloadFile(file.id, file.name)
+                  }}
+                >
+                  <Download className='h-4 w-4' />
+                  Download
+                </button>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={async () => {
+                    try {
+                      await deleteFile(file.id)
+                      toast.success('File moved to trash', { duration: 3000 })
+                    } catch (err) {
+                      console.error(err)
+                      toast.error('Failed to move file to trash', {
+                        duration: 3000,
+                      })
+                    } finally {
+                      setActionsOpen(false)
+                    }
+                  }}
+                >
+                  <Trash2 className='h-4 w-4' />
+                  Move to trash
+                </button>
+              </>
+            )}
           </PopoverContent>
         </Popover>
       </TableCell>

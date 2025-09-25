@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\Integration;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ class WhatsAppWebhookController extends Controller
      */
     public function verify(Request $request)
     {
-        $verifyToken = config('services.meta.webhook_verify_token');
+        $verifyToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'webhook_verify_token');;
         $mode = $request->get('hub_mode');
         $token = $request->get('hub_verify_token');
         $challenge = $request->get('hub_challenge');
@@ -50,11 +51,8 @@ class WhatsAppWebhookController extends Controller
         $body = $request->all();
 
         // $payload = json_encode($body);
-
-        // $appSecret = config('services.meta.app_secret');
-       
+        // $appSecret = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_secret');
         // $signature = 'sha256=' . hash_hmac('sha256', $request->getContent(), $appSecret);
-
         // echo "Use this signature in x-hub-signature-256 header:\n";
         // echo $signature;exit;
         
@@ -74,6 +72,8 @@ class WhatsAppWebhookController extends Controller
                 }
             }elseif (isset($body['field']) && $body['field'] === 'messages' && isset($body['value'])) {
                 $this->processMessageChange($body['value']);
+            }elseif (isset($body['field']) && $body['field'] === 'message_template_status_update' && isset($body['value'])) {
+                $this->processTemplateStatusUpdate($body['value']);
             }
 
             return response()->json(['status' => 'success'], 200);
@@ -121,6 +121,10 @@ class WhatsAppWebhookController extends Controller
             foreach ($value['statuses'] as $status) {
                 $this->processMessageStatus($status);
             }
+        }
+
+        if (isset($value['event']) && isset($value['message_template_id'])) {
+            $this->processTemplateStatusUpdate($value);
         }
     }
 
@@ -203,6 +207,50 @@ class WhatsAppWebhookController extends Controller
     }
 
     /**
+     * Handle WhatsApp template status update
+     */
+    private function processTemplateStatusUpdate(array $value): void
+    {
+        $templateId = $value['message_template_id'] ?? null;
+        $templateName = $value['message_template_name'] ?? null;
+        $status = $value['event'] ?? null;
+        $language = $value['message_template_language'] ?? null;
+        $reason = $value['reason'] ?? null;
+
+        Log::info('Processing WhatsApp template status update', [
+            'template_id' => $templateId,
+            'template_name' => $templateName,
+            'status' => $status,
+            'language' => $language,
+            'reason' => $reason
+        ]);
+
+        // Update your template status in the database
+        if ($templateId && $templateName && $status) {
+            $template = \App\Models\Tenant\WhatsAppTemplate::where('template_id', $templateId)
+                ->orWhere('name', $templateName)
+                ->first();
+
+            if ($template) {
+                $template->status = $status;
+                $template->rejection_reason = $reason;
+                $template->save();
+
+                Log::info('WhatsApp template status updated in database', [
+                    'template_id' => $templateId,
+                    'status' => $status,
+                    'reason' => $reason
+                ]);
+            } else {
+                Log::warning('WhatsApp template not found for status update', [
+                    'template_id' => $templateId,
+                    'template_name' => $templateName
+                ]);
+            }
+        }
+    }
+
+    /**
      * Process message status updates (delivered, read, etc.)
      */
     private function processMessageStatus(array $status): void
@@ -227,7 +275,7 @@ class WhatsAppWebhookController extends Controller
     private function verifyWebhookSignature(Request $request): bool
     {
         $signature = $request->header('x-hub-signature-256');
-        $appSecret = config('services.meta.app_secret');
+        $appSecret = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_secret');
 
         if (!$signature || !$appSecret) {
             return false;

@@ -1,4 +1,4 @@
-import { Command } from 'lucide-react'
+import { CalendarIcon, Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
   AddEmployeeIcon,
@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
-  // ManageHomeDesignIcon,
+  ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -19,6 +19,7 @@ import {
   // ContactDetailsIcon,
   // SiteIcon,
   MediaStorageIcon,
+  SitesIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 
@@ -51,11 +52,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=document`,
           //   icon: DocumentIcon,
           // },
-          // {
-          //   title: "Calendar",
-          //   url: `/${identifier}/coming-soon?page=calendar`,
-          //   icon: CalendarIcon,
-          // },
+          {
+            title: 'Calendar',
+            url: `/${identifier}/calendar-view`,
+            icon: CalendarIcon,
+          },
           {
             title: 'Media Storage',
             url: `/${identifier}/media-storage`,
@@ -67,9 +68,24 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ContactIcon,
           },
           {
-            title: "Employee",
+            title: 'Employee',
             url: `/${identifier}/employees`,
             icon: ManageEmployeeIcon,
+          },
+          {
+            title: 'Community',
+            url: `/${identifier}/Community-Creations`,
+            icon: ManageEmployeeIcon,
+          },
+          {
+            title: 'Home Design',
+            url: `/${identifier}/Home-design`,
+            icon: ManageEmployeeIcon,
+          },
+          {
+            title: 'Sites',
+            url: `/${identifier}/Sites`,
+            icon: SitesIcon,
           },
           // {
           //   title: "Employee",
@@ -88,7 +104,7 @@ export function getSidebarData(identifier: any): SidebarData {
           //   ],
           // },
           // {
-          //   title: 'Client Details',
+          //   title: "Client Details",
           //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
           //   icon: ContactDetailsIcon,
           // },
@@ -107,11 +123,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_lot`,
           //   icon: ManageLotIcon,
           // },
-          // {
-          //   title: "Home Design",
-          //   url: `/${identifier}/coming-soon?page=manage_home_design`,
-          //   icon: ManageHomeDesignIcon,
-          // },
+          {
+            title: 'Model Homes',
+            url: `/${identifier}/model-homes`,
+            icon: ManageHomeDesignIcon,
+          },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
@@ -146,6 +162,21 @@ export function getSidebarData(identifier: any): SidebarData {
                     },
                   ]
                 : []),
+              {
+                title: 'Software Integration',
+                url: `/${identifier}/software-integration`,
+                icon: AddEmployeeIcon,
+              },
+              {
+                title: 'WhatsApp Business',
+                url: `/${identifier}/whatsapp-business`,
+                icon: AddEmployeeIcon,
+              },
+              {
+                title: 'Calendar Master',
+                url: `/${identifier}/calendar`,
+                icon: CalendarIcon,
+              },
             ],
           },
         ],

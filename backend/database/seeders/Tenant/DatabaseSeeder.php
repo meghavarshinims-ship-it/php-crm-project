@@ -15,9 +15,17 @@ class DatabaseSeeder extends Seeder
             PriceRangeSeeder::class,
             SocialReferenceSeeder::class,
             HomeRequirementSeeder::class,
-            DefaultEmailTemplatePartsSeeder::class,
+            //DefaultEmailTemplatePartsSeeder::class,
             PermissionsSeeder::class,
-            LanguageSeeder::class
+            LanguageSeeder::class,
+            OpportunityStatusSeeder::class,
+            FollowUpSeeder::class,
+            GalleryCategorySeeder::class,
+            ProductTypeCategorySeeder::class,
+            StatusesTableSeeder::class,
+            LotStatusSeeder::class,
+            OpenAISeeder::class,
+            PriceRangeAdditionalRecordSeeder::class
         ]);
     }
 }

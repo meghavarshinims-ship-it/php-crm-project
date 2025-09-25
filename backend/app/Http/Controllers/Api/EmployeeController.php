@@ -58,8 +58,14 @@ class EmployeeController extends Controller
     public function terminate($id)
     {
         return ApiResponse::send(function () use ($id) {
-            $this->employeeService->terminateEmployee($id);
-            return null;
-        }, ApiResponseMessage::EMPLOYEE_TERMINATED);
+            $employee = $this->employeeService->terminateEmployee($id);
+            $message = $employee->is_active
+                ? ApiResponseMessage::EMPLOYEE_REACTIVATED
+                : ApiResponseMessage::EMPLOYEE_TERMINATED;
+            return [
+                'message' => $message,
+                'employee' => $employee
+            ];
+        });
     }
 }
