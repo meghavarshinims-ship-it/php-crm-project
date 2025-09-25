@@ -230,14 +230,14 @@ class CalendarController extends Controller
     public function shareCalendar(Request $request, $id){
         $calendar = Calendar::findOrFail($id);
 
-        // $identifier = $request->attributes->get('requestIdentifier'); //for tenant identifier
+        $identifier = $request->attributes->get('requestIdentifier');
         $baseUrl = config('app.domain');
-
+        dd();
         return response()->json([
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'custom_url' => url($baseUrl .'/'.$calendar->custom_url.'?calendar_id='.$id),
+                'custom_url' => url('https://crm.archesconstructioncrm.com/'.$identifier.'/'.$calendar->custom_url.'?calendar_id='.$id),
             ]
         ]);
     }
