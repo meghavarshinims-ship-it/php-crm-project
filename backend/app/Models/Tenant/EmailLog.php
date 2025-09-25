@@ -91,7 +91,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     public static function createFromRequest(EmailLogRequest $request)
     {
+        self::disableAuditing();
         $emailLog = self::create($request->getEmailLogPayload());
+        self::enableAuditing();
 
         if ($request->hasFile('attachments') && is_array($request->attachments)) {
             foreach ($request->attachments as $key => $attachment) {
@@ -121,13 +123,19 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 $emailLog, $replyToEmail
             ));
 
+        self::disableAuditing();    
         $emailLog->update([
             'sent_at' => now(),
             'status' => self::STATUS_SENT
         ]);
+        self::enableAuditing();
 
         $contact = Contact::find($request->contact_id);
+        $contact->disableAuditing();
         $contact->updateContactUpdatedAt();
+        $contact->enableAuditing();
+
+        auditRelationChange($emailLog, 'created', "email", null, 'Email sent', false);
 
         return $emailLog;
     }

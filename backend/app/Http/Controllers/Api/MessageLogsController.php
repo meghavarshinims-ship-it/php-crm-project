@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\MessageLogResource;
 use App\Models\Company;
+use OwenIt\Auditing\Models\Audit;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Contact;
@@ -179,13 +180,7 @@ class MessageLogsController extends Controller
         // 3. Save SMS into tenant DB
         $contact = Contact::where('phone_no', $normalizeForm)->first();
 
-        if (!$contact) {
-            $contact = Contact::create([
-                'name' => $fromNumber,
-                'phone_no' => $fromNumber,
-            ]);
-        }
-
+        MessageLog::disableAuditing();
         $log = $contact->messageLogs()->create([
             'type'      => MessageLog::TYPE_SMS,
             'to'        => $toNumber,
@@ -195,6 +190,7 @@ class MessageLogsController extends Controller
             'direction' => 'inbound',
             'is_read'   => false,
         ]);
+        MessageLog::enableAuditing();
 
         if ($numMedia > 0) {
             for ($i = 0; $i < $numMedia; $i++) {
@@ -212,6 +208,28 @@ class MessageLogsController extends Controller
                 // ]);
             }
         }
+
+        $user = $contact->agent;
+
+        Audit::create([
+            'user_id' => $user->id,
+            'user_type' => get_class($user),
+            'auditable_id' => $log->id,
+            'auditable_type' => get_class($log),
+            'event' => "updated",
+            'old_values' => null,
+            'new_values'    => [
+                'type'      => $log->type,
+                'to'        => $log->to,
+                'message'   => $log->message,
+                'direction' => $log->direction,
+            ],
+            'url' => $request->fullUrl(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'tags' => null,
+            "contact_id" => $contact->id
+        ]);
 
         return response('OK', 200);
     }

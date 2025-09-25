@@ -19,7 +19,7 @@ class CallResource extends JsonResource
             'contact_id' => $this->contact_id,
             'contact' => [
                 'id' => $this->contact->id ?? null,
-                'name' => $this->contact->name ?? null,
+                'first_name' => $this->contact->first_name ?? null,
                 'phone_no' => $this->contact->phone_no ?? null,
             ],
             'twilio_call_sid' => $this->twilio_call_sid,
@@ -35,6 +35,10 @@ class CallResource extends JsonResource
             'recording_url' => $this->recording_url,
             'recording_sid' => $this->recording_sid,
             'recording_duration' => $this->recording_duration,
+            "transcription_sid" => $this->transcription_sid,
+            "transcription_url" => $this->transcription_url,
+            "transcription_status" => $this->transcription_status,
+            "transcription_text" => $this->transcription_text,
             'call_type' => $this->call_type,
             'answered_by' => $this->answered_by,
             'call_start_time' => $this->call_start_time?->toISOString(),
@@ -45,7 +49,9 @@ class CallResource extends JsonResource
             'recording_status' => $this->recording_status,
             'twilio_response' => $this->twilio_response,
             'created_at' => $this->created_at?->toISOString(),
-            "formatted_created_at" => $this->created_at->format("F d, Y h:i A"),
+            'formatted_created_at' => $this->created_at 
+                ? refactorDateTimezone($this->created_at, 'F d, Y h:i A') 
+                : null,
             
             // Computed fields
             'is_inbound' => $this->isInbound(),

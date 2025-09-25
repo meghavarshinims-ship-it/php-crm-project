@@ -5,5 +5,5 @@ namespace App\Constants;
 class Role
 {
     public const EMPLOYEEE_SUPER_ADMIN = 'super_admin';
-    public const EMPLOYEEE_SLUG = 'employee';
+    public const EMPLOYEEE_SLUG = 'general_user';
 }
