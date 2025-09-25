@@ -1,6 +1,6 @@
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { useForm, FormProvider } from 'react-hook-form';
-import { useEffect } from 'react';
+import { useEffect,useState } from 'react';
 import {
   Select,
   SelectContent,
@@ -17,6 +17,10 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 
+import { getPipelines } from "@/api/Opportunity";
+
+
+
 interface CalendarFormValues {
   type: 'All' | 'Event' | 'test' | ''; 
 }
@@ -27,7 +31,16 @@ interface LeadSourceReportViewProps {
   onFilterChange?: (value: string) => void; 
 }
 
+type PipelineOption = {
+  id: number;
+  name: string;
+};
+
 export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSourceReportViewProps) {
+
+
+    const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
+
   const form = useForm<CalendarFormValues>({
     defaultValues: {
       type: '', 
@@ -40,6 +53,30 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
       onFilterChange?.(form.watch('type'));
     }
   }, [form.watch('type')]);
+
+
+  useEffect( () => {
+
+    
+        async function fetchPipelines() {
+              try {
+                    
+                 const pipes = await getPipelines({});
+                 const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
+                  id: p.id,
+                  name: p.name,
+                }));
+                 setPipelineData(mappedPipelines);
+  
+                } catch (err) {
+                    console.error(err);
+                } 
+          }
+
+           fetchPipelines()
+    
+
+  },[])
 
   return (
     <>
@@ -73,7 +110,13 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="All">All</SelectItem>
-                        <SelectItem value="test">Test</SelectItem>
+                     
+                        {pipelineData.length > 0 && pipelineData.map((pipeline) => (
+                          <SelectItem key={pipeline.id} value={String(pipeline.id)}>
+                            {pipeline.name}
+                          </SelectItem>
+                        ))}
+
                       </SelectContent>
                     </Select>
                     <FormMessage />

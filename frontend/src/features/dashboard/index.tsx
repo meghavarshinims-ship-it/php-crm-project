@@ -134,6 +134,15 @@ type RevenueClosed = {
   trend: "increase" | "decrease" | "no change";
 };
 
+type PipelineStatus = {
+  total_revenue: string;
+  this_month_revenue: string;
+  last_month_revenue: string;
+  points_change: number;
+  percentage_change: number;
+  trend: "increase" | "decrease" | "no change";
+};
+
 type NewLeads = {
   this_month_count: number;
   last_month_count: number;
@@ -158,6 +167,7 @@ type Metrics = {
   revenue_closed: RevenueClosed;
   new_leads: NewLeads;
   conversion_rate: ConversionRate;
+    pipeline_status: PipelineStatus;
 };
 
 
@@ -189,6 +199,8 @@ type SalesPipelineData = {
   };
 };
 
+
+
 const formatDate = (date: Date | undefined) => {
   if (!date) return '';
   const day = date.getDate().toString().padStart(2, '0');
@@ -214,6 +226,8 @@ export default function Dashboard() {
   const [filterType, setFilterType] = useState<string>("");
   const [leadChart, setLeadChart] = useState<LeadChartItem[]>([]);
 
+
+
     const [salesPipeline, setSalesPipeline] = useState<SalesPipelineData>({
     data: [],
     total: { total_leads: 0, total_revenue: "0" },
@@ -225,6 +239,7 @@ export default function Dashboard() {
     const currentYear = new Date().getFullYear();
     return new Date(currentYear, 0, 1);
   });
+
 
 
   const [toDateTR, setTRToDate] = useState<Date | undefined>(() => {
@@ -271,6 +286,8 @@ export default function Dashboard() {
 
   useEffect(() => {
 
+
+
     async function fetchMatrix() {
       try {
         const data = await getMatrix();
@@ -305,7 +322,7 @@ export default function Dashboard() {
       try {
 
 
-        const result = await getSalesPipeline();
+        const result = await getSalesPipeline(fromDateSales ? formatDateForApi(fromDateSales) : '', toDateSales ? formatDateForApi(toDateSales) : '');
     
         const pipelineData: SalesPipelineData = {
           data: result.sales_pipeline.data.map((item: any) => ({
@@ -330,7 +347,7 @@ export default function Dashboard() {
       }
     }
     
-
+   
     fetchMatrix()
     fetchtRevenueTask()
     fetchSalesPipeline()
@@ -387,6 +404,31 @@ export default function Dashboard() {
     const to = formatDateForApi(toDateTR);
     const result = await getRevenueTask(from, to);
     setRevenueChart(result.total_revenue_chart);
+  }
+
+  const SalesPipelineFilter = async () => { 
+
+  if (!fromDateSales || !toDateSales) return;
+    const from = formatDateForApi(fromDateSales);
+    const to = formatDateForApi(toDateSales);
+
+
+     const result = await getSalesPipeline(from,to);
+    
+        const pipelineData: SalesPipelineData = {
+          data: result.sales_pipeline.data.map((item: any) => ({
+            stage: item.pipeline,
+            value: item.total_revenue,
+          })),
+          total: {
+            total_leads: result.sales_pipeline.total.total_leads,
+            total_revenue: result.sales_pipeline.total.total_revenue,
+          },
+        };
+
+        setSalesPipeline(pipelineData);
+
+
   }
 
 
@@ -497,9 +539,18 @@ export default function Dashboard() {
 
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>-</div>
-              <p className='text-xs text-green-700'>
-                -
+              <div className='text-2xl pb-3'>${metrics?.pipeline_status?.this_month_revenue}</div>
+              <p className={`text-xs ${metrics?.pipeline_status?.trend === 'increase' ? 'text-green-500' :
+                  metrics?.pipeline_status?.trend === 'decrease' ? 'text-red-500' :
+                    'text-gray-500'
+                }`}>
+                
+
+                 {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% vs previous month`}
+                {metrics?.pipeline_status?.trend === 'decrease' && `-${metrics?.pipeline_status?.percentage_change}% vs previous month`}
+                {metrics?.pipeline_status?.trend === 'no change' && `0% no change vs previous month`}
+
+
               </p>
             </CardContent>
           </Card>
@@ -703,7 +754,7 @@ export default function Dashboard() {
                               selected={fromDateSales}
                               onSelect={handleSelectFromSales}
                               defaultMonth={fromDateSales}
-                              initialFocus
+                          
                             />
                           </PopoverContent>
                         </Popover>
@@ -733,12 +784,12 @@ export default function Dashboard() {
                               selected={toDateSales}
                               onSelect={handleSelectToSales}
                               defaultMonth={toDateSales}
-                              initialFocus
+                              
                             />
                           </PopoverContent>
                         </Popover>
                       </li>
-                      <li className="flex-1 px-4 py-2  cursor-pointer text-center text-[#64748B]" onClick={TotalRevenueFilter}>
+                      <li className="flex-1 px-4 py-2  cursor-pointer text-center text-[#64748B]" onClick={SalesPipelineFilter}>
                         Choose
                       </li>
                     </ul>
