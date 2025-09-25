@@ -89,6 +89,59 @@ class OpportunityService
         ];
     }
 
+    public function getPiplenedRevenueStats()
+    {
+        $now = Carbon::now();
+
+        // This month range
+        $thisMonthStart = $now->copy()->startOfMonth();
+        $thisMonthEnd   = $now->copy()->endOfMonth();
+
+        // Last month range
+        $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
+        $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
+
+        // Exclude statuses
+        $excludedStatuses = ['abandoned', 'lost'];
+
+        // Total revenue (excluding abandoned/lost)
+        $totalRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+        })->sum('opportunity_value');
+
+        // This month revenue
+        $thisMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+        })
+        ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
+        ->sum('opportunity_value');
+
+        // Last month revenue
+        $lastMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+        })
+        ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+        ->sum('opportunity_value');
+
+        // Comparison
+        $pointsChange = $thisMonthRevenue - $lastMonthRevenue;
+
+        $percentageChange = $lastMonthRevenue > 0
+            ? (($thisMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100
+            : ($thisMonthRevenue > 0 ? 100 : 0);
+
+        $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
+
+        return [
+            'total_revenue'       => number_format($totalRevenue),
+            'this_month_revenue'  => number_format($thisMonthRevenue),
+            'last_month_revenue'  => number_format($lastMonthRevenue),
+            'points_change'       => round($pointsChange, 2),
+            'percentage_change'   => round($percentageChange, 2),
+            'trend'               => $trend, // increase / decrease / no change
+        ];
+    }
+
     
 
     public function getContactStats()
