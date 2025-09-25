@@ -126,9 +126,9 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
 
 
 type RevenueClosed = {
-  total_closed_revenue: number;
-  this_month_revenue: number;
-  last_month_revenue: number;
+  total_closed_revenue: string;
+  this_month_revenue: string;
+  last_month_revenue: string;
   points_change: number;
   percentage_change: number;
   trend: "increase" | "decrease" | "no change";
@@ -186,7 +186,7 @@ type SalesPipelineData = {
   data: PipelineItem[];
   total: {
     total_leads: number;
-    total_revenue: number;
+    total_revenue: string;
   };
 };
 
@@ -307,7 +307,7 @@ export default function Dashboard() {
       async function fetchSalesPipeline() {
       try {
 
-        
+
         const result = await getSalesPipeline();
     
         const pipelineData: SalesPipelineData = {
@@ -543,14 +543,14 @@ export default function Dashboard() {
             <CardHeader>
               <div className="grid grid-cols-12 w-full gap-4">
 
-                <div className="col-span-6">
+                <div className="col-span-5">
                   <CardTitle>Total Revenue</CardTitle>
                   <CardDescription className="text-[30px] text-gray-800">
                     ${revenueChart.total_revenue}
                   </CardDescription>
                 </div>
 
-                <div className="col-span-6">
+                <div className="col-span-7 text-right">
                   <div className="flex flex-col space-y-2 w-full">
                     <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
                       <li className="px-2 py-2 flex justify-center items-center">
@@ -624,7 +624,7 @@ export default function Dashboard() {
 
             <CardContent className='p-0 m-0 mt-5 mr-5'>
               <CardContent className='p-0 m-0 mt-5 mr-5'>
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={revenueChart.data} margin={{ top: 0, right: 10, bottom: 0, left: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis
@@ -673,7 +673,7 @@ export default function Dashboard() {
             <CardHeader>
               <div className="grid grid-cols-12 w-full gap-4">
 
-                <div className="col-span-6">
+                <div className="col-span-5">
                   <CardTitle>Sales Pipeline</CardTitle>
                   <CardDescription className="text-[30px] text-gray-800">
                     ${salesPipeline.total.total_revenue}
@@ -681,7 +681,7 @@ export default function Dashboard() {
                 </div>
 
               
-                <div className="col-span-6">
+                <div className="col-span-7 text-right">
                   <div className="flex flex-col space-y-2 w-full">
                     <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
                       <li className="px-2 py-2 flex justify-center items-center">

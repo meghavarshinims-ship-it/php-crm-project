@@ -80,9 +80,9 @@ class OpportunityService
         $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
         return [
-            'total_closed_revenue'  => (float) $totalClosedRevenue,
-            'this_month_revenue'    => (float) $thisMonthRevenue,
-            'last_month_revenue'    => (float) $lastMonthRevenue,
+            'total_closed_revenue'  => number_format($totalClosedRevenue),
+            'this_month_revenue'    => number_format($thisMonthRevenue),
+            'last_month_revenue'    =>   number_format($lastMonthRevenue),
             'points_change'         => round($pointsChange, 2),
             'percentage_change'     => round($percentageChange, 2),
             'trend'                 => $trend, // increase / decrease / no change
@@ -226,7 +226,7 @@ class OpportunityService
 
             return response()->json([
                 'data' => $chartData,
-                'total_revenue' => $chartData->sum('value'),
+                'total_revenue' => number_format($chartData->sum('value')),
                 'start_date' => $startDate,
                 'end_date' => $endDate,
             ]);
@@ -318,7 +318,7 @@ class OpportunityService
         // Overall totals
         $totals = [
             'total_leads' => $opportunities->count(),
-            'total_revenue' => $opportunities->sum(fn($item) => (float) $item->opportunity_value),
+            'total_revenue' => number_format($opportunities->sum(fn($item) => (float) $item->opportunity_value)),
         ];
 
         return [
