@@ -265,6 +265,7 @@ export default function KanbanBoard({ type, data }: any) {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
+     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
@@ -273,7 +274,9 @@ export default function KanbanBoard({ type, data }: any) {
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
                     setColumns(mappedColumns)
-                    const pipelineId = selectedPipeline ? selectedPipeline : data[0]?.pipline?.id
+                    console.log("Selected Pipeline ID beforeeeeee:", selectedPipeline);
+                    const pipelineId = pipelineData[0]?.id
+                    console.log("Selected Pipeline ID refreshhhhhhhhhh:", pipelineId);
                     setSelectedPipeline(pipelineId)
                 }
             } catch (error) {
@@ -283,7 +286,7 @@ export default function KanbanBoard({ type, data }: any) {
             }
         }
         fetchAllStages()
-    }, [data, selectedPipeline])
+    }, [data])
 
     useMemo(() => {
         const fetchAllStages = async () => {
