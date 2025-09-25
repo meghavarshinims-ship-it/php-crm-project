@@ -27,12 +27,13 @@ export const getLeadReports= async (filterType: string = "") => {
 
 
 export const getRecentActivity= async () => {
-  const { data } = await axios.get(`/activities`);
+  const { data } = await axios.get(`/activities?limit=5`);
   return data.data;
 };
 
-export const getSalesPipeline= async  (fromDate ='', toDate ='') => {
-  const { data } = await axios.get(`/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}`);
+export const getSalesPipeline= async  (fromDate ='', toDate ='', pipeline='') => {
+  const pipeline_id = pipeline =='all' ? '' : pipeline;
+  const { data } = await axios.get(`/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}`);
   return data.data;
 };
 
