@@ -10,6 +10,7 @@ use App\Models\Timezone;
 use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
 use Carbon\CarbonInterval;
 use Illuminate\Http\UploadedFile;
 use Auth;
@@ -31,15 +32,22 @@ class CalendarController extends Controller
             $profileController = new BusinessProfileController();
             $profileResponse   = $profileController->getBusinessProfile($request);
             $profile = $profileResponse->getData(true);
+            // $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
+            // $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
             $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
-            $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
+
+            if ($timezoneId) {
+                $timezone = Timezone::find($timezoneId);
+            } else {
+                $timezone = Timezone::where('name', 'UTC')->first(); // fallback
+            }
 
             $customMeta = [
                 'company_timezone' => $timezone ? [
                     'id'           => $timezone->id,
                     'name'         => $timezone->name,
-                    'offset'       => $timezone->offset,
-                    'abbreviation' => $timezone->abbreviation,
+                    'offset'       => $timezone->offset ?? null,
+                    'abbreviation' => $timezone->abbreviation ?? null,
                 ] : null,
             ];
 
@@ -222,13 +230,14 @@ class CalendarController extends Controller
     public function shareCalendar(Request $request, $id){
         $calendar = Calendar::findOrFail($id);
 
-        $baseUrl = config('app.url');
+        // $identifier = $request->attributes->get('requestIdentifier'); //for tenant identifier
+        $baseUrl = config('app.domain');
 
         return response()->json([
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'custom_url' => url($baseUrl .''.$calendar->custom_url.'?calendar_id='.$id),
+                'custom_url' => url($baseUrl .'/'.$calendar->custom_url.'?calendar_id='.$id),
             ]
         ]);
     }
