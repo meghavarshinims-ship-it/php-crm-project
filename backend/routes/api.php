@@ -81,6 +81,14 @@ Route::get('/test', function (Request $request) {
 });
 
 Route::prefix('v1')->group(function () {
+    Route::prefix('dropdown')->group(function () {
+        Route::get('/communities', [DropdownController::class, 'communities']);
+        Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+        Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+        Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+        Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+        Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
+    });
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
@@ -680,13 +688,6 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
-
-Route::get('/communities', [DropdownController::class, 'communities']);
-Route::get('/designs', [DropdownController::class, 'homeDesigns']);
-Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
-Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
-Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
-Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
 
 // Handle preflight requests
 Route::options('{any}', function () {

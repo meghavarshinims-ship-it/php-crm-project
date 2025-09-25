@@ -10,6 +10,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use App\Builders\ModelHomeBuilder;
 
 class ModelHome extends Model implements HasMedia, AuditableContract
 {
@@ -60,6 +61,13 @@ class ModelHome extends Model implements HasMedia, AuditableContract
     {
         return $this->belongsToMany(Community::class, 'community_model_home', "mode_home_id", "community_id");
     }
+
+    // Use custom builder
+    public function newEloquentBuilder($query)
+    {
+        return new ModelHomeBuilder($query);
+    }
+
 
     public static function createFromRequest(ModelHomeRequest $request)
     {

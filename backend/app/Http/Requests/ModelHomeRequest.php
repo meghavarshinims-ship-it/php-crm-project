@@ -20,7 +20,7 @@ class ModelHomeRequest extends FormRequest
             "community_id"        => ["nullable", "integer", "exists:tenant.communities,id"],
             "model_status"        => ["nullable", Rule::in(['open','under_construction','closed','coming_soon'])],
             "status"              => ["nullable", Rule::in(['active','inactive'])],
-            "design_id"           => ["nullable", "integer", "exists:tenant.home_designs,id"],
+            "design_id"           => ["nullable", "integer"],
             "visiting_hours"      => ["nullable", "json"],
             "sales_rep_id"        => ["nullable", "integer", "exists:tenant.employees,id"],
             "marketing_description" => ["nullable", "string"],
@@ -35,8 +35,13 @@ class ModelHomeRequest extends FormRequest
             "bedrooms"            => ["nullable", "integer"],
             "bathrooms"           => ["nullable", "integer"],
             "garage_capacity"     => ["nullable", "integer"],
-            "stories"             => ["nullable", "integer"],
+            "stories"             => ["nullable", Rule::in(['one_story','two_story', 'multi_level'])],
             "lot_size"            => ["nullable", "numeric"],
+
+            'city_id'      => 'nullable|exists:cities,id',
+            'state_id'     => 'nullable|exists:states,id',
+            'country_id'   => 'nullable|exists:countries,id',
+            'zip_code'     => 'nullable|string|max:20',
         ];
 
         // For POST (create)

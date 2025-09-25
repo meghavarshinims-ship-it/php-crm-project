@@ -48,6 +48,11 @@ class ModelHomeResource extends JsonResource
             "floor_plan_image"   => $this->getImage("floor_plan"),
             "photos"             => $this->getImage("photos"),
             "interior"           => $this->getImage("interior"),
+
+            "city_id"            => $this->city_id,
+            "state_id"           => $this->state_id,
+            "country_id"         => $this->country_id,
+            "zip_code"           => $this->zip_code,
         ];
     }
 }
