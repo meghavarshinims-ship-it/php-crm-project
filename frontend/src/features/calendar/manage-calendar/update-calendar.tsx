@@ -127,7 +127,6 @@ export default function UpdateCalendar() {
         name: data.calendarName,
         description: data.description,
         team_member_id: parseInt(data.teamMember, 10),
-        logo: data.logo,
         meeting_colour: data.meeting_colour,
         custom_url: data.calendarName.toLowerCase().replace(/\s+/g, '-'),
       },

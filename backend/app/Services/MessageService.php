@@ -22,7 +22,7 @@ class MessageService
 
     public function __construct()
     {
-        // Don’t fetch from tenant DB here — only initialize empty
+        // Donâ€™t fetch from tenant DB here â€” only initialize empty
         $this->twilioClient = null;
         $this->fromNumber = null;
     }
@@ -89,6 +89,25 @@ class MessageService
                 'from' => $this->fromNumber,
                 'body' => $message,
             ];
+            
+            // // 🔹 Override "from" dynamically based on recipient country
+            // if (str_starts_with($to, '+44')) {
+            //     // Option A: Use UK Twilio number
+            //     // $params['from'] = '+447XXXXXXXXX';
+    
+            //     // Option B: Use Alphanumeric Sender ID (one-way only)
+            //     $params['from'] = 'Arches'; // up to 11 chars, no spaces
+            // }
+            
+            $countryCode = substr($to, 0, 3); // e.g. +44, +91, +1 etc
+
+            if ($countryCode === '+44') {
+                // UK number → use UK-specific sender
+                $params['from'] = 'YourBrand'; // or your UK Twilio number
+            } else {
+                // Default → US number from DB
+                $params['from'] = $this->fromNumber;
+            }
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
@@ -115,7 +134,7 @@ class MessageService
                 }
             }
 
-            // 🚨 For SMS → don't add mediaUrl (Twilio rejects it)
+            // ðŸš¨ For SMS â†’ don't add mediaUrl (Twilio rejects it)
             // $params stays simple
 
             if ($type === MessageLog::TYPE_WHATSAPP) {

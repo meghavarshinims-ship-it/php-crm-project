@@ -68,7 +68,9 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\TaskAttachmentsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -328,9 +330,25 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("notes", NotesController::class);
 
+        // Add Note Attachments
+        //----------------------------------
+        Route::post("note-attachments/{note}", [NoteAttachmentsController::class, "addAttachments"]);
+
+        // Delete Note Documents
+        //----------------------------------
+        Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
+
         // Tasks
         //----------------------------------
         Route::apiResource("tasks", TasksController::class);
+
+        // Add Task Attachments
+        //----------------------------------
+        Route::post("task-attachments/{task}", [TaskAttachmentsController::class, "addAttachments"]);
+
+        // Delete Task Documents
+        //----------------------------------
+        Route::delete("task-attachments/{task}", [TaskAttachmentsController::class, "removeAttachments"]);
 
         // Contacts Routes
         //----------------------------------
@@ -636,6 +654,9 @@ Route::prefix('v1')->group(function () {
         // Lot Statuses
         Route::apiResource("lot-statuses", LotStatusController::class);
         Route::get('lot-statuses-active', [LotStatusController::class, 'getAllActive']);
+
+        //Qmi Lots
+        Route::get('qmi-lots', [LotController::class, 'qmiLots']);
     });
 });
 
@@ -643,6 +664,8 @@ Route::get('google-callback', [GoogleConnectController::class, 'callback'])->nam
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
+
+Route::post('/webhooks/gmail/{tenantId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
 
 //email template status webhook
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);

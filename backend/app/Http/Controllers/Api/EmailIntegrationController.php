@@ -15,15 +15,15 @@ use Microsoft\Graph\Model;
 class EmailIntegrationController extends Controller
 {
     /**
-     * Login with Gmail - Save access token with refresh capability
+     * Login with Gmail - Save access token with refresh capability and setup webhook
      */
     public function loginWithGmail(Request $request)
     {
         $request->validate([
             'access_token' => 'required|string',
-            'refresh_token' => 'nullable|string', // Make it optional since new Google Identity Services might not provide it
+            'refresh_token' => 'nullable|string',
             'expires_in' => 'required|integer',
-            'code' => 'nullable|string', // Authorization code to exchange for tokens with offline access
+            'code' => 'nullable|string',
         ]);
 
         try {
@@ -41,18 +41,23 @@ class EmailIntegrationController extends Controller
                 }
             }
 
-            // If we still don't have a refresh token, try to get one using the current access token
-            if (!$refreshToken && $accessToken) {
-                // Note: This won't work with the new Google Identity Services for getting refresh tokens
-                // You need to request offline access during the initial auth flow
-                Log::warning('No refresh token provided for Gmail integration. Token refresh will not be possible.');
-            }
-
-            // Get user profile with enhanced information
+            // Get user profile
             $userProfile = $this->getEnhancedGmailUserProfile($accessToken);
-
             if (!$userProfile) {
                 return apiResponse(400, 'Failed to retrieve user profile from Gmail');
+            }
+
+            // Setup Gmail webhook for this tenant's account
+            $webhookSetup = $this->setupGmailWebhook($request,$accessToken, $userProfile['email']);
+
+            if (!$webhookSetup['success']) {
+                return apiResponse(500, 'Failed to setup Gmail webhook', [
+                    'error' => $webhookSetup['error'] ?? 'Unknown error'
+                ]);
+                Log::warning('Gmail webhook setup encountered issues', [
+                    'email' => $userProfile['email'],
+                    'error' => $webhookSetup['error'] ?? 'Unknown error'
+                ]);
             }
 
             // Store Gmail credentials with extended information
@@ -69,7 +74,25 @@ class EmailIntegrationController extends Controller
             Integration::setValue(Integration::PROVIDER_GMAIL, 'picture', $userProfile['picture'] ?? null);
             Integration::setValue(Integration::PROVIDER_GMAIL, 'user_id', $userProfile['id'] ?? null);
 
-            // If refresh token is available, try to get a longer-lasting token
+            
+            // Store webhook information
+            if (isset($webhookSetup['success'])) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_status', $webhookSetup['success'] ? 'active' : 'failed');
+            }
+
+            if (isset($webhookSetup['topic']) && $webhookSetup['topic'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_topic', $webhookSetup['topic']);
+            }
+
+            if (isset($webhookSetup['subscription']) && $webhookSetup['subscription'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_subscription', json_encode($webhookSetup['subscription']));
+            }
+
+            if (isset($webhookSetup['history_id']) && $webhookSetup['history_id'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'history_id', $webhookSetup['history_id']);
+            }
+
+            // Optimize token if refresh token is available
             if ($refreshToken) {
                 $this->optimizeTokenExpiry($refreshToken);
             }
@@ -78,6 +101,7 @@ class EmailIntegrationController extends Controller
                 'email' => $userProfile['email'],
                 'name' => $userProfile['name'],
                 'has_refresh_token' => !empty($refreshToken),
+                'webhook_status' => $webhookSetup['success'] ? 'active' : 'failed',
                 'expires_in' => $expiresIn
             ]);
 
@@ -87,7 +111,8 @@ class EmailIntegrationController extends Controller
                 'name' => $userProfile['name'],
                 'connected_at' => now()->toISOString(),
                 'expires_at' => now()->addSeconds($expiresIn)->toISOString(),
-                'has_refresh_token' => !empty($refreshToken)
+                'has_refresh_token' => !empty($refreshToken),
+                'webhook_setup' => $webhookSetup
             ]);
         } catch (\Exception $e) {
             Log::error('Gmail integration failed', [
@@ -102,7 +127,97 @@ class EmailIntegrationController extends Controller
     }
 
     /**
-     * Exchange authorization code for tokens with offline access
+     * Setup Gmail webhook using Google Pub/Sub
+     */
+    private function setupGmailWebhook($request, string $accessToken, string $emailAddress): array
+    {
+        try {
+            // Generate unique topic name for this tenant
+            $tenantId = $request->attributes->get('requestIdentifier');
+            $projectId = config('services.google_email.project_id');
+            $topicId = "gmail-webhooks";
+            
+            if (!$projectId) {
+                Log::error('Google project ID not configured');
+                return [
+                    'success' => false,
+                    'message' => 'Google project ID not configured',
+                    'error' => 'Missing project ID configuration'
+                ];
+            }
+            
+            // Create proper topic name format
+            
+            $topicName = "projects/{$projectId}/topics/{$topicId}";
+            
+            // First, get current history ID
+            $historyResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+
+            $historyId = null;
+            if ($historyResponse->successful()) {
+                $historyId = $historyResponse->json()['historyId'] ?? null;
+            }
+
+            // Setup Gmail push notification
+            $webhookUrl = config('app.url') . '/api/webhooks/gmail/' . $tenantId;
+            
+            $watchResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json'
+            ])->post('https://gmail.googleapis.com/gmail/v1/users/me/watch', [
+                'topicName' => $topicName,
+                'labelIds' => ['INBOX'],
+                'labelFilterAction' => 'include'
+            ]);
+
+            if ($watchResponse->successful()) {
+                $watchData = $watchResponse->json();
+                
+                Log::info('Gmail webhook setup successful', [
+                    'email' => $emailAddress,
+                    'tenant_id' => $tenantId,
+                    'topic' => $topicName,
+                    'expiration' => $watchData['expiration'] ?? null
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Gmail webhook setup successful',
+                    'topic' => $topicName,
+                    'subscription' => $watchData,
+                    'history_id' => $historyId,
+                    'webhook_url' => $webhookUrl
+                ];
+            } else {
+                Log::warning('Gmail webhook setup failed', [
+                    'email' => $emailAddress,
+                    'error' => $watchResponse->json()
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Gmail webhook setup failed',
+                    'error' => $watchResponse->json()
+                ];
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error setting up Gmail webhook', [
+                'email' => $emailAddress,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Error setting up Gmail webhook',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+    /**
+     * Exchange authorization code for tokens with offline access and extended expiry
      */
     private function exchangeCodeForTokens($authCode)
     {
@@ -113,12 +228,21 @@ class EmailIntegrationController extends Controller
                 'code' => $authCode,
                 'grant_type' => 'authorization_code',
                 'redirect_uri' => config('services.google_email.redirect_uri', url('/auth/google/callback')),
-                'access_type' => 'offline', // This requests a refresh token
-                'prompt' => 'consent' // Force consent to ensure refresh token
+                'access_type' => 'offline',
+                'prompt' => 'consent'
             ]);
 
             if ($response->successful()) {
                 $data = $response->json();
+
+                // Immediately refresh to get maximum expiry time
+                if (isset($data['refresh_token'])) {
+                    $refreshedData = $this->performGmailTokenRefresh($data['refresh_token']);
+                    if ($refreshedData) {
+                        $data['access_token'] = $refreshedData['access_token'];
+                        $data['expires_in'] = $refreshedData['expires_in'];
+                    }
+                }
 
                 Log::info('Successfully exchanged code for tokens', [
                     'has_refresh_token' => isset($data['refresh_token']),

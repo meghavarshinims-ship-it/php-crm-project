@@ -107,7 +107,7 @@ export default function AvailabilityScheduler({
   id,
   availability,
   slot_interval,
-  meeting_duration
+  meeting_duration,
 }: {
   id: string
   availability: ICalendar['weekly_availability']
@@ -266,7 +266,7 @@ export default function AvailabilityScheduler({
                       <FormItem className='flex items-center space-x-2'>
                         <FormControl>
                           <Checkbox
-                            disabled={[0, 6].includes(dayIndex)}
+                            // disabled={[0, 6].includes(dayIndex)}
                             checked={field.value}
                             onCheckedChange={(checked) =>
                               toggleDayAvailability(
