@@ -22,9 +22,9 @@ export function OpenTasks() {
       const data = await getTasks();
 
       const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
-      title: task.title ?? "Untitled",
-      description: task.description ?? "No description",
-      date: task.contact?.formatted_created_at ?? "", 
+      title: task.title ?? "",
+      description: task.description ?? "",
+      date: task?.formatted_created_at ?? "", 
       }));
 
       setTasks(formatted);
@@ -42,6 +42,13 @@ export function OpenTasks() {
 
   return (
     <div className="space-y-6">
+
+      {tasks?.length === 0 ? (
+        <p>No Tasks found.</p>
+      ) : (
+
+        <>
+
       {tasks.map((task, index) => {
         // Determine date color
         let dateColor = ''
@@ -69,6 +76,11 @@ export function OpenTasks() {
           </div>
         )
       })}
+
+         
+  </>
+       )}
+
     </div>
   )
 }

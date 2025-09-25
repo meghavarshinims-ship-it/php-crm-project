@@ -22,10 +22,15 @@ class TaskResource extends JsonResource
             "start_date" => $this->start_date,
             "opportunity_id" => $this->opportunity_id,
             "contact_id" => $this->contact_id,
-            "formatted_start_date" => $this->start_date->format("d/m/Y"),
+            "formatted_start_date" => $this->start_date 
+                ? refactorDateTimezone($this->start_date, "d/m/Y") 
+                : null,
             "due_date" => $this->due_date,
             "created_at" => $this->created_at,
-            "formatted_due_date" => $this->due_date->format("d/m/Y"),
+            "formatted_due_date" => $this->due_date 
+                ? refactorDateTimezone($this->due_date, "d/m/Y") 
+                : null,
+            'attachments' => $this->attachments,
 
             "agent" => new EmployeeResource(
                 $this->agent
