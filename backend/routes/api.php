@@ -639,6 +639,8 @@ Route::get('google-callback', [GoogleConnectController::class, 'callback'])->nam
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
 
+Route::post('/webhooks/gmail/{tenantId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
+
 //email template status webhook
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
