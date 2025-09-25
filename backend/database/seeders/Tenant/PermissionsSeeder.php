@@ -184,7 +184,7 @@ class PermissionsSeeder extends Seeder
 
         $roles = [
             'super_admin' => 'Super Admin',
-            'employee'    => 'Employee',
+            'general_user'    => 'General User',
             'sales_agent' => 'Sales Agent',
             'supervisor'  => 'Supervisor',
         ];
@@ -208,7 +208,7 @@ class PermissionsSeeder extends Seeder
         $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees'])->pluck('id');
 
         // Assign employee permissions to Employee, Sales Agent, and Supervisor
-        foreach (['employee', 'sales_agent', 'supervisor'] as $slug) {
+        foreach (['general_user', 'sales_agent', 'supervisor'] as $slug) {
             $role = Role::where('slug', $slug)->first();
             $role->permissions()->sync($employeePermissions);
         }

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 interface OpportunitiesState {
     opportunities: any[]
@@ -15,17 +16,31 @@ interface OpportunitiesState {
     setIsAnyThingChangedInOpportunities: (value: boolean) => void
 }
 
-export const useOpportunitiesStore = create<OpportunitiesState>()((set) => ({
-    opportunities: [],
-    pipelineData: [],
-    selectedPipeline: null,
-    searchedValue: '',
-    reorderedOpportunitiesTableHeaders: [],
-    setReorderedOpportunitiesTableHeaders: (value: any) => set({ reorderedOpportunitiesTableHeaders: value }),
-    setSearchedValue: (value: any) => set({ searchedValue: value }),
-    setSelectedPipeline: (pipeline: any) => set({ selectedPipeline: pipeline }),
-    isAnyThingChangedInOpportunities: false,
-    setOpportunities: (opportunities: any[]) => set({ opportunities: opportunities }),
-    setPipelineData: (pipelineData: any[]) => set({ pipelineData: pipelineData }),
-    setIsAnyThingChangedInOpportunities: (value: boolean) => set({ isAnyThingChangedInOpportunities: value }),
-}))
+export const useOpportunitiesStore = create<OpportunitiesState>()(
+  persist(
+    (set) => ({
+      opportunities: [],
+      pipelineData: [],
+      selectedPipeline: null,
+      searchedValue: '',
+      reorderedOpportunitiesTableHeaders: [],
+      isAnyThingChangedInOpportunities: false,
+
+      setReorderedOpportunitiesTableHeaders: (value: any) =>
+        set({ reorderedOpportunitiesTableHeaders: value }),
+      setSearchedValue: (value: any) => set({ searchedValue: value }),
+      setSelectedPipeline: (pipeline: any) => set({ selectedPipeline: pipeline }),
+      setOpportunities: (opportunities: any[]) => set({ opportunities }),
+      setPipelineData: (pipelineData: any[]) => set({ pipelineData }),
+      setIsAnyThingChangedInOpportunities: (value: boolean) =>
+        set({ isAnyThingChangedInOpportunities: value }),
+    }),
+    {
+      name: 'opportunities-storage', // key in localStorage
+      partialize: (state) => ({
+        selectedPipeline: state.selectedPipeline, // persist only this
+        // add more if you want, e.g. searchedValue, reorderedOpportunitiesTableHeaders
+      }),
+    }
+  )
+)
