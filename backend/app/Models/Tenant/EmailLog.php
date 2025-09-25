@@ -54,6 +54,10 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     {
         return $this->belongsTo(Contact::class);
     }
+    public function replies()
+    {
+        return $this->hasMany(EmailLog::class, 'parent_id')->orderBy('received_at', 'asc');
+    }
 
     public function agent()
     {
@@ -97,12 +101,26 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                     ->toMediaCollection('attachments');
             }
         }
+        
+        $user = auth()->user();
 
+        if (!empty($user->email)) {
+            $user = Employee::where('work_email', $user->email)->first();
+        } else if (!empty($user->work_email)) {
+            $user = Employee::where('work_email', $user->work_email)->first();
+        }
+
+        $agentEmail = $user?->work_email;
+
+        $adminEmail = config('mail.from.address');
+        $replyToEmail = $agentEmail ?: $adminEmail;
+        $replyToEmail='nirmalgoswami247@gmail.com';
+        
         Mail::to($emailLog->to_email)
             ->cc($emailLog->cc ?? [])
             ->bcc($emailLog->bcc ?? [])
             ->send(new EmailMailable(
-                $emailLog
+                $emailLog, $replyToEmail
             ));
 
         self::disableAuditing();    
