@@ -71,6 +71,7 @@ class DashboardController extends Controller
             $profile = $profileResponse->getData(true);
 
             $closedRevenueStats = app(OpportunityService::class)->getClosedRevenueStats();
+            $pipelinedRevenueStats = app(OpportunityService::class)->getPiplenedRevenueStats();
             $conversionStats = app(OpportunityService::class)->getConversionStats();
             $contactStats = app(OpportunityService::class)->getContactStats();
         
@@ -81,6 +82,7 @@ class DashboardController extends Controller
                 ],
                 'metrics' => [
                     'revenue_closed' => $closedRevenueStats,
+                    'pipeline_status' => $pipelinedRevenueStats,
                     'new_leads'      => $contactStats,
                     'conversion_rate'=> $conversionStats,
                    

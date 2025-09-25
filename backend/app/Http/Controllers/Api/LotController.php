@@ -84,4 +84,17 @@ class LotController extends Controller
 
         return apiResponse(200, "Lot deleted successfully");
     }
+
+    public function qmiLots(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $lots = Lot::where('is_qmi',1)->where('lot_status_id','!=',4)->with(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus'])
+                ->applyFilters($request->all())
+                ->paginateData($limit);
+
+        $lots = LotResource::collection($lots);
+
+        return apiResponse(200, "Qmi Lots retrieved successfully", $lots);
+    }
 }
