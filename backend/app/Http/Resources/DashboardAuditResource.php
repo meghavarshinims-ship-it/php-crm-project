@@ -18,9 +18,9 @@ class DashboardAuditResource extends JsonResource
             "id" => $this->id,
             "model" => class_basename($this->auditable_type),
             "title" => getDashboardAuditTitle($this),
-            "module" => $this->calss_base_name,
-            "by" => optional($this->user)->first_name ?? 'System',
-            "date_time" => $this->created_at->format('M j, Y')
+            "date_time" => $this->created_at 
+                ? refactorDateTimezone($this->created_at, 'F d, Y') 
+                : null,
         ];
     }
 }
