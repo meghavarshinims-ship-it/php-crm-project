@@ -41,3 +41,12 @@ export const searchEmployees = async (params?: { q?: string; is_active?: number 
   const { data } = await axios.get('/employees', { params });
   return data.data;
 };
+
+export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> => {
+  const { data } = await axios.get<{ data: any[] }>(`/timezones?limit=${limit}`);
+  return data.data;
+};
+export const getAllRoleId = async (): Promise<any[]> => {
+  const { data } = await axios.get<{ data: any[] }>(`/roles-permissions/roles`);
+  return data.data;
+};

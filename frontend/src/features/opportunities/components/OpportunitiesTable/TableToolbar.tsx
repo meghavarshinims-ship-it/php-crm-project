@@ -177,7 +177,13 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                             </SelectGroup>
                         </SelectContent>
                     </Select> */}
-                    <Select onValueChange={(value) => {
+                    <Select 
+                    defaultValue={
+                            pipelineData && pipelineData.length > 0
+                                ? pipelineData[0].id.toString()
+                                : ""
+                        }
+                    onValueChange={(value) => {
                         handlePipelineChange(value, setSelectedPipeline);
                         // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
                     }}>
