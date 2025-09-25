@@ -307,13 +307,14 @@ class CalendarController extends Controller
             $userTimezone = (isset($data['status']) && $data['status'] === 'success')
                 ? $data['timezone']
                 : 'UTC';
+            echo $userTimezone;
 
             $date = $request->query('date'); // e.g. 2025-09-15
             if (!$date) return apiResponse(422, 'Date is required');
 
             $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
-
+            echo $calendarTimezone;
             // Work in calendar timezone for availability
             $carbonDate = Carbon::parse($date, $calendarTimezone);
             $dayName = $carbonDate->format('D');
@@ -331,10 +332,11 @@ class CalendarController extends Controller
                     // Always define slot range in calendar timezone
                     $startCal = Carbon::parse("{$date} {$range['start_time']}", $calendarTimezone);
                     $endCal   = Carbon::parse("{$date} {$range['end_time']}", $calendarTimezone);
-
+                    echo $startCal;
+                    echo $endCal;
                     while ($startCal->copy()->addMinutes($meetingDuration)->lte($endCal)) {
                         $slotEndCal = $startCal->copy()->addMinutes($meetingDuration);
-
+                        echo $slotEndCal;
                         // Check overlapping appointments in calendar timezone
                         $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
                             ->where('record_status', 1)
@@ -342,7 +344,7 @@ class CalendarController extends Controller
                                 $q->where('start_time', '<', $slotEndCal)
                                 ->where('end_time', '>', $startCal);
                             })->exists();
-
+                            dd($isBooked);
                         if (!$isBooked) {
                             // Convert this slot to user timezone for display
                             $slots[] = [
@@ -350,7 +352,7 @@ class CalendarController extends Controller
                                 'end_time'   => $slotEndCal->copy()->setTimezone($userTimezone)->format('h:i A'),
                             ];
                         }
-
+                        
                         // Move to next slot (calendar TZ)
                         $startCal->addMinutes($slotInterval);
                     }
