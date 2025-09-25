@@ -1,126 +1,122 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
+  useReactTable,
   getCoreRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  useReactTable,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
 } from '@tanstack/react-table'
+import { toast } from 'sonner'
+import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   CommonTable,
   CustomFooter,
 } from '@/components/common-table/CommonTable'
+import { HomeDesigns } from '@/components/common-table/columns/HomeDesignsColumns'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
-export interface HomeDesigns {
-  id: string
-  HomeDesignName: string
+interface Filters {
+  search: string
   community: string
-  homeDesign: string
+  story: string
   status: string
+  page: number
 }
 
-export interface DataTableProps {
-  columns: ColumnDef<HomeDesigns, any>[]
-  data: HomeDesigns[]
-}
-
-export const sampleHomes: HomeDesigns[] = [
-  {
-    id: '1',
-    HomeDesignName: 'Aspen',
-    community: 'Greenwood Estates',
-    homeDesign: 'Modern',
-    status: 'active',
-  },
-  {
-    id: '2',
-    HomeDesignName: 'Cedar',
-    community: 'Lakeside Villas',
-    homeDesign: 'Traditional',
-    status: 'inactive',
-  },
-  {
-    id: '3',
-    HomeDesignName: 'Birch',
-    community: 'Sunset Ridge',
-    homeDesign: 'Contemporary',
-    status: 'active',
-  },
-  {
-    id: '4',
-    HomeDesignName: 'Maple',
-    community: 'Hilltop Heights',
-    homeDesign: 'Colonial',
-    status: 'inactive',
-  },
-  {
-    id: '5',
-    HomeDesignName: 'Oakwood',
-    community: 'Riverbend',
-    homeDesign: 'Ranch',
-    status: 'active',
-  },
-]
-
-export function HomesTableSkeleton() {
+// Full-page skeleton that covers toolbar + table + pagination
+export function FullPageSkeleton() {
   return (
-    <Card className='w-full rounded-xl bg-white shadow-sm'>
-      <CardContent className='space-y-4 p-6'>
-        {/* Table header skeleton */}
-        <div className='mb-4 flex justify-between'>
-          <Skeleton className='h-6 w-32' />
-          <Skeleton className='h-6 w-24' />
+    <div className='absolute inset-0 z-50 flex flex-col gap-4 bg-white p-6'>
+      <Skeleton className='h-10 w-1/3 rounded-md' /> {/* Toolbar */}
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className='grid grid-cols-5 items-center gap-4'>
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
         </div>
-
-        {/* Table rows skeleton */}
-        <div className='space-y-3'>
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className='grid grid-cols-5 items-center gap-4'>
-              <Skeleton className='h-5 w-20' /> {/* id */}
-              <Skeleton className='h-5 w-28' /> {/* modelName */}
-              <Skeleton className='h-5 w-28' /> {/* community */}
-              <Skeleton className='h-5 w-24' /> {/* homeDesign */}
-              <Skeleton className='h-5 w-20' /> {/* status */}
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+      ))}
+      <Skeleton className='mt-4 h-10 w-1/4 rounded-md' /> {/* Pagination */}
+    </div>
   )
 }
 
-export function HomeDesignsTable({ columns, data }: DataTableProps) {
-  const [rowSelection, setRowSelection] = useState({})
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([])
-  // const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  // const [isLoading, setIsLoading] = useState(false);
+export function HomeDesignsTable({
+  columns,
+}: {
+  columns: ColumnDef<HomeDesigns, any>[]
+}) {
+  const [homeDesigns, setHomeDesigns] = useState<HomeDesigns[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [filters, setFilters] = useState<Filters>({
+    search: '',
+    community: '',
+    story: '',
+    status: '',
+    page: 1,
+  })
+
+  const isInitialMount = useRef(true)
+  const fetchTimeout = useRef<NodeJS.Timeout | null>(null)
+
+  const fetchHomeDesigns = async (params: Filters) => {
+    try {
+      setIsLoading(true)
+      const apiParams = {
+        name: params.search || undefined,
+        communities: params.community || undefined,
+        home_design_story_id: params.story || undefined,
+        status_id: params.status || undefined,
+        page: params.page,
+      }
+
+      const { data } = await getHomeDesignList(apiParams)
+
+      setHomeDesigns(
+        data.map((design: any) => ({
+          ...design,
+          community: design.communities?.[0]?.name ?? 'N/A',
+          story: design.homeDesignStory?.title ?? 'N/A',
+          status: design.status_id === 1 ? 'Active' : 'Inactive',
+        }))
+      )
+    } catch (error) {
+      console.error('Error fetching home designs:', error)
+      toast.error('Failed to load home designs')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Fetch on filters change with debounce
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      fetchHomeDesigns(filters)
+      return
+    }
+
+    if (fetchTimeout.current) clearTimeout(fetchTimeout.current)
+    fetchTimeout.current = setTimeout(() => {
+      fetchHomeDesigns(filters)
+    }, 500)
+
+    return () => {
+      if (fetchTimeout.current) clearTimeout(fetchTimeout.current)
+    }
+  }, [filters])
 
   const table = useReactTable({
-    data,
+    data: homeDesigns,
     columns,
-    state: {
-      sorting,
-      columnVisibility,
-      rowSelection,
-      columnFilters,
-    },
-    enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
+    state: {},
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -129,31 +125,55 @@ export function HomeDesignsTable({ columns, data }: DataTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
-  // if (isLoading && !hasLoadedOnce) {
-  //     return <ModelHomesTableSkeleton />;
-  // }
-
   return (
-    <>
-      <Card className='w-full rounded-xl py-[-1px] shadow-sm'>
+    <div className='relative w-full'>
+      {isLoading && <FullPageSkeleton />}
+
+      <Card className='relative z-0 w-full rounded-xl py-[-1px] shadow-sm'>
         <CardContent className='p-0'>
-          <TableToolbar />
-          {sampleHomes.length === 0 ? (
-            <div className='flex flex-col items-center justify-center py-4'>
-              <p className='mt-2 text-sm'>No data found.</p>
+          {/* Disable toolbar interactions while loading */}
+          <div className={isLoading ? 'pointer-events-none opacity-50' : ''}>
+            <TableToolbar
+              currentFilters={filters}
+              onFiltersChange={(newFilters) => {
+                const merged = {
+                  ...filters,
+                  ...newFilters,
+                  page: newFilters.page ?? 1,
+                }
+                if (
+                  merged.search !== filters.search ||
+                  merged.community !== filters.community ||
+                  merged.story !== filters.story ||
+                  merged.status !== filters.status ||
+                  merged.page !== filters.page
+                ) {
+                  setFilters(merged)
+                }
+              }}
+              onExportClick={() => console.log('Export clicked')}
+            />
+          </div>
+
+          {homeDesigns.length === 0 && !isLoading ? (
+            <div className='flex flex-col items-center justify-center py-12'>
+              <p className='mt-2 text-sm text-gray-500'>
+                No home designs found.
+              </p>
             </div>
           ) : (
-            <CommonTable<HomeDesigns> columns={columns} data={sampleHomes} />
+            <CommonTable<HomeDesigns> columns={columns} data={homeDesigns} />
           )}
         </CardContent>
       </Card>
-      {sampleHomes.length > 0 && (
+
+      {homeDesigns.length > 0 && (
         <DataTableNewPagination
           table={table}
           children={<CustomFooter />}
           moduleName='homedesigns'
         />
       )}
-    </>
+    </div>
   )
 }

@@ -46,4 +46,10 @@ class HomeDesignStoryController extends Controller
         $homeDesignStory->delete();
         return apiResponse(200, "Home Design Story deleted successfully");
     }
+    public function getHomeDesignStory(Request $request)
+    {
+        $propertytype = HomeDesignStory::select('id', 'title')->get();
+
+        return apiResponse(200, "Home design story retrieved successfully", $propertytype);
+    }
 }

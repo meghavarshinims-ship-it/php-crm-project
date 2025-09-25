@@ -127,7 +127,6 @@ export default function UpdateCalendar() {
         name: data.calendarName,
         description: data.description,
         team_member_id: parseInt(data.teamMember, 10),
-        logo: data.logo,
         meeting_colour: data.meeting_colour,
         custom_url: data.calendarName.toLowerCase().replace(/\s+/g, '-'),
       },
@@ -185,7 +184,7 @@ export default function UpdateCalendar() {
                           <img
                             src={logo}
                             alt='Calendar Logo'
-                            className='h-12 w-12'
+                            className='h-12 w-12 object-contain'
                           />
                         )}
                       </div>
@@ -313,7 +312,7 @@ export default function UpdateCalendar() {
                           <FormControl>
                             <div className='flex'>
                               <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
-                                /widget/bookings/
+                                /widget/booking/
                               </div>
                               <Input
                                 {...field}

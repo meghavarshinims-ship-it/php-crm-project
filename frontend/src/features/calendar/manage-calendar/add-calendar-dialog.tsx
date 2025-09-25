@@ -206,7 +206,7 @@ export default function AddCalendarModal() {
       const payload = {
         type: data.type as CALENDAR_TYPE,
         name: data.calendarName,
-        custom_url: `/${identifier}/widget/bookings/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
+        custom_url: `/${identifier}/widget/booking/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
         meeting_duration: `${data.meetingDuration} ${data.durationType}`,
         description: data.description,
         team_member_id: Number.parseInt(data.teamMember, 10),
@@ -310,8 +310,11 @@ export default function AddCalendarModal() {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Select a type' />
+                          <SelectTrigger className='w-full'>
+                            <SelectValue
+                              className='w-full'
+                              placeholder='Select a type'
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -438,7 +441,6 @@ export default function AddCalendarModal() {
                             onCheckedChange={(checked) =>
                               handleDayToggle(day, checked as boolean)
                             }
-                            disabled={['Sun', 'Sat'].includes(day)}
                           />
                           <Label
                             htmlFor={day}

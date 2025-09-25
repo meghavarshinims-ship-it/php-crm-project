@@ -10,6 +10,7 @@ use App\Models\Tenant\Permission;
 use Illuminate\Http\Request;
 use App\Services\OpportunityService;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -70,6 +71,7 @@ class DashboardController extends Controller
             $profile = $profileResponse->getData(true);
 
             $closedRevenueStats = app(OpportunityService::class)->getClosedRevenueStats();
+            $pipelinedRevenueStats = app(OpportunityService::class)->getPiplenedRevenueStats();
             $conversionStats = app(OpportunityService::class)->getConversionStats();
             $contactStats = app(OpportunityService::class)->getContactStats();
         
@@ -80,6 +82,7 @@ class DashboardController extends Controller
                 ],
                 'metrics' => [
                     'revenue_closed' => $closedRevenueStats,
+                    'pipeline_status' => $pipelinedRevenueStats,
                     'new_leads'      => $contactStats,
                     'conversion_rate'=> $conversionStats,
                    
@@ -122,27 +125,46 @@ class DashboardController extends Controller
             $limit = $request->get('limit', config('crm.limit'));
 
             // Fetch tasks
-            $tasksRequest = new Request(['all_tasks' => true, 'limit' => 10]);
+            $tasksRequest = new Request(['all_tasks' => true, 'limit' => $limit]);
             $allTasks = app(TasksController::class)->index($tasksRequest);
             $allTasksArray = $allTasks->getData(true);
 
+            // Transform data and order by created_at descending
+            $tasks = collect($allTasksArray['data'] ?? [])
+                ->sortByDesc('created_at') // latest first
+                ->take(5) // limit to 5 tasks
+                ->map(function($task) {
+                    $createdAt = Carbon::parse($task['created_at']);
+
+                    if ($createdAt->isToday()) {
+                        $formattedDate = 'Today';
+                    } elseif ($createdAt->isTomorrow()) {
+                        $formattedDate = 'Tomorrow';
+                    } else {
+                        $formattedDate = $createdAt->format('M d'); // e.g., Aug 25
+                    }
+
+                    return [
+                        'title' => $task['title'],
+                        'description' => Str::limit(strip_tags($task['description']), 35, '...'), 
+                        'formatted_created_at' => $formattedDate,
+                    ];
+                });
 
             $response = [
-                'open_tasks' => $allTasksArray['data'] ?? [],
+                'open_tasks' => $tasks->values(), // reset keys
             ];
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Dashboard data retrieved successfully',
-                'data'   => $response
+                'message' => 'Tasks retrieved successfully',
+                'data' => $response
             ]);
-
-
         } catch (\Exception $e) {
             return response()->json([
-                'code'    => 500,
+                'code' => 500,
                 'message' => 'Something went wrong',
-                'error'   => $e->getMessage(),
+                'error' => $e->getMessage(),
             ], 500);
         }
     }

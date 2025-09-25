@@ -75,9 +75,10 @@ return [
         "url" => env("FILESENTRY_URL")
     ],
     'google_email' => [
-        'client_id' => env('EMAIL_GOOGLE_CLIENT_ID'),
-        'client_secret' => env('EMAIL_GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('EMAIL_GOOGLE_REDIRECT_URI'),
+        'project_id' => env('GOOGLE_EMAIL_PROJECT_ID'),
+        'client_id' => env('GOOGLE_EMAIL_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_EMAIL_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_EMAIL_REDIRECT_URI', '/auth/google/callback'),
     ],
     'microsoft_email' => [
         'client_id' => env('EMAIL_MICROSOFT_CLIENT_ID'),

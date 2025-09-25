@@ -37,7 +37,15 @@ class CommonController extends Controller
 {
     public function getPriceRanges(Request $request)
     {
-        $priceRanges = PriceRange::get();
+        $priceRanges = PriceRange::select('id', 'range')
+            ->orderByRaw("
+                (REPLACE(
+                    REPLACE(
+                        REPLACE(TRIM(SUBSTRING_INDEX(`range`, '-', 1)), '$', ''),
+                    ',', ''),
+                ' ', '') + 0) ASC
+            ")
+            ->get();
 
         $data = PriceRangeResource::collection($priceRanges);
 

@@ -3,7 +3,7 @@ import {
     getCountries,
     getStatesByCountry,
 } from "@/api/contact";
-import { createEmployee, getEmployeeById, updateEmployee, updateEmployeeProfile } from "@/api/Employee";
+import { createEmployee, getAllRoleId, getAllTime, getEmployeeById, updateEmployee, updateEmployeeProfile } from "@/api/Employee";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -26,7 +26,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { AxiosError } from "axios";
 import { format } from "date-fns";
 import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { SetStateAction, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 // import { useSearch } from "@tanstack/react-router";
 import PhoneInput from "react-phone-input-2";
@@ -183,6 +183,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         state: "",
         city: "",
         address: "",
+        timezone_id: '',
+        role_id: '',
         dob: "",
         job_title: "",
         employee_role: "",
@@ -226,6 +228,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [countrySelectOpen, setCountrySelectOpen] = useState(false);
     const [stateSelectOpen, setStateSelectOpen] = useState(false);
     const [citySelectOpen, setCitySelectOpen] = useState(false);
+    const [selectedTimeZone, setSelectedTimeZone] = useState<Array<any>>([] as any);
+      const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
 
 
     // Filtered arrays for options
@@ -240,6 +244,15 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const filteredCountries = countries.filter(c =>
         c.label.toLowerCase().includes(countrySearchTerm.toLowerCase())
     );
+
+    useEffect(() => {
+        getAllTime().then((timeZones: SetStateAction<any[]>) => {
+            setSelectedTimeZone(timeZones)
+        })
+        getAllRoleId().then((roleIds: SetStateAction<any[]>) => {
+            setSelectedRoleId(roleIds)
+        })
+    }, [])
 
     useEffect(() => {
         setCurrentEmployeeId(employeeId);
@@ -337,6 +350,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     state: emp.state_id ? String(emp.state_id) : "",
                     city: emp.city_id ? String(emp.city_id) : "",
                     address: emp.address || "",
+                    timezone_id: emp.timezone_id || '',
+                    role_id: emp.role_id ? String(emp.role_id) : '',
                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
                     job_title: emp.job_title || "",
                     employee_role: emp.employee_role || "",
@@ -580,39 +595,42 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
 
     const fieldRequiredMessages: Record<string, string> = {
-        username: "Username is required.",
-        password: "Password is required.",
-        first_name: "First name is required.",
-        last_name: "Last name is required.",
-        work_email: "Work email is required.",
-        personal_email: "Personal email is required.",
+        // username: "Username is required.",
+        // password: "Password is required.",
+        first_name: 'First name is required.',
+        last_name: 'Last name is required.',
+        work_email: 'Work email is required.',
+        personal_email: 'Personal email is required.',
         // employee_id: "Employee ID is required.",
-        country: "Country selection is required.",
-        state: "State selection is required.",
-        city: "City selection is required.",
-        address: "Address is required.",
-        mobile_no: "Mobile number is required.",
-        work_phone_no: "work phone number is required.",
-        job_title: "Job title is required."
+        // country: "Country selection is required.",
+        // state: "State selection is required.",
+        // city: "City selection is required.",
+        // address: "Address is required.",
+        mobile_no: 'Mobile number is required.',
+        work_phone_no: 'Work number is required.',
+        emergency_mobile_no: 'Mobile number is required.',
+        // job_title: "Job title is required."
     };
 
     const validateField = (field: string, value: string): boolean => {
         let error = "";
 
         if ([
-            "username",
-            "password",
-            "first_name",
-            "last_name",
-            "work_email",
-            "personal_email",
+            // "username",
+            // "password",
+            'first_name',
+            'last_name',
+            'work_email',
+            'personal_email',
             // "employee_id",
-            "country",
-            "state",
-            "city",
-            "address",
-            "mobile_no",
-            "job_title",
+            // "country",
+            // "state",
+            // "city",
+            // "address",
+            'mobile_no',
+            'work_phone_no',
+            'emergency_mobile_no',
+            // "job_title",
         ].includes(field)) {
             if (!value.trim()) {
                 error = fieldRequiredMessages[field] || "This field is required.";
@@ -690,17 +708,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         let requiredFields = [
             "username",
             "password",
-            "first_name",
-            "last_name",
+            // "first_name",
+            // "last_name",
             "work_email",
-            "personal_email",
-            "country",
-            "state",
-            "city",
-            "address",
+            // "personal_email",
+            // "country",
+            // "state",
+            // "city",
+            // "address",
             "mobile_no",
-            "work_phone_no",
-            "job_title"
+            // "work_phone_no",
+            // "job_title"
         ];
 
         // Add employee_id to required fields ONLY in add mode
@@ -1010,6 +1028,9 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     country_id: formData.country ? Number(formData.country) : undefined,
                     state_id: formData.state ? Number(formData.state) : undefined,
                     city_id: formData.city ? Number(formData.city) : undefined,
+                    role_id: formData.role_id ? Number(formData.role_id) : undefined,
+                    timezone_id: formData.timezone_id ? Number(formData.timezone_id) : undefined,
+                    language_id: formData.language_id ? Number(formData.language_id) : undefined,
                     address: formData.address,
                     date_of_birth: formData.dob || undefined,
                     job_title: formData.job_title,
@@ -1329,7 +1350,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             Country<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`country-${countries.length}`}
                             value={formData.country}
                             open={countrySelectOpen}
                             onOpenChange={(open) => {
@@ -1354,9 +1374,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={countrySearchTerm}
-                                        onChange={(e) => setCountrySearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setCountrySearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setCountrySelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />
@@ -1385,7 +1413,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             State<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`state-${states.length}-${formData.country}`}
                             value={formData.state}
                             open={stateSelectOpen}
                             onOpenChange={(open) => {
@@ -1410,9 +1437,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={stateSearchTerm}
-                                        onChange={(e) => setStateSearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setStateSearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setStateSelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />
@@ -1441,7 +1476,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             City<span className="text-destructive">*</span>
                         </Label>
                         <Select
-                            key={`city-${cities.length}-${formData.state}`}
                             value={formData.city}
                             open={citySelectOpen}
                             onOpenChange={(open) => {
@@ -1465,9 +1499,17 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                         className="w-full border rounded p-1 text-sm"
                                         placeholder="Search..."
                                         value={citySearchTerm}
-                                        onChange={(e) => setCitySearchTerm(e.target.value)}
+                                        onChange={(e) => {
+                                            e.stopPropagation();
+                                            setCitySearchTerm(e.target.value);
+                                        }}
                                         onMouseDown={(e) => e.stopPropagation()}
-                                        onKeyDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') {
+                                                setCitySelectOpen(false);
+                                            }
+                                        }}
                                         onFocus={(e) => e.stopPropagation()}
                                         autoFocus={false}
                                     />
@@ -1522,6 +1564,34 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             </p>
                         )}
                     </div>
+                    <div className='space-y-2'>
+                        <Label>Timezone</Label>
+                        <Select
+                            value={formData.timezone_id}
+                            onValueChange={(val) => handleChange('timezone_id', val)}
+                        >
+                            <SelectTrigger className='w-full'>
+                                <SelectValue placeholder='Choose Timezone' />
+                            </SelectTrigger>
+                            <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+                                {selectedTimeZone.map((time) => (
+                                    <SelectItem key={time.id} value={time.id.toString()}>
+                                        {time.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {errors.timezone && (
+                            <p
+                                id='timezone-error'
+                                className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                            >
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.timezone}
+                            </p>
+                        )}
+                    </div>
                 </div>
             </section>
 
@@ -1551,21 +1621,21 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             </p>
                         )}
                     </div>
-                    <div className="space-y-2">
+                    <div className='space-y-2'>
                         <Label>Employee Role</Label>
                         <Select
-                            value={formData.employee_role}
-                            onValueChange={(val) => handleChange("employee_role", val)}
+                            value={formData.role_id}
+                            onValueChange={(val) => handleChange('role_id', val)}
                         >
-                            <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Employee Role" />
+                            <SelectTrigger className='w-full'>
+                                <SelectValue placeholder='Choose Employee Role' />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectItem value="Designer">Designer</SelectItem>
-                                    <SelectItem value="Developer">Developer</SelectItem>
-                                    <SelectItem value="Manager">Manager</SelectItem>
-                                </SelectGroup>
+                            <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+                                {selectedRoleId.map((role) => (
+                                    <SelectItem key={role.id} value={role.id.toString()}>
+                                        {role.name}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>

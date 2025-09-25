@@ -80,6 +80,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         opportunity_source: "",
         tags: [] as number[],
         industry_type_id: "",
+        phone_country_code:''
     })
 
     const resetForm = () => {
@@ -99,6 +100,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             opportunity_source: "",
             tags: [] as number[],
             industry_type_id: "",
+            phone_country_code:''
         })
         setErrors({})
     }
@@ -119,6 +121,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false);
     const contactInputRef = useRef<HTMLInputElement>(null);
     const contactDropdownRef = useRef<HTMLDivElement>(null);
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
+
+    
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -137,7 +142,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             contact_name: value,
             contact_id: ""
         }));
-
+        if (value.trim().length > 0) {
+            setIsContactDropdownOpen(true);
+        } else {
+            setIsContactDropdownOpen(false);
+        }
         if (contact && contact.length > 0) {
             const filtered = contact.filter(c => {
                 if (!c.first_name && !c.last_name) return false;
@@ -269,8 +278,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             const digits = value.replace(/\D/g, '');
             if (!digits) {
                 error = "Phone number is required.";
-            } else if (digits.length !== 10) {
+            } else if (digits.length !== 12) {
                 error = "Phone must be 10 digits.";
+            }
+            else {
+                error = "";
             }
         }
 
@@ -395,7 +407,10 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             safeFetch(getContact, setContact),
         ]);
 
-        fetchStagesForPipeline(1);
+        if (selectedPipeline) {
+            fetchStagesForPipeline(selectedPipeline);
+        }
+        
     }, []);
 
     useEffect(() => {
@@ -409,6 +424,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             }
         })()
     }, [stageId, pipeline])
+
 
     return (
         <div className="w-full p-0 overflow-hidden rounded-2xl bg-white">
@@ -488,11 +504,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                                 {formData.contact_name.trim() &&
                                                     !contactSuggestions.some(
                                                         (c) => `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
-                                                    ) && (
-                                                        <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
-                                                            Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
-                                                        </div>
-                                                    )}
+                                                    ) 
+                                                    // && (
+                                                    //     <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
+                                                    //         Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
+                                                    //     </div>
+                                                    // )
+                                                    }
                                             </>
                                         ) : (
                                             <div className="px-3 py-2 text-sm text-gray-500">
@@ -595,7 +613,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Pipeline</Label>
+                                <Label>Pipeline11</Label>
                                 <Select
                                     onValueChange={(val) => {
                                         handleChange("pipline_id", val);
@@ -605,7 +623,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                         }
                                         // fetchStagesForPipeline(Number(val));
                                     }}
-                                    value={formData.pipline_id.toString() || ""}
+                                    value={formData.pipline_id ? formData.pipline_id.toString() : selectedPipeline.toString() || ""}
                                 >
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Pipeline" />

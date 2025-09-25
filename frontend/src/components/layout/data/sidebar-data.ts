@@ -54,7 +54,7 @@ export function getSidebarData(identifier: any): SidebarData {
           // },
           {
             title: 'Calendar',
-            url: `/${identifier}/calendar`,
+            url: `/${identifier}/calendar-view`,
             icon: CalendarIcon,
           },
           {
@@ -171,6 +171,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'WhatsApp Business',
                 url: `/${identifier}/whatsapp-business`,
                 icon: AddEmployeeIcon,
+              },
+              {
+                title: 'Calendar Master',
+                url: `/${identifier}/calendar`,
+                icon: CalendarIcon,
               },
             ],
           },

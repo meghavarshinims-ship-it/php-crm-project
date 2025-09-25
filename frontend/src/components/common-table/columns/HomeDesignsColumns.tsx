@@ -5,6 +5,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { EllipsisVertical, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
+import { deleteHomeDesign } from '@/api/HomeDesign'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,43 +21,65 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 
-type HomeDesigns = {
-  id: string
-  HomeDesignName: string
-  community: string
-  homeDesign: string
-  status: string
+export type HomeDesigns = {
+  id: number
+  name: string
+  design_code: string
+  product_type: string | null
+  status_id: number
+  square_footage: string | null
+  number_of_bedrooms: string | null
+  number_of_bathrooms: string | null
+  garage_capacity: number | null
+  home_design_story_id: number
+  starting_price: string | null
+  end_price: string | null
+  plan_description: string | null
+  virtual_walkthrough: string | null
+  video_url: string | null
+  brochure: string | null
+  community?: string
+  story?: string
+  status?: string
+  communities?: { id: string; name: string }[]
 }
 
 export const getHomeColumns = ({
   onDeleteSuccess,
 }: {
-  onDeleteSuccess?: (id: string) => void
+  onDeleteSuccess?: (id: number) => void
 }): ColumnDef<HomeDesigns, any>[] => [
   {
-    accessorKey: 'HomeDesignName',
+    accessorKey: 'name',
     header: () => (
       <div className='ml-2 w-[160px] pl-4 font-semibold'>Home Designs</div>
     ),
     cell: ({ row }) => (
-      <div className='ml-2 pl-4 font-medium'>{row.original.HomeDesignName}</div>
+      <div className='ml-2 pl-4 font-medium'>{row.original.name}</div>
     ),
   },
   {
     accessorKey: 'community',
     header: () => <div className='w-[140px] font-semibold'>Community</div>,
-    cell: ({ row }) => <div>{row.original.community}</div>,
+    cell: ({ row }) => {
+      const communities = row.original.communities
+      const communityText =
+        communities && communities.length > 0
+          ? communities.map((c) => c.name).join(', ')
+          : 'N/A'
+      return <div>{communityText}</div>
+    },
   },
   {
-    accessorKey: 'homeDesign',
-    header: () => <div className='w-[160px] font-semibold'>Home Design</div>,
-    cell: ({ row }) => <div>{row.original.homeDesign}</div>,
+    accessorKey: 'story',
+    header: () => <div className='w-[160px] font-semibold'>Story</div>,
+    cell: ({ row }) => <div>{row.original.story || 'N/A'}</div>,
   },
   {
     accessorKey: 'status',
     header: () => <div className='w-[100px] font-semibold'>Status</div>,
     cell: ({ row }) => {
-      const status = row.original.status ?? 'Unknown'
+      const status = row.original.status || 'Unknown'
       const isActive = status.toLowerCase() === 'active'
       return (
         <div
@@ -90,11 +113,15 @@ export const getHomeColumns = ({
       const handleDelete = async () => {
         setLoading(true)
         try {
-          // TODO: replace with your delete API
-          await new Promise((res) => setTimeout(res, 1000))
+          const data = await deleteHomeDesign(homedesign.id)
+
+          if (data?.message && data.message.includes('No query results')) {
+            throw new Error('No query results')
+          }
+
           onDeleteSuccess?.(homedesign.id)
-          toast.success('Deleted successfully!', { duration: 3000 })
-        } catch (error) {
+          toast.success('Home design deleted successfully!', { duration: 3000 })
+        } catch (error: any) {
           toast.error('Failed to delete!', { duration: 3000 })
           console.error('Delete failed', error)
         } finally {
@@ -104,10 +131,11 @@ export const getHomeColumns = ({
         }
       }
 
-      useEffect(() => {
-        if (dialogOpen) setPopoverOpen(true)
-        if (!dialogOpen) setPopoverOpen(false)
-      }, [dialogOpen])
+      // Handle delete button click - keep popover open until dialog is fully handled
+      const onDeleteClick = () => {
+        setDialogOpen(true)
+        // Don't close popover immediately - let the dialog handle the flow
+      }
 
       return (
         <div className='relative flex w-full items-center'>
@@ -131,46 +159,48 @@ export const getHomeColumns = ({
                 </button>
                 <button
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
-                  onClick={() => setDialogOpen(true)}
+                  onClick={onDeleteClick}
                 >
                   <Trash2 className='h-5 w-5' />
                   Delete
                 </button>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                  <DialogContent className='sm:max-w-[425px]'>
-                    <DialogHeader>
-                      <DialogTitle>Delete Home Designs</DialogTitle>
-                      <DialogDescription>
-                        Are you sure you want to delete{' '}
-                        <strong>{homedesign.HomeDesignName}</strong>?
-                      </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button variant='outline' disabled={loading}>
-                          Cancel
-                        </Button>
-                      </DialogClose>
-                      <Button
-                        onClick={handleDelete}
-                        variant='destructive'
-                        disabled={loading}
-                      >
-                        {loading ? (
-                          <>
-                            <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                            Deleting...
-                          </>
-                        ) : (
-                          'Delete'
-                        )}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
               </div>
             </PopoverContent>
           </Popover>
+
+          {/* Move Dialog outside of PopoverContent but keep it in the same component */}
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogContent className='sm:max-w-[425px]'>
+              <DialogHeader>
+                <DialogTitle>Delete Home Designs</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to delete{' '}
+                  <strong>{homedesign.name}</strong>?
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant='outline' disabled={loading}>
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button
+                  onClick={handleDelete}
+                  variant='destructive'
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                      Deleting...
+                    </>
+                  ) : (
+                    'Delete'
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       )
     },
