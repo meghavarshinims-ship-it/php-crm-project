@@ -179,7 +179,6 @@ type LeadChartItem = {
 type PipelineItem = {
   stage: string;
   value: number;
-  //total_revenue: number;
 };
 
 type SalesPipelineData = {
@@ -204,8 +203,6 @@ const formatDateForApi = (date: Date) => {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
-
-
 
 
 export default function Dashboard() {
@@ -400,7 +397,7 @@ export default function Dashboard() {
 
   return (
     <>
-
+    <div className="bg-[linear-gradient(264deg,var(--Surfaces---surface-elevated,#F0F1FE)_-4.73%,var(--Surfaces---surface-background,#FFF)_110.46%)]"> 
       <Header>
         <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
         <div className='ml-auto flex items-center space-x-4'>
@@ -426,7 +423,7 @@ export default function Dashboard() {
 
 
         <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
-          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative'>
+          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
               <CardTitle className='text-sm font-medium text-slate-500'>
                 Revenue Closed
@@ -457,7 +454,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative'>
+          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
               <CardTitle className='text-sm font-medium text-slate-500'>
                 New Leads
@@ -487,7 +484,7 @@ export default function Dashboard() {
           </Card>
 
 
-          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative'>
+          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
               <CardTitle className='text-sm font-medium text-slate-500'>Pipeline Value</CardTitle>
               <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-indigo-50">
@@ -507,7 +504,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative'>
+          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
               <CardTitle className='text-sm font-medium text-slate-500'>
                 Conversion Rate
@@ -539,7 +536,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-5 ">
 
-          <Card className='py-6 gap-0  shadow-none rounded-[8px]'>
+          <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <div className="grid grid-cols-12 w-full gap-4">
 
@@ -669,7 +666,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Card 2 */}
-          <Card className='py-6 gap-0  shadow-none rounded-[8px]'>
+          <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <div className="grid grid-cols-12 w-full gap-4">
 
@@ -824,7 +821,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
           {/* Card 1 */}
-          <Card className='shadow-none rounded-[8px]'>
+          <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <CardTitle className='text-slate-500'>Open Tasks</CardTitle>
 
@@ -835,7 +832,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Card 2 */}
-          <Card className='shadow-none rounded-[8px]'>
+          <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <CardTitle className='text-slate-500'>Lead Source</CardTitle>
 
@@ -882,7 +879,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Card 3 */}
-          <Card className='shadow-none rounded-[8px]'>
+          <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <CardTitle className='text-slate-500'>Recent Activity</CardTitle>
 
@@ -899,7 +896,7 @@ export default function Dashboard() {
 
 
         <div className="grid gap-4 sm:grid-cols-12">
-          <Card className="shadow-none rounded-[8px] col-span-12 px-6">
+          <Card className="shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
 
             <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} />
 
@@ -910,6 +907,7 @@ export default function Dashboard() {
 
 
       </Main>
+      </div>
     </>
   )
 }
