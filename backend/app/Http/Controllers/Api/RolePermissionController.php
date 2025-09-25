@@ -89,19 +89,42 @@ class RolePermissionController extends Controller
     {
         try {
             $request->validate([
-                'permissions'   => 'required|array',
+                'role_name'     => 'required|string|unique:tenant.roles,name,' . $roleId,
+                'permissions'   => 'nullable|array',
                 'permissions.*' => 'exists:tenant.permissions,id',
             ]);
 
-            $role = Role::on('tenant')
-                ->with('permissions')
-                ->findOrFail($roleId);
+            // Fetch role
+            $role = Role::on('tenant')->findOrFail($roleId);
 
-            $role->permissions()->sync($request->permissions);
+            // Base slug from role_name
+            $baseSlug = Str::slug($request->role_name);
+            $slug = $baseSlug;
+            $counter = 1;
 
-            return apiResponse(200, 'Permissions assigned successfully', $role->load('permissions'));
+            // Ensure slug is unique except for current role
+            while (
+                Role::on('tenant')
+                    ->where('slug', $slug)
+                    ->where('id', '!=', $role->id)
+                    ->exists()
+            ) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+
+            // Update name and slug
+            $role->name = $request->role_name;
+            $role->slug = $slug;
+            $role->save();
+
+            // Sync permissions if provided
+            if ($request->filled('permissions')) {
+                $role->permissions()->sync($request->permissions);
+            }
+
+            return apiResponse(200, 'Role updated successfully', $role->load('permissions'));
         } catch (ModelNotFoundException $e) {
-            return apiResponse(404, 'Role not found');
+            return apiResponse(404, 'Role is not existing');
         } catch (ValidationException $e) {
             return apiResponse(422, 'Validation failed', $e->errors());
         } catch (\Exception $e) {
