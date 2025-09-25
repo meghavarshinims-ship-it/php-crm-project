@@ -443,17 +443,8 @@ function mapFieldValue($field, $value, $lookups)
 
 function refactorDateTimezone($date, $format)
 {
-    $user = request()->user();
-    $company = Company::first();
+    $timezone = getUserOrCompanyTimezone();
     
-    $timezone = 'UTC';
-
-    if ($user && $user->timezone_id) {
-        $timezone = Timezone::find($user->timezone_id)?->name ?? 'UTC';
-    } elseif ($company && $company->timezone_id) {
-        $timezone = Timezone::find($company->timezone_id)?->name ?? 'UTC';
-    }
-
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();
@@ -464,4 +455,18 @@ function refactorDateTimezone($date, $format)
     }
 
     return $carbon->timezone($timezone)->format($format);
+}
+
+function getUserOrCompanyTimezone()
+{
+    $user = request()->user();
+    $company = Company::first();
+
+    if ($user && $user->timezone_id) {
+        return Timezone::find($user->timezone_id)?->name ?? 'UTC';
+    } elseif ($company && $company->timezone_id) {
+        return Timezone::find($company->timezone_id)?->name ?? 'UTC';
+    }
+
+    return 'UTC';
 }

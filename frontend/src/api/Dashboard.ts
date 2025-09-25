@@ -18,8 +18,10 @@ export const getTasks = async () => {
 };
 
 
-export const getLeadReports= async () => {
-  const { data } = await axios.get(`/dashboard-lead-report`);
+export const getLeadReports= async (filterType: string = "") => {
+
+  const params = filterType && filterType !== "all" ?  "?pipeline_id="+filterType  : '';
+ const { data } = await axios.get(`/dashboard-lead-report${params}`);
   return data.data;
 };
 
