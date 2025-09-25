@@ -13,7 +13,7 @@ import { FaChevronDown } from 'react-icons/fa'
 import clearSvg from '@/assets/clearFilter.svg'
 import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
 import { useContactStore } from '@/stores/contactStore'
-import { toast } from 'sonner';
+// import { toast } from 'sonner';
 import { Search } from 'lucide-react'
 
 interface Option {
@@ -75,7 +75,7 @@ export function MultiSelectDropdown({
     // }
     if (!selectedRows && selected.length > 0) {
       setSelectedFilters({ label: label || '', value: selected })
-      toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
+      // toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
     }
   }, [clearAll, selected, label])
 
@@ -127,7 +127,7 @@ export function MultiSelectDropdown({
           <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' onClick={clearSelected} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={`${widthClass} p-3 space-y-2`}>
+      {/* <PopoverContent className={`${widthClass} p-3 space-y-2`}>
         <h4 className="text-sm font-medium">{label}</h4>
         {!hideInput &&
           <div className="relative">
@@ -152,7 +152,44 @@ export function MultiSelectDropdown({
             </div>
           ))}
         </div>
+      </PopoverContent> */}
+      <PopoverContent className={`${widthClass} p-3 space-y-2`}>
+        <h4 className="text-sm font-medium">{label}</h4>
+
+        {!hideInput && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+            <input
+              type="text"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-auto"
+            />
+          </div>
+        )}
+
+        <div className="max-h-[150px] overflow-y-auto space-y-1">
+          {filtered.length > 0 ? (
+            filtered.map((opt) => (
+              <div
+                key={opt.value}
+                className="flex items-center gap-2 p-1 hover:bg-muted/30 rounded cursor-pointer"
+                onClick={() => generalToggle(String(opt.value))}
+              >
+                <Checkbox
+                  checked={selected.includes(String(opt.value))}
+                  className="data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                />
+                <span className="text-sm">{opt.label}</span>
+              </div>
+            ))
+          ) : (
+            <div className="text-sm text-gray-500 px-2 py-1">No results found</div>
+          )}
+        </div>
       </PopoverContent>
+
       <ChangeStatusDialog openDialog={openDialog} setOpenDialog={setOpenDialog} selected={selected} setSelected={setSelected} />
     </Popover>
   )
