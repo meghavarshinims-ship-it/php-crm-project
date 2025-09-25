@@ -136,15 +136,6 @@ export function CalendarHeader({
           {/* View Type Toggle */}
           <div className='border-border flex overflow-hidden rounded-lg border'>
             <Button
-              variant={viewType === 'daily' ? 'default' : 'ghost'}
-              size='sm'
-              onClick={() => onViewTypeChange('daily')}
-              className='border-border rounded-none border-r'
-            >
-              <Calendar className='mr-2 h-4 w-4' />
-              Daily
-            </Button>
-            <Button
               variant={viewType === 'monthly' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => onViewTypeChange('monthly')}
@@ -152,6 +143,15 @@ export function CalendarHeader({
             >
               <List className='mr-2 h-4 w-4' />
               Monthly
+            </Button>
+            <Button
+              variant={viewType === 'daily' ? 'default' : 'ghost'}
+              size='sm'
+              onClick={() => onViewTypeChange('daily')}
+              className='border-border rounded-none border-r'
+            >
+              <Calendar className='mr-2 h-4 w-4' />
+              Daily
             </Button>
           </div>
         </div>
