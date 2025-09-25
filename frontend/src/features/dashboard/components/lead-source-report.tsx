@@ -47,7 +47,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
     },
   });
 
-  // 🔥 Trigger when select value changes
+
   useEffect(() => {
     if (form.watch('type')) {
       onFilterChange?.(form.watch('type'));

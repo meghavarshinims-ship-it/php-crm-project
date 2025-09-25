@@ -336,7 +336,7 @@ class OpportunityService
 
     public function getPipelineRevenueStats($request)
     {
-        $query = Opportunity::with('pipline');
+        $query = Opportunity::with(['pipline','opportunityStage']);
 
         // Optional: filter by date range
         if ($request->filled('start_date')) {
@@ -353,6 +353,43 @@ class OpportunityService
         }
 
         $opportunities = $query->get();
+
+
+        if ($request->filled('pipeline_id')) {
+
+
+
+              $grouped = $opportunities->groupBy(fn($item) => $item->opportunityStage ? $item->opportunityStage->name : 'Unknown');
+              
+       
+            $data = $grouped->map(function ($items, $pipelineName) {
+            $totalLeads = $items->count();
+            $totalRevenue = $items->sum(fn($item) => (float) $item->opportunity_value);
+
+            return [
+                'pipeline' => $pipelineName,
+                'total_leads' => $totalLeads,
+                'total_revenue' => $totalRevenue,
+            ];
+        })->values();
+
+        // Overall totals
+        $totals = [
+            'total_leads' => $opportunities->count(),
+            'total_revenue' => number_format($opportunities->sum(fn($item) => (float) $item->opportunity_value)),
+        ];
+
+        return [
+            'data' => $data,
+            'total' => $totals,
+        ];
+
+        
+
+
+
+        } else {
+
 
         // Group by pipeline
         $grouped = $opportunities->groupBy(fn($item) => $item->pipline ? $item->pipline->name : 'Unknown');
@@ -378,6 +415,9 @@ class OpportunityService
             'data' => $data,
             'total' => $totals,
         ];
+
+
+      }
     }
 
 
