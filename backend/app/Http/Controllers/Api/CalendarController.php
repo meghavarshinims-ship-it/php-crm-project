@@ -232,7 +232,7 @@ class CalendarController extends Controller
 
         $identifier = $request->attributes->get('requestIdentifier');
         $baseUrl = config('app.domain');
-        dd();
+        
         return response()->json([
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
