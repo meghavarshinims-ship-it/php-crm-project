@@ -24,7 +24,8 @@ class DatabaseSeeder extends Seeder
             ProductTypeCategorySeeder::class,
             StatusesTableSeeder::class,
             LotStatusSeeder::class,
-            OpenAISeeder::class
+            OpenAISeeder::class,
+            PriceRangeAdditionalRecordSeeder::class
         ]);
     }
 }
