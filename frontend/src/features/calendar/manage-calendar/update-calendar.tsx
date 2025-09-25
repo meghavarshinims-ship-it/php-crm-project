@@ -184,7 +184,7 @@ export default function UpdateCalendar() {
                           <img
                             src={logo}
                             alt='Calendar Logo'
-                            className='h-12 w-12'
+                            className='h-12 w-12 object-contain'
                           />
                         )}
                       </div>

@@ -10,6 +10,7 @@ use App\Models\Timezone;
 use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
 use Carbon\CarbonInterval;
 use Illuminate\Http\UploadedFile;
 use Auth;
@@ -31,15 +32,22 @@ class CalendarController extends Controller
             $profileController = new BusinessProfileController();
             $profileResponse   = $profileController->getBusinessProfile($request);
             $profile = $profileResponse->getData(true);
+            // $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
+            // $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
             $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
-            $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
+
+            if ($timezoneId) {
+                $timezone = Timezone::find($timezoneId);
+            } else {
+                $timezone = Timezone::where('name', 'UTC')->first(); // fallback
+            }
 
             $customMeta = [
                 'company_timezone' => $timezone ? [
                     'id'           => $timezone->id,
                     'name'         => $timezone->name,
-                    'offset'       => $timezone->offset,
-                    'abbreviation' => $timezone->abbreviation,
+                    'offset'       => $timezone->offset ?? null,
+                    'abbreviation' => $timezone->abbreviation ?? null,
                 ] : null,
             ];
 
@@ -222,13 +230,14 @@ class CalendarController extends Controller
     public function shareCalendar(Request $request, $id){
         $calendar = Calendar::findOrFail($id);
 
-        $baseUrl = config('app.url');
-
+        $identifier = $request->attributes->get('requestIdentifier');
+        $baseUrl = config('app.domain');
+        
         return response()->json([
             'status'  => 'success',
             'message' => 'Calendar share links generated successfully.',
             'data'    => [
-                'custom_url' => url($baseUrl .''.$calendar->custom_url.'?calendar_id='.$id),
+                'custom_url' => url('https://crm.archesconstructioncrm.com'.$calendar->custom_url.'?calendar_id='.$id),
             ]
         ]);
     }
@@ -285,15 +294,29 @@ class CalendarController extends Controller
     public function appointmentAvailability(Request $request, $calendarId)
     {
         try {
-            $date = $request->query('date'); // e.g. 2025-09-15
-            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+            $ip = $request->ip();
 
-            if (!$date) {
-                return apiResponse(422, 'Date is required');
+            // Local development fallback
+            if ($ip === '::1' || $ip === '127.0.0.1') {
+                $ip = '8.8.8.8'; // example public IP for testing
             }
 
-            $carbonDate = Carbon::parse($date, optional($calendar->timezone)->name ?? config('app.timezone'));
-            $dayName = $carbonDate->format('D'); // Mon, Tue, Wed...
+            // Detect user timezone from IP
+            $response = Http::get("http://ip-api.com/json/{$ip}?fields=status,message,timezone");
+            $data = $response->json();
+            $userTimezone = 'UTC';
+            if (isset($data['status']) && $data['status'] === 'success') {
+                $userTimezone = $data['timezone'];
+            }
+
+            $date = $request->query('date'); // e.g. 2025-09-15
+            if (!$date) return apiResponse(422, 'Date is required');
+
+            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+            $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
+
+            $carbonDate = Carbon::parse($date, $userTimezone); // user requested date in their TZ
+            $dayName = $carbonDate->format('D'); // Mon, Tue, Wed, etc.
 
             $weeklyAvailability = $calendar->weekly_availability ?? [];
             $dayAvailability = $weeklyAvailability[$dayName] ?? [];
@@ -301,22 +324,30 @@ class CalendarController extends Controller
             $slots = [];
 
             if (!empty($dayAvailability)) {
-                $meetingDuration = $this->timeToMinutes($calendar->meeting_duration); // e.g. 30
-                $slotInterval    = $this->timeToMinutes($calendar->slot_interval ?? '00:30:00');   // e.g. 15
+                $meetingDuration = $this->timeToMinutes($calendar->meeting_duration); 
+                $slotInterval    = $this->timeToMinutes($calendar->slot_interval ?? '00:30:00');
 
                 foreach ($dayAvailability as $range) {
-                    $start = Carbon::parse("{$date} {$range['start_time']}", $calendar->timezone->name ?? config('app.timezone'));
-                    $end   = Carbon::parse("{$date} {$range['end_time']}", $calendar->timezone->name ?? config('app.timezone'));
+                    // Calendar timezone slot
+                    $startCal = Carbon::parse("{$date} {$range['start_time']}", $calendarTimezone);
+                    $endCal   = Carbon::parse("{$date} {$range['end_time']}", $calendarTimezone);
+
+                    // Convert to user timezone
+                    $start = $startCal->copy()->setTimezone($userTimezone);
+                    $end   = $endCal->copy()->setTimezone($userTimezone);
 
                     while ($start->copy()->addMinutes($meetingDuration)->lte($end)) {
                         $slotEnd = $start->copy()->addMinutes($meetingDuration);
 
-                        // Check if the slot overlaps with any existing appointment
+                        // Check if the slot overlaps with any existing appointment in calendar TZ
+                        $slotStartInCalTZ = $start->copy()->setTimezone($calendarTimezone);
+                        $slotEndInCalTZ   = $slotEnd->copy()->setTimezone($calendarTimezone);
+
                         $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
                             ->where('record_status', 1)
-                            ->where(function ($q) use ($start, $slotEnd) {
-                                $q->where('start_time', '<', $slotEnd)
-                                ->where('end_time', '>', $start);
+                            ->where(function ($q) use ($slotStartInCalTZ, $slotEndInCalTZ) {
+                                $q->where('start_time', '<', $slotEndInCalTZ)
+                                ->where('end_time', '>', $slotStartInCalTZ);
                             })->exists();
 
                         if (!$isBooked) {
@@ -339,24 +370,25 @@ class CalendarController extends Controller
                 'meeting_duration'   => $this->formatDuration($calendar->meeting_duration),
                 'slot_interval'      => $this->formatDuration($calendar->slot_interval),
                 'timezone_id'        => $calendar->timezone_id,
-                'timezone'           => optional($calendar->timezone)->name,
+                'timezone'           => $calendarTimezone,
                 'meeting_colour'     => $calendar->meeting_colour,
                 'calendar_type'      => $calendar->type,
-                'logo'      => $calendar->logo,
+                'logo'               => $calendar->logo,
                 'weekly_availability'=> $calendar->weekly_availability,
             ];
 
-        return response()->json([
-            'code' => 200,
-            'message' => empty($slots)
-                ? 'No available slots for the selected date'
-                : 'Availability fetched successfully',
-            'data' => [
-                'calendar' => $calendarData,
-                'date' => $date,
-                'slots' => $slots,
-                'available_days' => array_keys($weeklyAvailability)
-            ]
+            return response()->json([
+                'code' => 200,
+                'message' => empty($slots)
+                    ? 'No available slots for the selected date'
+                    : 'Availability fetched successfully',
+                'data' => [
+                    'calendar' => $calendarData,
+                    'date' => $date,
+                    'slots' => $slots,
+                    'available_days' => array_keys($weeklyAvailability),
+                    'user_timezone' => $userTimezone,
+                ]
             ]);
 
         } catch (\Exception $e) {

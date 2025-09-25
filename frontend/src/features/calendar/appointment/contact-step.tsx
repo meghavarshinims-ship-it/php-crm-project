@@ -26,25 +26,18 @@ export function ContactStep({
 }: ContactStepProps) {
   const isScheduleEnabled =
     bookingData.firstName &&
-    bookingData.lastName &&
     bookingData.phone &&
     bookingData.email &&
     bookingData.consent
 
   return (
-    <div className='grid gap-8 lg:grid-cols-3'>
-      <div className='lg:col-span-1'>
+    <div className='bg-card grid h-auto min-h-[600px] gap-8 rounded-xl p-0 shadow-lg lg:grid-cols-3'>
+      <div className='border-b p-5 lg:col-span-1 lg:border-r lg:border-b-0 lg:p-7'>
         <AppointmentSidebar />
       </div>
 
-      <div className='space-y-8 lg:col-span-2'>
-        <div>
-          <h1 className='text-foreground mb-2 text-2xl font-semibold'>
-            Contents
-          </h1>
-        </div>
-
-        <div>
+      <div className='flex flex-col space-y-8 p-5 lg:col-span-2 lg:p-7'>
+        <div className='flex-1'>
           <h2 className='text-foreground mb-6 text-lg font-medium'>
             Enter Details
           </h2>
@@ -61,7 +54,7 @@ export function ContactStep({
             </div>
 
             <div className='space-y-2'>
-              <Label htmlFor='lastName'>Last Name*</Label>
+              <Label htmlFor='lastName'>Last Name</Label>
               <Input
                 id='lastName'
                 placeholder='Enter Last Name'
@@ -120,14 +113,20 @@ export function ContactStep({
           </div>
         </div>
 
-        <div className='flex justify-between pt-6'>
-          <Button variant='outline' onClick={onBack}>
+        <div className='cols-2 flex justify-end gap-4 pt-6'>
+          <Button
+            size={'lg'}
+            className='w-[150px] p-2'
+            variant={'outline'}
+            onClick={onBack}
+          >
             Cancel
           </Button>
           <Button
             onClick={onSchedule}
             disabled={!isScheduleEnabled || isPending}
-            className='bg-primary hover:bg-primary/90'
+            size={'lg'}
+            className='w-[150px] p-2'
           >
             {isPending && <LoaderCircle className='h-4 w-4 animate-spin' />}
             Schedule Meeting
