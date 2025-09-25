@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   Card,
@@ -117,7 +117,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
           color: "#000",
         }}
       >
-        ${payload[0].value.toLocaleString()}
+       {payload?.[0]?.value?.toLocaleString() ?? "0"}
       </div>
     );
   }
@@ -167,7 +167,7 @@ interface MonthlyData {
 }
 
 interface RevenueChart {
-  total_revenue: number;
+  total_revenue: number | string;
   data: MonthlyData[];
 }
 
@@ -177,9 +177,9 @@ type LeadChartItem = {
 };
 
 type PipelineItem = {
-  pipeline: string;
-  total_leads: number;
-  total_revenue: number;
+  stage: string;
+  value: number;
+  //total_revenue: number;
 };
 
 type SalesPipelineData = {
@@ -219,11 +219,11 @@ export default function Dashboard() {
 
     const [salesPipeline, setSalesPipeline] = useState<SalesPipelineData>({
     data: [],
-    total: { total_leads: 0, total_revenue: 0 },
+    total: { total_leads: 0, total_revenue: "0" },
   });
 
   const [metrics, setMetrix] = useState<Metrics | null>(null);
-  const [revenueChart, setRevenueChart] = useState<RevenueChart>({ total_revenue: 0, data: [] });
+  const [revenueChart, setRevenueChart] = useState<RevenueChart>({ total_revenue: "0", data: [] });
   const [fromDateTR, setTRFromDate] = useState<Date | undefined>(() => {
     const currentYear = new Date().getFullYear();
     return new Date(currentYear, 0, 1);
@@ -412,7 +412,7 @@ export default function Dashboard() {
         <div className='mb-5 flex items-start justify-between'>
           <div className='flex flex-col'>
             <p className='text-slate-500'>Welcome</p>
-            <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user.name}</h1>
+            <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
           </div>
 
           <div className='flex items-center w-10 h-10 rounded-full'>
@@ -782,10 +782,10 @@ export default function Dashboard() {
                       }}
                     >
                       <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B" }}>
-                        {item.stage}
+                        {item?.stage}
                       </div>
                       <div style={{ fontSize: "20px", fontWeight: "600", color: "#111322" }}>
-                        ${item.value.toLocaleString()}
+                        ${item?.value.toLocaleString()}
                       </div>
                     </div>
                   ))}
@@ -806,7 +806,7 @@ export default function Dashboard() {
                     <YAxis hide />
 
                     <Bar dataKey="value" shape={<WaveBar />}>
-                      {salesPipeline.data.map((entry, index) => (
+                      {salesPipeline.data.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORSV[index % COLORSV.length]} />
                       ))}
                     </Bar>
@@ -855,7 +855,7 @@ export default function Dashboard() {
                       paddingAngle={2}
                       label={false}
                     >
-                      {leadChart.map((entry, index) => (
+                      {leadChart.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
@@ -864,7 +864,7 @@ export default function Dashboard() {
                       height={36}
                       iconSize={8}
                       iconType="circle"
-                      formatter={(value, entry) => {
+                      formatter={(value, _) => {
                         const item = leadChart.find(d => d.name === value)
                         return (
                           <span style={{ color: '#000', fontSize: '11px' }}> {/* Keep text black */}
