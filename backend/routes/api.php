@@ -68,7 +68,9 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\TaskAttachmentsController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -328,9 +330,25 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("notes", NotesController::class);
 
+        // Add Note Attachments
+        //----------------------------------
+        Route::post("note-attachments/{note}", [NoteAttachmentsController::class, "addAttachments"]);
+
+        // Delete Note Documents
+        //----------------------------------
+        Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
+
         // Tasks
         //----------------------------------
         Route::apiResource("tasks", TasksController::class);
+
+        // Add Task Attachments
+        //----------------------------------
+        Route::post("task-attachments/{task}", [TaskAttachmentsController::class, "addAttachments"]);
+
+        // Delete Task Documents
+        //----------------------------------
+        Route::delete("task-attachments/{task}", [TaskAttachmentsController::class, "removeAttachments"]);
 
         // Contacts Routes
         //----------------------------------
