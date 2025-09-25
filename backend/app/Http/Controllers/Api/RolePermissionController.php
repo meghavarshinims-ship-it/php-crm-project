@@ -15,7 +15,7 @@ class RolePermissionController extends Controller
     public function listRoles()
     {
         try {
-            $roles = Role::on('tenant')->with('permissions')->get();
+            $roles = Role::on('tenant')->with('permissions')->paginate();
             return apiResponse(200, 'Roles retrieved successfully', $roles);
         } catch (\Exception $e) {
             return apiResponse(500, 'Something went wrong', [
