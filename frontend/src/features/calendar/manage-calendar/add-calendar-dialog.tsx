@@ -438,7 +438,6 @@ export default function AddCalendarModal() {
                             onCheckedChange={(checked) =>
                               handleDayToggle(day, checked as boolean)
                             }
-                            disabled={['Sun', 'Sat'].includes(day)}
                           />
                           <Label
                             htmlFor={day}
