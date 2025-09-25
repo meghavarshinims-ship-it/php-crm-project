@@ -17,6 +17,8 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { toast } from "sonner"
+import { downloadOpportunity } from "@/api/Opportunity"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -50,7 +52,27 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
         )
     }
 
-
+    const handleDirectExport = async () => {
+        try {
+            const blob = await downloadOpportunity(
+                { type: 'CSV' },
+                { responseType: 'blob' }
+            )
+            const url = URL.createObjectURL(
+                new Blob([blob], { type: 'text/csv;charset=utf-8;' })
+            )
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', 'opportunities.csv')
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
+            URL.revokeObjectURL(url)
+            toast.success('Opportunities exported as CSV', { duration: 3000 })
+        } catch (error) {
+            toast.error('Failed to export opportunities', { duration: 3000 })
+        }
+    }
     console.log(selectedRowsData)
     const handleImportExport = () => {
         setOpenImportExport(!openImportExport)
@@ -81,7 +103,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                     <div className="flex gap-2 items-center">
                         {/* <AddPipelineDialog /> */}
                         <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'
-                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
+                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
                         >
                             <CirclePlus className="h-4 w-4" />
                         </Button>
@@ -177,16 +199,16 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                             </SelectGroup>
                         </SelectContent>
                     </Select> */}
-                    <Select 
-                    defaultValue={
+                    <Select
+                        defaultValue={
                             pipelineData && pipelineData.length > 0
                                 ? pipelineData[0].id.toString()
                                 : ""
                         }
-                    onValueChange={(value) => {
-                        handlePipelineChange(value, setSelectedPipeline);
-                        // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
-                    }}>
+                        onValueChange={(value) => {
+                            handlePipelineChange(value, setSelectedPipeline);
+                            // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+                        }}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
                         </SelectTrigger>
@@ -217,8 +239,13 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                             <CirclePlus className="h-4 w-4" />
                             Add
                         </Button>
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1' onClick={() => handleImportExport()}>
-                            <Download className="w-[24px] h-[24px] text-black" />
+                        <Button
+                            variant='outline'
+                            size='icon'
+                            className='flex w-auto items-center border-1 border-gray-300 px-4 hover:bg-gray-400 hover:shadow'
+                            onClick={handleDirectExport}
+                        >
+                            <Download className='h-[24px] w-[24px] text-black' />
                             <span>Export</span>
                         </Button>
                         {/* <ManageFieldsPanel type={type} /> */}

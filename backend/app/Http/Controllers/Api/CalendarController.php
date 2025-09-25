@@ -304,19 +304,20 @@ class CalendarController extends Controller
             // Detect user timezone from IP
             $response = Http::get("http://ip-api.com/json/{$ip}?fields=status,message,timezone");
             $data = $response->json();
-            $userTimezone = 'UTC';
-            if (isset($data['status']) && $data['status'] === 'success') {
-                $userTimezone = $data['timezone'];
-            }
+            $userTimezone = (isset($data['status']) && $data['status'] === 'success')
+                ? $data['timezone']
+                : 'UTC';
+            
 
             $date = $request->query('date'); // e.g. 2025-09-15
             if (!$date) return apiResponse(422, 'Date is required');
 
             $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
-
-            $carbonDate = Carbon::parse($date, $userTimezone); // user requested date in their TZ
-            $dayName = $carbonDate->format('D'); // Mon, Tue, Wed, etc.
+            
+            // Work in calendar timezone for availability
+            $carbonDate = Carbon::parse($date, $calendarTimezone);
+            $dayName = $carbonDate->format('D');
 
             $weeklyAvailability = $calendar->weekly_availability ?? [];
             $dayAvailability = $weeklyAvailability[$dayName] ?? [];
@@ -324,41 +325,35 @@ class CalendarController extends Controller
             $slots = [];
 
             if (!empty($dayAvailability)) {
-                $meetingDuration = $this->timeToMinutes($calendar->meeting_duration); 
+                $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
                 $slotInterval    = $this->timeToMinutes($calendar->slot_interval ?? '00:30:00');
 
                 foreach ($dayAvailability as $range) {
-                    // Calendar timezone slot
+                    // Always define slot range in calendar timezone
                     $startCal = Carbon::parse("{$date} {$range['start_time']}", $calendarTimezone);
                     $endCal   = Carbon::parse("{$date} {$range['end_time']}", $calendarTimezone);
 
-                    // Convert to user timezone
-                    $start = $startCal->copy()->setTimezone($userTimezone);
-                    $end   = $endCal->copy()->setTimezone($userTimezone);
+                    while ($startCal->copy()->addMinutes($meetingDuration)->lte($endCal)) {
+                        $slotEndCal = $startCal->copy()->addMinutes($meetingDuration);
 
-                    while ($start->copy()->addMinutes($meetingDuration)->lte($end)) {
-                        $slotEnd = $start->copy()->addMinutes($meetingDuration);
-
-                        // Check if the slot overlaps with any existing appointment in calendar TZ
-                        $slotStartInCalTZ = $start->copy()->setTimezone($calendarTimezone);
-                        $slotEndInCalTZ   = $slotEnd->copy()->setTimezone($calendarTimezone);
-
+                        // Check overlapping appointments in calendar timezone
                         $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
                             ->where('record_status', 1)
-                            ->where(function ($q) use ($slotStartInCalTZ, $slotEndInCalTZ) {
-                                $q->where('start_time', '<', $slotEndInCalTZ)
-                                ->where('end_time', '>', $slotStartInCalTZ);
+                            ->where(function ($q) use ($startCal, $slotEndCal) {
+                                $q->where('start_time', '<', $slotEndCal)
+                                ->where('end_time', '>', $startCal);
                             })->exists();
 
                         if (!$isBooked) {
+                            // Convert this slot to user timezone for display
                             $slots[] = [
-                                'start_time' => $start->format('h:i A'),
-                                'end_time'   => $slotEnd->format('h:i A'),
+                                'start_time' => $startCal->copy()->setTimezone($userTimezone)->format('h:i A'),
+                                'end_time'   => $slotEndCal->copy()->setTimezone($userTimezone)->format('h:i A'),
                             ];
                         }
 
-                        // Move to next slot
-                        $start->addMinutes($slotInterval);
+                        // Move to next slot (calendar TZ)
+                        $startCal->addMinutes($slotInterval);
                     }
                 }
             }
@@ -383,11 +378,11 @@ class CalendarController extends Controller
                     ? 'No available slots for the selected date'
                     : 'Availability fetched successfully',
                 'data' => [
-                    'calendar' => $calendarData,
-                    'date' => $date,
-                    'slots' => $slots,
+                    'calendar'       => $calendarData,
+                    'date'           => $date,
+                    'slots'          => $slots,
                     'available_days' => array_keys($weeklyAvailability),
-                    'user_timezone' => $userTimezone,
+                    'user_timezone'  => $userTimezone,
                 ]
             ]);
 
@@ -395,6 +390,7 @@ class CalendarController extends Controller
             return apiResponse(500, "Failed to fetch appointment availability: " . $e->getMessage());
         }
     }
+
 
    
     /**
