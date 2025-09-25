@@ -39,6 +39,7 @@ class EmailLogResource extends JsonResource
             "contact" => new ContactResource(
                 $this->contact
             ),
+            'replies' => EmailLogResource::collection($this->replies),
         ];
     }
 }
