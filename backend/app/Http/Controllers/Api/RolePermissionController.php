@@ -8,6 +8,8 @@ use App\Models\Tenant\Role;
 use App\Models\Tenant\Permission;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
+
 
 class RolePermissionController extends Controller
 {
@@ -29,18 +31,34 @@ class RolePermissionController extends Controller
     {
         try {
             $request->validate([
-                'name'   => 'required|string|unique:tenant.roles,name',
-                'slug'   => 'required|string|unique:tenant.roles,slug',
-                'status' => 'required|in:active,inactive',
+                'name'          => 'required|string|unique:tenant.roles,name',
+                'permissions'   => 'nullable|array',
+                'permissions.*' => 'exists:tenant.permissions,id',
             ]);
 
+            // Base slug
+            $baseSlug = Str::slug($request->name);
+            $slug = $baseSlug;
+            $counter = 1;
+
+            // Ensure slug is unique in DB
+            while (Role::on('tenant')->where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+
+            // Create role with default active status
             $role = Role::on('tenant')->create([
                 'name'   => $request->name,
-                'slug'   => $request->slug,
-                'status' => $request->status,
+                'slug'   => $slug,
+                'status' => 'active',
             ]);
 
-            return apiResponse(201, 'Role created successfully', $role);
+            // Sync permissions if provided and not empty
+            if ($request->filled('permissions') && count($request->permissions) > 0) {
+                $role->permissions()->sync($request->permissions);
+            }
+
+            return apiResponse(201, 'Role created successfully', $role->load('permissions'));
         } catch (ValidationException $e) {
             return apiResponse(422, 'Validation failed', $e->errors());
         } catch (\Exception $e) {
@@ -132,6 +150,42 @@ class RolePermissionController extends Controller
             return apiResponse(404, 'Role not found');
         } catch (ValidationException $e) {
             return apiResponse(422, 'Validation failed', $e->errors());
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Something went wrong', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function deleteRole($roleId)
+    {
+        try {
+            $role = Role::on('tenant')->findOrFail($roleId);
+
+            if ($role->is_protected) {
+                return apiResponse(403, 'This role is protected and cannot be deleted.');
+            }
+
+            // Find the general_user role
+            $generalUserRole = Role::on('tenant')->where('slug', 'general_user')->first();
+            if (!$generalUserRole) {
+                return apiResponse(404, 'General User role not found. Please create it first.');
+            }
+
+            // Update employees with this role → assign general_user role
+            \App\Models\Tenant\Employee::on('tenant')
+                ->where('role_id', $role->id)
+                ->update(['role_id' => $generalUserRole->id]);
+
+            // Detach permissions first (to avoid orphan pivot records)
+            $role->permissions()->detach();
+
+            // Delete role
+            $role->delete();
+
+            return apiResponse(200, 'Role deleted successfully. All affected employees moved to General User role.');
+        } catch (ModelNotFoundException $e) {
+            return apiResponse(404, 'Role not found');
         } catch (\Exception $e) {
             return apiResponse(500, 'Something went wrong', [
                 'error' => $e->getMessage(),

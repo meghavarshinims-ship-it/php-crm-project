@@ -114,6 +114,7 @@ Route::prefix('v1')->group(function () {
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
+            Route::delete('roles/{role}', [RolePermissionController::class, 'deleteRole']);
 
         });
         // Employees Routes
