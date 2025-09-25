@@ -29,7 +29,7 @@ import 'react-phone-input-2/lib/style.css';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import TagsDialog from '../components/ContactTable/dialogs/TagsDialog';
+// import TagsDialog from '../components/ContactTable/dialogs/TagsDialog';
 // import { UpdateTagsDialog } from './dialogs/UpdateTagsDialog';
 
 interface ContactFormValues {
@@ -1421,7 +1421,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     setOpen={setOpenShowAllTags}
                     tagsData={contactTags}
                 />
-                <TagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="add" tagsData={contactTags} />
+                {/* <TagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="add" tagsData={contactTags} /> */}
                 
                  {/* <UpdateTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="edit" tagsData={contactTags} /> */}
             </div>

@@ -218,7 +218,8 @@ export const getContactColumns = ({
                     <img src={EditIcon} alt="" className='w-6 h-6' />
                     <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
                   </div>
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
+                    event.stopPropagation();
                     setOpenDelete(true); toggleRow(contact);}}>
                     <Trash2 className="w-5 h-5" />
                     <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
