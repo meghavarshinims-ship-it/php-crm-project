@@ -199,8 +199,9 @@ class OpportunityService
         $endDate = $request->get('end_date', Carbon::now()->toDateString());
 
         // Fetch opportunities within date range
-        $opportunities = Opportunity::whereBetween('created_at', [$startDate, $endDate])
-            ->whereNotNull('opportunity_value') // only opportunities with value
+      $opportunities = Opportunity::whereDate('created_at', '>=', $startDate)
+             ->whereDate('created_at', '<=', $endDate)
+            ->whereNotNull('opportunity_value') 
             ->get();
 
         // Group by month

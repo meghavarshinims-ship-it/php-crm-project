@@ -1,0 +1,74 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import { useState, useEffect } from "react";
+
+import { getTasks } from '@/api/Dashboard';
+
+type TaskItem = {
+  title: string;
+  description: string;
+  date: string; 
+};
+
+
+
+export function OpenTasks() {
+
+    const [tasks, setTasks] = useState<TaskItem[]>([]); 
+
+      useEffect(() => {
+
+      async function fetchTasks() {
+      try {
+      const data = await getTasks();
+
+      const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
+      title: task.title ?? "Untitled",
+      description: task.description ?? "No description",
+      date: task.contact?.formatted_created_at ?? "", 
+      }));
+
+      setTasks(formatted);
+
+
+      } catch (error) {
+      console.error('Failed to fetch matrix', error)
+      }
+      }
+
+      fetchTasks()
+
+      }, []);
+
+
+  return (
+    <div className="space-y-6">
+      {tasks.map((task, index) => {
+        // Determine date color
+        let dateColor = ''
+        if (task.date === 'Today') dateColor = 'text-[#E54848]'
+        else if (task.date === 'Tomorrow') dateColor = 'text-[#F5A524]'
+        else dateColor = 'text-[#444CE7]'
+
+        return (
+          <div key={index} className="flex items-center gap-4">
+            <Checkbox
+              className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none
+                data-[state=checked]:bg-[#EEF0FE]
+                data-[state=checked]:text-[var(--crm-btn-color)]
+                data-[state=checked]:border-[var(--crm-btn-color)]"
+            />
+            <div className="flex flex-1 justify-between items-start">
+              <div className="space-y-1">
+                <p className="text-[16px] font-medium">{task.title}</p>
+                <p className="text-[11px] text-muted-foreground">{task.description}</p>
+              </div>
+              <div className={`font-medium ml-4 whitespace-nowrap ${dateColor}`}>
+                {task.date}
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
