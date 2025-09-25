@@ -20,6 +20,7 @@ import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { CustomPhoneInput } from "../components/OpportunitiesTable/AddOpportunityDialog"
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 type Pipeline = {
     id: number
@@ -80,8 +81,10 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         opportunity_source: "",
         tags: [] as number[],
         industry_type_id: "",
-        phone_country_code:''
+        phone_country_code: ''
     })
+
+    console.log("formData----------->>>>", formData)
 
     const resetForm = () => {
         setFormData({
@@ -100,7 +103,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             opportunity_source: "",
             tags: [] as number[],
             industry_type_id: "",
-            phone_country_code:''
+            phone_country_code: ''
         })
         setErrors({})
     }
@@ -123,7 +126,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const contactDropdownRef = useRef<HTMLDivElement>(null);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
 
-    
+
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -158,7 +161,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             setContactSuggestions([]);
         }
 
-        validateField("contact_name", value);
+        // validateField("contact_name", value);
     };
     const handleSelectContact = async (contact: Contact) => {
         const fullName = `${contact.first_name} ${contact.last_name}`;
@@ -179,8 +182,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
                     tags: contact.tags.map(t => t.id),
                 }));
-                validateField("email", contactDetails.email || "");
-                validateField("phone_no", contactDetails.phone_no || "");
+                // validateField("email", contactDetails.email || "");
+                // validateField("phone_no", contactDetails.phone_no || "");
             }
         } catch (error) {
             console.error("Failed to fetch contact details:", error);
@@ -251,15 +254,23 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         return formatted
     }
 
-    const handlePhoneChange = (value: string) => {
+    const handlePhoneChange = (value: string, data: any) => {
+          const dialCode = data?.dialCode || "";
+                        let rawNumber = value.replace(new RegExp(`^${dialCode}`), "");
+                        // rawNumber = rawNumber.replace(/\D/g, ""); // keep only digits
+        console.log("rawNumber============>>", rawNumber)
+        console.log("value--------->>>>", value)
         const formatted = formatPhoneNumber(value);
+        console.log("formatted--------->>>>", formatted)
         setFormData((prev) => ({ ...prev, phone_no: formatted }));
-        const digits = value.replace(/\D/g, "");
-        validateField("phone_no", digits);
+        const digits = rawNumber.replace(/\D/g, "");
+        const countryCode = data.countryCode.toUpperCase();
+        validateField("phone_no", digits, countryCode);
     };
 
 
-    const validateField = (field: string, value: string) => {
+    const validateField = (field: string, value: string, countryCode: string) => {
+        console.log("country Code------->>", countryCode)
         let error = ""
 
         if (field === "contact_name") {
@@ -275,13 +286,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         }
 
         if (field === "phone_no") {
-            const digits = value.replace(/\D/g, '');
-            if (!digits) {
-                error = "Phone number is required.";
-            } else if (digits.length !== 12) {
-                error = "Phone must be 10 digits.";
-            }
-            else {
+            const phoneNumber = parsePhoneNumberFromString(value, countryCode as any);
+
+            if (!phoneNumber) {
+                error = "Invalid phone number.";
+            } else if (!phoneNumber.isValid()) {
+                error = `Phone number is not valid for ${countryCode.toUpperCase()}.`;
+            } else {
                 error = "";
             }
         }
@@ -307,24 +318,24 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         const cleanValue = handleInputTrim(value)
 
         setFormData((prev) => ({ ...prev, [field]: value }))
-        validateField(field, cleanValue)
+        // validateField(field, cleanValue)
     }
 
 
 
     const handleSubmit = async () => {
         let isValid = true
-        Object.entries(formData).forEach(([field, value]) => {
-            const valid = validateField(field, value as string)
-            if (!valid) isValid = false
-        })
+        // Object.entries(formData).forEach(([field, value]) => {
+        //     const valid = validateField(field, value as string)
+        //     if (!valid) isValid = false
+        // })
 
         if (!isValid) return
         setLoading(true)
 
         try {
             const formattedPhoneNo = formData.phone_no ? formatPhoneNumber(formData.phone_no) : "";
-
+            console.log("formData--------->>", formData)
             const dataToSend = Object.entries({
                 ...formData,
                 phone_no: formattedPhoneNo,
@@ -342,6 +353,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     return obj;
                 }, {} as Record<string, any>);
 
+                console.log("dataToSend----------<>>>", dataToSend)
             await createOpportunity(dataToSend);
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
@@ -409,8 +421,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
         if (selectedPipeline) {
             fetchStagesForPipeline(selectedPipeline);
+            setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline }));
         }
-        
+
     }, []);
 
     useEffect(() => {
@@ -504,13 +517,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                                 {formData.contact_name.trim() &&
                                                     !contactSuggestions.some(
                                                         (c) => `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
-                                                    ) 
+                                                    )
                                                     // && (
                                                     //     <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
                                                     //         Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
                                                     //     </div>
                                                     // )
-                                                    }
+                                                }
                                             </>
                                         ) : (
                                             <div className="px-3 py-2 text-sm text-gray-500">
@@ -582,7 +595,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                 placeholder="Enter Primary Phone No"
                                 value={formData.phone_no}
                                 onChange={handlePhoneChange}
-                                onCountryCodeChange={(code: string) => setFormData((prev) => ({ ...prev, phone_country_code: code }))}
+                                onCountryCodeChange={(code: string) => {
+                                    console.log("code------22222--->>>>", code),
+                                    setFormData((prev) => ({ ...prev, phone_country_code: code }))}}
                                 error={errors.phone_no}
                             />
                         </div>
