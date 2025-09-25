@@ -14,10 +14,26 @@ use Illuminate\Support\Str;
 class RolePermissionController extends Controller
 {
     // List all roles with their permissions
-    public function listRoles()
+    public function listRoles(Request $request)
     {
         try {
-            $roles = Role::on('tenant')->with('permissions')->paginate();
+            // Get search keyword from request
+            $search = $request->get('q', null);
+
+            $rolesQuery = Role::on('tenant')
+                ->with('permissions')
+                ->where('slug', '!=', 'super_admin'); // Exclude super_admin
+
+            // Apply search if provided
+            if ($search) {
+                $rolesQuery->where(function($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
+            }
+
+            $roles = $rolesQuery->paginate();
+
             return apiResponse(200, 'Roles retrieved successfully', $roles);
         } catch (\Exception $e) {
             return apiResponse(500, 'Something went wrong', [
