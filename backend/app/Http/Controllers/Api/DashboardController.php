@@ -10,6 +10,7 @@ use App\Models\Tenant\Permission;
 use Illuminate\Http\Request;
 use App\Services\OpportunityService;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -126,6 +127,24 @@ class DashboardController extends Controller
             $allTasks = app(TasksController::class)->index($tasksRequest);
             $allTasksArray = $allTasks->getData(true);
 
+            // Transform data
+            $tasks = collect($allTasksArray['data'] ?? [])->map(function($task) {
+                $createdAt = Carbon::parse($task['created_at']); // or $task['created_at'] if exists
+
+                if ($createdAt->isToday()) {
+                    $formattedDate = 'Today';
+                } elseif ($createdAt->isTomorrow()) {
+                    $formattedDate = 'Tomorrow';
+                } else {
+                    $formattedDate = $createdAt->format('M d'); // e.g., Aug 25
+                }
+
+                return [
+                    'title' => $task['title'],
+                    'description' => Str::limit(strip_tags($task['description']), 35, '...'), // truncate after 15 chars
+                    'formatted_created_at' => $formattedDate,
+                ];
+            });
 
             $response = [
                 'open_tasks' => $allTasksArray['data'] ?? [],
@@ -133,16 +152,14 @@ class DashboardController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Dashboard data retrieved successfully',
-                'data'   => $response
+                'message' => 'Tasks retrieved successfully',
+                'data' => $response
             ]);
-
-
         } catch (\Exception $e) {
             return response()->json([
-                'code'    => 500,
+                'code' => 500,
                 'message' => 'Something went wrong',
-                'error'   => $e->getMessage(),
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
