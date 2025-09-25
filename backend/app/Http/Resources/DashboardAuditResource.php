@@ -16,6 +16,7 @@ class DashboardAuditResource extends JsonResource
     {
         return [
             "id" => $this->id,
+            "model" => class_basename($this->auditable_type),
             "title" => getDashboardAuditTitle($this),
             "module" => $this->calss_base_name,
             "by" => optional($this->user)->first_name ?? 'System',
