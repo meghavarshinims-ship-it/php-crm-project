@@ -11,9 +11,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use App\Traits\AuditableFieldsTrait;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
-class Lot extends Model implements AuditableContract
+class Lot extends Model implements HasMedia,AuditableContract
 {
-    use HasFactory, SoftDeletes, AuditableFieldsTrait, Auditable;
+    use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, Auditable;
     protected $connection = 'tenant';
     protected $fillable = [
         'lot_number', 'community_id', 'home_design_id', 'phase_id', 'lot_status_id',
@@ -80,8 +80,14 @@ class Lot extends Model implements AuditableContract
         return $this->hasOne(PreConstructionSchedule::class);
     }
 
-    public function media()
+    public function lot_images()
     {
-        return $this->morphMany(Media::class, 'model');
+        return $this->media()->where('collection_name', 'lot_image')->get()->map(function ($media) {
+            return [
+                'id' => $media->id,
+                'file_name' => $media->file_name,
+                'file_url' => $media->getUrl(),
+            ];
+        });
     }
 }
