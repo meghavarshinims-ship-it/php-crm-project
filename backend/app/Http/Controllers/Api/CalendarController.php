@@ -307,13 +307,14 @@ class CalendarController extends Controller
             $userTimezone = (isset($data['status']) && $data['status'] === 'success')
                 ? $data['timezone']
                 : 'UTC';
+            
 
             $date = $request->query('date'); // e.g. 2025-09-15
             if (!$date) return apiResponse(422, 'Date is required');
 
             $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
-
+            
             // Work in calendar timezone for availability
             $carbonDate = Carbon::parse($date, $calendarTimezone);
             $dayName = $carbonDate->format('D');
