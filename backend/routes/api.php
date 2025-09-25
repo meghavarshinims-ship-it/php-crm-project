@@ -636,6 +636,9 @@ Route::prefix('v1')->group(function () {
         // Lot Statuses
         Route::apiResource("lot-statuses", LotStatusController::class);
         Route::get('lot-statuses-active', [LotStatusController::class, 'getAllActive']);
+
+        //Qmi Lots
+        Route::get('qmi-lots', [LotController::class, 'qmiLots']);
     });
 });
 
