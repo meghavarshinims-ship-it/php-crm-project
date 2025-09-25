@@ -207,7 +207,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             setRequestEmailObj({ ...requestEmailObj, to_email: profileData.toEmail })
         }
         if (profileData?.emails) {
-            
+
         }
     }, [profileData.emails])
 
@@ -327,9 +327,9 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-        setBodyText(e.currentTarget.textContent || "")
-      }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
@@ -339,7 +339,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <TextEditorToolbar targetRef={textRef} />
             </div>
             <div className="flex justify-end gap-3">
-                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -426,6 +426,87 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     today.setHours(0, 0, 0, 0)
     return (
         <div className="p-4 flex flex-col gap-4">
+            <div className="flex items-center gap-4">
+                {/* <div className="flex items-center gap-2">
+                        <img src={profileIcon} alt="" className="h-4 w-4" />
+                        <p className="font-semibold">Jerry Helfer</p>
+                    </div> */}
+                <div className="flex items-center gap-2">
+                    <Avatar className='h-6 w-6'>
+                        <AvatarImage src={profileData.profile_image} alt={profileData.name || 'User'} />
+                        <AvatarFallback>
+                            {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
+                        </AvatarFallback>
+                    </Avatar>
+                    <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
+                </div>
+                <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
+                    <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
+                        <PopoverTrigger asChild>
+                            <div className="flex items-center gap-2">
+                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
+                                <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                            </div>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
+                                captionLayout="label"
+                                onSelect={(date) => {
+                                    if (!date) return
+                                    startCalendarSetOpen(false)
+
+                                    const month = String(date.getMonth() + 1).padStart(2, "0")
+                                    const day = String(date.getDate()).padStart(2, "0")
+                                    const year = date.getFullYear()
+
+                                    setTaskReq({ ...taskReq, start_date: `${month}/${day}/${year}` })
+                                }}
+
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
+                    <PopoverTrigger asChild>
+                        <div className="flex items-center gap-2">
+                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
+                            <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
+                        </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={
+                                taskReq.due_date
+                                    ? new Date(taskReq.due_date + "T00:00") // treat as local midnight
+                                    : undefined
+                            }
+                            captionLayout="label"
+                            onSelect={(date) => {
+                                dueCalendarSetOpen(false)
+                                // if (date) {
+                                //     // format as YYYY-MM-DD using local date
+                                //     const year = date.getFullYear()
+                                //     const month = String(date.getMonth() + 1).padStart(2, "0")
+                                //     const day = String(date.getDate()).padStart(2, "0")
+                                //     setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
+                                // }
+                                if (date) {
+                                    const month = String(date.getMonth() + 1).padStart(2, "0")
+                                    const day = String(date.getDate()).padStart(2, "0")
+                                    const year = date.getFullYear()
+                                    setTaskReq({ ...taskReq, due_date: `${month}/${day}/${year}` })
+                                }
+
+                            }}
+                            disabled={(date) => date < today}
+                        />
+
+                    </PopoverContent>
+                </Popover>
+            </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title</p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
@@ -436,9 +517,9 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
-                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-        setBodyText(e.currentTarget.textContent || "")
-      }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
@@ -451,9 +532,9 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
 
             {/* Here add the toolbar section for editing text. */}
             <div className="">
-                
-                 
-                
+
+
+
                 <div className="flex justify-end gap-3 mb-4">
                     <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
                     <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
@@ -467,73 +548,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                         )}
                     </Button>
                 </div>
-                <div className="flex items-center gap-4">
-                    {/* <div className="flex items-center gap-2">
-                        <img src={profileIcon} alt="" className="h-4 w-4" />
-                        <p className="font-semibold">Jerry Helfer</p>
-                    </div> */}
-                    <div className="flex items-center gap-2">
-                        <Avatar className='h-6 w-6'>
-                            <AvatarImage src={profileData.profile_image} alt={profileData.name || 'User'} />
-                            <AvatarFallback>
-                                {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
-                            </AvatarFallback>
-                        </Avatar>
-                        <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
-                    </div>
-                    <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
-                        <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
-                            <PopoverTrigger asChild>
-                                <div className="flex items-center gap-2">
-                                    <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
-                                    <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
-                                </div>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
-                                    captionLayout="label"
-                                    onSelect={(date) => {
-                                        startCalendarSetOpen(false)
-                                        setTaskReq({ ...taskReq, start_date: date?.toISOString().split("T")[0] as string })
-                                    }}
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                    <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
-                        <PopoverTrigger asChild>
-                            <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
-                                <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={
-                                    taskReq.due_date
-                                        ? new Date(taskReq.due_date + "T00:00") // treat as local midnight
-                                        : undefined
-                                }
-                                captionLayout="label"
-                                onSelect={(date) => {
-                                    dueCalendarSetOpen(false)
-                                    if (date) {
-                                        // format as YYYY-MM-DD using local date
-                                        const year = date.getFullYear()
-                                        const month = String(date.getMonth() + 1).padStart(2, "0")
-                                        const day = String(date.getDate()).padStart(2, "0")
-                                        setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
-                                    }
-                                }}
-                                disabled={(date) => date < today}
-                            />
 
-                        </PopoverContent>
-                    </Popover>
-                </div>
             </div>
         </div>
     )
@@ -1000,12 +1015,12 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                         Browse files
                     </Button>
                     <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                        Only support .jpg, .png, .svg and .zip files
+                        Only support .jpg, .png, .svg, .pdf and .zip files
                     </p>
                     <input
                         id="fileInput"
                         type="file"
-                        accept=".jpg,.png,.svg,.zip"
+                        accept=".jpg,.png,.svg,.zip,.pdf"
                         className="hidden"
                         onChange={handleFileChange}
                         ref={fileRef}

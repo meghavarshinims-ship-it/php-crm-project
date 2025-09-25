@@ -21,6 +21,7 @@ import {
     Phone,
     Videotape,
     Download,
+    Eye,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -34,7 +35,9 @@ import pdfIcon from "@/assets/PDF.svg"
 import jpgIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import zipIcon from "@/assets/ZIP.svg"
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
+import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
@@ -59,6 +62,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { getWhatsAppStatus } from "@/api/whatsapp";
 import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "./dialogs/AudioPlayerPopup";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 
 
@@ -876,11 +880,17 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             </div>
 
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
-                <MessagesList
-                    messages={messages}
-                    isWhatsApp={isWhatsApp}
-                    MessageStatusIcon={MessageStatusIcon}
-                />
+                {messages.length === 0 ?
+                    (
+                        <img src={EmptyMsgState} alt="" className="mx-auto" />
+                    ) :
+                    (
+                        <MessagesList
+                            messages={messages}
+                            isWhatsApp={isWhatsApp}
+                            MessageStatusIcon={MessageStatusIcon}
+                        />
+                    )}
             </div>
 
             {attachmentFileTrigger ? (
@@ -1524,7 +1534,6 @@ type TaskCardProps = {
 }
 
 function transformTasks(rawTasks: any[]) {
-    debugger
     // Step 1: sort by start_date
     const sorted = [...rawTasks].sort(
         (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
@@ -1682,35 +1691,119 @@ const getFileIcons = (file: string) => {
         return jpgIcon
     } else if (file.endsWith('.csv')) {
         return csvIcon
+    } else if (file.endsWith('.zip')) {
+        return zipIcon
     }
 }
-function DocumentCard({ file, onDelete }: DocumentCardProps) {
+// function DocumentCard({ file, onDelete }: DocumentCardProps) {
+
+//     return (
+//         <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
+//             <div className="flex flex-col sm:flex-row justify-between gap-4 w-full items-center">
+//                 <div className="flex flex-col gap-2 w-full">
+//                     <div className="text-sm flex items-center gap-2">
+//                         {/* <FileIcon className="w-6 h-6 text-gray-400" /> */}
+//                         <img src={getFileIcons(file.name)} alt="" />
+//                         <div className="">
+//                             <p className="font-medium">{file.name}</p>
+//                             <p className="text-xs text-gray-500">
+//                                 {file.size}  – {file.status}
+//                             </p>
+//                         </div>
+//                     </div>
+//                 </div>
+
+//                 <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
+//                     <button onClick={onDelete} className="text-gray-400 hover:text-red-500">
+//                         <Trash2 className="w-4 h-4" />
+//                     </button>
+//                 </div>
+//             </div>
+//         </div>
+//     );
+// }
+
+
+export function DocumentCard({ file, onDelete }: DocumentCardProps) {
+    const [open, setOpen] = useState(false)
 
     return (
-        <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
-            <div className="flex flex-col sm:flex-row justify-between gap-4 w-full items-center">
-                <div className="flex flex-col gap-2 w-full">
-                    <div className="text-sm flex items-center gap-2">
-                        {/* <FileIcon className="w-6 h-6 text-gray-400" /> */}
-                        <img src={getFileIcons(file.name)} alt="" />
-                        <div className="">
-                            <p className="font-medium">{file.name}</p>
-                            <p className="text-xs text-gray-500">
-                                {file.size}  – {file.status}
-                            </p>
+        <>
+            {/* Card */}
+            <div
+                className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white cursor-pointer hover:shadow-md transition"
+                onClick={() => setOpen(true)}
+            >
+                <div className="flex flex-col sm:flex-row justify-between gap-4 w-full items-center">
+                    <div className="flex flex-col gap-2 w-full">
+                        <div className="text-sm flex items-center gap-2">
+                            <img src={getFileIcons(file.name)} alt="" className="w-6 h-6" />
+                            <div>
+                                <p className="font-medium">{file.name}</p>
+                                <p className="text-xs text-gray-500">
+                                    {file.size} – {file.status}
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
-                    <button onClick={onDelete} className="text-gray-400 hover:text-red-500">
-                        <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-2">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                                e.stopPropagation() // prevent opening dialog
+                                onDelete?.()
+                            }}
+                        >
+                            <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
+                        </Button>
+                        <Eye
+                            className="w-4 h-4 text-gray-400 sm:hidden"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                setOpen(true)
+                            }}
+                        />
+                    </div>
                 </div>
             </div>
-        </div>
-    );
+
+            {/* Preview Dialog */}
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-4xl">
+                    <DialogHeader>
+                        <DialogTitle>Preview: {file.name}</DialogTitle>
+                    </DialogHeader>
+                    <div className="w-full min-h-[300px] flex items-center justify-center">
+                        {file.url ? (
+                            file.name.endsWith(".pdf") ? (
+                                <iframe
+                                    src={file.url}
+                                    title="Document Preview"
+                                    className="w-full h-full rounded-md border"
+                                />
+                            ) : file.name.match(/\.(jpg|jpeg|png|gif)$/i) ? (
+                                <img
+                                    src={file.url}
+                                    alt={file.name}
+                                    className="max-h-full max-w-full rounded-md object-contain"
+                                />
+                            ) : (
+                                <div className="text-sm text-gray-500">
+                                    Preview not available for this file type.
+                                </div>
+                            )
+                        ) : (
+                            <div className="text-sm text-gray-500">No preview available</div>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
+    )
 }
+
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document";
 
@@ -1886,7 +1979,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             const data = transformCalls(response, contactDataById)
             setCallLogsData(data)
         } catch (error) {
-
+            console.log(error)
         } finally {
             setLoading(false)
         }
@@ -2424,7 +2517,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                             key={idx}
                                                             title={task.title}
                                                             user={task.user}
-                                                            date={{startDate: task.startDate, dueDate: task.dueDate}}
+                                                            date={{ startDate: task.startDate, dueDate: task.dueDate }}
                                                             status={task.status}
                                                             onDelete={() => {
                                                                 setDeleteTaskId(task.id);

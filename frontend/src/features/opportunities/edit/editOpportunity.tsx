@@ -1946,12 +1946,12 @@ const DocumentModel = ({ field }: { field: any }) => {
                         Browse files
                     </Button>
                     <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                        Only support .jpg, .png, .svg and .zip files
+                        Only support .jpg, .png, .svg, .pdf and .zip files
                     </p>
                     <input
                         id="fileInput"
                         type="file"
-                        accept=".jpg,.png,.svg,.zip"
+                        accept=".jpg,.png,.svg,.zip,.pdf"
                         className="hidden"
                         onChange={handleFileChange}
                         ref={fileRef}
