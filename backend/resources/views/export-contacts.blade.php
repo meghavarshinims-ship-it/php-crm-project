@@ -24,6 +24,7 @@
         <thead>
             <tr>
                 <th>Name</th>
+                <th>Email</th>
                 <th>Phone No</th>
                 <th>Tags</th>
                 <th>Agent</th>
@@ -35,6 +36,7 @@
             @foreach($contacts as $contact)
                 <tr>
                     <td>{{ $contact['name'] }}</td>
+                    <td>{{ $contact['email'] }}</td>
                     <td>{{ $contact['phone_no'] }}</td>
                     <td>{{ $contact['tags'] }}</td>
                     <td>{{ $contact['agent'] }}</td>

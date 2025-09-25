@@ -83,7 +83,7 @@ class EmployeeService
             $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
             $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
             $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
-            $data['permission'] = json_encode($role->permission);
+            // $data['permission'] = json_encode($role->permission);
             $language = Language::first();
             if($language){
                 $data["language_id"] = $language->id;
