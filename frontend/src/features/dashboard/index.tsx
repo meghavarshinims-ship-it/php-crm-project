@@ -503,7 +503,7 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>${metrics?.revenue_closed?.this_month_revenue}</div>
+              <div className='pb-1 text-[30px]'>${metrics?.revenue_closed?.this_month_revenue}</div>
               <p className={`text-xs ${metrics?.revenue_closed?.trend === 'increase' ? 'text-green-500' :
                   metrics?.revenue_closed?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -534,7 +534,7 @@ export default function Dashboard() {
 
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>{metrics?.new_leads?.this_month_count}</div>
+              <div className='pb-1 text-[30px]'>{metrics?.new_leads?.this_month_count}</div>
               <p className={`text-xs ${metrics?.new_leads?.status === 'increase' ? 'text-green-500' :
                   metrics?.new_leads?.status === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -560,7 +560,7 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>${metrics?.pipeline_status?.this_month_revenue}</div>
+              <div className='pb-1 text-[30px]'>${metrics?.pipeline_status?.this_month_revenue}</div>
               <p className={`text-xs ${metrics?.pipeline_status?.trend === 'increase' ? 'text-green-500' :
                   metrics?.pipeline_status?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -586,7 +586,7 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
+              <div className='pb-1 text-[30px]'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
               <p className={`text-xs ${metrics?.conversion_rate?.trend === 'increase' ? 'text-green-500' :
                   metrics?.conversion_rate?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -721,9 +721,9 @@ export default function Dashboard() {
 
           <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
-              <div className="grid grid-cols-12 w-full gap-4">
+              <div className="grid grid-cols-12 w-full gap-1">
 
-                <div className="col-span-4">
+                <div className="col-span-3">
                   <CardTitle>Sales Pipeline</CardTitle>
                   <CardDescription className="text-[30px] text-gray-800">
                     ${salesPipeline.total.total_revenue}
@@ -731,9 +731,9 @@ export default function Dashboard() {
                 </div>
 
     
-                <div className="col-span-8 text-right pr-1">
+                <div className="col-span-6 text-right">
                   <div className="flex flex-col space-y-2 w-full">
-                    <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
+                    <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px] pr-2">
                       <li className="px-2 py-2 flex justify-center items-center">
                         <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -788,13 +788,14 @@ export default function Dashboard() {
                           </PopoverContent>
                         </Popover>
                       </li>
-                      <li className="px-2 py-2 flex justify-center items-center">
-                        <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6L1 11" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </li>
-                      <li className="flex-1   cursor-pointer text-center text-[#64748B]">
+                     
+                    </ul>
+                  </div>
+                </div>
 
+                <div className="col-span-3 text-right">
+
+                      
 
                         <FormProvider {...form}>
                                     <form >
@@ -836,10 +837,6 @@ export default function Dashboard() {
                                         </FormProvider>
 
 
-                        
-                      </li>
-                    </ul>
-                  </div>
                 </div>
               </div>
             </CardHeader>
