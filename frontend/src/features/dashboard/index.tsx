@@ -284,152 +284,113 @@ export default function Dashboard() {
   };
 
 
-  useEffect(() => {
 
 
-
-    async function fetchMatrix() {
-      try {
-        const data = await getMatrix();
-        setMetrix(data.metrics);
-      } catch (error) {
-       if (error instanceof Error) {
-              toast.error(`Failed to fetch matrix: ${error.message}`);
-            } else {
-              toast.error("Failed to fetch matrix: Unknown error");
-            }
-      }
+  const handleApiError = (error: unknown, message: string) => {
+    if (error instanceof Error) {
+      toast.error(`${message}: ${error.message}`);
+    } else {
+      toast.error(`${message}: Unknown error`);
     }
-    async function fetchtRevenueTask() {
-      try {
+  };
 
-          const defaultFromDate = fromDateTR ? formatDateForApi(fromDateTR) : '';
-          const defaultToDate = toDateTR ? formatDateForApi(toDateTR) : '';
-
-        const result = await getRevenueTask(defaultFromDate, defaultToDate);
-        setRevenueChart(result.total_revenue_chart);
-      } catch (error) {
-        if (error instanceof Error) {
-            toast.error(`Failed to fetch revenue task: ${error.message}`);
-          } else {
-            toast.error("Failed to fetch matrix: Unknown error");
-          }
-      }
+  const fetchMatrix = async () => {
+    try {
+      const data = await getMatrix();
+      setMetrix(data.metrics);
+    } catch (error) {
+      handleApiError(error, "Failed to fetch matrix");
     }
+  };
 
-
-      async function fetchSalesPipeline() {
-      try {
-
-
-        const result = await getSalesPipeline(fromDateSales ? formatDateForApi(fromDateSales) : '', toDateSales ? formatDateForApi(toDateSales) : '');
-    
-        const pipelineData: SalesPipelineData = {
-          data: result.sales_pipeline.data.map((item: any) => ({
-            stage: item.pipeline,
-            value: item.total_revenue,
-          })),
-          total: {
-            total_leads: result.sales_pipeline.total.total_leads,
-            total_revenue: result.sales_pipeline.total.total_revenue,
-          },
-        };
-
-        setSalesPipeline(pipelineData);
-
-
-      } catch (error) {
-        if (error instanceof Error) {
-            toast.error(`Failed to fetch revenue task: ${error.message}`);
-          } else {
-            toast.error("Failed to fetch matrix: Unknown error");
-          }
-      }
+  const fetchRevenueTask = async (from?: Date, to?: Date) => {
+    try {
+      const fromDate = from ? formatDateForApi(from) : "";
+      const toDate = to ? formatDateForApi(to) : "";
+      const result = await getRevenueTask(fromDate, toDate);
+      setRevenueChart(result.total_revenue_chart);
+    } catch (error) {
+      handleApiError(error, "Failed to fetch revenue task");
     }
-    
-   
-    fetchMatrix()
-    fetchtRevenueTask()
-    fetchSalesPipeline()
+  };
 
+  const fetchSalesPipeline = async (from?: Date, to?: Date) => {
+    try {
+      const fromDate = from ? formatDateForApi(from) : "";
+      const toDate = to ? formatDateForApi(to) : "";
 
-  }, []);
+      const result = await getSalesPipeline(fromDate, toDate);
 
+      const pipelineData: SalesPipelineData = {
+        data: result.sales_pipeline.data.map((item: any) => ({
+          stage: item.pipeline,
+          value: item.total_revenue,
+        })),
+        total: {
+          total_leads: result.sales_pipeline.total.total_leads,
+          total_revenue: result.sales_pipeline.total.total_revenue,
+        },
+      };
 
-  useEffect(() => {
+      setSalesPipeline(pipelineData);
+    } catch (error) {
+      handleApiError(error, "Failed to fetch sales pipeline");
+    }
+  };
 
-    async function fetchLeadReports() {
-      try {
-        const res = await getLeadReports();
-        const formatted = res.lead_source_report.map(
-          (item: any, index: number) => ({
-            id: String(index + 1),
-            source: item.source || "Unknown",
-            totalleads: item.total_leads ?? 0,
-            totalValues: `$${item.total_value?.toLocaleString() ?? 0}`,
-            open: item.open?.toString() ?? "0",
-            won: item.Won?.toString() ?? "0",
-            lost: item.lost?.toString() ?? "0",
-            abandoned: item.abandoned?.toString() ?? "0",
-            win: `${item.win_rate ?? 0}%`,
-          })
-        );
-        setLeadData(formatted);
+  const fetchLeadReports = async () => {
+    try {
+      const res = await getLeadReports(filterType);
 
-        const chartData: LeadChartItem[] = formatted.map((item: any) => ({
+      const formatted = res.lead_source_report.map((item: any, index: number) => ({
+        id: String(index + 1),
+        source: item.source || "Unknown",
+        totalleads: item.total_leads ?? 0,
+        totalValues: `$${item.total_value?.toLocaleString() ?? 0}`,
+        open: item.open?.toString() ?? "0",
+        won: item.won?.toString() ?? "0",
+        lost: item.lost?.toString() ?? "0",
+        abandoned: item.abandon?.toString() ?? "0",
+        win: `${item.win_rate ?? 0}%`,
+      }));
+
+      setLeadData(formatted);
+
+      setLeadChart(
+        formatted.map((item:any) => ({
           name: item.source,
           value: parseFloat(item.win.replace("%", "")) || 0,
-        }));
-
-        setLeadChart(chartData);
-      } catch (error) {
-      
-         if (error instanceof Error) {
-            toast.error(`Failed to fetch Lead report source: ${error.message}`);
-          } else {
-            toast.error("Failed to fetch matrix: Unknown error");
-          }
-
-      }
+        }))
+      );
+    } catch (error) {
+      handleApiError(error, "Failed to fetch lead report source");
     }
+  };
 
-    fetchLeadReports()
-  }, [filterType])
+  // Fetch on mount
+  useEffect(() => {
+    fetchMatrix();
+    fetchRevenueTask(fromDateTR, toDateTR);
+    fetchSalesPipeline(fromDateSales, toDateSales);
+  }, []);
 
+  // Fetch lead reports on filter change
+  useEffect(() => {
+    fetchLeadReports();
+  }, [filterType]);
 
-
+  // Filter functions
   const TotalRevenueFilter = async () => {
-    if (!fromDateTR || !toDateTR) return;
-    const from = formatDateForApi(fromDateTR);
-    const to = formatDateForApi(toDateTR);
-    const result = await getRevenueTask(from, to);
-    setRevenueChart(result.total_revenue_chart);
-  }
+    if (fromDateTR && toDateTR) {
+      await fetchRevenueTask(fromDateTR, toDateTR);
+    }
+  };
 
-  const SalesPipelineFilter = async () => { 
-
-  if (!fromDateSales || !toDateSales) return;
-    const from = formatDateForApi(fromDateSales);
-    const to = formatDateForApi(toDateSales);
-
-
-     const result = await getSalesPipeline(from,to);
-    
-        const pipelineData: SalesPipelineData = {
-          data: result.sales_pipeline.data.map((item: any) => ({
-            stage: item.pipeline,
-            value: item.total_revenue,
-          })),
-          total: {
-            total_leads: result.sales_pipeline.total.total_leads,
-            total_revenue: result.sales_pipeline.total.total_revenue,
-          },
-        };
-
-        setSalesPipeline(pipelineData);
-
-
-  }
+  const SalesPipelineFilter = async () => {
+    if (fromDateSales && toDateSales) {
+      await fetchSalesPipeline(fromDateSales, toDateSales);
+    }
+  };
 
 
 
