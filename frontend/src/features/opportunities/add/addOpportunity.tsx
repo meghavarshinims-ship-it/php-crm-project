@@ -121,6 +121,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false);
     const contactInputRef = useRef<HTMLInputElement>(null);
     const contactDropdownRef = useRef<HTMLDivElement>(null);
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
+
+    
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -404,7 +407,10 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             safeFetch(getContact, setContact),
         ]);
 
-        fetchStagesForPipeline(1);
+        if (selectedPipeline) {
+            fetchStagesForPipeline(selectedPipeline);
+        }
+        
     }, []);
 
     useEffect(() => {
@@ -418,6 +424,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             }
         })()
     }, [stageId, pipeline])
+
 
     return (
         <div className="w-full p-0 overflow-hidden rounded-2xl bg-white">
@@ -606,7 +613,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Pipeline</Label>
+                                <Label>Pipeline11</Label>
                                 <Select
                                     onValueChange={(val) => {
                                         handleChange("pipline_id", val);
@@ -616,7 +623,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                         }
                                         // fetchStagesForPipeline(Number(val));
                                     }}
-                                    value={formData.pipline_id.toString() || ""}
+                                    value={formData.pipline_id ? formData.pipline_id.toString() : selectedPipeline.toString() || ""}
                                 >
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Pipeline" />

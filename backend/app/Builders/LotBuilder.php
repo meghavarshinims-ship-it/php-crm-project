@@ -53,6 +53,11 @@ class LotBuilder extends Builder
         return $this->where('home_design_id', $homeDesignId);
     }
 
+    public function whereQmi($is_qmi)
+    {
+        return $this->where('is_qmi', $is_qmi);
+    }
+
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
@@ -79,6 +84,10 @@ class LotBuilder extends Builder
 
         if ($filters->has('home_design_id')) {
             $this->whereHomeDesign($filters->get('home_design_id'));
+        }
+
+        if ($filters->has('is_qmi')) {
+            $this->whereQmi($filters->get('is_qmi'));
         }
 
         if ($filters->get('order_by_field')) {
