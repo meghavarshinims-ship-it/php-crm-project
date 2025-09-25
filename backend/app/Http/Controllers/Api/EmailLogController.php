@@ -20,6 +20,7 @@ class EmailLogController extends Controller
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where("contact_id", $request->contact_id)
+            ->whereNull('parent_id') 
             ->paginateData($limit);
 
         $emailLogs = (EmailLogResource::collection($emailLogs));

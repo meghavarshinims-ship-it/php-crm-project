@@ -109,7 +109,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="All">All</SelectItem>
+                        <SelectItem value="all">All</SelectItem>
                      
                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                           <SelectItem key={pipeline.id} value={String(pipeline.id)}>

@@ -17,7 +17,8 @@ class RefreshWhatsAppTokens extends Command
     /**
      * The name and signature of the console command.
      */
-    protected $signature = 'whatsapp:refresh-tokens
+    ////Schedule::command('whatsapp:refresh-tokens --days=7')->weekly()->withoutOverlapping();
+    protected $signature = 'whatsapp:refresh-tokens-one
                             {--tenant= : Refresh tokens for specific tenant (by ID or identifier)}
                             {--force : Force refresh all tokens regardless of expiry}
                             {--days=7 : Refresh tokens expiring within X days}';
@@ -37,6 +38,8 @@ class RefreshWhatsAppTokens extends Command
         $this->info('Starting WhatsApp token refresh process for all tenants...');
 
         try {
+            exit;
+            
             $this->tenantService = app(TenantService::class);
             
             $tenantOption = $this->option('tenant');

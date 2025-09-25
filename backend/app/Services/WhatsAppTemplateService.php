@@ -50,7 +50,9 @@ class WhatsAppTemplateService
 
                 Log::info('WhatsApp template created successfully', [
                     'template_id' => $template->id,
-                    'whatsapp_template_id' => $data['id'] ?? null
+                    'whatsapp_template_id' => $data['id'] ?? null,
+                    'url'=> $url,
+                    'response'=> $response
                 ]);
 
                 return [

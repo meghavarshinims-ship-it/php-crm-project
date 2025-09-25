@@ -14,7 +14,27 @@ class TenantStorageResolver
 {
     public function status(): array
     {
+        $initialCheckGoogleDrive = GoogleDriveIntegration::first();
+        $initialCheckFilesentry = Filesentry::first();
         $setting = MediaStorageSetting::first();
+
+        if (!$initialCheckGoogleDrive && $setting) {
+            if ($setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+                return [
+                    'connected' => false, 
+                    'provider' => $initialCheckGoogleDrive ? ($setting->provider ?? 'none') : 'none'
+                ];
+            }
+        }
+
+        if (!$initialCheckFilesentry && $setting) {
+            if ($setting->provider == MediaStorageSetting::PROVIDER_FILESENTRY) {
+                return [
+                    'connected' => false, 
+                    'provider' => $initialCheckFilesentry ? ($setting->provider ?? 'none') : 'none'
+                ];
+            }
+        }
 
         if (!$setting || $setting->provider === 'none' || $setting->status !== 'connected') {
             return ['connected' => false, 'provider' => $setting->provider ?? 'none'];
