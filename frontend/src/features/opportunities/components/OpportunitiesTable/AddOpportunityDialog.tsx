@@ -75,7 +75,7 @@ interface CustomPhoneInputProps {
     label: string;
     placeholder?: string;
     value: string;
-    onChange: (value: string, data: any) => void;
+    onChange: (value: string) => void;
     onCountryCodeChange?: (code: string) => void;
     error?: string;
     readOnly?: boolean
@@ -101,8 +101,7 @@ export function CustomPhoneInput({
                     enableSearch
                     value={value}
                     onChange={(val, data) => {
-                        // console.log("val, data----->>>", val, data
-                        onChange(val, data);
+                        onChange(val);
                         if (
                             onCountryCodeChange &&
                             data &&
@@ -193,6 +192,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     const [isStagesLoading, setIsStagesLoading] = useState(false);
     const contactInputRef = useRef<HTMLInputElement>(null);
     const contactDropdownRef = useRef<HTMLDivElement>(null);
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
+
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -342,7 +343,6 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
 
     const handlePhoneChange = (value: string) => {
-        console.log("value------111111--->>>>", value)
         // const formatted = formatPhoneNumber(value);
         setFormData((prev) => ({ ...prev, phone_no: value }));
         const digits = value.replace(/\D/g, "");
@@ -364,6 +364,14 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
                 error = "Enter a valid email."
             }
+        }
+
+        if (field === "opportunity_stage_id") {
+            if (!value.trim()) error = "Stage name is required."
+        }
+
+        if (field === "owner_id") {
+            if (!value.trim()) error = "Owner name is required."
         }
 
         // if (field === "phone_no") {
@@ -513,6 +521,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     };
 
     const fetchStagesForPipeline = async (pipelineId: number) => {
+        console.log("fetchStagesForPipeline=========>", pipelineId);
+        
         setIsStagesLoading(true);
         try {
             const res = await getOpportunityStages(pipelineId);
@@ -535,20 +545,27 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             safeFetch(getContact, setContact),
         ]);
 
-        fetchStagesForPipeline(1);
+        // fetchStagesForPipeline(selectedPipeline);
     }, []);
 
+    // const memoArr = useMemo(() => [1, 2, 3], []);
+    
     useEffect(() => {
+        
         if (stageId) {
             setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }));
         }
         (async function () {
             if (pipeline && pipeline.id !== 0) {
                 await fetchStagesForPipeline(pipeline.id);
-                setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }));
+                setFormData((prev) => ({ ...prev, pipline_id: pipeline.id}));
+            }else if (selectedPipeline) {
+                 await fetchStagesForPipeline(selectedPipeline);
+                setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
     }, [stageId, pipeline])
+    
 
     return (
         <Dialog
@@ -661,9 +678,10 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                                         !contactSuggestions.some(
                                                             (c) => `${c.first_name} ${c.last_name}`.toLowerCase() === formData.contact_name.toLowerCase()
                                                         ) && (
-                                                            <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
-                                                                Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
-                                                            </div>
+                                                            <></>
+                                                            // <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
+                                                            //     Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
+                                                            // </div>
                                                         )}
                                                 </>
                                             ) : (
@@ -770,7 +788,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Pipeline</Label>
+                                    <Label>Moorthy</Label>
                                     <Select
                                         onValueChange={(val) => {
                                             handleChange("pipline_id", val);
@@ -780,6 +798,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             }
                                             // fetchStagesForPipeline(Number(val));
                                         }}
+                                        //  value={selectedPipeline?.toString() || ""}
                                         value={formData.pipline_id.toString() || ""}
                                     >
                                         <SelectTrigger className="w-full">
@@ -834,7 +853,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
                                 <div className="space-y-2">
                                     <>
-                                        <Label>Stage</Label>
+                                        <Label>Stage<span className="text-red-500">*</span></Label>
                                         <Select
                                             onValueChange={(val) => handleChange("opportunity_stage_id", val)}
                                             value={formData.opportunity_stage_id || ""}
@@ -861,6 +880,12 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                                 )}
                                             </SelectContent>
                                         </Select>
+                                        {errors.opportunity_stage_id && (
+                                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                                <AlertCircle className="w-4 h-4" />
+                                                {errors.opportunity_stage_id}
+                                            </p>
+                                        )}
                                     </>
                                 </div>
 
@@ -903,7 +928,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Owner</Label>
+                                    <Label>Owner<span className="text-red-500">*</span></Label>
                                     <Select onValueChange={(val) => handleChange("owner_id", val)}>
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Owner" />
@@ -922,6 +947,12 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             )}
                                         </SelectContent>
                                     </Select>
+                                    {errors.owner_id && (
+                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                            <AlertCircle className="w-4 h-4" />
+                                            {errors.owner_id}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* <div className="space-y-2">
