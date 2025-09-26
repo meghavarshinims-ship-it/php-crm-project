@@ -69,7 +69,7 @@ class ProductTypeCategoryController extends Controller
     }
     public function getPropertytype(Request $request)
     {
-        $propertytype = ProductTypeCategory::select('id', 'name')->get();
+        $propertytype = ProductTypeCategory::select('id', 'name')->whereNull('deleted_at')->get();
 
         return apiResponse(200, "Property retrieved successfully", $propertytype);
     }

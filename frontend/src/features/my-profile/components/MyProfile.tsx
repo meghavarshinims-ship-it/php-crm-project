@@ -1,4 +1,4 @@
-import { getAllCalendars, getAllLanguages, getLoginEmployee, updateProfile } from '@/api/profile';
+import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile } from '@/api/profile';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,9 +45,14 @@ const MyProfile = () => {
     const [isFocusedPhone, setIsFocusedPhone] = useState(false);
     const [isFocusedCalendar, setIsFocusedCalendar] = useState(false);
     const [isFocusedLanguage, setIsFocusedLanguage] = useState(false);
+    const [isFocusedTimezone, setIsFocusedTimezone] = useState(false);
     const [isFocusedCurrentPassword, setIsFocusedCurrentPassword] = useState(false);
     const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
+    const [timeZones, setTimeZones] = useState<any[]>([]);
+    const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
+    
+    
 
     useEffect(() => {
         const user_role = user?.role;
@@ -61,6 +66,7 @@ const MyProfile = () => {
     }, []);
 
     const onUserDetails = (user_details: any) => {
+        console.log("user_details---------------->>", user_details);
         setProfileData(user_details);
         setFirstName(user_details.first_name || user_details.name || "");
         setLastName(user_details.last_name || "");
@@ -74,6 +80,7 @@ const MyProfile = () => {
         } else {
             setSelectedImage(null);
         }
+        setSelectedTimeZone(user_details?.timezone_id ? String(user_details?.timezone_id) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
         setSelectedCalendar({
@@ -95,6 +102,8 @@ const MyProfile = () => {
         getAllCalendars().then((fetchedCalendars) => {
             setCalendars(fetchedCalendars);
         });
+
+        getAllTime().then(setTimeZones);
 
     }
 
@@ -154,6 +163,11 @@ const MyProfile = () => {
                 "language_id",
                 selectedLanguage?.id ? String(selectedLanguage.id) : ""
             );
+        }
+
+        if(selectedTimeZone){
+            console.log("selectedtimexzone---------------->>", selectedTimeZone);
+            formData.append("timezone_id", selectedTimeZone ? String(selectedTimeZone) : "");
         }
 
         if (selectedCalendar?.id) {
@@ -534,6 +548,36 @@ const MyProfile = () => {
                                     {lan.name}
                                 </SelectItem>
                             ))}
+                        </SelectContent>
+                    </Select>
+
+
+                    {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                </div>
+                {/* Time Zone */}
+
+                            <div>
+                    {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                    <label
+                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
+                            }`}
+                    >
+                        Time Zone
+                    </label>
+                    <Select value={selectedTimeZone} onValueChange={setSelectedTimeZone}>
+                        <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
+                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            onBlur={() => setIsFocusedTimezone(false)}
+                            onFocus={() => setIsFocusedTimezone(true)}>
+                            <SelectValue placeholder="Select Timezone" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {timeZones.map((time) => (
+                                    <SelectItem key={time.id} value={time.id.toString()}>
+                                        {time.name}
+                                    </SelectItem>
+                                ))}
                         </SelectContent>
                     </Select>
 

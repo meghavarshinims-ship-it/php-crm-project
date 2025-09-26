@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   ColumnDef,
   useReactTable,
@@ -9,38 +9,26 @@ import {
   getFacetedRowModel,
   getFacetedUniqueValues,
 } from '@tanstack/react-table'
+import { Filters } from '@/types/homedesign'
+import { HomeDesign } from '@/types/homedesign'
 import { toast } from 'sonner'
 import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  CommonTable,
-  CustomFooter,
-} from '@/components/common-table/CommonTable'
-import { HomeDesigns } from '@/components/common-table/columns/HomeDesignsColumns'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { CommonTable } from '@/components/common-table/CommonTable'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
-interface Filters {
-  search: string
-  community: string
-  story: string
-  status: string
-  page: number
-}
-
-// Props type
 type HomeDesignsTableProps = {
-  columns: ColumnDef<HomeDesigns, any>[]
-  data?: HomeDesigns[] // optional override data
-  onRefresh?: (refreshFn: () => Promise<void>) => void // parent can capture refresh
+  columns: ColumnDef<HomeDesign, any>[]
+  data?: HomeDesign[]
+  onRefresh?: (refreshFn: () => Promise<void>) => void
 }
 
-// Full-page skeleton that covers toolbar + table + pagination
 export function FullPageSkeleton() {
   return (
     <div className='absolute inset-0 z-50 flex flex-col gap-4 bg-white p-6'>
-      <Skeleton className='h-10 w-1/3 rounded-md' /> {/* Toolbar */}
+      <Skeleton className='h-10 w-1/3 rounded-md' />
       {[...Array(5)].map((_, i) => (
         <div key={i} className='grid grid-cols-5 items-center gap-4'>
           <Skeleton className='h-6 w-full' />
@@ -50,7 +38,7 @@ export function FullPageSkeleton() {
           <Skeleton className='h-6 w-full' />
         </div>
       ))}
-      <Skeleton className='mt-4 h-10 w-1/4 rounded-md' /> {/* Pagination */}
+      <Skeleton className='mt-4 h-10 w-1/4 rounded-md' />
     </div>
   )
 }
@@ -60,7 +48,7 @@ export function HomeDesignsTable({
   data,
   onRefresh,
 }: HomeDesignsTableProps) {
-  const [homeDesigns, setHomeDesigns] = useState<HomeDesigns[]>(data ?? [])
+  const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>(data ?? [])
   const [isLoading, setIsLoading] = useState(true)
   const [filters, setFilters] = useState<Filters>({
     search: '',
@@ -69,6 +57,10 @@ export function HomeDesignsTable({
     status: '',
     page: 1,
   })
+  const [metaData, setMetaData] = useState<{
+    meta: { total: number; last_page: number; per_page: number }
+    links: any
+  } | null>(null)
 
   const isInitialMount = useRef(true)
   const fetchTimeout = useRef<NodeJS.Timeout | null>(null)
@@ -84,7 +76,17 @@ export function HomeDesignsTable({
         page: params.page,
       }
 
-      const { data } = await getHomeDesignList(apiParams)
+      const { data, meta, links } = await getHomeDesignList(apiParams)
+
+      // Update metadata with API response
+      setMetaData({
+        meta: {
+          total: meta?.total || 0,
+          last_page: meta?.last_page || 1,
+          per_page: meta?.per_page || 20,
+        },
+        links: links || {},
+      })
 
       setHomeDesigns(
         data.map((design: any) => ({
@@ -102,14 +104,12 @@ export function HomeDesignsTable({
     }
   }
 
-  // Allow parent to capture refresh function
   useEffect(() => {
     if (onRefresh) {
       onRefresh(() => fetchHomeDesigns(filters))
     }
   }, [onRefresh, filters])
 
-  // Fetch on filters change with debounce
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false
@@ -127,6 +127,10 @@ export function HomeDesignsTable({
     }
   }, [filters])
 
+  const handlePageChange = (page: number) => {
+    setFilters((prev) => ({ ...prev, page }))
+  }
+
   const table = useReactTable({
     data: homeDesigns,
     columns,
@@ -139,22 +143,44 @@ export function HomeDesignsTable({
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
+  // ✅ Memoized fetchData and setData to prevent infinite API calls
+  const fetchPageData = useCallback(async (page: number) => {
+    try {
+      setIsLoading(true)
+      const res = await getHomeDesignList({ page })
+      return res.data.map((design: any) => ({
+        ...design,
+        community: design.communities?.[0]?.name ?? 'N/A',
+        story: design.homeDesignStory?.title ?? 'N/A',
+        status: design.status_id === 1 ? 'Active' : 'Inactive',
+      }))
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  const setPageData = useCallback((data: HomeDesign[]) => {
+    setHomeDesigns(data)
+  }, [])
+
   return (
     <div className='relative w-full'>
       {isLoading && <FullPageSkeleton />}
 
       <Card className='relative z-0 w-full rounded-xl py-[-1px] shadow-sm'>
         <CardContent className='p-0'>
-          {/* Disable toolbar interactions while loading */}
           <div className={isLoading ? 'pointer-events-none opacity-50' : ''}>
             <TableToolbar
               currentFilters={filters}
               onFiltersChange={(newFilters) => {
+                // Reset to page 1 when filters change (except page filter)
                 const merged = {
                   ...filters,
                   ...newFilters,
-                  page: newFilters.page ?? 1,
+                  page: newFilters.page !== undefined ? newFilters.page : 1, // Reset to page 1 if other filters change
                 }
+
+                // Only update if filters actually changed
                 if (
                   merged.search !== filters.search ||
                   merged.community !== filters.community ||
@@ -176,16 +202,20 @@ export function HomeDesignsTable({
               </p>
             </div>
           ) : (
-            <CommonTable<HomeDesigns> columns={columns} data={homeDesigns} />
+            <CommonTable<HomeDesign> columns={columns} data={homeDesigns} />
           )}
         </CardContent>
       </Card>
 
-      {homeDesigns.length > 0 && (
+      {homeDesigns.length > 0 && metaData && (
         <DataTableNewPagination
           table={table}
-          children={<CustomFooter />}
           moduleName='homedesigns'
+          fetchData={fetchPageData}
+          setData={setPageData}
+          externalMetaData={metaData}
+          currentPage={filters.page}
+          onPageChange={handlePageChange}
         />
       )}
     </div>

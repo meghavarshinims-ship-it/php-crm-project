@@ -17,3 +17,7 @@ export const getLoginEmployee = async () => {
     const { data } = await axios.get(`/employee-profile`);
     return data.data;
 };
+export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/timezones?limit=${limit}`);
+    return data.data;
+};

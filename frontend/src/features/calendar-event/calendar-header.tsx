@@ -1,23 +1,24 @@
 'use client'
 
+
 import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Search,
+ // Search,
   Calendar,
   List,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+// import { Input } from '@/components/ui/input'
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from '@/components/ui/select'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -37,8 +38,8 @@ export function CalendarHeader({
   onDateChange,
   viewType,
   onViewTypeChange,
-  searchQuery,
-  onSearchChange,
+  //searchQuery,
+  //onSearchChange,
 }: CalendarHeaderProps) {
   const monthNames = [
     'January',

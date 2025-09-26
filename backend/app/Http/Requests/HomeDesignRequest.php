@@ -17,16 +17,16 @@ class HomeDesignRequest extends FormRequest
     public function rules(): array
     {
         // For API resource routes, use the homeDesign parameter from model binding
-        $id = $this->route('homeDesign')?->id;
+        $id = $this->route('home_design')?->id ?? $this->route('id');
 
         $rules = [
             'name' => [
                 'required',
                 'string',
                 'max:255',
-                /* Rule::unique('tenant.home_designs', 'name')
+                Rule::unique('tenant.home_designs', 'name')
                     ->whereNull('deleted_at')
-                    ->ignore($id), */
+                    ->ignore($id),
             ],
             "design_code" => ["nullable", "string", "max:255"],
             "product_type" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],

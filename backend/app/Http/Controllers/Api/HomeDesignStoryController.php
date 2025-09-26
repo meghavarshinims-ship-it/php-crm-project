@@ -48,7 +48,7 @@ class HomeDesignStoryController extends Controller
     }
     public function getHomeDesignStory(Request $request)
     {
-        $propertytype = HomeDesignStory::select('id', 'title')->get();
+        $propertytype = HomeDesignStory::select('id', 'title')->whereNull('deleted_at')->get();
 
         return apiResponse(200, "Home design story retrieved successfully", $propertytype);
     }

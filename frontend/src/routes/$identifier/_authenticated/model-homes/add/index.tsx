@@ -1,4 +1,5 @@
 //import Index from '@/features/model-homes/add'
+import AddModalHomePage from '@/features/model-homes/add/Index'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(
@@ -8,5 +9,7 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  // return <Index />
+  return (
+    <AddModalHomePage />
+  )
 }

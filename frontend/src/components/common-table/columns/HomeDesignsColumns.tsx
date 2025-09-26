@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { DialogClose } from '@radix-ui/react-dialog'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { ColumnDef } from '@tanstack/react-table'
+import { HomeDesign } from '@/types/homedesign'
 import { EllipsisVertical, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
@@ -21,34 +22,11 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 
-export type HomeDesigns = {
-  id: number
-  name: string
-  design_code: string
-  product_type: string | null
-  status_id: number
-  square_footage: string | null
-  number_of_bedrooms: string | null
-  number_of_bathrooms: string | null
-  garage_capacity: number | null
-  home_design_story_id: number
-  starting_price: string | null
-  end_price: string | null
-  plan_description: string | null
-  virtual_walkthrough: string | null
-  video_url: string | null
-  brochure: string | null
-  community?: string
-  story?: string
-  status?: string
-  communities?: { id: string; name: string }[]
-}
-
 export const getHomeColumns = ({
   onDeleteSuccess,
 }: {
   onDeleteSuccess?: (id: number) => void
-}): ColumnDef<HomeDesigns, any>[] => [
+}): ColumnDef<HomeDesign, any>[] => [
   {
     accessorKey: 'name',
     header: () => (
@@ -73,13 +51,15 @@ export const getHomeColumns = ({
   {
     accessorKey: 'story',
     header: () => <div className='w-[160px] font-semibold'>Story</div>,
-    cell: ({ row }) => <div>{row.original.story || 'N/A'}</div>,
+    cell: ({ row }) => (
+      <div>{row.original.homeDesignStory?.title || 'N/A'}</div>
+    ),
   },
   {
     accessorKey: 'status',
     header: () => <div className='w-[100px] font-semibold'>Status</div>,
     cell: ({ row }) => {
-      const status = row.original.status || 'Unknown'
+      const status = row.original.status_id === 1 ? 'Active' : 'Inactive'
       const isActive = status.toLowerCase() === 'active'
       return (
         <div

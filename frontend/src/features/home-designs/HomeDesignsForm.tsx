@@ -288,7 +288,7 @@ const generateDesignCode = (name: string) => {
   const prefix = cleanName.slice(0, 2).toUpperCase() // first 2 chars
   const lastChar = cleanName.slice(-1).toUpperCase() // last char
 
-  return `${prefix}${lastChar}${year}XXXX` // e.g. HOY254839
+  return `${prefix}${lastChar}${year}` // e.g. HOY254839
 }
 
 /* ------------------- Skeleton Loader ------------------- */
@@ -319,6 +319,20 @@ export default function HomeDesignsForm({
 }) {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+  function formatFloatValue(value?: number) {
+    if (value === undefined || value === null) return ''
+
+    // Convert to string with max 2 decimals without rounding up
+    const truncated = Math.floor(value * 100) / 100 // truncate to 2 decimals
+    let str = truncated.toString()
+
+    // Remove trailing ".0" or ".00"
+    if (str.includes('.') && str.endsWith('0')) {
+      str = str.replace(/\.?0+$/, '') // removes trailing zeros after decimal
+    }
+
+    return str
+  }
 
   const {
     register,
@@ -413,16 +427,16 @@ export default function HomeDesignsForm({
         setValue('design_code', data.design_code || '')
         setValue('product_type', data.product_type?.toString() || '')
         setValue('status_id', data.status?.id?.toString() || '') // ✅ nested object
-        setValue('square_footage', data.square_footage?.toString() || '')
+        setValue('square_footage', formatFloatValue(data.square_footage))
         setValue(
           'number_of_bedrooms',
-          data.number_of_bedrooms?.toString() || ''
+          formatFloatValue(data.number_of_bedrooms)
         )
         setValue(
           'number_of_bathrooms',
-          data.number_of_bathrooms?.toString() || ''
+          formatFloatValue(data.number_of_bathrooms)
         )
-        setValue('garage_capacity', data.garage_capacity?.toString() || '')
+        setValue('garage_capacity', formatFloatValue(data.garage_capacity))
         setValue(
           'home_design_story_id',
           data.homeDesignStory?.id?.toString() || ''
@@ -480,7 +494,7 @@ export default function HomeDesignsForm({
       toast.success(
         `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`
       )
-      setTimeout(() => resetForm(), 1500)
+      /*  setTimeout(() => resetForm(), 1500) */
     } catch (err: any) {
       let msg = `Failed to ${isEditMode ? 'update' : 'create'} Home Design`
       if (err.response?.data?.message) msg = err.response.data.message

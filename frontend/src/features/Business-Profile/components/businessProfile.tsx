@@ -9,6 +9,7 @@ import { Copy, Loader2 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Upload, Trash2 } from "lucide-react"
+import { AppSidebar } from "@/components/layout/app-sidebar";
 
 
 export const BusinessProfile = () => {
@@ -43,6 +44,9 @@ export const BusinessProfile = () => {
     const [phoneError, setPhoneError] = useState("");
     const [error, setError] = useState("");
     const [websiteError, setWebsiteError] = useState<boolean>(false);
+    const [saveStatus, setSaveStatus] = useState<boolean>(false);
+    const [latestBusiness, setLatestBusiness] = useState<any | null>(null);
+
     const [selectedImage, setSelectedImage] = useState<{
         file: File | null;
         preview: string | null;
@@ -95,7 +99,7 @@ export const BusinessProfile = () => {
         getAllBusinessIndustry().then(setBusinessIndustry);
         getAllBusinessRegIdTypes().then(setBusinessReg);
         getAllBusinessRegions().then(setRegions);
-    }, []);
+    }, [saveStatus]);
     useEffect(() => {
         getAllCountries().then(setCountries);
         if (selectedCountry) {
@@ -210,6 +214,10 @@ export const BusinessProfile = () => {
             }
             await updateBusinessLogo(logoFormData);
             toast.success("Business Profile Updated", { duration: 3000 });
+            setSaveStatus(true);
+            const latest = await getSuperAdmindetils();
+            
+            setLatestBusiness(latest);
 
         } catch (err) {
             console.error(err);
@@ -775,6 +783,11 @@ export const BusinessProfile = () => {
                     )}
                 </Button>
             </div>
+            {latestBusiness && (
+                <>
+                    <AppSidebar business={latestBusiness} />
+                </>
+            )}
         </>
     )
 }
