@@ -3,7 +3,7 @@ import Index from '@/features/home-designs/add/Index'
 
 // Edit Home Design route: /$identifier/_authenticated/home-designs/edit/$id
 export const Route = createFileRoute(
-  '/$identifier/_authenticated/home-designs/edit/$id/'
+  '/$identifier/_authenticated/home-designs/edit/$homeDesignId'
 )({
   component: RouteComponent,
 })

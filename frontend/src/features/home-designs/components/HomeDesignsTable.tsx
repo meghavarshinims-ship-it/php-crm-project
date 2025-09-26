@@ -29,6 +29,13 @@ interface Filters {
   page: number
 }
 
+// Props type
+type HomeDesignsTableProps = {
+  columns: ColumnDef<HomeDesigns, any>[]
+  data?: HomeDesigns[] // optional override data
+  onRefresh?: (refreshFn: () => Promise<void>) => void // parent can capture refresh
+}
+
 // Full-page skeleton that covers toolbar + table + pagination
 export function FullPageSkeleton() {
   return (
@@ -50,10 +57,10 @@ export function FullPageSkeleton() {
 
 export function HomeDesignsTable({
   columns,
-}: {
-  columns: ColumnDef<HomeDesigns, any>[]
-}) {
-  const [homeDesigns, setHomeDesigns] = useState<HomeDesigns[]>([])
+  data,
+  onRefresh,
+}: HomeDesignsTableProps) {
+  const [homeDesigns, setHomeDesigns] = useState<HomeDesigns[]>(data ?? [])
   const [isLoading, setIsLoading] = useState(true)
   const [filters, setFilters] = useState<Filters>({
     search: '',
@@ -94,6 +101,13 @@ export function HomeDesignsTable({
       setIsLoading(false)
     }
   }
+
+  // Allow parent to capture refresh function
+  useEffect(() => {
+    if (onRefresh) {
+      onRefresh(() => fetchHomeDesigns(filters))
+    }
+  }, [onRefresh, filters])
 
   // Fetch on filters change with debounce
   useEffect(() => {
