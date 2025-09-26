@@ -29,11 +29,11 @@ import {
   getGrammarProvider,
 } from "@/api/openai";
 import { DeleteOpenAIDetails } from "./DeleteOpenAIDetails";
+import { useIntegration } from "./IntegrationContext";
 
-// ✅ Schema validation
 const formSchema = z.object({
   key: z.string().min(1, "API Key is required"),
-  value: z.string().min(1, "Value is required"),
+  value: z.string().min(1, "Value is required"),   
   provider: z.string().optional(),
 });
 
@@ -43,16 +43,6 @@ const fieldLabels: any = {
   key: "OpenAI API Key",
   value: "Value",
 };
-
-interface ConnectOpenAIProps {
-  configData?: FormValues | null;
-  open: boolean;
-  setOpen: (val: boolean) => void;
-  openView: boolean;
-  setViewOpen: (val: boolean) => void;
-  setConnecting: (val: boolean) => void;
-  setDisconnecting: (val: boolean) => void;
-}
 
 type Config = {
   provider: string;
@@ -68,7 +58,6 @@ function pickConfig(obj: Record<string, any>): Config {
   };
 }
 
-// ✅ helper to mask keys (same as Twilio)
 function maskValue(value: string, visibleChars = 4) {
   if (!value) return "";
   const strValue = value.toString();
@@ -77,6 +66,16 @@ function maskValue(value: string, visibleChars = 4) {
   const visiblePart = strValue.slice(0, visibleChars);
   const maskedPart = "*".repeat(length - visibleChars);
   return visiblePart + maskedPart;
+}
+
+interface ConnectOpenAIProps {
+  configData?: FormValues | null;
+  open: boolean;
+  setOpen: (val: boolean) => void;
+  openView: boolean;
+  setViewOpen: (val: boolean) => void;
+  setConnecting: (val: boolean) => void;
+  setDisconnecting: (val: boolean) => void;
 }
 
 export const ConnectOpenAI = ({
@@ -91,6 +90,8 @@ export const ConnectOpenAI = ({
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
 
+  const { setOpenAIConnected, geminiConnected } = useIntegration();
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -104,13 +105,13 @@ export const ConnectOpenAI = ({
     setSavedConfig(values);
     setConnecting(true);
     try {
-      const response = await createGrammarProvider(values as any);
-      console.log(response);
+      await createGrammarProvider(values as any);
       form.reset();
       toast.success("OpenAI config saved!", { duration: 3000 });
       setOpen(false);
       setViewOpen(true);
-    } catch (error) {
+      setOpenAIConnected(true);
+    } catch {
       toast.error("Failed to save OpenAI config", { duration: 3000 });
     } finally {
       setConnecting(false);
@@ -120,12 +121,12 @@ export const ConnectOpenAI = ({
   const handleDelete = async () => {
     setDisconnecting(true);
     try {
-      const response = await deleteGrammarProvider({ provider: "OpenAI" });
-      console.log(response);
+      await deleteGrammarProvider({ provider: "OpenAI" });
       setSavedConfig(null);
       setViewOpen(false);
       toast.error("OpenAI config deleted!", { duration: 3000 });
-    } catch (error) {
+      setOpenAIConnected(false);
+    } catch {
       toast.error("Failed to delete OpenAI config", { duration: 3000 });
     } finally {
       setDisconnecting(false);
@@ -136,72 +137,71 @@ export const ConnectOpenAI = ({
     if (configData) {
       setSavedConfig(configData);
       form.reset(configData);
+      setOpenAIConnected(true);
     } else {
-      // Optionally fetch from API if not passed as prop
       (async () => {
         try {
           const res = await getGrammarProvider("OpenAI");
-          const data = pickConfig(res);
-          if (data) {
+          if (res) {
+            const data = pickConfig(res);
             setSavedConfig(data);
             form.reset(data);
+            setOpenAIConnected(true);
           }
-        } catch (err) {
-          console.error("Failed to fetch OpenAI details", err);
+        } catch {
+          // ignore if not configured
         }
       })();
     }
-  }, [configData, form]);
+  }, [configData, form, setOpenAIConnected]);
 
   return (
     <>
-      {/* 🔹 Setup Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>Connect OpenAI</DialogTitle>
           </DialogHeader>
 
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-4 py-4"
-            >
-              <input type="hidden" name="provider" value="OpenAI" />
-              {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
-                <FormField
-                  key={name}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{fieldLabels[name]}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={`Enter ${fieldLabels[name]}`}
-                          {...field}
-                          type={name.includes("key") ? "password" : "text"}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
-
-              <DialogFooter>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting
-                    ? "Saving..."
-                    : "Save Configuration"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
+          {geminiConnected ? (
+            <p className="text-red-500 text-sm">
+              Gemini is already connected. Disconnect it first to enable OpenAI.
+            </p>
+          ) : (
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                <input type="hidden" name="provider" value="OpenAI" />
+                {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
+                  <FormField
+                    key={name}
+                    control={form.control}
+                    name={name}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{fieldLabels[name]}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={`Enter ${fieldLabels[name]}`}
+                            {...field}
+                            type={name.includes("key") ? "password" : "text"}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
+                <DialogFooter>
+                  <Button type="submit" disabled={form.formState.isSubmitting || geminiConnected}>
+                    {form.formState.isSubmitting ? "Saving..." : "Save Configuration"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          )}
         </DialogContent>
       </Dialog>
 
-      {/* 🔹 View/Edit/Delete Dialog */}
       <Dialog open={openView} onOpenChange={setViewOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
@@ -210,26 +210,20 @@ export const ConnectOpenAI = ({
 
           {savedConfig && (
             <div className="space-y-4">
-              {(Object.entries(savedConfig) as [keyof FormValues, string][]).map(
-                ([key, value]) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between border p-2 rounded-md"
-                  >
-                    <div>
-                      <p className="text-sm font-medium">{fieldLabels[key]}</p>
-                      <p className="text-xs text-gray-500 truncate max-w-[300px]">
-                        {key.includes("key") ? maskValue(value) : value}
-                      </p>
-                    </div>
+              {(Object.entries(savedConfig) as [keyof FormValues, string][]).map(([key, value]) => (
+                <div key={key} className="flex items-center justify-between border p-2 rounded-md">
+                  <div>
+                    <p className="text-sm font-medium">{fieldLabels[key]}</p>
+                    <p className="text-xs text-gray-500 truncate max-w-[300px]">
+                      {key.includes("key") ? maskValue(value) : value}
+                    </p>
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           )}
 
           <DialogFooter className="flex justify-between">
-            {/* ✅ Prefill form on edit */}
             <Button
               variant="destructive"
               onClick={() => {
@@ -243,7 +237,6 @@ export const ConnectOpenAI = ({
             >
               <Edit className="h-4 w-4" /> Edit Config
             </Button>
-
             <Button
               variant="destructive"
               onClick={() => setOpenDelete(true)}
@@ -255,12 +248,7 @@ export const ConnectOpenAI = ({
         </DialogContent>
       </Dialog>
 
-      {/* 🔹 Delete Confirmation */}
-      <DeleteOpenAIDetails
-        open={openDelete}
-        onOpenChange={setOpenDelete}
-        onConfirm={handleDelete}
-      />
+      <DeleteOpenAIDetails open={openDelete} onOpenChange={setOpenDelete} onConfirm={handleDelete} />
     </>
   );
 };
