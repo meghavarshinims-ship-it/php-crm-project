@@ -33,7 +33,7 @@ import {
   getStories,
 } from "@/api/Dropdown";
 import { useEffect, useState } from 'react';
-import { useRouter } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -82,45 +82,47 @@ const formSchema = z.object({
 });
 
 function AddHomeDesignSkeleton() {
-    return (
-        <Card className="w-full rounded-xl shadow-sm bg-white">
-            <CardContent className="p-6 space-y-6">
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+  return (
+    <Card className="w-full rounded-xl shadow-sm bg-white">
+      <CardContent className="p-6 space-y-6">
+        <div>
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
 
-                <div className="flex justify-end mt-4">
-                    <Skeleton className="h-10 w-24 rounded-md" />
-                    <Skeleton className="h-10 w-24 rounded-md ml-4" />
-                </div>
-            </CardContent>
-        </Card>
-    );
+        <div className="flex justify-end mt-4">
+          <Skeleton className="h-10 w-24 rounded-md" />
+          <Skeleton className="h-10 w-24 rounded-md ml-4" />
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 export default function ModelHomesForm() {
-  const router = useRouter();
+  // const router = useRouter();
+  const navigate = useNavigate();
+  const { identifier } = useParams({ strict: false })
 
   // State for loading, errors, dropdown data
   const [loading, setLoading] = useState(false);
@@ -198,30 +200,30 @@ export default function ModelHomesForm() {
     setLoading(true);
     // setFormError(null);
     // try {
-      const payload = {
-        ...values,
-        community_id: values.community_id || null,
-        design_id: values.design_id || null,
-        sales_rep_id: values.sales_rep_id || null,
-        stories: values.stories || null,
-        model_status: values.model_status || null,
-        latitude: values.latitude || null,
-        longitude: values.longitude || null,
-        area_sqft: values.area_sqft || null,
-        bedrooms: values.bedrooms || null,
-        bathrooms: values.bathrooms || null,
-        garage_capacity: values.garage_capacity || null,
-        lot_size: values.lot_size || null,
-        city_id: values.city_id || null,
-        state_id: values.state_id || null,
-        country_id: values.country_id || null,
-        zip_code: values.zip_code || null,
-        visiting_hours: values.visiting_hours || null,
-      };
+    const payload = {
+      ...values,
+      community_id: values.community_id || null,
+      design_id: values.design_id || null,
+      sales_rep_id: values.sales_rep_id || null,
+      stories: values.stories || null,
+      model_status: values.model_status || null,
+      latitude: values.latitude || null,
+      longitude: values.longitude || null,
+      area_sqft: values.area_sqft || null,
+      bedrooms: values.bedrooms || null,
+      bathrooms: values.bathrooms || null,
+      garage_capacity: values.garage_capacity || null,
+      lot_size: values.lot_size || null,
+      city_id: values.city_id || null,
+      state_id: values.state_id || null,
+      country_id: values.country_id || null,
+      zip_code: values.zip_code || null,
+      visiting_hours: values.visiting_hours || null,
+    };
 
     try {
       await createModelHome(values);
-        router.push("/model-homes");
+      navigate({ to: `/${identifier}/model-homes` });
     } catch (error: any) {
       if (error.response && error.response.status === 422 && error.response.data) {
         const { errors } = error.response.data;
@@ -244,247 +246,247 @@ export default function ModelHomesForm() {
       setLoading(false);
     }
   };
-if (dropdownLoading) return <AddHomeDesignSkeleton />;
+  if (dropdownLoading) return <AddHomeDesignSkeleton />;
   // Main render logic
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
-          <>
+        <>
           <section className="space-y-6">
-                    <h2 className="text-lg font-semibold">Basic Information</h2>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Model Home Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter Model Home Name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-          
-                      <FormField
-                        control={form.control}
-                        name="model_home_id"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Model ID / Code</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter Model ID" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-          
-                      <FormField
-                        control={form.control}
-                        name="design_id"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Associated Design</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Select Design" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {designs.map(d => (
-                                  <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-          
-                      <FormField
-                        control={form.control}
-                        name="community_id"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Community</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value||''}>
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Select Community" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {communities.map(c => (
-                                  <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-          
-                      <FormField
-                        control={form.control}
-                        name="model_status"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Model Status</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Select Status" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {modelStatuses.map(ms => (
-                                  <SelectItem key={ms.id} value={ms.id}>{ms.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-          
-                      <FormField
-                        control={form.control}
-                        name="status"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Status</FormLabel>
-                            <FormControl>
-                              <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-6">
-                                <FormItem className="flex items-center space-x-2">
-                                  <RadioGroupItem value="active" />
-                                  <FormLabel>Active</FormLabel>
-                                </FormItem>
-                                <FormItem className="flex items-center space-x-2">
-                                  <RadioGroupItem value="inactive" />
-                                  <FormLabel>Inactive</FormLabel>
-                                </FormItem>
-                              </RadioGroup>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </section>
-          
-                  <section className="space-y-6">
-                    <h2 className="text-lg font-semibold">Location Details</h2>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField control={form.control} name="home_address" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Address</FormLabel>
-                          <FormControl><Textarea placeholder="Enter address" {...field} /></FormControl>
+            <h2 className="text-lg font-semibold">Basic Information</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Model Home Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter Model Home Name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="model_home_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Model ID / Code</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter Model ID" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="design_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Associated Design</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Design" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {designs.map(d => (
+                          <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="community_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Community</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Community" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {communities.map(c => (
+                          <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="model_status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Model Status</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {modelStatuses.map(ms => (
+                          <SelectItem key={ms.id} value={ms.id}>{ms.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <FormControl>
+                      <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-6">
+                        <FormItem className="flex items-center space-x-2">
+                          <RadioGroupItem value="active" />
+                          <FormLabel>Active</FormLabel>
                         </FormItem>
-                      )} />
-                      <FormField control={form.control} name="city_id" render={({ field }) => (
-                        <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="state_id" render={({ field }) => (
-                        <FormItem><FormLabel>State</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="country_id" render={({ field }) => (
-                        <FormItem><FormLabel>Country</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="zip_code" render={({ field }) => (
-                        <FormItem><FormLabel>Zipcode</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="latitude" render={({ field }) => (
-                        <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="longitude" render={({ field }) => (
-                        <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="region" render={({ field }) => (
-                        <FormItem><FormLabel>Region</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                    </div>
-                  </section>
-          
-                  <section className="space-y-6">
-                    <h2 className="text-lg font-semibold">Specifications</h2>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField control={form.control} name="area_sqft" render={({ field }) => (
-                        <FormItem><FormLabel>Square Footage</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="bedrooms" render={({ field }) => (
-                        <FormItem><FormLabel>Bedrooms</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="bathrooms" render={({ field }) => (
-                        <FormItem><FormLabel>Bathrooms</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="garage_capacity" render={({ field }) => (
-                        <FormItem><FormLabel>Garage Capacity</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="stories" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Stories</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value||''}>
-                            <FormControl>
-                              <SelectTrigger className="w-full"><SelectValue placeholder="Select Story" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {stories.map(s => (
-                                <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                        <FormItem className="flex items-center space-x-2">
+                          <RadioGroupItem value="inactive" />
+                          <FormLabel>Inactive</FormLabel>
                         </FormItem>
-                      )} />
-                      <FormField control={form.control} name="lot_size" render={({ field }) => (
-                        <FormItem><FormLabel>Lot Size</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
-                      )} />
-                    </div>
-                  </section>
-          
-                  <section className="space-y-6">
-                    <h2 className="text-lg font-semibold">Sales & Marketing</h2>
-                    <div className="grid md:grid-cols-2 gap-6">
-          
-                      <FormField control={form.control} name="visiting_hours" render={({ field }) => (
-                        <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
-                      )} />
-          
-                      <FormField control={form.control} name="sales_rep_id" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Sales Representative</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value||''}>
-                            <FormControl>
-                              <SelectTrigger className="w-full"><SelectValue placeholder="Select Sales Rep" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {salesRep.map(d => (
-                              <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormItem>
-                      )} />
-                    </div>
-          
-                    <FormField control={form.control} name="marketing_description" render={({ field }) => (
-                      <FormItem><FormLabel>Marketing Description</FormLabel><FormControl><Textarea placeholder="Enter Description" {...field} /></FormControl></FormItem>
-                    )} />
-          
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField control={form.control} name="virtual_tour_url" render={({ field }) => (
-                        <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
-                      )} />
-                      <FormField control={form.control} name="video_url" render={({ field }) => (
-                        <FormItem><FormLabel>Video URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
-                      )} />
-                    </div>
-                  </section>
-          </>
-        
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <h2 className="text-lg font-semibold">Location Details</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              <FormField control={form.control} name="home_address" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Address</FormLabel>
+                  <FormControl><Textarea placeholder="Enter address" {...field} /></FormControl>
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="city_id" render={({ field }) => (
+                <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="state_id" render={({ field }) => (
+                <FormItem><FormLabel>State</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="country_id" render={({ field }) => (
+                <FormItem><FormLabel>Country</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="zip_code" render={({ field }) => (
+                <FormItem><FormLabel>Zipcode</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="latitude" render={({ field }) => (
+                <FormItem><FormLabel>Latitude</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="longitude" render={({ field }) => (
+                <FormItem><FormLabel>Longitude</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="region" render={({ field }) => (
+                <FormItem><FormLabel>Region</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <h2 className="text-lg font-semibold">Specifications</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              <FormField control={form.control} name="area_sqft" render={({ field }) => (
+                <FormItem><FormLabel>Square Footage</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="bedrooms" render={({ field }) => (
+                <FormItem><FormLabel>Bedrooms</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="bathrooms" render={({ field }) => (
+                <FormItem><FormLabel>Bathrooms</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="garage_capacity" render={({ field }) => (
+                <FormItem><FormLabel>Garage Capacity</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="stories" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Stories</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                    <FormControl>
+                      <SelectTrigger className="w-full"><SelectValue placeholder="Select Story" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {stories.map(s => (
+                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="lot_size" render={({ field }) => (
+                <FormItem><FormLabel>Lot Size</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              )} />
+            </div>
+          </section>
+
+          <section className="space-y-6">
+            <h2 className="text-lg font-semibold">Sales & Marketing</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+
+              <FormField control={form.control} name="visiting_hours" render={({ field }) => (
+                <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
+              )} />
+
+              <FormField control={form.control} name="sales_rep_id" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sales Representative</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value || ''}>
+                    <FormControl>
+                      <SelectTrigger className="w-full"><SelectValue placeholder="Select Sales Rep" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {salesRep.map(d => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              )} />
+            </div>
+
+            <FormField control={form.control} name="marketing_description" render={({ field }) => (
+              <FormItem><FormLabel>Marketing Description</FormLabel><FormControl><Textarea placeholder="Enter Description" {...field} /></FormControl></FormItem>
+            )} />
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <FormField control={form.control} name="virtual_tour_url" render={({ field }) => (
+                <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
+              )} />
+              <FormField control={form.control} name="video_url" render={({ field }) => (
+                <FormItem><FormLabel>Video URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
+              )} />
+            </div>
+          </section>
+        </>
+
         {/* Submit Buttons */}
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" className="w-[155px] h-[48px]">
