@@ -51,14 +51,22 @@ class CalendarAppointmentController extends Controller
         try {
             $validated   = $request->validated();
 
-            $calendarId  = $validated['calendar_id'];
-            $calendar    = Calendar::with('timezone')->findOrFail($calendarId);
+            $calendarId   = $validated['calendar_id'];
+            $calendar     = Calendar::with('timezone')->findOrFail($calendarId);
             $teamMemberId = $validated['team_member'] ?? $calendar->team_member_id;
 
-            // Normalize to UTC for storage
-            $timezone  = $calendar->timezone->name ?? config('app.timezone');
-            $startTime = Carbon::parse($validated['start_time'], $timezone)->utc();
-            $endTime   = Carbon::parse($validated['end_time'], $timezone)->utc();
+            // Step 1: Detect user timezone (frontend should ideally send it, fallback from IP if needed)
+            $userTimezone = $validated['user_timezone'] ?? $request->header('X-Timezone') ?? 'UTC';
+
+            // Step 2: Calendar timezone
+            $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
+
+            // Step 3: Convert from user timezone → calendar timezone → store as UTC
+            $startTime = Carbon::parse($validated['start_time'], $userTimezone)
+                ->setTimezone($calendarTimezone);
+
+            $endTime = Carbon::parse($validated['end_time'], $userTimezone)
+                ->setTimezone($calendarTimezone);
 
             $contactId = $validated['contact_id'] ?? null;
 
@@ -67,7 +75,7 @@ class CalendarAppointmentController extends Controller
             $profile = $profileResponse->getData(true);
             $company = $profile['data']['company'];
 
-            // Create or fetch contact if email is given
+            // Create or fetch contact
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
 
@@ -87,7 +95,7 @@ class CalendarAppointmentController extends Controller
                 }
             }
 
-            // Fill contact details if we have a contact_id
+            // Fill contact details if available
             $first_name = $validated['first_name'] ?? null;
             $last_name  = $validated['last_name'] ?? null;
             $email      = $validated['email'] ?? null;
@@ -103,7 +111,7 @@ class CalendarAppointmentController extends Controller
                 }
             }
 
-            // Prevent overlapping
+            // Prevent overlapping in calendar timezone
             $exists = CalendarAppointment::where('calendar_id', $calendar->id)
                 ->where('record_status', 1)
                 ->where(function ($q) use ($startTime, $endTime) {
@@ -118,7 +126,7 @@ class CalendarAppointmentController extends Controller
 
             $employee = Employee::find($teamMemberId);
 
-            // Create appointment
+            // Save appointment
             $appointment = CalendarAppointment::create([
                 'calendar_id'       => $calendar->id,
                 'first_name'        => $first_name,
@@ -135,7 +143,6 @@ class CalendarAppointmentController extends Controller
             ]);
 
             try {
-                // Send the appointment mail
                 Mail::to($email)
                     ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
             } catch (\Exception $mailException) {

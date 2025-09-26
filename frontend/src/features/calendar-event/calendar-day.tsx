@@ -1,7 +1,14 @@
 'use client'
 
+import { Link, Share, Video } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 
 interface CalendarEvent {
   id: string
@@ -10,6 +17,7 @@ interface CalendarEvent {
   attendees?: string[]
   type: 'meeting' | 'event' | 'blocked'
   color?: string
+  meta?: any
 }
 
 interface CalendarDayProps {
@@ -58,56 +66,98 @@ export function CalendarDay({
           <div className='text-muted-foreground text-xs'>No Events</div>
         )}
 
-        {events.map((event) => (
-          <div key={event.id} className='space-y-1'>
-            {event.type === 'blocked' ? (
-              <div className='text-sm font-medium text-pink-700'>
-                {event.title}
-              </div>
-            ) : (
-              <>
-                {event.title === 'New Lead' && (
-                  <div className='text-muted-foreground mb-1 text-xs'>
-                    Suhal and 2 more
-                  </div>
-                )}
-
-                <div className='flex items-center gap-1'>
-                  <div className='h-2 w-2 flex-shrink-0 rounded-full bg-blue-500' />
-                  <span className='truncate text-xs font-medium text-blue-600'>
-                    {event.title}
-                  </span>
-                </div>
-
-                {event.time && (
-                  <div className='text-muted-foreground text-xs'>
-                    {event.time}
-                  </div>
-                )}
-
-                {event.attendees && (
-                  <div className='flex items-center gap-1'>
-                    <div className='flex -space-x-1'>
-                      {event.attendees.slice(0, 2).map((_, i) => (
-                        <Avatar key={i} className='h-4 w-4 border border-white'>
-                          <AvatarFallback className='text-xs'>
-                            {String.fromCharCode(65 + i)}
-                          </AvatarFallback>
-                        </Avatar>
-                      ))}
-                    </div>
-                    {event.attendees.length > 2 && (
-                      <span className='text-muted-foreground text-xs'>
-                        +{event.attendees.length - 2}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+        {events.slice(0, 1).map((event) => (
+          <Event key={event.id} event={event} />
         ))}
+
+        {events.length > 1 && (
+          <Popover>
+            <PopoverTrigger className='text-xs'>
+              {' '}
+              +{events.length - 1} More
+            </PopoverTrigger>
+            <PopoverContent className='w-auto'>
+              <div className='space-y-2'>
+                {events.slice(1).map((event) => (
+                  <Event key={event.id} event={event} />
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
     </div>
   )
 }
+
+const Event = ({ event }: { event: CalendarEvent }) => (
+  <div key={event.id} className='space-y-1 p-2'>
+    {event.type === 'blocked' ? (
+      <div className='text-sm font-medium text-pink-700'>{event.title}</div>
+    ) : (
+      <>
+        {event.title === 'New Lead' && (
+          <div className='text-muted-foreground mb-1 text-xs'>
+            {event.attendees?.map((user) => <div>{user}</div>)}
+          </div>
+        )}
+
+        <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
+          <Video className='stroke-primary h-4 w-4' />
+          <span className='text-primary truncate text-xs font-medium'>
+            {event.title}
+          </span>
+          <span>
+            <Link
+              className='stroke-primary h-4 w-4 bg-[#FFFFFF] p-1'
+              onClick={() => {
+                navigator.clipboard.writeText(
+                  `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
+                )
+                toast.success('Link copied to clipboard', { duration: 2000 })
+              }}
+            />
+          </span>
+        </div>
+
+        {event.time && (
+          <div className='text-muted-foreground text-xs'>{event.time}</div>
+        )}
+
+        {event.attendees && (
+          <div className='flex items-center gap-1'>
+            <div className='flex gap-1'>
+              {event.attendees.slice(0, 1).map((user, i) => (
+                <span key={i} className='text-primary text-xs'>
+                  {user?.split(' ')[0] ?? ''}
+                </span>
+              ))}
+
+              {event.attendees.length > 1 && (
+                <Popover>
+                  <PopoverTrigger className='text-muted-foreground cursor-pointer text-xs'>
+                    and more
+                  </PopoverTrigger>
+                  <PopoverContent className='w-auto'>
+                    <div className='space-y-2'>
+                      {event.attendees.slice(1).map((user, i) => (
+                        <div key={i} className='text-muted-foreground text-xs'>
+                          {user}
+                        </div>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              )}
+            </div>
+            {event.attendees.length > 2 && (
+              <span className='text-primary text-xs'>
+                +{event.attendees.length - 2}
+              </span>
+            )}
+          </div>
+        )}
+      </>
+    )}
+  </div>
+)

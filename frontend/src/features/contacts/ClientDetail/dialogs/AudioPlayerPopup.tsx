@@ -25,7 +25,7 @@ const AudioPlayerPopup = ({ recording_url }: AudioPlayerProps) => {
                     </DialogHeader>
 
                     <div className="mt-4 flex justify-center">
-                        <audio controls className="w-full">
+                        <audio controls className="w-full" autoPlay={true}>
                             <source src={recording_url} type="audio/mpeg" />
                             Your browser does not support the audio element.
                         </audio>

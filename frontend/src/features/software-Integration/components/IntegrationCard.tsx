@@ -99,9 +99,11 @@ export default function IntegrationCard({
 
                     {/* Action Button */}
                     <Button
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${isConnected
-                            ? "bg-red-600 hover:bg-red-700 text-white"
-                            : "bg-blue-600 hover:bg-blue-700 text-white"
+                        className={`w-full font-medium font-funnel py-2 rounded-xl ${name === "Twilio"
+                                ? "bg-blue-600 hover:bg-blue-700 text-white"
+                                : isConnected
+                                    ? "bg-red-600 hover:bg-red-700 text-white"
+                                    : "bg-blue-600 hover:bg-blue-700 text-white"
                             }`}
                         onClick={isConnected ? onDisconnect : onConnect}
                         disabled={isLoading || isConnecting || isDisconnecting}

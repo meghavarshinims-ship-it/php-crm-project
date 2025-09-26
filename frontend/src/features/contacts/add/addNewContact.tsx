@@ -137,10 +137,10 @@ function AddContact(): React.ReactElement {
     { label: "C - Low", value: "C-LOW" },
   ]
 
-  const statusOptions = [
-    { label: "Protect", value: "PROTECT" },
-    { label: "UnProtect", value: "UNPROTECT" },
-  ]
+  // const statusOptions = [
+  //   { label: "Protect", value: "PROTECT" },
+  //   { label: "UnProtect", value: "UNPROTECT" },
+  // ]
 
   // const { data: contacts, isLoading, error } = useContacts()
   // useEffect(() => {
@@ -159,13 +159,13 @@ function AddContact(): React.ReactElement {
       email: '',
       nickName: '',
       gender: '',
-      cellPhone: '',
+      personalNumber: '',
       homePhone: '',
       phone_number_country_code: '',
       home_phone_number_country_code: '',
       password: '',
       address: '',
-      officeNo: '',
+      // officeNo: '',
       country: '',
       state: '',
       city: '',
@@ -193,7 +193,7 @@ function AddContact(): React.ReactElement {
       isPreferredRealtor: false,
       SellThrough: false,
       LeaseThrough: false,
-      status: '',
+      // status: '',
       priority: '',
       owner_id: "",
       followers: [],
@@ -378,14 +378,14 @@ function AddContact(): React.ReactElement {
       if (data.gender) formData.append('gender', data.gender.toUpperCase());
       if (data.nickName) formData.append('nick_name', data.nickName);
       if (data.email) formData.append('email', data.email);
-      // if (data.cellPhone) formData.append('phone_no', formatPhone(data.cellPhone));
+      // if (data.personalNumber) formData.append('phone_no', formatPhone(data.personalNumber));
       // if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
-      if (data.cellPhone) formData.append("phone_no", data.cellPhone);
+      if (data.personalNumber) formData.append("phone_no", data.personalNumber);
       if (data.phone_number_country_code) formData.append("phone_number_country_code", data.phone_number_country_code);
 
       if (data.homePhone) formData.append("home_phone_no", data.homePhone);
       if (data.home_phone_number_country_code) formData.append("home_phone_number_country_code", data.home_phone_number_country_code);
-      if (data.officeNo) formData.append('office_no', data.officeNo);
+      // if (data.officeNo) formData.append('office_no', data.officeNo);
       if (data.address) formData.append('address', data.address);
       if (data.zipCode) formData.append('zip_code', data.zipCode);
       if (data.city) formData.append('city_id', data.city);
@@ -395,7 +395,7 @@ function AddContact(): React.ReactElement {
 
       formData.append('financial_fit', data.financialFit ? "1" : "0");
 
-      if (data.status) formData.append('status', data.status);
+      // if (data.status) formData.append('status', data.status);
       if (data.priority) formData.append('priority', data.priority);
       formData.append('is_email_verified', '1');
       formData.append('is_business_email_verified', '1');
@@ -641,11 +641,11 @@ function AddContact(): React.ReactElement {
 
                 <InputField
                   name="lastName"
-                  label="Last Name *"
+                  label="Last Name"
                   placeholder="Enter Last Name"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Last name is required" },
+                    // required: { value: true, message: "Last name is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
@@ -698,17 +698,17 @@ function AddContact(): React.ReactElement {
                 />
                 {/* 
                 <InputField
-                  name="cellPhone"
-                  label="Cell Phone *"
-                  placeholder="Enter Cell Phone"
+                  name="personalNumber"
+                  label="Personal Number *"
+                  placeholder="Enter Personal Number"
                   // type="number"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Cell phone is required" },
+                    required: { value: true, message: "Personal Number is required" },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return 'Cell phone must be 10 digits.'
+                          return 'Personal Number must be 10 digits.'
                         }
                         return true
                       }
@@ -717,9 +717,9 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
                 <PhoneInputField
-                  name="cellPhone"
-                  label="Cell Phone"
-                  placeholder="Enter Cell Phone"
+                  name="personalNumber"
+                  label="Personal Number"
+                  placeholder="Enter Personal Number"
                   onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                   required={true}
                 />
@@ -786,12 +786,12 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
 
-                <PhoneInputField
+                {/* <PhoneInputField
                   name="officeNo"
                   label="Office No *"
                   placeholder="Enter Office No"
                 // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                />
+                /> */}
 
                 <SelectField
                   name="country"
@@ -851,6 +851,17 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
+                <InputField
+                  name="address"
+                  label="Address"
+                  placeholder="Enter Address"
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  as="textarea"
+                  rules={{
+                    // required: { value: true, message: "Address is required" }
+                  }}
+                />
 
                 <SelectField
                   name="priceRange"
@@ -869,7 +880,7 @@ function AddContact(): React.ReactElement {
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
                 /> */}
-
+                {/* Shaheer: Commented */}
                 <MultiSelectField
                   name="tag"
                   label="Tag"
@@ -878,7 +889,26 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
+                  addNewTag={true}
                 />
+                {/* Shaheer: Commented */}
+                {/* <MultiSelectField
+                  name="tag"
+                  label="Tag"
+                  placeholder="Select Tag"
+                  options={tagsOptions}
+                  form={form}
+                  openDropdown={openDropdown}
+                  setOpenDropdown={setOpenDropdown}
+                  createTagApi={async (name: string) => {
+                    // call backend API
+                    const res = await createTag(name) // <- replace with your API call
+                    return res // must return {id, name}
+                  }}
+                  onTagCreated={(newTag) => {
+                    setTagsOptions((prev) => [...prev, newTag])
+                  }}
+                /> */}
 
                 {/* <MultiSelectField
                   name="preferredCities"
@@ -930,7 +960,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
-                <SelectField
+                {/* <SelectField
                   name="status"
                   label="Status*"
                   placeholder="Select status"
@@ -939,18 +969,7 @@ function AddContact(): React.ReactElement {
                   rules={{
                     required: { value: true, message: "Status is required" }
                   }}
-                />
-                <InputField
-                  name="address"
-                  label="Address*"
-                  placeholder="Enter Address"
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as="textarea"
-                  rules={{
-                    required: { value: true, message: "Address is required" }
-                  }}
-                />
+                /> */}
 
                 <CheckboxField
                   name="financialFit"
@@ -960,7 +979,7 @@ function AddContact(): React.ReactElement {
 
                 <SelectField
                   name="owner_id"
-                  label="Owner"
+                  label="Owner (Assign To)"
                   placeholder="Select Owner"
                   options={employeeOptions}
                   form={form}
@@ -1054,14 +1073,14 @@ function AddContact(): React.ReactElement {
 
                 <PhoneInputField
                   name="secondaryPhone"
-                  label="Cell Phone"
-                  placeholder="Enter Cell Phone"
+                  label="Personal Number"
+                  placeholder="Enter Personal Number"
                 // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 />
                 {/* <InputField
                   name="secondaryPhone"
-                  label="Cell Phone"
-                  placeholder="Enter Cell Phone"
+                  label="Personal Number"
+                  placeholder="Enter Personal Number"
                   // type="number"
                   form={form}
                   rules={{

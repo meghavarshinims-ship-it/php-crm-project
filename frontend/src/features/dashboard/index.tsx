@@ -34,7 +34,33 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
+
+import { useForm, FormProvider } from 'react-hook-form';
+
+import {
+ // Form,
+  FormControl,
+  FormField,
+  FormItem,
+ // FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
+import { getPipelines } from "@/api/Opportunity";
 import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline } from '@/api/Dashboard'
+
+interface CalendarFormValues {
+  type: string; 
+}
+
 
 type HomeModel = {
   id: string;
@@ -200,6 +226,11 @@ type SalesPipelineData = {
 };
 
 
+type PipelineOption = {
+  id: number;
+  name: string;
+};
+
 
 const formatDate = (date: Date | undefined) => {
   if (!date) return '';
@@ -226,7 +257,8 @@ export default function Dashboard() {
   const [filterType, setFilterType] = useState<string>("");
   const [leadChart, setLeadChart] = useState<LeadChartItem[]>([]);
 
-
+   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
+   const [selectedPipeline, setSelectedPipeline] = useState<string>("");
 
     const [salesPipeline, setSalesPipeline] = useState<SalesPipelineData>({
     data: [],
@@ -261,6 +293,13 @@ export default function Dashboard() {
 
   const [openSalesFromDate, setfromDateSalesOpen] = useState(false);
   const [openSalesToDate, setToDateSalesOpen] = useState(false);
+
+
+    const form = useForm<CalendarFormValues>({
+      defaultValues: {
+        type: '', 
+      },
+    });
 
 
   const handleSelectFromTR = (date: Date | undefined) => {
@@ -314,12 +353,12 @@ export default function Dashboard() {
     }
   };
 
-  const fetchSalesPipeline = async (from?: Date, to?: Date) => {
+  const fetchSalesPipeline = async (from?: Date, to?: Date, pipeline?:string) => {
     try {
       const fromDate = from ? formatDateForApi(from) : "";
       const toDate = to ? formatDateForApi(to) : "";
 
-      const result = await getSalesPipeline(fromDate, toDate);
+      const result = await getSalesPipeline(fromDate, toDate,pipeline);
 
       const pipelineData: SalesPipelineData = {
         data: result.sales_pipeline.data.map((item: any) => ({
@@ -371,8 +410,12 @@ export default function Dashboard() {
   useEffect(() => {
     fetchMatrix();
     fetchRevenueTask(fromDateTR, toDateTR);
-    fetchSalesPipeline(fromDateSales, toDateSales);
   }, []);
+
+    useEffect(() => {
+    fetchSalesPipeline(fromDateSales, toDateSales,selectedPipeline);
+  }, [fromDateSales, toDateSales,selectedPipeline]);
+
 
   // Fetch lead reports on filter change
   useEffect(() => {
@@ -386,11 +429,37 @@ export default function Dashboard() {
     }
   };
 
+
+  /*
   const SalesPipelineFilter = async () => {
     if (fromDateSales && toDateSales) {
       await fetchSalesPipeline(fromDateSales, toDateSales);
     }
-  };
+  };*/
+
+
+    useEffect( () => {
+  
+      
+          async function fetchPipelines() {
+                try {
+                      
+                   const pipes = await getPipelines({});
+                   const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
+                    id: p.id,
+                    name: p.name,
+                  }));
+                   setPipelineData(mappedPipelines);
+    
+                  } catch (err) {
+                      console.error(err);
+                  } 
+            }
+  
+             fetchPipelines()
+      
+  
+    },[])
 
 
 
@@ -407,23 +476,18 @@ export default function Dashboard() {
           <ProfileDropdown />
         </div>
       </Header>
-
       <Main className='mx-2'>
         <div className='mb-5 flex items-start justify-between'>
           <div className='flex flex-col'>
             <p className='text-slate-500'>Welcome</p>
             <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
           </div>
-
           <div className='flex items-center w-10 h-10 rounded-full'>
-
             <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M1.10557 14.5624L0.275584 14.0047L0.275584 14.0047L1.10557 14.5624ZM2.26855 10.835L1.26855 10.8242V10.835H2.26855ZM2.29296 8.5814L3.29296 8.59223V8.5814H2.29296ZM16.9006 14.5805L17.7412 14.0388L17.7412 14.0388L16.9006 14.5805ZM15.7814 10.835L14.7814 10.8236V10.835H15.7814ZM15.8058 8.69307L16.8058 8.70447V8.69307H15.8058ZM6.33333 18C5.78105 18 5.33333 18.4477 5.33333 19C5.33333 19.5523 5.78105 20 6.33333 20V19V18ZM11.6667 20C12.219 20 12.6667 19.5523 12.6667 19C12.6667 18.4477 12.219 18 11.6667 18V19V20ZM1.10557 14.5624L1.93556 15.1202C2.60782 14.1199 3.26855 12.6372 3.26855 10.835H2.26855H1.26855C1.26855 12.1434 0.786904 13.2438 0.275584 14.0047L1.10557 14.5624ZM2.26855 10.835L3.26849 10.8459L3.2929 8.59223L2.29296 8.5814L1.29302 8.57057L1.26861 10.8242L2.26855 10.835ZM16.9006 14.5805L17.7412 14.0388C17.2508 13.2779 16.7814 12.1648 16.7814 10.835H15.7814H14.7814C14.7814 12.6372 15.415 14.1213 16.0601 15.1222L16.9006 14.5805ZM15.7814 10.835L16.7814 10.8464L16.8058 8.70447L15.8058 8.69307L14.8059 8.68168L14.7815 10.8236L15.7814 10.835ZM15.8058 8.69307H16.8058C16.8058 4.01072 13.4227 0 9 0V1V2C12.0948 2 14.8058 4.8779 14.8058 8.69307H15.8058ZM16.4933 15.625V16.625C17.2957 16.625 17.7284 16.0028 17.8809 15.5978C18.042 15.1701 18.0779 14.5612 17.7412 14.0388L16.9006 14.5805L16.0601 15.1222C16.0102 15.0448 16.0016 14.9807 16.0003 14.9546C15.9989 14.9285 16.0027 14.9102 16.0092 14.893C16.0147 14.8785 16.0364 14.8268 16.1034 14.7673C16.1782 14.7009 16.314 14.625 16.4933 14.625V15.625ZM2.29296 8.5814H3.29296C3.29296 4.8279 5.95974 2 9 2V1V0C4.63187 0 1.29296 3.96072 1.29296 8.5814H2.29296ZM1.50763 15.625V14.625C1.69077 14.625 1.82791 14.7038 1.90175 14.7706C1.96767 14.8302 1.98774 14.8808 1.99217 14.8929C1.99767 14.908 2.00119 14.9244 1.99964 14.9498C1.9981 14.9749 1.98888 15.0409 1.93556 15.1202L1.10557 14.5624L0.275584 14.0047C-0.077099 14.5295 -0.043574 15.1489 0.11355 15.5791C0.261638 15.9845 0.692398 16.625 1.50763 16.625V15.625ZM16.4933 15.625V14.625H1.50763V15.625V16.625H16.4933V15.625ZM6.33333 19V20H11.6667V19V18H6.33333V19Z" fill="#111322" />
             </svg>
-
           </div>
         </div>
-
 
         <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
           <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
@@ -433,15 +497,13 @@ export default function Dashboard() {
               </CardTitle>
 
               <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-indigo-50">
-
                 <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M24.5 9C24.3705 9.7261 24.0819 10.4146 23.655 11.016L14.872 22.836C14.5935 23.1958 14.2369 23.4875 13.8291 23.6891C13.4213 23.8907 12.973 23.9969 12.5181 23.9997C12.0631 24.0025 11.6135 23.9018 11.2033 23.7052C10.793 23.5086 10.4329 23.2213 10.15 22.865L1.324 10.8C0.94908 10.2567 0.684413 9.64519 0.545 9H6.813L11.566 21.359C11.6383 21.5481 11.7663 21.7108 11.9331 21.8255C12.0999 21.9403 12.2976 22.0017 12.5 22.0017C12.7024 22.0017 12.9001 21.9403 13.0669 21.8255C13.2337 21.7108 13.3617 21.5481 13.434 21.359L18.187 9H24.5ZM18.2 7H24.457C24.3049 6.32341 24.013 5.68611 23.6 5.129L21.042 1.675C20.6716 1.15726 20.1831 0.735251 19.617 0.443959C19.051 0.152667 18.4236 0.000476636 17.787 1.93358e-06H15.587L18.2 7ZM11.608 1.93358e-06L8.949 7H16.061L13.455 1.93358e-06H11.608ZM6.81 7L9.468 1.93358e-06H7.146C6.51478 -0.000619432 5.89242 0.148527 5.33005 0.435189C4.76768 0.72185 4.28135 1.13785 3.911 1.649L1.438 4.891C0.964805 5.51103 0.643545 6.23336 0.5 7H6.81ZM16.044 9H8.956L12.5 18.214L16.044 9Z" fill="#444CE7" />
                 </svg>
               </div>
-
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>${metrics?.revenue_closed?.this_month_revenue}</div>
+              <div className='pb-1 text-[30px]'>${metrics?.revenue_closed?.this_month_revenue}</div>
               <p className={`text-xs ${metrics?.revenue_closed?.trend === 'increase' ? 'text-green-500' :
                   metrics?.revenue_closed?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -472,7 +534,7 @@ export default function Dashboard() {
 
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>{metrics?.new_leads?.this_month_count}</div>
+              <div className='pb-1 text-[30px]'>{metrics?.new_leads?.this_month_count}</div>
               <p className={`text-xs ${metrics?.new_leads?.status === 'increase' ? 'text-green-500' :
                   metrics?.new_leads?.status === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -496,22 +558,17 @@ export default function Dashboard() {
                   <path d="M16.4996 17.751C16.4996 19.35 15.4476 20.708 13.9996 21.169V21.838C13.9996 22.667 13.3276 23.338 12.4996 23.338C11.6716 23.338 10.9996 22.667 10.9996 21.838V21.26C10.0436 21.054 9.20055 20.453 8.70055 19.59C8.28655 18.873 8.53155 17.955 9.24855 17.541C9.96455 17.126 10.8826 17.371 11.2986 18.088C11.3896 18.245 11.5516 18.338 11.7326 18.338H12.9136C13.2366 18.338 13.5006 18.075 13.5006 17.751C13.5006 17.509 13.3556 17.295 13.1316 17.206L10.7556 16.256C9.38555 15.708 8.50056 14.401 8.50056 12.925C8.50056 11.326 9.55256 9.968 11.0006 9.507V8.838C11.0006 8.009 11.6726 7.338 12.5006 7.338C13.3286 7.338 14.0006 8.009 14.0006 8.838V9.417C14.9556 9.623 15.7996 10.224 16.2996 11.087C16.7136 11.804 16.4686 12.722 15.7516 13.136C15.0356 13.551 14.1166 13.306 13.7016 12.589C13.6106 12.432 13.4486 12.338 13.2676 12.338H12.0866C11.7636 12.338 11.4996 12.601 11.4996 12.925C11.4996 13.167 11.6446 13.381 11.8686 13.47L14.2446 14.42C15.6146 14.968 16.4996 16.275 16.4996 17.751ZM4.59355 5.246C4.26555 4.918 3.73355 4.918 3.40555 5.246L0.747555 7.904C0.218555 8.433 0.593555 9.338 1.34155 9.338H2.49955V21.838C2.49955 22.667 3.17155 23.338 3.99955 23.338C4.82755 23.338 5.49955 22.667 5.49955 21.838V9.338H6.65755C7.40655 9.338 7.78055 8.433 7.25155 7.904L4.59355 5.246ZM9.80755 4.338H10.9926L10.9996 4.858C11.0106 5.679 11.6806 6.338 12.4996 6.338H12.5196C13.3486 6.327 14.0106 5.647 13.9996 4.818L13.9936 4.338H15.1246C15.8736 4.338 16.2476 3.433 15.7186 2.904L13.0606 0.246C12.7326 -0.082 12.2006 -0.082 11.8726 0.246L9.21455 2.904C8.68555 3.433 9.06055 4.338 9.80855 4.338H9.80755ZM24.2516 10.904L21.5936 8.246C21.2656 7.918 20.7336 7.918 20.4056 8.246L17.7476 10.904C17.2186 11.433 17.5936 12.338 18.3416 12.338H19.4996V21.838C19.4996 22.667 20.1716 23.338 20.9996 23.338C21.8276 23.338 22.4996 22.667 22.4996 21.838V12.338H23.6576C24.4066 12.338 24.7806 11.433 24.2516 10.904Z" fill="#444CE7" />
                 </svg>
               </div>
-
-
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>${metrics?.pipeline_status?.this_month_revenue}</div>
+              <div className='pb-1 text-[30px]'>${metrics?.pipeline_status?.this_month_revenue}</div>
               <p className={`text-xs ${metrics?.pipeline_status?.trend === 'increase' ? 'text-green-500' :
                   metrics?.pipeline_status?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
                 }`}>
                 
-
                  {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% vs previous month`}
                 {metrics?.pipeline_status?.trend === 'decrease' && `-${metrics?.pipeline_status?.percentage_change}% vs previous month`}
                 {metrics?.pipeline_status?.trend === 'no change' && `0% no change vs previous month`}
-
-
               </p>
             </CardContent>
           </Card>
@@ -527,39 +584,33 @@ export default function Dashboard() {
                   <path d="M9.99998 5.00044C9.44798 5.00044 8.99998 4.55244 8.99998 4.00044V2.00044H5.99998C4.89698 2.00044 3.99998 2.89744 3.99998 4.00044V10.0004C3.99998 11.1034 4.89698 12.0004 5.99998 12.0004H6.99998C7.55298 12.0004 7.99998 12.4484 7.99998 13.0004C7.99998 13.5524 7.55298 14.0004 6.99998 14.0004H5.99998C3.79398 14.0004 1.99998 12.2064 1.99998 10.0004V4.00044C1.99998 1.79544 3.79398 0.000441777 5.99998 0.000441777H9.60798C10.394 0.000441777 11.136 0.301442 11.698 0.848442L13.09 2.19844C13.669 2.76044 14 3.54544 14 4.35144V7.00044C14 7.55244 13.553 8.00044 13 8.00044C12.447 8.00044 12 7.55244 12 7.00044V5.00044H9.99998ZM21.09 12.1984C21.668 12.7604 22 13.5444 22 14.3514V20.0004C22 22.2064 20.206 24.0004 18 24.0004H14C11.794 24.0004 9.99998 22.2064 9.99998 20.0004V14.0004C9.99998 11.7944 11.794 10.0004 14 10.0004H17.608C18.393 10.0004 19.135 10.3014 19.698 10.8484L21.09 12.1984ZM20 20.0004V15.0004H18C17.448 15.0004 17 14.5524 17 14.0004V12.0004H14C12.897 12.0004 12 12.8974 12 14.0004V20.0004C12 21.1034 12.897 22.0004 14 22.0004H18C19.103 22.0004 20 21.1034 20 20.0004ZM20 3.00044H18.964L20.221 1.69344C20.604 1.29544 20.591 0.662442 20.194 0.279442C19.795 -0.103558 19.163 -0.0915582 18.78 0.307442L16.581 2.59444C15.808 3.36944 15.808 4.63144 16.568 5.39244L18.78 7.69344C19.163 8.09244 19.796 8.10344 20.194 7.72144C20.591 7.33844 20.604 6.70544 20.221 6.30744L18.971 5.00044H20C21.103 5.00044 22 5.89744 22 7.00044V9.00044C22 9.55244 22.447 10.0004 23 10.0004C23.553 10.0004 24 9.55244 24 9.00044V7.00044C24 4.79444 22.206 3.00044 20 3.00044ZM5.22098 16.3074C4.83798 15.9104 4.20598 15.8964 3.80698 16.2804C3.40998 16.6634 3.39698 17.2964 3.77998 17.6944L5.02998 19.0014H4.00098C2.89798 19.0014 2.00098 18.1044 2.00098 17.0014V16.0014C2.00098 15.4484 1.55398 15.0014 1.00098 15.0014C0.447977 15.0014 0.000976562 15.4484 0.000976562 16.0014V17.0014C0.000976562 19.2074 1.79498 21.0014 4.00098 21.0014H5.03598L3.77998 22.3084C3.39698 22.7064 3.40998 23.3394 3.80698 23.7224C4.20498 24.1044 4.83798 24.0934 5.22098 23.6954L7.41998 21.4074C8.19298 20.6334 8.19298 19.3714 7.43298 18.6094L5.22098 16.3084V16.3074Z" fill="#444CE7" />
                 </svg>
               </div>
-
             </CardHeader>
             <CardContent>
-              <div className='text-2xl pb-3'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
+              <div className='pb-1 text-[30px]'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
               <p className={`text-xs ${metrics?.conversion_rate?.trend === 'increase' ? 'text-green-500' :
                   metrics?.conversion_rate?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
                 }`}>
-
-
                 {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% vs previous month`}
                 {metrics?.conversion_rate?.trend === 'decrease' && `-${metrics?.conversion_rate?.percentage_change}% vs previous month`}
                 {metrics?.conversion_rate?.trend === 'no change' && `0% no change vs previous month`}
-
               </p>
             </CardContent>
           </Card>
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-5 ">
-
           <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <div className="grid grid-cols-12 w-full gap-4">
 
-                <div className="col-span-5">
+                <div className="col-span-4">
                   <CardTitle>Total Revenue</CardTitle>
                   <CardDescription className="text-[30px] text-gray-800">
                     ${revenueChart.total_revenue}
                   </CardDescription>
                 </div>
-
-                <div className="col-span-7 text-right">
+                <div className="col-span-8 text-right">
                   <div className="flex flex-col space-y-2 w-full">
                     <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
                       <li className="px-2 py-2 flex justify-center items-center">
@@ -594,10 +645,7 @@ export default function Dashboard() {
                           <path d="M1 1L6 6L1 11" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </li>
-
                       <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
-
-
                         <Popover open={openTRToDate} onOpenChange={setToDateTROpen} >
                           <PopoverTrigger asChild>
                             <Button
@@ -605,7 +653,6 @@ export default function Dashboard() {
                               className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0"
                             >
                               {toDateTR ? formatDate(toDateTR) : ''}
-
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0">
@@ -625,9 +672,6 @@ export default function Dashboard() {
                     </ul>
                   </div>
                 </div>
-
-
-
               </div>
             </CardHeader>
 
@@ -643,6 +687,7 @@ export default function Dashboard() {
                       tick={{ fill: "#64748B", fontSize: 11 }}
                       interval={0}
                       padding={{ left: 0, right: 20 }}
+                      
                     />
                     <YAxis
                       axisLine={false}
@@ -670,29 +715,25 @@ export default function Dashboard() {
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
-
-
-
-
             </CardContent>
           </Card>
 
-          {/* Card 2 */}
+
           <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
-              <div className="grid grid-cols-12 w-full gap-4">
+              <div className="grid grid-cols-12 w-full gap-1">
 
-                <div className="col-span-5">
+                <div className="col-span-3">
                   <CardTitle>Sales Pipeline</CardTitle>
                   <CardDescription className="text-[30px] text-gray-800">
                     ${salesPipeline.total.total_revenue}
                   </CardDescription>
                 </div>
 
-              
-                <div className="col-span-7 text-right">
+    
+                <div className="col-span-6 text-right">
                   <div className="flex flex-col space-y-2 w-full">
-                    <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
+                    <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px] pr-2">
                       <li className="px-2 py-2 flex justify-center items-center">
                         <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -725,10 +766,7 @@ export default function Dashboard() {
                           <path d="M1 1L6 6L1 11" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </li>
-
                       <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
-
-
                         <Popover open={openSalesToDate} onOpenChange={setToDateSalesOpen} >
                           <PopoverTrigger asChild>
                             <Button
@@ -750,20 +788,58 @@ export default function Dashboard() {
                           </PopoverContent>
                         </Popover>
                       </li>
-                      <li className="flex-1 px-4 py-2  cursor-pointer text-center text-[#64748B]" onClick={SalesPipelineFilter}>
-                        Choose
-                      </li>
+                     
                     </ul>
                   </div>
                 </div>
 
+                <div className="col-span-3 text-right">
+
+                      
+
+                        <FormProvider {...form}>
+                                    <form >
+                                      <FormField
+                                        control={form.control}
+                                        name="type"
+                                        render={({ field }) => (
+                                          <FormItem>
+                                          
+                                            <Select
+                                              onValueChange={(val) => {
+                                                field.onChange(val); 
+                                                setSelectedPipeline(val)
+                                              }}
+                                              value={field.value}
+                                            >
+                                              <FormControl>
+                                                <SelectTrigger style={{ width: '100px' }}>
+                                                  <SelectValue placeholder="All" />
+                                                </SelectTrigger>
+                                              </FormControl>
+                                              <SelectContent>
+                                                <SelectItem value="all">All</SelectItem>
+                                             
+                                                {pipelineData.length > 0 && pipelineData.map((pipeline) => (
+                                                  <SelectItem key={pipeline.id} value={String(pipeline.id)}>
+                                                    {pipeline.name}
+                                                  </SelectItem>
+                                                ))}
+                        
+                                              </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                          </FormItem>
+
+                                   )}
+                                            />
+                                          </form>
+                                        </FormProvider>
 
 
-
+                </div>
               </div>
-
             </CardHeader>
-
             <CardContent>
 
 
@@ -813,7 +889,6 @@ export default function Dashboard() {
                       hide
                     />
                     <YAxis hide />
-
                     <Bar dataKey="value" shape={<WaveBar />}>
                       {salesPipeline.data.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORSV[index % COLORSV.length]} />
@@ -822,9 +897,6 @@ export default function Dashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-
-
-
             </CardContent>
           </Card>
         </div>
@@ -876,7 +948,7 @@ export default function Dashboard() {
                       formatter={(value, _) => {
                         const item = leadChart.find(d => d.name === value)
                         return (
-                          <span style={{ color: '#000', fontSize: '11px' }}> {/* Keep text black */}
+                          <span style={{ color: '#000', fontSize: '11px' }}> 
                             {value} {item?.value}%
                           </span>
                         )
@@ -890,18 +962,15 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Card 3 */}
           <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
             <CardHeader>
               <CardTitle className='text-slate-500'>Recent Activity</CardTitle>
-
             </CardHeader>
             <CardContent>
               <RecentActivity />
             </CardContent>
           </Card>
         </div>
-
         <div>
         </div>
 
@@ -909,15 +978,9 @@ export default function Dashboard() {
 
         <div className="grid gap-4 sm:grid-cols-12">
           <Card className="shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
-
             <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} />
-
           </Card>
-
-
         </div>
-
-
       </Main>
       </div>
     </>

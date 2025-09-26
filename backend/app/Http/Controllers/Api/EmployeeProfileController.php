@@ -53,7 +53,7 @@ class EmployeeProfileController extends Controller
         $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
 
         if ($checkEmployee) {
-            $employee->load(["calendar","language"]);
+            $employee->load(["calendar","language", "timezone"]);
         }
 
         return apiResponse(200, "Profile updated successfully", $employee);
@@ -70,7 +70,7 @@ class EmployeeProfileController extends Controller
         $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
 
         if ($checkEmployee) {
-            $employee->load(["calendar","language"]);
+            $employee->load(["calendar","language", "timezone"]);
         }
 
         return apiResponse(200, "Profile retrived successfully", $employee);

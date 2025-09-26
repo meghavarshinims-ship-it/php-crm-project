@@ -310,8 +310,11 @@ export default function AddCalendarModal() {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Select a type' />
+                          <SelectTrigger className='w-full'>
+                            <SelectValue
+                              className='w-full'
+                              placeholder='Select a type'
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
