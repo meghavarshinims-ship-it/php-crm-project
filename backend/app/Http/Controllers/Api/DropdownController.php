@@ -50,9 +50,9 @@ class DropdownController extends Controller
     public function storiesOptions(Request $request)
     {
         $storiesOptions = [
-            'one_story' => 'One Story', 
-            'two_story' => 'Two Story', 
-            'multi_level' => 'Multi Level',
+            ['id' => 'one_story', 'name' => 'One Story'],
+            ['id' => 'two_story', 'name' => 'Two Story'],
+            ['id' => 'multi_level', 'name' => 'Multi Level'],
         ];
 
         return apiResponse( 200, "Stories retrieved successfully", $storiesOptions);
@@ -61,10 +61,10 @@ class DropdownController extends Controller
     public function modelStatusOptions(Request $request)
     {
         $modelStatusOptions = [
-            'open'              => 'Open',
-            'under_construction'=> 'Under Construction',
-            'closed'            => 'Closed',
-            'coming_soon'       => 'Coming Soon',
+            ['id' => 'open', 'name' => 'Open'],
+            ['id' => 'under_construction', 'name' => 'Under Construction'],
+            ['id' => 'closed', 'name' => 'Closed'],
+            ['id' => 'coming_soon', 'name' => 'Coming Soon'],
         ];
 
         return apiResponse( 200, "Model status retrieved successfully", $modelStatusOptions);

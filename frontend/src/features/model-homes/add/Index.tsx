@@ -6,7 +6,7 @@ import { useParams } from '@tanstack/react-router'
 import ModelHomesForm from './ModelHomesForm'
 
 
-function Index(): React.ReactElement {
+function AddModalHomePage(): React.ReactElement {
     const { identifier } = useParams({ strict: false })
 
     return (
@@ -22,4 +22,4 @@ function Index(): React.ReactElement {
     )
 }
 
-export default Index
+export default AddModalHomePage

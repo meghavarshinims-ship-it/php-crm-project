@@ -1,7 +1,7 @@
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 import EmployeesProvider from '@/features/employees/context/employees-context'
-import SoftwareIntegration, { TwilioConnect } from './components/softwareIntegration'
+import SoftwareIntegration, { TwilioConnect, OpenAIConnect } from './components/softwareIntegration'
 import EmailIntegration from './components/gmailoutlook'
 
 export default function softwareIntegrationPage() {
@@ -21,6 +21,7 @@ export default function softwareIntegrationPage() {
                 <TwilioConnect />
                 {/* Email Integration Section */}
                 <EmailIntegration />
+                 <OpenAIConnect />
             </Main>
         </EmployeesProvider>
     )

@@ -84,7 +84,14 @@ class Task extends Model implements AuditableContract, HasMedia
 
     public static function createFromRequest(TaskRequest $request)
     {
-        return self::create($request->getTaskPayload());
+        $task = self::create($request->getTaskPayload());
+
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $task->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
+        }
     }
 
     public function updateFromRequest(TaskRequest $request)

@@ -69,7 +69,7 @@ class StatusController extends Controller
     }
     public function getStatus(Request $request)
     {
-        $propertytype = Status::select('id', 'status')->get();
+        $propertytype = Status::select('id', 'status')->whereNull('deleted_at')->get();
 
         return apiResponse(200, "Status retrieved successfully", $propertytype);
     }
