@@ -69,6 +69,7 @@ use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
+use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 
@@ -666,6 +667,10 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
+
+        // Outlook endpoints
+        //----------------------------------
+        Route::get('auth-url', [OutlookController::class, 'getAuthUrl']);
     });
 });
 
@@ -690,6 +695,10 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/outlook/callback', [OutlookController::class, 'callback']);
+Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
+    ->name('outlook.webhook');
 
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
