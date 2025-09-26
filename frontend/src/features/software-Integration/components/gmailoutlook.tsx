@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import GmailIcon from '@/assets/softwareIntegration/GmailIcon.svg'
-import { SiGmail } from "react-icons/si"
+// import { SiGmail } from "react-icons/si"
 import { useEffect, useState, useRef } from "react"
 import { toast } from "sonner"
 import {

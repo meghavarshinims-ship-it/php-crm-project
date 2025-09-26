@@ -1227,54 +1227,56 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         return (
             <TooltipProvider>
-                <div className="flex gap-2 justify-evenly w-[85%]">
-                    {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:flex-col lg:items-center">
+                    {[Mail, Phone, MessageSquareMore, Folder, Tag, MessageCircle].map((Icon, i) => {
                         const iconMap: Record<any, any> = {
                             MessageSquareMore: MessageSquareMoreIcon,
                             Folder: FolderIcon,
                             Tag: TagIcon,
                             MessageCircle: "/images/clientdetail/whatsapp.svg",
-                        }
+                        };
 
                         const isCustomImg =
                             Icon === MessageSquareMore ||
                             Icon === Folder ||
                             Icon === Tag ||
-                            Icon === MessageCircle
+                            Icon === MessageCircle;
 
-                        const label = iconLabels[Icon.displayName || Icon.name] || "Action"
+                        const label = iconLabels[Icon.displayName || Icon.name] || "Action";
 
                         return (
                             <Tooltip key={i}>
                                 <TooltipTrigger asChild>
                                     <div
-                                        className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+                                        className="bg-[#F9F9FF] rounded-md cursor-pointer flex justify-center items-center"
+                                        style={{ width: '40px', height: '40px' }} // Fixed size for grid items
                                         onClick={() => {
                                             switch (Icon) {
                                                 case MessageSquareMore:
-                                                    setActiveTab("chat")
-                                                    break
+                                                    setActiveTab("chat");
+                                                    break;
                                                 case Folder:
-                                                    setActiveTab("document")
-                                                    break
+                                                    setActiveTab("document");
+                                                    break;
                                                 case Tag:
-                                                    setOpenShowAllTags(true)
-                                                    break
+                                                    setOpenShowAllTags(true);
+                                                    break;
                                                 case MessageCircle:
-                                                    setActiveTab("chat")
-                                                    break
+                                                    setActiveTab("chat");
+                                                    break;
                                                 case Mail:
-                                                    setActiveTab("email")
-                                                    break
+                                                    setActiveTab("email");
+                                                    break;
                                                 case Phone:
-                                                    setActiveTab("call")
-                                                    break
+                                                    setActiveTab("call");
+                                                    break;
                                             }
                                         }}
                                     >
                                         {isCustomImg ? (
                                             <img
                                                 src={iconMap[Icon.displayName || Icon.name]}
+                                                alt={label}
                                                 className="w-4 h-4 cursor-pointer"
                                             />
                                         ) : (
@@ -1286,10 +1288,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     <p>{label}</p>
                                 </TooltipContent>
                             </Tooltip>
-                        )
+                        );
                     })}
                 </div>
             </TooltipProvider>
+
+
+
         )
     }
     const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1379,7 +1384,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 onToggle={() => setCollapsedAll(!collapsedAll)}
                 className="h-screen overflow-auto"
             > */}
-            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-4 bg-white border-b ">
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b ">
                 {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
                     <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
                         {Icon === Folder ? (
@@ -1397,7 +1402,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 {/* <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
                 </div> */}
-                <TooltipProvider>
+                {/* <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <div
@@ -1415,15 +1420,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <p>WhatsApp</p>
                         </TooltipContent>
                     </Tooltip>
-                </TooltipProvider>
+                </TooltipProvider> */}
                 <ShowAllTagsDialog
                     open={openShowAllTags}
                     setOpen={setOpenShowAllTags}
                     tagsData={contactTags}
                 />
                 {/* <TagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="add" tagsData={contactTags} /> */}
-                
-                 {/* <UpdateTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="edit" tagsData={contactTags} /> */}
+
+                {/* <UpdateTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="edit" tagsData={contactTags} /> */}
             </div>
 
             {/* <Separator /> */}
