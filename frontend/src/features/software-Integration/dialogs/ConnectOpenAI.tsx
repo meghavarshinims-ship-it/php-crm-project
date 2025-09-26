@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Edit } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -24,10 +24,11 @@ import {
 } from "@/components/ui/dialog";
 
 import {
-    createGrammarProvider,
-    getGrammarProvider,
+  createGrammarProvider,
+  deleteGrammarProvider,
+  getGrammarProvider,
 } from "@/api/openai";
-// import { DeleteOpenAIDetails } from "../dialogs/DeleteOpenAIDetails"
+import { DeleteOpenAIDetails } from "./DeleteOpenAIDetails";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -53,6 +54,31 @@ interface ConnectOpenAIProps {
   setDisconnecting: (val: boolean) => void;
 }
 
+type Config = {
+  provider: string;
+  key: string;
+  value: string;
+};
+
+function pickConfig(obj: Record<string, any>): Config {
+  return {
+    provider: obj.provider,
+    key: obj.key,
+    value: obj.value,
+  };
+}
+
+// ✅ helper to mask keys (same as Twilio)
+function maskValue(value: string, visibleChars = 4) {
+  if (!value) return "";
+  const strValue = value.toString();
+  const length = strValue.length;
+  if (length <= visibleChars) return "*".repeat(length);
+  const visiblePart = strValue.slice(0, visibleChars);
+  const maskedPart = "*".repeat(length - visibleChars);
+  return visiblePart + maskedPart;
+}
+
 export const ConnectOpenAI = ({
   configData,
   open,
@@ -60,10 +86,10 @@ export const ConnectOpenAI = ({
   setViewOpen,
   openView,
   setConnecting,
-  // setDisconnecting,
+  setDisconnecting,
 }: ConnectOpenAIProps) => {
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
-  // const [openDelete, setOpenDelete] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -91,25 +117,20 @@ export const ConnectOpenAI = ({
     }
   };
 
-  // const handleDelete = async () => {
-  //   setDisconnecting(true);
-  //   try {
-  //     const response = await deleteOpenAIDetails();
-  //     console.log(response);
-  //     setSavedConfig(null);
-  //     setViewOpen(false);
-  //     toast.error("OpenAI config deleted!", { duration: 3000 });
-  //   } catch (error) {
-  //     toast.error("Failed to delete OpenAI config", { duration: 3000 });
-  //   } finally {
-  //     setDisconnecting(false);
-  //   }
-  // };
-
-  // const handleCopy = (label: string, value: string) => {
-  //   navigator.clipboard.writeText(value);
-  //   toast.info(`${label} copied to clipboard!`, { duration: 3000 });
-  // };
+  const handleDelete = async () => {
+    setDisconnecting(true);
+    try {
+      const response = await deleteGrammarProvider({ provider: "OpenAI" });
+      console.log(response);
+      setSavedConfig(null);
+      setViewOpen(false);
+      toast.error("OpenAI config deleted!", { duration: 3000 });
+    } catch (error) {
+      toast.error("Failed to delete OpenAI config", { duration: 3000 });
+    } finally {
+      setDisconnecting(false);
+    }
+  };
 
   useEffect(() => {
     if (configData) {
@@ -119,7 +140,8 @@ export const ConnectOpenAI = ({
       // Optionally fetch from API if not passed as prop
       (async () => {
         try {
-          const data = await getGrammarProvider("OpenAI");
+          const res = await getGrammarProvider("OpenAI");
+          const data = pickConfig(res);
           if (data) {
             setSavedConfig(data);
             form.reset(data);
@@ -137,15 +159,15 @@ export const ConnectOpenAI = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle> OpenAI</DialogTitle>
+            <DialogTitle>Connect OpenAI</DialogTitle>
           </DialogHeader>
-            
+
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4 py-4"
             >
-                <input type="hidden" name="provider" value="openAi"/>
+              <input type="hidden" name="provider" value="OpenAI" />
               {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
                 <FormField
                   key={name}
@@ -158,7 +180,7 @@ export const ConnectOpenAI = ({
                         <Input
                           placeholder={`Enter ${fieldLabels[name]}`}
                           {...field}
-                          type={name.includes("KEY") ? "password" : "text"}
+                          type={name.includes("key") ? "password" : "text"}
                         />
                       </FormControl>
                       <FormMessage />
@@ -168,10 +190,7 @@ export const ConnectOpenAI = ({
               ))}
 
               <DialogFooter>
-                <Button
-                  type="submit"
-                  disabled={form.formState.isSubmitting}
-                >
+                <Button type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting
                     ? "Saving..."
                     : "Save Configuration"}
@@ -200,29 +219,8 @@ export const ConnectOpenAI = ({
                     <div>
                       <p className="text-sm font-medium">{fieldLabels[key]}</p>
                       <p className="text-xs text-gray-500 truncate max-w-[300px]">
-                        {key.includes("KEY") ? "••••••••" : value}
+                        {key.includes("key") ? maskValue(value) : value}
                       </p>
-                    </div>
-                    <div className="flex gap-2">
-                      {/* <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleCopy(fieldLabels[key], value)}
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button> */}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          form.reset(savedConfig);
-                          setSavedConfig(null);
-                          setViewOpen(false);
-                          setOpen(true);
-                        }}
-                      > 
-                        <Edit className="h-4 w-4" />
-                      </Button>
                     </div>
                   </div>
                 )
@@ -230,7 +228,22 @@ export const ConnectOpenAI = ({
             </div>
           )}
 
-          {/* <DialogFooter className="flex justify-between">
+          <DialogFooter className="flex justify-between">
+            {/* ✅ Prefill form on edit */}
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setViewOpen(false);
+                if (savedConfig) {
+                  form.reset(savedConfig);
+                }
+                setOpen(true);
+              }}
+              className="flex items-center gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+            >
+              <Edit className="h-4 w-4" /> Edit Config
+            </Button>
+
             <Button
               variant="destructive"
               onClick={() => setOpenDelete(true)}
@@ -238,15 +251,16 @@ export const ConnectOpenAI = ({
             >
               <Trash2 className="h-4 w-4" /> Delete Config
             </Button>
-          </DialogFooter> */}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* <DeleteOpenAIDetails
+      {/* 🔹 Delete Confirmation */}
+      <DeleteOpenAIDetails
         open={openDelete}
         onOpenChange={setOpenDelete}
         onConfirm={handleDelete}
-      /> */}
+      />
     </>
   );
 };

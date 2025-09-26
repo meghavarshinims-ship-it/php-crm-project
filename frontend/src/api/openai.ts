@@ -14,3 +14,8 @@ export const fixGrammar = async (body: { text: string }) => {
   const { data } = await axios.post(`/fix-grammar`, body)
   return data.data
 }
+
+export const deleteGrammarProvider = async (body: { provider: string | undefined }) => {
+  const { data } = await axios.delete(`/grammar-provider`, { data: body })
+  return data.data
+}
