@@ -66,9 +66,9 @@ export const getHomeColumns = ({
                 const [dialogOpen, setDialogOpen] = useState(false)
                 const [loading, setLoading] = useState(false)
 
-                const onEdit = () => {
+                 const onEdit = () => {
                     setPopoverOpen(false)
-                    navigate({ to: `/${identifier}/homes/edit/${model.id}` })
+                    navigate({ to: `/${identifier}/model-homes/edit/` })
                 }
 
                 const handleDelete = async () => {
