@@ -15,10 +15,7 @@ import { toast } from 'sonner'
 import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  CommonTable,
-  CustomFooter,
-} from '@/components/common-table/CommonTable'
+import { CommonTable } from '@/components/common-table/CommonTable'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
