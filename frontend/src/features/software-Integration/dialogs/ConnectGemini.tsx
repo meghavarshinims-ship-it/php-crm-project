@@ -171,7 +171,11 @@ export const ConnectGemini = ({
           <DialogHeader>
             <DialogTitle>Connect Gemini</DialogTitle>
           </DialogHeader>
-
+        {openAIConnected  ? (
+            <p className="text-red-500 text-sm">
+              OpenAI is already connected. Disconnect it first to enable Gemini.
+            </p>
+          ) : (
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -213,6 +217,7 @@ export const ConnectGemini = ({
               </DialogFooter>
             </form>
           </Form>
+           )}
         </DialogContent>
       </Dialog>
 
