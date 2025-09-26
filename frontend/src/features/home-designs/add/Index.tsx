@@ -6,8 +6,8 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import HomeDesignsForm from '../HomeDesignsForm'
 
 function Index(): React.ReactElement {
-  const { identifier, id } = useParams({ strict: false })
-  const isEditMode = !!id
+  const { identifier, homeDesignId } = useParams({ strict: false })
+  const isEditMode = !!homeDesignId
 
   return (
     <EmployeesProvider>
@@ -22,7 +22,7 @@ function Index(): React.ReactElement {
       </PageHeader>
 
       <Main className='px-4 py-4 pt-6'>
-        <HomeDesignsForm isEditMode={isEditMode} homeDesignId={id} />
+        <HomeDesignsForm isEditMode={isEditMode} homeDesignId={homeDesignId} />
       </Main>
     </EmployeesProvider>
   )
