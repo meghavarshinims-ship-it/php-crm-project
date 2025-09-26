@@ -1,6 +1,7 @@
 'use client'
 
 import { CalendarDay } from './calendar-day'
+import { useListAppointments } from './hooks/useListAppointments'
 
 interface CalendarGridProps {
   currentDate: Date
@@ -8,47 +9,14 @@ interface CalendarGridProps {
   selectedUsers: string[]
 }
 
-interface CalendarEvent {
-  id: string
-  title: string
-  time?: string
-  attendees?: string[]
-  type: 'meeting' | 'event' | 'blocked'
-  color?: string
-}
-
-// Mock data for demonstration
-const mockEvents: Record<string, CalendarEvent[]> = {
-  '14': [
-    {
-      id: '1',
-      title: 'New Lead',
-      attendees: ['user1', 'user2'],
-      type: 'event',
-      color: 'blue',
-    },
-  ],
-  '28': [
-    {
-      id: '2',
-      title: 'Sales Meeti...',
-      time: '12pm to 3pm',
-      attendees: ['user1', 'user2'],
-      type: 'meeting',
-      color: 'blue',
-    },
-  ],
-  '29': [
-    {
-      id: '3',
-      title: 'Block off Time',
-      type: 'blocked',
-      color: 'pink',
-    },
-  ],
-}
-
 export function CalendarGrid({ currentDate }: CalendarGridProps) {
+  const { data: calendarEvents = {} } = useListAppointments({
+    calendar_id: '',
+    team_member: '',
+  })
+
+  console.log(calendarEvents)
+
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   // Get first day of month and calculate grid
@@ -63,7 +31,9 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
   for (let i = 0; i < 42; i++) {
     const dayNumber = currentGridDate.getDate()
     const isCurrentMonth = currentGridDate.getMonth() === month
-    const events = isCurrentMonth ? mockEvents[dayNumber.toString()] || [] : []
+    const events = isCurrentMonth
+      ? calendarEvents[dayNumber.toString()] || []
+      : []
 
     days.push({
       date: new Date(currentGridDate),

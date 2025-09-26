@@ -132,7 +132,7 @@ export function Calendar() {
         ))}
       </div>
 
-      <div className='text-muted-foreground flex items-center space-x-2 border-t pt-4 text-sm'>
+      <div className='text-muted-foreground flex items-center space-x-2 pt-1 text-sm'>
         <Globe className='h-4 w-4' />
         <span>{calendarAvailability?.calendar.timezone}</span>
       </div>
