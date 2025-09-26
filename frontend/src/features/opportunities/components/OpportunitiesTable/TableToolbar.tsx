@@ -17,8 +17,9 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { toast } from "sonner"
 import { downloadOpportunity } from "@/api/Opportunity"
+import { toast } from "sonner"
+import { AddOpportunityDialog } from "./AddOpportunityDialog"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -26,12 +27,13 @@ type TableToolbarProps = {
     type: string
     opportunitiesData?: any[]
     pipelineData?: any[]
+    hasData?: boolean
 }
 
 const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
     setSelectedPipeline(value)
 }
-const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
+const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [openImportExport, setOpenImportExport] = useState(false)
@@ -45,6 +47,8 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
 
     if (isLoading) {
         return (
@@ -52,6 +56,25 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
         )
     }
 
+    if (!hasData) {
+        return (
+            <div className='flex w-full justify-end p-[12px]'>
+                <div className='flex items-center gap-2'>
+                    {/* Add the dialog component */}
+                    <AddOpportunityDialog
+                        type={type}
+                        isOpen={isAddDialogOpen}
+                        onOpenChange={setIsAddDialogOpen}
+                    />
+                </div>
+            </div>
+        )
+    }
+
+    console.log(selectedRowsData)
+    const handleImportExport = () => {
+        setOpenImportExport(!openImportExport)
+    }
     const handleDirectExport = async () => {
         try {
             const blob = await downloadOpportunity(
@@ -72,10 +95,6 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
         } catch (error) {
             toast.error('Failed to export opportunities', { duration: 3000 })
         }
-    }
-    console.log(selectedRowsData)
-    const handleImportExport = () => {
-        setOpenImportExport(!openImportExport)
     }
 
     if (type === 'pipeline') {
@@ -134,7 +153,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         </div>
                     </div>
                     <div className="flex gap-2 items-center">
-                        <Select onValueChange={(value) => {
+                        {/* <Select onValueChange={(value) => {
                             handlePipelineChange(value, setSelectedPipeline);
                             // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
                         }}>
@@ -156,7 +175,7 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                                     )}
                                 </SelectGroup>
                             </SelectContent>
-                        </Select>
+                        </Select> */}
                         {/* <AddOpportunityDialog /> */}
                         <Button
                             variant="default"
@@ -200,15 +219,12 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         </SelectContent>
                     </Select> */}
                     <Select
-                        defaultValue={
-                            pipelineData && pipelineData.length > 0
-                                ? pipelineData[0].id.toString()
-                                : ""
-                        }
+                        value={selectedPipeline?.toString() || ""}
                         onValueChange={(value) => {
+                            // setSelectedPipeline(value); // keep state in sync
                             handlePipelineChange(value, setSelectedPipeline);
-                            // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
-                        }}>
+                        }}
+                    >
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
                         </SelectTrigger>
@@ -228,9 +244,10 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                             </SelectGroup>
                         </SelectContent>
                     </Select>
+
                     <div className="flex gap-2 items-center">
                         {/* <AddOpportunityDialog type={type} /> */}
-                        <Button
+                        {/* <Button
                             variant="default"
                             size="icon"
                             onClick={() => { navigate({ to: `/${identifier}/opportunities/add/opportunity` }) }}
@@ -238,14 +255,14 @@ const TableToolbar = ({ selectedRowsData, type }: TableToolbarProps) => {
                         >
                             <CirclePlus className="h-4 w-4" />
                             Add
-                        </Button>
-                        <Button
-                            variant='outline'
-                            size='icon'
-                            className='flex w-auto items-center border-1 border-gray-300 px-4 hover:bg-gray-400 hover:shadow'
-                            onClick={handleDirectExport}
-                        >
-                            <Download className='h-[24px] w-[24px] text-black' />
+                        </Button> */}
+                        <AddOpportunityDialog
+                            type={type}
+                            isOpen={isAddDialogOpen}
+                            onOpenChange={setIsAddDialogOpen}
+                        />
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1' onClick={handleDirectExport}>
+                            <Download className="w-[24px] h-[24px] text-black" />
                             <span>Export</span>
                         </Button>
                         {/* <ManageFieldsPanel type={type} /> */}

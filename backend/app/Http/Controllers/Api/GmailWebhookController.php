@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 
-
 class GmailWebhookController extends Controller
 {
     protected EmailReplyService $emailReplyService;
@@ -24,30 +23,66 @@ class GmailWebhookController extends Controller
     }
 
     /**
-     * Handle Gmail push notifications for specific tenant
+     * Handle Gmail push notifications for specific tenant and employee
      */
-    public function handleGmailWebhook(Request $request, $tenantId): JsonResponse
+    public function handleGmailWebhook(Request $request, $tenantId, $employeeId = null): JsonResponse
     {
         try {
-            $company = Company::where('identifier', $tenantId)->first();
+            Log::info('Gmail webhook received', [
+                'tenant_id' => $tenantId,
+                'employee_id' => $employeeId,
+                'url' => $request->fullUrl()
+            ]);
+
+            // Find and configure tenant database
+            $company = Company::on('mysql')->where('identifier', $tenantId)->first();
 
             if (!$company) {
-                //return response()->json(['message' => $requestIdentifier . ' Tenant not found.'], 404);
-            } else {
-                Config::set('database.connections.tenant.database', $company->database_name);
-                DB::purge('tenant');
-                DB::reconnect('tenant');
+                Log::error('Tenant not found for Gmail webhook', [
+                    'tenant_id' => $tenantId,
+                    'employee_id' => $employeeId
+                ]);
+                return response()->json(['message' => 'Tenant not found'], 404);
+            }
+
+            // Configure tenant database connection
+            Config::set('database.connections.tenant.database', $company->database_name);
+            DB::purge('tenant');
+            DB::reconnect('tenant');
+
+            // Verify database connection works
+            try {
+                DB::connection('tenant')->getPdo();
+                Log::info('Tenant database connected successfully', [
+                    'tenant_id' => $tenantId,
+                    'database' => $company->database_name
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to connect to tenant database', [
+                    'tenant_id' => $tenantId,
+                    'database' => $company->database_name,
+                    'error' => $e->getMessage()
+                ]);
+                return response()->json(['error' => 'Database connection failed'], 500);
             }
 
             // Decode the Pub/Sub message
             $payload = $request->getContent();
             $decodedMessage = json_decode($payload, true);
             
+            Log::info('Gmail webhook payload', [
+                'tenant_id' => $tenantId,
+                'employee_id' => $employeeId,
+                'has_message' => isset($decodedMessage['message']),
+                'has_data' => isset($decodedMessage['message']['data'])
+            ]);
+            
             if (isset($decodedMessage['message']['data'])) {
                 $messageData = json_decode(base64_decode($decodedMessage['message']['data']), true);
                
-                Log::info('Gmail webhook received for tenant', [
+                Log::info('Gmail webhook message data', [
                     'tenant_id' => $tenantId,
+                    'employee_id' => $employeeId,
                     'email_address' => $messageData['emailAddress'] ?? null,
                     'history_id' => $messageData['historyId'] ?? null
                 ]);
@@ -55,7 +90,8 @@ class GmailWebhookController extends Controller
                 if (isset($messageData['emailAddress']) && isset($messageData['historyId'])) {
                     $this->processGmailHistoryChange(
                         $messageData['emailAddress'],
-                        $messageData['historyId']
+                        $messageData['historyId'],
+                        $employeeId
                     );
                 }
             }
@@ -65,6 +101,7 @@ class GmailWebhookController extends Controller
         } catch (\Exception $e) {
             Log::error('Error processing Gmail webhook', [
                 'tenant_id' => $tenantId,
+                'employee_id' => $employeeId,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -74,170 +111,267 @@ class GmailWebhookController extends Controller
     }
 
     /**
- * Process Gmail history changes to detect replies
- */
-private function processGmailHistoryChange(string $emailAddress, string $historyId): void
-{
-    try {
-        // Get stored access token for this tenant
-        $accessToken = Integration::getValue(Integration::PROVIDER_GMAIL, 'access_token');
-        $lastHistoryId = Integration::getValue(Integration::PROVIDER_GMAIL, 'history_id');
+     * Process Gmail history changes to detect replies for specific employee
+     */
+    private function processGmailHistoryChange(string $emailAddress, string $historyId, $employeeId = null): void
+    {
+        try {
+            Log::info('Processing Gmail history change', [
+                'email' => $emailAddress,
+                'history_id' => $historyId,
+                'employee_id' => $employeeId
+            ]);
 
-        if (!$accessToken) {
-            Log::error('No Gmail access token found for tenant');
-            return;
-        }
+            // Get stored access token for this employee
+            $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId);
+            $lastHistoryId = $this->getEmployeeIntegrationValue('history_id', $employeeId);
 
-        // Check if token is expired and refresh if needed
-        if ($this->isTokenExpired()) {
-            $refreshResult = $this->refreshToken();
-            if (!$refreshResult) {
-                Log::error('Failed to refresh Gmail token');
+            if (!$accessToken) {
+                Log::error('No Gmail access token found', [
+                    'employee_id' => $employeeId,
+                    'email' => $emailAddress
+                ]);
                 return;
             }
-            $accessToken = Integration::getValue(Integration::PROVIDER_GMAIL, 'access_token');
-        }
 
-        // First, get the current profile to get a valid history ID
-        $profileResponse = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $accessToken,
-        ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+            // Check if token is expired and refresh if needed
+            if ($this->isTokenExpired($employeeId)) {
+                Log::info('Token expired, attempting refresh', ['employee_id' => $employeeId]);
+                $refreshResult = $this->refreshToken($employeeId);
+                if (!$refreshResult) {
+                    Log::error('Failed to refresh Gmail token', ['employee_id' => $employeeId]);
+                    return;
+                }
+                $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId);
+            }
 
-        if (!$profileResponse->successful()) {
-            Log::error('Failed to get Gmail profile', [
-                'status' => $profileResponse->status(),
-                'response' => $profileResponse->json()
-            ]);
-            return;
-        }
+            // First, get the current profile to get a valid history ID
+            $profileResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
-        $profileData = $profileResponse->json();
-        $currentHistoryId = $profileData['historyId'];
+            if (!$profileResponse->successful()) {
+                Log::error('Failed to get Gmail profile', [
+                    'employee_id' => $employeeId,
+                    'status' => $profileResponse->status(),
+                    'response' => $profileResponse->json()
+                ]);
+                return;
+            }
 
-        Log::info('Gmail profile data', [
-            'current_history_id' => $currentHistoryId,
-            'webhook_history_id' => $historyId,
-            'stored_history_id' => $lastHistoryId
-        ]);
+            $profileData = $profileResponse->json();
+            $currentHistoryId = $profileData['historyId'];
 
-        // Use the stored history ID if available, otherwise use current - 100 for safety
-        $startHistoryId = $lastHistoryId ?: (string)((int)$currentHistoryId - 100);
-
-        // Get history changes
-        $historyResponse = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $accessToken,
-        ])->get('https://gmail.googleapis.com/gmail/v1/users/me/history', [
-            'startHistoryId' => $startHistoryId,
-            'historyTypes' => 'messageAdded'
-        ]);
-
-        Log::info('History API request', [
-            'start_history_id' => $startHistoryId,
-            'current_history_id' => $currentHistoryId,
-            'status' => $historyResponse->status()
-        ]);
-
-        if ($historyResponse->successful()) {
-            $historyData = $historyResponse->json();
-            
-            Log::info('History response received', [
-                'has_history' => isset($historyData['history']),
-                'history_count' => count($historyData['history'] ?? []),
-                'next_page_token' => $historyData['nextPageToken'] ?? null
+            Log::info('Gmail profile data', [
+                'employee_id' => $employeeId,
+                'current_history_id' => $currentHistoryId,
+                'webhook_history_id' => $historyId,
+                'stored_history_id' => $lastHistoryId
             ]);
 
-            if (isset($historyData['history'])) {
-                foreach ($historyData['history'] as $historyItem) {
-                    if (isset($historyItem['messagesAdded'])) {
-                        foreach ($historyItem['messagesAdded'] as $messageAdded) {
-                            Log::info('Processing new message', [
-                                'message_id' => $messageAdded['message']['id']
-                            ]);
-                            $this->processNewMessage($accessToken, $messageAdded['message']['id']);
+            // Use the stored history ID if available, otherwise use current - 100 for safety
+            $startHistoryId = $lastHistoryId ?: (string)((int)$currentHistoryId - 100);
+
+            // Get history changes
+            $historyResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/history', [
+                'startHistoryId' => $startHistoryId,
+                'historyTypes' => 'messageAdded'
+            ]);
+
+            Log::info('History API request', [
+                'employee_id' => $employeeId,
+                'start_history_id' => $startHistoryId,
+                'current_history_id' => $currentHistoryId,
+                'status' => $historyResponse->status()
+            ]);
+
+            if ($historyResponse->successful()) {
+                $historyData = $historyResponse->json();
+                
+                Log::info('History response received', [
+                    'employee_id' => $employeeId,
+                    'has_history' => isset($historyData['history']),
+                    'history_count' => count($historyData['history'] ?? []),
+                    'next_page_token' => $historyData['nextPageToken'] ?? null
+                ]);
+
+                if (isset($historyData['history'])) {
+                    foreach ($historyData['history'] as $historyItem) {
+                        if (isset($historyItem['messagesAdded'])) {
+                            foreach ($historyItem['messagesAdded'] as $messageAdded) {
+                                Log::info('Processing new message', [
+                                    'employee_id' => $employeeId,
+                                    'message_id' => $messageAdded['message']['id']
+                                ]);
+                                $this->processNewMessage($accessToken, $messageAdded['message']['id'], $employeeId);
+                            }
                         }
+                    }
+                } else {
+                    Log::info('No new messages found in history', ['employee_id' => $employeeId]);
+                }
+
+                // Update last processed history ID to current for this employee
+                $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId);
+
+            } else {
+                $errorData = $historyResponse->json();
+                Log::error('Gmail history API error', [
+                    'employee_id' => $employeeId,
+                    'status' => $historyResponse->status(),
+                    'error' => $errorData,
+                    'start_history_id' => $startHistoryId
+                ]);
+
+                // If history ID is too old, reset to current and try a simple message list
+                if (isset($errorData['error']['code']) && $errorData['error']['code'] == 404) {
+                    Log::info('History ID too old, fetching recent messages instead', ['employee_id' => $employeeId]);
+                    $this->fetchRecentMessages($accessToken, $employeeId);
+                    $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId);
+                }
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error processing Gmail history change', [
+                'email' => $emailAddress,
+                'history_id' => $historyId,
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
+    }
+
+    /**
+     * Helper method to get integration value for specific employee
+     */
+    private function getEmployeeIntegrationValue(string $key, $employeeId = null): ?string
+    {
+        try {
+            if ($employeeId) {
+                $integration = Integration::on('tenant')
+                    ->where('provider', Integration::PROVIDER_GMAIL)
+                    ->where('key', $key)
+                    ->where('master_id', $employeeId)
+                    ->first();
+                
+                return $integration ? $integration->value : null;
+            } else {
+                // Fallback to old method without master_id
+                $integration = Integration::on('tenant')
+                    ->where('provider', Integration::PROVIDER_GMAIL)
+                    ->where('key', $key)
+                    ->whereNull('master_id')
+                    ->first();
+                
+                return $integration ? $integration->value : null;
+            }
+        } catch (\Exception $e) {
+            Log::error('Error getting employee integration value', [
+                'key' => $key,
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Helper method to set integration value for specific employee
+     */
+    private function setEmployeeIntegrationValue(string $key, string $value, $employeeId = null): void
+    {
+        try {
+            if ($employeeId) {
+                Integration::on('tenant')->updateOrCreate(
+                    [
+                        'provider' => Integration::PROVIDER_GMAIL,
+                        'key' => $key,
+                        'master_id' => $employeeId
+                    ],
+                    [
+                        'value' => $value,
+                        'updated_at' => now()
+                    ]
+                );
+            } else {
+                // Fallback to old method without master_id
+                Integration::on('tenant')->updateOrCreate(
+                    [
+                        'provider' => Integration::PROVIDER_GMAIL,
+                        'key' => $key,
+                        'master_id' => null
+                    ],
+                    [
+                        'value' => $value,
+                        'updated_at' => now()
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('Error setting employee integration value', [
+                'key' => $key,
+                'value' => $value,
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Fetch recent messages when history API fails
+     */
+    private function fetchRecentMessages(string $accessToken, $employeeId = null): void
+    {
+        try {
+            Log::info('Fetching recent messages from Gmail', ['employee_id' => $employeeId]);
+
+            $messagesResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/messages', [
+                'labelIds' => 'INBOX',
+                'maxResults' => 10,
+            ]);
+
+            if ($messagesResponse->successful()) {
+                $messagesData = $messagesResponse->json();
+                
+                Log::info('Recent messages fetched', [
+                    'employee_id' => $employeeId,
+                    'message_count' => count($messagesData['messages'] ?? [])
+                ]);
+
+                if (isset($messagesData['messages'])) {
+                    foreach ($messagesData['messages'] as $message) {
+                        Log::info('Processing recent message', [
+                            'employee_id' => $employeeId,
+                            'message_id' => $message['id']
+                        ]);
+                        $this->processNewMessage($accessToken, $message['id'], $employeeId);
                     }
                 }
             } else {
-                Log::info('No new messages found in history');
+                Log::error('Failed to fetch recent messages', [
+                    'employee_id' => $employeeId,
+                    'status' => $messagesResponse->status(),
+                    'response' => $messagesResponse->json()
+                ]);
             }
 
-            // Update last processed history ID to current
-            Integration::setValue(Integration::PROVIDER_GMAIL, 'history_id', $currentHistoryId);
-
-        } else {
-            $errorData = $historyResponse->json();
-            Log::error('Gmail history API error', [
-                'status' => $historyResponse->status(),
-                'error' => $errorData,
-                'start_history_id' => $startHistoryId
-            ]);
-
-            // If history ID is too old, reset to current and try a simple message list
-            if (isset($errorData['error']['code']) && $errorData['error']['code'] == 404) {
-                Log::info('History ID too old, fetching recent messages instead');
-                $this->fetchRecentMessages($accessToken);
-                Integration::setValue(Integration::PROVIDER_GMAIL, 'history_id', $currentHistoryId);
-            }
-        }
-
-    } catch (\Exception $e) {
-        Log::error('Error processing Gmail history change', [
-            'email' => $emailAddress,
-            'history_id' => $historyId,
-            'error' => $e->getMessage()
-        ]);
-    }
-}
-
-/**
- * Fetch recent messages when history API fails
- */
-private function fetchRecentMessages(string $accessToken): void
-{
-    try {
-        Log::info('Fetching recent messages from Gmail');
-
-        $messagesResponse = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $accessToken,
-        ])->get('https://gmail.googleapis.com/gmail/v1/users/me/messages', [
-            'labelIds' => 'INBOX',
-            'maxResults' => 10,
-            //'q' => 'is:unread' // Only get unread messages
-        ]);
-
-        if ($messagesResponse->successful()) {
-            $messagesData = $messagesResponse->json();
-            
-            Log::info('Recent messages fetched', [
-                'message_count' => count($messagesData['messages'] ?? [])
-            ]);
-
-            if (isset($messagesData['messages'])) {
-                foreach ($messagesData['messages'] as $message) {
-                    Log::info('Processing recent message', [
-                        'message_id' => $message['id']
-                    ]);
-                    $this->processNewMessage($accessToken, $message['id']);
-                }
-            }
-        } else {
-            Log::error('Failed to fetch recent messages', [
-                'status' => $messagesResponse->status(),
-                'response' => $messagesResponse->json()
+        } catch (\Exception $e) {
+            Log::error('Error fetching recent messages', [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
             ]);
         }
-
-    } catch (\Exception $e) {
-        Log::error('Error fetching recent messages', [
-            'error' => $e->getMessage()
-        ]);
     }
-}
 
     /**
      * Process new message to check if it's a reply to our sent emails
      */
-    private function processNewMessage(string $accessToken, string $messageId): void
+    private function processNewMessage(string $accessToken, string $messageId, $employeeId = null): void
     {
         try {
             $messageResponse = Http::withHeaders([
@@ -245,6 +379,11 @@ private function fetchRecentMessages(string $accessToken): void
             ])->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}");
 
             if (!$messageResponse->successful()) {
+                Log::error('Failed to fetch message details', [
+                    'employee_id' => $employeeId,
+                    'message_id' => $messageId,
+                    'status' => $messageResponse->status()
+                ]);
                 return;
             }
 
@@ -278,8 +417,8 @@ private function fetchRecentMessages(string $accessToken): void
                 }
             }
 
-            // Check if this is a reply to our sent email
-            $isReply = $this->isReplyToSentEmail($subject, $inReplyTo, $references, $threadId);
+            // Check if this is a reply to our sent email (employee-specific)
+            $isReply = $this->isReplyToSentEmail($subject, $inReplyTo, $references, $threadId, $employeeId);
 
             if ($isReply) {
                 // Extract email body
@@ -295,18 +434,27 @@ private function fetchRecentMessages(string $accessToken): void
                     'body' => $body,
                     'in_reply_to' => $inReplyTo,
                     'references' => $references,
-                    'received_at' => now()
+                    'received_at' => now(),
+                    'employee_id' => $employeeId
                 ]);
 
                 Log::info('Gmail reply stored', [
+                    'employee_id' => $employeeId,
                     'message_id' => $messageId,
                     'subject' => $subject,
                     'from' => $from
+                ]);
+            } else {
+                Log::info('Message is not a reply to sent email', [
+                    'employee_id' => $employeeId,
+                    'message_id' => $messageId,
+                    'subject' => $subject
                 ]);
             }
 
         } catch (\Exception $e) {
             Log::error('Error processing new Gmail message', [
+                'employee_id' => $employeeId,
                 'message_id' => $messageId,
                 'error' => $e->getMessage()
             ]);
@@ -314,16 +462,25 @@ private function fetchRecentMessages(string $accessToken): void
     }
 
     /**
-     * Check if message is a reply to our sent email
+     * Check if message is a reply to our sent email (employee-specific)
      */
-    private function isReplyToSentEmail(string $subject, string $inReplyTo, string $references, string $threadId): bool
+    private function isReplyToSentEmail(string $subject, string $inReplyTo, string $references, string $threadId, $employeeId = null): bool
     {
+        $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
+        
+        // Add employee filter if available
+        if ($employeeId) {
+            $query->where('agent_id', $employeeId);
+        }
+
         // Method 1: Check by thread ID
         if ($threadId) {
-            $sentEmail = \App\Models\Tenant\EmailLog::where('thread_id', $threadId)
-                ->where('email_type', 'sent')
-                ->exists();
+            $sentEmail = $query->where('thread_id', $threadId)->exists();
             if ($sentEmail) {
+                Log::info('Reply identified by thread ID', [
+                    'employee_id' => $employeeId,
+                    'thread_id' => $threadId
+                ]);
                 return true;
             }
         }
@@ -331,10 +488,12 @@ private function fetchRecentMessages(string $accessToken): void
         // Method 2: Check by In-Reply-To header
         if ($inReplyTo) {
             $cleanInReplyTo = trim($inReplyTo, '<>');
-            $sentEmail = \App\Models\Tenant\EmailLog::where('message_id', $cleanInReplyTo)
-                ->where('email_type', 'sent')
-                ->exists();
+            $sentEmail = $query->where('message_id', $cleanInReplyTo)->exists();
             if ($sentEmail) {
+                Log::info('Reply identified by In-Reply-To header', [
+                    'employee_id' => $employeeId,
+                    'in_reply_to' => $cleanInReplyTo
+                ]);
                 return true;
             }
         }
@@ -342,10 +501,12 @@ private function fetchRecentMessages(string $accessToken): void
         // Method 3: Check if subject indicates a reply and we have the original
         if (preg_match('/^(Re:|RE:)/i', $subject)) {
             $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
-            $sentEmail = \App\Models\Tenant\EmailLog::where('subject', $cleanSubject)
-                ->where('email_type', 'sent')
-                ->exists();
+            $sentEmail = $query->where('subject', $cleanSubject)->exists();
             if ($sentEmail) {
+                Log::info('Reply identified by subject', [
+                    'employee_id' => $employeeId,
+                    'clean_subject' => $cleanSubject
+                ]);
                 return true;
             }
         }
@@ -386,7 +547,8 @@ private function fetchRecentMessages(string $accessToken): void
             $originalEmail = $this->findOriginalEmail(
                 $replyData['thread_id'], 
                 $replyData['in_reply_to'], 
-                $replyData['subject']
+                $replyData['subject'],
+                $replyData['employee_id'] ?? null
             );
 
             // Extract sender email from "Name <email@domain.com>" format
@@ -396,9 +558,9 @@ private function fetchRecentMessages(string $accessToken): void
             $contact = $this->findOrCreateContact($fromEmail, $replyData['from']);
 
             // Store the reply in email_logs table
-            \App\Models\Tenant\EmailLog::create([
+            \App\Models\Tenant\EmailLog::on('tenant')->create([
                 'parent_id' => $originalEmail ? $originalEmail->id : null,
-                'agent_id' => $originalEmail ? $originalEmail->agent_id : null,
+                'agent_id' => $replyData['employee_id'] ?? ($originalEmail ? $originalEmail->agent_id : null),
                 'to_email' => $replyData['to'],
                 'subject' => $replyData['subject'],
                 'body' => $replyData['body'],
@@ -421,6 +583,7 @@ private function fetchRecentMessages(string $accessToken): void
             }
 
             Log::info('Email reply stored successfully', [
+                'employee_id' => $replyData['employee_id'] ?? null,
                 'message_id' => $replyData['message_id'],
                 'parent_email_id' => $originalEmail ? $originalEmail->id : null,
                 'contact_id' => $contact->id
@@ -428,11 +591,49 @@ private function fetchRecentMessages(string $accessToken): void
 
         } catch (\Exception $e) {
             Log::error('Error storing email reply', [
+                'employee_id' => $replyData['employee_id'] ?? null,
                 'message_id' => $replyData['message_id'],
                 'error' => $e->getMessage()
             ]);
         }
     }
+
+    /**
+     * Find the original sent email (employee-specific)
+     */
+    private function findOriginalEmail(?string $threadId, ?string $inReplyTo, string $subject, $employeeId = null): ?\App\Models\Tenant\EmailLog
+    {
+        $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
+        
+        // Add employee filter if available
+        if ($employeeId) {
+            $query->where('agent_id', $employeeId);
+        }
+
+        // Method 1: Find by thread ID (most reliable for Gmail)
+        if ($threadId) {
+            $originalEmail = $query->where('thread_id', $threadId)->first();
+            if ($originalEmail) {
+                return $originalEmail;
+            }
+        }
+
+        // Method 2: Find by In-Reply-To header
+        if ($inReplyTo) {
+            $cleanInReplyTo = trim($inReplyTo, '<>');
+            $originalEmail = $query->where('message_id', $cleanInReplyTo)->first();
+            if ($originalEmail) {
+                return $originalEmail;
+            }
+        }
+
+        // Method 3: Find by subject (remove Re:, RE:, etc.)
+        $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
+        $originalEmail = $query->where('subject', $cleanSubject)->orderBy('sent_at', 'desc')->first();
+
+        return $originalEmail;
+    }
+
     /**
      * Extract email address from "Name <email@domain.com>" format
      */
@@ -456,49 +657,13 @@ private function fetchRecentMessages(string $accessToken): void
         // If no email found, return the original string
         return trim($fromField);
     }
-    /**
-     * Find the original sent email
-     */
-    private function findOriginalEmail(?string $threadId, ?string $inReplyTo, string $subject): ?\App\Models\Tenant\EmailLog
-    {
-        // Method 1: Find by thread ID (most reliable for Gmail)
-        if ($threadId) {
-            $originalEmail = \App\Models\Tenant\EmailLog::where('thread_id', $threadId)
-                ->where('email_type', 'sent')
-                ->first();
-            
-            if ($originalEmail) {
-                return $originalEmail;
-            }
-        }
 
-        // Method 2: Find by In-Reply-To header
-        if ($inReplyTo) {
-            $cleanInReplyTo = trim($inReplyTo, '<>');
-            $originalEmail = \App\Models\Tenant\EmailLog::where('message_id', $cleanInReplyTo)
-                ->where('email_type', 'sent')
-                ->first();
-            
-            if ($originalEmail) {
-                return $originalEmail;
-            }
-        }
-
-        // Method 3: Find by subject (remove Re:, RE:, etc.)
-        $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
-        $originalEmail = \App\Models\Tenant\EmailLog::where('subject', $cleanSubject)
-            ->where('email_type', 'sent')
-            ->orderBy('sent_at', 'desc')
-            ->first();
-
-        return $originalEmail;
-    }
     /**
      * Find or create contact based on email
      */
     private function findOrCreateContact(string $email, string $fullName): \App\Models\Tenant\Contact
     {
-        $contact = \App\Models\Tenant\Contact::where('email', $email)->first();
+        $contact = \App\Models\Tenant\Contact::on('tenant')->where('email', $email)->first();
 
         if (!$contact) {
             // Extract name from "Full Name <email@domain.com>" format
@@ -507,7 +672,7 @@ private function fetchRecentMessages(string $accessToken): void
                 $name = explode('@', $email)[0]; // Use part before @ as name
             }
 
-            $contact = \App\Models\Tenant\Contact::create([
+            $contact = \App\Models\Tenant\Contact::on('tenant')->create([
                 'name' => $name,
                 'email' => $email,
                 'source' => 'gmail_reply'
@@ -518,11 +683,11 @@ private function fetchRecentMessages(string $accessToken): void
     }
 
     /**
-     * Check if token is expired
+     * Check if token is expired for specific employee
      */
-    private function isTokenExpired(): bool
+    private function isTokenExpired($employeeId = null): bool
     {
-        $expiresAt = Integration::getValue(Integration::PROVIDER_GMAIL, 'expires_at');
+        $expiresAt = $this->getEmployeeIntegrationValue('expires_at', $employeeId);
         if (!$expiresAt) {
             return true;
         }
@@ -530,13 +695,14 @@ private function fetchRecentMessages(string $accessToken): void
     }
 
     /**
-     * Refresh Gmail token
+     * Refresh Gmail token for specific employee
      */
-    private function refreshToken(): bool
+    private function refreshToken($employeeId = null): bool
     {
         try {
-            $refreshToken = Integration::getValue(Integration::PROVIDER_GMAIL, 'refresh_token');
+            $refreshToken = $this->getEmployeeIntegrationValue('refresh_token', $employeeId);
             if (!$refreshToken) {
+                Log::error('No refresh token found', ['employee_id' => $employeeId]);
                 return false;
             }
 
@@ -549,14 +715,23 @@ private function fetchRecentMessages(string $accessToken): void
 
             if ($response->successful()) {
                 $data = $response->json();
-                Integration::setValue(Integration::PROVIDER_GMAIL, 'access_token', $data['access_token']);
-                Integration::setValue(Integration::PROVIDER_GMAIL, 'expires_at', now()->addSeconds($data['expires_in'])->toISOString());
+                $this->setEmployeeIntegrationValue('access_token', $data['access_token'], $employeeId);
+                $this->setEmployeeIntegrationValue('expires_at', now()->addSeconds((int)$data['expires_in'])->toDateTimeString(), $employeeId);
+                
+                Log::info('Token refreshed successfully', ['employee_id' => $employeeId]);
                 return true;
             }
 
+            Log::error('Failed to refresh token', [
+                'employee_id' => $employeeId,
+                'response' => $response->json()
+            ]);
             return false;
         } catch (\Exception $e) {
-            Log::error('Failed to refresh Gmail token', ['error' => $e->getMessage()]);
+            Log::error('Failed to refresh Gmail token', [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
             return false;
         }
     }
