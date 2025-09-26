@@ -132,6 +132,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/model-homes`,
             icon: HomeSvgIcon,
           },
+          {
+            title: 'User Roles',
+            url: `/${identifier}/User-Role`,
+            icon: UserSettingIcon,
+          },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
