@@ -50,6 +50,11 @@ class TaskRequest extends FormRequest
                 "date",
                 "after_or_equal:today",
             ],
+            "attachments.*" => [
+                "nullable",
+                'file',
+                'max:40960'
+            ]
         ];
     }
 
@@ -59,6 +64,9 @@ class TaskRequest extends FormRequest
         $checkEmployee = (class_basename($user) == class_basename(Employee::class));
 
         return collect($this->validated())
+            ->except([
+                "attachments"
+            ])
             ->merge([
                 "agent_id" => $checkEmployee ? $user->id : null,
             ])
