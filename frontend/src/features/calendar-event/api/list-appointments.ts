@@ -6,9 +6,49 @@ type Params = {
 }
 
 export const listAppointments = async (params: Params) => {
-  const { data } = await axios.get(`/calendar-appointment`, {
+  const { data = [] } = await axios.get(`/calendar-appointment`, {
     params,
   })
 
-  return data
+  console.log('Fetched appointments:', data.data)
+
+  return transformData(data.data)
+}
+
+function transformData(data: any[]) {
+  const result: Record<string, any[]> = {}
+
+  data.forEach((item) => {
+    const date = new Date(item.start_time)
+    const day = date.getDate().toString() // '29'
+
+    const start = new Date(item.start_time).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    const end = new Date(item.end_time).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+
+    const entry = {
+      id: item.id.toString(),
+      title: item.calendar?.name || item.additional_info || 'Untitled',
+      time: `${start} to ${end}`,
+      attendees: [
+        `${item.first_name} ${item.last_name}`.trim(),
+        `${item.team_member?.first_name} ${item.team_member?.last_name}`.trim(),
+      ],
+      type: 'meeting',
+      color: 'blue',
+      meta: item,
+    }
+
+    if (!result[day]) {
+      result[day] = []
+    }
+    result[day].push(entry)
+  })
+
+  return result
 }

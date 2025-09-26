@@ -75,7 +75,7 @@ interface CustomPhoneInputProps {
     label: string;
     placeholder?: string;
     value: string;
-    onChange: (value: string) => void;
+    onChange: (value: string, data: any) => void;
     onCountryCodeChange?: (code: string) => void;
     error?: string;
     readOnly?: boolean
@@ -101,7 +101,8 @@ export function CustomPhoneInput({
                     enableSearch
                     value={value}
                     onChange={(val, data) => {
-                        onChange(val);
+                        // console.log("val, data----->>>", val, data
+                        onChange(val, data);
                         if (
                             onCountryCodeChange &&
                             data &&
@@ -341,6 +342,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
 
 
     const handlePhoneChange = (value: string) => {
+        console.log("value------111111--->>>>", value)
         // const formatted = formatPhoneNumber(value);
         setFormData((prev) => ({ ...prev, phone_no: value }));
         const digits = value.replace(/\D/g, "");

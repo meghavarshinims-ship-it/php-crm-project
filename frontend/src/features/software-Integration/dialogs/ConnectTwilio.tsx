@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Copy, Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { createTwilioDetails, deleteTwilioDetails } from "@/api/twilio";
 import { DeleteTwilioDetails } from "./DeleteTwilioDetails";
+import { DialogClose } from "@radix-ui/react-dialog";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -94,21 +95,37 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
         }
     };
 
-    const handleCopy = (label: string, value: string) => {
-        navigator.clipboard.writeText(value);
-        toast.info(`${label} copied to clipboard!`, { duration: 3000 });
-    };
+    // const handleCopy = (label: string, value: string) => {
+    //     navigator.clipboard.writeText(value);
+    //     toast.info(`${label} copied to clipboard!`, { duration: 3000 });
+    // };
 
     useEffect(() => {
         if (configData) {
             setSavedConfig(configData);
         }
     }, [configData])
+    useEffect(() => {
+        if (savedConfig) {
+            form.reset(savedConfig); // <-- keeps values in form
+        }
+    }, [savedConfig, form]);
+
+    function maskValue(value: string, visibleChars = 4) {
+        if (!value) return "";
+        const strValue = value.toString();
+        const length = strValue.length;
+        if (length <= visibleChars) return "*".repeat(length);
+        const visiblePart = strValue.slice(0, visibleChars);
+        const maskedPart = "*".repeat(length - visibleChars);
+        return visiblePart + maskedPart;
+    }
 
     return (
         <>
             {/* 🔹 Setup Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
+                <DialogClose onClick={() => { setOpen(false); form.reset(configData) }} />
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
                         <DialogTitle>Connect Twilio</DialogTitle>
@@ -136,6 +153,23 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                                                             ? "password"
                                                             : "text"
                                                     }
+                                                    onChange={(e) => {
+                                                        let value = e.target.value;
+
+                                                        if (name === "TWILIO_FROM") {
+                                                            value = value.replace(/[\s-]/g, ""); // remove spaces and hyphens
+                                                        }
+
+                                                        field.onChange(value);
+                                                    }}
+                                                    onPaste={(e) => {
+                                                        if (name === "TWILIO_FROM") {
+                                                            e.preventDefault();
+                                                            const paste = e.clipboardData.getData("text");
+                                                            const cleaned = paste.replace(/[\s-]/g, "");
+                                                            field.onChange(cleaned);
+                                                        }
+                                                    }}
                                                 />
                                             </FormControl>
                                             <FormMessage />
@@ -158,7 +192,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                     <DialogHeader>
                         <DialogTitle>Twilio Configuration</DialogTitle>
                     </DialogHeader>
-
+                    <DialogClose onClick={() => setViewOpen(false)} />
                     {savedConfig && (
                         <div className="space-y-4">
                             {(Object.entries(savedConfig) as [keyof FormValues, string][]).map(
@@ -170,18 +204,18 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                                         <div>
                                             <p className="text-sm font-medium">{fieldLabels[key]}</p>
                                             <p className="text-xs text-gray-500 truncate max-w-[300px]">
-                                                {value}
+                                                {maskValue(value)}
                                             </p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <Button
+                                            {/* <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => handleCopy(fieldLabels[key], value)}
                                             >
                                                 <Copy className="h-4 w-4" />
-                                            </Button>
-                                            <Button
+                                            </Button> */}
+                                            {/* <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => {
@@ -192,7 +226,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                                                 }}
                                             >
                                                 <Edit className="h-4 w-4" />
-                                            </Button>
+                                            </Button> */}
                                         </div>
                                     </div>
                                 )
@@ -200,10 +234,31 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                         </div>
                     )}
 
-                    <DialogFooter className="flex justify-between">
+                    {/* <DialogFooter className="flex justify-between">
                         <Button
                             variant="destructive"
                             onClick={()=>setOpenDelete(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Trash2 className="h-4 w-4" /> Delete Config
+                        </Button>
+                    </DialogFooter> */}
+                    <DialogFooter className="flex justify-between">
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                // form.reset(savedConfig || {});
+                                // setSavedConfig(null);
+                                setViewOpen(false);
+                                setOpen(true);
+                            }}
+                            className="flex items-center gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                        >
+                            <Edit className="h-4 w-4" /> Edit Config
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() => setOpenDelete(true)}
                             className="flex items-center gap-2"
                         >
                             <Trash2 className="h-4 w-4" /> Delete Config
@@ -215,3 +270,4 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
         </>
     );
 };
+

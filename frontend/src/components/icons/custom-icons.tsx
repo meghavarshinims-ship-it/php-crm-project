@@ -20,9 +20,12 @@ import settingSvg from '@/assets/Settings.svg'
 import SiteIconSvg from '@/assets/SiteIcon.svg'
 import chargeBulbSvg from '@/assets/chargeBulb.svg'
 import emailMarketingSvg from '@/assets/emailMarketingIcon.svg'
+import CommunityIconSvg from '@/assets/Community.svg'
 import DirectorySvg from '@/assets/folder-icon.svg'
 import GoogleDriveSvg from '@/assets/google-drive.svg'
 import NoFilesSvg from '@/assets/no-file.svg'
+import HomeSvgIconSvg from '@/assets/HomeSvgIcon.svg'
+import UserSetting from '@/assets/UserSetting.svg'
 import Sites from '@/assets/sites.svg'
 import { SvgIconWrapper } from './svg-icon-wrapper'
 import ModelHomesMenuIcon from '@/assets/ModelHomes/ModelHomesMenuIcon.svg'
@@ -121,4 +124,15 @@ export const NoFilesIcon: React.ElementType = (props: any) => (
 )
 export const SitesIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={Sites} {...props} />
+)
+export const CommunityIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={CommunityIconSvg} {...props} />
+)
+
+export const HomeSvgIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={HomeSvgIconSvg} {...props} />
+)
+
+export const UserSettingIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={UserSetting} {...props} />
 )
