@@ -15,36 +15,32 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const propertyData = [
     {
-        price: "$1,00,000",
-        title: "House A",
-        image: "https://via.placeholder.com/64x48.png?text=House+A"
+        price: "$350,000",
+        title: "Sunset Villa",
+        image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D"
     },
     {
-        price: "$2,20,000",
-        title: "House H",
-        image: "https://via.placeholder.com/64x48.png?text=House+H"
+        price: "$420,000",
+        title: "Maplewood Cottage",
+        image: "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aG91c2V8ZW58MHx8MHx8fDA%3D"
     },
     {
-        price: "$1,25,000",
-        title: "House B",
-        image: "https://via.placeholder.com/64x48.png?text=House+B"
+        price: "$275,000",
+        title: "Oakridge Apartment",
+        image: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGhvdXNlfGVufDB8fDB8fHww"
     },
     {
-        price: "$1,00,000",
-        title: "House A",
-        image: "https://via.placeholder.com/64x48.png?text=House+A"
+        price: "$600,000",
+        title: "Hilltop Mansion",
+        image: "https://plus.unsplash.com/premium_photo-1661915661139-5b6a4e4a6fcc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aG91c2V8ZW58MHx8MHx8fDA%3D"
     },
     {
-        price: "$2,20,000",
-        title: "House H",
-        image: "https://via.placeholder.com/64x48.png?text=House+H"
-    },
-    {
-        price: "$1,25,000",
-        title: "House B",
-        image: "https://via.placeholder.com/64x48.png?text=House+B"
-    },
+        price: "$310,000",
+        title: "Gardenview Townhouse",
+        image: "https://plus.unsplash.com/premium_photo-1661883964999-c1bcb57a7357?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fGhvdXNlfGVufDB8fDB8fHww"
+    }
 ]
+
 const groupByDate = (activities: any) => {
     return activities.reduce((acc: any, activity: any) => {
         const date = activity.date_time; // keep as-is for grouping
@@ -354,7 +350,7 @@ function PropertyHistory() {
                     {propertyData.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-4">
                             <img
-                                src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D"
+                                src={item.image}
                                 alt={item.title}
                                 className="w-24 h-16 rounded-md object-cover"
                             />

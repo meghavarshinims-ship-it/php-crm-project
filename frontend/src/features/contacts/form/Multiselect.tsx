@@ -6,11 +6,13 @@ import {
   FormControl,
 } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, Plus } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
 import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+// import TagsDialog from "../components/ContactTable/dialogs/TagsDialog"
 
 interface SelectOption {
   label: string
@@ -25,6 +27,7 @@ interface MultiSelectFieldProps {
   form: UseFormReturn<Contact>
   openDropdown: keyof Contact | null
   setOpenDropdown: (name: keyof Contact | null) => void
+  addNewTag?: boolean
 }
 
 export const MultiSelectField = ({
@@ -35,6 +38,7 @@ export const MultiSelectField = ({
   form,
   openDropdown,
   setOpenDropdown,
+  addNewTag
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -104,9 +108,8 @@ export const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${
-                    error ? "border-destructive focus:border-destructive" : "border-input"
-                  }`}
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
+                    }`}
                 >
                   <span
                     className={
@@ -126,35 +129,54 @@ export const MultiSelectField = ({
                 </button>
 
                 {isOpen && (
-                  <div
-                    ref={dropdownRef}
-                    className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto"
-                  >
-                    {options.length === 0 ? (
-                      <div className="px-4 py-2 text-muted-foreground text-sm">
-                        No data found
-                      </div>
-                    ) : (
-                      options.map((option) => (
-                        <div
-                          key={option.value}
-                          className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
-                        >
-                          <Checkbox
-                            checked={selectedValues.includes(option.value)}
-                            className="mr-2 text-sm data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                            onCheckedChange={() => toggleOption(option.value)}
-                          />
-                          <span className="text-sm">{option.label}</span>
+                  <>
+                    <div
+                      ref={dropdownRef}
+                      className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto"
+                    >
+                      {options.length === 0 ? (
+                        <div className="px-4 py-2 text-muted-foreground text-sm">
+                          No data found
                         </div>
-                      ))
-                    )}
-                  </div>
+                      ) : (
+                        options.map((option) => (
+                          <div
+                            key={option.value}
+                            className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
+                          >
+                            <Checkbox
+                              checked={selectedValues.includes(option.value)}
+                              className="mr-2 text-sm data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                              onCheckedChange={() => toggleOption(option.value)}
+                            />
+                            <span className="text-sm">{option.label}</span>
+                          </div>
+                        ))
+                      )}
+                      {addNewTag && <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        className="mt-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white w-full flex items-center justify-center"
+                        onClick={() => setOpenDropdown(name)}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add new tag
+                      </Button>}
+                    </div>
+                  </>
                 )}
               </div>
             </FormControl>
-
             <CustomFormMessage error={error as FieldError} />
+            {/* <TagsDialog
+              open={true}
+              setOpen={() => { }}
+              mode="add"
+              tagsData={options}
+              id={id}
+              name={name}
+            /> */}
           </FormItem>
         )
       }}

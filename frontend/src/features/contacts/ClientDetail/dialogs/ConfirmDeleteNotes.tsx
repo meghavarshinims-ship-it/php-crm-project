@@ -30,7 +30,7 @@ const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId }: Props) => {
         try {
             await deleteNote(deleteNotesId as number)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            toast.success('Notes deleted successfully', {
+            toast.success('Note deleted successfully', {
                 duration: 3000
             })
         } catch (error) {

@@ -637,6 +637,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+        Route::delete("grammar-provider", [GrammarController::class, 'deleteProvider']);
 
         // Twilio master setup endpoints
         //----------------------------------

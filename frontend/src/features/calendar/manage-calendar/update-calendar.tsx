@@ -40,7 +40,7 @@ const calendarSchema = z.object({
 type CalendarForm = z.infer<typeof calendarSchema>
 
 export default function UpdateCalendar() {
-  const { id } = useParams({
+  const { id, identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/$id/',
   })
 
@@ -128,7 +128,7 @@ export default function UpdateCalendar() {
         description: data.description,
         team_member_id: parseInt(data.teamMember, 10),
         meeting_colour: data.meeting_colour,
-        custom_url: data.calendarName.toLowerCase().replace(/\s+/g, '-'),
+        custom_url: `/${identifier}/widget/booking/${data.calendarName.replace(/\s+/g, '-').toLowerCase()}`,
       },
     })
       .then(() => {
@@ -312,7 +312,7 @@ export default function UpdateCalendar() {
                           <FormControl>
                             <div className='flex'>
                               <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
-                                /widget/booking/
+                                /{identifier}/widget/booking/
                               </div>
                               <Input
                                 {...field}

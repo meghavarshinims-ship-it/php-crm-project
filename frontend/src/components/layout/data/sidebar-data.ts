@@ -1,14 +1,14 @@
-import { CalendarIcon, Command } from 'lucide-react'
+import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
-  AddEmployeeIcon,
-  // CalendarIcon,
+  // AddEmployeeIcon,
+  CalendarIcon,
   DashboardIcon,
   // DocumentIcon,
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
-  ManageHomeDesignIcon,
+  // ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -20,6 +20,10 @@ import {
   // SiteIcon,
   MediaStorageIcon,
   SitesIcon,
+  CommunityIcon,
+  HomeSvgIcon,
+  UserSettingIcon,
+  // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 
@@ -40,27 +44,12 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: 'General',
+        title: '',
         items: [
           {
             title: 'Dashboard',
             url: `/${identifier}/`,
             icon: DashboardIcon,
-          },
-          // {
-          //   title: "Document",
-          //   url: `/${identifier}/coming-soon?page=document`,
-          //   icon: DocumentIcon,
-          // },
-          {
-            title: 'Calendar',
-            url: `/${identifier}/calendar-view`,
-            icon: CalendarIcon,
-          },
-          {
-            title: 'Media Storage',
-            url: `/${identifier}/media-storage`,
-            icon: MediaStorageIcon,
           },
           {
             title: 'Contact',
@@ -68,14 +57,34 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: ContactIcon,
           },
           {
+            title: 'Opportunity',
+            url: `/${identifier}/opportunities`,
+            icon: OpportunityIcon,
+          },
+          {
+            title: 'Calendar',
+            url: `/${identifier}/calendar-view`,
+            icon: CalendarIcon,
+          },
+          // {
+          //   title: "Document",
+          //   url: `/${identifier}/coming-soon?page=document`,
+          //   icon: DocumentIcon,
+          // },
+          {
+            title: 'Media Storage',
+            url: `/${identifier}/media-storage`,
+            icon: MediaStorageIcon,
+          },
+          {
             title: 'Employee',
             url: `/${identifier}/employees`,
-            icon: ManageEmployeeIcon,
+            icon: UserSettingIcon,
           },
           {
             title: 'Community',
             url: `/${identifier}/Community-Creations`,
-            icon: ManageEmployeeIcon,
+            icon: CommunityIcon,
           },
           {
             title: 'Home Designs',
@@ -108,11 +117,6 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
           //   icon: ContactDetailsIcon,
           // },
-          {
-            title: 'Opportunity',
-            url: `/${identifier}/opportunities`,
-            icon: OpportunityIcon,
-          },
           // {
           //   title: "Sub Division",
           //   url: `/${identifier}/coming-soon?page=manage_sub_division`,
@@ -126,7 +130,12 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Model Homes',
             url: `/${identifier}/model-homes`,
-            icon: ManageHomeDesignIcon,
+            icon: HomeSvgIcon,
+          },
+          {
+            title: 'User Roles',
+            url: `/${identifier}/User-Role`,
+            icon: UserSettingIcon,
           },
           // {
           //   title: "Reports",
@@ -158,19 +167,19 @@ export function getSidebarData(identifier: any): SidebarData {
                     {
                       title: 'Business Profile',
                       url: `/${identifier}/business-profile`,
-                      icon: AddEmployeeIcon,
+                      icon: UserSettingIcon,
                     },
                   ]
                 : []),
               {
                 title: 'Software Integration',
                 url: `/${identifier}/software-integration`,
-                icon: AddEmployeeIcon,
+                icon: UserSettingIcon,
               },
               {
                 title: 'WhatsApp Business',
                 url: `/${identifier}/whatsapp-business`,
-                icon: AddEmployeeIcon,
+                icon: UserSettingIcon,
               },
               {
                 title: 'Calendar Master',
