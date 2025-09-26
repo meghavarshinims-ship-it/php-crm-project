@@ -33,7 +33,6 @@ import {
   getStories,
 } from "@/api/Dropdown";
 import { useEffect, useState } from 'react';
-import { useRouter } from '@tanstack/react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -120,7 +119,6 @@ function AddHomeDesignSkeleton() {
 }
 
 export default function ModelHomesForm() {
-  const router = useRouter();
 
   // State for loading, errors, dropdown data
   const [loading, setLoading] = useState(false);
@@ -221,7 +219,7 @@ export default function ModelHomesForm() {
 
     try {
       await createModelHome(values);
-        router.push("/model-homes");
+      
     } catch (error: any) {
       if (error.response && error.response.status === 422 && error.response.data) {
         const { errors } = error.response.data;
