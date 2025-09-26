@@ -87,7 +87,9 @@ interface ContactFormValues {
     dnd_mail: number,
     dnd_sms: number,
     dnd_whatsapp: number,
-    dnd_all: number
+    dnd_all: number,
+    is_business_email_verified: number,
+    is_email_verified: number
 }
 
 interface SelectOption {
@@ -858,7 +860,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
     const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
     const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
-    const [genderOptions, setGenderOptions] = useState<SelectOption[]>([]);
+    const [genderOptions, setGenderOptions] = useState<SelectOption[]>([
+        { value: 'MALE', label: 'Male' },
+        { value: 'FEMALE', label: 'Female' },
+        { value: 'OTHER', label: 'Other' }
+    ]);
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
@@ -886,6 +892,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             dnd_all: 0,
             phone_number_country_code: '',
             home_phone_number_country_code: '',
+            is_business_email_verified: 0,
+            is_email_verified: 0
         }
     });
 
@@ -1028,9 +1036,23 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 }
 
                 if (contact.gender) {
-                    setGenderOptions([{ value: contact.gender, label: contact.gender }]);
-                    form.setValue('gender', contact.gender);
+                    const genderValue = contact.gender.toUpperCase(); // Ensure value matches option format
+
+                    const options = [
+                        { value: 'MALE', label: 'Male' },
+                        { value: 'FEMALE', label: 'Female' },
+                        { value: 'OTHER', label: 'Other' }
+                    ];
+
+                    setGenderOptions(options);
+
+                    const matchedOption = options.find(option => option.value === genderValue);
+
+                    if (matchedOption) {
+                        form.setValue('gender', matchedOption.value); // Set the actual value
+                    }
                 }
+
 
                 if (contact.priceRange) {
                     // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
@@ -1055,13 +1077,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('first_name', contact.first_name || '');
                 form.setValue('last_name', contact.last_name || '');
                 // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
+                form.setValue('office_no', formatPhoneNumber(contact.office_no || '') || '');
                 form.setValue('home_phone_no', contact.home_phone_no || '');
                 form.setValue('status', contact.status || '');
-                if (contact.email) {
+                if (contact.is_email_verified === 1 || verifiedPersonalEmail) {
+                    form.setValue('is_email_verified', 1);
                     setVerifiedPersonalEmail(true);
                 }
-                if (contact.business_email) {
+                if (contact.is_business_email_verified === 1 || verifiedWorkEmail) {
+                    form.setValue('is_business_email_verified', 1);
                     setVerifiedWorkEmail(true);
                 }
 
@@ -1108,29 +1132,68 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     };
 
     // Handle form submission
+    // const onSubmit = async (data: ContactFormValues) => {
+    //     setIsSubmitting(true);
+
+    //     try {
+    //         const payload = {
+    //             ...data,
+    //             phone_no: data.phone_no,
+    //             phone_number_country_code: data.phone_number_country_code,
+    //             home_phone_no: data.home_phone_no,
+    //             home_phone_number_country_code: data.home_phone_number_country_code,
+    //         };
+
+    //         await updateContactsBId(payload, contactId);
+
+    //         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+
+    //         toast.success("Client details updated successfully", { duration: 3000 });
+    //     } catch (error) {
+    //         toast.error("Failed to update client details: " + (error as any).message, { duration: 3000 });
+    //     } finally {
+    //         setIsSubmitting(false);
+    //     }
+    // };
     const onSubmit = async (data: ContactFormValues) => {
         setIsSubmitting(true);
 
         try {
+            // Construct initial payload
             const payload = {
                 ...data,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
                 home_phone_number_country_code: data.home_phone_number_country_code,
+                is_email_verified: verifiedPersonalEmail ? 1 : 0,
+                is_business_email_verified: verifiedWorkEmail ? 1 : 0,
             };
 
-            await updateContactsBId(payload, contactId);
+            // Remove keys with empty values ("" | null | undefined)
+            const cleanedPayload = Object.fromEntries(
+                Object.entries(payload).filter(
+                    ([_, value]) =>
+                        value !== "" &&
+                        value !== null &&
+                        value !== undefined
+                )
+            );
+
+            await updateContactsBId(cleanedPayload, contactId);
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
             toast.success("Client details updated successfully", { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update client details: " + (error as any).message, { duration: 3000 });
+            toast.error("Failed to update client details: " + (error as any).message, {
+                duration: 3000,
+            });
         } finally {
             setIsSubmitting(false);
         }
     };
+
 
     const areaOptions: SelectOption[] = [
         { value: "downtown", label: "Downtown" },
@@ -1227,7 +1290,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         return (
             <TooltipProvider>
-                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:flex-col lg:items-center">
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
                     {[Mail, Phone, MessageSquareMore, Folder, Tag, MessageCircle].map((Icon, i) => {
                         const iconMap: Record<any, any> = {
                             MessageSquareMore: MessageSquareMoreIcon,
@@ -1476,21 +1539,26 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <div className='relative'>
                                 <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
                                 {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
-                                {verifiedPersonalEmail ? (
+                                {verifiedPersonalEmail || form.getValues("is_email_verified") ? (
                                     <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
-                                ) : verifyingPersonalEmail ? (
+                                ) : verifyingPersonalEmail || form.getValues("is_email_verified") ? (
                                     <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
                                     <span
                                         className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
-                                            await handleVerifyEmail(
-                                                form.getValues("email"),
-                                                setVerifiedPersonalEmail,
-                                                setVerifyingPersonalEmailError
-                                            );
-                                            setVerifyingPersonalEmail(false); // stop spinner
+                                            try {
+                                                await handleVerifyEmail(
+                                                    form.getValues("email"),
+                                                    setVerifiedPersonalEmail,
+                                                    setVerifyingPersonalEmailError
+                                                );
+                                            } catch (error) {
+                                                console.log(error)
+                                            } finally {
+                                                setVerifyingPersonalEmail(false); // stop spinner
+                                            }
                                         }}
                                     >
                                         Verify
@@ -1500,9 +1568,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <div className='relative'>
                                 <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
                                 {
-                                    verifiedWorkEmail ? (
+                                    verifiedWorkEmail || form.getValues("is_business_email_verified") ? (
                                         <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
-                                    ) : verifyingEmail ? (
+                                    ) : verifyingEmail || form.getValues("is_business_email_verified") ? (
                                         <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
                                         <span
