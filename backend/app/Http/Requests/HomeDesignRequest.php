@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Tenant\HomeDesign;
+use Illuminate\Support\Facades\DB;
 
 class HomeDesignRequest extends FormRequest
 {
@@ -14,8 +16,18 @@ class HomeDesignRequest extends FormRequest
 
     public function rules(): array
     {
+        // For API resource routes, use the homeDesign parameter from model binding
+        $id = $this->route('home_design')?->id ?? $this->route('id');
+
         $rules = [
-            "name" => ["required", Rule::unique("tenant.home_designs", "name")->whereNull("deleted_at")],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('tenant.home_designs', 'name')
+                    ->whereNull('deleted_at')
+                    ->ignore($id),
+            ],
             "design_code" => ["nullable", "string", "max:255"],
             "product_type" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],
             "status_id" => ["nullable", Rule::exists("tenant.statuses", "id")],
@@ -29,52 +41,71 @@ class HomeDesignRequest extends FormRequest
             "plan_description" => ["nullable", "string"],
             "virtual_walkthrough" => ["nullable", "url", "max:255"],
             "video_url" => ["nullable", "url", "max:255"],
-            "communities_available_in" => ["nullable", "array"],
-
-            'communities' => ['nullable', 'array'],
-            'communities.*' => ['nullable', Rule::exists("tenant.communities", "id")],
+            "communities" => ["nullable", "array"],
+            "communities.*" => ["nullable", Rule::exists("tenant.communities", "id")],
+            "brochure" => ["nullable", "file", "max:2048"], // Allow for both create and update
         ];
-
-        if ($this->isMethod('POST')) {
-            $rules['brochure'] = ['nullable', 'file', 'max:2048'];
-        }
-
-        if ($this->isMethod('PUT')) {
-            $rules['name'] = [
-                'required',
-                Rule::unique('tenant.home_designs', "name")
-                    ->whereNull("deleted_at")
-                    ->ignore($this->route('home_design')->id),
-            ];
-        }
 
         return $rules;
     }
 
-    // ADD THIS METHOD TO FIX THE ARRAY ISSUE
     protected function prepareForValidation()
     {
-        // Handle communities array when sent as JSON string
-        if ($this->has('communities') && is_string($this->communities)) {
-            $communities = json_decode($this->communities, true);
-            $this->merge([
-                'communities' => is_array($communities) ? $communities : []
-            ]);
+        // Handle communities as JSON string or array
+        if ($this->has('communities')) {
+            if (is_string($this->communities)) {
+                $communities = json_decode($this->communities, true);
+                $this->merge([
+                    'communities' => is_array($communities) ? $communities : []
+                ]);
+            }
+        } else {
+            $this->merge(['communities' => []]);
         }
 
-        // Ensure communities is always an array
-        if (!$this->has('communities') || !is_array($this->communities)) {
-            $this->merge(['communities' => []]);
+        // Auto-generate design code only for POST requests (new records)
+        if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
+            $generatedCode = $this->generateDesignCode();
+            $this->merge(['design_code' => $generatedCode]);
         }
     }
 
+    /**
+     * Generate unique design code in format: GAS250023
+     */
+    private function generateDesignCode(): string
+    {
+        $name = trim($this->name);
+        $firstTwo = strtoupper(substr($name, 0, 2));
+        $lastLetter = strtoupper(substr($name, -1));
+        $namePart = $firstTwo . $lastLetter;
+        $yearPart = date('y');
+        $nextId = $this->getNextAutoIncrementId();
+        $idPart = str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+        return "{$namePart}{$yearPart}{$idPart}";
+    }
+
+    /**
+     * Get next auto-increment ID from database
+     */
+    private function getNextAutoIncrementId(): int
+    {
+        $statement = DB::select("SHOW TABLE STATUS LIKE 'tenant.home_designs'");
+        if (!empty($statement)) {
+            return $statement[0]->Auto_increment;
+        }
+        $maxId = HomeDesign::max('id');
+        return $maxId ? $maxId + 1 : 1;
+    }
+
+    /**
+     * Prepare payload without file & communities
+     */
     public function getHomeDesignPayload()
     {
         return collect($this->validated())
-            ->except([
-                "brochure",
-                "communities",
-            ])
+            ->except(['brochure', 'communities'])
             ->toArray();
     }
 }
