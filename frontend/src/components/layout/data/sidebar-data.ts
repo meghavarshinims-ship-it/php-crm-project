@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
-  // ManageHomeDesignIcon,
+  ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,

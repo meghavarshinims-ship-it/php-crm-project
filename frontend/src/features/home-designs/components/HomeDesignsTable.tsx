@@ -64,8 +64,10 @@ export function HomeDesignsTable({
 
   const isInitialMount = useRef(true)
   const fetchTimeout = useRef<NodeJS.Timeout | null>(null)
+  const previousFilters = useRef<Filters>(filters)
 
-  const fetchHomeDesigns = async (params: Filters) => {
+  // Memoized fetch function to prevent recreation on every render
+  const fetchHomeDesigns = useCallback(async (params: Filters) => {
     try {
       setIsLoading(true)
       const apiParams = {
@@ -102,34 +104,86 @@ export function HomeDesignsTable({
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [])
 
+  // Single useEffect to handle all data fetching
   useEffect(() => {
     if (onRefresh) {
       onRefresh(() => fetchHomeDesigns(filters))
     }
-  }, [onRefresh, filters])
+  }, [onRefresh, fetchHomeDesigns, filters])
 
+  // Main data fetching effect
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false
-      fetchHomeDesigns(filters)
+    // Check if filters actually changed to prevent unnecessary calls
+    const filtersChanged =
+      previousFilters.current.search !== filters.search ||
+      previousFilters.current.community !== filters.community ||
+      previousFilters.current.story !== filters.story ||
+      previousFilters.current.status !== filters.status ||
+      previousFilters.current.page !== filters.page
+
+    if (!filtersChanged && !isInitialMount.current) {
       return
     }
 
-    if (fetchTimeout.current) clearTimeout(fetchTimeout.current)
-    fetchTimeout.current = setTimeout(() => {
+    // Skip initial mount if data is provided via props
+    if (isInitialMount.current && data && data.length > 0) {
+      isInitialMount.current = false
+      previousFilters.current = filters
+      return
+    }
+
+    if (isInitialMount.current) {
+      isInitialMount.current = false
       fetchHomeDesigns(filters)
-    }, 500)
+      previousFilters.current = filters
+      return
+    }
+
+    // Clear any existing timeout
+    if (fetchTimeout.current) {
+      clearTimeout(fetchTimeout.current)
+    }
+
+    // For page changes, fetch immediately
+    if (filters.page !== previousFilters.current.page) {
+      fetchHomeDesigns(filters)
+      previousFilters.current = filters
+    } else {
+      // For other filter changes, use debounce
+      fetchTimeout.current = setTimeout(() => {
+        fetchHomeDesigns(filters)
+        previousFilters.current = filters
+      }, 500)
+    }
 
     return () => {
-      if (fetchTimeout.current) clearTimeout(fetchTimeout.current)
+      if (fetchTimeout.current) {
+        clearTimeout(fetchTimeout.current)
+      }
     }
-  }, [filters])
+  }, [filters, fetchHomeDesigns, data])
 
-  const handlePageChange = (page: number) => {
+  const handlePageChange = useCallback((page: number) => {
     setFilters((prev) => ({ ...prev, page }))
-  }
+  }, [])
+
+  const handleFiltersChange = useCallback((newFilters: Partial<Filters>) => {
+    // Reset to page 1 when other filters change
+    const shouldResetPage =
+      newFilters.page === undefined &&
+      (newFilters.search !== undefined ||
+        newFilters.community !== undefined ||
+        newFilters.story !== undefined ||
+        newFilters.status !== undefined)
+
+    setFilters((prev) => ({
+      ...prev,
+      ...newFilters,
+      page: shouldResetPage ? 1 : newFilters.page || prev.page,
+    }))
+  }, [])
 
   const table = useReactTable({
     data: homeDesigns,
@@ -143,26 +197,6 @@ export function HomeDesignsTable({
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
-  // ✅ Memoized fetchData and setData to prevent infinite API calls
-  const fetchPageData = useCallback(async (page: number) => {
-    try {
-      setIsLoading(true)
-      const res = await getHomeDesignList({ page })
-      return res.data.map((design: any) => ({
-        ...design,
-        community: design.communities?.[0]?.name ?? 'N/A',
-        story: design.homeDesignStory?.title ?? 'N/A',
-        status: design.status_id === 1 ? 'Active' : 'Inactive',
-      }))
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
-
-  const setPageData = useCallback((data: HomeDesign[]) => {
-    setHomeDesigns(data)
-  }, [])
-
   return (
     <div className='relative w-full'>
       {isLoading && <FullPageSkeleton />}
@@ -172,25 +206,7 @@ export function HomeDesignsTable({
           <div className={isLoading ? 'pointer-events-none opacity-50' : ''}>
             <TableToolbar
               currentFilters={filters}
-              onFiltersChange={(newFilters) => {
-                // Reset to page 1 when filters change (except page filter)
-                const merged = {
-                  ...filters,
-                  ...newFilters,
-                  page: newFilters.page !== undefined ? newFilters.page : 1, // Reset to page 1 if other filters change
-                }
-
-                // Only update if filters actually changed
-                if (
-                  merged.search !== filters.search ||
-                  merged.community !== filters.community ||
-                  merged.story !== filters.story ||
-                  merged.status !== filters.status ||
-                  merged.page !== filters.page
-                ) {
-                  setFilters(merged)
-                }
-              }}
+              onFiltersChange={handleFiltersChange}
               onExportClick={() => console.log('Export clicked')}
             />
           </div>
@@ -211,8 +227,6 @@ export function HomeDesignsTable({
         <DataTableNewPagination
           table={table}
           moduleName='homedesigns'
-          fetchData={fetchPageData}
-          setData={setPageData}
           externalMetaData={metaData}
           currentPage={filters.page}
           onPageChange={handlePageChange}

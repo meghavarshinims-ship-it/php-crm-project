@@ -494,7 +494,7 @@ export default function HomeDesignsForm({
       toast.success(
         `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`
       )
-      /*  setTimeout(() => resetForm(), 1500) */
+      setTimeout(() => resetForm(), 1500)
     } catch (err: any) {
       let msg = `Failed to ${isEditMode ? 'update' : 'create'} Home Design`
       if (err.response?.data?.message) msg = err.response.data.message
