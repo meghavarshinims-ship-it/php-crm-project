@@ -53,8 +53,8 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
               {/* <p className="text-center text-muted-foreground">
                 No match found.
               </p> */}
-              <p className="text-center text-muted-foreground">Click below to add new</p>
-              <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}+</Button>
+              <p className="text-center text-muted-foreground">Add new tag</p>
+              <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button>
             </CommandEmpty>
             {tagsData.map((opt: {id: number, name: string}) => (
               <CommandItem

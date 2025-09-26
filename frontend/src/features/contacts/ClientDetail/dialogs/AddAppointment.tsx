@@ -142,7 +142,7 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
                             </Popover>
                         </div>
                         <div className="flex flex-col gap-2 relative">
-                            <Label htmlFor="time-picker">Time</Label>
+                            <Label htmlFor="time-picker">Time (24-hour format)</Label>
                             <Input
                                 type="time"
                                 id="time-picker"

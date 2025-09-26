@@ -16,6 +16,12 @@ import { cn } from '@/lib/utils';
 import { useContactStore } from '@/stores/contactStore';
 import { format } from 'date-fns';
 import { Mail, Phone, Folder, Tag, ChevronDown, Pencil, MessageSquareMore, CircleCheckBig, MessageCircle, Loader2 } from 'lucide-react';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import React, { useEffect, useState } from 'react';
 import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import PhoneInput from "react-phone-input-2";
@@ -23,6 +29,8 @@ import 'react-phone-input-2/lib/style.css';
 import { toast } from 'sonner';
 import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 import { Skeleton } from '@/components/ui/skeleton';
+// import TagsDialog from '../components/ContactTable/dialogs/TagsDialog';
+// import { UpdateTagsDialog } from './dialogs/UpdateTagsDialog';
 
 interface ContactFormValues {
     username: string;
@@ -618,7 +626,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                                 <Checkbox
                                                     checked={selectedValues.includes(option.value)}
                                                     onCheckedChange={() => toggleValue(option.value)}
-                                                    className="border border-gray-300 bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                                                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                                                 />
                                                 <span>{option.label}</span>
                                             </label>
@@ -1148,63 +1156,142 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
     }
 
-    const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
+    // const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
+    //     return (
+    //         <>
+    //             {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
+    //                 const iconMap: Record<any, any> = {
+    //                     MessageSquareMore: MessageSquareMoreIcon,
+    //                     Folder: FolderIcon,
+    //                     Tag: TagIcon,
+    //                     MessageCircle: "/images/clientdetail/whatsapp.svg"
+    //                 }
+
+    //                 const isCustomImg =
+    //                     Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
+
+    //                 return (
+    //                     <div key={i} className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+    //                         onClick={() => {
+    //                             switch (Icon) {
+    //                                 case MessageSquareMore:
+    //                                     setActiveTab("chat")
+    //                                     break
+    //                                 case Folder:
+    //                                     setActiveTab("document")
+    //                                     break
+    //                                 case Tag:
+    //                                     setOpenShowAllTags(true)
+    //                                     break
+    //                                 case MessageCircle:
+    //                                     setActiveTab("chat")
+    //                                     break
+    //                                 case Mail:
+    //                                     setActiveTab("email")
+    //                                     break
+    //                                 case Phone:
+    //                                     setActiveTab("call")
+    //                                     break
+    //                             }
+    //                         }}
+    //                     >
+    //                         {isCustomImg ? (
+    //                             <img
+    //                                 src={iconMap[Icon.displayName || Icon.name]}
+    //                                 // alt={Icon.name.toLowerCase()}
+    //                                 className="w-4 h-4 cursor-pointer"
+    //                             />
+    //                         ) : (
+    //                             <Icon
+    //                                 className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
+    //                             />
+    //                         )}
+    //                     </div>
+    //                 )
+    //             })}
+    //         </>
+    //     );
+    // };
+    const IconsRow: React.FC<IconsRowProps> = ({
+        setActiveTab,
+        setOpenShowAllTags,
+    }) => {
+        const iconLabels: Record<string, string> = {
+            Mail: "Email",
+            Phone: "Call",
+            MessageSquareMore: "Chat",
+            Folder: "Documents",
+            Tag: "Tags",
+            MessageCircle: "WhatsApp",
+        }
+
         return (
-            <>
-                {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
-                    const iconMap: Record<any, any> = {
-                        MessageSquareMore: MessageSquareMoreIcon,
-                        Folder: FolderIcon,
-                        Tag: TagIcon,
-                        MessageCircle: "/images/clientdetail/whatsapp.svg"
-                    }
+            <TooltipProvider>
+                <div className="flex gap-2 justify-evenly w-[85%]">
+                    {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
+                        const iconMap: Record<any, any> = {
+                            MessageSquareMore: MessageSquareMoreIcon,
+                            Folder: FolderIcon,
+                            Tag: TagIcon,
+                            MessageCircle: "/images/clientdetail/whatsapp.svg",
+                        }
 
-                    const isCustomImg =
-                        Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
+                        const isCustomImg =
+                            Icon === MessageSquareMore ||
+                            Icon === Folder ||
+                            Icon === Tag ||
+                            Icon === MessageCircle
 
-                    return (
-                        <div key={i} className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
-                            onClick={() => {
-                                switch (Icon) {
-                                    case MessageSquareMore:
-                                        setActiveTab("chat")
-                                        break
-                                    case Folder:
-                                        setActiveTab("document")
-                                        break
-                                    case Tag:
-                                        setOpenShowAllTags(true)
-                                        break
-                                    case MessageCircle:
-                                        setActiveTab("chat")
-                                        break
-                                    case Mail:
-                                        setActiveTab("email")
-                                        break
-                                    case Phone:
-                                        setActiveTab("call")
-                                        break
-                                }
-                            }}
-                        >
-                            {isCustomImg ? (
-                                <img
-                                    src={iconMap[Icon.displayName || Icon.name]}
-                                    // alt={Icon.name.toLowerCase()}
-                                    className="w-4 h-4 cursor-pointer"
-                                />
-                            ) : (
-                                <Icon
-                                    className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
-                                />
-                            )}
-                        </div>
-                    )
-                })}
-            </>
-        );
-    };
+                        const label = iconLabels[Icon.displayName || Icon.name] || "Action"
 
+                        return (
+                            <Tooltip key={i}>
+                                <TooltipTrigger asChild>
+                                    <div
+                                        className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+                                        onClick={() => {
+                                            switch (Icon) {
+                                                case MessageSquareMore:
+                                                    setActiveTab("chat")
+                                                    break
+                                                case Folder:
+                                                    setActiveTab("document")
+                                                    break
+                                                case Tag:
+                                                    setOpenShowAllTags(true)
+                                                    break
+                                                case MessageCircle:
+                                                    setActiveTab("chat")
+                                                    break
+                                                case Mail:
+                                                    setActiveTab("email")
+                                                    break
+                                                case Phone:
+                                                    setActiveTab("call")
+                                                    break
+                                            }
+                                        }}
+                                    >
+                                        {isCustomImg ? (
+                                            <img
+                                                src={iconMap[Icon.displayName || Icon.name]}
+                                                className="w-4 h-4 cursor-pointer"
+                                            />
+                                        ) : (
+                                            <Icon className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]" />
+                                        )}
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    <p>{label}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        )
+                    })}
+                </div>
+            </TooltipProvider>
+        )
+    }
     const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1307,15 +1394,36 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     </div>
                 ))} */}
                 <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
-                <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
+                {/* <div className='bg-[#F9F9FF] p-3 rounded-md' onClick={() => setActiveTab("chat")}>
                     <img src="/images/clientdetail/whatsapp.svg" alt="whatsapp" className="w-4 h-4 cursor-pointer" />
-                </div>
+                </div> */}
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <div
+                                className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
+                                onClick={() => setActiveTab("chat")}
+                            >
+                                <img
+                                    src="/images/clientdetail/whatsapp.svg"
+                                    alt="whatsapp"
+                                    className="w-4 h-4"
+                                />
+                            </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">
+                            <p>WhatsApp</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                 <ShowAllTagsDialog
                     open={openShowAllTags}
                     setOpen={setOpenShowAllTags}
                     tagsData={contactTags}
                 />
-
+                {/* <TagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="add" tagsData={contactTags} /> */}
+                
+                 {/* <UpdateTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} mode="edit" tagsData={contactTags} /> */}
             </div>
 
             {/* <Separator /> */}
@@ -1621,7 +1729,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? 'Updating...' : 'Update Client Details'}
+                            {isSubmitting ? 'Updating...' : 'Update Contact Details'}
                         </Button>
                     </div>
                 </Form>

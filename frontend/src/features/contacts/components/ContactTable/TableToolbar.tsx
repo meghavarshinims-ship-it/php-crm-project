@@ -192,9 +192,8 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                     <Button
                         variant="ghost"
-                        className={`${!clearAllFilters ? 'hidden': 'text-sm text-black flex items-center gap-0'}`}
+                        className={`text-sm text-black flex items-center gap-0`}
                         onClick={() => { setClearAllFilters(true) }}
-                        disabled={!clearAllFilters}
                     >
                         <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
                         Clear Filter

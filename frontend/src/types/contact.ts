@@ -5,7 +5,7 @@ export interface Contact {
   email: string
   nickName: string
   gender: string
-  cellPhone: string
+  personalNumber: string
   homePhone: string
   password: string
   address: string
