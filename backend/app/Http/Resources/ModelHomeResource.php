@@ -50,9 +50,29 @@ class ModelHomeResource extends JsonResource
             "interior"           => $this->getImage("interior"),
 
             "city_id"            => $this->city_id,
-            "state_id"           => $this->state_id,
-            "country_id"         => $this->country_id,
-            "zip_code"           => $this->zip_code,
+            "state_id"            => $this->state_id,
+            "country_id"            => $this->country_id,
+            "zip_code"            => $this->zip_code,
+
+            "city" => new CityResource(
+                $this->city
+            ),
+            "country" => new CountryResource(
+                $this->country
+            ),
+            "state" => new StateResource(
+                $this->state
+            ),
+            "homeDesign" => new HomeDesignResource(
+                $this->homeDesign
+            ),
+            "community" => new CommunityResource(
+                $this->community
+            ),
+            "region" => new RegionResource(
+                $this->region
+            ),
+
         ];
     }
 }

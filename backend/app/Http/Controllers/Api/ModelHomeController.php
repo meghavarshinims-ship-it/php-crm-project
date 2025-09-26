@@ -21,8 +21,7 @@ class ModelHomeController extends Controller
         $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
 
         // $modelHomes = ModelHome::query()->filter($filters)->paginate($limit);
-        $modelHomes = ModelHome::applyFilters($request->all())
-            ->paginateData($limit);
+        $modelHomes = ModelHome::applyFilters($request->all())->paginateData($limit);
 
         $modelHomes = ModelHomeResource::collection($modelHomes);
 

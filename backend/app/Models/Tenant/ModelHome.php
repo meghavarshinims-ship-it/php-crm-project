@@ -11,6 +11,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use App\Builders\ModelHomeBuilder;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\Tenant\HomeDesign;
+use App\Models\Tenant\Community;
+use App\Models\Tenant\Region;
 
 class ModelHome extends Model implements HasMedia, AuditableContract
 {
@@ -107,5 +113,34 @@ class ModelHome extends Model implements HasMedia, AuditableContract
         $this->uploadFiles($request);
         return $this;
         
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+    
+    public function homeDesign()
+    {
+        return $this->belongsTo(HomeDesign::class, 'design_id');
+    }
+    public function community()
+    {
+        return $this->belongsTo(Community::class, 'community_id');
+    }
+
+    public function region()
+    {
+        return $this->belongsTo(Region::class, "region_id");
     }
 }
