@@ -10,7 +10,6 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
 // import { transformContactData } from './ContactTable/table'
-
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
     if (viewValue === "list") {
         // List View Skeleton
@@ -21,7 +20,6 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
                     <div className="h-6 w-32 bg-gray-200 rounded animate-pulse" />
                     <div className="h-6 w-20 bg-gray-200 rounded animate-pulse" />
                 </div>
-
                 {/* Table Rows */}
                 <div className="border rounded-lg divide-y">
                     {Array.from({ length: 5 }).map((_, i) => (
@@ -40,7 +38,6 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
             </div>
         );
     }
-
     return (
         <div className="flex gap-4 overflow-x-auto p-6">
             {Array.from({ length: 3 }).map((_, colIdx) => (
@@ -84,15 +81,18 @@ export default function OpportunitiesTable() {
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const [loading, setLoading] = useState(true);
-
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
     const fetchData = async () => {
         try {
             setLoading(true);
             const opps = await getOpportunity({});
             const pipes = await getPipelines({});
+            console.log("Fetched Opportunities:", opps);
+            console.log("Fetched Pipelines:", pipes);
+            
             setOpportunitiesData(opps);
             setPipelineData(pipes);
-
+            setSelectedPipeline(pipes?.[0]?.id?.toString() || "");
         } catch (err) {
             console.error(err);
         } finally {
@@ -102,11 +102,9 @@ export default function OpportunitiesTable() {
     useEffect(() => {
         fetchData();
     }, []);
-
     useMemo(() => {
         fetchData();
     }, [isAnyThingChangedInOpportunities]);
-
     return (
         <>
             <div className='flex justify-between items-end border-b border-gray-200 mb-4'>
@@ -129,8 +127,6 @@ export default function OpportunitiesTable() {
                     opportunitiesData={opportunitiesData}
                 />
             )}
-
-
         </>
     )
 }
