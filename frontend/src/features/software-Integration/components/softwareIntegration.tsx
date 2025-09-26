@@ -1,6 +1,7 @@
 import { FaWhatsapp } from "react-icons/fa"
 import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
+import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -16,6 +17,9 @@ import { getTwilioDetails } from "@/api/twilio"
 // import { getOpenAIDetails } from "@/api/openai"  
 import { ConnectOpenAI } from "../dialogs/ConnectOpenAI"
 import { getGrammarProvider } from "@/api/openai"
+
+import { ConnectGemini } from "../dialogs/ConnectGemini"
+import { getGeminiProvider } from "@/api/gemini"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -345,6 +349,85 @@ export function OpenAIConnect() {
                 expiryDate={""}
             />
             <ConnectOpenAI
+                configData={config}
+                open={open}
+                setOpen={handleConnect}
+                setViewOpen={setViewOpen}
+                openView={viewOpen}
+                setConnecting={setConnecting}
+                setDisconnecting={setDisconnecting}
+            />
+        </>
+    )
+}
+
+export function GeminiConnect() {
+    const [isConnected, setIsConnected] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+    const [config, setConfig] = useState<any>(null)
+    const [open, setOpen] = useState(false)
+    const [viewOpen, setViewOpen] = useState(false)
+
+    const handleConnect = (value: boolean) => {
+        setOpen(value)
+    }
+
+    const fetchGeminiDetails = async () => {
+        try {
+            const geminiDetails = await getGeminiProvider("Gemini")
+            if (geminiDetails !== null) {
+                setIsConnected(true)
+                const data = JSON.parse(geminiDetails.value)
+                setConfig(data)
+            } else {
+                setIsConnected(false)
+            }
+        } catch (error) {
+            console.error("Error fetching Gemini details:", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchGeminiDetails()
+    }, [])
+
+    useEffect(() => {
+        fetchGeminiDetails()
+    }, [isConnecting, isDisconnecting])
+
+    return (
+        <>
+            <IntegrationCard
+                name="Gemini"
+                icon={<img src={GeminiIcon} alt="Gemini" className="w-16 h-16" />}
+                description={
+                    <>
+                        Integrate Gemini to power <b>AI-driven workflows</b>, chatbots,
+                        and automation with intelligent APIs.
+                    </>
+                }
+                isConnected={isConnected}
+                isLoading={loading}
+                credentials={{
+                    account: "Gemini",
+                    quality: (
+                        <span className="text-xs px-2 py-1 rounded-full font-funnel text-green-600 bg-green-100">
+                            ACTIVE
+                        </span>
+                    ),
+                    status: "active",
+                }}
+                onConnect={() => handleConnect(true)}
+                onDisconnect={() => setViewOpen(true)}
+                isConnecting={isConnecting}
+                isDisconnecting={isDisconnecting}
+                expiryDate={""}
+            />
+            <ConnectGemini
                 configData={config}
                 open={open}
                 setOpen={handleConnect}

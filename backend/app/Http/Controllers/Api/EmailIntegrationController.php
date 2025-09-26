@@ -218,7 +218,7 @@ class EmailIntegrationController extends Controller
                 ]);
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . '/integrations?error=' . urlencode($error));
+                return redirect($frontendUrl . '/software-integration?error=' . urlencode($error));
             }
 
             if (!$state || !$code) {
@@ -352,7 +352,7 @@ class EmailIntegrationController extends Controller
 
             // Redirect to frontend with success
             $frontendUrl = config('app.frontend_url');
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
+            return redirect($frontendUrl . "/$tenantIdentifier/software-integration?gmail=connected&email=" . urlencode($userProfile['email']));
 
         } catch (\Exception $e) {
             Log::error('Gmail OAuth callback failed', [
@@ -365,7 +365,7 @@ class EmailIntegrationController extends Controller
             $frontendUrl = config('app.frontend_url');
             $tenantIdentifier = $stateData['tenant'] ?? 'unknown';
             
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
+            return redirect($frontendUrl . "/$tenantIdentifier/software-integration?error=" . urlencode('callback_failed'));
         }
     }
     /**
