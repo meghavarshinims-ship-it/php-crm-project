@@ -23,6 +23,7 @@ import {
   CommunityIcon,
   HomeSvgIcon,
   UserSettingIcon,
+  ManageHomeDesignIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
@@ -131,11 +132,6 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Model Homes',
             url: `/${identifier}/model-homes`,
             icon: HomeSvgIcon,
-          },
-          {
-            title: 'User Roles',
-            url: `/${identifier}/User-Role`,
-            icon: UserSettingIcon,
           },
           {
             title: 'QMI Brochure',

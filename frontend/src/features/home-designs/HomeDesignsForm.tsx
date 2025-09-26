@@ -617,14 +617,14 @@ export default function HomeDesignsForm({
       {/* Media */}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <div>
-          <Label>Plan Description</Label>
+          <Label className='mb-2'>Plan Description</Label>
           <Textarea
             {...register('plan_description')}
             placeholder='Enter description...'
           />
         </div>
         <div>
-          <Label>Brochure Upload (PDF only)</Label>
+          <Label className='mb-2'>Brochure Upload (PDF only)</Label>
           <Input
             type='file'
             accept='.pdf'
