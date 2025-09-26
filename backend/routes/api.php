@@ -623,11 +623,15 @@ Route::prefix('v1')->group(function () {
             Route::post('/sync-profile', [App\Http\Controllers\Api\LinkHiveController::class, 'syncProfile']);
         });
         // Email Integration Routes
-        Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        Route::get('/gmail/auth-url', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
+        Route::get('/gmail/status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailStatusForEmployee']);
+
+        //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
+       // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
         Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
         Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
         Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
-        Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+       // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
         Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
         Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
@@ -661,11 +665,12 @@ Route::prefix('v1')->group(function () {
 });
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
+Route::get('/gmail-callback', [App\Http\Controllers\Api\EmailIntegrationController::class, 'gmailCallback'])->name('gmail.callback');
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
 
-Route::post('/webhooks/gmail/{tenantId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
+Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
 
 //email template status webhook
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
