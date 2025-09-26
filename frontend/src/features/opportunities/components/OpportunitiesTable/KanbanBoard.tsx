@@ -264,25 +264,17 @@ export default function KanbanBoard({ type, data }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-                        console.log("SselectedPipeline", selectedPipeline);
-    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
-     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
                 const response = await getOpportunityStages(selectedPipeline);
-                console.log("response:", response);
-                
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
-                    console.log("data:", data);
+                    console.log("Mapped Columns useEffect===>", mappedColumns);
 
                     setColumns(mappedColumns)
-                    console.log("Selected mappedColumns ID beforeeeeee:", mappedColumns);
-                    const pipelineId = pipelineData[0]?.id
-                    console.log("Selected Pipeline ID refreshhhhhhhhhh:", pipelineId);
-                    setSelectedPipeline(pipelineId)
                 }
             } catch (error) {
                 console.error("Error fetching stages:", error)
@@ -291,7 +283,7 @@ export default function KanbanBoard({ type, data }: any) {
             }
         }
         fetchAllStages()
-    }, [data])
+    }, [data, selectedPipeline])
 
     useMemo(() => {
         const fetchAllStages = async () => {
@@ -300,6 +292,8 @@ export default function KanbanBoard({ type, data }: any) {
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
+                    console.log("Mapped Columns memo===>", mappedColumns);
+
                     setColumns(mappedColumns)
                 }
             } catch (error) {
@@ -380,35 +374,45 @@ export default function KanbanBoard({ type, data }: any) {
         });
     };
 
+    console.log("selectedPipeline in kanban board===>", selectedPipeline);
+
+
     return (
         <div>
             <TableToolbar selectedRowsData={{}} type={type} />
-            {columns.length === 0 || columns.every(col => col.deals.length === 0) ? (
+            {columns.length === 0 ? (
                 // Show this when no deals found
                 <div className="flex items-center justify-center h-40">
                     <p className="text-gray-500">No Deals Found</p>
                 </div>
             ) : (
-                <>
-                    <div className="flex gap-4 p-6 overflow-x-auto">
-                        {columns
-                            .filter(col => col.pipeline?.id == selectedPipeline) // :small_blue_diamond: filter first
-                            .map(col => (
-                                <Column
-                                    key={col.id}
-                                    column={col}
-                                    onDrop={handleDrop}
-                                    setOpenEditDialog={setOpenEditDialog}
-                                />
-                            ))}
-                    </div>
-                </>
-                // <div className="flex gap-4 p-6 overflow-x-auto">
-                //     {columns.map((col) => (
-                //         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                //     ))}
-                // </div>
+                <div className="flex gap-4 p-6 overflow-x-auto">
+                    {/* {columns.map((col) => (
+                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                    ))} */}
+                    {columns
+                        .filter(
+                            col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
+                        ) // :small_blue_diamond: filter first
+                        .map(col => (
+                            <Column
+                                key={col.id}
+                                column={col}
+                                onDrop={handleDrop}
+                                setOpenEditDialog={setOpenEditDialog}
+                            />
+                        ))}
+
+                </div>
             )}
+
+            {/* {columns.length > 0 && columns.some(col => col.deals?.length > 0) && (
+    <>
+    
+    </>
+)
+} */}
+
             <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     )
