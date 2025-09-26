@@ -253,7 +253,7 @@ class EmailIntegrationController extends Controller
             $subscriptionName = "projects/{$projectId}/subscriptions/{$subscriptionId}";
             $topicName = "projects/{$projectId}/topics/{$topicId}";
             
-            // Get Google Cloud access token (you'll need to implement this)
+            // Get Google Cloud access token
             $googleCloudToken = $this->getGoogleCloudAccessToken();
             
             if (!$googleCloudToken) {
@@ -269,8 +269,8 @@ class EmailIntegrationController extends Controller
             ])->get("https://pubsub.googleapis.com/v1/{$subscriptionName}");
 
             if ($existingSubscription->successful()) {
-                // Update existing subscription
-                Log::info('Updating existing Pub/Sub subscription', [
+                // Update existing subscription using modifyPushConfig endpoint
+                Log::info('Updating existing Pub/Sub subscription using modifyPushConfig', [
                     'subscription' => $subscriptionName,
                     'webhook_url' => $webhookUrl
                 ]);
@@ -278,19 +278,25 @@ class EmailIntegrationController extends Controller
                 $updateResponse = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $googleCloudToken,
                     'Content-Type' => 'application/json'
-                ])->patch("https://pubsub.googleapis.com/v1/{$subscriptionName}", [
+                ])->post("https://pubsub.googleapis.com/v1/{$subscriptionName}:modifyPushConfig", [
                     'pushConfig' => [
                         'pushEndpoint' => $webhookUrl
                     ]
                 ]);
 
                 if ($updateResponse->successful()) {
+                    Log::info('Successfully updated Pub/Sub subscription push config');
                     return [
                         'success' => true,
                         'action' => 'updated',
                         'subscription' => $subscriptionName
                     ];
                 } else {
+                    Log::error('Failed to update subscription push config', [
+                        'status' => $updateResponse->status(),
+                        'response' => $updateResponse->json()
+                    ]);
+                    
                     return [
                         'success' => false,
                         'error' => 'Failed to update subscription: ' . json_encode($updateResponse->json())
@@ -315,12 +321,18 @@ class EmailIntegrationController extends Controller
                 ]);
 
                 if ($createResponse->successful()) {
+                    Log::info('Successfully created new Pub/Sub subscription');
                     return [
                         'success' => true,
                         'action' => 'created',
                         'subscription' => $subscriptionName
                     ];
                 } else {
+                    Log::error('Failed to create subscription', [
+                        'status' => $createResponse->status(),
+                        'response' => $createResponse->json()
+                    ]);
+                    
                     return [
                         'success' => false,
                         'error' => 'Failed to create subscription: ' . json_encode($createResponse->json())
@@ -329,6 +341,11 @@ class EmailIntegrationController extends Controller
             }
 
         } catch (\Exception $e) {
+            Log::error('Exception in createOrUpdatePubSubSubscription', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             return [
                 'success' => false,
                 'error' => 'Exception: ' . $e->getMessage()
