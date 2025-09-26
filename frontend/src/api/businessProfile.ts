@@ -5,6 +5,12 @@ export const getSuperAdmindetils = async (): Promise<any> => {
     return data.data;
 };
 
+export const getBusinessLogo = async (): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/business-logo`);
+    return data.data;
+};
+
+
 export const updateBusiness = async (body: any) => {
     const { data } = await axios.post(`/business-profile`, body);
     return data.data;
