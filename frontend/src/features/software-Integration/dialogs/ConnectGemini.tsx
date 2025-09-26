@@ -93,7 +93,7 @@ export const ConnectGemini = ({
   const [openDelete, setOpenDelete] = useState(false);
 
   // ✅ get integration states
-  const { openAIConnected, geminiConnected, setGeminiConnected } =
+  const { openAIConnected, setGeminiConnected } =
     useIntegration();
 
   const form = useForm<FormValues>({

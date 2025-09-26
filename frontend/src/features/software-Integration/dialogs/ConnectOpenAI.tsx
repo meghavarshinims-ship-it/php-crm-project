@@ -90,7 +90,7 @@ export const ConnectOpenAI = ({
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
 
-  const { openAIConnected, setOpenAIConnected, geminiConnected } = useIntegration();
+  const { setOpenAIConnected, geminiConnected } = useIntegration();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
