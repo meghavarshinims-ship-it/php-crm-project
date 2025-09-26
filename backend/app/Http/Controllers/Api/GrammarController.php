@@ -23,6 +23,34 @@ class GrammarController extends Controller
         ]);
     }
 
+    public function deleteProvider(Request $request)
+    {
+        $request->validate([
+            "provider" => [
+                "required",
+                Rule::in(["OpenAI", "Gemini"])
+            ]
+        ]);
+
+        $provider = $request->provider;
+
+        $integration = Integration::where("provider", $provider)->first();
+
+        if (!$integration) {
+            return response()->json([
+                "code" => 404,
+                "message" => "Provider not found",
+            ], 404);
+        }
+
+        $integration->delete();
+
+        return response()->json([
+            "code" => 200,
+            "message" => "Provider deleted successfully",
+        ]);
+    }
+
     public function addProvider(Request $request)
     {
         $request->validate([
