@@ -23,6 +23,7 @@ import {
   CommunityIcon,
   HomeSvgIcon,
   UserSettingIcon,
+  ManageHomeDesignIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
