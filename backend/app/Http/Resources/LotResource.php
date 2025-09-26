@@ -41,7 +41,7 @@ class LotResource extends JsonResource
             "construction_tracking" => new ConstructionTrackingResource($this->whenLoaded('constructionTracking')),
             "pre_construction_schedule" => new PreConstructionScheduleResource($this->whenLoaded('preConstructionSchedule')),
             "lot_status" => new LotStatusResource($this->whenLoaded('lotStatus')),
-            //"media" => MediaResource::collection($this->whenLoaded('media')),
+            "lot_images" => $this->lot_images(),
         ];
     }
 }

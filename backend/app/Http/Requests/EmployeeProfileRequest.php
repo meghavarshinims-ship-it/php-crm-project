@@ -87,6 +87,7 @@ class EmployeeProfileRequest extends FormRequest
             ],
             "remove_signature" => ["nullable", "boolean"],
             "remove_profile_picture" => ["nullable", "boolean"],
+            "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
         ];
     }
 

@@ -15,15 +15,15 @@ use Microsoft\Graph\Model;
 class EmailIntegrationController extends Controller
 {
     /**
-     * Login with Gmail - Save access token with refresh capability
+     * Login with Gmail - Save access token with refresh capability and setup webhook
      */
     public function loginWithGmail(Request $request)
     {
         $request->validate([
             'access_token' => 'required|string',
-            'refresh_token' => 'nullable|string', // Make it optional since new Google Identity Services might not provide it
+            'refresh_token' => 'nullable|string',
             'expires_in' => 'required|integer',
-            'code' => 'nullable|string', // Authorization code to exchange for tokens with offline access
+            'code' => 'nullable|string',
         ]);
 
         try {
@@ -41,18 +41,23 @@ class EmailIntegrationController extends Controller
                 }
             }
 
-            // If we still don't have a refresh token, try to get one using the current access token
-            if (!$refreshToken && $accessToken) {
-                // Note: This won't work with the new Google Identity Services for getting refresh tokens
-                // You need to request offline access during the initial auth flow
-                Log::warning('No refresh token provided for Gmail integration. Token refresh will not be possible.');
-            }
-
-            // Get user profile with enhanced information
+            // Get user profile
             $userProfile = $this->getEnhancedGmailUserProfile($accessToken);
-
             if (!$userProfile) {
                 return apiResponse(400, 'Failed to retrieve user profile from Gmail');
+            }
+
+            // Setup Gmail webhook for this tenant's account
+            $webhookSetup = $this->setupGmailWebhook($request,$accessToken, $userProfile['email']);
+
+            if (!$webhookSetup['success']) {
+                return apiResponse(500, 'Failed to setup Gmail webhook', [
+                    'error' => $webhookSetup['error'] ?? 'Unknown error'
+                ]);
+                Log::warning('Gmail webhook setup encountered issues', [
+                    'email' => $userProfile['email'],
+                    'error' => $webhookSetup['error'] ?? 'Unknown error'
+                ]);
             }
 
             // Store Gmail credentials with extended information
@@ -69,7 +74,25 @@ class EmailIntegrationController extends Controller
             Integration::setValue(Integration::PROVIDER_GMAIL, 'picture', $userProfile['picture'] ?? null);
             Integration::setValue(Integration::PROVIDER_GMAIL, 'user_id', $userProfile['id'] ?? null);
 
-            // If refresh token is available, try to get a longer-lasting token
+            
+            // Store webhook information
+            if (isset($webhookSetup['success'])) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_status', $webhookSetup['success'] ? 'active' : 'failed');
+            }
+
+            if (isset($webhookSetup['topic']) && $webhookSetup['topic'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_topic', $webhookSetup['topic']);
+            }
+
+            if (isset($webhookSetup['subscription']) && $webhookSetup['subscription'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'webhook_subscription', json_encode($webhookSetup['subscription']));
+            }
+
+            if (isset($webhookSetup['history_id']) && $webhookSetup['history_id'] !== null) {
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'history_id', $webhookSetup['history_id']);
+            }
+
+            // Optimize token if refresh token is available
             if ($refreshToken) {
                 $this->optimizeTokenExpiry($refreshToken);
             }
@@ -78,6 +101,7 @@ class EmailIntegrationController extends Controller
                 'email' => $userProfile['email'],
                 'name' => $userProfile['name'],
                 'has_refresh_token' => !empty($refreshToken),
+                'webhook_status' => $webhookSetup['success'] ? 'active' : 'failed',
                 'expires_in' => $expiresIn
             ]);
 
@@ -87,7 +111,8 @@ class EmailIntegrationController extends Controller
                 'name' => $userProfile['name'],
                 'connected_at' => now()->toISOString(),
                 'expires_at' => now()->addSeconds($expiresIn)->toISOString(),
-                'has_refresh_token' => !empty($refreshToken)
+                'has_refresh_token' => !empty($refreshToken),
+                'webhook_setup' => $webhookSetup
             ]);
         } catch (\Exception $e) {
             Log::error('Gmail integration failed', [
@@ -102,7 +127,281 @@ class EmailIntegrationController extends Controller
     }
 
     /**
-     * Exchange authorization code for tokens with offline access
+     * Setup Gmail webhook using Google Pub/Sub
+     */
+    private function setupGmailWebhook($request, string $accessToken, string $emailAddress): array
+    {
+        try {
+            $tenantId = $request->attributes->get('requestIdentifier');
+            $projectId = config('services.google_email.project_id');
+            $topicId = "gmail-webhooks";
+            
+            if (!$projectId) {
+                Log::error('Google project ID not configured');
+                return [
+                    'success' => false,
+                    'message' => 'Google project ID not configured',
+                    'error' => 'Missing project ID configuration'
+                ];
+            }
+            
+            $topicName = "projects/{$projectId}/topics/{$topicId}";
+            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantId}";
+            $webhookUrl = config('app.url') . '/api/webhooks/gmail/' . $tenantId;
+            //$webhookUrl = "https://api.archesconstructioncrm.com/api/webhooks/gmail/{$tenantId}";
+            
+            Log::info('Setting up Gmail webhook', [
+                'webhook_url' => $webhookUrl,
+                'tenant_id' => $tenantId,
+                'topic_name' => $topicName,
+                'subscription_name' => $subscriptionName
+            ]);
+
+            // Step 1: Create or update Pub/Sub push subscription with webhook URL
+            $subscriptionResult = $this->createOrUpdatePubSubSubscription(
+                $projectId, 
+                $topicId, 
+                "gmail-webhook-{$tenantId}", 
+                $webhookUrl
+            );
+
+            if (!$subscriptionResult['success']) {
+                return [
+                    'success' => false,
+                    'message' => 'Failed to setup Pub/Sub subscription',
+                    'error' => $subscriptionResult['error']
+                ];
+            }
+
+            // Step 2: Get current history ID
+            $historyResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+
+            $historyId = null;
+            if ($historyResponse->successful()) {
+                $historyId = $historyResponse->json()['historyId'] ?? null;
+            }
+
+            // Step 3: Setup Gmail push notification (this tells Gmail to publish to the topic)
+            $watchResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json'
+            ])->post('https://gmail.googleapis.com/gmail/v1/users/me/watch', [
+                'topicName' => $topicName,  // Gmail publishes to this topic
+                'labelIds' => ['INBOX'],
+                'labelFilterAction' => 'include'
+            ]);
+
+            if ($watchResponse->successful()) {
+                $watchData = $watchResponse->json();
+                
+                Log::info('Gmail webhook setup successful', [
+                    'email' => $emailAddress,
+                    'tenant_id' => $tenantId,
+                    'topic' => $topicName,
+                    'subscription' => $subscriptionName,
+                    'webhook_url' => $webhookUrl,
+                    'expiration' => $watchData['expiration'] ?? null
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Gmail webhook setup successful',
+                    'topic' => $topicName,
+                    'subscription' => $subscriptionName,
+                    'subscription_result' => $subscriptionResult,
+                    'watch_data' => $watchData,
+                    'history_id' => $historyId,
+                    'webhook_url' => $webhookUrl
+                ];
+            } else {
+                Log::warning('Gmail webhook setup failed', [
+                    'email' => $emailAddress,
+                    'error' => $watchResponse->json(),
+                    'webhook_url' => $webhookUrl
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Gmail webhook setup failed',
+                    'error' => $watchResponse->json()
+                ];
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error setting up Gmail webhook', [
+                'email' => $emailAddress,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Error setting up Gmail webhook',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Create or update Pub/Sub subscription with webhook URL
+     */
+    private function createOrUpdatePubSubSubscription($projectId, $topicId, $subscriptionId, $webhookUrl)
+    {
+        try {
+            // First, check if subscription exists
+            $subscriptionName = "projects/{$projectId}/subscriptions/{$subscriptionId}";
+            $topicName = "projects/{$projectId}/topics/{$topicId}";
+            
+            // Get Google Cloud access token
+            $googleCloudToken = $this->getGoogleCloudAccessToken();
+            
+            if (!$googleCloudToken) {
+                return [
+                    'success' => false,
+                    'error' => 'Failed to get Google Cloud access token'
+                ];
+            }
+
+            // Try to get existing subscription
+            $existingSubscription = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $googleCloudToken,
+            ])->get("https://pubsub.googleapis.com/v1/{$subscriptionName}");
+
+            if ($existingSubscription->successful()) {
+                // Update existing subscription using modifyPushConfig endpoint
+                Log::info('Updating existing Pub/Sub subscription using modifyPushConfig', [
+                    'subscription' => $subscriptionName,
+                    'webhook_url' => $webhookUrl
+                ]);
+
+                $updateResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $googleCloudToken,
+                    'Content-Type' => 'application/json'
+                ])->post("https://pubsub.googleapis.com/v1/{$subscriptionName}:modifyPushConfig", [
+                    'pushConfig' => [
+                        'pushEndpoint' => $webhookUrl
+                    ]
+                ]);
+
+                if ($updateResponse->successful()) {
+                    Log::info('Successfully updated Pub/Sub subscription push config');
+                    return [
+                        'success' => true,
+                        'action' => 'updated',
+                        'subscription' => $subscriptionName
+                    ];
+                } else {
+                    Log::error('Failed to update subscription push config', [
+                        'status' => $updateResponse->status(),
+                        'response' => $updateResponse->json()
+                    ]);
+                    
+                    return [
+                        'success' => false,
+                        'error' => 'Failed to update subscription: ' . json_encode($updateResponse->json())
+                    ];
+                }
+            } else {
+                // Create new subscription
+                Log::info('Creating new Pub/Sub subscription', [
+                    'subscription' => $subscriptionName,
+                    'topic' => $topicName,
+                    'webhook_url' => $webhookUrl
+                ]);
+
+                $createResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $googleCloudToken,
+                    'Content-Type' => 'application/json'
+                ])->put("https://pubsub.googleapis.com/v1/{$subscriptionName}", [
+                    'topic' => $topicName,
+                    'pushConfig' => [
+                        'pushEndpoint' => $webhookUrl
+                    ]
+                ]);
+
+                if ($createResponse->successful()) {
+                    Log::info('Successfully created new Pub/Sub subscription');
+                    return [
+                        'success' => true,
+                        'action' => 'created',
+                        'subscription' => $subscriptionName
+                    ];
+                } else {
+                    Log::error('Failed to create subscription', [
+                        'status' => $createResponse->status(),
+                        'response' => $createResponse->json()
+                    ]);
+                    
+                    return [
+                        'success' => false,
+                        'error' => 'Failed to create subscription: ' . json_encode($createResponse->json())
+                    ];
+                }
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Exception in createOrUpdatePubSubSubscription', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return [
+                'success' => false,
+                'error' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get Google Cloud access token for Pub/Sub API
+     */
+    private function getGoogleCloudAccessToken()
+    {
+        try {
+            // Option 1: Use Service Account (RECOMMENDED)
+            $serviceAccountPath = storage_path('app/google-service-account.json');
+           
+            
+            if (file_exists($serviceAccountPath)) {
+                
+                $client = new \Google\Client();
+                $client->setAuthConfig($serviceAccountPath);
+                $client->addScope('https://www.googleapis.com/auth/pubsub');
+                
+                $accessToken = $client->fetchAccessTokenWithAssertion();
+                
+                if (isset($accessToken['access_token'])) {
+                    return $accessToken['access_token'];
+                }
+            }
+            
+            // Option 2: Try to use Gmail token with additional scopes
+            $gmailToken = Integration::getValue(Integration::PROVIDER_GMAIL, 'access_token');
+            
+            // Test if Gmail token has pub/sub permissions
+            if ($gmailToken) {
+                $testResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $gmailToken,
+                ])->get('https://pubsub.googleapis.com/v1/projects/' . config('services.google_email.project_id') . '/topics');
+                
+                if ($testResponse->successful()) {
+                    return $gmailToken;
+                }
+            }
+            
+            Log::error('No valid Google Cloud access token available');
+            return null;
+            
+        } catch (\Exception $e) {
+            Log::error('Failed to get Google Cloud access token', [
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+    /**
+     * Exchange authorization code for tokens with offline access and extended expiry
      */
     private function exchangeCodeForTokens($authCode)
     {
@@ -113,12 +412,21 @@ class EmailIntegrationController extends Controller
                 'code' => $authCode,
                 'grant_type' => 'authorization_code',
                 'redirect_uri' => config('services.google_email.redirect_uri', url('/auth/google/callback')),
-                'access_type' => 'offline', // This requests a refresh token
-                'prompt' => 'consent' // Force consent to ensure refresh token
+                'access_type' => 'offline',
+                'prompt' => 'consent'
             ]);
 
             if ($response->successful()) {
                 $data = $response->json();
+
+                // Immediately refresh to get maximum expiry time
+                if (isset($data['refresh_token'])) {
+                    $refreshedData = $this->performGmailTokenRefresh($data['refresh_token']);
+                    if ($refreshedData) {
+                        $data['access_token'] = $refreshedData['access_token'];
+                        $data['expires_in'] = $refreshedData['expires_in'];
+                    }
+                }
 
                 Log::info('Successfully exchanged code for tokens', [
                     'has_refresh_token' => isset($data['refresh_token']),

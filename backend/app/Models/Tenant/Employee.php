@@ -5,6 +5,7 @@ namespace App\Models\Tenant;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
+use App\Models\Timezone;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -87,6 +88,11 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     public function state(): BelongsTo
     {
         return $this->belongsTo(State::class);
+    }
+
+    public function timezone()
+    {
+        return $this->belongsTo(Timezone::class);
     }
     
     public function contacts()

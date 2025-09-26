@@ -257,8 +257,8 @@ export const deleteDocument = async (id: number, body: any) => {
 };
 
 // -- Calls
-export const getCallLogs = async (body: any) => {
-  const { data } = await axios.get(`/calls`, body)
+export const getCallLogs = async (id: number) => {
+  const { data } = await axios.get(`/calls?contact_id=${id}`)
   return data.data
 }
 

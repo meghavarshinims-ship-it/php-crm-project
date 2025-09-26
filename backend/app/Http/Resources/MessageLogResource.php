@@ -47,7 +47,9 @@ class MessageLogResource extends JsonResource
             "is_read" => $this->is_read,
             "response" => $this->response,
             "attachments" => $this->attachments,
-            "formatted_created_at" => $this->created_at->format('d M Y, h:i A'),
+            "formatted_created_at" => $this->created_at 
+                ? refactorDateTimezone($this->created_at, 'd M Y, h:i A') 
+                : null,
             // Template data (only for template messages)
             'template_data' => $templateData,
             'is_template_message' => !is_null($templateData),

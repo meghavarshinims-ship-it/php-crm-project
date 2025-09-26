@@ -1,4 +1,4 @@
-import { Checkbox } from '@/components/ui/checkbox'
+//import { Checkbox } from '@/components/ui/checkbox'
 import { useState, useEffect } from "react";
 
 import { getTasks } from '@/api/Dashboard';
@@ -22,9 +22,9 @@ export function OpenTasks() {
       const data = await getTasks();
 
       const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
-      title: task.title ?? "Untitled",
-      description: task.description ?? "No description",
-      date: task.contact?.formatted_created_at ?? "", 
+      title: task.title ?? "",
+      description: task.description ?? "",
+      date: task?.formatted_created_at ?? "", 
       }));
 
       setTasks(formatted);
@@ -42,6 +42,13 @@ export function OpenTasks() {
 
   return (
     <div className="space-y-6">
+
+      {tasks?.length === 0 ? (
+        <p>No Tasks found.</p>
+      ) : (
+
+        <>
+
       {tasks.map((task, index) => {
         // Determine date color
         let dateColor = ''
@@ -51,12 +58,12 @@ export function OpenTasks() {
 
         return (
           <div key={index} className="flex items-center gap-4">
-            <Checkbox
+           {/* <Checkbox
               className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none
                 data-[state=checked]:bg-[#EEF0FE]
                 data-[state=checked]:text-[var(--crm-btn-color)]
                 data-[state=checked]:border-[var(--crm-btn-color)]"
-            />
+            />*/}
             <div className="flex flex-1 justify-between items-start">
               <div className="space-y-1">
                 <p className="text-[16px] font-medium">{task.title}</p>
@@ -69,6 +76,11 @@ export function OpenTasks() {
           </div>
         )
       })}
+
+         
+  </>
+       )}
+
     </div>
   )
 }

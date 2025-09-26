@@ -5,7 +5,7 @@ import { useAppointments } from './appointment-provider'
 export function AppointmentSidebar() {
   const { calendarAvailability } = useAppointments()
   return (
-    <div className='bg-card border-border space-y-6 rounded-lg border p-6'>
+    <div className='space-y-6 rounded-lg'>
       <div className='flex items-center space-x-3'>
         <div>
           {calendarAvailability?.calendar?.logo ? (
@@ -15,13 +15,13 @@ export function AppointmentSidebar() {
               alt='Calendar Logo'
             />
           ) : (
-            <div className='bg-primary h-6 w-6 rounded-sm'></div>
+            <div className='bg-primary h-8 w-8 rounded-sm'></div>
           )}
         </div>
         <div>
-          <h3 className='text-foreground font-semibold'>
+          <h1 className='text-foreground text-xl font-semibold'>
             {calendarAvailability?.calendar?.name}
-          </h3>
+          </h1>
           {/* <p className='text-muted-foreground text-sm'>{calendarAvailability?.calendar?.description}</p> */}
           <p className='text-muted-foreground text-xs'>
             {calendarAvailability?.calendar?.calendar_type}

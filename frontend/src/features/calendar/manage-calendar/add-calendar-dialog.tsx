@@ -310,8 +310,11 @@ export default function AddCalendarModal() {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Select a type' />
+                          <SelectTrigger className='w-full'>
+                            <SelectValue
+                              className='w-full'
+                              placeholder='Select a type'
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -438,7 +441,6 @@ export default function AddCalendarModal() {
                             onCheckedChange={(checked) =>
                               handleDayToggle(day, checked as boolean)
                             }
-                            disabled={['Sun', 'Sat'].includes(day)}
                           />
                           <Label
                             htmlFor={day}

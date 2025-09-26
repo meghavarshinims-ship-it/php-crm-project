@@ -3,6 +3,7 @@
 use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
+use App\Models\Tenant\Company;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
@@ -11,6 +12,8 @@ use App\Models\Tenant\MessageLog;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Region;
 use App\Models\Tenant\Tag;
+use App\Models\Timezone;
+use Carbon\Carbon;
 use OwenIt\Auditing\Models\Audit;
 
 function apiResponse($code, $message, $data = [], $customMeta = [])
@@ -318,23 +321,23 @@ function getDashboardAuditTitle($audit)
     switch ($classBaseName) {
         case 'Contact':
             if ($audit->event === "created") {
-                return "Contact {$newValues['first_name']} {$newValues['last_name']} was created";
+                return "Contact {$newValues['first_name']} was created";
             }
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
                 return !empty($changes)
-                    ? "Contact {$contact?->first_name} {$contact?->last_name} was updated: " . implode(', ', $changes)
-                    : "Contact {$contact?->first_name} {$contact?->last_name} was updated";
+                    ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
+                    : "Contact {$contact?->first_name} was updated";
             }
             if ($audit->event === "deleted") {
-                return "Contact {$oldValues['first_name']} {$oldValues['last_name']} was deleted";
+                return "Contact {$oldValues['first_name']} was deleted";
             }
             break;
 
         case 'Opportunity':
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
-                return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name} {$contact->last_name}" : '');
+                return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
             }
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
@@ -350,7 +353,7 @@ function getDashboardAuditTitle($audit)
         case 'CalendarAppointment':
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was created" . ($contact ? " with {$contact->first_name} {$contact->last_name}" : '');
+                return "Calendar appointment {$title} was created" . ($contact ? " with {$contact->first_name}" : '');
             }
             break;
 
@@ -358,8 +361,8 @@ function getDashboardAuditTitle($audit)
             if ($audit->event === "created") {
                 $toEmail = $newValues['to_email'] ?? $audit->auditable['to_email'] ?? null;
                 return $toEmail
-                    ? "Email was sent to {$toEmail}" . ($contact ? " regarding {$contact->first_name} {$contact->last_name}" : '')
-                    : "Email was sent" . ($contact ? " regarding {$contact->first_name} {$contact->last_name}" : '');
+                    ? "Email was sent to {$toEmail}" . ($contact ? " regarding {$contact->first_name}" : '')
+                    : "Email was sent" . ($contact ? " regarding {$contact->first_name}" : '');
             }
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
@@ -373,26 +376,26 @@ function getDashboardAuditTitle($audit)
             if ($audit->event === "created") {
                 $msg = $newValues['message'] ?? null;
                 return "Message was sent" 
-                    . ($contact ? " to {$contact->first_name} {$contact->last_name}" : '') 
+                    . ($contact ? " to {$contact->first_name}" : '') 
                     . ($msg ? ": {$msg}" : '');
             }
 
             if ($audit->event === "updated") {
                 $msg = $newValues['message'] ?? null;
                 return "Message was receieved" 
-                    . ($contact ? " from {$contact->first_name} {$contact->last_name}" : '') 
+                    . ($contact ? " from {$contact->first_name}" : '') 
                     . ($msg ? ": {$msg}" : '');
             }
             break;
 
         case 'Call':
             if ($audit->event === "created") {
-                return "Call was initiated" . ($contact ? " with {$contact->first_name} {$contact->last_name}" : '');
+                return "Call was initiated" . ($contact ? " with {$contact->first_name}" : '');
             }
             break;
     }
 
-    return "Activity was recorded" . ($contact ? " for {$contact->first_name} {$contact->last_name}" : '');
+    return "Activity was recorded" . ($contact ? " for {$contact->first_name}" : '');
 }
 
 function preloadAuditLookups()
@@ -436,4 +439,34 @@ function mapFieldValue($field, $value, $lookups)
         default:
             return implode(', ', $value);
     }
+}
+
+function refactorDateTimezone($date, $format)
+{
+    $timezone = getUserOrCompanyTimezone();
+    
+    // If already Carbon instance, clone to avoid mutating original
+    if ($date instanceof Carbon) {
+        $carbon = $date->copy();
+    } elseif ($date instanceof \DateTimeInterface) {
+        $carbon = Carbon::instance($date);
+    } else {
+        $carbon = Carbon::parse($date);
+    }
+
+    return $carbon->timezone($timezone)->format($format);
+}
+
+function getUserOrCompanyTimezone()
+{
+    $user = request()->user();
+    $company = Company::first();
+
+    if ($user && $user->timezone_id) {
+        return Timezone::find($user->timezone_id)?->name ?? 'UTC';
+    } elseif ($company && $company->timezone_id) {
+        return Timezone::find($company->timezone_id)?->name ?? 'UTC';
+    }
+
+    return 'UTC';
 }

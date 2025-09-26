@@ -43,7 +43,7 @@ export function TimeSlots() {
   }
 
   return (
-    <div className='grid grid-cols-2 gap-3'>
+    <div className='grid h-[413px] grid-cols-2 gap-3 overflow-y-scroll px-8'>
       {timeSlots?.map((slot, index) => (
         <Button
           key={index}

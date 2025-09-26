@@ -56,6 +56,7 @@ class CalendarRequest extends FormRequest
                 Rule::unique('tenant.calendars', 'name')->whereNull('deleted_at'),
             ],
             'description' => 'nullable|string',
+            'timezone_id' => 'nullable',
             'team_member_id' => 'required|exists:tenant.employees,id',
             'custom_url' => [
                 'required',

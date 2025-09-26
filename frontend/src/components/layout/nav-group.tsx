@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
+import './nav-grp.css'
 import {
   Collapsible,
   CollapsibleContent,
@@ -66,11 +67,23 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
       >
-        <Link to={item.url} onClick={() => setOpenMobile(false)}>
+        <Link to={item.url} onClick={() => setOpenMobile(false)} className='active-btn-left border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]'>
           {item.icon && <item.icon />}
-          <span className='text-muted-foreground'>{item.title}</span>
+          <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link>
+        {/* <Link
+          to={item.url}
+          onClick={() => setOpenMobile(false)}
+          className="m-0 rounded-none group p-4 flex items-center gap-2"
+        >
+          {item.icon && <item.icon className="text-gray-500 group-hover:text-[var(--crm-btn-color)]" />}
+          <span className="text-muted-foreground group-hover:text-[var(--crm-btn-color)]">
+            {item.title}
+          </span>
+          {item.badge && <NavBadge>{item.badge}</NavBadge>}
+        </Link> */}
+
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
@@ -109,7 +122,7 @@ const SidebarMenuCollapsible = ({
                 >
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}>
                     {subItem.icon && <subItem.icon />}
-                    <span>{subItem.title}</span>
+                    <span className='text-muted-foreground'>{subItem.title}</span>
                     {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
                   </Link>
                 </SidebarMenuSubButton>
