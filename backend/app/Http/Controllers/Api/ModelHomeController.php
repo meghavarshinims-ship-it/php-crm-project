@@ -18,11 +18,14 @@ class ModelHomeController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $modelHomes = ModelHome::paginate($limit);
+        $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
+
+        // $modelHomes = ModelHome::query()->filter($filters)->paginate($limit);
+        $modelHomes = ModelHome::applyFilters($request->all())->paginateData($limit);
 
         $modelHomes = ModelHomeResource::collection($modelHomes);
 
-        return apiResponse( 200, "Model Homes retrieved successfully", $modelHomes);
+        return apiResponse(200, "Model Homes retrieved successfully", $modelHomes);
     }
 
     /**
