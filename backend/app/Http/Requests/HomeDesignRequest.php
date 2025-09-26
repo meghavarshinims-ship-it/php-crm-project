@@ -24,9 +24,9 @@ class HomeDesignRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('tenant.home_designs', 'name')
+                /* Rule::unique('tenant.home_designs', 'name')
                     ->whereNull('deleted_at')
-                    ->ignore($id),
+                    ->ignore($id), */
             ],
             "design_code" => ["nullable", "string", "max:255"],
             "product_type" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],
@@ -64,7 +64,7 @@ class HomeDesignRequest extends FormRequest
         }
 
         // Auto-generate design code only for POST requests (new records)
-        if ($this->isMethod('POST') && $this->has('name')) {
+        if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
             $generatedCode = $this->generateDesignCode();
             $this->merge(['design_code' => $generatedCode]);
         }

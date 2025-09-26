@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { DialogClose } from '@radix-ui/react-dialog'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { ColumnDef } from '@tanstack/react-table'

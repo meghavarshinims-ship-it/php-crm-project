@@ -20,20 +20,15 @@ export const getHomeDesignById = async (id: number) => {
 }
 
 export const updateHomeDesign = async (id: number, formData: FormData) => {
-  // Add _method=PUT to FormData
   formData.append('_method', 'PUT')
 
-  // Debug: Check FormData
-  for (let [key, value] of formData.entries()) {
-    console.log('FormData:', key, value)
-  }
-
   const { data } = await axios.post(`/home-designs/${id}`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+
+  return data // 👈 return response for caller
 }
+
 export const deleteHomeDesign = async (id: number) => {
   const { data } = await axios.delete(`/home-designs/${id}`)
   return data

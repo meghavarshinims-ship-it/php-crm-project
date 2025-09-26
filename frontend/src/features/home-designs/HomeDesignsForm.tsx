@@ -287,7 +287,6 @@ const generateDesignCode = (name: string) => {
   const year = new Date().getFullYear().toString().slice(-2) // e.g. "25"
   const prefix = cleanName.slice(0, 2).toUpperCase() // first 2 chars
   const lastChar = cleanName.slice(-1).toUpperCase() // last char
-  const random = Math.floor(1000 + Math.random() * 9000) // random 4-digit
 
   return `${prefix}${lastChar}${year}XXXX` // e.g. HOY254839
 }

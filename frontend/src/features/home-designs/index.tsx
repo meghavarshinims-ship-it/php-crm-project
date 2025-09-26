@@ -23,7 +23,7 @@ export default function HomeDesigns() {
   }, [refreshFunction])
 
   const handleDeleteSuccess = (id: number) => {
-    // Refresh the table after successful deletion
+    console.log('Deleted item id:', id)
     triggerRefresh()
   }
 

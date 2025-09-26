@@ -90,7 +90,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    
+
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
@@ -244,6 +244,9 @@ Route::prefix('v1')->group(function () {
         // Statuses
         //----------------------------------
         Route::apiResource("statuses", StatusController::class);
+        Route::get('/get-property-category', [ProductTypeCategoryController::class, 'getPropertytype']);
+        Route::get('/get-status', [StatusController::class, 'getStatus']);
+        Route::get('/get-home-designs-stories', [HomeDesignStoryController::class, 'getHomeDesignStory']);
 
         // Model Homes
         //----------------------------------
@@ -293,6 +296,7 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::post('home-designs/{homeDesign}', [HomeDeisgnController::class, 'update']);
         Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
 
         // Home Designs  file management
@@ -442,7 +446,7 @@ Route::prefix('v1')->group(function () {
 
 
         //Calendar Appointment
-        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);  
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
@@ -533,7 +537,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
-        
+
         Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
         Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
         Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
@@ -551,7 +555,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
 
-       
+
 
         // Update employee opportunity settings
         //----------------------------------
@@ -576,13 +580,13 @@ Route::prefix('v1')->group(function () {
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
-        
+
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
 
         Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
 
         Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
-   
+
         Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
 
         Route::prefix('integrations/whatsapp')->group(function () {
