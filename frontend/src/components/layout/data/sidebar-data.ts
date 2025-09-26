@@ -128,6 +128,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/model-homes`,
             icon: ManageHomeDesignIcon,
           },
+          {
+            title: 'QMI Brochure',
+            url: `/${identifier}/qmi`,
+            icon: ManageHomeDesignIcon,
+          },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
