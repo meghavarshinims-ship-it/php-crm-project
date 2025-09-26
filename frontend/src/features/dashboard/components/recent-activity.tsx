@@ -81,7 +81,12 @@ export function RecentActivity() {
 
         );
       default:
-        return null;
+        return (
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1 9L5.48 4.69231L9.32 8.38461L17 1M17 1H11.24M17 1V6.53846" stroke="#444CE7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+        )
     }
   };
 
@@ -89,9 +94,10 @@ export function RecentActivity() {
   return (
 <div className='flex items-center gap-4'>
 
-
+ <div className="col-span-2">
   {getIcon(activity?.model)}
-
+  </div>
+ <div className="col-span-10">
         <div className='flex flex-1 flex-wrap items-center justify-between'>
           <div className="space-y-1">
             <p className='text-[16px] font-medium'>{activity.title}</p>
@@ -100,6 +106,8 @@ export function RecentActivity() {
           
         </div>
       </div>
+</div>
+
 
        ) }   
        
