@@ -5,13 +5,14 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useIntegration } from "./IntegrationContext";
 
 interface ConfirmDeleteDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
 }
 
 export function DeleteOpenAIDetails({
@@ -19,10 +20,13 @@ export function DeleteOpenAIDetails({
   onOpenChange,
   onConfirm,
 }: ConfirmDeleteDialogProps) {
+  const { setOpenAIConnected } = useIntegration(); // ✅ grab from context
+
   const handleDelete = () => {
-    onConfirm()
-    onOpenChange(false)
-  }
+    onConfirm(); // API + parent logic
+    setOpenAIConnected(false); // ✅ reset OpenAI state globally
+    onOpenChange(false); // close dialog
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -30,7 +34,8 @@ export function DeleteOpenAIDetails({
         <DialogHeader>
           <DialogTitle>Confirm Delete</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete the OpenAI configuration? This action cannot be undone.
+            Are you sure you want to delete the OpenAI configuration? This action
+            cannot be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex gap-2 justify-end">
@@ -43,5 +48,5 @@ export function DeleteOpenAIDetails({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
