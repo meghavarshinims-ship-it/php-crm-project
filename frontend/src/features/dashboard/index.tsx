@@ -395,12 +395,19 @@ export default function Dashboard() {
 
       setLeadData(formatted);
 
-      setLeadChart(
-        formatted.map((item:any) => ({
-          name: item.source,
-          value: parseFloat(item.win.replace("%", "")) || 0,
-        }))
-      );
+
+ const wonItems = formatted.filter((item: any) => item.won === '1');
+const count = wonItems.length;
+
+setLeadChart(
+  wonItems.map((item: any) => ({
+    name: item.source,
+   value: count > 0 ? Number((100 / count).toFixed(2)) : 0,
+  }))
+);
+
+
+
     } catch (error) {
       handleApiError(error, "Failed to fetch lead report source");
     }
@@ -845,7 +852,6 @@ export default function Dashboard() {
 
 
               <div style={{ width: "100%", height: 400, marginTop: 5 }}>
-                {/* Top row: Title + Value */}
                 <div
                   style={{
                     display: "grid",
@@ -878,7 +884,7 @@ export default function Dashboard() {
 
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <CartesianGrid horizontal={false}   stroke="#F4F3FF" />
                     <XAxis
                       dataKey="stage"
                       type="category"
@@ -937,7 +943,8 @@ export default function Dashboard() {
                       label={false}
                     >
                       {leadChart.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+
                       ))}
                     </Pie>
                     <Legend

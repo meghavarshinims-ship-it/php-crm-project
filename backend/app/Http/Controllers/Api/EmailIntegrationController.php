@@ -8,12 +8,78 @@ use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Google\Client as GoogleClient;
-use Microsoft\Graph\Graph;
-use Microsoft\Graph\Model;
-
+use App\Models\Company;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 class EmailIntegrationController extends Controller
 {
+
+    /**
+     * Generate Gmail OAuth URL with employee context
+     */
+    public function getGmailAuthUrl(Request $request)
+    {
+        try {
+            $employeeId = $request->get('employee_id') ?? auth()->id();
+            $tenantIdentifier = $request->attributes->get('requestIdentifier');
+            
+            if (!$employeeId) {
+                return apiResponse(400, 'Employee ID is required');
+            }
+
+            if (!$tenantIdentifier) {
+                return apiResponse(400, 'Tenant identifier is required');
+            }
+
+            // Verify employee exists
+            $employee = \App\Models\Tenant\Employee::find($employeeId);
+            if (!$employee) {
+                return apiResponse(404, 'Employee not found');
+            }
+
+            $state = [
+                'tenant' => $tenantIdentifier,
+                'employee_id' => $employeeId,
+                'timestamp' => time()
+            ];
+
+            $params = [
+                'client_id' => config('services.google_email.client_id'),
+                'redirect_uri' => config('services.google_email.redirect_uri'),
+                'scope' => 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
+                'response_type' => 'code',
+                'access_type' => 'offline',
+                'prompt' => 'consent',
+                'state' => base64_encode(json_encode($state))
+            ];
+
+            $authUrl = 'https://accounts.google.com/o/oauth2/auth?' . http_build_query($params);
+            
+            Log::info('Gmail OAuth URL generated for employee', [
+                'employee_id' => $employeeId,
+                'tenant' => $tenantIdentifier,
+                'auth_url' => $authUrl
+            ]);
+            
+            return apiResponse(200, 'Gmail OAuth URL generated', [
+                'url' => $authUrl,
+                'employee_id' => $employeeId,
+                'employee_name' => $employee->first_name . ' ' . $employee->last_name
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Failed to generate Gmail OAuth URL', [
+                'error' => $e->getMessage(),
+                'employee_id' => $request->get('employee_id'),
+                'tenant' => $request->attributes->get('requestIdentifier')
+            ]);
+            
+            return apiResponse(500, 'Failed to generate OAuth URL', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
     /**
      * Login with Gmail - Save access token with refresh capability and setup webhook
      */
@@ -121,6 +187,368 @@ class EmailIntegrationController extends Controller
             ]);
 
             return apiResponse(500, 'Failed to connect Gmail', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+    /**
+     * Gmail OAuth callback - Store tokens in Integration table per employee
+     */
+    public function gmailCallback(Request $request)
+    {
+        try {
+            $uri = $_SERVER['REQUEST_URI'] ?? '';
+
+            // Parse query string manually
+            $parts = parse_url($uri);
+            $params = [];
+            if (!empty($parts['query'])) {
+                parse_str($parts['query'], $params);
+            }
+
+            $state = $params['state'] ?? $request->get('state');
+            $code = $params['code'] ?? $request->get('code');
+            $error = $params['error'] ?? $request->get('error');
+
+            // Handle OAuth errors
+            if ($error) {
+                Log::error('Gmail OAuth error', [
+                    'error' => $error,
+                    'error_description' => $params['error_description'] ?? 'Unknown error'
+                ]);
+                
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . '/integrations?error=' . urlencode($error));
+            }
+
+            if (!$state || !$code) {
+                Log::error('Gmail OAuth callback missing required parameters', [
+                    'has_state' => !empty($state),
+                    'has_code' => !empty($code),
+                    'uri' => $uri
+                ]);
+                
+                return response()->json(['message' => 'Missing required OAuth parameters'], 400);
+            }
+
+            // Decode state to get tenant and employee info
+            $stateData = json_decode(base64_decode($state), true);
+            
+            if (!$stateData || !isset($stateData['tenant']) || !isset($stateData['employee_id'])) {
+                Log::error('Invalid state data in Gmail OAuth callback', [
+                    'state_data' => $stateData
+                ]);
+                
+                return response()->json(['message' => 'Invalid state data'], 400);
+            }
+
+            $tenantIdentifier = $stateData['tenant'];
+            $employeeId = $stateData['employee_id'];
+
+            // Set tenant context
+            $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+
+            if (!$company) {
+                Log::error('Tenant not found in Gmail OAuth callback', [
+                    'tenant' => $tenantIdentifier
+                ]);
+                
+                return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
+            }
+
+            // Configure tenant connection
+            Config::set('database.connections.tenant.database', $company->database_name);
+            DB::purge('tenant');
+            DB::reconnect('tenant');
+
+            // Verify we can connect to tenant database
+            try {
+                DB::connection('tenant')->getPdo();
+            } catch (\Exception $e) {
+                Log::error('Failed to connect to tenant database in Gmail callback', [
+                    'tenant' => $tenantIdentifier,
+                    'error' => $e->getMessage()
+                ]);
+                
+                return response()->json(['message' => 'Failed to connect to tenant database'], 500);
+            }
+
+            // Verify employee exists
+            $employee = \App\Models\Tenant\Employee::on('tenant')->find($employeeId);
+            if (!$employee) {
+                Log::error('Employee not found in Gmail OAuth callback', [
+                    'employee_id' => $employeeId,
+                    'tenant' => $tenantIdentifier
+                ]);
+                
+                return response()->json(['message' => 'Employee not found'], 404);
+            }
+
+            // Exchange authorization code for tokens
+            $tokenData = $this->exchangeCodeForTokens($code);
+           
+            if (!$tokenData) {
+                Log::error('Failed to exchange code for tokens in Gmail callback');
+                
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('token_exchange_failed'));
+            }
+
+            $accessToken = $tokenData['access_token'];
+            $refreshToken = $tokenData['refresh_token'] ?? null;
+            $expiresIn = $tokenData['expires_in'];
+
+            // $accessToken = "ya29.a0AQQ_BDTYqUSiIBv51B32K-AGObqJqMvQlZJk5iw2RlNc_XIc7KVf-_2svtsumGd1qEJmdL5gUWkvINkkS03tVuTBgEjdXViR2p1KRdk6vKJvBp0ziLL1dhH0q2EJmKe-ZPVUfVwvKyijqoVCdMyQNSo2YPz_W2bEbS0AuPq9YGCUV9P_Fn682Mf5SdXrDvXEt_e_37MaCgYKAWkSARQSFQHGX2MiOiMQrWM9726ohBpZMF4b-A0206";
+            // $refreshToken = "1//0gl63xUtZmdfECgYIARAAGBASNwF-L9Ir_XKFIkbybbaE75-1onTGeyBCB-qjxaPdFObGcZfPKHkjaF9c4lO1mLg9bQXhC2W-IIE";
+            // $expiresIn = "3599";
+
+            if (!$refreshToken) {
+                Log::warning('No refresh token received in Gmail OAuth callback', [
+                    'employee_id' => $employeeId,
+                    'tenant' => $tenantIdentifier
+                ]);
+            }
+
+            // Get user profile
+            $userProfile = $this->getEnhancedGmailUserProfile($accessToken);
+            
+            if (!$userProfile) {
+                Log::error('Failed to get Gmail user profile in callback');
+                
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed'));
+            }
+
+            // Setup Gmail webhook for this employee's account
+            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId);
+
+            $employeeData = [
+                'access_token' => $accessToken,
+                'refresh_token' => $refreshToken,
+                'expires_in' => (int)$expiresIn, // Convert to int
+                'expires_at' => now()->addSeconds((int)$expiresIn)->toDateTimeString(), // Convert to int
+                'connected_at' => now()->toDateTimeString(),
+                'status' => 'connected',
+                'email' => $userProfile['email'],
+                'name' => $userProfile['name'],
+                'picture' => $userProfile['picture'] ?? null,
+                'user_id' => $userProfile['id'] ?? null,
+                'webhook_status' => $webhookSetup['success'] ? 'active' : 'failed',
+                'webhook_topic' => $webhookSetup['topic'] ?? null,
+                'webhook_subscription' => isset($webhookSetup['subscription']) ? json_encode($webhookSetup['subscription']) : null,
+                'history_id' => $webhookSetup['history_id'] ?? null
+            ];
+           
+            // Store Gmail integration data for this employee
+            $this->storeGmailIntegrationForEmployee($employeeId, $employeeData);
+
+            Log::info('Gmail integration successful for employee', [
+                'employee_id' => $employeeId,
+                'email' => $userProfile['email'],
+                'tenant' => $tenantIdentifier,
+                'has_refresh_token' => !empty($refreshToken),
+                'webhook_status' => $webhookSetup['success'] ? 'active' : 'failed'
+            ]);
+
+            // Redirect to frontend with success
+            $frontendUrl = config('app.frontend_url');
+            return redirect($frontendUrl . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
+
+        } catch (\Exception $e) {
+            Log::error('Gmail OAuth callback failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request' => $request->all(),
+                'uri' => $_SERVER['REQUEST_URI'] ?? 'unknown'
+            ]);
+
+            $frontendUrl = config('app.frontend_url');
+            $tenantIdentifier = $stateData['tenant'] ?? 'unknown';
+            
+            return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
+        }
+    }
+    /**
+     * Store Gmail integration data for specific employee
+     */
+    private function storeGmailIntegrationForEmployee($employeeId, $data)
+    {
+        
+        try {
+            foreach ($data as $key => $value) {
+                if ($value !== null) {
+                    Integration::updateOrCreate(
+                        [
+                            'provider' => Integration::PROVIDER_GMAIL,
+                            'key' => $key,
+                            'master_id' => $employeeId 
+                        ],
+                        [
+                            'value' => is_array($value) ? json_encode($value) : $value,
+                            'updated_at' => now()
+                        ]
+                    );
+                }
+            }
+
+            Log::info('Gmail integration data stored for employee', [
+                'employee_id' => $employeeId,
+                'keys_stored' => array_keys($data)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to store Gmail integration for employee', [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Get Gmail integration value for specific employee
+     */
+    public static function getGmailValueForEmployee($key, $employeeId)
+    {
+        $integration = Integration::where('provider', Integration::PROVIDER_GMAIL)
+            ->where('key', $key)
+            ->where('master_id', $employeeId)
+            ->first();
+
+        return $integration ? $integration->value : null;
+    }
+
+    /**
+     * Setup Gmail webhook for specific employee
+     */
+    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId)
+    {
+        try {
+            $projectId = config('services.google_email.project_id');
+            $topicId = "gmail-webhooks";
+            
+            if (!$projectId) {
+                return [
+                    'success' => false,
+                    'error' => 'Google project ID not configured'
+                ];
+            }
+            
+            $topicName = "projects/{$projectId}/topics/{$topicId}";
+            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}";
+            $webhookUrl = config('app.url') . "/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
+            //$webhookUrl = "https://api.archesconstructioncrm.com/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
+            
+            Log::info('Setting up Gmail webhook for employee', [
+                'employee_id' => $employeeId,
+                'webhook_url' => $webhookUrl,
+                'email' => $emailAddress,
+                'subscription_name' => $subscriptionName
+            ]);
+
+            // Create or update subscription for this employee
+            $subscriptionResult = $this->createOrUpdatePubSubSubscription(
+                $projectId, 
+                $topicId, 
+                "gmail-webhook-{$tenantIdentifier}-{$employeeId}", 
+                $webhookUrl
+            );
+
+            if (!$subscriptionResult['success']) {
+                return [
+                    'success' => false,
+                    'error' => $subscriptionResult['error']
+                ];
+            }
+
+            // Get history ID
+            $historyResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+
+            $historyId = null;
+            if ($historyResponse->successful()) {
+                $historyId = $historyResponse->json()['historyId'] ?? null;
+            }
+
+            // Setup Gmail watch
+            $watchResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json'
+            ])->post('https://gmail.googleapis.com/gmail/v1/users/me/watch', [
+                'topicName' => $topicName,
+                'labelIds' => ['INBOX'],
+                'labelFilterAction' => 'include'
+            ]);
+
+            if ($watchResponse->successful()) {
+                return [
+                    'success' => true,
+                    'topic' => $topicName,
+                    'subscription' => $subscriptionName,
+                    'subscription_result' => $subscriptionResult,
+                    'watch_data' => $watchResponse->json(),
+                    'history_id' => $historyId,
+                    'webhook_url' => $webhookUrl
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'error' => $watchResponse->json()
+                ];
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error setting up Gmail webhook for employee', [
+                'employee_id' => $employeeId,
+                'email' => $emailAddress,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get Gmail status for specific employee
+     */
+    public function getGmailStatusForEmployee(Request $request)
+    {
+        try {
+            $employeeId = $request->get('employee_id') ?? auth()->id();
+            
+            if (!$employeeId) {
+                return apiResponse(400, 'Employee ID is required');
+            }
+
+            $employee = \App\Models\Tenant\Employee::find($employeeId);
+            if (!$employee) {
+                return apiResponse(404, 'Employee not found');
+            }
+
+            $status = self::getGmailValueForEmployee('status', $employeeId);
+            $email = self::getGmailValueForEmployee('email', $employeeId);
+            $connectedAt = self::getGmailValueForEmployee('connected_at', $employeeId);
+            $expiresAt = self::getGmailValueForEmployee('expires_at', $employeeId);
+            $webhookStatus = self::getGmailValueForEmployee('webhook_status', $employeeId);
+
+            return apiResponse(200, 'Gmail status retrieved for employee', [
+                'employee_id' => $employeeId,
+                'employee_name' => $employee->first_name . ' ' . $employee->last_name,
+                'gmail' => [
+                    'connected' => $status === 'connected',
+                    'email' => $email,
+                    'connected_at' => $connectedAt,
+                    'expires_at' => $expiresAt,
+                    'webhook_status' => $webhookStatus
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Failed to get Gmail status for employee', [
                 'error' => $e->getMessage()
             ]);
         }
@@ -359,12 +787,13 @@ class EmailIntegrationController extends Controller
     private function getGoogleCloudAccessToken()
     {
         try {
-            // Option 1: Use Service Account (RECOMMENDED)
+            // Check if Gmail token needs refresh first
+            $this->autoRefreshGmailTokenIfNeeded();
+
+            // Option 1: Use Service Account (RECOMMENDED for Pub/Sub)
             $serviceAccountPath = storage_path('app/google-service-account.json');
-           
             
             if (file_exists($serviceAccountPath)) {
-                
                 $client = new \Google\Client();
                 $client->setAuthConfig($serviceAccountPath);
                 $client->addScope('https://www.googleapis.com/auth/pubsub');
@@ -401,6 +830,40 @@ class EmailIntegrationController extends Controller
         }
     }
     /**
+     * Auto-refresh Gmail token if it's about to expire
+     */
+    private function autoRefreshGmailTokenIfNeeded()
+    {
+        try {
+            $expiresAt = Integration::getValue(Integration::PROVIDER_GMAIL, 'expires_at');
+            $refreshToken = Integration::getValue(Integration::PROVIDER_GMAIL, 'refresh_token');
+
+            if (!$expiresAt || !$refreshToken) {
+                return false;
+            }
+
+            $expiresAtCarbon = \Carbon\Carbon::parse($expiresAt);
+            
+            // Refresh if token expires in next 10 minutes
+            if ($expiresAtCarbon->isBefore(now()->addMinutes(10))) {
+                Log::info('Auto-refreshing Gmail token as it expires soon', [
+                    'current_expiry' => $expiresAt,
+                    'minutes_until_expiry' => $expiresAtCarbon->diffInMinutes(now())
+                ]);
+
+                return $this->performGmailTokenRefresh($refreshToken);
+            }
+
+            return false;
+        } catch (\Exception $e) {
+            Log::error('Error in auto-refresh check', [
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
+    }
+
+    /**
      * Exchange authorization code for tokens with offline access and extended expiry
      */
     private function exchangeCodeForTokens($authCode)
@@ -411,26 +874,18 @@ class EmailIntegrationController extends Controller
                 'client_secret' => config('services.google_email.client_secret'),
                 'code' => $authCode,
                 'grant_type' => 'authorization_code',
-                'redirect_uri' => config('services.google_email.redirect_uri', url('/auth/google/callback')),
-                'access_type' => 'offline',
-                'prompt' => 'consent'
+                'redirect_uri' => config('services.google_email.redirect_uri'),
+               // 'access_type' => 'offline', // Request offline access
+                //'prompt' => 'consent' // Force consent to get refresh token
             ]);
 
             if ($response->successful()) {
                 $data = $response->json();
 
-                // Immediately refresh to get maximum expiry time
-                if (isset($data['refresh_token'])) {
-                    $refreshedData = $this->performGmailTokenRefresh($data['refresh_token']);
-                    if ($refreshedData) {
-                        $data['access_token'] = $refreshedData['access_token'];
-                        $data['expires_in'] = $refreshedData['expires_in'];
-                    }
-                }
-
-                Log::info('Successfully exchanged code for tokens', [
+                Log::info('Token exchange successful', [
                     'has_refresh_token' => isset($data['refresh_token']),
-                    'expires_in' => $data['expires_in']
+                    'access_token_expires_in' => $data['expires_in'],
+                    'token_type' => $data['token_type'] ?? 'bearer'
                 ]);
 
                 return $data;
@@ -519,6 +974,8 @@ class EmailIntegrationController extends Controller
     private function performGmailTokenRefresh($refreshToken)
     {
         try {
+            Log::info('Attempting to refresh Gmail token');
+
             $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
                 'client_id' => config('services.google_email.client_id'),
                 'client_secret' => config('services.google_email.client_secret'),
@@ -532,16 +989,19 @@ class EmailIntegrationController extends Controller
                 // Update stored tokens
                 Integration::setValue(Integration::PROVIDER_GMAIL, 'access_token', $data['access_token']);
                 Integration::setValue(Integration::PROVIDER_GMAIL, 'expires_in', $data['expires_in']);
-                Integration::setValue(Integration::PROVIDER_GMAIL, 'expires_at', now()->addSeconds($data['expires_in'])->toISOString());
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'expires_at', now()->addSeconds($data['expires_in'])->toDateTimeString());
+                Integration::setValue(Integration::PROVIDER_GMAIL, 'last_refreshed_at', now()->toDateTimeString());
 
-                // Update refresh token if provided (Google sometimes issues new refresh tokens)
+                // Update refresh token if new one is provided (Google sometimes rotates them)
                 if (isset($data['refresh_token'])) {
                     Integration::setValue(Integration::PROVIDER_GMAIL, 'refresh_token', $data['refresh_token']);
+                    Log::info('New refresh token received and stored');
                 }
 
                 Log::info('Gmail token refreshed successfully', [
                     'expires_in' => $data['expires_in'],
-                    'new_refresh_token_provided' => isset($data['refresh_token'])
+                    'expires_at' => now()->addSeconds($data['expires_in'])->toDateTimeString(),
+                    'has_new_refresh_token' => isset($data['refresh_token'])
                 ]);
 
                 return $data;
@@ -554,7 +1014,10 @@ class EmailIntegrationController extends Controller
 
             return false;
         } catch (\Exception $e) {
-            Log::error('Exception during Gmail token refresh', ['error' => $e->getMessage()]);
+            Log::error('Exception during Gmail token refresh', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return false;
         }
     }

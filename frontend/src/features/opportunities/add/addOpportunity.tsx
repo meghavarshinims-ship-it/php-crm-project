@@ -315,7 +315,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
 
     const handleChange = (field: string, value: string) => {
-        const cleanValue = handleInputTrim(value)
+        //const cleanValue = handleInputTrim(value)
 
         setFormData((prev) => ({ ...prev, [field]: value }))
         // validateField(field, cleanValue)

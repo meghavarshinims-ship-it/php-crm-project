@@ -33,6 +33,17 @@ class BusinessProfileController extends Controller
         return apiResponse(200, "Data retrived successfully", $data);
     }
 
+    public function getCompanyLogo(Request $request)
+    {
+        $tenantCompany = Company::first();
+
+        $data = [
+            "logo" => $tenantCompany->logo
+        ];
+
+        return apiResponse(200, "Logo retrived successfully", $data);
+    }
+
     public function updateBusinessProfile(BusinessProfileRequest $request)
     {
         $tenantCompany = Company::first();
