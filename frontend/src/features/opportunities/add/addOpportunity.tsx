@@ -20,7 +20,7 @@ import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { CustomPhoneInput } from "../components/OpportunitiesTable/AddOpportunityDialog"
-import { parsePhoneNumberFromString } from "libphonenumber-js";
+//import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 type Pipeline = {
     id: number
@@ -286,15 +286,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         }
 
         if (field === "phone_no") {
-            const phoneNumber = parsePhoneNumberFromString(value, countryCode as any);
+            // const phoneNumber = parsePhoneNumberFromString(value, countryCode as any);
 
-            if (!phoneNumber) {
-                error = "Invalid phone number.";
-            } else if (!phoneNumber.isValid()) {
-                error = `Phone number is not valid for ${countryCode.toUpperCase()}.`;
-            } else {
-                error = "";
-            }
+            // if (!phoneNumber) {
+            //     error = "Invalid phone number.";
+            // } else if (!phoneNumber.isValid()) {
+            //     error = `Phone number is not valid for ${countryCode.toUpperCase()}.`;
+            // } else {
+            //     error = "";
+            // }
         }
 
         if (field === "opportunity_name") {
@@ -309,9 +309,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         return error === ""
     }
 
-    const handleInputTrim = (value: string): string => {
-        return value.replace(/^\s+/, "")
-    }
+    // const handleInputTrim = (value: string): string => {
+    //     return value.replace(/^\s+/, "")
+    // }
 
 
     const handleChange = (field: string, value: string) => {

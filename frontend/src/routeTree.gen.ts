@@ -55,6 +55,7 @@ import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
+import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
 import { Route as IdentifierAuthenticatedHomeDesignIndexImport } from './routes/$identifier/_authenticated/Home-Design/index'
 import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
@@ -365,6 +366,13 @@ const IdentifierAuthenticatedAppsIndexRoute =
   IdentifierAuthenticatedAppsIndexImport.update({
     id: '/apps/',
     path: '/apps/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedUserRoleIndexRoute =
+  IdentifierAuthenticatedUserRoleIndexImport.update({
+    id: '/User-Role/',
+    path: '/User-Role/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -797,6 +805,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/User-Role/': {
+      id: '/$identifier/_authenticated/User-Role/'
+      path: '/User-Role'
+      fullPath: '/$identifier/User-Role'
+      preLoaderRoute: typeof IdentifierAuthenticatedUserRoleIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/apps/': {
       id: '/$identifier/_authenticated/apps/'
       path: '/apps'
@@ -1075,6 +1090,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   IdentifierAuthenticatedHomeDesignIndexRoute: typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1124,6 +1140,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCommunityCreationsIndexRoute,
     IdentifierAuthenticatedHomeDesignIndexRoute:
       IdentifierAuthenticatedHomeDesignIndexRoute,
+    IdentifierAuthenticatedUserRoleIndexRoute:
+      IdentifierAuthenticatedUserRoleIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedCalendarViewIndexRoute:
@@ -1312,6 +1330,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1379,6 +1398,7 @@ export interface FileRoutesByTo {
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1452,6 +1472,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
   '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/Home-Design/': typeof IdentifierAuthenticatedHomeDesignIndexRoute
+  '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1524,6 +1545,7 @@ export interface FileRouteTypes {
     | '/$identifier/Business-Profile'
     | '/$identifier/Community-Creations'
     | '/$identifier/Home-Design'
+    | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
@@ -1590,6 +1612,7 @@ export interface FileRouteTypes {
     | '/$identifier/Business-Profile'
     | '/$identifier/Community-Creations'
     | '/$identifier/Home-Design'
+    | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
@@ -1661,6 +1684,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/Business-Profile/'
     | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/Home-Design/'
+    | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
@@ -1769,6 +1793,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/Business-Profile/",
         "/$identifier/_authenticated/Community-Creations/",
         "/$identifier/_authenticated/Home-Design/",
+        "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/calendar-view/",
         "/$identifier/_authenticated/calendar/",
@@ -1942,6 +1967,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/Home-Design/": {
       "filePath": "$identifier/_authenticated/Home-Design/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/User-Role/": {
+      "filePath": "$identifier/_authenticated/User-Role/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/apps/": {
