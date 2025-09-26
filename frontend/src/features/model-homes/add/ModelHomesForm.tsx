@@ -119,13 +119,13 @@ function AddHomeDesignSkeleton() {
     );
 }
 
-export default function ModelHomesForm({ type = "add" }: { type: string }) {
+export default function ModelHomesForm() {
   const router = useRouter();
 
   // State for loading, errors, dropdown data
   const [loading, setLoading] = useState(false);
   const [dropdownLoading, setDropdownLoading] = useState(true);
-  const [formError, setFormError] = useState<string | null>(null);
+  // const [formError, setFormError] = useState<string | null>(null);
 
   const [communities, setCommunities] = useState<{ id: string, name: string }[]>([]);
   const [designs, setDesigns] = useState<{ id: string, name: string }[]>([]);
@@ -137,7 +137,7 @@ export default function ModelHomesForm({ type = "add" }: { type: string }) {
   useEffect(() => {
     const fetchOptions = async () => {
       setDropdownLoading(true);
-      setFormError(null);
+      // setFormError(null);
       try {
         const [c, d, e, f, g] = await Promise.all([
           getCommunities(),
@@ -152,7 +152,7 @@ export default function ModelHomesForm({ type = "add" }: { type: string }) {
         setSalesRep(f);
         setStories(g);
       } catch (err: any) {
-        setFormError("Failed to load dropdown options. Please refresh.");
+        // setFormError("Failed to load dropdown options. Please refresh.");
       } finally {
         setDropdownLoading(false);
       }
@@ -196,7 +196,7 @@ export default function ModelHomesForm({ type = "add" }: { type: string }) {
   // Form submission handler
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
-    setFormError(null);
+    // setFormError(null);
     // try {
       const payload = {
         ...values,
@@ -220,11 +220,11 @@ export default function ModelHomesForm({ type = "add" }: { type: string }) {
       };
 
     try {
-      const res = await createModelHome(values);
+      await createModelHome(values);
         router.push("/model-homes");
     } catch (error: any) {
       if (error.response && error.response.status === 422 && error.response.data) {
-        const { message, errors } = error.response.data;
+        const { errors } = error.response.data;
         // Set field errors for each invalid field
         if (errors) {
           Object.entries(errors).forEach(([key, messages]) => {
@@ -234,10 +234,10 @@ export default function ModelHomesForm({ type = "add" }: { type: string }) {
             });
           });
         }
-        setFormError(message || "Validation error. Please check your input.");
+        // setFormError(message || "Validation error. Please check your input.");
       } else {
         // Fallback for other errors
-        setFormError(error.message || "Submission error.");
+        // setFormError(error.message || "Submission error.");
       }
       setLoading(false);
     } finally {
