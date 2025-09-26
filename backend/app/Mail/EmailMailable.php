@@ -11,13 +11,15 @@ class EmailMailable extends Mailable
     use Queueable, SerializesModels;
 
     public $emailLog;
+    public $replyToEmail;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($emailLog)
+    public function __construct($emailLog,$replyToEmail = null)
     {
         $this->emailLog = $emailLog;
+        $this->replyToEmail = $replyToEmail;
     }
 
     /**
@@ -30,6 +32,10 @@ class EmailMailable extends Mailable
             ->cc($this->emailLog->cc ?? [])
             ->bcc($this->emailLog->bcc ?? [])
             ->html($this->emailLog->body); // render raw HTML body
+
+        if ($this->replyToEmail) {
+            $mail->replyTo($this->replyToEmail);
+        }
 
         // Attachments (if any)
         $attachments = $this->emailLog->getMedia('attachments');

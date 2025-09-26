@@ -23,7 +23,11 @@ class EmailLogResource extends JsonResource
             "subject" => $this->subject,
             "body" => $this->body,
             "sent_at" => $this->sent_at,
-            "formatted_sent_at" => $this->sent_at ? $this->sent_at->format('F d, Y') : null,
+
+            "formatted_sent_at" => $this->sent_at 
+                ? refactorDateTimezone($this->sent_at, 'F d, Y h:i a') 
+                : null,
+
             "status" => $this->status,
             "contact_id" => $this->contact_id,
             "is_read" => $this->is_read,
@@ -37,6 +41,7 @@ class EmailLogResource extends JsonResource
             "contact" => new ContactResource(
                 $this->contact
             ),
+            'replies' => EmailLogResource::collection($this->replies),
         ];
     }
 }

@@ -67,7 +67,7 @@ const availabilitySchema = z
       .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
         message: 'Must be a valid number greater than 0',
       }),
-    durationType: z.enum(['minutes', 'hour'], {
+    durationType: z.enum(['minutes', 'hours'], {
       required_error: 'Select duration type',
     }),
     slotInterval: z
@@ -76,7 +76,7 @@ const availabilitySchema = z
       .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
         message: 'Must be a valid number greater than 0',
       }),
-    slotIntervalType: z.enum(['minutes', 'hour'], {
+    slotIntervalType: z.enum(['minutes', 'hours'], {
       required_error: 'Select slot interval type',
     }),
   })
@@ -107,7 +107,7 @@ export default function AvailabilityScheduler({
   id,
   availability,
   slot_interval,
-  meeting_duration
+  meeting_duration,
 }: {
   id: string
   availability: ICalendar['weekly_availability']
@@ -153,8 +153,8 @@ export default function AvailabilityScheduler({
             : slot_interval?.value?.toString(),
         slotIntervalType:
           typeof slot_interval === 'string'
-            ? (slot_interval.split(' ')[1] as 'minutes') || 'hour'
-            : (slot_interval?.unit as 'minutes') || 'hour',
+            ? (slot_interval.split(' ')[1] as 'minutes') || 'hours'
+            : (slot_interval?.unit as 'minutes') || 'hours',
         meetingDuration:
           typeof meeting_duration === 'string'
             ? meeting_duration.split(' ')[0]
@@ -162,15 +162,15 @@ export default function AvailabilityScheduler({
         durationType:
           ((typeof meeting_duration === 'string'
             ? meeting_duration.split(' ')[1]
-            : meeting_duration?.unit) as 'minutes') || 'hour',
+            : meeting_duration?.unit) as 'minutes') || 'hours',
       })
     }
   }, [availability])
 
   console.log(
     typeof slot_interval === 'string'
-      ? (slot_interval.split(' ')[1] as 'minutes') || 'hour'
-      : (slot_interval?.unit as 'minutes') || 'hour'
+      ? (slot_interval.split(' ')[1] as 'minutes') || 'hours'
+      : (slot_interval?.unit as 'minutes') || 'hours'
   )
 
   const { mutateAsync: updateAvailability, isPending: isUpdating } =
@@ -266,7 +266,7 @@ export default function AvailabilityScheduler({
                       <FormItem className='flex items-center space-x-2'>
                         <FormControl>
                           <Checkbox
-                            disabled={[0, 6].includes(dayIndex)}
+                            // disabled={[0, 6].includes(dayIndex)}
                             checked={field.value}
                             onCheckedChange={(checked) =>
                               toggleDayAvailability(
@@ -423,7 +423,7 @@ export default function AvailabilityScheduler({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value='minutes'>Minutes</SelectItem>
-                                <SelectItem value='hour'>Hours</SelectItem>
+                                <SelectItem value='hours'>Hourss</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -471,7 +471,7 @@ export default function AvailabilityScheduler({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value='minutes'>Minutes</SelectItem>
-                                <SelectItem value='hour'>Hours</SelectItem>
+                                <SelectItem value='hours'>Hours</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>

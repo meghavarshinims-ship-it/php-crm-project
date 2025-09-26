@@ -35,7 +35,7 @@ class OpportunityRequest extends FormRequest
             ],
             "phone_no" => [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ],
             "opportunity_name" => [
                 "required"

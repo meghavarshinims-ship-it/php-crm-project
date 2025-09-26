@@ -15,6 +15,8 @@ class OpportunityResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $timezone = getUserOrCompanyTimezone();
+
         return [
             "id" => $this->id,
             "email" => $this->email,
@@ -87,24 +89,43 @@ class OpportunityResource extends JsonResource
                 $this->contact
             ),
 
-            // Derived "Days Since" fields
             "days_since_last_stage_change" => $this->last_stage_changed_at
-                ? Carbon::parse($this->last_stage_changed_at)->startOfDay()->diffInDays(now()->startOfDay())
+                ? Carbon::parse($this->last_stage_changed_at)
+                    ->timezone($timezone)
+                    ->startOfDay()
+                    ->diffInDays(now($timezone)->startOfDay())
                 : null,
 
             "days_since_last_status_change" => $this->last_status_changed_at
-                ? Carbon::parse($this->last_status_changed_at)->startOfDay()->diffInDays(now()->startOfDay())
+                ? Carbon::parse($this->last_status_changed_at)
+                    ->timezone($timezone)
+                    ->startOfDay()
+                    ->diffInDays(now($timezone)->startOfDay())
                 : null,
 
             "days_since_last_update" => $this->updated_at
-                ? Carbon::parse($this->updated_at)->startOfDay()->diffInDays(now()->startOfDay())
+                ? Carbon::parse($this->updated_at)
+                    ->timezone($timezone)
+                    ->startOfDay()
+                    ->diffInDays(now($timezone)->startOfDay())
                 : null,
 
-            // Formatted Dates (new fields)
-            "last_status_changed_at_formatted_date" => $this->last_status_changed_at ? $this->last_status_changed_at->format("m/d/Y") : null,
-            "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at ? $this->last_stage_changed_at->format("m/d/Y") : null,
-            "created_at_formatted_date" => $this->created_at ? $this->created_at->format("m/d/Y") : null,
-            "updated_at_formatted_date" => $this->updated_at ? $this->updated_at->format("m/d/Y") : null,
+            // Formatted Dates (use helper for timezone-safe display)
+            "last_status_changed_at_formatted_date" => $this->last_status_changed_at
+                ? refactorDateTimezone($this->last_status_changed_at, "m/d/Y")
+                : null,
+
+            "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
+                ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")
+                : null,
+
+            "created_at_formatted_date" => $this->created_at
+                ? refactorDateTimezone($this->created_at, "m/d/Y")
+                : null,
+
+            "updated_at_formatted_date" => $this->updated_at
+                ? refactorDateTimezone($this->updated_at, "m/d/Y")
+                : null,
         ];
     }
 }
