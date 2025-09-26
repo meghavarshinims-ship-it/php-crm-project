@@ -233,11 +233,23 @@ class FilesEntryController extends Controller
 
         $filesEntry = Filesentry::first();
 
+        $parentId = $request->parent_id ?? 0;
+        $folderName = trim($request->name);
+
+        $children = $this->fetchFilesFlat($filesEntry->token, $parentId, $request);
+        $exists = collect($children)->first(function ($c) use ($folderName) {
+            return strcasecmp(trim($c['name']), $folderName) === 0;
+        });
+
+        if ($exists) {
+            $folderName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentId, $folderName, true, $request);
+        }
+
         $url = config("services.filesentry.url") . "/api/createFolder";
 
         $params = [
             "token"       => $filesEntry->token,
-            'folder_name' => $request->name,
+            'folder_name' => $folderName,
         ];
 
         if ($request->parent_id) {
@@ -252,7 +264,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'message'   => 'Folder created',
                 'folder_id' => $data["folder_id"] ?? null,
-                'name'      => $request->name,
+                'name'      => $folderName,
             ]);
         }
 
@@ -271,11 +283,47 @@ class FilesEntryController extends Controller
 
         $filesEntry = Filesentry::first();
 
+        $newName = trim($request->name);
+
+        // Get current folder detail to compare name and find parent
+        $detailUrl = rtrim(config("services.filesentry.url"), "/") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
+        $detailResp = $this->httpWithSystemHeaders()->get($detailUrl);
+        $currentName = null;
+        $parentFolder = 0;
+
+        if ($detailResp->successful()) {
+            $detailJson = $detailResp->json();
+            $current = $detailJson['data'][0] ?? null;
+            $currentName = $current['title_of_assest'] ?? null;
+            // try to get parent id if API returns it
+            $parentFolder = $current['parent_folder'] ?? ($request->input('parent_id') ?? 0);
+        }
+
+        if ($currentName !== null && strcasecmp(trim($currentName), $newName) === 0) {
+            return response()->json([
+                'message'   => 'Name unchanged',
+                'folder_id' => $path,
+                'name'      => $currentName,
+            ], 200);
+        }
+
+        $children = $this->fetchFilesFlat($filesEntry->token, $parentFolder, $request);
+        $conflict = collect($children)->first(function ($c) use ($newName, $path) {
+            // some entries use 'path' as key — ensure we don't match the same item id
+            $sameName = strcasecmp(trim($c['name']), $newName) === 0;
+            $sameId = (string) ($c['path'] ?? '') === (string) $path;
+            return $sameName && !$sameId;
+        });
+
+        if ($conflict) {
+            $newName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentFolder, $newName, true, $request);
+        }
+
         $url = config("services.filesentry.url") . "/api/createFolder";
 
         $params = [
             "token"       => $filesEntry->token,
-            'folder_name' => $request->name,
+            'folder_name' => $newName,
             'id'          => $path,
         ];
 
@@ -285,7 +333,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'message'   => 'Folder renamed',
                 'folder_id' => $path,
-                'name'      => $request->name,
+                'name'      => $newName,
             ]);
         }
 
@@ -324,6 +372,20 @@ class FilesEntryController extends Controller
 
         $filesEntry = Filesentry::first();
 
+        $parentId = $request->parent_id ?? 0;
+        $originalName = $request->file('file')->getClientOriginalName();
+        $uploadName = $originalName;
+
+        // Check for existing file with same name in parent; if exists generate unique name
+        $children = $this->fetchFilesFlat($filesEntry->token, $parentId, $request);
+        $exists = collect($children)->first(function ($c) use ($originalName) {
+            return strcasecmp(trim($c['name']), trim($originalName)) === 0;
+        });
+
+        if ($exists) {
+            $uploadName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentId, $originalName, false, $request);
+        }
+
         $url = config("services.filesentry.url") . "/api/hexaFileUpload";
 
         $multipart = [
@@ -334,7 +396,7 @@ class FilesEntryController extends Controller
             [
                 'name'     => 'hexa_file[]',
                 'contents' => fopen($request->file('file')->getRealPath(), 'r'),
-                'filename' => $request->file('file')->getClientOriginalName(),
+                'filename' => $uploadName,
             ],
         ];
 
@@ -354,7 +416,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'message' => 'Uploaded',
                 'id'      => $uploadedFile['key'],
-                'name'    => $uploadedFile['title_of_assest'],
+                'name'    => $uploadedFile['title_of_assest'] ?? $uploadName,
                 'url'     => $uploadedFile['file_path'],
             ]);
         }
@@ -606,5 +668,36 @@ class FilesEntryController extends Controller
         }
 
         return response()->json($breadcrumbs);
+    }
+
+    private function generateUniqueNameForFilesentry($token, $parentId, $name, $isFolder, $request)
+    {
+        // get current immediate children of parent
+        $children = $this->fetchFilesFlat($token, $parentId, $request);
+        $existingNames = collect($children)->map(fn($c) => trim($c['name']))->all();
+
+        if (!$isFolder) {
+            $pathInfo = pathinfo($name);
+            $base = $pathInfo['filename'];
+            $ext = isset($pathInfo['extension']) ? ('.' . $pathInfo['extension']) : '';
+        } else {
+            $base = $name;
+            $ext = '';
+        }
+
+        $i = 1;
+        $candidate = $name;
+        while (true) {
+            $collision = collect($existingNames)->first(function ($n) use ($candidate) {
+                return strcasecmp($n, $candidate) === 0;
+            });
+
+            if (!$collision) {
+                return $candidate;
+            }
+
+            $candidate = $base . " ({$i})" . $ext;
+            $i++;
+        }
     }
 }

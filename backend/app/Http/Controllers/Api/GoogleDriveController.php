@@ -257,21 +257,26 @@ class GoogleDriveController extends Controller
                 $parentId
             );
 
-            $existingFolders = $drive->files->listFiles([
+            $existing = $drive->files->listFiles([
                 'q' => $query,
                 'fields' => 'files(id, name)',
             ]);
 
-            if (count($existingFolders->getFiles()) > 0) {
-                return response()->json([
-                    'message' => 'Folder already exists',
-                    'id' => $existingFolders->getFiles()[0]->getId(),
-                    'name' => $existingFolders->getFiles()[0]->getName()
-                ], 409); // 409 Conflict
+            // if (count($existingFolders->getFiles()) > 0) {
+            //     return response()->json([
+            //         'message' => 'Folder already exists',
+            //         'id' => $existingFolders->getFiles()[0]->getId(),
+            //         'name' => $existingFolders->getFiles()[0]->getName()
+            //     ], 409); // 409 Conflict
+            // }
+
+            if (count($existing->getFiles()) > 0) {
+                // generate unique name for the new folder
+                $folderName = $this->generateUniqueNameForDrive($drive, $parentId, $folderName, true);
             }
 
             $fileMetadata = new DriveFile([
-                'name' => $request->name,
+                'name' => $folderName,
                 'mimeType' => 'application/vnd.google-apps.folder',
                 'parents' => [$request->input('parent_id', 'root')]
             ]);
@@ -315,8 +320,28 @@ class GoogleDriveController extends Controller
             $file = $request->file('file');
             $parentId = $request->input('parent_id', 'root');
 
+            $originalName = $file->getClientOriginalName();
+
+            // check if a file with same name exists in the parent; if yes, generate unique name
+            $existsQuery = sprintf(
+                "name = '%s' and '%s' in parents and trashed = false",
+                addslashes($originalName),
+                $parentId
+            );
+
+            $existing = $drive->files->listFiles([
+                'q' => $existsQuery,
+                'fields' => 'files(id, name)',
+                'pageSize' => 1
+            ]);
+
+            $uploadName = $originalName;
+            if (count($existing->getFiles()) > 0) {
+                $uploadName = $this->generateUniqueNameForDrive($drive, $parentId, $originalName, false);
+            }
+
             $fileMetadata = new DriveFile([
-                'name' => $file->getClientOriginalName(),
+                'name' => $uploadName,
                 'parents' => [$parentId]
             ]);
 
@@ -617,13 +642,50 @@ class GoogleDriveController extends Controller
         ]);
 
         $status = $this->resolver->status();
+        $newName = $request->name;
 
         if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             [$client, $drive] = $this->googleClientFromTenant();
 
+             // Get current file to determine parents & mimeType
+            $file = $drive->files->get($id, ['fields' => 'id, name, mimeType, parents']);
+
+            $currentName = (string) $file->getName();
+
+            // If the passed name is the same as current (case-insensitive, trimmed) -> no-op
+            if (strcasecmp(trim($currentName), $newName) === 0) {
+                return response()->json([
+                    'message' => 'Name unchanged',
+                    'id' => $id,
+                    'name' => $currentName
+                ], 200);
+            }
+
+            $parents = $file->getParents() ?: ['root'];
+            $parent = $parents[0];
+
+            // If another file/folder with this name exists in same parent (and it's not this file), generate unique name
+            $existsQuery = sprintf(
+                "name = '%s' and '%s' in parents and trashed = false and id != '%s'",
+                addslashes($newName),
+                $parent,
+                $id
+            );
+
+            $existing = $drive->files->listFiles([
+                'q' => $existsQuery,
+                'fields' => 'files(id, name)',
+                'pageSize' => 1
+            ]);
+
+            if (count($existing->getFiles()) > 0) {
+                // create a unique name for the renamed item
+                $newName = $this->generateUniqueNameForDrive($drive, $parent, $newName, strpos($file->getMimeType(), 'folder') !== false);
+            }
+
             $updatedFile = $drive->files->update(
                 $id,
-                new \Google\Service\Drive\DriveFile(['name' => $request->name]),
+                new \Google\Service\Drive\DriveFile(['name' => $newName]),
                 ['fields' => 'id, name']
             );
 
@@ -704,6 +766,42 @@ class GoogleDriveController extends Controller
                 'message' => $e->getMessage(),
                 'action' => 'Please reconnect your Google Drive account.'
             ], 401);
+        }
+    }
+
+    private function generateUniqueNameForDrive($drive, $parentId, $name, $isFolder)
+    {
+        // Preserve extension for files
+        if (!$isFolder) {
+            $pathInfo = pathinfo($name);
+            $base = $pathInfo['filename'];
+            $ext = isset($pathInfo['extension']) ? ('.' . $pathInfo['extension']) : '';
+        } else {
+            $base = $name;
+            $ext = '';
+        }
+
+        $i = 1;
+        $candidate = $name;
+        while (true) {
+            $query = sprintf(
+                "name = '%s' and '%s' in parents and trashed = false",
+                addslashes($candidate),
+                $parentId
+            );
+
+            $res = $drive->files->listFiles([
+                'q' => $query,
+                'fields' => 'files(id)',
+                'pageSize' => 1
+            ]);
+
+            if (count($res->getFiles()) === 0) {
+                return $candidate;
+            }
+
+            $candidate = $base . " ({$i})" . $ext;
+            $i++;
         }
     }
 }

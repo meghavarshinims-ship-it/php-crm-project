@@ -1,10 +1,11 @@
 'use client'
 
+
 import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  // Search,
+ // Search,
   Calendar,
   List,
 } from 'lucide-react'
@@ -37,8 +38,8 @@ export function CalendarHeader({
   onDateChange,
   viewType,
   onViewTypeChange,
-  // searchQuery,
-  // onSearchChange,
+  //searchQuery,
+  //onSearchChange,
 }: CalendarHeaderProps) {
   const monthNames = [
     'January',
