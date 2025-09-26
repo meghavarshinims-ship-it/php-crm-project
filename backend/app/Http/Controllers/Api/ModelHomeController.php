@@ -25,7 +25,7 @@ class ModelHomeController extends Controller
 
         $modelHomes = ModelHomeResource::collection($modelHomes);
 
-        return apiResponse( 200, "Model Homes retrieved successfully", $modelHomes);
+        return apiResponse(200, "Model Homes retrieved successfully", $modelHomes);
     }
 
     /**

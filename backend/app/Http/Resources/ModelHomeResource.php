@@ -68,10 +68,7 @@ class ModelHomeResource extends JsonResource
             ),
             "community" => new CommunityResource(
                 $this->community
-            ),
-            "region" => new RegionResource(
-                $this->region
-            ),
+            )
 
         ];
     }

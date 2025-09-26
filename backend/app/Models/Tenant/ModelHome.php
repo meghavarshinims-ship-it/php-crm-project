@@ -16,7 +16,6 @@ use App\Models\Country;
 use App\Models\State;
 use App\Models\Tenant\HomeDesign;
 use App\Models\Tenant\Community;
-use App\Models\Tenant\Region;
 
 class ModelHome extends Model implements HasMedia, AuditableContract
 {
@@ -137,10 +136,5 @@ class ModelHome extends Model implements HasMedia, AuditableContract
     public function community()
     {
         return $this->belongsTo(Community::class, 'community_id');
-    }
-
-    public function region()
-    {
-        return $this->belongsTo(Region::class, "region_id");
     }
 }
