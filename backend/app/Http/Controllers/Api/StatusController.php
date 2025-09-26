@@ -67,4 +67,10 @@ class StatusController extends Controller
 
         return apiResponse(200, "Status deleted successfully");
     }
+    public function getStatus(Request $request)
+    {
+        $propertytype = Status::select('id', 'status')->get();
+
+        return apiResponse(200, "Status retrieved successfully", $propertytype);
+    }
 }
