@@ -34,7 +34,6 @@ class ContactsExportController extends Controller
                 "tags" => $contact->tags->pluck('name')->implode(', ') ?: '-',
                 "agent" => $contact->agent ? $contact->agent->work_email : '-',
                 "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
-                "Priority" => $contact->priority ?? '-'
             ];
         });
 

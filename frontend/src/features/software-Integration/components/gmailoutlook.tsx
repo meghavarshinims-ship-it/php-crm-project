@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import GmailIcon from '@/assets/softwareIntegration/GmailIcon.svg'
 import { SiGmail } from "react-icons/si"
 import { useEffect, useState, useRef } from "react"
 import { toast } from "sonner"
@@ -275,7 +276,7 @@ export default function EmailIntegration() {
             <CardContent className="flex flex-col items-center p-6 space-y-6">
                 {/* Icon with status indicator */}
                 <div className="relative">
-                    <div className="bg-blue-500 text-white p-4 rounded-full shadow-md">
+                    <div className=" text-white p-4 rounded-full shadow-md">
                         {icon}
                     </div>
                     {!loading && (
@@ -350,7 +351,7 @@ export default function EmailIntegration() {
         <div className="flex flex-wrap gap-6 items-start justify-start bg-gray-50 p-4">
             <EmailCard
                 title="Gmail"
-                icon={<SiGmail size={50} />}
+                icon={<img src={GmailIcon} alt="Gmail" className="w-12 h-12" />}
                 connected={emailStatus?.gmail?.connected || false}
                 email={emailStatus?.gmail?.email ?? null}
                 connectedAt={emailStatus?.gmail?.connected_at ?? null}

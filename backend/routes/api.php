@@ -485,6 +485,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
 
+        // Get Business Logo
+        //----------------------------------
+        Route::get("business-logo", [BusinessProfileController::class, "getCompanyLogo"]);
+
         // Update Business Profile
         //----------------------------------
         Route::post("business-profile", [BusinessProfileController::class, "updateBusinessProfile"]);
@@ -641,6 +645,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get("grammar-provider", [GrammarController::class, 'getprovider']);
         Route::post("grammar-provider", [GrammarController::class, 'addProvider']);
+        Route::delete("grammar-provider", [GrammarController::class, 'deleteProvider']);
 
         // Twilio master setup endpoints
         //----------------------------------

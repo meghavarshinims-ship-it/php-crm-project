@@ -29,7 +29,6 @@
                 <th>Tags</th>
                 <th>Agent</th>
                 <th>Date</th>
-                <th>Priority</th>
             </tr>
         </thead>
         <tbody>
@@ -41,7 +40,6 @@
                     <td>{{ $contact['tags'] }}</td>
                     <td>{{ $contact['agent'] }}</td>
                     <td>{{ $contact['assigned_agent_date'] }}</td>
-                    <td>{{ $contact['Priority'] }}</td>
                 </tr>
             @endforeach
         </tbody>
