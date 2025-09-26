@@ -37,6 +37,11 @@ class NoteRequest extends FormRequest
             "note" => [
                 "required",
                 "string"
+            ],
+            "attachments.*" => [
+                "nullable",
+                'file',
+                'max:40960'
             ]
         ];
     }
@@ -47,6 +52,9 @@ class NoteRequest extends FormRequest
         $checkEmployee = (class_basename($user) == class_basename(Employee::class));
 
         return collect($this->validated())
+            ->except([
+                "attachments"
+            ])
             ->merge([
                 "agent_id" => $checkEmployee ? $user->id : null,
             ])

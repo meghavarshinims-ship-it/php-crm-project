@@ -84,7 +84,16 @@ class Note extends Model implements AuditableContract, HasMedia
             $contact->updateContactUpdatedAt();
         }
 
-        return self::create($request->getNotePayload());
+        $note = self::create($request->getNotePayload());
+
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $note->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
+        }
+
+        return $note;
     }
 
     public function updateFromRequest(NoteRequest $request)

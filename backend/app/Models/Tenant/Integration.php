@@ -15,6 +15,7 @@ class Integration extends Model
         'provider',
         'key',
         'value',
+        'master_id',
         'connected_at',
         'last_sync_at',
         'status',
