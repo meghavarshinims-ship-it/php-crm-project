@@ -777,9 +777,9 @@ class GmailWebhookController extends Controller
         $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
         
         // Add employee filter if available
-        if ($employeeId) {
-            $query->where('agent_id', $employeeId);
-        }
+        // if ($employeeId) {
+        //     $query->where('agent_id', $employeeId);
+        // }
 
         // Method 1: Find by thread ID (most reliable for Gmail)
         if ($threadId) {
