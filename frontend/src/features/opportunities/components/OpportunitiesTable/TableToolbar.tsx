@@ -30,9 +30,7 @@ type TableToolbarProps = {
     hasData?: boolean
 }
 
-const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
-    setSelectedPipeline(value)
-}
+
 const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
@@ -70,6 +68,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
             </div>
         )
     }
+
+    const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
+    setSelectedPipeline(value)
+}
 
     console.log(selectedRowsData)
     const handleImportExport = () => {
