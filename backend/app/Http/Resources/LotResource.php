@@ -33,7 +33,7 @@ class LotResource extends JsonResource
             "sales_agent_id" => $this->sales_agent_id,
             "contract_date" => $this->contract_date,
             "closing_date" => $this->closing_date,
-            
+            "is_qmi" => $this->is_qmi,
             "community" => new CommunityResource($this->whenLoaded('community')),
             "home_design" => new HomeDesignResource($this->whenLoaded('homeDesign')),
             "buyer" => new ContactResource($this->whenLoaded('buyer')),
