@@ -11,7 +11,7 @@ export default function communityCreations() {
     return (
         <EmployeesProvider>
             <Main className="pt-5">
-                <CommunityCreationsTable columns={columns} data={[]}/>
+                <CommunityCreationsTable columns={columns} />
             </Main>
         </EmployeesProvider>
     )

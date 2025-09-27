@@ -1,7 +1,6 @@
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-import FileManagement from "./FileManagement";
 import CommunityPage from "./communityPage";
 // import FileManagement from "./fileManagement";
 

@@ -23,12 +23,12 @@ import { DataTableNewPagination } from '@/components/common-table/pagination/Dat
 import TableToolbar from './communityCreationTable/TableToolbar'
 
 export interface CommunityModel {
-//   id: string
+  id: string
   communityName: string
   Code: string
-//   region: string
-//   price: string
-//   status: string
+  region: string
+  price: string
+  status: string
 }
 
 export interface DataTableProps {
@@ -104,6 +104,7 @@ export function CommunityCreationsTable({
   // ✅ Fetch API data
   useEffect(() => {
     getAllCommunity().then((res) => {
+
       // 🔁 Map API response to expected format (adjust keys as needed)
       const formatted: CommunityModel[] = res.map((item: any) => ({
         id: item.id.toString(),
