@@ -71,7 +71,7 @@ use App\Http\Controllers\Api\DropdownController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
-
+use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -678,6 +678,18 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
+
+        Route::prefix('lots/{lot}/files')->group(function () {
+            Route::get('/', [LotFileController::class, 'index']);
+
+            Route::post('/upload', [LotFileController::class, 'store']);
+
+            Route::get('/download/{fileId}', [LotFileController::class, 'download']);
+
+            Route::delete('/{fileId}', [LotFileController::class, 'destroy']);
+
+            Route::delete('/', [LotFileController::class, 'destroyMultiple']);
+        });
     });
 });
 
