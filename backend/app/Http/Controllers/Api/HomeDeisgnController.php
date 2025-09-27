@@ -72,7 +72,7 @@ class HomeDeisgnController extends Controller
     }
     public function getHomeDesigns(Request $request)
     {
-        $homeDesigns = HomeDesign::select('id', 'name')->get();
+        $homeDesigns = HomeDesign::select('id', 'name', 'number_of_bedrooms', 'number_of_bathrooms', 'garage_capacity', 'home_design_story_id', 'square_footage')->get();
 
         return apiResponse(200, "Home Designs retrieved successfully", $homeDesigns);
     }

@@ -23,7 +23,7 @@ class LotResource extends JsonResource
             "bedrooms" => $this->bedrooms,
             "bathrooms" => $this->bathrooms,
             "garage_capacity" => $this->garage_capacity,
-            "stories" => $this->stories,
+            "home_design_story_id" => $this->home_design_story_id,
             "base_price" => $this->base_price,
             "lot_premium_price" => $this->lot_premium_price,
             "total_price" => $this->total_price,
