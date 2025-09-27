@@ -87,7 +87,9 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
 
     public function uploadFiles($request)
     {
-        if ($request->brochure) {
+        if ($request->hasFile('brochure')) {
+            // Clear existing brochure before adding new one
+            $this->clearMediaCollection('brochure');
             $this->addMediaFromRequest('brochure')->toMediaCollection("brochure");
         }
         return true;
@@ -96,6 +98,7 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
     public function updateFromRequest(HomeDesignRequest $request)
     {
         $this->update($request->getHomeDesignPayload());
+        $this->uploadFiles($request); // Add this line
         $this->syncRelations($request);
         return $this;
     }

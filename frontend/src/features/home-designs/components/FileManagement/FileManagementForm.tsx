@@ -1,3 +1,4 @@
+// components/FileManagementForm.tsx
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -18,6 +19,8 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 
+// components/FileManagementForm.tsx
+
 type Errors = {
   title?: string
   category?: string
@@ -30,11 +33,16 @@ type Category = {
   name: string
   image_size: string
 }
+
 type FileManagementFormProps = {
   homeDesignId: number
+  onSuccess?: () => void // Add onSuccess callback
 }
 
-export function FileManagementForm({ homeDesignId }: FileManagementFormProps) {
+export function FileManagementForm({
+  homeDesignId,
+  onSuccess,
+}: FileManagementFormProps) {
   const [formData, setFormData] = useState({
     title: '',
     category: '',
@@ -106,6 +114,11 @@ export function FileManagementForm({ homeDesignId }: FileManagementFormProps) {
 
       toast.success('Files saved successfully!', { duration: 3000 })
       console.log('Upload success:', response)
+
+      // Call the success callback to refresh the table
+      if (onSuccess) {
+        onSuccess()
+      }
 
       // Reset form - properly clear files
       setFormData({

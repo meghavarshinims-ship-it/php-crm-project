@@ -9,8 +9,9 @@ import {
   Image,
 } from '@react-pdf/renderer'
 
+// Add proper type definitions
 interface FloorPlan {
-  label: string // e.g., "Main Floor" or "Second Floor"
+  label: string
   imageUrl: string
 }
 
@@ -39,31 +40,7 @@ const styles = StyleSheet.create({
     padding: 30,
     fontFamily: 'Helvetica',
     backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginBottom: 15,
-  },
-  floorPlanImageLogo: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginBottom: 15,
-  },
-  logo: { width: 100, height: 40, objectFit: 'contain' },
-  title: { fontSize: 32, fontWeight: 'bold', marginBottom: 2, maxWidth: 250 },
-  address: { fontSize: 12, color: '#000', marginBottom: 12 },
-  image: {
-    width: '100%',
-    height: 300,
-    objectFit: 'cover',
-    borderRadius: 4,
-    marginBottom: 12,
-  },
-
-  // Table styles
-  table: {
-    width: '100%',
+    position: 'relative',
   },
   headerLogo: {
     flexDirection: 'row',
@@ -71,8 +48,34 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 15,
   },
+  logo: {
+    width: 100,
+    height: 40,
+    objectFit: 'contain' as const,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold' as const,
+    marginBottom: 2,
+    maxWidth: 250,
+  },
+  address: {
+    fontSize: 12,
+    color: '#000',
+    marginBottom: 12,
+  },
+  image: {
+    width: '100%',
+    height: 300,
+    objectFit: 'cover' as const,
+    borderRadius: 4,
+    marginBottom: 12,
+  },
+  table: {
+    width: '100%',
+  },
   tableRow: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: 10,
     marginBottom: 10,
   },
@@ -89,49 +92,42 @@ const styles = StyleSheet.create({
   },
   tableCellValue: {
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: 'bold' as const,
     color: '#111322',
     marginTop: 2,
   },
   tableCellPrice: {
     fontSize: 36,
-    fontWeight: 'bold',
+    fontWeight: 'bold' as const,
     color: '#444CE7',
     marginTop: 2,
   },
   floorTitle: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: 'bold' as const,
     marginBottom: 2,
     color: '#2563eb',
-    textAlign: 'center',
+    textAlign: 'center' as const,
   },
   floorPlanImage: {
     width: '100%',
     height: 200,
-    objectFit: 'contain',
+    objectFit: 'contain' as const,
     marginBottom: 10,
   },
   footer: {
-    position: 'absolute',
-    height: 100,
-    bottom: 0,
-    left: 0,
-    right: 0,
+    position: 'absolute' as const,
+    bottom: 30,
+    left: 30,
+    right: 30,
     backgroundColor: '#F9F9FF',
+    padding: 20,
   },
   logoContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 10,
-    // Logo text stack
-  },
-  contactInfo: {
-    padding: 20,
-  },
-  skadLogoContainer: {
-    paddingLeft: 20,
   },
   companyName: {
     fontSize: 14,
@@ -140,122 +136,100 @@ const styles = StyleSheet.create({
   },
   website: {
     fontSize: 10,
-    color: '#64748B', // A muted blue/gray for the link
+    color: '#64748B',
   },
   disclaimerText: {
     fontSize: 7,
     color: '#000',
-    textAlign: 'center',
-    marginLeft: 30,
-    marginRight: 30,
-    marginTop: -12,
+    textAlign: 'center' as const,
+    marginTop: 10,
   },
 })
 
-const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => (
-  <Document>
-    {/* Cover Page */}
-    <Page size='A4' style={styles.page}>
-      <View style={styles.headerLogo}>
-        {/* Left: Title and Address */}
-        <View>
-          <Text style={styles.title}>{data.title}</Text>
-          <Text style={styles.address}>{data.address}</Text>
-        </View>
-
-        {/* Right: Logo */}
-        <View>
-          <Image src={data.imageLogoUrl} style={styles.logo} />
-        </View>
-      </View>
-
-      <Image src={data.mainImage} style={styles.image} />
-      <View style={{ marginBottom: 30 }}>
-        <Text style={styles.tableCellLabel}>Price</Text>
-        <Text style={styles.tableCellPrice}>{data.price}</Text>
-      </View>
-      {/* Table */}
-      <View style={styles.table}>
-        <View style={styles.tableRow}>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Lot Number</Text>
-            <Text style={styles.tableCellValue}>{data.lotNumber}</Text>
+// Create a typed component
+const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
+  return (
+    <Document>
+      {/* Cover Page */}
+      <Page size='A4' style={styles.page}>
+        <View style={styles.headerLogo}>
+          <View>
+            <Text style={styles.title}>{data.title}</Text>
+            <Text style={styles.address}>{data.address}</Text>
           </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Total Sq Ft</Text>
-            <Text style={styles.tableCellValue}>{data.totalSqFt}</Text>
-          </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Finished Sq Ft</Text>
-            <Text style={styles.tableCellValue}>{data.finishedSqFt}</Text>
-          </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Style</Text>
-            <Text style={styles.tableCellValue}>{data.style}</Text>
+          <View>
+            <Image src={data.imageLogoUrl} style={styles.logo} />
           </View>
         </View>
 
-        <View style={styles.tableRow}>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Garages</Text>
-            <Text style={styles.tableCellValue}>{data.garages}</Text>
+        <Image src={data.mainImage} style={styles.image} />
+
+        <View style={{ marginBottom: 30 }}>
+          <Text style={styles.tableCellLabel}>Price</Text>
+          <Text style={styles.tableCellPrice}>{data.price}</Text>
+        </View>
+
+        <View style={styles.table}>
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Lot Number</Text>
+              <Text style={styles.tableCellValue}>{data.lotNumber}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Total Sq Ft</Text>
+              <Text style={styles.tableCellValue}>{data.totalSqFt}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Finished Sq Ft</Text>
+              <Text style={styles.tableCellValue}>{data.finishedSqFt}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Style</Text>
+              <Text style={styles.tableCellValue}>{data.style}</Text>
+            </View>
           </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Home Design</Text>
-            <Text style={styles.tableCellValue}>{data.homeDesign}</Text>
+
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Garages</Text>
+              <Text style={styles.tableCellValue}>{data.garages}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Home Design</Text>
+              <Text style={styles.tableCellValue}>{data.homeDesign}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Bed/Bath</Text>
+              <Text style={styles.tableCellValue}>{data.bedBath}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Status</Text>
+              <Text style={styles.tableCellValue}>{data.status}</Text>
+            </View>
           </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Bed/Bath</Text>
-            <Text style={styles.tableCellValue}>{data.bedBath}</Text>
-          </View>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Status</Text>
-            <Text style={styles.tableCellValue}>{data.status}</Text>
+
+          <View style={styles.tableRow}>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>MLS#</Text>
+              <Text style={styles.tableCellValue}>{data.mls}</Text>
+            </View>
+            <View style={styles.tableCol}>
+              <Text style={styles.tableCellLabel}>Status</Text>
+              <Text style={styles.tableCellValue}>{data.status}</Text>
+            </View>
+            <View style={styles.tableCol}></View>
+            <View style={styles.tableCol}></View>
           </View>
         </View>
 
-        <View style={styles.tableRow}>
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>MLS#</Text>
-            <Text style={styles.tableCellValue}>{data.mls}</Text>
-          </View>
-          {/* empty cols to keep table grid balanced */}
-          <View style={styles.tableCol}>
-            <Text style={styles.tableCellLabel}>Status</Text>
-             <Text style={styles.tableCellValue}>{data.status}</Text>
-          </View>
-        </View>
-      </View>
-    </Page>
-
-    {/* Single Page for Floor Plans */}
-    <Page style={styles.page}>
-      <View style={styles.floorPlanImageLogo}>
-        <Image src={data.imageLogoUrl} style={styles.logo} />
-      </View>
-
-      {(data.floorPlans ?? []).map((plan, index) => (
-        <View key={index} style={{ marginBottom: 20 }}>
-          <Text style={styles.floorTitle}>{plan.label}</Text>
-          {plan.imageUrl && (
-            <Image src={plan.imageUrl} style={styles.floorPlanImage} />
-          )}
-        </View>
-      ))}
-    </Page>
-
-    <View>
-      <View style={styles.footer}>
-        <View style={styles.logoContainer}>
-          <View style={styles.skadLogoContainer}>
+        <View style={styles.footer}>
+          <View style={styles.logoContainer}>
             <Image src={data.skadLogoUrl} style={styles.logo} />
+            <View>
+              <Text style={styles.companyName}>SKAD IT Solutions</Text>
+              <Text style={styles.website}>skaditsolutions.com</Text>
+            </View>
           </View>
-          <View style={styles.contactInfo}>
-            <Text style={styles.companyName}>SKAD IT Solutions</Text>
-            <Text style={styles.website}>skaditsolutions.com</Text>
-          </View>
-        </View>
-        <View>
           <Text style={styles.disclaimerText}>
             *This is an estimate only. This will change based on the buyer,
             interest rate and mortgage term. Does not include closing costs,
@@ -263,9 +237,49 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => (
             not guaranteed. Buyer to verify all information.
           </Text>
         </View>
-      </View>
-    </View>
-  </Document>
-)
+      </Page>
+
+      {/* Floor Plans Page */}
+      <Page style={styles.page}>
+        <View style={styles.headerLogo}>
+          <View>
+            <Text style={styles.title}>Floor Plans</Text>
+          </View>
+          <View>
+            <Image src={data.imageLogoUrl} style={styles.logo} />
+          </View>
+        </View>
+
+        {(data.floorPlans ?? []).map((plan, index) => (
+          <View
+            key={index}
+            style={{ marginBottom: 20 /* , breakInside: 'avoid' as const  */ }}
+          >
+            <Text style={styles.floorTitle}>{plan.label}</Text>
+            {plan.imageUrl && (
+              <Image src={plan.imageUrl} style={styles.floorPlanImage} />
+            )}
+          </View>
+        ))}
+
+        <View style={styles.footer}>
+          <View style={styles.logoContainer}>
+            <Image src={data.skadLogoUrl} style={styles.logo} />
+            <View>
+              <Text style={styles.companyName}>SKAD IT Solutions</Text>
+              <Text style={styles.website}>skaditsolutions.com</Text>
+            </View>
+          </View>
+          <Text style={styles.disclaimerText}>
+            *This is an estimate only. This will change based on the buyer,
+            interest rate and mortgage term. Does not include closing costs,
+            mortgage insurance and property taxes. *Information is reliable, but
+            not guaranteed. Buyer to verify all information.
+          </Text>
+        </View>
+      </Page>
+    </Document>
+  )
+}
 
 export default PropertyPdf

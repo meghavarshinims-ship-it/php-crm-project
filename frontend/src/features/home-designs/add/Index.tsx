@@ -1,4 +1,7 @@
-import React from 'react'
+// pages/HomeDesignsPage.tsx
+'use client'
+
+import React, { useState } from 'react'
 import { useParams } from '@tanstack/react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -8,9 +11,16 @@ import HomeDesignsForm from '../HomeDesignsForm'
 import FileManagement from '../components/FileManagement/FileManagement'
 import { FileManagementForm } from '../components/FileManagement/FileManagementForm'
 
+// pages/HomeDesignsPage.tsx
+
 function Index(): React.ReactElement {
   const { identifier, homeDesignId } = useParams({ strict: false })
   const isEditMode = !!homeDesignId
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+
+  const handleRefreshTable = () => {
+    setRefreshTrigger((prev) => prev + 1)
+  }
 
   return (
     <EmployeesProvider>
@@ -53,12 +63,18 @@ function Index(): React.ReactElement {
 
             <TabsContent value='fileManagement'>
               <div className='mt-4'>
-                <FileManagementForm homeDesignId={Number(homeDesignId)} />
+                <FileManagementForm
+                  homeDesignId={Number(homeDesignId)}
+                  onSuccess={handleRefreshTable}
+                />
                 <div className='mt-4 border-t border-gray-200'>
                   <h3 className='py-4 text-[16px] font-semibold normal-case'>
                     Uploaded Files
                   </h3>
-                  <FileManagement homeDesignId={Number(homeDesignId)} />
+                  <FileManagement
+                    homeDesignId={Number(homeDesignId)}
+                    refreshTrigger={refreshTrigger}
+                  />
                 </div>
               </div>
             </TabsContent>

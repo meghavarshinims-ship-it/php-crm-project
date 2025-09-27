@@ -12,6 +12,7 @@ import { DataTableNewPagination } from '@/components/common-table/pagination/Dat
 
 interface FileManagementProps {
   homeDesignId: number
+  refreshTrigger?: number
 }
 
 function FullPageSkeleton() {
@@ -34,7 +35,10 @@ function FullPageSkeleton() {
   )
 }
 
-const FileManagement = ({ homeDesignId }: FileManagementProps) => {
+const FileManagement = ({
+  homeDesignId,
+  refreshTrigger = 0,
+}: FileManagementProps) => {
   const [fileData, setFileData] = useState<FileRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -81,14 +85,14 @@ const FileManagement = ({ homeDesignId }: FileManagementProps) => {
       filemanagementColumns({
         homeDesignId,
         onRefresh: handleRefresh,
-        currentPage, // Pass currentPage as prop
+        currentPage,
       }),
-    [homeDesignId, handleRefresh, currentPage] // Add currentPage to dependencies
+    [homeDesignId, handleRefresh, currentPage]
   )
 
   useEffect(() => {
     fetchFiles(1)
-  }, [fetchFiles])
+  }, [fetchFiles, refreshTrigger]) // Add refreshTrigger to dependencies
 
   const handlePageChange = useCallback(
     (page: number) => {
@@ -102,7 +106,6 @@ const FileManagement = ({ homeDesignId }: FileManagementProps) => {
     columns,
     state: {},
     getCoreRowModel: getCoreRowModel(),
-    // Remove meta from here since it's not working properly
   })
 
   return (
