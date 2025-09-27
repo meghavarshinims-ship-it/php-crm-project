@@ -521,8 +521,6 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     };
 
     const fetchStagesForPipeline = async (pipelineId: number) => {
-        console.log("fetchStagesForPipeline=========>", pipelineId);
-        
         setIsStagesLoading(true);
         try {
             const res = await getOpportunityStages(pipelineId);
@@ -564,9 +562,8 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                 setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
-    }, [stageId, pipeline])
+    }, [stageId, pipeline,isDialogOpen])
     
-
     return (
         <Dialog
             open={isDialogOpen}
@@ -788,7 +785,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Moorthy</Label>
+                                    <Label>Pipeline</Label>
                                     <Select
                                         onValueChange={(val) => {
                                             handleChange("pipline_id", val);
