@@ -84,7 +84,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         phone_country_code: ''
     })
 
-    console.log("formData----------->>>>", formData)
 
     const resetForm = () => {
         setFormData({
@@ -323,7 +322,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
         try {
             const formattedPhoneNo = formData.phone_no ? formatPhoneNumber(formData.phone_no) : "";
-            console.log("formData--------->>", formData)
             const dataToSend = Object.entries({
                 ...formData,
                 phone_no: formattedPhoneNo,
@@ -341,7 +339,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     return obj;
                 }, {} as Record<string, any>);
 
-            console.log("dataToSend----------<>>>", dataToSend)
             await createOpportunity(dataToSend);
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
@@ -584,7 +581,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                 value={formData.phone_no}
                                 onChange={handlePhoneChange}
                                 onCountryCodeChange={(code: string) => {
-                                    console.log("code------22222--->>>>", code),
                                         setFormData((prev) => ({ ...prev, phone_country_code: code }))
                                 }}
                                 error={errors.phone_no}

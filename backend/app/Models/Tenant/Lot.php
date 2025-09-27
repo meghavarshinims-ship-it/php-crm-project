@@ -16,9 +16,9 @@ class Lot extends Model implements HasMedia,AuditableContract
     use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, Auditable;
     protected $connection = 'tenant';
     protected $fillable = [
-        'lot_number', 'community_id', 'home_design_id', 'phase_id', 'lot_status_id',
+        'lot_number', 'community_id', 'home_design_id', 'phase', 'lot_status_id',
         'address', 'lot_size', 'lot_size_acres', 'lot_facing', 'bedrooms',
-        'bathrooms', 'garage_capacity', 'stories', 'base_price', 'lot_premium_price',
+        'bathrooms', 'garage_capacity', 'home_design_story_id', 'base_price', 'lot_premium_price',
         'total_price', 'reservation_fee', 'hoa_fees', 'buyer_id',
         'sales_agent_id', 'contract_date', 'closing_date', 'is_qmi'
     ];
