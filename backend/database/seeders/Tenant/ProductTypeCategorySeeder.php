@@ -23,11 +23,13 @@ class ProductTypeCategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            DB::table('product_type_categories')->insert([
-                'name' => $category,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+            DB::table('product_type_categories')->updateOrInsert(
+                ['name' => $category], // Condition to find existing
+                [
+                    'updated_at' => $now,
+                    'created_at' => $now, 
+                ]
+            );
         }
     }
 }

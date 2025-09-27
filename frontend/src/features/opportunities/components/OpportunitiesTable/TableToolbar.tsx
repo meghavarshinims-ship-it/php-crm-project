@@ -30,9 +30,7 @@ type TableToolbarProps = {
     hasData?: boolean
 }
 
-const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
-    setSelectedPipeline(value)
-}
+
 const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
@@ -69,6 +67,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                 </div>
             </div>
         )
+    }
+
+    const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
+        setSelectedPipeline(value)
     }
 
     console.log(selectedRowsData)
@@ -139,7 +141,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                             <input
                                 type="text"
-                                placeholder="Search"
+                                placeholder="Search2"
                                 value={searchOpportunities}
                                 onChange={(e) => setSearchOpportunities(e.target.value)}
                                 onKeyDown={e => {
@@ -177,6 +179,32 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             </SelectContent>
                         </Select> */}
                         {/* <AddOpportunityDialog /> */}
+                        <Select
+                            value={selectedPipeline?.toString() || ""}
+                            onValueChange={(value) => {
+                                // setSelectedPipeline(value); // keep state in sync
+                                handlePipelineChange(value, setSelectedPipeline);
+                            }}
+                        >
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Select a pipeline" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    {pipelineData && pipelineData.length > 0 ? (
+                                        pipelineData.map((pipeline) => (
+                                            <SelectItem key={pipeline.id} value={pipeline.id.toString()}>
+                                                {pipeline.name}
+                                            </SelectItem>
+                                        ))
+                                    ) : (
+                                        <div className="text-muted-foreground text-sm px-4 py-2">
+                                            No pipelines found
+                                        </div>
+                                    )}
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
                         <Button
                             variant="default"
                             size="icon"
