@@ -78,7 +78,7 @@ export const getEmailIntegrationStatus = async (): Promise<EmailStatus> => {
 // Disconnect Gmail integration
 export const disconnectGmail = async (employeeId?: number) => {
     const params = employeeId ? { employee_id: employeeId } : {};
-    const { data } = await axios.post(`/email/disconnect-gmail`, params);
+    const { data } = await axios.post(`/gmail/disconnect`, params);
     return data.data;
 };
 
@@ -97,3 +97,4 @@ export const disconnectOutlook = async () => {
     const { data } = await axios.post(`/email/disconnect-outlook`);
     return data.data;
 };
+
