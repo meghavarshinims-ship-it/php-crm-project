@@ -6,11 +6,14 @@ import EditView from '../components/editView'
 
 function Index(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
+
+
+  
   
   return (
    <>
    
-   <PageHeader showBackButton hideSidebar backTo={`/${identifier}/loot/`}>
+   <PageHeader showBackButton hideSidebar backTo={`/${identifier}/lot/`}>
            <p className="text-lg font-semibold">Update Lot</p>
          </PageHeader>
 

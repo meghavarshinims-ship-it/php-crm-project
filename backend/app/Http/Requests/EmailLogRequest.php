@@ -63,14 +63,22 @@ class EmailLogRequest extends FormRequest
     public function getEmailLogPayload()
     {
         $user = $this->user();
-        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+       // $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+
+        if (!empty($user->email)) {
+            $user = Employee::where('work_email', $user->email)->first();
+        } else if (!empty($user->work_email)) {
+            $user = Employee::where('work_email', $user->work_email)->first();
+        }else{
+            $user = Employee::first();
+        }
 
         return collect($this->validated())
             ->except([
                 "attachments"
             ])
             ->merge([
-                "agent_id" => $checkEmployee ? $user->id : null,
+                "agent_id" => $user ? $user->id : null,
             ])
             ->toArray();
     }

@@ -1,17 +1,25 @@
-import React from 'react';
+import React,{ useState, useEffect } from 'react';
 import { useForm, Controller, SubmitHandler } from 'react-hook-form';
 import { Form, FormItem, FormLabel, FormControl } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { FormDatePicker } from './FormDatePicker';
+import { toast } from 'sonner'
+import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
+
+
+import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot } from '@/api/lot';
 
 interface IFormInput {
   lot_number: string;
-  community_id: string;
+  community_name: string;
   home_design_id: string;
   phase: string;
+  lot_status_id:string;
+
   buyer_id: string;
   sales_agent_id: string;
   contract_date: Date | null;
@@ -19,12 +27,12 @@ interface IFormInput {
   address: string;
   lot_size: string;
   ct_st_city: string;
-  lot_facing: string;
+  lot_facing: string | null;
 
   bedrooms:string;
   bathrooms:string,
   garage_capacity:string;
-  stories:string;
+  home_design_story_id :string | null;
 
   base_price: string;
   lot_premium_price: string;
@@ -34,74 +42,336 @@ interface IFormInput {
 
   construction_meeting_scheduled:Date | null;
   construction_meeting_held:Date | null;
-  redesign_start:Date | null;
-  redesign_finish:Date | null;
-  project_packed_prep:Date | null;
-  project_prep:Date | null;
+  redesign_start_date:Date | null;
+  redesign_finish_date:Date | null;
+  projected_packet_prep_date:Date | null;
+  packet_prep_completed_date:Date | null;
 
-  construction_status:string;
-  premit_numbers:string;
-  premit_issued: Date | null;
+  construction_status:string | null;
+  permit_number:string;
+  permit_issued_date: Date | null;
   construction_start_date: Date | null;
+  supervisor_id: string;
 
-  supervisor_id: string,
+  dig:string;
+  footing:string;
+  foundation:string;
+  roofing:string;
+  four_way:string;
+  city_final:string;
+  finishing:string;
+  
+  community_id:string;
+    is_qmi: number;
+
 
 }
+
+interface Option {
+  label: string;
+  value: string;
+}
+
 
 const priorityOptions = [
   { label: 'Hello', value: '1' },
   { label: 'World', value: '2' },
 ];
 
+
+const lotFacingOptions = [
+  { label: 'North', value: 'north' },
+  { label: 'South', value: 'south' },
+   { label: 'East', value: 'east' },
+    { label: 'West', value: 'west' },
+];
+
+const contructionStatuses = [
+  { label: 'Planned', value: 'planned' },
+  { label: 'Permitted', value: 'permitted' },
+  { label: 'Under Construction', value: 'under_construction' },
+  { label: 'Completed', value: 'completed' },
+];
+
+
  const EditForm: React.FC = () => {
+
+  const navigate = useNavigate();
+      const { identifier } = useParams({ strict: false });
+
+        const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+  
   const form = useForm<IFormInput>({
     defaultValues: {
-      lot_number: '',
-      community_id: '',
+      lot_number: '',      
+      community_id:'1',
+      community_name: '',
       home_design_id: '',
-      buyer_id: '',
-      sales_agent_id: '',
       phase: '',
-      contract_date: null,
-      closing_date: null,
+      lot_status_id:'',
       address: '',
       lot_size: '',
-      lot_facing: '',
+      lot_facing: null,
       ct_st_city: '',
       bedrooms:'',
       bathrooms:'',
       garage_capacity:'',
-      stories:'',
+        home_design_story_id :null,
       base_price: '',
       lot_premium_price: '',
       total_price: '',
       reservation_fee: '',
       hoa_fees: '',
-
+      buyer_id: '',
+      sales_agent_id: '',
+      contract_date: null, 
+      closing_date: null,
       construction_meeting_scheduled:null,
       construction_meeting_held:null,
-      redesign_start:null,
-      redesign_finish:null,
-      project_packed_prep:null,
-      project_prep:null,
-
-
-      construction_status:'',
-      premit_numbers:'',
-      premit_issued:null,
+      redesign_start_date:null,
+      redesign_finish_date:null,
+      projected_packet_prep_date:null,
+      packet_prep_completed_date:null,
+      construction_status:'planned',
+      permit_number:'',
+      permit_issued_date:null,
       construction_start_date:null,
       supervisor_id:'',
-
-      
-
-
+      dig:'',
+      footing:'',
+      foundation:'',
+      roofing:'',
+      four_way:'',
+      city_final:'',
+      finishing:'',  
+      is_qmi:0,
     },
   });
 
-  const onSubmit: SubmitHandler<IFormInput> = data => {
-    console.log('Form submitted:', data);
+
+
+  const [homeDesignOptions, setHomeDesignOptions] = useState<Option[]>([]);
+  const [homeDesignOptionsStories, setHomeDesignOptionsStories] = useState<Option[]>([]);
+  const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
+  const [lotID, setLotID] = useState<string>("1");
+
+
+  
+const toApiDate = (date?: Date | string | null) => {
+  if (!date) return null;
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (isNaN(d.getTime())) return null;
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`; // ✅ YYYY-MM-DD format
+};
+
+
+  const onSubmit: SubmitHandler<IFormInput> = async (data) => {
+
+     
+      const payload = {
+    ...data,
+     home_design_story_id : data.home_design_story_id  ? parseInt(data.home_design_story_id as unknown as string, 10) : null,
+     buyer_id : data.buyer_id  ? parseInt(data.buyer_id as unknown as string, 10) : null,
+    sales_agent_id : data.buyer_id  ? parseInt(data.sales_agent_id as unknown as string, 10) : null,
+    is_qmi : data.is_qmi ===1 ? 1: 0,
+    lot_facing: data.lot_facing ==='' ? null : data.lot_facing,
+    home_design_id: data.home_design_id ==='' ? null : data.home_design_id,
+    
+    
+  
+    contract_date: toApiDate(data.contract_date),
+    closing_date: toApiDate(data.closing_date),
+      pre_construction_schedule: {
+          construction_meeting_scheduled: toApiDate(data.construction_meeting_scheduled),
+          construction_meeting_held: toApiDate(data.construction_meeting_held),
+          redesign_start_date: toApiDate(data.redesign_start_date),
+          redesign_finish_date: toApiDate(data.redesign_finish_date),
+          projected_packet_prep_date: toApiDate(data.projected_packet_prep_date),
+          packet_prep_completed_date: toApiDate(data.packet_prep_completed_date),
+      },
+        construction_tracking: {
+            construction_status: data.construction_status == 'null' ? null : data.construction_status,
+            supervisor_id:data.supervisor_id,
+            permit_number: data.permit_number,
+            permit_issued_date:toApiDate(data.permit_issued_date),
+            start_date: toApiDate(data.construction_start_date),
+            dig_date: toApiDate(data.dig),
+            footing_date: toApiDate(data.footing),
+            foundation_date:toApiDate(data.foundation),
+            roofing_date: toApiDate(data.roofing),
+            four_way_date: toApiDate(data.four_way),
+            city_final_date: toApiDate(data.city_final),
+            finishing_date: toApiDate(data.finishing),
+    },
+   
+  };
+     
+  try {
+    await updateLot(lotID, payload);
+     toast.success("Lot updated successfully!", { duration: 3000 });
+     navigate({ to: `/${identifier}/lot` });
+   
+  } catch (error) {
+    handleApiError(error, "Failed to update lot");
+  }
+
+
   };
 
+
+
+   const handleApiError = (error: unknown, message: string) => {
+      if (error instanceof Error) {
+        toast.error(`${message}: ${error.message}`);
+      } else {
+        toast.error(`${message}: Unknown error`);
+      }
+    };
+
+
+     const fetchHomeDesign = async () => {
+        try {
+        const data = await getHomeDesign();
+
+
+       const formattedOptions = [
+      { label: "Choose Home Design", value: null }, 
+      ...data.map((item: any) => ({
+        label: item.name,
+        value: String(item.id),
+      })),
+    ];
+
+      setHomeDesignOptions(formattedOptions);
+      
+        } catch (error) {
+          handleApiError(error, "Failed to fetch matrix");
+        }
+      };
+
+
+        const fetchHomeDesignStories = async () => {
+        try {
+        const data = await getHomeDesignStories();
+       
+           const formattedOptions = [
+      { label: "Choose Stories", value: null }, 
+      ...data.map((item: any) => ({
+        label: item.title,
+        value: String(item.id),
+      })),
+    ];
+
+      setHomeDesignOptionsStories(formattedOptions);
+      
+        } catch (error) {
+          handleApiError(error, "Failed to fetch matrix");
+        }
+      };
+
+          const fetchLotStatus = async () => {
+        try {
+        const data = await getLotStatus();
+        
+            const formattedOptions = [
+            { label: "Choose Status", value: null }, 
+            ...data.map((item: any) => ({
+              label: item.name,
+              value: String(item.id),
+            })),
+          ];
+
+
+      setLotStatusOptions(formattedOptions);
+      
+        } catch (error) {
+          handleApiError(error, "Failed to fetch Lot status");
+        }
+      };
+
+
+
+       const fetchLotInfo = async () => {
+        try {
+        const data = await getLotInfo(lotID);
+       
+      form.setValue('lot_number', data.lot_number || '');
+      form.setValue('community_name', data.community?.name || '');
+      form.setValue('home_design_id', data.home_design_id || '');
+      form.setValue('lot_status_id', data.lot_status_id || '');
+      form.setValue('phase', data.phase || '');
+      form.setValue('buyer_id', data.buyer_id || '');
+      form.setValue('sales_agent_id', data.sales_agent_id || '');
+      form.setValue('lot_size', data.lot_size || '');
+      form.setValue('address', data.address || '');
+      form.setValue('bedrooms', data.bedrooms || '');
+      form.setValue('bathrooms', data.bathrooms || '');
+      form.setValue('garage_capacity', data.garage_capacity || '');
+      form.setValue('home_design_story_id', data.home_design_story_id  || '');
+      form.setValue('contract_date', data.contract_date || '');
+      form.setValue('closing_date', data.closing_date || '');
+      form.setValue('base_price', data.base_price || '');
+      form.setValue('lot_premium_price', data.lot_premium_price || '');
+      form.setValue('total_price', data.total_price || '');
+      form.setValue('reservation_fee', data.reservation_fee || '');
+      form.setValue('hoa_fees', data.hoa_fees || '');
+     
+      form.setValue('construction_status', data.construction_tracking?.construction_status || '');
+      form.setValue('permit_number', data.construction_tracking?.permit_number || '');
+      form.setValue('permit_issued_date', data.construction_tracking?.permit_issued_date || '');
+      form.setValue('construction_start_date', data.construction_tracking?.start_date || '');
+      form.setValue('dig', data.construction_tracking?.dig_date || '');
+      form.setValue('footing', data.construction_tracking?.footing_date || '');
+      form.setValue('foundation', data.construction_tracking?.foundation_date || '');
+      form.setValue('roofing', data.construction_tracking?.roofing_date || '');
+      form.setValue('four_way', data.construction_tracking?.four_way_date || '');
+      form.setValue('city_final', data.construction_tracking?.city_final_date || '');
+      form.setValue('finishing', data.construction_tracking?.finishing_date || '');
+      form.setValue('supervisor_id', data.construction_tracking?.supervisor_id || '');
+
+    
+      form.setValue('construction_meeting_scheduled', data.pre_construction_schedule?.construction_meeting_scheduled || '');
+      form.setValue('construction_meeting_held', data.pre_construction_schedule?.construction_meeting_held || '');
+      form.setValue('redesign_start_date', data.pre_construction_schedule?.redesign_start_date || '');
+      form.setValue('redesign_finish_date', data.pre_construction_schedule?.redesign_finish_date || '');
+      form.setValue('projected_packet_prep_date', data.pre_construction_schedule?.projected_packet_prep_date || '');
+      form.setValue('packet_prep_completed_date', data.pre_construction_schedule?.packet_prep_completed_date || '');                                   
+      form.setValue('packet_prep_completed_date', data.pre_construction_schedule?.packet_prep_completed_date || '');
+      form.setValue('lot_facing', data.lot_facing || '');
+       form.setValue('is_qmi', data.is_qmi || '');
+
+      form.setValue(
+        'ct_st_city',
+        [
+          data.community?.city,
+          data.community?.state,
+          data.community?.zip_code
+        ]
+          .filter(Boolean) 
+          .join(', ')    
+      );
+ 
+        } catch (error) {
+          handleApiError(error, "Failed to fetch Lot Info");
+        }
+      };
+
+
+      useEffect(() => {
+        setLotID(id)
+        fetchHomeDesign()
+        fetchHomeDesignStories()
+         fetchLotStatus()
+         fetchLotInfo()
+      },[])
+
+
+
+  //select APIs
 
   return (
     <Form {...form}>
@@ -110,7 +380,7 @@ const priorityOptions = [
           <h2 className="m-2">Community Information</h2>
         </div>
 
-        {/* Lot Number */}
+    
         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Lot No.</FormLabel>
@@ -118,22 +388,22 @@ const priorityOptions = [
               <Controller
                 name="lot_number"
                 control={form.control}
-                rules={{ required: 'Lot number is required' }}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot No." />}
+                //rules={{ required: 'Lot number is required' }}
+                render={({ field }) => <Input {...field} placeholder="Enter Lot No." readOnly className="bg-gray-100 text-gray-700 cursor-not-allowed"   />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-        {/* Community Name */}
+ 
         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
               <Controller
-                name="community_id"
+                name="community_name"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Community Name" />}
+                render={({ field }) => <Input {...field} placeholder="Enter Community Name" className="bg-gray-100 text-gray-700 cursor-not-allowed" />}
               />
             </FormControl>
           </FormItem>
@@ -147,14 +417,14 @@ const priorityOptions = [
               <Controller
                 name="home_design_id"
                 control={form.control}
-                rules={{ required: 'Please choose a home design' }}
+              //  rules={{ required: 'Please choose a home design' }}
                 render={({ field }) => (
                   <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
                     <SelectTrigger className="w-[100%]">
                       <SelectValue placeholder="Choose Home Design" />
                     </SelectTrigger>
                     <SelectContent>
-                      {priorityOptions.map(option => (
+                      {homeDesignOptions?.map(option => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -180,6 +450,45 @@ const priorityOptions = [
             </FormControl>
           </FormItem>
         </div>
+
+
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <FormItem>
+  <FormLabel>Status</FormLabel>
+  <FormControl>
+    <Controller
+      name="lot_status_id"
+      control={form.control}
+      rules={{ required: 'Please choose a lot status' }}
+      render={({ field, fieldState }) => (
+        <>
+          <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Choose Status" />
+            </SelectTrigger>
+            <SelectContent>
+              {lotStatusOptions?.map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {fieldState?.error && (
+            <p className="text-red-500 text-sm">{fieldState.error.message}</p>
+          )}
+        </>
+      )}
+    />
+  </FormControl>
+  </FormItem>
+        </div>
+
+
+     
+
+
 
         <div className="col-span-12 mt-4 mb-4">
           <Separator />
@@ -295,7 +604,7 @@ const priorityOptions = [
               <Controller
                 name="ct_st_city"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter City/ State/ Zip" />}
+                render={({ field }) => <Input {...field} placeholder="Enter City/ State/ Zip"  className="bg-gray-100 text-gray-700 cursor-not-allowed" />}
               />
             </FormControl>
           </FormItem>
@@ -327,7 +636,8 @@ const priorityOptions = [
                       <SelectValue placeholder="Choose Lot Facing" />
                     </SelectTrigger>
                     <SelectContent>
-                      {priorityOptions.map(option => (
+                      <SelectItem value="null">Choose Lot Facing</SelectItem>
+                      {lotFacingOptions.map(option => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -398,7 +708,7 @@ const priorityOptions = [
             <FormLabel>Stories</FormLabel>
             <FormControl>
               <Controller
-                name="stories"
+                name="home_design_story_id"
                 control={form.control}
                 render={({ field }) => (
                   <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
@@ -406,7 +716,7 @@ const priorityOptions = [
                       <SelectValue placeholder="Choose Stories" />
                     </SelectTrigger>
                     <SelectContent>
-                      {priorityOptions.map(option => (
+                      {homeDesignOptionsStories?.map(option => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -534,7 +844,7 @@ const priorityOptions = [
 
          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
            <FormDatePicker
-            name="redesign_start"
+            name="redesign_start_date"
             label="Redesign Start"
             placeholder="Choose a Date"
             control={form.control}
@@ -544,7 +854,7 @@ const priorityOptions = [
            
          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
            <FormDatePicker
-            name="redesign_finish"
+            name="redesign_finish_date"
             label="Redesign Finish"
             placeholder="Choose a Date"
             control={form.control}
@@ -555,7 +865,7 @@ const priorityOptions = [
 
        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
            <FormDatePicker
-            name="project_packed_prep"
+            name="projected_packet_prep_date"
             label="Projected Packet Prep"
             placeholder="Choose a Date"
             control={form.control}
@@ -566,8 +876,8 @@ const priorityOptions = [
 
     <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
-            name="project_prep"
-            label="Projected Prep"
+            name="packet_prep_completed_date"
+            label="Projected Prep Completed Date"
             placeholder="Choose a Date"
             control={form.control}
           />
@@ -598,7 +908,8 @@ const priorityOptions = [
                       <SelectValue placeholder="Choose Construction Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {priorityOptions.map(option => (
+                       
+                      {contructionStatuses.map(option => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -617,7 +928,7 @@ const priorityOptions = [
             <FormLabel>Permit Number(s)</FormLabel>
             <FormControl>
               <Controller
-                name="premit_numbers"
+                name="permit_number"
                 control={form.control}
                 render={({ field }) => <Input {...field} placeholder="Enter Permit Number(s)" />}
               />
@@ -628,7 +939,7 @@ const priorityOptions = [
 
 <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
-            name="premit_issued"
+            name="permit_issued_date"
             label="Permit Issued"
             placeholder="Choose a Date"
             control={form.control}
@@ -671,6 +982,103 @@ const priorityOptions = [
             </FormControl>
           </FormItem>
         </div>
+
+
+
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+                  <FormDatePicker
+            name="dig"
+            label="Dig"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="footing"
+            label="Footing"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+            
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="foundation"
+            label="Foundation"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="roofing"
+            label="Roofing"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="four_way"
+            label="4 way"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="city_final"
+            label="City Final"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+
+
+
+  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <FormDatePicker
+            name="finishing"
+            label="Finishing"
+            placeholder="Choose a Date"
+            control={form.control}
+          />
+        </div>
+<div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <FormItem>
+    <FormLabel>Home Availability</FormLabel>
+    <FormControl>
+      <Controller
+        name="is_qmi"
+        control={form.control}
+        render={({ field }) => (
+          <Checkbox
+            checked={field.value === 1} // true if value is 1
+            onCheckedChange={(checked) =>
+              field.onChange(checked ? 1 : 0) // store 1 or 0
+            }
+          />
+        )}
+      />
+    </FormControl>
+  </FormItem>
+</div>
+
+
+
+
+
 
 
         <div className="col-span-12 mt-4 text-right">
