@@ -87,8 +87,8 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: CommunityIcon,
           },
           {
-            title: 'Home Design',
-            url: `/${identifier}/Home-design`,
+            title: 'Home Designs',
+            url: `/${identifier}/Home-designs`,
             icon: ManageEmployeeIcon,
           },
           {

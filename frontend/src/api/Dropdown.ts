@@ -1,5 +1,10 @@
 import axios from 'axios'
- 
+
+export const getStatus = async () => {
+  const { data } = await axios.get(`/get-status`)
+  return data.data
+}
+
 export const getModelStatus = async () => {
   const { data } = await axios.get(`/dropdown/model-status-options`)
   return data.data
@@ -9,7 +14,7 @@ export const getPropertyCategory = async () => {
   return data.data
 }
 export const getCommunities = async () => {
-  const { data } = await axios.get(`/dropdown/communities`)
+  const { data } = await axios.get(`/get-communities`)
   return data.data
 }
 export const getHomeDesignStories = async () => {
