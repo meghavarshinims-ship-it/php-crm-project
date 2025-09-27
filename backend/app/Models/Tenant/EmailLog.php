@@ -114,7 +114,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         $adminEmail = config('mail.from.address');
         $replyToEmail = $agentEmail ?: $adminEmail;
-        $replyToEmail='nirmalgoswami247@gmail.com';
+       // $replyToEmail='nirmalgoswami247@gmail.com';
         
         Mail::to($emailLog->to_email)
             ->cc($emailLog->cc ?? [])
