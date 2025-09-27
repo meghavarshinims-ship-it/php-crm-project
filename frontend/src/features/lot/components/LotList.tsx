@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable';
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination';
-import { getLotColumns, LotRecord } from './Lotcolumns';
+import { getLotColumns, LotRecord } from './LotColumns';
 import LotTableToolbar from './LotTableToolbar';
 
 // Skeleton Loader
