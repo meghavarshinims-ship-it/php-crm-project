@@ -22,6 +22,7 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 type Deal = {
     id: string
     name: string
+    opp_name:string
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
@@ -81,13 +82,13 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
                         <div className="flex items-center gap-2">
                             <Avatar className="h-6 w-6">
                                 <AvatarImage src={deal.avatar} />
-                                <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.name.charAt(0)}</AvatarFallback>
+                                <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.opp_name.charAt(0)}</AvatarFallback>
                             </Avatar>
-                            <p className="font-medium">{deal.name}</p>
+                            <p className="font-medium">{deal.opp_name}</p>
                         </div>
 
                         <p className="text-xs text-gray-500">
-                            Business Name: <span className="text-black font-semibold">{deal.business}</span>
+                            {deal?.business ? "Business Name: " : "Name: "}<span className="text-black font-semibold">{deal?.business || deal?.name}</span>
                         </p>
 
                         <p className="text-xs text-gray-500">
@@ -195,13 +196,16 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
                     ? "Lost"
                     : "Open"
 
-        const deal: Deal = {
+        const deal: any = {
             id: String(item.id),
-            name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-            business: item.business_name || item.contact?.business_name || "Unknown",
+            opp_name: `${item.opportunity_name || ""}`.trim(),
+            ...(item.business_name?.trim()
+            ? { business: item.business_name?.trim()}
+            : {name:`${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim()}),
             value: `$${item.opportunity_value || "0.00"}`,
             owner: {
-                name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
+                name: `${item.owner?.first_name || ""
+    } ${ item.owner?.last_name || "" }`.trim(),
                 avatar: item.owner?.profile_picture || "",
                 fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
             },
@@ -209,7 +213,6 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             avatar: "", // use contact profile if available
             contact_id: item.contact_id
         }
-
         // Add deal only if stage exists, else create fallback "Unknown"
         if (!stageMap[stageName]) {
             stageMap[stageName] = {
@@ -272,8 +275,6 @@ export default function KanbanBoard({ type, data }: any) {
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
-                    console.log("Mapped Columns useEffect===>", mappedColumns);
-
                     setColumns(mappedColumns)
                 }
             } catch (error) {
@@ -292,7 +293,6 @@ export default function KanbanBoard({ type, data }: any) {
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
-                    console.log("Mapped Columns memo===>", mappedColumns);
 
                     setColumns(mappedColumns)
                 }
@@ -356,11 +356,11 @@ export default function KanbanBoard({ type, data }: any) {
                             }
                             updateOpportunity(Number(dealId), properData)
                                 .then(() => {
-                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
+                                    toast.success(`Successfully Moved to ${ stageName }`, { duration: 3000 });
                                     setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
                                 })
                                 .catch(() => {
-                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
+                                    toast.error(`Failed to move to ${ stageName }`, { duration: 3000 });
                                 });
 
                         }
@@ -373,8 +373,6 @@ export default function KanbanBoard({ type, data }: any) {
             return newCols;
         });
     };
-
-    console.log("selectedPipeline in kanban board===>", selectedPipeline);
 
 
     return (

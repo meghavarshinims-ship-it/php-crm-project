@@ -66,7 +66,6 @@ const MyProfile = () => {
     }, []);
 
     const onUserDetails = (user_details: any) => {
-        console.log("user_details---------------->>", user_details);
         setProfileData(user_details);
         setFirstName(user_details.first_name || user_details.name || "");
         setLastName(user_details.last_name || "");
@@ -166,7 +165,6 @@ const MyProfile = () => {
         }
 
         if(selectedTimeZone){
-            console.log("selectedtimexzone---------------->>", selectedTimeZone);
             formData.append("timezone_id", selectedTimeZone ? String(selectedTimeZone) : "");
         }
 
