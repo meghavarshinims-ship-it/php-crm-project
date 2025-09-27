@@ -88,6 +88,15 @@ class GmailWebhookController extends Controller
                 ]);
 
                 if (isset($messageData['emailAddress']) && isset($messageData['historyId'])) {
+                    // If no employee ID provided, try to find it by email address
+                    if (!$employeeId) {
+                        $employeeId = $this->findEmployeeByEmail($messageData['emailAddress']);
+                        Log::info('Employee ID found by email lookup', [
+                            'email' => $messageData['emailAddress'],
+                            'found_employee_id' => $employeeId
+                        ]);
+                    }
+
                     $this->processGmailHistoryChange(
                         $messageData['emailAddress'],
                         $messageData['historyId'],
@@ -107,6 +116,78 @@ class GmailWebhookController extends Controller
             ]);
 
             return response()->json(['error' => 'Internal server error'], 500);
+        }
+    }
+    /**
+     * Find employee ID by Gmail email address
+     */
+    private function findEmployeeByEmail(string $emailAddress): ?int
+    {
+        try {
+            // Look for Gmail integration with this email address
+            $integrations = Integration::on('tenant')
+                ->where('provider', Integration::PROVIDER_GMAIL)
+                ->where('key', 'email')
+                ->where('value', $emailAddress)
+                ->get();
+
+            if ($integrations->count() > 0) {
+                $employeeId = $integrations->first()->master_id;
+                Log::info('Found employee by Gmail email', [
+                    'email' => $emailAddress,
+                    'employee_id' => $employeeId
+                ]);
+                return $employeeId;
+            }
+
+            // Fallback: try to find any Gmail integration and match by getting user profile
+            $accessTokenIntegrations = Integration::on('tenant')
+                ->where('provider', Integration::PROVIDER_GMAIL)
+                ->where('key', 'access_token')
+                ->whereNotNull('master_id')
+                ->get();
+
+            foreach ($accessTokenIntegrations as $integration) {
+                $profileEmail = $this->getGmailProfileEmail($integration->value);
+                if ($profileEmail === $emailAddress) {
+                    Log::info('Found employee by profile email match', [
+                        'email' => $emailAddress,
+                        'employee_id' => $integration->master_id
+                    ]);
+                    return $integration->master_id;
+                }
+            }
+
+            Log::warning('No employee found for Gmail email', ['email' => $emailAddress]);
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error('Error finding employee by email', [
+                'email' => $emailAddress,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+    /**
+     * Get Gmail profile email using access token
+     */
+    private function getGmailProfileEmail(string $accessToken): ?string
+    {
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
+
+            if ($response->successful()) {
+                $profile = $response->json();
+                return $profile['emailAddress'] ?? null;
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            Log::error('Error getting Gmail profile email', ['error' => $e->getMessage()]);
+            return null;
         }
     }
 
@@ -131,7 +212,18 @@ class GmailWebhookController extends Controller
                     'employee_id' => $employeeId,
                     'email' => $emailAddress
                 ]);
-                return;
+
+                // Try to find any Gmail integration if no specific employee
+                if (!$employeeId) {
+                    Log::info('Trying to find any Gmail integration as fallback');
+                    $accessToken = $this->getEmployeeIntegrationValue('access_token', null);
+                    if (!$accessToken) {
+                        Log::error('No Gmail integration found at all');
+                        return;
+                    }
+                } else {
+                    return;
+                }
             }
 
             // Check if token is expired and refresh if needed
@@ -257,14 +349,26 @@ class GmailWebhookController extends Controller
                     ->where('master_id', $employeeId)
                     ->first();
                 
+                Log::info('Getting employee integration value', [
+                    'key' => $key,
+                    'employee_id' => $employeeId,
+                    'found' => $integration ? 'yes' : 'no'
+                ]);
+                
                 return $integration ? $integration->value : null;
             } else {
-                // Fallback to old method without master_id
+                // Fallback to old method without master_id or any Gmail integration
                 $integration = Integration::on('tenant')
                     ->where('provider', Integration::PROVIDER_GMAIL)
                     ->where('key', $key)
-                    ->whereNull('master_id')
+                    ->orderBy('updated_at', 'desc')
                     ->first();
+                
+                Log::info('Getting fallback integration value', [
+                    'key' => $key,
+                    'found' => $integration ? 'yes' : 'no',
+                    'master_id' => $integration ? $integration->master_id : null
+                ]);
                 
                 return $integration ? $integration->value : null;
             }
@@ -310,10 +414,16 @@ class GmailWebhookController extends Controller
                     ]
                 );
             }
+            
+            Log::info('Set employee integration value', [
+                'key' => $key,
+                'employee_id' => $employeeId,
+                'value_length' => strlen($value)
+            ]);
         } catch (\Exception $e) {
             Log::error('Error setting employee integration value', [
                 'key' => $key,
-                'value' => $value,
+                'value' => substr($value, 0, 50) . '...',
                 'employee_id' => $employeeId,
                 'error' => $e->getMessage()
             ]);
@@ -374,6 +484,11 @@ class GmailWebhookController extends Controller
     private function processNewMessage(string $accessToken, string $messageId, $employeeId = null): void
     {
         try {
+            Log::info('Fetching message details', [
+                'employee_id' => $employeeId,
+                'message_id' => $messageId
+            ]);
+
             $messageResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
             ])->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}");
@@ -417,10 +532,25 @@ class GmailWebhookController extends Controller
                 }
             }
 
+            Log::info('Message details extracted', [
+                'employee_id' => $employeeId,
+                'message_id' => $messageId,
+                'subject' => $subject,
+                'from' => $from,
+                'thread_id' => $threadId,
+                'in_reply_to' => $inReplyTo
+            ]);
+
             // Check if this is a reply to our sent email (employee-specific)
             $isReply = $this->isReplyToSentEmail($subject, $inReplyTo, $references, $threadId, $employeeId);
 
             if ($isReply) {
+                Log::info('Message identified as reply - storing in database', [
+                    'employee_id' => $employeeId,
+                    'message_id' => $messageId,
+                    'subject' => $subject
+                ]);
+
                 // Extract email body
                 $body = $this->extractMessageBody($message['payload']);
                 
@@ -438,14 +568,14 @@ class GmailWebhookController extends Controller
                     'employee_id' => $employeeId
                 ]);
 
-                Log::info('Gmail reply stored', [
+                Log::info('Gmail reply stored successfully', [
                     'employee_id' => $employeeId,
                     'message_id' => $messageId,
                     'subject' => $subject,
                     'from' => $from
                 ]);
             } else {
-                Log::info('Message is not a reply to sent email', [
+                Log::info('Message is not a reply to sent email - skipping', [
                     'employee_id' => $employeeId,
                     'message_id' => $messageId,
                     'subject' => $subject
@@ -466,52 +596,73 @@ class GmailWebhookController extends Controller
      */
     private function isReplyToSentEmail(string $subject, string $inReplyTo, string $references, string $threadId, $employeeId = null): bool
     {
-        $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
-        
-        // Add employee filter if available
-        if ($employeeId) {
-            $query->where('agent_id', $employeeId);
-        }
-
-        // Method 1: Check by thread ID
-        if ($threadId) {
-            $sentEmail = $query->where('thread_id', $threadId)->exists();
-            if ($sentEmail) {
-                Log::info('Reply identified by thread ID', [
-                    'employee_id' => $employeeId,
-                    'thread_id' => $threadId
-                ]);
-                return true;
+        try {
+            $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
+            
+            // Add employee filter if available
+            if ($employeeId) {
+                $query->where('agent_id', $employeeId);
             }
-        }
 
-        // Method 2: Check by In-Reply-To header
-        if ($inReplyTo) {
-            $cleanInReplyTo = trim($inReplyTo, '<>');
-            $sentEmail = $query->where('message_id', $cleanInReplyTo)->exists();
-            if ($sentEmail) {
-                Log::info('Reply identified by In-Reply-To header', [
-                    'employee_id' => $employeeId,
-                    'in_reply_to' => $cleanInReplyTo
-                ]);
-                return true;
+            Log::info('Checking if message is reply to sent email', [
+                'employee_id' => $employeeId,
+                'subject' => $subject,
+                'thread_id' => $threadId,
+                'in_reply_to' => $inReplyTo
+            ]);
+
+            // Method 1: Check by thread ID
+            if ($threadId) {
+                $sentEmail = $query->where('thread_id', $threadId)->exists();
+                if ($sentEmail) {
+                    Log::info('Reply identified by thread ID', [
+                        'employee_id' => $employeeId,
+                        'thread_id' => $threadId
+                    ]);
+                    return true;
+                }
             }
-        }
 
-        // Method 3: Check if subject indicates a reply and we have the original
-        if (preg_match('/^(Re:|RE:)/i', $subject)) {
-            $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
-            $sentEmail = $query->where('subject', $cleanSubject)->exists();
-            if ($sentEmail) {
-                Log::info('Reply identified by subject', [
-                    'employee_id' => $employeeId,
-                    'clean_subject' => $cleanSubject
-                ]);
-                return true;
+            // Method 2: Check by In-Reply-To header
+            if ($inReplyTo) {
+                $cleanInReplyTo = trim($inReplyTo, '<>');
+                $sentEmail = $query->where('message_id', $cleanInReplyTo)->exists();
+                if ($sentEmail) {
+                    Log::info('Reply identified by In-Reply-To header', [
+                        'employee_id' => $employeeId,
+                        'in_reply_to' => $cleanInReplyTo
+                    ]);
+                    return true;
+                }
             }
-        }
 
-        return false;
+            // Method 3: Check if subject indicates a reply and we have the original
+            if (preg_match('/^(Re:|RE:)/i', $subject)) {
+                $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
+                $sentEmail = $query->where('subject', $cleanSubject)->exists();
+                if ($sentEmail) {
+                    Log::info('Reply identified by subject', [
+                        'employee_id' => $employeeId,
+                        'clean_subject' => $cleanSubject
+                    ]);
+                    return true;
+                }
+            }
+
+            Log::info('Message is not a reply to any sent email', [
+                'employee_id' => $employeeId,
+                'subject' => $subject,
+                'thread_id' => $threadId
+            ]);
+
+            return false;
+        } catch (\Exception $e) {
+            Log::error('Error checking if message is reply', [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
     }
 
     /**
@@ -543,6 +694,12 @@ class GmailWebhookController extends Controller
     private function storeEmailReply(array $replyData): void
     {
         try {
+            Log::info('Attempting to store email reply', [
+                'employee_id' => $replyData['employee_id'] ?? null,
+                'message_id' => $replyData['message_id'],
+                'subject' => $replyData['subject']
+            ]);
+
             // Find the original sent email by thread_id, message_id, or subject
             $originalEmail = $this->findOriginalEmail(
                 $replyData['thread_id'], 
@@ -554,11 +711,22 @@ class GmailWebhookController extends Controller
             // Extract sender email from "Name <email@domain.com>" format
             $fromEmail = $this->extractEmailAddress($replyData['from']);
             
+            Log::info('Extracted sender email', [
+                'raw_from' => $replyData['from'],
+                'extracted_email' => $fromEmail
+            ]);
+            
             // Find or create contact
             $contact = $this->findOrCreateContact($fromEmail, $replyData['from']);
 
+            Log::info('Contact resolved', [
+                'contact_id' => $contact->id,
+                'contact_email' => $contact->email,
+                'contact_name' => $contact->name
+            ]);
+
             // Store the reply in email_logs table
-            \App\Models\Tenant\EmailLog::on('tenant')->create([
+            $emailLog = \App\Models\Tenant\EmailLog::on('tenant')->create([
                 'parent_id' => $originalEmail ? $originalEmail->id : null,
                 'agent_id' => $replyData['employee_id'] ?? ($originalEmail ? $originalEmail->agent_id : null),
                 'to_email' => $replyData['to'],
@@ -582,18 +750,21 @@ class GmailWebhookController extends Controller
                 $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
             }
 
-            Log::info('Email reply stored successfully', [
+            Log::info('Email reply stored successfully in database', [
                 'employee_id' => $replyData['employee_id'] ?? null,
                 'message_id' => $replyData['message_id'],
+                'email_log_id' => $emailLog->id,
                 'parent_email_id' => $originalEmail ? $originalEmail->id : null,
-                'contact_id' => $contact->id
+                'contact_id' => $contact->id,
+                'agent_id' => $emailLog->agent_id
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Error storing email reply', [
+            Log::error('Error storing email reply in database', [
                 'employee_id' => $replyData['employee_id'] ?? null,
                 'message_id' => $replyData['message_id'],
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
         }
     }
@@ -606,14 +777,18 @@ class GmailWebhookController extends Controller
         $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
         
         // Add employee filter if available
-        if ($employeeId) {
-            $query->where('agent_id', $employeeId);
-        }
+        // if ($employeeId) {
+        //     $query->where('agent_id', $employeeId);
+        // }
 
         // Method 1: Find by thread ID (most reliable for Gmail)
         if ($threadId) {
             $originalEmail = $query->where('thread_id', $threadId)->first();
             if ($originalEmail) {
+                Log::info('Original email found by thread ID', [
+                    'thread_id' => $threadId,
+                    'original_email_id' => $originalEmail->id
+                ]);
                 return $originalEmail;
             }
         }
@@ -623,6 +798,10 @@ class GmailWebhookController extends Controller
             $cleanInReplyTo = trim($inReplyTo, '<>');
             $originalEmail = $query->where('message_id', $cleanInReplyTo)->first();
             if ($originalEmail) {
+                Log::info('Original email found by In-Reply-To', [
+                    'in_reply_to' => $cleanInReplyTo,
+                    'original_email_id' => $originalEmail->id
+                ]);
                 return $originalEmail;
             }
         }
@@ -630,6 +809,20 @@ class GmailWebhookController extends Controller
         // Method 3: Find by subject (remove Re:, RE:, etc.)
         $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
         $originalEmail = $query->where('subject', $cleanSubject)->orderBy('sent_at', 'desc')->first();
+
+        if ($originalEmail) {
+            Log::info('Original email found by subject', [
+                'clean_subject' => $cleanSubject,
+                'original_email_id' => $originalEmail->id
+            ]);
+        } else {
+            Log::warning('No original email found', [
+                'thread_id' => $threadId,
+                'in_reply_to' => $inReplyTo,
+                'clean_subject' => $cleanSubject,
+                'employee_id' => $employeeId
+            ]);
+        }
 
         return $originalEmail;
     }
@@ -676,6 +869,17 @@ class GmailWebhookController extends Controller
                 'name' => $name,
                 'email' => $email,
                 'source' => 'gmail_reply'
+            ]);
+
+            Log::info('Created new contact from Gmail reply', [
+                'contact_id' => $contact->id,
+                'email' => $email,
+                'name' => $name
+            ]);
+        } else {
+            Log::info('Using existing contact', [
+                'contact_id' => $contact->id,
+                'email' => $email
             ]);
         }
         
