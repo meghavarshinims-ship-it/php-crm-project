@@ -53,12 +53,12 @@ function Index(): React.ReactElement {
 
             <TabsContent value='fileManagement'>
               <div className='mt-4'>
-                <FileManagementForm />
+                <FileManagementForm homeDesignId={Number(homeDesignId)} />
                 <div className='mt-4 border-t border-gray-200'>
                   <h3 className='py-4 text-[16px] font-semibold normal-case'>
                     Uploaded Files
                   </h3>
-                  <FileManagement />
+                  <FileManagement homeDesignId={Number(homeDesignId)} />
                 </div>
               </div>
             </TabsContent>

@@ -22,6 +22,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(files)
   const [isDragOver, setIsDragOver] = useState(false)
 
+  // Sync internal state with external files prop
+  useEffect(() => {
+    setUploadedFiles(files)
+  }, [files])
+
   const handleFiles = useCallback(
     (filesList: FileList | null) => {
       if (!filesList) return
@@ -29,7 +34,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const newFiles: UploadedFile[] = Array.from(filesList).map((file) =>
         Object.assign(file, {
           preview: URL.createObjectURL(file),
-          id: `${file.name}-${file.lastModified}`,
+          id: `${file.name}-${file.lastModified}-${Date.now()}`,
         })
       )
 
@@ -117,28 +122,28 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               d='M2.5 4C2.5 3.44771 2.94771 3 3.5 3H9.5L12 6H20.5C21.0523 6 21.5 6.4477 21.5 7V20C21.5 20.5523 21.0523 21 20.5 21H3.5C2.94771 21 2.5 20.5523 2.5 20V4Z'
               fill='#444CE7'
               stroke='#111322'
-              stroke-width='1.25'
-              stroke-linejoin='round'
+              strokeWidth='1.25'
+              strokeLinejoin='round'
             />
             <path
               d='M21.5 11H2.5'
               stroke='white'
-              stroke-width='1.25'
-              stroke-linejoin='round'
+              strokeWidth='1.25'
+              strokeLinejoin='round'
             />
             <path
               d='M2.5 8V14'
               stroke='white'
-              stroke-width='1.25'
-              stroke-linecap='round'
-              stroke-linejoin='round'
+              strokeWidth='1.25'
+              strokeLinecap='round'
+              strokeLinejoin='round'
             />
             <path
               d='M21.5 8V14'
               stroke='white'
-              stroke-width='1.25'
-              stroke-linecap='round'
-              stroke-linejoin='round'
+              strokeWidth='1.25'
+              strokeLinecap='round'
+              strokeLinejoin='round'
             />
             <path
               d='M16.9073 12.7144C16.9073 15.1176 14.9523 17.0727 12.5493 17.0727C10.1464 17.0727 8.19141 15.1176 8.19141 12.7144C8.19141 10.3116 10.1464 8.35645 12.5493 8.35645C14.9523 8.35645 16.9073 10.3116 16.9073 12.7144Z'

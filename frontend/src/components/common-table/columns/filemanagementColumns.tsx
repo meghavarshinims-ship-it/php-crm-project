@@ -1,41 +1,66 @@
+// components/common-table/columns/filemanagementColumns.tsx
+import { useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Trash2 } from 'lucide-react'
+import { FileRecord } from '@/types/filemanagement'
+import { Pencil, Trash2, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  deleteFileManagement,
+  updateFileSortOrder,
+  updateFileStatus,
+} from '@/api/HomeDesign'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Switch } from '@/components/ui/switch'
 
-export interface FileRecord {
-  id: number
-  slNo: number
-  title: string
-  fileName: string
-  category: string
-  sortOrder: number
-  status: string
-  action?: string
+interface FileManagementColumnsProps {
+  homeDesignId: number
+  onRefresh?: () => void
+  currentPage?: number // Add currentPage prop
 }
 
-export const filemanagementColumns = (): ColumnDef<FileRecord, any>[] => [
+export const filemanagementColumns = ({
+  homeDesignId,
+  onRefresh,
+  currentPage = 1, // Default to 1
+}: FileManagementColumnsProps): ColumnDef<FileRecord, any>[] => [
   {
     accessorKey: 'slNo',
-    header: () => <div className='w-[50px] font-semibold'>Sl.No</div>,
-    cell: ({ row }) => <div>{row.original.slNo}</div>,
+    header: () => <div className='w-[60px] font-semibold'>Sl.No</div>,
+    cell: ({ row }) => {
+      // Use the currentPage passed from the parent component
+      const itemsPerPage = 10 // You can make this dynamic if needed
+      const slNo = (currentPage - 1) * itemsPerPage + row.index + 1
+
+      return <div className='text-center'>{slNo}</div>
+    },
   },
+  // ... rest of your columns remain the same
   {
     accessorKey: 'title',
-    header: () => <div className='w-[100px] font-semibold'>Title</div>,
-    cell: ({ row }) => <div>{row.original.title}</div>,
+    header: () => <div className='w-[150px] font-semibold'>Title</div>,
+    cell: ({ row }) => <div className='font-medium'>{row.original.title}</div>,
   },
   {
-    accessorKey: 'fileName',
-    header: () => <div className='w-[150px] font-semibold'>File Name</div>,
+    accessorKey: 'file_name',
+    header: () => <div className='w-[200px] font-semibold'>File Name</div>,
     cell: ({ row }) => {
-      const fileName = row.original.fileName
-      const fileUrl = `/files/${fileName}` // your file path
+      const fileName = row.original.file_name
+      const fileUrl = row.original.file_url
 
       return (
         <a
           href={fileUrl}
           target='_blank'
           rel='noopener noreferrer'
-          className='text-blue-600 hover:underline'
+          className='block max-w-[180px] truncate text-blue-600 hover:underline'
         >
           {fileName}
         </a>
@@ -44,58 +69,91 @@ export const filemanagementColumns = (): ColumnDef<FileRecord, any>[] => [
   },
   {
     accessorKey: 'category',
-    header: () => <div className='w-[150px] font-semibold'>Category</div>,
+    header: () => <div className='w-[120px] font-semibold'>Category</div>,
     cell: ({ row }) => <div>{row.original.category}</div>,
   },
   {
-    accessorKey: 'sortOrder',
-    header: () => <div className='w-[80px] font-semibold'>Sort Order</div>,
-    cell: ({ row, table }) => {
-      const value = row.getValue('sortOrder') as number
+    accessorKey: 'sort_order',
+    header: () => <div className='w-[100px] font-semibold'>Sort Order</div>,
+    cell: ({ row }) => {
+      const [loading, setLoading] = useState(false)
 
-      const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newValue = Number(e.target.value)
-        // Update the row data directly
-        table.options.data[row.index] = {
-          ...row.original,
-          sortOrder: newValue,
+      const handleSortOrderChange = async (newValue: number) => {
+        if (newValue === row.original.sort_order) return
+
+        setLoading(true)
+        try {
+          await updateFileSortOrder(homeDesignId, row.original.id, newValue)
+          onRefresh?.()
+          toast.success('Sort order updated successfully!', { duration: 3000 })
+        } catch (error) {
+          console.error('Error updating sort order:', error)
+          toast.error('Failed to update sort order', { duration: 3000 })
+        } finally {
+          setLoading(false)
         }
-        table.setOptions((prev) => ({ ...prev })) // force table re-render
       }
 
       return (
-        <input
-          type='number'
-          value={value}
-          onChange={handleChange}
-          className='w-full rounded-sm border px-1 py-1 text-sm'
-        />
+        <div className='flex items-center gap-2'>
+          {loading ? (
+            <Loader2 className='h-4 w-4 animate-spin' />
+          ) : (
+            <input
+              type='number'
+              value={row.original.sort_order}
+              readOnly={true}
+              onChange={(e) => handleSortOrderChange(Number(e.target.value))}
+              className='w-16 rounded border px-2 py-1 text-sm'
+              min='1'
+            />
+          )}
+        </div>
       )
     },
   },
   {
-    accessorKey: 'status',
-    header: () => <div className='w-[80px] font-semibold'>Status</div>,
+    accessorKey: 'is_online',
+    header: () => <div className='w-[100px] font-semibold'>Status</div>,
     cell: ({ row }) => {
-      const status = row.original.status.toLowerCase()
-      const isActive = status === 'online' // adjust logic if needed
+      const [loading, setLoading] = useState(false)
+      const isOnline = row.original.is_online === '1'
+
+      const handleStatusChange = async (checked: boolean) => {
+        setLoading(true)
+        try {
+          await updateFileStatus(homeDesignId, row.original.id, checked)
+          onRefresh?.()
+          toast.success(
+            `File ${checked ? 'published' : 'unpublished'} successfully!`,
+            { duration: 3000 }
+          )
+        } catch (error) {
+          console.error('Error updating status:', error)
+          toast.error('Failed to update status', { duration: 3000 })
+        } finally {
+          setLoading(false)
+        }
+      }
 
       return (
-        <div
-          className={`inline-flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-semibold ${
-            isActive
-              ? 'bg-[var(--Indication-Colors---state-success-surface,#E8F8EE)] text-[#2EAE4D]'
-              : 'bg-[#FFF7E8] text-[#F5A524]'
-          }`}
-        >
-          {/* Dot indicator */}
-          <span
-            className={`h-2 w-2 rounded-sm ${
-              isActive ? 'bg-[#2EAE4D]' : 'bg-[#F5A524]'
-            }`}
-          />
-          {/* Status text */}
-          <span>{row.original.status}</span>
+        <div className='flex items-center gap-2'>
+          {loading ? (
+            <Loader2 className='h-4 w-4 animate-spin' />
+          ) : (
+            <>
+              <Switch
+                checked={isOnline}
+                onCheckedChange={handleStatusChange}
+                className='scale-90'
+              />
+              <span
+                className={`text-xs font-semibold ${isOnline ? 'text-green-600' : 'text-orange-600'}`}
+              >
+                {isOnline ? 'Online' : 'Offline'}
+              </span>
+            </>
+          )}
         </div>
       )
     },
@@ -103,15 +161,83 @@ export const filemanagementColumns = (): ColumnDef<FileRecord, any>[] => [
   {
     id: 'action',
     header: () => <div className='w-[120px] font-semibold'>Action</div>,
-    cell: () => (
-      <div className='flex items-center gap-3'>
-        <button title='View'>
-          <Eye className='text-black-500 h-6 w-6 hover:text-black' />
-        </button>
-        <button title='Delete'>
-          <Trash2 className='h-5 w-5 text-red-500 hover:text-red-600' />
-        </button>
-      </div>
-    ),
+    cell: ({ row }) => {
+      const file = row.original
+      const [dialogOpen, setDialogOpen] = useState(false)
+      const [loading, setLoading] = useState(false)
+
+      const handleDelete = async () => {
+        setLoading(true)
+        try {
+          await deleteFileManagement(homeDesignId, file.id)
+          onRefresh?.()
+          toast.success('File deleted successfully!', { duration: 3000 })
+          setDialogOpen(false)
+        } catch (error: any) {
+          console.error('Delete failed', error)
+          toast.error('Failed to delete file!', { duration: 3000 })
+        } finally {
+          setLoading(false)
+        }
+      }
+
+      return (
+        <div className='flex items-center gap-2'>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => {
+              // Edit functionality - you can implement this based on your needs
+              toast.info('Edit functionality to be implemented', {
+                duration: 3000,
+              })
+            }}
+            className='h-8 w-8 p-0'
+          >
+            <Pencil className='h-4 w-4' />
+          </Button>
+
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => setDialogOpen(true)}
+            className='h-8 w-8 p-0 text-red-500 hover:text-red-600'
+          >
+            <Trash2 className='h-4 w-4' />
+          </Button>
+
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogContent className='sm:max-w-[425px]'>
+              <DialogHeader>
+                <DialogTitle>Delete File</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to delete <strong>{file.title}</strong>?
+                  This action cannot be undone.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant='outline' onClick={() => setDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant='destructive'
+                  onClick={handleDelete}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                      Deleting...
+                    </>
+                  ) : (
+                    'Delete'
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )
+    },
   },
 ]

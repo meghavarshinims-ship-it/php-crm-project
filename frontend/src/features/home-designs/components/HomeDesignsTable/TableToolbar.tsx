@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
-import { getCommunities } from '@/api/Dropdown'
+//import { getCommunities } from '@/api/Dropdown'
 import { getHomeDesignStories } from '@/api/Dropdown'
 import { getStatus } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
@@ -28,9 +28,9 @@ type Props = {
 const TableToolbar = React.memo(
   ({ onExportClick, onFiltersChange, currentFilters }: Props) => {
     const [searchInput, setSearchInput] = useState(currentFilters?.search || '')
-    const [communities, setCommunities] = useState<
+    /*  const [communities, setCommunities] = useState<
       { label: string; value: string }[]
-    >([])
+    >([]) */
     const [stories, setStories] = useState<{ label: string; value: string }[]>(
       []
     )
@@ -55,19 +55,18 @@ const TableToolbar = React.memo(
     useEffect(() => {
       const fetchDropdownData = async () => {
         try {
-          const [communitiesData, storiesData, statusesData] =
-            await Promise.all([
-              getCommunities(),
-              getHomeDesignStories(),
-              getStatus(),
-            ])
+          const [storiesData, statusesData] = await Promise.all([
+            // getCommunities(),
+            getHomeDesignStories(),
+            getStatus(),
+          ])
 
-          setCommunities(
+          /* setCommunities(
             communitiesData.map((item: any) => ({
               label: item.name,
               value: item.id.toString(),
             }))
-          )
+          ) */
 
           setStories(
             storiesData.map((item: any) => ({

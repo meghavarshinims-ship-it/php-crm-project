@@ -1,15 +1,20 @@
 import axios from 'axios'
+import { FileManagementResponse } from '@/types/filemanagement'
 import { HomeDesign } from '@/types/homedesign'
 
 export const createHomeDesign = async (formData: FormData) => {
   const { data } = await axios.post(`/home-designs`, formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      Accept: 'application/json',
     },
   })
   return data
 }
 
+export const createEmployee = async (employeeData: any) => {
+  const { data } = await axios.post(`/employees`, employeeData)
+  return data.data
+}
 export const getHomeDesignList = async (params?: any) => {
   const { data } = await axios.get(`/home-designs`, { params })
   return data
@@ -24,7 +29,9 @@ export const updateHomeDesign = async (id: number, formData: FormData) => {
   formData.append('_method', 'PUT')
 
   const { data } = await axios.post(`/home-designs/${id}`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: {
+      Accept: 'application/json',
+    },
   })
 
   return data // 👈 return response for caller
@@ -56,4 +63,64 @@ export const getHomeDesignMetaData = async (filters?: Record<string, any>) => {
     meta: data.meta,
     links: data.links,
   }
+}
+export const uploadHomeDesignFiles = async (
+  homeDesignId: number,
+  formData: FormData
+) => {
+  const { data } = await axios.post(
+    `/home-design-file-management/${homeDesignId}/files`,
+    formData,
+    {
+      headers: {
+        Accept: 'application/json',
+      },
+    }
+  )
+  return data
+}
+
+export const getFileManagementList = async (
+  homeDesignId: number,
+  params?: any
+) => {
+  const { data } = await axios.get<FileManagementResponse>(
+    `/home-design-file-management/${homeDesignId}/files`,
+    { params }
+  )
+  return data
+}
+
+export const deleteFileManagement = async (
+  homeDesignId: number,
+  fileId: number
+) => {
+  const { data } = await axios.delete(
+    `/home-design-file-management/${homeDesignId}/files/${fileId}`
+  )
+  return data
+}
+
+export const updateFileSortOrder = async (
+  homeDesignId: number,
+  fileId: number,
+  sortOrder: number
+) => {
+  const { data } = await axios.put(
+    `/home-design-file-management/${homeDesignId}/files/${fileId}`,
+    { sort_order: sortOrder }
+  )
+  return data
+}
+
+export const updateFileStatus = async (
+  homeDesignId: number,
+  fileId: number,
+  isOnline: boolean
+) => {
+  const { data } = await axios.put(
+    `/home-design-file-management/${homeDesignId}/files/${fileId}`,
+    { is_online: isOnline ? '1' : '0' }
+  )
+  return data
 }

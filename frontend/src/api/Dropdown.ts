@@ -36,3 +36,8 @@ export const getStories = async () => {
   const { data } = await axios.get(`/dropdown/stories-options`)
   return data.data
 }
+
+export const getHomedesignImagesCategory = async () => {
+  const { data } = await axios.get(`/dropdown/gellary_categories/home_design`)
+  return data.data
+}

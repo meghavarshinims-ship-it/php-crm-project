@@ -7,6 +7,7 @@ import { EllipsisVertical, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { deleteHomeDesign } from '@/api/HomeDesign'
+import { formatFloatValue } from '@/utils/numberFormat'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -37,6 +38,30 @@ export const getHomeColumns = ({
     ),
   },
   {
+    accessorKey: 'bedroom',
+    header: () => (
+      <div className='ml-2 w-[160px] pl-4 font-semibold'>Bed/Bath</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bedrooms) || '-'}/${formatFloatValue(row.original.number_of_bathrooms) || '-'}`}
+      </div>
+    ),
+  },
+
+  {
+    accessorKey: 'Sq feet',
+    header: () => (
+      <div className='ml-2 w-[160px] pl-4 font-semibold'>Sq feet</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {formatFloatValue(row.original.square_footage) || '-'}
+      </div>
+    ),
+  },
+
+  /*  {
     accessorKey: 'community',
     header: () => <div className='w-[140px] font-semibold'>Community</div>,
     cell: ({ row }) => {
@@ -47,7 +72,7 @@ export const getHomeColumns = ({
           : 'N/A'
       return <div>{communityText}</div>
     },
-  },
+  }, */
   {
     accessorKey: 'story',
     header: () => <div className='w-[160px] font-semibold'>Story</div>,
@@ -84,21 +109,17 @@ export const getHomeColumns = ({
       const [popoverOpen, setPopoverOpen] = useState(false)
       const [dialogOpen, setDialogOpen] = useState(false)
       const [loading, setLoading] = useState(false)
-
       const onEdit = () => {
         setPopoverOpen(false)
         navigate({ to: `/${identifier}/home-designs/edit/${homedesign.id}` })
       }
-
       const handleDelete = async () => {
         setLoading(true)
         try {
           const data = await deleteHomeDesign(homedesign.id)
-
           if (data?.message && data.message.includes('No query results')) {
             throw new Error('No query results')
           }
-
           onDeleteSuccess?.(homedesign.id)
           toast.success('Home design deleted successfully!', { duration: 3000 })
         } catch (error: any) {
@@ -110,13 +131,11 @@ export const getHomeColumns = ({
           setPopoverOpen(false)
         }
       }
-
       // Handle delete button click - keep popover open until dialog is fully handled
       const onDeleteClick = () => {
         setDialogOpen(true)
         // Don't close popover immediately - let the dialog handle the flow
       }
-
       return (
         <div className='relative flex w-full items-center'>
           <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
@@ -147,7 +166,6 @@ export const getHomeColumns = ({
               </div>
             </PopoverContent>
           </Popover>
-
           {/* Move Dialog outside of PopoverContent but keep it in the same component */}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className='sm:max-w-[425px]'>

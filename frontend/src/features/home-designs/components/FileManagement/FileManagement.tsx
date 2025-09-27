@@ -1,111 +1,138 @@
-// EmployeeListView.tsx
-import { useEffect, useState, useMemo } from 'react'
-import {
-  ColumnDef,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from '@tanstack/react-table'
+// components/FileManagement.tsx
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useReactTable, getCoreRowModel } from '@tanstack/react-table'
+import { FileRecord } from '@/types/filemanagement'
+import { toast } from 'sonner'
+import { getFileManagementList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
+import { CommonTable } from '@/components/common-table/CommonTable'
 import { filemanagementColumns } from '@/components/common-table/columns/filemanagementColumns'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 
-export interface FileRecord {
-  id: number
-  slNo: number
-  title: string
-  fileName: string
-  category: string
-  sortOrder: number
-  status: 'Offline' | 'Online'
-  action?: string
+interface FileManagementProps {
+  homeDesignId: number
 }
 
-// Skeleton Loader
-const FileManagementSkeleton = () => (
-  <Card className="w-full rounded-xl bg-white shadow-sm">
-    <CardContent className="p-0">
-      <div className="flex items-center justify-between border-b p-4">
-        <Skeleton className="h-8 w-40" />
-        <div className="flex gap-2">
-          <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-8 w-24" />
+function FullPageSkeleton() {
+  return (
+    <div className='absolute inset-0 z-50 flex flex-col gap-4 bg-white p-6'>
+      <Skeleton className='h-10 w-1/3 rounded-md' />
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className='grid grid-cols-7 items-center gap-4'>
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
         </div>
-      </div>
-      <div className="grid grid-cols-8 gap-4 border-b px-6 py-3">
-        {[...Array(8)].map((_, i) => (
-          <Skeleton key={i} className="h-4 w-20" />
-        ))}
-      </div>
-      <div className="divide-y">
-        {[...Array(6)].map((_, row) => (
-          <div key={row} className="grid grid-cols-8 gap-4 px-6 py-4">
-            {[...Array(8)].map((_, col) => (
-              <Skeleton key={col} className="h-4 w-24" />
-            ))}
-          </div>
-        ))}
-      </div>
-    </CardContent>
-  </Card>
-)
+      ))}
+      <Skeleton className='mt-4 h-10 w-1/4 rounded-md' />
+    </div>
+  )
+}
 
-// Static file data
-const staticFileData: FileRecord[] = [
-  { id: 1, slNo: 1, title: 'Demo', fileName: 'EMP001.pdf', category: 'Software Engineer', sortOrder: 1, status: 'Online', action: 'View/Edit' },
-  { id: 2, slNo: 2, title: 'User', fileName: 'EMP002.pdf', category: 'Product Manager', sortOrder: 2, status: 'Offline', action: 'View/Edit' },
-]
-
-const FileManagement = () => {
+const FileManagement = ({ homeDesignId }: FileManagementProps) => {
   const [fileData, setFileData] = useState<FileRecord[]>([])
-  const [loading, setLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(true)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [metaData, setMetaData] = useState<{
+    meta: {
+      total: number
+      last_page: number
+      per_page: number
+      current_page?: number
+    }
+    links: any
+  } | null>(null)
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setFileData(staticFileData)
-      setLoading(false)
-    }, 1000)
-    return () => clearTimeout(timer)
-  }, [])
-  const columns = useMemo(
-      () => filemanagementColumns() as ColumnDef<FileRecord, any>[],
-      []
+  const fetchFiles = useCallback(
+    async (page: number = 1) => {
+      try {
+        setIsLoading(true)
+        const response = await getFileManagementList(homeDesignId, { page })
+
+        setMetaData({
+          meta: response.data.meta,
+          links: response.data.links,
+        })
+
+        setFileData(response.data.data)
+        setCurrentPage(page)
+      } catch (error) {
+        console.error('Error fetching files:', error)
+        toast.error('Failed to load files', { duration: 3000 })
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [homeDesignId]
   )
 
+  const handleRefresh = useCallback(() => {
+    fetchFiles(currentPage)
+  }, [fetchFiles, currentPage])
+
+  // Fix: Use currentPage directly in the column definition
+  const columns = useMemo(
+    () =>
+      filemanagementColumns({
+        homeDesignId,
+        onRefresh: handleRefresh,
+        currentPage, // Pass currentPage as prop
+      }),
+    [homeDesignId, handleRefresh, currentPage] // Add currentPage to dependencies
+  )
+
+  useEffect(() => {
+    fetchFiles(1)
+  }, [fetchFiles])
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      fetchFiles(page)
+    },
+    [fetchFiles]
+  )
 
   const table = useReactTable({
     data: fileData,
     columns,
+    state: {},
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    // Remove meta from here since it's not working properly
   })
 
-  if (loading) return <FileManagementSkeleton />
-
   return (
-    <>
-      <Card className="w-full rounded-xl bg-white py-0 shadow-sm">
-        <CardContent className="p-0">
-          {fileData.length === 0 ? (
-            <Card>
-              <p className="py-6 text-center text-gray-500">No data found</p>
-            </Card>
+    <div className='relative w-full'>
+      {isLoading && <FullPageSkeleton />}
+
+      <Card className='relative z-0 w-full rounded-xl py-[-1px] shadow-sm'>
+        <CardContent className='p-0'>
+          {fileData.length === 0 && !isLoading ? (
+            <div className='flex flex-col items-center justify-center py-12'>
+              <p className='mt-2 text-sm text-gray-500'>No files found.</p>
+            </div>
           ) : (
-            <CommonTable columns={columns} data={fileData} disableRowClick />
+            <div className={isLoading ? 'pointer-events-none opacity-50' : ''}>
+              <CommonTable<FileRecord> columns={columns} data={fileData} />
+            </div>
           )}
         </CardContent>
       </Card>
 
-      {fileData.length > 0 && (
-        <DataTableNewPagination table={table} moduleName="employees">
-          <CustomFooter />
-        </DataTableNewPagination>
+      {fileData.length > 0 && metaData && (
+        <DataTableNewPagination
+          table={table}
+          moduleName='filemanagement'
+          externalMetaData={metaData}
+          currentPage={currentPage}
+          onPageChange={handlePageChange}
+        />
       )}
-    </>
+    </div>
   )
 }
 
