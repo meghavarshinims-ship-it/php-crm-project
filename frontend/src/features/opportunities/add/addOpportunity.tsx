@@ -419,6 +419,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             if (pipeline && pipeline.id !== 0) {
                 await fetchStagesForPipeline(pipeline.id);
                 setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }));
+            }else if (selectedPipeline) {
+                 await fetchStagesForPipeline(selectedPipeline);
+                setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
     }, [stageId, pipeline])
@@ -613,7 +616,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Pipeline11</Label>
+                                <Label>Pipeline</Label>
                                 <Select
                                     onValueChange={(val) => {
                                         handleChange("pipline_id", val);
