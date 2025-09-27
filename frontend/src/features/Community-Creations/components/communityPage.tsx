@@ -1,9 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as z from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Navigate, useNavigate, useParams } from '@tanstack/react-router'
+import {
+  getAllCommunityHomeDesigns,
+  getAllCommunityModalHome,
+  getAllCommunityRegions,
+  getAllCommunityStatus,
+  getAllPropertyTypeCategory,
+  getIndividualCommunity,
+  saveCommunity,
+  updateCommunity,
+} from '@/api/Community'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -50,7 +61,6 @@ const schema = z.object({
   amenitiesFeatures: z.string().optional(),
   communityWebsite: z
     .string()
-    .url('Please enter a valid website URL')
     .optional(),
   description: z.string().optional(),
   imageGallery: z.any().optional(),
@@ -58,7 +68,15 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const CommunityPage = () => {
+const CommunityPage = (type: any) => {
+  let params: any
+  let communityId: any
+  if (type?.type.type.type === 'edit') {
+    params = useParams({
+      from: '/$identifier/_authenticated/Community-Creations/edit/$communityEditid',
+    })
+    communityId = params.communityEditid ? Number(params.communityEditid) : null
+  }
   const [geoCoordinates, setGeoCoordinates] = useState('')
 
   const form = useForm<FormValues>({
@@ -102,18 +120,125 @@ const CommunityPage = () => {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = form
 
-  const onSubmit = () => {
-    // const formData = {
-    //     name: data.communityName,
-    //     code: data.communityCode,
-    //     status_id: 1,
-    //     marketing_name: data.builderName,
-    //     video_url: data.pageUrl,
-    // }
-    // saveCommunity(formData);
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
+
+  const onSubmit = (data: any) => {
+
+    
+
+    const formData = new FormData()
+
+    // Required
+    formData.append('name', data.communityName)
+    formData.append('status_id', data.status)
+
+    // Optional Fields
+    if (data.logoFile) {
+      formData.append('logo', data.logoFile) // File object
+    }
+
+    if (data.builderName) {
+      formData.append('marketing_name', data.builderName)
+    }
+
+    if (data.pageUrl) {
+      formData.append('seo_keywords', data.pageUrl)
+      formData.append('hoa_due', data.pageUrl) // reused pageUrl
+    }
+
+    if (data.propertyType)
+      formData.append('product_type_category_id', data.propertyType)
+    if (data.floorPlanOptions)
+      formData.append('plan_style', data.floorPlanOptions)
+    if (data.communityCode) formData.append('code', data.communityCode)
+    if (data.startPrice) formData.append('starting_price', data.startPrice)
+    if (data.priceRangeId) formData.append('price_range_id', data.priceRangeId)
+    if (data.overview) formData.append('overview', data.overview)
+    if (data.description) formData.append('description', data.description)
+    if (data.phoneNumber) formData.append('phone', data.phoneNumber)
+    if (data.fax) formData.append('fax', data.fax)
+    if (data.address) formData.append('address', data.address)
+    if (data.cityId) formData.append('city_id', data.cityId)
+    if (data.countryId) formData.append('country_id', data.countryId)
+    if (data.stateId) formData.append('state_id', data.stateId)
+    if (data.zipCode) formData.append('zip_code', data.zipCode)
+    if (data.region) formData.append('region_id', data.region)
+    if (data.latitude) formData.append('latitude', data.latitude)
+    if (data.longitude) formData.append('longitude', data.longitude)
+    if (data.drivingDirections)
+      formData.append('driving_directions', data.drivingDirections)
+    if (data.keySellingPoints)
+      formData.append('key_selling_points', data.keySellingPoints)
+    if (data.amenities) formData.append('community_amenities', data.amenities)
+    if (data.hoaCompany) formData.append('hoa_company', data.hoaCompany)
+    if (data.hoaCoverage) formData.append('hoa_coverage', data.hoaCoverage)
+    if (data.educationZone)
+      formData.append('nearest_school', data.educationZone)
+    if (data.supermarket)
+      formData.append('nearest_supermarket', data.supermarket)
+    if (data.hospital) formData.append('hospitals', data.hospital)
+    if (data.propertyTaxRate)
+      formData.append('property_tax_rate', data.propertyTaxRate)
+    if (data.propertyConditionsDescription)
+      formData.append(
+        'property_conditions_description',
+        data.propertyConditionsDescription
+      )
+    if (data.communityTermsDescription)
+      formData.append(
+        'community_terms_description',
+        data.communityTermsDescription
+      )
+
+    // File if you have a file for property_conditions_file
+    if (data.propertyConditionsFile) {
+      formData.append('property_conditions_file', data.propertyConditionsFile)
+    }
+    if (communityId) formData.append('_method', 'PUT')
+    // Arrays
+    if (Array.isArray(data.other_communities)) {
+      data.other_communities.forEach((item: string | Blob, index: any) => {
+        formData.append(`other_communities[${index}]`, item)
+      })
+    }
+
+    if (Array.isArray(data.community_types)) {
+      data.community_types.forEach((item: string | Blob, index: any) => {
+        formData.append(`community_types[${index}]`, item)
+      })
+    }
+
+    if (data.homesLinked) {
+      const modelHomesArray = data.homesLinked
+        .split(',')
+        .map((id: string) => id.trim())
+
+      modelHomesArray.forEach((item: string, index: number) => {
+        formData.append(`model_homes[${index}]`, item)
+      })
+    }
+
+
+    if (communityId) {
+      updateCommunity(communityId, formData, 'form-data').then((res:any)=>{
+        if(res){
+           navigate({ to: `/${identifier}/Community-Creations` })
+        }
+      })
+    } else {
+      saveCommunity(formData, 'form-data').then((res: any) => {
+        if (res) {
+          navigate({ to: `/${identifier}/Community-Creations` })
+        }
+      })
+    }
+
+   
   }
 
   const handleCoordinatesChange = (value: string) => {
@@ -125,6 +250,66 @@ const CommunityPage = () => {
     }
     setValue('coordinates', value)
   }
+  const [propertyTypeOptions, setPropertyTypeOptions] = useState([])
+  const [communityStatus, setCommunityStatus] = useState([])
+  const [communityModalHome, setCommunityModalHome] = useState([])
+  const [communityHomeDesign, setCommunityHomeDesign] = useState([])
+  const [communityRegion, setCommunityRegion] = useState([])
+
+  useEffect(() => {
+    getAllPropertyTypeCategory().then((res: any) => {
+      setPropertyTypeOptions(res)
+    })
+
+    getAllCommunityStatus().then((res: any) => {
+      setCommunityStatus(res)
+    })
+
+    getAllCommunityModalHome().then((res: any) => {
+      setCommunityModalHome(res)
+    })
+    getAllCommunityHomeDesigns().then((res: any) => {
+      setCommunityHomeDesign(res)
+    })
+    getAllCommunityRegions().then((res: any) => {
+      setCommunityRegion(res)
+    })
+  }, [])
+
+
+  useEffect(() => {
+    // if (!communityId) return
+
+    getIndividualCommunity(communityId).then((res: any) => {
+
+      setValue('communityName', res.name || '')
+      setValue('communityCode', res.code || '')
+      setValue('builderName', res.marketing_name || '')
+      setValue('status', res.status_id?.toString() || '')
+      setValue('startPrice', res.starting_price || '')
+      setValue('propertyType', res.product_type_category_id?.toString() || '')
+      setValue('floorPlanOptions', res.plan_style || '')
+
+      setValue('description', res.description || '')
+      setValue('phoneNumber', res.phone || '')
+      setValue('address', res.address || '')
+      setValue('region', res.region_id?.toString() || '')
+      setValue('latitude', res.latitude || '')
+      setValue('longitude', res.longitude || '')
+      setValue('amenities', res.community_amenities || '')
+      setValue('hoaCompany', res.hoa_company || '')
+      setValue('hoaCoverage', res.hoa_coverage || '')
+      setValue('educationZone', res.nearest_school || '')
+      setValue('supermarket', res.nearest_supermarket || '')
+      setValue('hospital', res.hospitals || '')
+
+  
+      if (Array.isArray(res.modelHomes) && res.modelHomes.length > 0) {
+        setValue('homesLinked', String(res.modelHomes[0].id))
+      }
+
+    })
+  }, [communityId, setValue])
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
@@ -168,33 +353,37 @@ const CommunityPage = () => {
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
           <div className='space-y-2'>
             <Label>Property Type</Label>
-            <Select onValueChange={(val) => setValue('propertyType', val)}>
+            <Select
+              value={watch('propertyType')}
+              onValueChange={(val) => setValue('propertyType', val)}
+            >
               <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
                 <SelectValue placeholder='Select Property Type' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='Townhomes'>Townhomes</SelectItem>
-                <SelectItem value='Condos/Apartments'>
-                  Condos/Apartments
-                </SelectItem>
-                <SelectItem value='Villas'>Villas</SelectItem>
-                <SelectItem value='Duplex / Twin Homes'>
-                  Duplex / Twin Homes
-                </SelectItem>
+                {propertyTypeOptions.map((item: any) => (
+                  <SelectItem key={item.id} value={String(item.id)}>
+                    {item.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div className='space-y-2'>
             <Label>Status</Label>
-            <Select onValueChange={(val) => setValue('status', val)}>
+            <Select
+              value={watch('status')}
+              onValueChange={(val) => setValue('status', val)}
+            >
               <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
                 <SelectValue placeholder='Select Status' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='released'>released</SelectItem>
-                <SelectItem value='coming soon'>coming soon</SelectItem>
-                <SelectItem value='development'>development</SelectItem>
-                <SelectItem value='released'>Completed</SelectItem>
+                {communityStatus.map((item: any) => (
+                  <SelectItem key={item.id} value={String(item.id)}>
+                    {item.status}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -223,13 +412,32 @@ const CommunityPage = () => {
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
             />
           </div>
-          <div className='space-y-2'>
+          {/* <div className='space-y-2'>
             <Label>Region</Label>
             <Input
+            type="number"
               placeholder='Enter Region'
               {...register('region')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
             />
+          </div> */}
+          <div className='space-y-2'>
+            <Label>Region</Label>
+            <Select
+              value={watch('region')}
+              onValueChange={(val) => setValue('region', val)}
+            >
+              <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                <SelectValue placeholder='Select Region' />
+              </SelectTrigger>
+              <SelectContent>
+                {communityRegion.map((item: any) => (
+                  <SelectItem key={item.id} value={String(item.id)}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
@@ -290,13 +498,19 @@ const CommunityPage = () => {
           </div>
           <div className='space-y-2'>
             <Label>Available Plans</Label>
-            <Select onValueChange={(val) => setValue('floorPlanOptions', val)}>
+            <Select
+              value={watch('floorPlanOptions')}
+              onValueChange={(val) => setValue('floorPlanOptions', val)}
+            >
               <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
                 <SelectValue placeholder='Select Floor Plan Options' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='option1'>Option 1</SelectItem>
-                <SelectItem value='option2'>Option 2</SelectItem>
+                {communityHomeDesign.map((item: any) => (
+                  <SelectItem key={item.id} value={String(item.name)}>
+                    {item.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -304,20 +518,26 @@ const CommunityPage = () => {
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
           <div className='space-y-2'>
             <Label>Model Homes Linked</Label>
-            <Select onValueChange={(val) => setValue('homesLinked', val)}>
+            <Select
+              value={watch('homesLinked')}
+              onValueChange={(val) => setValue('homesLinked', val)}
+            >
               <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
                 <SelectValue placeholder='Select homesLinked' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='homesLinked1'>homesLinked 1</SelectItem>
-                <SelectItem value='homesLinked2'>homesLinked 2</SelectItem>
+                {communityModalHome.map((item: any) => (
+                  <SelectItem key={item.id} value={String(item.id)}>
+                    {item.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
           <div className='space-y-2'>
             <Label>HOA Coverage</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter HOA Coverage'
               {...register('hoaCoverage')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -326,7 +546,7 @@ const CommunityPage = () => {
           <div className='space-y-2'>
             <Label>HOA Company</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter HOA Company'
               {...register('hoaCompany')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -364,7 +584,7 @@ const CommunityPage = () => {
           <div className='space-y-2'>
             <Label>Amenities</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter Amenities'
               {...register('amenities')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -373,7 +593,7 @@ const CommunityPage = () => {
           <div className='space-y-2'>
             <Label>Education Zone</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter Education Zone'
               {...register('educationZone')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -382,7 +602,7 @@ const CommunityPage = () => {
           <div className='space-y-2'>
             <Label>Hospital</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter Hospital'
               {...register('hospital')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -393,7 +613,7 @@ const CommunityPage = () => {
           <div className='space-y-2'>
             <Label>Supermarket</Label>
             <Input
-              type='number'
+              type='text'
               placeholder='Enter Supermarket'
               {...register('supermarket')}
               className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -422,13 +642,8 @@ const CommunityPage = () => {
             <Input
               placeholder='Enter Page URL'
               {...register('communityWebsite')}
-              className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+              className=' w-full '
             />
-            {errors.communityWebsite && (
-              <p className='text-sm text-red-500'>
-                {errors.communityWebsite.message}
-              </p>
-            )}
           </div>
         </div>
       </div>
