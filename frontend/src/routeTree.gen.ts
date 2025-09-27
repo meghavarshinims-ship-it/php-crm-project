@@ -42,6 +42,7 @@ import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedQmiIndexImport } from './routes/$identifier/_authenticated/qmi/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedModelHomesIndexImport } from './routes/$identifier/_authenticated/model-homes/index'
@@ -79,6 +80,8 @@ import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/
 import { Route as IdentifierAuthenticatedCommunityCreationsEditIndexImport } from './routes/$identifier/_authenticated/Community-Creations/edit/index'
 import { Route as IdentifierAuthenticatedCommunityCreationsAddIndexImport } from './routes/$identifier/_authenticated/Community-Creations/add/index'
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
+import { Route as IdentifierAuthenticatedQmiEditQmiIDImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
+import { Route as IdentifierAuthenticatedQmiAddqmiAddImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
 import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
@@ -281,6 +284,13 @@ const IdentifierAuthenticatedSettingsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedQmiIndexRoute =
+  IdentifierAuthenticatedQmiIndexImport.update({
+    id: '/qmi/',
+    path: '/qmi/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
 const IdentifierAuthenticatedOpportunitiesIndexRoute =
@@ -537,6 +547,20 @@ const IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute =
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport.update({
     id: '/view-template/view/$templateViewId',
     path: '/view-template/view/$templateViewId',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedQmiEditQmiIDRoute =
+  IdentifierAuthenticatedQmiEditQmiIDImport.update({
+    id: '/qmi/edit/$qmiID',
+    path: '/qmi/edit/$qmiID',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedQmiAddqmiAddRoute =
+  IdentifierAuthenticatedQmiAddqmiAddImport.update({
+    id: '/qmi/Addqmi/add',
+    path: '/qmi/Addqmi/add',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -964,6 +988,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/qmi/': {
+      id: '/$identifier/_authenticated/qmi/'
+      path: '/qmi'
+      fullPath: '/$identifier/qmi'
+      preLoaderRoute: typeof IdentifierAuthenticatedQmiIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/settings/': {
       id: '/$identifier/_authenticated/settings/'
       path: '/'
@@ -1067,6 +1098,20 @@ declare module '@tanstack/react-router' {
       path: '/opportunities/edit/pipeline'
       fullPath: '/$identifier/opportunities/edit/pipeline'
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/qmi/Addqmi/add': {
+      id: '/$identifier/_authenticated/qmi/Addqmi/add'
+      path: '/qmi/Addqmi/add'
+      fullPath: '/$identifier/qmi/Addqmi/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedQmiAddqmiAddImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/qmi/edit/$qmiID': {
+      id: '/$identifier/_authenticated/qmi/edit/$qmiID'
+      path: '/qmi/edit/$qmiID'
+      fullPath: '/$identifier/qmi/edit/$qmiID'
+      preLoaderRoute: typeof IdentifierAuthenticatedQmiEditQmiIDImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/view-template/view/$templateViewId': {
@@ -1182,6 +1227,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedModelHomesIndexRoute: typeof IdentifierAuthenticatedModelHomesIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSoftwareIntegrationIndexRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
@@ -1196,6 +1242,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
+  IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   IdentifierAuthenticatedCommunityCreationsAddIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
   IdentifierAuthenticatedCommunityCreationsEditIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
@@ -1253,6 +1301,7 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
+    IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
     IdentifierAuthenticatedSitesIndexRoute:
       IdentifierAuthenticatedSitesIndexRoute,
     IdentifierAuthenticatedSoftwareIntegrationIndexRoute:
@@ -1281,6 +1330,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedOpportunitiesEditOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesEditPipelineRoute:
       IdentifierAuthenticatedOpportunitiesEditPipelineRoute,
+    IdentifierAuthenticatedQmiAddqmiAddRoute:
+      IdentifierAuthenticatedQmiAddqmiAddRoute,
+    IdentifierAuthenticatedQmiEditQmiIDRoute:
+      IdentifierAuthenticatedQmiEditQmiIDRoute,
     IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute:
       IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
     IdentifierAuthenticatedCommunityCreationsAddIndexRoute:
@@ -1436,6 +1489,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
@@ -1451,6 +1505,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
+  '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/Community-Creations/add': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
   '/$identifier/Community-Creations/edit': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
@@ -1509,6 +1565,7 @@ export interface FileRoutesByTo {
   '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
@@ -1524,6 +1581,8 @@ export interface FileRoutesByTo {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
+  '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/Community-Creations/add': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
   '/$identifier/Community-Creations/edit': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
@@ -1588,6 +1647,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
@@ -1603,6 +1663,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
+  '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/_authenticated/Community-Creations/add/': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
   '/$identifier/_authenticated/Community-Creations/edit/': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
@@ -1666,6 +1728,7 @@ export interface FileRouteTypes {
     | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/qmi'
     | '/$identifier/settings/'
     | '/$identifier/sites'
     | '/$identifier/software-Integration'
@@ -1681,6 +1744,8 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/qmi/Addqmi/add'
+    | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/Community-Creations/add'
     | '/$identifier/Community-Creations/edit'
@@ -1738,6 +1803,7 @@ export interface FileRouteTypes {
     | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/qmi'
     | '/$identifier/settings'
     | '/$identifier/sites'
     | '/$identifier/software-Integration'
@@ -1753,6 +1819,8 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/qmi/Addqmi/add'
+    | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/Community-Creations/add'
     | '/$identifier/Community-Creations/edit'
@@ -1815,6 +1883,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/model-homes/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
+    | '/$identifier/_authenticated/qmi/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/software-Integration/'
@@ -1830,6 +1899,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/opportunities/edit/opportunity'
     | '/$identifier/_authenticated/opportunities/edit/pipeline'
+    | '/$identifier/_authenticated/qmi/Addqmi/add'
+    | '/$identifier/_authenticated/qmi/edit/$qmiID'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
     | '/$identifier/_authenticated/Community-Creations/add/'
     | '/$identifier/_authenticated/Community-Creations/edit/'
@@ -1929,6 +2000,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/model-homes/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/qmi/",
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/software-Integration/",
         "/$identifier/_authenticated/tasks/",
@@ -1943,6 +2015,8 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/opportunities/add/pipeline",
         "/$identifier/_authenticated/opportunities/edit/opportunity",
         "/$identifier/_authenticated/opportunities/edit/pipeline",
+        "/$identifier/_authenticated/qmi/Addqmi/add",
+        "/$identifier/_authenticated/qmi/edit/$qmiID",
         "/$identifier/_authenticated/view-template/view/$templateViewId",
         "/$identifier/_authenticated/Community-Creations/add/",
         "/$identifier/_authenticated/Community-Creations/edit/",
@@ -2161,6 +2235,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/opportunities/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/qmi/": {
+      "filePath": "$identifier/_authenticated/qmi/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/settings/": {
       "filePath": "$identifier/_authenticated/settings/index.tsx",
       "parent": "/$identifier/_authenticated/settings"
@@ -2219,6 +2297,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/opportunities/edit/pipeline": {
       "filePath": "$identifier/_authenticated/opportunities/edit/pipeline.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/qmi/Addqmi/add": {
+      "filePath": "$identifier/_authenticated/qmi/Addqmi/add.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/qmi/edit/$qmiID": {
+      "filePath": "$identifier/_authenticated/qmi/edit/$qmiID.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/view-template/view/$templateViewId": {

@@ -17,6 +17,7 @@ import {
   getHomeDesignById,
   updateHomeDesign,
 } from '@/api/HomeDesign'
+import { formatFloatValue } from '@/utils/numberFormat'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -319,20 +320,6 @@ export default function HomeDesignsForm({
 }) {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
-  function formatFloatValue(value?: number) {
-    if (value === undefined || value === null) return ''
-
-    // Convert to string with max 2 decimals without rounding up
-    const truncated = Math.floor(value * 100) / 100 // truncate to 2 decimals
-    let str = truncated.toString()
-
-    // Remove trailing ".0" or ".00"
-    if (str.includes('.') && str.endsWith('0')) {
-      str = str.replace(/\.?0+$/, '') // removes trailing zeros after decimal
-    }
-
-    return str
-  }
 
   const {
     register,
@@ -467,7 +454,8 @@ export default function HomeDesignsForm({
   /* ------------------- Submit Handler ------------------- */
   const onSubmit = async (data: FormValues) => {
     const isValid = await trigger()
-    if (!isValid) return toast.error('Please fix validation errors')
+    if (!isValid)
+      return toast.error('Please fix validation errors', { duration: 3000 })
 
     try {
       const formData = new FormData()
@@ -492,13 +480,14 @@ export default function HomeDesignsForm({
       }
 
       toast.success(
-        `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`
+        `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`,
+        { duration: 3000 }
       )
-      /*  setTimeout(() => resetForm(), 1500) */
+      setTimeout(() => resetForm(), 1500)
     } catch (err: any) {
       let msg = `Failed to ${isEditMode ? 'update' : 'create'} Home Design`
       if (err.response?.data?.message) msg = err.response.data.message
-      toast.error(msg)
+      toast.error(msg, { duration: 3000 })
       console.error(err)
     }
   }
@@ -617,14 +606,14 @@ export default function HomeDesignsForm({
       {/* Media */}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <div>
-          <Label>Plan Description</Label>
+          <Label className='mb-2'>Plan Description</Label>
           <Textarea
             {...register('plan_description')}
             placeholder='Enter description...'
           />
         </div>
         <div>
-          <Label>Brochure Upload (PDF only)</Label>
+          <Label className='mb-2'>Brochure Upload (PDF only)</Label>
           <Input
             type='file'
             accept='.pdf'

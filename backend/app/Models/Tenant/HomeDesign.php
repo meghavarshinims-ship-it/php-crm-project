@@ -87,7 +87,9 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
 
     public function uploadFiles($request)
     {
-        if ($request->brochure) {
+        if ($request->hasFile('brochure')) {
+            // Clear existing brochure before adding new one
+            $this->clearMediaCollection('brochure');
             $this->addMediaFromRequest('brochure')->toMediaCollection("brochure");
         }
         return true;
@@ -96,6 +98,7 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
     public function updateFromRequest(HomeDesignRequest $request)
     {
         $this->update($request->getHomeDesignPayload());
+        $this->uploadFiles($request); // Add this line
         $this->syncRelations($request);
         return $this;
     }
@@ -112,4 +115,30 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
     {
         return $this->media()->where('collection_name', 'home_design_files');
     }
+    /**
+     * Get the first media details as a single JSON object
+     *
+     * @param string $collection
+     * @return array|null
+     */
+    public function getMediaDetailsWithData(string $collection = 'brochure'): ?array
+    {
+        $media = $this->getMedia($collection)->first();
+
+        if (!$media) {
+            return null;
+        }
+
+        // Example: you can store these fields in your media when uploading
+        // If they are currently in custom_properties, you can map them directly
+        // Here, we assume you want: url, title, category, sort_order, is_online
+        return [
+            'url' => $media->getUrl(),
+            'title' => $media->getCustomProperty('title', null),
+            'category' => $media->getCustomProperty('category', null),
+            'sort_order' => $media->getCustomProperty('sort_order', null),
+            'is_online' => $media->getCustomProperty('is_online', null),
+        ];
+    }
+
 }

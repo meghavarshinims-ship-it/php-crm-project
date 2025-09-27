@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 class GmailWebhookController extends Controller
 {
@@ -117,6 +118,7 @@ class GmailWebhookController extends Controller
             return response()->json(['error' => 'Internal server error'], 500);
         }
     }
+
     /**
      * Find employee ID by Gmail email address
      */
@@ -167,6 +169,7 @@ class GmailWebhookController extends Controller
             return null;
         }
     }
+
     /**
      * Get Gmail profile email using access token
      */
@@ -549,6 +552,16 @@ class GmailWebhookController extends Controller
                 // Extract email body
                 $body = $this->extractMessageBody($message['payload']);
 
+                // Extract attachments from the message
+                $attachments = $this->extractAttachments($message['payload'], $accessToken, $messageId);
+
+                Log::info('Message content extracted', [
+                    'employee_id' => $employeeId,
+                    'message_id' => $messageId,
+                    'body_length' => strlen($body),
+                    'attachment_count' => count($attachments)
+                ]);
+
                 // Store the reply in database
                 $this->storeEmailReply([
                     'message_id' => $messageId,
@@ -560,14 +573,17 @@ class GmailWebhookController extends Controller
                     'in_reply_to' => $inReplyTo,
                     'references' => $references,
                     'received_at' => now(),
-                    'employee_id' => $employeeId
+                    'employee_id' => $employeeId,
+                    'attachments' => $attachments
                 ]);
 
                 Log::info('Gmail reply stored successfully', [
                     'employee_id' => $employeeId,
                     'message_id' => $messageId,
                     'subject' => $subject,
-                    'from' => $from
+                    'from' => $from,
+                    'body_length' => strlen($body),
+                    'attachment_count' => count($attachments)
                 ]);
             } else {
                 Log::info('Message is not a reply to sent email - skipping', [
@@ -582,6 +598,196 @@ class GmailWebhookController extends Controller
                 'message_id' => $messageId,
                 'error' => $e->getMessage()
             ]);
+        }
+    }
+
+    /**
+     * Extract attachments from Gmail message payload
+     */
+    private function extractAttachments(array $payload, string $accessToken, string $messageId): array
+    {
+        $attachments = [];
+
+        try {
+            Log::info('Starting attachment extraction', [
+                'message_id' => $messageId,
+                'has_payload' => !empty($payload)
+            ]);
+
+            // Check for attachments in the main payload
+            if (isset($payload['body']['attachmentId']) && !empty($payload['filename'])) {
+                Log::info('Found attachment in main payload', [
+                    'message_id' => $messageId,
+                    'attachment_id' => $payload['body']['attachmentId'],
+                    'filename' => $payload['filename']
+                ]);
+                
+                $attachment = $this->processAttachment($payload, $accessToken, $messageId);
+                if ($attachment) {
+                    $attachments[] = $attachment;
+                }
+            }
+
+            // Check for attachments in parts
+            if (isset($payload['parts'])) {
+                Log::info('Checking message parts for attachments', [
+                    'message_id' => $messageId,
+                    'part_count' => count($payload['parts'])
+                ]);
+                
+                $partAttachments = $this->extractAttachmentsFromParts($payload['parts'], $accessToken, $messageId);
+                $attachments = array_merge($attachments, $partAttachments);
+            }
+
+            Log::info('Attachment extraction completed', [
+                'message_id' => $messageId,
+                'total_attachments' => count($attachments)
+            ]);
+
+            return $attachments;
+        } catch (\Exception $e) {
+            Log::error('Error extracting attachments', [
+                'message_id' => $messageId,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
+    }
+
+    /**
+     * Recursively extract attachments from message parts
+     */
+    private function extractAttachmentsFromParts(array $parts, string $accessToken, string $messageId): array
+    {
+        $attachments = [];
+
+        foreach ($parts as $index => $part) {
+            Log::info('Checking part for attachment', [
+                'message_id' => $messageId,
+                'part_index' => $index,
+                'mime_type' => $part['mimeType'] ?? 'unknown',
+                'filename' => $part['filename'] ?? 'no filename',
+                'has_attachment_id' => isset($part['body']['attachmentId'])
+            ]);
+
+            // Check if this part has an attachment
+            if (isset($part['body']['attachmentId']) && !empty($part['filename'])) {
+                Log::info('Found attachment in part', [
+                    'message_id' => $messageId,
+                    'part_index' => $index,
+                    'filename' => $part['filename'],
+                    'attachment_id' => $part['body']['attachmentId']
+                ]);
+                
+                $attachment = $this->processAttachment($part, $accessToken, $messageId);
+                if ($attachment) {
+                    $attachments[] = $attachment;
+                }
+            }
+
+            // Recursively check nested parts
+            if (isset($part['parts'])) {
+                Log::info('Checking nested parts', [
+                    'message_id' => $messageId,
+                    'parent_part_index' => $index,
+                    'nested_part_count' => count($part['parts'])
+                ]);
+                
+                $nestedAttachments = $this->extractAttachmentsFromParts($part['parts'], $accessToken, $messageId);
+                $attachments = array_merge($attachments, $nestedAttachments);
+            }
+        }
+
+        return $attachments;
+    }
+
+    /**
+     * Process individual attachment
+     */
+    private function processAttachment(array $part, string $accessToken, string $messageId): ?array
+    {
+        try {
+            $attachmentId = $part['body']['attachmentId'] ?? null;
+            $filename = $part['filename'] ?? 'unnamed_attachment';
+            $mimeType = $part['mimeType'] ?? 'application/octet-stream';
+            $size = $part['body']['size'] ?? 0;
+
+            if (!$attachmentId || empty($filename)) {
+                Log::warning('Skipping attachment due to missing data', [
+                    'message_id' => $messageId,
+                    'has_attachment_id' => !empty($attachmentId),
+                    'has_filename' => !empty($filename),
+                    'filename' => $filename
+                ]);
+                return null;
+            }
+
+            Log::info('Processing attachment', [
+                'message_id' => $messageId,
+                'attachment_id' => $attachmentId,
+                'filename' => $filename,
+                'mime_type' => $mimeType,
+                'size' => $size
+            ]);
+
+            // Fetch attachment data from Gmail API
+            $attachmentResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}/attachments/{$attachmentId}");
+
+            if (!$attachmentResponse->successful()) {
+                Log::error('Failed to fetch attachment data', [
+                    'message_id' => $messageId,
+                    'attachment_id' => $attachmentId,
+                    'status' => $attachmentResponse->status(),
+                    'response' => $attachmentResponse->json()
+                ]);
+                return null;
+            }
+
+            $attachmentData = $attachmentResponse->json();
+            $data = $attachmentData['data'] ?? null;
+
+            if (!$data) {
+                Log::error('No attachment data received', [
+                    'message_id' => $messageId,
+                    'attachment_id' => $attachmentId,
+                    'response_keys' => array_keys($attachmentData)
+                ]);
+                return null;
+            }
+
+            // Decode the base64 attachment data
+            $decodedData = base64_decode(str_replace(['-', '_'], ['+', '/'], $data));
+
+            // Generate unique filename to avoid conflicts
+            $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
+            $baseName = pathinfo($filename, PATHINFO_FILENAME);
+            $uniqueFilename = $baseName . '_' . uniqid() . '.' . $fileExtension;
+
+            Log::info('Attachment processed successfully', [
+                'message_id' => $messageId,
+                'original_filename' => $filename,
+                'unique_filename' => $uniqueFilename,
+                'decoded_size' => strlen($decodedData)
+            ]);
+
+            return [
+                'original_filename' => $filename,
+                'stored_filename' => $uniqueFilename,
+                'mime_type' => $mimeType,
+                'size' => strlen($decodedData),
+                'attachment_id' => $attachmentId,
+                'decoded_data' => $decodedData // Include decoded data for addMedia
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error processing attachment', [
+                'message_id' => $messageId,
+                'attachment_id' => $attachmentId ?? 'unknown',
+                'error' => $e->getMessage()
+            ]);
+            return null;
         }
     }
 
@@ -646,21 +852,124 @@ class GmailWebhookController extends Controller
      */
     private function extractMessageBody(array $payload): string
     {
-        if (isset($payload['body']['data'])) {
-            return base64_decode(str_replace(['-', '_'], ['+', '/'], $payload['body']['data']));
-        }
+        try {
+            Log::info('Extracting message body', [
+                'has_body_data' => isset($payload['body']['data']),
+                'has_parts' => isset($payload['parts']),
+                'mime_type' => $payload['mimeType'] ?? 'unknown'
+            ]);
 
-        if (isset($payload['parts'])) {
-            foreach ($payload['parts'] as $part) {
-                if ($part['mimeType'] === 'text/plain' && isset($part['body']['data'])) {
-                    return base64_decode(str_replace(['-', '_'], ['+', '/'], $part['body']['data']));
+            // If there's direct body data (simple single-part message)
+            if (isset($payload['body']['data']) && !empty($payload['body']['data'])) {
+                $body = base64_decode(str_replace(['-', '_'], ['+', '/'], $payload['body']['data']));
+                Log::info('Body extracted from direct body data', [
+                    'body_length' => strlen($body)
+                ]);
+                return $body;
+            }
+
+            // If there are parts (multipart message, possibly with attachments)
+            if (isset($payload['parts'])) {
+                Log::info('Processing message parts for body extraction', [
+                    'part_count' => count($payload['parts'])
+                ]);
+                
+                return $this->extractBodyFromParts($payload['parts']);
+            }
+
+            Log::warning('No body data found in message payload');
+            return '';
+        } catch (\Exception $e) {
+            Log::error('Error extracting message body', [
+                'error' => $e->getMessage()
+            ]);
+            return '';
+        }
+    }
+
+    /**
+     * Recursively extract body from message parts
+     */
+    private function extractBodyFromParts(array $parts): string
+    {
+        $htmlBody = '';
+        $textBody = '';
+
+        foreach ($parts as $index => $part) {
+            $mimeType = $part['mimeType'] ?? '';
+            $filename = $part['filename'] ?? '';
+
+            Log::info('Processing part for body extraction', [
+                'part_index' => $index,
+                'mime_type' => $mimeType,
+                'has_filename' => !empty($filename),
+                'has_body_data' => isset($part['body']['data'])
+            ]);
+
+            // Skip attachments (parts with filenames)
+            if (!empty($filename)) {
+                Log::info('Skipping part with filename (attachment)', [
+                    'part_index' => $index,
+                    'filename' => $filename
+                ]);
+                continue;
+            }
+
+            // Extract text content from non-attachment parts
+            if (isset($part['body']['data']) && !empty($part['body']['data'])) {
+                $bodyContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $part['body']['data']));
+                
+                if ($mimeType === 'text/html') {
+                    $htmlBody = $bodyContent;
+                    Log::info('HTML body found', [
+                        'part_index' => $index,
+                        'body_length' => strlen($bodyContent)
+                    ]);
+                } elseif ($mimeType === 'text/plain') {
+                    $textBody = $bodyContent;
+                    Log::info('Text body found', [
+                        'part_index' => $index,
+                        'body_length' => strlen($bodyContent)
+                    ]);
                 }
-                if ($part['mimeType'] === 'text/html' && isset($part['body']['data'])) {
-                    return base64_decode(str_replace(['-', '_'], ['+', '/'], $part['body']['data']));
+            }
+
+            // Recursively check nested parts (for complex multipart structures)
+            if (isset($part['parts'])) {
+                Log::info('Processing nested parts', [
+                    'parent_part_index' => $index,
+                    'nested_part_count' => count($part['parts'])
+                ]);
+                
+                $nestedBody = $this->extractBodyFromParts($part['parts']);
+                if (!empty($nestedBody)) {
+                    // If we haven't found a body yet, use the nested body
+                    if (empty($htmlBody) && empty($textBody)) {
+                        Log::info('Using nested body content', [
+                            'nested_body_length' => strlen($nestedBody)
+                        ]);
+                        return $nestedBody;
+                    }
                 }
             }
         }
 
+        // Prefer HTML body over text body (more formatting preserved)
+        if (!empty($htmlBody)) {
+            Log::info('Returning HTML body', [
+                'html_body_length' => strlen($htmlBody)
+            ]);
+            return $htmlBody;
+        }
+
+        if (!empty($textBody)) {
+            Log::info('Returning text body', [
+                'text_body_length' => strlen($textBody)
+            ]);
+            return $textBody;
+        }
+
+        Log::warning('No body content found in any parts');
         return '';
     }
 
@@ -673,7 +982,8 @@ class GmailWebhookController extends Controller
             Log::info('Attempting to store email reply', [
                 'employee_id' => $replyData['employee_id'] ?? null,
                 'message_id' => $replyData['message_id'],
-                'subject' => $replyData['subject']
+                'subject' => $replyData['subject'],
+                'attachment_count' => count($replyData['attachments'] ?? [])
             ]);
 
             // Find the original sent email by thread_id, message_id, or subject
@@ -721,6 +1031,15 @@ class GmailWebhookController extends Controller
                 'is_read' => false
             ]);
 
+            // Store attachments using addMedia
+            if (!empty($replyData['attachments'])) {
+                $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
+            } else {
+                Log::info('No attachments to store for this reply', [
+                    'email_log_id' => $emailLog->id
+                ]);
+            }
+
             // Mark original email as having replies if found
             if ($originalEmail) {
                 $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
@@ -732,7 +1051,8 @@ class GmailWebhookController extends Controller
                 'email_log_id' => $emailLog->id,
                 'parent_email_id' => $originalEmail ? $originalEmail->id : null,
                 'contact_id' => $contact->id,
-                'agent_id' => $emailLog->agent_id
+                'agent_id' => $emailLog->agent_id,
+                'attachment_count' => count($replyData['attachments'] ?? [])
             ]);
         } catch (\Exception $e) {
             Log::error('Error storing email reply in database', [
@@ -741,6 +1061,114 @@ class GmailWebhookController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
+        }
+    }
+
+    /**
+     * Store email attachments using addMedia directly from Gmail data
+     */
+    private function storeEmailAttachmentsWithAddMedia(\App\Models\Tenant\EmailLog $emailLog, array $attachments): void
+    {
+        try {
+            Log::info('Starting to store attachments with addMedia', [
+                'email_log_id' => $emailLog->id,
+                'attachment_count' => count($attachments)
+            ]);
+
+            foreach ($attachments as $index => $attachment) {
+                Log::info('Processing attachment for storage', [
+                    'email_log_id' => $emailLog->id,
+                    'attachment_index' => $index,
+                    'filename' => $attachment['original_filename']
+                ]);
+
+                // Create temporary file directly from decoded data
+                $tempFilePath = $this->createTempFileFromGmailData($attachment);
+                
+                if ($tempFilePath) {
+                    // Use addMedia just like in EmailLog::createFromRequest
+                    $emailLog->addMedia($tempFilePath)
+                        ->usingName(pathinfo($attachment['original_filename'], PATHINFO_FILENAME))
+                        ->usingFileName($attachment['stored_filename'])
+                        ->withCustomProperties([
+                            'gmail_attachment_id' => $attachment['attachment_id'],
+                            'original_filename' => $attachment['original_filename'],
+                            'gmail_message_id' => $emailLog->message_id
+                        ])
+                        ->toMediaCollection('attachments');
+
+                    // Clean up temp file
+                    if (file_exists($tempFilePath)) {
+                        unlink($tempFilePath);
+                    }
+
+                    Log::info('Attachment stored using addMedia', [
+                        'email_log_id' => $emailLog->id,
+                        'filename' => $attachment['original_filename'],
+                        'size' => $attachment['size']
+                    ]);
+                } else {
+                    Log::error('Failed to create temp file for attachment', [
+                        'email_log_id' => $emailLog->id,
+                        'filename' => $attachment['original_filename']
+                    ]);
+                }
+            }
+
+            Log::info('All attachments stored successfully using addMedia', [
+                'email_log_id' => $emailLog->id,
+                'attachment_count' => count($attachments)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error storing email attachments with addMedia', [
+                'email_log_id' => $emailLog->id,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Create temporary file directly from Gmail attachment data
+     */
+    private function createTempFileFromGmailData(array $attachment): ?string
+    {
+        try {
+            // We already have the decoded data in our attachment array
+            if (!isset($attachment['decoded_data'])) {
+                Log::error('No decoded data in attachment array', [
+                    'filename' => $attachment['original_filename'],
+                    'available_keys' => array_keys($attachment)
+                ]);
+                return null;
+            }
+
+            // Create temporary file
+            $tempDir = sys_get_temp_dir();
+            $tempFilePath = $tempDir . '/' . uniqid('gmail_attachment_') . '_' . $attachment['stored_filename'];
+            
+            if (file_put_contents($tempFilePath, $attachment['decoded_data']) === false) {
+                Log::error('Failed to create temporary file', [
+                    'temp_path' => $tempFilePath,
+                    'filename' => $attachment['original_filename']
+                ]);
+                return null;
+            }
+
+            Log::info('Created temporary file for addMedia', [
+                'temp_path' => $tempFilePath,
+                'filename' => $attachment['original_filename'],
+                'size' => strlen($attachment['decoded_data'])
+            ]);
+
+            return $tempFilePath;
+
+        } catch (\Exception $e) {
+            Log::error('Error creating temporary file from Gmail data', [
+                'filename' => $attachment['original_filename'] ?? 'unknown',
+                'error' => $e->getMessage()
+            ]);
+            return null;
         }
     }
 
