@@ -14,7 +14,7 @@ class LotResource extends JsonResource
             "lot_number" => $this->lot_number,
             "community_id" => $this->community_id,
             "home_design_id" => $this->home_design_id,
-            "phase" => $this->phase_id,
+            "phase" => $this->phase,
             "lot_status_id" => $this->lot_status_id,
             "address" => $this->address,
             "lot_size" => $this->lot_size,
