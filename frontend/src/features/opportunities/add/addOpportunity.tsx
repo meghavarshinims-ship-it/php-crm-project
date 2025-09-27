@@ -254,23 +254,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         return formatted
     }
 
-    const handlePhoneChange = (value: string, data: any) => {
-          const dialCode = data?.dialCode || "";
-                        let rawNumber = value.replace(new RegExp(`^${dialCode}`), "");
-                        // rawNumber = rawNumber.replace(/\D/g, ""); // keep only digits
-        console.log("rawNumber============>>", rawNumber)
-        console.log("value--------->>>>", value)
+    const handlePhoneChange = (value: string) => {
         const formatted = formatPhoneNumber(value);
-        console.log("formatted--------->>>>", formatted)
         setFormData((prev) => ({ ...prev, phone_no: formatted }));
-        const digits = rawNumber.replace(/\D/g, "");
-        const countryCode = data.countryCode.toUpperCase();
-        validateField("phone_no", digits, countryCode);
+        const digits = formatted.replace(/\D/g, "");
+        validateField("phone_no", digits);
     };
 
 
-    const validateField = (field: string, value: string, countryCode: string) => {
-        console.log("country Code------->>", countryCode)
+    const validateField = (field: string, value: string) => {
         let error = ""
 
         if (field === "contact_name") {
@@ -286,15 +278,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         }
 
         if (field === "phone_no") {
-            // const phoneNumber = parsePhoneNumberFromString(value, countryCode as any);
-
-            // if (!phoneNumber) {
-            //     error = "Invalid phone number.";
-            // } else if (!phoneNumber.isValid()) {
-            //     error = `Phone number is not valid for ${countryCode.toUpperCase()}.`;
-            // } else {
-            //     error = "";
-            // }
+            if (!value.trim()) {
+                error = "Invalid phone number.";
+            } else {
+                error = "";
+            }
         }
 
         if (field === "opportunity_name") {
@@ -353,7 +341,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     return obj;
                 }, {} as Record<string, any>);
 
-                console.log("dataToSend----------<>>>", dataToSend)
+            console.log("dataToSend----------<>>>", dataToSend)
             await createOpportunity(dataToSend);
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
@@ -597,7 +585,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                 onChange={handlePhoneChange}
                                 onCountryCodeChange={(code: string) => {
                                     console.log("code------22222--->>>>", code),
-                                    setFormData((prev) => ({ ...prev, phone_country_code: code }))}}
+                                        setFormData((prev) => ({ ...prev, phone_country_code: code }))
+                                }}
                                 error={errors.phone_no}
                             />
                         </div>
