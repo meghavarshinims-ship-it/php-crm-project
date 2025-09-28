@@ -8,7 +8,7 @@ import {
   // EmailManagementIcon,
   // EmployeeListIcon,
   ManageEmployeeIcon,
-  // ManageHomeDesignIcon,
+  //ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
   // ReportsIcon,
@@ -23,6 +23,7 @@ import {
   CommunityIcon,
   HomeSvgIcon,
   UserSettingIcon,
+  ManageHomeDesignIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
@@ -133,9 +134,9 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: HomeSvgIcon,
           },
           {
-            title: 'User Roles',
-            url: `/${identifier}/User-Role`,
-            icon: UserSettingIcon,
+            title: 'QMI Brochure',
+            url: `/${identifier}/qmi`,
+            icon: ManageHomeDesignIcon,
           },
           // {
           //   title: "Reports",

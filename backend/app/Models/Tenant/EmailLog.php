@@ -108,13 +108,15 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $user = Employee::where('work_email', $user->email)->first();
         } else if (!empty($user->work_email)) {
             $user = Employee::where('work_email', $user->work_email)->first();
+        }else{
+            $user = Employee::first();
         }
 
         $agentEmail = $user?->work_email;
 
         $adminEmail = config('mail.from.address');
         $replyToEmail = $agentEmail ?: $adminEmail;
-        $replyToEmail='nirmalgoswami247@gmail.com';
+       // $replyToEmail='nirmalgoswami247@gmail.com';
         
         Mail::to($emailLog->to_email)
             ->cc($emailLog->cc ?? [])

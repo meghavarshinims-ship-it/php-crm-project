@@ -16,9 +16,9 @@ class Lot extends Model implements HasMedia,AuditableContract
     use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, Auditable;
     protected $connection = 'tenant';
     protected $fillable = [
-        'lot_number', 'community_id', 'home_design_id', 'phase_id', 'lot_status_id',
+        'lot_number', 'community_id', 'home_design_id', 'phase', 'lot_status_id',
         'address', 'lot_size', 'lot_size_acres', 'lot_facing', 'bedrooms',
-        'bathrooms', 'garage_capacity', 'stories', 'base_price', 'lot_premium_price',
+        'bathrooms', 'garage_capacity', 'home_design_story_id', 'base_price', 'lot_premium_price',
         'total_price', 'reservation_fee', 'hoa_fees', 'buyer_id',
         'sales_agent_id', 'contract_date', 'closing_date', 'is_qmi'
     ];
@@ -34,6 +34,29 @@ class Lot extends Model implements HasMedia,AuditableContract
         'contract_date' => 'date',
         'closing_date' => 'date',
     ];
+/**
+     * Register media collections
+     */
+    public function registerMediaCollections(): void
+    {
+        // Design documents - accept common document types
+        $this->addMediaCollection('design_documents')
+            ->acceptsMimeTypes([
+                'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'text/plain',
+                'image/jpeg',
+                'image/png',
+            ]);
+
+
+        // Lot images - accept only images
+        $this->addMediaCollection('lot_images')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/webp']);
+    }
 
     public function newEloquentBuilder($query): LotBuilder
     {
@@ -89,5 +112,28 @@ class Lot extends Model implements HasMedia,AuditableContract
                 'file_url' => $media->getUrl(),
             ];
         });
+    }
+
+    /**
+     * Get files by collection name
+     */
+    public function getFilesByCollection($collectionName)
+    {
+        return $this->media()
+            ->where('collection_name', $collectionName)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($media) {
+                return [
+                    'id' => $media->id,
+                    'name' => $media->name,
+                    'file_name' => $media->file_name,
+                    'mime_type' => $media->mime_type,
+                    'size' => $media->size,
+                    'url' => $media->getUrl(),
+                    'collection_name' => $media->collection_name,
+                    'created_at' => $media->created_at,
+                ];
+            });
     }
 }

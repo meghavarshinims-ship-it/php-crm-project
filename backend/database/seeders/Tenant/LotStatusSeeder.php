@@ -61,7 +61,7 @@ class LotStatusSeeder extends Seeder
         ];
 
         foreach ($lotStatuses as $status) {
-            LotStatus::create($status);
+            LotStatus::updateOrCreate($status);
         }
 
         $this->command->info('Lot statuses seeded successfully.');

@@ -1,12 +1,7 @@
-import { useEffect } from 'react'
 import { Table } from '@tanstack/react-table'
-import { FormattedContact, RawContact } from '@/types/contact'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { getHomeDesignMetaData, getHomeDesignByPage } from '@/api/HomeDesign'
-import { getContactsMetaData, getContactsByPage } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { Button } from '@/components/ui/button'
-import { transformContactData } from '@/features/contacts/components/ContactTable/table'
 
 interface Props<T> {
   table: Table<T>
@@ -25,16 +20,14 @@ interface Props<T> {
 
 export function DataTableNewPagination<T>({
   table,
-  moduleName,
-  fetchData,
-  setData,
+
   externalMetaData,
   currentPage,
   onPageChange,
 }: Props<T>) {
   const page = useContactStore((state) => state.page)
   const setPage = useContactStore((state) => state.setPage)
-  const setMetaData = useContactStore((state) => state.setMetaData)
+  //const setMetaData = useContactStore((state) => state.setMetaData)
   const metaData = useContactStore((state) => state.metaData)
 
   // Use external metadata if provided, otherwise use store metadata
@@ -46,66 +39,8 @@ export function DataTableNewPagination<T>({
   const lastPage = effectiveMetaData?.meta?.last_page ?? 1
   const perPage = effectiveMetaData?.meta?.per_page ?? 20
 
-  useEffect(() => {
-    // Only run store-based logic if external props are not provided
-    if (!externalMetaData && !currentPage && !onPageChange) {
-      if (moduleName === 'contacts') {
-        getContactsMetaData().then((res) => {
-          if (res?.meta) {
-            setMetaData({
-              meta: res.meta,
-              links: res.links,
-            })
-          }
-        })
-
-        if (fetchData && setData) {
-          fetchData(effectivePage)
-            .then((data) => setData(data))
-            .catch((err) => console.error('Failed to fetch page data:', err))
-        } else {
-          getContactsByPage(effectivePage).then((res) => {
-            const data: FormattedContact[] = transformContactData(
-              res as unknown as RawContact[]
-            )
-            useContactStore.setState({ contacts: data })
-          })
-        }
-      }
-
-      if (moduleName === 'homedesigns') {
-        getHomeDesignMetaData().then((res) => {
-          if (res?.meta) {
-            setMetaData({
-              meta: res.meta,
-              links: res.links,
-            })
-          }
-        })
-
-        if (fetchData && setData) {
-          fetchData(effectivePage)
-            .then((data) => setData(data))
-            .catch((err) => console.error('Failed to fetch page data:', err))
-        } else {
-          getHomeDesignByPage(effectivePage).then((res) => {
-            const data: FormattedContact[] = transformContactData(
-              res as unknown as RawContact[]
-            )
-            useContactStore.setState({ contacts: data })
-          })
-        }
-      }
-    }
-  }, [
-    effectivePage,
-    setMetaData,
-    fetchData,
-    setData,
-    externalMetaData,
-    currentPage,
-    onPageChange,
-  ])
+  // REMOVED the problematic useEffect that was causing duplicate API calls
+  // The parent component (HomeDesignsTable) is now responsible for data fetching
 
   const generatePages = () => {
     const pages: (number | string)[] = []
@@ -139,6 +74,14 @@ export function DataTableNewPagination<T>({
     return pages
   }
 
+  const handlePageClick = (newPage: number) => {
+    if (newPage >= 1 && newPage <= lastPage && newPage !== effectivePage) {
+      table.setPageIndex(newPage - 1)
+      effectiveSetPage(newPage)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   return (
     <div className='flex items-center justify-between px-4 py-3 text-sm'>
       <div className='flex items-center space-x-2'>
@@ -146,13 +89,7 @@ export function DataTableNewPagination<T>({
           variant='ghost'
           size='sm'
           disabled={effectivePage === 1}
-          onClick={() => {
-            if (effectivePage > 1) {
-              table.setPageIndex(effectivePage - 2)
-              effectiveSetPage(effectivePage - 1)
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          }}
+          onClick={() => handlePageClick(effectivePage - 1)}
           className='h-[40px] hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500'
         >
           <ChevronLeft className='text-[var(--crm-btn-color)]' /> Go Back
@@ -174,11 +111,7 @@ export function DataTableNewPagination<T>({
                     ? 'h-[40px] w-[48px] rounded bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                     : 'text-gray-700 hover:text-[var(--crm-btn-color)]'
                 }
-                onClick={() => {
-                  table.setPageIndex((p as number) - 1)
-                  effectiveSetPage(p as number)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
+                onClick={() => handlePageClick(p as number)}
               >
                 {p}
               </Button>
@@ -190,13 +123,7 @@ export function DataTableNewPagination<T>({
           variant='ghost'
           size='sm'
           disabled={effectivePage >= lastPage}
-          onClick={() => {
-            if (effectivePage < lastPage) {
-              table.setPageIndex(effectivePage)
-              effectiveSetPage(effectivePage + 1)
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          }}
+          onClick={() => handlePageClick(effectivePage + 1)}
           className='h-[40px] hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500'
         >
           Next <ChevronRight className='text-[var(--crm-btn-color)]' />
