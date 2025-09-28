@@ -208,7 +208,7 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
             </View>
           </View>
 
-          <View style={styles.tableRow}>
+          {/*  <View style={styles.tableRow}>
             <View style={styles.tableCol}>
               <Text style={styles.tableCellLabel}>MLS#</Text>
               <Text style={styles.tableCellValue}>{data.mls}</Text>
@@ -219,7 +219,7 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
             </View>
             <View style={styles.tableCol}></View>
             <View style={styles.tableCol}></View>
-          </View>
+          </View> */}
         </View>
 
         <View style={styles.footer}>
@@ -230,12 +230,12 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
               <Text style={styles.website}>skaditsolutions.com</Text>
             </View>
           </View>
-          <Text style={styles.disclaimerText}>
-            *This is an estimate only. This will change based on the buyer,
-            interest rate and mortgage term. Does not include closing costs,
-            mortgage insurance and property taxes. *Information is reliable, but
-            not guaranteed. Buyer to verify all information.
-          </Text>
+          {
+            <Text style={styles.disclaimerText}>
+              *Information is reliable, but not guaranteed. Buyer to verify all
+              information.
+            </Text>
+          }
         </View>
       </Page>
 
@@ -271,10 +271,8 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
             </View>
           </View>
           <Text style={styles.disclaimerText}>
-            *This is an estimate only. This will change based on the buyer,
-            interest rate and mortgage term. Does not include closing costs,
-            mortgage insurance and property taxes. *Information is reliable, but
-            not guaranteed. Buyer to verify all information.
+            *Information is reliable, but not guaranteed. Buyer to verify all
+            information.
           </Text>
         </View>
       </Page>

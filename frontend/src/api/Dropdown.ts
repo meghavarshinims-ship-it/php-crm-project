@@ -4,6 +4,10 @@ export const getStatus = async () => {
   const { data } = await axios.get(`/get-status`)
   return data.data
 }
+export const getLotStatus = async () => {
+  const { data } = await axios.get(`/lot-statuses-active`)
+  return data.data
+}
 
 export const getHomeDesignStatus = async () => {
   const { data } = await axios.get(`/get-home-designs-status`)
