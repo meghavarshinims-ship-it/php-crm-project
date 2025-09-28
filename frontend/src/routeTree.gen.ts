@@ -21,6 +21,7 @@ import { Route as authOtpImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordImport } from './routes/(auth)/forgot-password'
 import { Route as IdentifierClerkRouteImport } from './routes/$identifier/clerk/route'
 import { Route as IdentifierAuthenticatedRouteImport } from './routes/$identifier/_authenticated/route'
+import { Route as authPrivacyPolicyIndexImport } from './routes/(auth)/privacy-policy/index'
 import { Route as IdentifierAuthenticatedIndexImport } from './routes/$identifier/_authenticated/index'
 import { Route as Identifiererrors503Import } from './routes/$identifier/(errors)/503'
 import { Route as Identifiererrors500Import } from './routes/$identifier/(errors)/500'
@@ -151,6 +152,12 @@ const IdentifierAuthenticatedRouteRoute =
     id: '/_authenticated',
     getParentRoute: () => IdentifierRoute,
   } as any)
+
+const authPrivacyPolicyIndexRoute = authPrivacyPolicyIndexImport.update({
+  id: '/(auth)/privacy-policy/',
+  path: '/privacy-policy/',
+  getParentRoute: () => rootRoute,
+} as any)
 
 const IdentifierAuthenticatedIndexRoute =
   IdentifierAuthenticatedIndexImport.update({
@@ -792,6 +799,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$identifier/'
       preLoaderRoute: typeof IdentifierAuthenticatedIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/(auth)/privacy-policy/': {
+      id: '/(auth)/privacy-policy/'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof authPrivacyPolicyIndexImport
+      parentRoute: typeof rootRoute
     }
     '/$identifier/_authenticated/contacts/addContact': {
       id: '/$identifier/_authenticated/contacts/addContact'
@@ -1478,6 +1492,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
+  '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
@@ -1555,6 +1570,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
@@ -1638,6 +1654,7 @@ export interface FileRoutesById {
   '/$identifier/(errors)/500': typeof Identifiererrors500Route
   '/$identifier/(errors)/503': typeof Identifiererrors503Route
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
+  '/(auth)/privacy-policy/': typeof authPrivacyPolicyIndexRoute
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/_authenticated/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
@@ -1720,6 +1737,7 @@ export interface FileRouteTypes {
     | '/$identifier/500'
     | '/$identifier/503'
     | '/$identifier/'
+    | '/privacy-policy'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
@@ -1796,6 +1814,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/privacy-policy'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
@@ -1877,6 +1896,7 @@ export interface FileRouteTypes {
     | '/$identifier/(errors)/500'
     | '/$identifier/(errors)/503'
     | '/$identifier/_authenticated/'
+    | '/(auth)/privacy-policy/'
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
     | '/$identifier/_authenticated/lot/editLot'
@@ -1944,6 +1964,7 @@ export interface RootRouteChildren {
   authSignInRoute: typeof authSignInRoute
   authSignIn2Route: typeof authSignIn2Route
   authSignUpRoute: typeof authSignUpRoute
+  authPrivacyPolicyIndexRoute: typeof authPrivacyPolicyIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -1954,6 +1975,7 @@ const rootRouteChildren: RootRouteChildren = {
   authSignInRoute: authSignInRoute,
   authSignIn2Route: authSignIn2Route,
   authSignUpRoute: authSignUpRoute,
+  authPrivacyPolicyIndexRoute: authPrivacyPolicyIndexRoute,
 }
 
 export const routeTree = rootRoute
@@ -1972,7 +1994,8 @@ export const routeTree = rootRoute
         "/(auth)/otp",
         "/(auth)/sign-in",
         "/(auth)/sign-in-2",
-        "/(auth)/sign-up"
+        "/(auth)/sign-up",
+        "/(auth)/privacy-policy/"
       ]
     },
     "/": {
@@ -2143,6 +2166,9 @@ export const routeTree = rootRoute
     "/$identifier/_authenticated/": {
       "filePath": "$identifier/_authenticated/index.tsx",
       "parent": "/$identifier/_authenticated"
+    },
+    "/(auth)/privacy-policy/": {
+      "filePath": "(auth)/privacy-policy/index.tsx"
     },
     "/$identifier/_authenticated/contacts/addContact": {
       "filePath": "$identifier/_authenticated/contacts/addContact.tsx",

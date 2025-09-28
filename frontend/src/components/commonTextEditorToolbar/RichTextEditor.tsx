@@ -143,7 +143,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     variant={activeFormats.has('bold') ? "default" : "ghost"}
                     size="icon"
                     disabled={disabled}
-                    onClick={() => exec("bold")}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        exec("bold")
+                    }}
                     className={activeFormats.has('bold') ? 'bg-blue-100 text-blue-600' : ''}
                 >
                     <img src={BoldIcon} alt="Bold" className="w-4 h-4" />
@@ -154,7 +157,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     variant={activeFormats.has('italic') ? "default" : "ghost"}
                     size="icon"
                     disabled={disabled}
-                    onClick={() => exec("italic")}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        exec("italic")
+                    }}
                     className={activeFormats.has('italic') ? 'bg-blue-100 text-blue-600' : ''}
                 >
                     <img src={ItalicIcon} alt="Italic" className="w-4 h-4" />
@@ -165,7 +171,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     variant={activeFormats.has('underline') ? "default" : "ghost"}
                     size="icon"
                     disabled={disabled}
-                    onClick={() => exec("underline")}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        exec("underline")
+                    }}
                     className={activeFormats.has('underline') ? 'bg-blue-100 text-blue-600' : ''}
                 >
                     <img src={UnderlineIcon} alt="Underline" className="w-4 h-4" />
@@ -176,7 +185,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     variant={activeFormats.has('strikethrough') ? "default" : "ghost"}
                     size="icon"
                     disabled={disabled}
-                    onClick={() => exec("strikeThrough")}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        exec("strikeThrough")
+                    }}
                     className={activeFormats.has('strikethrough') ? 'bg-blue-100 text-blue-600' : ''}
                 >
                     <img src={StrikeIcon} alt="Strike" className="w-4 h-4" />
@@ -198,7 +210,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                                     key={c}
                                     className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
                                     style={{ backgroundColor: c }}
-                                    onClick={() => {
+                                    onClick={(e) => {
+                                        e.stopPropagation();
                                         exec("foreColor", c);
                                         setShowTextColor(false);
                                     }}
@@ -218,21 +231,24 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className='flex flex-col items-start'>
                         <DropdownMenuItem
-                            onClick={() => exec("justifyLeft")}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                exec("justifyLeft")
+                            }}
                             className="cursor-pointer"
                         >
                             <AlignLeftIcon className="mr-2 h-4 w-4" />
                             Align Left
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={() => exec("justifyCenter")}
+                            onClick={(e) => {e.stopPropagation(); exec("justifyCenter")}}
                             className="cursor-pointer"
                         >
                             <AlignCenterIcon className="mr-2 h-4 w-4" />
                             Center
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={() => exec("justifyRight")}
+                            onClick={(e) => {e.stopPropagation(); exec("justifyRight")}}
                             className="cursor-pointer"
                         >
                             <AlignRightIcon className="mr-2 h-4 w-4" />
@@ -288,7 +304,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                             />
                         </div>
                         <DialogFooter>
-                            <Button variant="secondary" onClick={() => setOpen(false)}>
+                            <Button variant="secondary" onClick={(e) => {e.stopPropagation();setOpen(false)}}>
                                 Cancel
                             </Button>
                             <Button onClick={handleInsert}>Insert</Button>
@@ -304,7 +320,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 {/* Emoji */}
                 <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                     <PopoverTrigger asChild>
-                        <div data-popover-trigger>
+                        <div data-popover-trigger onClick={(e) => e.stopPropagation()}>
                             <Button variant="ghost" size="icon" disabled={disabled}>
                                 <img src={SmileIcon} alt="Emoji" className="w-4 h-4" />
                             </Button>
@@ -316,7 +332,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                                 <button
                                     key={emoji}
                                     className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
-                                    onClick={() => {
+                                    onClick={(e) => {
+                                        e.stopPropagation();
                                         exec("insertText", emoji);
                                         setShowEmojiPicker(false);
                                     }}
@@ -370,7 +387,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                         <div className="flex justify-end gap-2">
                             <Button
                                 variant="secondary"
-                                onClick={() => {
+                                onClick={(e) => {
+                                    e.stopPropagation();
                                     setShowLinkDialog(false);
                                     setLinkUrl("");
                                 }}
@@ -378,7 +396,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                                 Cancel
                             </Button>
                             <Button
-                                onClick={() => {
+                                onClick={(e) => {
+                                    e.stopPropagation();
                                     if (linkUrl.trim()) {
                                         exec("createLink", linkUrl.trim());
                                         setLinkUrl("");

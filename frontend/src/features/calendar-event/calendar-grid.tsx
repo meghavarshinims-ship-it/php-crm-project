@@ -15,8 +15,6 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
     team_member: '',
   })
 
-  console.log(calendarEvents)
-
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   // Get first day of month and calculate grid

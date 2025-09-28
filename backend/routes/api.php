@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\HomeDesignFileController;
 use App\Http\Controllers\Api\HomeDesignStoryController;
+use App\Http\Controllers\Api\HomeDesignStatusController;
 use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\IndustryTypeController;
@@ -255,6 +256,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-property-category', [ProductTypeCategoryController::class, 'getPropertytype']);
         Route::get('/get-status', [StatusController::class, 'getStatus']);
         Route::get('/get-home-designs-stories', [HomeDesignStoryController::class, 'getHomeDesignStory']);
+        Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
+
 
         // Model Homes
         //----------------------------------
@@ -643,12 +646,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/gmail/status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailStatusForEmployee']);
         Route::post('/gmail/disconnect', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmailForEmployee']);
         //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
-       // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
         Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
         Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
         Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
-       // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
-       // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+        // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+        // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
         Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints

@@ -26,7 +26,7 @@ class HomeDesignResource extends JsonResource
             "virtual_walkthrough" => $this->virtual_walkthrough,
             "video_url" => $this->video_url,
             "brochure" => $this->getImage("brochure"),
-            "status" => new StatusResource($this->whenLoaded('status')),
+            "status" => new HomeDesignStatusResource($this->whenLoaded('status')),
             "homeDesignStory" => new HomeDesignStoryResource($this->whenLoaded('homeDesignStory')),
             "communities" => $this->whenLoaded('communities', function () {
                 return $this->communities->map(function ($community) {
@@ -37,6 +37,19 @@ class HomeDesignResource extends JsonResource
                     ];
                 });
             }),
+            'floorplan_files' => $this->getMedia('home_design_files')
+            ->filter(function ($media) {
+                return isset($media->custom_properties['category']) && ($media->custom_properties['category'] == "floorplan");
+            })
+            ->map(function ($media) {
+                return [
+                    'id' => $media->id,
+                    'url' => $media->getFullUrl(),
+                    'name' => $media->name,
+                    'custom_properties' => $media->custom_properties,
+                ];
+            })
+            ->values(),
         ];
     }
 }

@@ -55,13 +55,14 @@ interface ConnectGeminiProps {
   setDisconnecting: (val: boolean) => void;
 }
 
-type Config = {
-  provider: string;
-  key: string;
-  value: string;
-};
+// type Config = {
+//   provider: string;
+//   key: string;
+//   value: string;
+// };
 
-function pickConfig(obj: Record<string, any>): Config {
+function pickConfig(obj: Record<string, any>): any {
+  if(!obj) return null;
   return {
     provider: obj.provider,
     key: obj.key,

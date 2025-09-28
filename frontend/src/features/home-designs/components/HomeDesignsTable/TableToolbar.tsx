@@ -4,7 +4,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 //import { getCommunities } from '@/api/Dropdown'
 import { getHomeDesignStories } from '@/api/Dropdown'
-import { getStatus } from '@/api/Dropdown'
+import { getHomeDesignStatus } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 
@@ -14,14 +14,14 @@ type Props = {
     search: string
     community: string
     story: string
-    status: string
+    status_get: string
     page?: number
   }) => void
   currentFilters?: {
     search: string
     community: string
     story: string
-    status: string
+    status_get: string
   }
 }
 
@@ -44,7 +44,7 @@ const TableToolbar = React.memo(
       currentFilters?.story || ''
     )
     const [selectedStatus, setSelectedStatus] = useState(
-      currentFilters?.status || ''
+      currentFilters?.status_get || ''
     )
 
     const navigate = useNavigate()
@@ -58,7 +58,7 @@ const TableToolbar = React.memo(
           const [storiesData, statusesData] = await Promise.all([
             // getCommunities(),
             getHomeDesignStories(),
-            getStatus(),
+            getHomeDesignStatus(),
           ])
 
           /* setCommunities(
@@ -77,7 +77,7 @@ const TableToolbar = React.memo(
 
           setStatuses(
             statusesData.map((item: any) => ({
-              label: item.status,
+              label: item.name,
               value: item.id.toString(),
             }))
           )
@@ -95,7 +95,7 @@ const TableToolbar = React.memo(
         setSearchInput(currentFilters.search || '')
         setSelectedCommunity(currentFilters.community || '')
         setSelectedStory(currentFilters.story || '')
-        setSelectedStatus(currentFilters.status || '')
+        setSelectedStatus(currentFilters.status_get || '')
       }
     }, [currentFilters])
 
@@ -112,7 +112,7 @@ const TableToolbar = React.memo(
           search: searchInput.trim(),
           community: selectedCommunity,
           story: selectedStory,
-          status: selectedStatus,
+          status_get: selectedStatus,
           page: 1, // Reset to first page when filters change
         })
       }, 500)
@@ -146,7 +146,7 @@ const TableToolbar = React.memo(
         search: '',
         community: '',
         story: '',
-        status: '',
+        status_get: '',
         page: 1,
       })
     }

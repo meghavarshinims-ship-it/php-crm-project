@@ -78,14 +78,17 @@ class LotFileController extends Controller
      */
     public function destroy(Lot $lot, Request $request, $fileId)
     {
-        $request->validate([
-            'collection_name' => 'required|in:design_documents,lot_images'
-        ]);
+        if (!$lot) {
+            return apiResponse(404, "Lot not found");
+        }
 
         $file = $lot->media()
-            ->where('collection_name', $request->collection_name)
             ->where('id', $fileId)
-            ->firstOrFail();
+            ->first();
+
+        if (!$file) {
+            return apiResponse(404, "File not found for the specified lot");
+        }
 
         $file->delete();
 
@@ -97,17 +100,35 @@ class LotFileController extends Controller
      */
     public function destroyMultiple(Lot $lot, Request $request)
     {
+        // Ensure the Lot exists
+        if (!$lot) {
+            return apiResponse(404, "Lot not found");
+        }
+
+        // Validate the incoming request
         $request->validate([
             'file_ids' => 'required|array',
-            'file_ids.*' => 'exists:media,id',
-            'collection_name' => 'required|in:design_documents,lot_images'
+            'file_ids.*' => 'integer',
         ]);
 
+        $requestedIds = $request->file_ids;
+
+        // Fetch media files that belong to the Lot and match the requested IDs
         $files = $lot->media()
-            ->where('collection_name', $request->collection_name)
-            ->whereIn('id', $request->file_ids)
+            ->whereIn('id', $requestedIds)
             ->get();
-        
+
+        // Check if all requested IDs were found within this Lot's media
+        $foundIds = $files->pluck('id')->toArray();
+        $missingIds = array_diff($requestedIds, $foundIds);
+
+        if (!empty($missingIds)) {
+            return apiResponse(404, "Some files were not found for the specified lot", [
+                'missing_file_ids' => $missingIds
+            ]);
+        }
+
+        // Delete all the found files
         foreach ($files as $file) {
             $file->delete();
         }

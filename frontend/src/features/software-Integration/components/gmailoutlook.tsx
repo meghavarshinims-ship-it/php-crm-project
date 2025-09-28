@@ -43,11 +43,8 @@ export default function EmailIntegration() {
                     : 'Gmail email does not match your work email. Please use your work email.',
             };
             
-           // alert(errorMessages[error]);
-             toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
-            
-            // Clean URL after showing error message (give more time for error messages)
-            setTimeout(() => {
+           setTimeout(() => {
+                toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
                 window.history.replaceState({}, document.title, window.location.pathname);
             }, 2000);
         }

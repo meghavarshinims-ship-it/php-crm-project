@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Models\Tenant;
-
 use App\Builders\HomeDesignBuilder;
 use App\Http\Requests\HomeDesignRequest;
 use App\Traits\AuditableFieldsTrait;
@@ -11,20 +9,16 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
-
 class HomeDesign extends Model implements HasMedia, AuditableContract
 {
     use SoftDeletes, InteractsWithMedia, AuditableFieldsTrait, Auditable;
-
     protected $connection = 'tenant';
     protected $guarded = ["id"];
-
     public function resolveRouteBinding($value, $field = null)
     {
         $this->setConnection('tenant');
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
-
     protected static function booted()
     {
         static::deleting(function ($homeDesign) {
@@ -38,34 +32,28 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
             }
         });
     }
-
     public function newEloquentBuilder($builder)
     {
         return new HomeDesignBuilder($builder);
     }
-
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('brochure');
         $this->addMediaCollection('home_design_files');
     }
-
     public function getImage($media)
     {
         $image = $this->getMedia($media)->first();
         return $image ? $image->getUrl() : null;
     }
-
     public function status()
     {
-        return $this->belongsTo(Status::class);
+        return $this->belongsTo(HomeDesignStatus::class);
     }
-
     public function homeDesignStory()
     {
         return $this->belongsTo(HomeDesignStory::class);
     }
-
     // Pivot table relation
     public function communities()
     {
@@ -76,7 +64,6 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
             'community_id'
         )->withTimestamps()->withPivot('deleted_at');
     }
-
     public static function createFromRequest(HomeDesignRequest $request)
     {
         $homeDesign = self::create($request->getHomeDesignPayload());
@@ -84,7 +71,6 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
         $homeDesign->syncRelations($request);
         return $homeDesign;
     }
-
     public function uploadFiles($request)
     {
         if ($request->hasFile('brochure')) {
@@ -94,7 +80,6 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
         }
         return true;
     }
-
     public function updateFromRequest(HomeDesignRequest $request)
     {
         $this->update($request->getHomeDesignPayload());
@@ -102,7 +87,6 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
         $this->syncRelations($request);
         return $this;
     }
-
     public function syncRelations($request)
     {
         if ($request->communities) {
@@ -110,7 +94,6 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
         }
         return true;
     }
-
     public function files()
     {
         return $this->media()->where('collection_name', 'home_design_files');
@@ -124,11 +107,9 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
     public function getMediaDetailsWithData(string $collection = 'brochure'): ?array
     {
         $media = $this->getMedia($collection)->first();
-
         if (!$media) {
             return null;
         }
-
         // Example: you can store these fields in your media when uploading
         // If they are currently in custom_properties, you can map them directly
         // Here, we assume you want: url, title, category, sort_order, is_online
@@ -140,5 +121,4 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
             'is_online' => $media->getCustomProperty('is_online', null),
         ];
     }
-
 }

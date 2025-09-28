@@ -124,3 +124,25 @@ export const updateFileStatus = async (
   )
   return data
 }
+// api/HomeDesign.ts
+// api/HomeDesign.ts
+// api/HomeDesign.ts
+export const updateFileManagement = async (
+  homeDesignId: number,
+  fileId: number,
+  formData: FormData
+) => {
+  // For update, we should use POST with _method=PUT for Laravel
+  formData.append('_method', 'PUT')
+
+  const response = await axios.post(
+    `/home-design-file-management/${homeDesignId}/files/${fileId}`,
+    formData,
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    }
+  )
+  return response.data
+}
