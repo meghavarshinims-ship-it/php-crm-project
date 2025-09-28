@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Mail } from 'lucide-react'
 
 type Props = {
   onApplyFilter?: (filters: {
@@ -77,7 +78,7 @@ const QmiTableToolbar = React.memo(({ onApplyFilter }: Props) => {
 
   return (
     <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
-      <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto'>
+      <div className='flex w-full gap-4 flex-wrap items-end lg:w-auto'>
         {dropdowns.map((dropdown) => (
           <div
             key={dropdown.key}
@@ -90,7 +91,7 @@ const QmiTableToolbar = React.memo(({ onApplyFilter }: Props) => {
               }
               value={filters[dropdown.key as keyof typeof filters]}
             >
-              <SelectTrigger className='w-full sm:w-[260px]'>
+              <SelectTrigger className='w-full lg:w-[230px]'>
                 <SelectValue placeholder={dropdown.placeholder} />
               </SelectTrigger>
               <SelectContent>
@@ -106,15 +107,17 @@ const QmiTableToolbar = React.memo(({ onApplyFilter }: Props) => {
 
         {/* Apply Filter Button */}
         <div className='flex w-full flex-col gap-1 sm:w-auto'>
-          <label className='invisible text-sm font-medium'>Apply</label>
           <Button
-            className='w-full sm:w-[120px]'
+            className='w-full sm:w-[110px]'
             disabled={!allSelected}
             onClick={() => onApplyFilter?.(filters)}
           >
             Apply Filter
           </Button>
         </div>
+        <Button>
+          <Mail className='h-5 w-5' />
+        </Button>
       </div>
     </div>
   )

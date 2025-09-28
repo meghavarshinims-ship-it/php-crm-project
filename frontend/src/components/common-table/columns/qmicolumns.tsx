@@ -1,11 +1,9 @@
-import { useNavigate, useParams } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { pdf } from '@react-pdf/renderer'
 import { Eye } from 'lucide-react'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { Checkbox } from '@/components/ui/checkbox'
 import PdfDocument from '@/features/qmi/components/PdfDocument'
-
+import { MailDialog } from '@/features/qmi/components/MailDialog'
 export interface Employee {
   id: number
   employeeId: string
@@ -118,11 +116,7 @@ export const getQmiColumns = ({
   {
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
-    cell: ({ row }: any) => {
-      const emp = row.original
-      const { identifier } = useParams({ strict: false })
-      const navigate = useNavigate()
-
+    cell: () => {
       const openPdf = async () => {
         const blob = await pdf(
           <PdfDocument
@@ -158,20 +152,17 @@ export const getQmiColumns = ({
         window.open(url, '_blank')
       }
 
-      const onEdit = () => {
-        navigate({ to: `/${identifier}/employees/edit/${emp.id}` })
-      }
-
       return (
         <div className='flex items-center gap-3'>
           {/* View */}
           <button onClick={openPdf} className='text-black-600' title='View'>
-            <Eye className='h-5 w-5' />
+            <Eye className='h-6 w-6' />
           </button>
 
-          {/* Edit */}
-          <button onClick={onEdit} className='' title='Edit'>
-            <img src={EditIcon} alt='edit' className='h-5 w-5' />
+          {/* Mail */}
+
+          <button  title='Send Email'>
+            <MailDialog/>
           </button>
         </div>
       )
