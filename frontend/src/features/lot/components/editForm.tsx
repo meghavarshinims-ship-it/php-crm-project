@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { FormDatePicker } from './FormDatePicker';
 import { toast } from 'sonner'
 import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
+import { formatFloatValue } from '@/utils/numberFormat';
 
 
 import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot } from '@/api/lot';
@@ -308,17 +309,17 @@ const toApiDate = (date?: Date | string | null) => {
       form.setValue('sales_agent_id', data.sales_agent_id || '');
       form.setValue('lot_size', data.lot_size || '');
       form.setValue('address', data.address || '');
-      form.setValue('bedrooms', data.bedrooms || '');
-      form.setValue('bathrooms', data.bathrooms || '');
-      form.setValue('garage_capacity', data.garage_capacity || '');
+      form.setValue('bedrooms', formatFloatValue(data.bedrooms) || '');
+      form.setValue('bathrooms', formatFloatValue(data.bathrooms) || '');
+      form.setValue('garage_capacity', formatFloatValue(data.garage_capacity) || '');
       form.setValue('home_design_story_id', data.home_design_story_id  || '');
       form.setValue('contract_date', data.contract_date || '');
       form.setValue('closing_date', data.closing_date || '');
-      form.setValue('base_price', data.base_price || '');
-      form.setValue('lot_premium_price', data.lot_premium_price || '');
-      form.setValue('total_price', data.total_price || '');
-      form.setValue('reservation_fee', data.reservation_fee || '');
-      form.setValue('hoa_fees', data.hoa_fees || '');
+      form.setValue('base_price', formatFloatValue(data.base_price) || '');
+      form.setValue('lot_premium_price', formatFloatValue(data.lot_premium_price) || '');
+      form.setValue('total_price', formatFloatValue(data.total_price) || '');
+      form.setValue('reservation_fee', formatFloatValue(data.reservation_fee) || '');
+      form.setValue('hoa_fees', formatFloatValue(data.hoa_fees) || '');
      
       form.setValue('construction_status', data.construction_tracking?.construction_status || '');
       form.setValue('permit_number', data.construction_tracking?.permit_number || '');

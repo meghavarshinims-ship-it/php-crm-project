@@ -23,26 +23,25 @@ import { Switch } from '@/components/ui/switch'
 interface FileManagementColumnsProps {
   homeDesignId: number
   onRefresh?: () => void
-  currentPage?: number // Add currentPage prop
+  currentPage?: number
+  onEdit?: (file: FileRecord) => void
 }
 
 export const filemanagementColumns = ({
   homeDesignId,
   onRefresh,
-  currentPage = 1, // Default to 1
+  currentPage = 1,
+  onEdit,
 }: FileManagementColumnsProps): ColumnDef<FileRecord, any>[] => [
   {
     accessorKey: 'slNo',
     header: () => <div className='w-[60px] font-semibold'>Sl.No</div>,
     cell: ({ row }) => {
-      // Use the currentPage passed from the parent component
-      const itemsPerPage = 10 // You can make this dynamic if needed
+      const itemsPerPage = 10
       const slNo = (currentPage - 1) * itemsPerPage + row.index + 1
-
       return <div className='text-center'>{slNo}</div>
     },
   },
-  // ... rest of your columns remain the same
   {
     accessorKey: 'title',
     header: () => <div className='w-[150px] font-semibold'>Title</div>,
@@ -160,7 +159,7 @@ export const filemanagementColumns = ({
   },
   {
     id: 'action',
-    header: () => <div className='w-[120px] font-semibold'>Action</div>,
+    header: () => <div className='w-[100px] font-semibold'>Actions</div>,
     cell: ({ row }) => {
       const file = row.original
       const [dialogOpen, setDialogOpen] = useState(false)
@@ -181,31 +180,37 @@ export const filemanagementColumns = ({
         }
       }
 
+      const handleEdit = () => {
+        if (onEdit) {
+          onEdit(file)
+        }
+      }
+
       return (
         <div className='flex items-center gap-2'>
+          {/* Edit Button */}
           <Button
             variant='ghost'
             size='sm'
-            onClick={() => {
-              // Edit functionality - you can implement this based on your needs
-              toast.info('Edit functionality to be implemented', {
-                duration: 3000,
-              })
-            }}
-            className='h-8 w-8 p-0'
+            onClick={handleEdit}
+            className='h-8 w-8 p-0 hover:bg-blue-50'
+            title='Edit file'
           >
-            <Pencil className='h-4 w-4' />
+            <Pencil className='h-4 w-4 text-blue-600' />
           </Button>
 
+          {/* Delete Button */}
           <Button
             variant='ghost'
             size='sm'
             onClick={() => setDialogOpen(true)}
-            className='h-8 w-8 p-0 text-red-500 hover:text-red-600'
+            className='h-8 w-8 p-0 hover:bg-red-50'
+            title='Delete file'
           >
-            <Trash2 className='h-4 w-4' />
+            <Trash2 className='h-4 w-4 text-red-500' />
           </Button>
 
+          {/* Delete Confirmation Dialog */}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className='sm:max-w-[425px]'>
               <DialogHeader>

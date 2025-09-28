@@ -4,12 +4,13 @@ import { Main } from '@/components/layout/main'
 import { CalendarGrid } from './calendar-grid'
 import { CalendarHeader } from './calendar-header'
 import { CalendarSidebar } from './calendar-sidebar'
+import DailyView from './daily-view'
 
 export default function CalendarView() {
   const [currentView, setCurrentView] = useState<'calendar' | 'list'>(
     'calendar'
   )
-  const [currentDate, setCurrentDate] = useState(new Date(2024, 9, 1)) // October 2024
+  const [currentDate, setCurrentDate] = useState(new Date())
   const [viewType, setViewType] = useState<'daily' | 'monthly'>('monthly')
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
   const [searchQuery, setSearchQuery] = useState('')
@@ -29,13 +30,17 @@ export default function CalendarView() {
         />
 
         <div className='flex gap-4'>
-          <div className='mt-6 flex-1'>
+          <div className='mt-6 w-[70%]'>
             {currentView === 'calendar' ? (
-              <CalendarGrid
-                currentDate={currentDate}
-                viewType={viewType}
-                selectedUsers={selectedUsers}
-              />
+              viewType === 'monthly' ? (
+                <CalendarGrid
+                  currentDate={currentDate}
+                  viewType={viewType}
+                  selectedUsers={selectedUsers}
+                />
+              ) : (
+                <DailyView currentDate={currentDate} />
+              )
             ) : (
               <div className='text-muted-foreground py-12 text-center'>
                 List view coming soon...

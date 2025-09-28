@@ -89,7 +89,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: 'Home Designs',
-            url: `/${identifier}/Home-designs`,
+            url: `/${identifier}/home-designs`,
             icon: ManageEmployeeIcon,
           },
           {
