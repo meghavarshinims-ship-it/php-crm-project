@@ -1,11 +1,13 @@
 // qmicolumns.tsx
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { pdf } from '@react-pdf/renderer'
+//import { pdf } from '@react-pdf/renderer'
 import { Eye, Mail } from 'lucide-react'
+import { downloadQmiPdf } from '@/api/QMI'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
-import PdfDocument from '@/features/qmi/components/PdfDocument'
+
+//import PdfDocument from '@/features/qmi/components/PdfDocument'
 
 // Define the same extended interface that matches your component
 export interface QmiLot extends BaseQmiLot {
@@ -117,7 +119,7 @@ export const getQmiColumns = ({
     header: () => <div className='font-semibold'>Action</div>,
     cell: ({ row }: { row: { original: QmiLot } }) => {
       const qmi = row.original
-      /* const openPdf = async () => {
+      const openPdf = async () => {
         try {
           console.log('Downloading PDF for lot:', qmi.id)
           // Download PDF from backend
@@ -141,8 +143,8 @@ export const getQmiColumns = ({
           console.error('Error downloading PDF:', error)
           alert('Failed to generate PDF. Please try again.')
         }
-      } */
-      const openPdf = async () => {
+      }
+      /*  const openPdf = async () => {
         const blob = await pdf(
           <PdfDocument
             data={{
@@ -192,7 +194,7 @@ export const getQmiColumns = ({
         const url = URL.createObjectURL(blob)
         // Open in new tab
         window.open(url, '_blank')
-      }
+      } */
       const onEdit = () => {
         console.log('Edit QMI lot:', qmi.id)
       }

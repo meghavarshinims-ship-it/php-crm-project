@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Requests\LotRequest;
 use App\Http\Resources\LotResource;
 use App\Models\Tenant\Lot;
@@ -140,6 +141,7 @@ class LotController extends Controller
             if (!$lot->homeDesign) {
                 throw new \Exception('Home design not found for this lot');
             }
+
 
             // Prepare data for PDF
             $pdfData = $this->preparePdfData($lot);
@@ -302,15 +304,20 @@ class LotController extends Controller
 
     private function getBusinessLogo()
     {
-        // You can get business logo from your settings or config
-        // For example, from a settings table or config file
-        $logoPath = config('app.business_logo_path');
+        try {
+            $request = new \Illuminate\Http\Request();
+            $businessProfileController = new BusinessProfileController();
+            $response = $businessProfileController->getCompanyLogo($request);
 
-        if ($logoPath && file_exists(public_path($logoPath))) {
-            return public_path($logoPath);
+            if ($response->getStatusCode() === 200) {
+                $data = json_decode($response->getContent(), true);
+                return $data['data']['logo'] ?? null;
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            Log::warning('Failed to get company logo: ' . $e->getMessage());
+            return null;
         }
-
-        // Return a default logo path or null
-        return null;
     }
 }
