@@ -10,9 +10,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable';
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination';
-import { getLotColumns, LotRecord } from './LotColumns';
+import { getLotColumns } from './LotColumns';
 import LotTableToolbar from './LotTableToolbar';
-
+import { getLots } from '@/api/lot';
+import { formatFloatValue } from '@/utils/numberFormat';
+                       
 // Skeleton Loader
 const LotTableSkeleton: React.FC = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -44,27 +46,57 @@ const LotTableSkeleton: React.FC = () => (
   </Card>
 );
 
-// Sample Lot Data
-const staticLotData: LotRecord[] = [
-  { id: 1, lotNo: 'L001', phaseType: 'Phase 1', buyerName: 'John Doe', price: '$150,000', sqft: '2000', lotStatus: 'Unsold' },
-  { id: 2, lotNo: 'L002', phaseType: 'Phase 1', buyerName: 'Jane Smith', price: '$180,000', sqft: '2200', lotStatus: 'Sold' },
-  { id: 3, lotNo: 'L003', phaseType: 'Phase 2', buyerName: 'Michael Johnson', price: '$200,000', sqft: '2500', lotStatus: 'Unsold' },
-];
+
+interface LotRecord {
+  id: number;
+  lotNo: string;
+  phaseType: string;
+  buyerName: string;
+  price: string;
+  sqft: string;
+  lotStatus?: string | number;
+}
+
 
 const LotList: React.FC = () => {
   const [lotData, setLotData] = useState<LotRecord[]>([]);
   const [loading, setLoading] = useState(true);
+   const [addOption, setAddOption] = useState<number | undefined>(undefined);
+
+
+
+const fetchLots = async () => {
+  try {
+    const data = await getLots();
+
+    const formattedData: LotRecord[] = data.map((item: any) => ({
+      id: item.id,
+      lotNo: item.lot_number,
+      phaseType: item.phase,
+      buyerName: item.buyer_name || '', // fallback
+      price: item.base_price ? '$' + formatFloatValue(item.base_price) : '',
+      sqft: formatFloatValue(item.lot_size),
+      lotStatus: item.lot_status?.name,
+    }));
+
+    setLotData(formattedData); 
+    setLoading(false);
+
+  } catch (error) {
+    console.error('Failed to fetch lots', error);
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLotData(staticLotData);
-      setLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, []);
+    fetchLots()
+  }, [addOption]);
+
+
 
   // Columns
-  const lotColumns = getLotColumns();
+  const lotColumns = getLotColumns({setAddOption});
 
   const table = useReactTable({
     data: lotData,
@@ -78,8 +110,8 @@ const LotList: React.FC = () => {
 
   return (
     <> 
-     <LotTableToolbar/>
-      <h3 className='mt-0 mb-3 text-[16px] font-bold'>Uploaded File</h3>
+     <LotTableToolbar setAddOption={setAddOption}/>
+      <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">
           {lotData.length === 0 ? (

@@ -82,16 +82,7 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/employees`,
             icon: UserSettingIcon,
           },
-          {
-            title: 'Community',
-            url: `/${identifier}/Community-Creations`,
-            icon: CommunityIcon,
-          },
-          {
-            title: 'Home Designs',
-            url: `/${identifier}/home-designs`,
-            icon: ManageEmployeeIcon,
-          },
+        
           {
             title: 'Sites',
             url: `/${identifier}/Sites`,
@@ -128,16 +119,7 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_lot`,
           //   icon: ManageLotIcon,
           // },
-          {
-            title: 'Model Homes',
-            url: `/${identifier}/model-homes`,
-            icon: HomeSvgIcon,
-          },
-          {
-            title: 'QMI Brochure',
-            url: `/${identifier}/qmi`,
-            icon: ManageHomeDesignIcon,
-          },
+         
           {
             title: 'User Role',
             url: `/${identifier}/User-Role`,
@@ -163,6 +145,33 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=email_management`,
           //   icon: EmailManagementIcon,
           // },
+           {
+            title: 'Home Builders',
+            icon: HomeSvgIcon,
+            items: [
+            
+                {
+                  title: 'Community',
+                  url: `/${identifier}/Community-Creations`,
+                  icon: CommunityIcon,
+                },
+                {
+                  title: 'Home Designs',
+                  url: `/${identifier}/home-designs`,
+                  icon: ManageEmployeeIcon,
+                },
+                 {
+                  title: 'Model Homes',
+                  url: `/${identifier}/model-homes`,
+                  icon: HomeSvgIcon,
+                },
+                {
+                  title: 'QMI Brochure',
+                  url: `/${identifier}/qmi`,
+                  icon: ManageHomeDesignIcon,
+                },
+            ],
+          },
           {
             title: 'Settings',
             icon: SettingsIcon,
