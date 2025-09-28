@@ -138,6 +138,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/qmi`,
             icon: ManageHomeDesignIcon,
           },
+          {
+            title: 'User Role',
+            url: `/${identifier}/User-Role`,
+            icon: UserSettingIcon,
+          },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
