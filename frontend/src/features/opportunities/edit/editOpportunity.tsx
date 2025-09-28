@@ -34,9 +34,7 @@ import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
-import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
-import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
-import DownArrow from "@/assets/Contact/DownArrow.svg"
+import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import 'react-phone-input-2/lib/style.css';
 
 
@@ -99,6 +97,8 @@ import { getWhatsAppStatus } from "@/api/whatsapp";
 import MediaPreview from "@/features/contacts/ClientDetail/dialogs/MediaPreview";
 import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup";
+import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
+import { ReplyEditor } from "@/features/contacts/ClientDetail/common/ReplyEditor";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1239,6 +1239,29 @@ type EmailHistoryProps = {
     toEmail: any
 }
 
+function formatEmail(email: any) {
+    return {
+        id: String(email.id),
+        author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
+        avatar: email.contact?.profile || "",
+        subject: email.subject,
+        content: email.body,
+        date: email.formatted_sent_at,
+        tagCount: email.attachments?.length || undefined,
+        isStarred: email.is_favorite || false,
+        isImportant: email.is_important || false,
+        emails: {
+            to: email.to_email,
+            cc: email.cc,
+            bcc: email.bcc,
+        },
+        email: email?.contact?.email,
+        contactId: email?.contact?.id,
+        attachments: email.attachments || [],
+        replies: email.replies.map((reply: any) => formatEmail(reply)),
+    };
+}
+
 function groupEmailsByMonth(data: any) {
     return data.reduce((acc: Record<string, Email[]>, email: any) => {
         // Format month-year as "Jan, 2025"
@@ -1249,26 +1272,7 @@ function groupEmailsByMonth(data: any) {
         });
 
         // Prepare transformed object
-        const formattedEmail = {
-            id: String(email.id),
-            author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
-            avatar:
-                email.contact?.profile ||
-                "",
-            subject: email.subject,
-            content: email.body,
-            date: email.formatted_sent_at,
-            tagCount: email.attachments?.length || undefined,
-            isStarred: email.is_favorite || false,
-            isImportant: email.is_important || false,
-            emails: {
-                to: email.to_email,
-                cc: email.cc,
-                bcc: email.bcc
-            },
-            email: email?.contact?.email,
-            contactId: email?.contact?.id
-        };
+        const formattedEmail = formatEmail(email);
 
         // Add into the correct month-year group
         if (!acc[monthYear]) {
@@ -1309,6 +1313,7 @@ const handlePrint = (printContent: any) => {
 function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (id: string) => void, refreshData: any }) {
     const [expanded, setExpanded] = useState(false);
     const emailCardRef = useRef<HTMLDivElement>(null);
+    const [openReply, setOpenReply] = useState(false)
     const handleEmailStar = async (id: any, isStarred: number) => {
         try {
             await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
@@ -1318,12 +1323,36 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
             toast.error('Failed to star email!', { duration: 3000 })
         }
     }
+    const handleReplayPopOver = () => {
+        setOpenReply(!openReply)
+    }
+
+    const downloadFile = (fileUrl: string, fileName: string) => {
+        // fetch(fileUrl)
+        //     .then(res => res.blob())
+        //     .then(blob => {
+        // const url = window.URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.href = fileUrl
+        link.target = "_blank"
+        link.download = fileName
+        link.rel = "noopener"
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        // window.URL.revokeObjectURL(fileUrl) // cleanup
+        //         })
+        //         .catch(err => console.error("Download failed:", err))
+    }
 
     return (
         <div
             key={email.id}
             className="flex flex-col gap-2 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white cursor-pointer"
-            onClick={() => setExpanded((prev) => !prev)}
+            onClick={(e) => {
+                e.stopPropagation();
+                setExpanded((prev) => !prev)
+            }}
         >
             {/* Top Section */}
             <div className="flex flex-row gap-2 items-start justify-between p-4 w-full">
@@ -1378,12 +1407,14 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
                                 {email.subject}
                             </p>
                             <p
-                                className={`text-sm text-gray-600 ${expanded ? "" : "line-clamp-2 sm:line-clamp-none"
-                                    }`}
-                            >
-                                {email.content && email.content.length > 100 ? email.content.slice(0, 100) + "..." : email.content}
-                            </p>
-
+                                className={`text-sm text-gray-600 ${expanded ? "" : "line-clamp-2 sm:line-clamp-none"}`}
+                                dangerouslySetInnerHTML={{
+                                    __html:
+                                        email.content && email.content.length > 100
+                                            ? email.content.slice(0, 100) + "..."
+                                            : email.content || ""
+                                }}
+                            />
                         </>
                     )}
                 </div>
@@ -1399,88 +1430,58 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
                 </button>
             </div>
 
+
             {expanded && (
-                <div
-                    className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
-                    onClick={(e) => e.stopPropagation()} // ✅ prevent bubbling to parent
-                >
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-3 my-5">
-                            <span className="text-lg">{email.subject}</span>
-                            <img src={ShiftRightIcon} alt="" className="w-4 h-4" />
+                <>
+                    <CommonEmailCard
+                        email={email}
+                        handlePrint={handlePrint}
+                        downloadFile={downloadFile}
+                        emailCardRef={emailCardRef}
+                    />
+
+                    {email?.replies?.length > 0 && (
+                        <div className="px-3 py-3">
+                            <hr className="border-gray-300 border-b-1 w-full mb-2" />
+                            {email.replies.map((reply: any, index: number) => (
+                                <>
+                                    <div>
+
+                                    </div>
+                                    <CommonEmailCard
+                                        key={index}
+                                        email={reply}
+                                        handlePrint={handlePrint}
+                                        downloadFile={downloadFile}
+                                        open={openReply}
+                                        setOpen={setOpenReply}
+                                    // optional, or create separate refs for replies
+                                    />
+                                    {
+                                        !openReply && (
+                                            <Button variant={"ghost"} onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleReplayPopOver();
+                                            }} className="w-auto border border-gray-300 ml-10 mt-[-5px]">
+                                                <img
+                                                    src={blackReplayIcon}
+                                                    alt="Reply"
+                                                    className="w-4 h-4"
+                                                />
+                                                Reply
+                                            </Button>
+                                        )
+                                    }
+                                    {openReply && (
+                                        <div className="px-4 pb-4">
+                                            <ReplyEditor open={openReply} setOpen={setOpenReply} mailId={reply.email} email={reply} />
+                                        </div>
+                                    )}
+                                </>
+                            ))}
                         </div>
-                        <img src={PrinterIcon} alt="" className="w-6 h-6" onClick={(e) => {
-                            e.stopPropagation();
-                            handlePrint(emailCardRef.current);
-                        }} />
-                    </div>
-
-                    <div className="flex gap-2">
-                        {/* <img
-                            src={email.avatar}
-                            alt={email.author || "Avatar"}
-                            className="w-8 h-8 rounded-full"
-                        /> */}
-                        <Avatar className='w-6 h-6'>
-                            <AvatarImage src={email.avatar} />
-                            {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
-                            <AvatarFallback className={`font-bold text-xs`}>
-                                {email.author?.charAt(0)}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col" ref={emailCardRef}>
-                            <div>
-                                <span className="font-extrabold">{email.author}</span>
-                                <span className="text-gray-500 font-semibold"> &lt;{email.email}&gt;</span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-500 font-semibold">to me</span>
-
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <button
-                                            className="p-0 bg-transparent border-none cursor-pointer"
-                                            onClick={(e) => e.stopPropagation()} // ✅ avoid bubbling
-                                        >
-                                            <img src={DownArrow} alt="" className="w-3 h-3 mt-1" />
-                                        </button>
-                                    </PopoverTrigger>
-
-                                    <PopoverContent
-                                        className="w-auto"
-                                        onClick={(e) => e.stopPropagation()} // ✅ prevent closing parent on click inside
-                                        align="start"
-                                    >
-                                        <span className="text-gray-500 font-semibold flex flex-col">
-                                            <div className="flex items-center gap-2">
-                                                to: <span className="text-black font-normal">{email?.emails?.to}</span>
-                                            </div>
-
-                                            {email.emails?.cc && (
-                                                <div className="flex items-center gap-2">
-                                                    cc: <span className="text-black font-normal">{email?.emails?.cc}</span>
-                                                </div>
-                                            )}
-                                            {email.emails?.bcc && (
-                                                <div className="flex items-center gap-2">
-                                                    bcc: <span className="text-black font-normal">{email?.emails?.bcc}</span>
-                                                </div>
-                                            )}
-                                        </span>
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
-                            <p className="my-5">
-                                {email.content}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* <p className="my-5">
-                        {email.content}
-                    </p> */}
-                </div>
+                    )}
+                </>
             )}
 
         </div>
