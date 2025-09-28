@@ -19,7 +19,7 @@ export interface HomeDesign {
 
   status: {
     id: number
-    status: string
+    name: string
   } | null
 
   homeDesignStory: {
@@ -73,6 +73,6 @@ export interface Filters {
   search: string
   community: string
   story: string
-  status: string
+  status_get: string
   page: number
 }

@@ -2,10 +2,9 @@
 
 namespace Database\Seeders\Tenant;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
+use App\Models\Tenant\HomeDesignStatus;
+
 class HomeDesignStatusSeeder extends Seeder
 {
     /**
@@ -19,13 +18,10 @@ class HomeDesignStatusSeeder extends Seeder
             'Coming Soon',
         ];
 
-        $now = Carbon::now();
-
-        foreach ($statuses as $status) {
-            DB::table('home_design_status')->updateOrInsert(
-                ['name' => $status],
-                ['updated_at' => $now, 'created_at' => $now]
-            );
+        foreach ($statuses as $name) {
+            HomeDesignStatus::updateOrCreate([
+                'name' => $name,
+            ]);
         }
     }
 }

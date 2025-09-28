@@ -84,17 +84,21 @@ export const getHomeColumns = ({
     accessorKey: 'status',
     header: () => <div className='w-[100px] font-semibold'>Status</div>,
     cell: ({ row }) => {
-      const status = row.original.status_id === 1 ? 'Active' : 'Inactive'
-      const isActive = status.toLowerCase() === 'active'
+      const statusText = row.original.status?.name || 'N/A'
+      const lowerStatus = statusText.toLowerCase()
+
+      let badgeClass = 'bg-gray-200 text-gray-600' // default style
+      if (lowerStatus === 'active') {
+        badgeClass = 'bg-[#E3F8EA] text-[#2AAE6C]'
+      } else if (lowerStatus === 'inactive') {
+        badgeClass = 'bg-[#FDE9EA] text-[#ED4C5C]'
+      }
+
       return (
         <div
-          className={`inline-block rounded-sm px-2 py-1 text-xs font-semibold ${
-            isActive
-              ? 'bg-[#E3F8EA] text-[#2AAE6C]'
-              : 'bg-[#FDE9EA] text-[#ED4C5C]'
-          }`}
+          className={`inline-block rounded-sm px-2 py-1 text-xs font-semibold ${badgeClass}`}
         >
-          {status}
+          {statusText}
         </div>
       )
     },
