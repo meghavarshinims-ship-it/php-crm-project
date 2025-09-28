@@ -2,10 +2,8 @@
 
 namespace Database\Seeders\Tenant;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Tenant\GalleryCategory;
-
 
 class GalleryCategorySeeder extends Seeder
 {
@@ -49,7 +47,7 @@ class GalleryCategorySeeder extends Seeder
                 'updated_at' => now(),
             ],
 
-            // homes design photo category
+            // Homes design photo category
             [
                 'name' => 'Elevation (900X900)',
                 'image_size' => '900X900',
@@ -86,7 +84,7 @@ class GalleryCategorySeeder extends Seeder
                 'updated_at' => now(),
             ],
 
-            // community photo category
+            // Community photo category
             [
                 'name' => 'Fact Sheet(900x1150)',
                 'image_size' => '900x1150',
@@ -124,6 +122,11 @@ class GalleryCategorySeeder extends Seeder
             ],
         ];
 
-        GalleryCategory::insert($data);
+        foreach ($data as $item) {
+            GalleryCategory::updateOrCreate(
+                ['name' => $item['name'], 'type' => $item['type']],
+                ['image_size' => $item['image_size'], 'updated_at' => $item['updated_at']]
+            );
+        }
     }
 }

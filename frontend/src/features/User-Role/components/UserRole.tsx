@@ -17,7 +17,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Search, MoreHorizontal, Plus, ChevronLeft, ChevronRight, MessageSquare, Plug } from "lucide-react"
+import { Search, MoreHorizontal, Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -33,19 +33,10 @@ import {
 } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
-import {
-    LayoutDashboard,
-    Calendar,
-    Users,
-    Briefcase,
-    Map,
-    Folder,
-    MessageCircle,
-    Settings,
-} from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { addRole, addRoles, addRolesPermission, deleteRole, getSearchRoleValues } from "@/api/userRole"
 import { toast } from "sonner"
+import { CalendarIcon, ContactIcon, DashboardIcon, HomeSvgIcon, MediaStorageIcon, OpportunityIcon, SettingsIcon, UserSettingIcon } from "@/components/icons/custom-icons"
 
 interface Role {
     id: number
@@ -179,7 +170,6 @@ export default function UserRole() {
     const [searchInput, setSearchInput] = useState("")
     const [roles, setRoles] = useState<Role[]>([])
     const [payload, setPayload] = useState<Role | undefined>(undefined)
-    console.log("payload====>", payload);
     const [update_id, setUpdate_id] = useState<number | null>(null)
 
     // Pagination state
@@ -195,39 +185,45 @@ export default function UserRole() {
         addRolesPermission().then((data) => {
             const transformedPermissions = data.map((permission: { id: number; module: string; display_name: string }) => {
                 const keyMapping: { [key: string]: string } = {
-                    'dashboard': 'dashboard',
+                    'dashboard': 'DashboardIcon',
                     'calendar': 'calendar',
-                    'media_strong': 'mediaStorage',
-                    'contexts': 'contact',
+                    'media_storage': 'mediaStorage',
+                    'contacts': 'contact',
                     'employees': 'employee',
                     'sites': 'sites',
-                    'opportunities': 'opportunity',
-                    'model homes': 'modelHomes',
+                    'opportunities': 'OpportunityIcon',
+                    'model-homes': 'model homes',
                     'settings': 'settings',
-                    'software-integration': 'softwareIntegration',
+                    'software-integration': 'Software Integration Settings',
                     'whatsapp': 'whatsapp',
                 };
 
                 const iconMapping: { [key: string]: React.ElementType } = {
-                    'dashboard': LayoutDashboard,
-                    'calendar': Calendar,
-                    'media_strong': Folder,
-                    'contexts': Users,
-                    'employees': Briefcase,
-                    'sites': Map,
-                    'opportunities': Map,
-                    'model homes': MessageCircle,
-                    'settings': Settings,
-                    'software-integration': Plug,
-                    'whatsapp': MessageSquare,
+                    'dashboard': DashboardIcon,
+                    'calendar': CalendarIcon,
+                    'media_storage': MediaStorageIcon,
+                    'contacts': ContactIcon,
+                    'employees': UserSettingIcon,
+                    'sites': SettingsIcon,
+                    'opportunities': OpportunityIcon,
+                    'model-homes': HomeSvgIcon,
+                    'Business Profile Settings': SettingsIcon,
+                    'Software Integration Settings': UserSettingIcon,
+                    'whatsapp': UserSettingIcon,
                 };
-
                 return {
                     id: permission.id.toString(),
-                    key: keyMapping[permission.module] || permission.module,
+                    key: keyMapping[permission.module],
                     label: permission.display_name,
-                    icon: iconMapping[permission.module] || Settings // fallback icon
-                };
+                    icon: iconMapping[permission.module] || DashboardIcon
+                }
+
+                // return {
+                //     id: permission.id.toString(),
+                //     key: keyMapping[permission.module] || permission.module,
+                //     label: permission.display_name,
+                //     icon: iconMapping[permission.module] || DashboardIcon
+                // };
             });
             setPermissionList(transformedPermissions);
 
@@ -332,7 +328,7 @@ export default function UserRole() {
         }
         try {
             const res = await addRole(obj)
-            console.log("Response from addRole:", res)
+            console.log(res)
             await fetchRolesData()
 
             toast.success(update_id ? "Role updated successfully" : "Role added successfully", { duration: 3000 })

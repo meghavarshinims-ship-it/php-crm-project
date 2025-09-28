@@ -23,11 +23,13 @@ class StatusesTableSeeder extends Seeder
         ];
 
         foreach ($statuses as $status) {
-            DB::table('statuses')->insert([
-                'status' => $status,
+            DB::table('statuses')->updateOrInsert(
+                ['status' => $status],
+                [
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]);
+                ]
+            );
         }
     }
 }

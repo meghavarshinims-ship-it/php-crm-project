@@ -71,7 +71,7 @@ use App\Http\Controllers\Api\DropdownController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
-
+use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -641,14 +641,14 @@ Route::prefix('v1')->group(function () {
         // Email Integration Routes
         Route::get('/gmail/auth-url', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
         Route::get('/gmail/status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailStatusForEmployee']);
-
+        Route::post('/gmail/disconnect', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmailForEmployee']);
         //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
        // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
         Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
         Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
         Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
        // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
-        Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+       // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
         Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints
@@ -678,6 +678,18 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
+
+        Route::prefix('lots/{lot}/files')->group(function () {
+            Route::get('/', [LotFileController::class, 'index']);
+
+            Route::post('/upload', [LotFileController::class, 'store']);
+
+            Route::get('/download/{fileId}', [LotFileController::class, 'download']);
+
+            Route::delete('/{fileId}', [LotFileController::class, 'destroy']);
+
+            Route::delete('/', [LotFileController::class, 'destroyMultiple']);
+        });
     });
 });
 

@@ -87,9 +87,6 @@ export default function OpportunitiesTable() {
             setLoading(true);
             const opps = await getOpportunity({});
             const pipes = await getPipelines({});
-            console.log("Fetched Opportunities:", opps);
-            console.log("Fetched Pipelines:", pipes);
-            
             setOpportunitiesData(opps);
             setPipelineData(pipes);
             setSelectedPipeline(pipes?.[0]?.id?.toString() || "");
