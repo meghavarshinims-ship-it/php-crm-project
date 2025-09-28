@@ -5,6 +5,11 @@ export const getStatus = async () => {
   return data.data
 }
 
+export const getHomeDesignStatus = async () => {
+  const { data } = await axios.get(`/get-home-designs-status`)
+  return data.data
+}
+
 export const getModelStatus = async () => {
   const { data } = await axios.get(`/dropdown/model-status-options`)
   return data.data

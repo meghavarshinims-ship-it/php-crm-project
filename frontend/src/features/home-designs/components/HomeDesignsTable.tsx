@@ -54,7 +54,7 @@ export function HomeDesignsTable({
     search: '',
     community: '',
     story: '',
-    status: '',
+    status_get: '',
     page: 1,
   })
   const [metaData, setMetaData] = useState<{
@@ -74,7 +74,7 @@ export function HomeDesignsTable({
         name: params.search || undefined,
         communities: params.community || undefined,
         home_design_story_id: params.story || undefined,
-        status_id: params.status || undefined,
+        status_id: params.status_get || undefined,
         page: params.page,
       }
 
@@ -95,7 +95,7 @@ export function HomeDesignsTable({
           ...design,
           community: design.communities?.[0]?.name ?? 'N/A',
           story: design.homeDesignStory?.title ?? 'N/A',
-          status: design.status_id === 1 ? 'Active' : 'Inactive',
+          status_get: design.status?.name ?? 'N/A',
         }))
       )
     } catch (error) {
@@ -120,7 +120,7 @@ export function HomeDesignsTable({
       previousFilters.current.search !== filters.search ||
       previousFilters.current.community !== filters.community ||
       previousFilters.current.story !== filters.story ||
-      previousFilters.current.status !== filters.status ||
+      previousFilters.current.status_get !== filters.status_get ||
       previousFilters.current.page !== filters.page
 
     if (!filtersChanged && !isInitialMount.current) {
@@ -176,7 +176,7 @@ export function HomeDesignsTable({
       (newFilters.search !== undefined ||
         newFilters.community !== undefined ||
         newFilters.story !== undefined ||
-        newFilters.status !== undefined)
+        newFilters.status_get !== undefined)
 
     setFilters((prev) => ({
       ...prev,

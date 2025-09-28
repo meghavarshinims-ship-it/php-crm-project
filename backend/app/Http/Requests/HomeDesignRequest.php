@@ -30,7 +30,7 @@ class HomeDesignRequest extends FormRequest
             ],
             "design_code" => ["nullable", "string", "max:255"],
             "product_type" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],
-            "status_id" => ["nullable", Rule::exists("tenant.statuses", "id")],
+            "status_id" => ["nullable", Rule::exists("tenant.home_design_status", "id")],
             "square_footage" => ["nullable", "numeric", "min:0"],
             "number_of_bedrooms" => ["nullable", "numeric", "min:0"],
             "number_of_bathrooms" => ["nullable", "numeric", "min:0"],

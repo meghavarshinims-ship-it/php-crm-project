@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+/* import React, { useState, useEffect } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -146,7 +146,7 @@ const DayCalendar: React.FC = () => {
 
   return (
     <div className='flex h-screen flex-col bg-gray-50'>
-      {/* Calendar Body */}
+      // Calendar Body
       <div className='flex-1 overflow-hidden'>
         <div className='h-full overflow-y-auto'>
           <div className='relative' style={{ height: '1440px' }}>
@@ -161,13 +161,13 @@ const DayCalendar: React.FC = () => {
                     {formatTime(hour)}
                   </div>
                   <div className='relative flex-1'>
-                    {/* Half-hour line */}
+                    // Half-hour line
                     <div className='absolute top-6 right-0 left-0 border-t border-gray-100'></div>
                   </div>
                 </div>
               </div>
             ))}
-            {/* Events */}
+            // Events
             <div className='absolute right-0 left-20'>
               {events.map((event: CalendarEvent) => {
                 const position = getEventPosition(event)
@@ -199,7 +199,7 @@ const DayCalendar: React.FC = () => {
                 )
               })}
             </div>
-            {/* Current time indicator */}
+            // Current time indicator
             <div
               className='absolute right-0 left-0 z-10'
               style={{ top: `${getCurrentTimePosition()}px` }}
@@ -219,3 +219,4 @@ const DayCalendar: React.FC = () => {
 }
 
 export default DayCalendar
+ */
