@@ -37,6 +37,19 @@ class HomeDesignResource extends JsonResource
                     ];
                 });
             }),
+            'floorplan_files' => $this->getMedia('home_design_files')
+            ->filter(function ($media) {
+                return isset($media->custom_properties['category']) && ($media->custom_properties['category'] == "floorplan");
+            })
+            ->map(function ($media) {
+                return [
+                    'id' => $media->id,
+                    'url' => $media->getFullUrl(),
+                    'name' => $media->name,
+                    'custom_properties' => $media->custom_properties,
+                ];
+            })
+            ->values(),
         ];
     }
 }
