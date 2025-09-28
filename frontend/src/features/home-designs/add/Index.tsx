@@ -9,7 +9,6 @@ import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import HomeDesignsForm from '../HomeDesignsForm'
 import FileManagement from '../components/FileManagement/FileManagement'
-import { FileManagementForm } from '../components/FileManagement/FileManagementForm'
 
 // pages/HomeDesignsPage.tsx
 
@@ -63,19 +62,11 @@ function Index(): React.ReactElement {
 
             <TabsContent value='fileManagement'>
               <div className='mt-4'>
-                <FileManagementForm
+                <FileManagement
                   homeDesignId={Number(homeDesignId)}
+                  refreshTrigger={refreshTrigger}
                   onSuccess={handleRefreshTable}
                 />
-                <div className='mt-4 border-t border-gray-200'>
-                  <h3 className='py-4 text-[16px] font-semibold normal-case'>
-                    Uploaded Files
-                  </h3>
-                  <FileManagement
-                    homeDesignId={Number(homeDesignId)}
-                    refreshTrigger={refreshTrigger}
-                  />
-                </div>
               </div>
             </TabsContent>
           </Tabs>
