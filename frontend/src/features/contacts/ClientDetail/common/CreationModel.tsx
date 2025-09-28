@@ -23,10 +23,10 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 import { Command, CommandGroup, CommandItem } from "@/components/ui/command"
 import { ChevronDown, ChevronUp } from "lucide-react"
 
-function resetObj() {
+function resetObj(prev: any) {
     return {
         contact_id: 0,
-        to_email: "",
+        to_email: prev?.to_email || "",  // preserve existing email if available
         cc: [],
         bcc: [],
         subject: "",
@@ -34,6 +34,7 @@ function resetObj() {
         attachments: []
     }
 }
+
 type RequestMailPayload = {
     contact_id: number,
     to_email: string,
@@ -189,7 +190,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             await sendMail(formData);
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
             toast.success("Email sent successfully", { duration: 3000 });
-            setRequestEmailObj(resetObj());
+            setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -227,21 +228,6 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
             <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
-                {/* <div
-                    ref={textRef}
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-        setBodyText(e.currentTarget.textContent || "")
-      }
-
-      contentEditable
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
-                    suppressContentEditableWarning
-                    data-placeholder="Body Text"
-                    
-                    
-                >
-               
-                </div> */}
                 <div
                     ref={textRef}
                     contentEditable

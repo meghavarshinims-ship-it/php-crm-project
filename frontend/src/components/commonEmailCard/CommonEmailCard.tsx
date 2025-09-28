@@ -1,11 +1,13 @@
 import React, { forwardRef } from "react";
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
 import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
-import DownArrow from "@/assets/Contact/DownArrow.svg"
-import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
+// import DownArrow from "@/assets/Contact/DownArrow.svg" 
+import blueReplayIcon from "@/assets/Contact/blueReplayIcon.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
+import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Button } from "../ui/button";
+// import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface Attachment {
     url: string;
@@ -34,29 +36,48 @@ interface EmailCardProps {
     handlePrint: (ref: React.RefObject<HTMLDivElement>) => void;
     downloadFile: (url: string, fileName: string) => void;
     emailCardRef?: React.RefObject<any>;
+    open?: boolean;
+    setOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
-    ({ email, handlePrint, downloadFile, emailCardRef }, ref) => {
+    ({ email, handlePrint, downloadFile, emailCardRef, open, setOpen }, ref) => {
         return (
             <div
                 className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3 my-5">
-                        <span className="text-lg">{email.subject}</span>
-                        <img src={ShiftRightIcon} alt="reply" className="w-4 h-4" />
+                    <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center gap-3 my-5 w-full">
+                            <span className="text-lg">{email.subject}</span>
+                            <img src={ShiftRightIcon} alt="reply" className="w-4 h-4" />
+                        </div>
+                        <div className="flex items-center justify-end">
+                            {!emailCardRef && (
+                                <>
+                                    <Button variant={"ghost"} size="icon" aria-label="Replay email" onClick={(e) => {
+                                        e.stopPropagation()
+                                        setOpen?.(!open)
+                                    }}>
+                                        <img src={blueReplayIcon} alt="" className="w-4 h-4" />
+                                    </Button>
+                                </>
+                            )
+                            }
+                        </div>
                     </div>
-                    <img
-                        src={PrinterIcon}
-                        alt="print"
-                        className="w-6 h-6 cursor-pointer"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            if (emailCardRef?.current) handlePrint(emailCardRef);
-                        }}
-                    />
+                    {emailCardRef && (
+                        <img
+                            src={PrinterIcon}
+                            alt="print"
+                            className="w-6 h-6 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (emailCardRef?.current) handlePrint(emailCardRef);
+                            }}
+                        />
+                    )}
                 </div>
 
                 <div className="flex gap-2">
@@ -68,14 +89,14 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                     </Avatar>
                     <div className="flex flex-col" ref={ref || emailCardRef}>
                         <div>
-                            <span className="font-extrabold">{email.author}</span>
-                            <span className="text-gray-500 font-semibold"> &lt;{email.email}&gt;</span>
+                            <span className="font-extrabold pr-3">{email.author}</span>
+                            <span className="text-gray-500 font-semibold border-l-3 pl-1"> {email.email}</span>
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <span className="text-gray-500 font-semibold">to me</span>
+                            {/* <span className="text-gray-500 font-semibold">to me</span> */}
 
-                            <Popover>
+                            {/* <Popover>
                                 <PopoverTrigger asChild>
                                     <button
                                         className="p-0 bg-transparent border-none cursor-pointer"
@@ -107,7 +128,23 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                                         )}
                                     </span>
                                 </PopoverContent>
-                            </Popover>
+                            </Popover> */}
+                            <span className="text-gray-500 font-semibold flex flex-col">
+                                <div className="flex items-center gap-2">
+                                    To: <span className="text-black font-normal">{email?.emails?.to}</span>
+                                </div>
+
+                                {email.emails?.cc && (
+                                    <div className="flex items-center gap-2">
+                                        cc: <span className="text-black font-normal">{email?.emails?.cc}</span>
+                                    </div>
+                                )}
+                                {email.emails?.bcc && (
+                                    <div className="flex items-center gap-2">
+                                        bcc: <span className="text-black font-normal">{email?.emails?.bcc}</span>
+                                    </div>
+                                )}
+                            </span>
                         </div>
 
                         <p
