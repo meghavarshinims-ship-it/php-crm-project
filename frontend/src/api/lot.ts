@@ -18,9 +18,20 @@ export const getLotStatus = async () => {
   return data.data;
 };
 
+export interface LotFilters {
+  status?: string;
+  buyerName?: string;
+}
 
-export const getLots = async () => {
-  const { data } = await axios.get(`/lots`);
+export const getLots = async (filters: LotFilters = {}) => {
+
+    const params: Record<string, any> = {};
+
+  if (filters.status) params.lot_status_id = filters.status;
+  if (filters.buyerName) params.buyerName = filters.buyerName;
+
+
+  const { data } = await axios.get(`/lots`,{params});
   return data.data;
 };
 
