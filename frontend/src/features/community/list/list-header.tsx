@@ -10,13 +10,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useListStatus } from '../hooks/useListStatus'
+import { useParams,useNavigate } from '@tanstack/react-router'
 
 type CommunityListHeaderProps = {
   search?: string
   setSearch?: (search: string) => void
   status?: string
   setStatus?: (status: string) => void
-  onAdd?: () => void
+ // onAdd?: () => void
   onExport?: () => void
 }
 
@@ -25,9 +26,13 @@ export default function CommunityListHeader({
   setSearch,
   status,
   setStatus,
-  onAdd,
+ // onAdd,
   onExport,
 }: CommunityListHeaderProps) {
+
+   const navigate = useNavigate()
+   const { identifier } = useParams({ strict: false })
+
   const { data: statusData } = useListStatus()
   return (
     <div className='flex items-center gap-3'>
@@ -68,10 +73,10 @@ export default function CommunityListHeader({
       {/* Right Controls */}
       <div className='flex items-center gap-2'>
         {/* Circular Button - Primary */}
-        <Button
+        <Button onClick = {() =>  navigate({ to: `/${identifier}/community/add` }) }
           size='icon'
           className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
-          onClick={onAdd}
+          //onClick={onAdd}
         >
           {/* Plus icon in a circle */}
           <PlusCircle className='h-5 w-5' />

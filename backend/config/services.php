@@ -85,4 +85,11 @@ return [
         'client_secret' => env('EMAIL_MICROSOFT_CLIENT_SECRET'),
         'redirect' => env('EMAIL_MICROSOFT_REDIRECT_URI'),
     ],
+    'microsoft' => [
+        'client_id'     => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'redirect_uri'  => env('MICROSOFT_REDIRECT_URI'),
+        'authority'     => env('MICROSOFT_AUTHORITY', 'https://login.microsoftonline.com/common'),
+        'scope'         => env('MICROSOFT_SCOPE', 'offline_access Mail.Read Mail.Send'),
+    ],
 ];
