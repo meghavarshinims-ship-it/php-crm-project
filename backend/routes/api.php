@@ -682,11 +682,12 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
+        
+        Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
 
         // Outlook endpoints
         //----------------------------------
         Route::get('auth-url', [OutlookController::class, 'getAuthUrl']);
-        Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
 
         Route::prefix('lots/{lot}/files')->group(function () {
             Route::get('/', [LotFileController::class, 'index']);

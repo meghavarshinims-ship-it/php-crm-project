@@ -104,42 +104,88 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
 
         // Find current employee
-        $user = auth()->user();
-
+        $user = $request->user();
+        
         if (!empty($user->email)) {
             $user = Employee::where('work_email', $user->email)->first();
         } elseif (!empty($user->work_email)) {
             $user = Employee::where('work_email', $user->work_email)->first();
-        }else{
+        } else {
             $user = Employee::first();
         }
 
         $agentEmail   = $user?->work_email;
         $adminEmail   = config('mail.from.address');
         $replyToEmail = $agentEmail ?: $adminEmail;
-       // $replyToEmail='nirmalgoswami247@gmail.com';
-        
-        Mail::to($emailLog->to_email)
-            ->cc($emailLog->cc ?? [])
-            ->bcc($emailLog->bcc ?? [])
-            ->send(new EmailMailable(
-                $emailLog, $replyToEmail
-            ));
 
-        // 1️⃣ Try Outlook Integration
+        $providerUsed = 'system';
+        $mailSent     = false;
+
+        // 1️⃣ Try Outlook integration
+        $result = self::sendViaOutlook($user, $emailLog, $request);
+        
+        if ($result['success']) {
+            $mailSent     = true;
+            $providerUsed = Integration::PROVIDER_OUTLOOK;
+
+            // Update message_id & thread_id for reply matching
+            $emailLog->update([
+                'message_id' => $result['message_id'] ?? null,
+                'thread_id'  => $result['thread_id'] ?? null,
+            ]);
+        }
+
+        // 2️⃣ Fallback: Laravel Mail
+        if (!$mailSent) {
+            Mail::to($emailLog->to_email)
+                ->cc($emailLog->cc ?? [])
+                ->bcc($emailLog->bcc ?? [])
+                ->send(new EmailMailable($emailLog, $replyToEmail));
+
+            $providerUsed = 'system';
+        }
+
+        // Update email log
+        self::disableAuditing();
+        $emailLog->update([
+            'sent_at'    => now(),
+            'status'     => self::STATUS_SENT,
+            'contact_id' => $request->contact_id, // ✅ store contact id
+            'provider'   => $providerUsed,
+        ]);
+        self::enableAuditing();
+
+        // Update contact "last updated" timestamp
+        $contact = Contact::find($request->contact_id);
+        if ($contact) {
+            $contact->disableAuditing();
+            $contact->updateContactUpdatedAt();
+            $contact->enableAuditing();
+        }
+
+        // Add audit log
+        auditRelationChange($emailLog, 'created', "email", null, "Email sent via {$providerUsed}", false);
+
+        return $emailLog;
+    }
+
+    private static function sendViaOutlook($user, $emailLog, $request)
+    {
         $integration = Integration::on('tenant')
             ->where('provider', 'outlook')
             ->where('key', 'config')
             ->where('master_id', $user?->id)
             ->first();
 
-        $sentViaOutlook = false;
+        if (!$integration) {
+            return ['success' => false];
+        }
 
-        if ($integration) {
+        try {
             $config      = json_decode($integration->value, true);
             $accessToken = $config['access_token'];
 
-            // Prepare attachments for Graph API
+            // Prepare attachments
             $attachments = [];
             if ($request->hasFile('attachments') && is_array($request->attachments)) {
                 foreach ($request->attachments as $attachment) {
@@ -151,7 +197,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
 
-            // Build Graph API payload
             $payload = [
                 'message' => [
                     'subject' => $emailLog->subject,
@@ -173,43 +218,31 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 'saveToSentItems' => true,
             ];
 
-            // Send via Microsoft Graph
-            $graphResponse = Http::withToken($accessToken)
+            // Send mail
+            $response = Http::withToken($accessToken)
                 ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
 
-            if ($graphResponse->successful()) {
-                $sentViaOutlook = true;
+            if (!$response->successful()) {
+                logger()->error("Outlook sendMail failed", ['response' => $response->json()]);
+                return ['success' => false];
             }
+
+            // Fetch last sent mail to get messageId + threadId
+            $sentMessage = Http::withToken($accessToken)
+                ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                ->json();
+
+            $msg = $sentMessage['value'][0] ?? null;
+
+            return [
+                'success'    => true,
+                'message_id' => $msg['internetMessageId'] ?? null,
+                'thread_id'  => $msg['conversationId'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage());
+            return ['success' => false];
         }
-
-        // 2️⃣ Fallback: Default Laravel Mail if Outlook not connected or failed
-        if (!$sentViaOutlook) {
-            Mail::to($emailLog->to_email)
-                ->cc($emailLog->cc ?? [])
-                ->bcc($emailLog->bcc ?? [])
-                ->send(new EmailMailable($emailLog, $replyToEmail));
-        }
-
-        // Update email log status
-        self::disableAuditing();
-        $emailLog->update([
-            'sent_at' => now(),
-            'status'  => self::STATUS_SENT
-        ]);
-        self::enableAuditing();
-
-        // Update contact "last updated" timestamp
-        $contact = Contact::find($request->contact_id);
-        if ($contact) {
-            $contact->disableAuditing();
-            $contact->updateContactUpdatedAt();
-            $contact->enableAuditing();
-        }
-
-        // Add audit log
-        auditRelationChange($emailLog, 'created', "email", null, 'Email sent', false);
-
-        return $emailLog;
     }
 
     public function updateFromRequest(UpdateEmailLogStatusRequest $request)
