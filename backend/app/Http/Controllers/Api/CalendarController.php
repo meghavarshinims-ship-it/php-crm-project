@@ -29,18 +29,7 @@ class CalendarController extends Controller
                 ->paginateData($limit);
             $calendarResources = CalendarResource::collection($calendars);
 
-            $profileController = new BusinessProfileController();
-            $profileResponse   = $profileController->getBusinessProfile($request);
-            $profile = $profileResponse->getData(true);
-            // $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
-            // $timezone = $timezoneId ? Timezone::find($timezoneId) : null;
-            $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
-
-            if ($timezoneId) {
-                $timezone = Timezone::find($timezoneId);
-            } else {
-                $timezone = Timezone::where('name', 'UTC')->first(); // fallback
-            }
+            $timezone = getUserOrCompanyTimezoneDetails();
 
             $customMeta = [
                 'company_timezone' => $timezone ? [
