@@ -10,8 +10,8 @@ export const addRolesPermission = async () => {
     return data.data;
 };
 
-export const addNewRoles = async (id: number) => {
-    const { data } = await axios.post(`/roles-permissions/roles/${id}/permissions`);
+export const addNewRoles = async (id: number, permissionData: any) => {
+    const { data } = await axios.post(`/roles-permissions/roles/${id}/permissions`, permissionData);
     return data;
 };
 
