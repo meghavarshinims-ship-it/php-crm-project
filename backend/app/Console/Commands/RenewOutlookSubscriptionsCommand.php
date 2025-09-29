@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Command;
 
-class RenewOutlookSubscriptions extends Command
+class RenewOutlookSubscriptionsCommand extends Command
 {
     /**
      * The name and signature of the console command.
@@ -23,7 +23,7 @@ class RenewOutlookSubscriptions extends Command
      *
      * @var string
      */
-    protected $description = 'Renew Outlook webhook subscriptions for all tenants/employees';
+    protected $description = 'Renew Outlook webhook subscriptions for all tenants/employees (with refresh token support)';
 
     /**
      * Execute the console command.
@@ -43,7 +43,7 @@ class RenewOutlookSubscriptions extends Command
             foreach ($integrations as $integration) {
                 $config = json_decode($integration->value, true);
 
-                if (empty($config['subscription_id']) || empty($config['access_token'])) {
+                if (empty($config['subscription_id']) || empty($config['refresh_token'])) {
                     continue;
                 }
 
@@ -51,6 +51,31 @@ class RenewOutlookSubscriptions extends Command
 
                 // Renew if expiring within next 24h
                 if (!$expiresAt || now()->diffInHours($expiresAt, false) < 24) {
+                    // 🔄 Ensure access_token is fresh
+                    if (empty($config['access_token']) || now()->greaterThan($config['expires_at'] ?? now())) {
+                        $response = Http::asForm()->post(config('services.microsoft.authority') . '/oauth2/v2.0/token', [
+                            'client_id'     => config('services.microsoft.client_id'),
+                            'client_secret' => config('services.microsoft.client_secret'),
+                            'redirect_uri'  => config('services.microsoft.redirect_uri'),
+                            'grant_type'    => 'refresh_token',
+                            'refresh_token' => $config['refresh_token'],
+                        ]);
+
+                        $tokenResponse = $response->json();
+
+                        if (!isset($tokenResponse['access_token'])) {
+                            $this->error("❌ Failed to refresh token for tenant {$company->id}, employee {$integration->master_id}");
+                            continue;
+                        }
+
+                        // Update tokens
+                        $config['access_token'] = $tokenResponse['access_token'];
+                        $config['expires_at']   = now()->addSeconds($tokenResponse['expires_in']);
+                        if (isset($tokenResponse['refresh_token'])) {
+                            $config['refresh_token'] = $tokenResponse['refresh_token']; // rotate refresh token
+                        }
+                    }
+
                     $newExp = now()->addDays(3)->toIso8601String();
 
                     $response = Http::withToken($config['access_token'])
@@ -66,9 +91,9 @@ class RenewOutlookSubscriptions extends Command
                             'value' => json_encode($config)
                         ]);
 
-                        $this->info("Renewed subscription for tenant {$company->id}, employee {$integration->master_id}");
+                        $this->info("✅ Renewed subscription for tenant {$company->id}, employee {$integration->master_id}");
                     } else {
-                        $this->error("Failed to renew subscription for tenant {$company->id}, employee {$integration->master_id}");
+                        $this->error("❌ Failed to renew subscription for tenant {$company->id}, employee {$integration->master_id}");
                     }
                 }
             }

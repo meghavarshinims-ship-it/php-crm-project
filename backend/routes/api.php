@@ -687,7 +687,9 @@ Route::prefix('v1')->group(function () {
 
         // Outlook endpoints
         //----------------------------------
-        Route::get('auth-url', [OutlookController::class, 'getAuthUrl']);
+        Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
+        Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
+        Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);
 
         Route::prefix('lots/{lot}/files')->group(function () {
             Route::get('/', [LotFileController::class, 'index']);

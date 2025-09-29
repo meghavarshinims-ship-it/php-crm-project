@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
@@ -50,7 +51,8 @@ class OutlookController extends Controller
         $employeeId       = $state['employee_id'] ?? null;
 
         // 1️⃣ Switch tenant DB
-        $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+        $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+
         if (!$company) {
             return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
         }
@@ -134,7 +136,7 @@ class OutlookController extends Controller
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
 
             // Switch tenant DB
-            $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+            $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
             if (!$company) {
                 continue;
             }
@@ -154,9 +156,17 @@ class OutlookController extends Controller
 
             // 2️⃣ Fetch full reply message
             $messageId = basename($notification['resource']);
-            $message   = Http::withToken($accessToken)
-                ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}")
-                ->json();
+            $response  = Http::withToken($accessToken)
+                ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
+
+            // 🔄 Refresh token if expired
+            if ($response->status() === 401) {
+                $accessToken = EmailLog::refreshAccessToken($integration);
+                $response    = Http::withToken($accessToken)
+                    ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
+            }
+
+            $message = $response->json();
 
             // 3️⃣ Find original parent email log
             $parent = EmailLog::where('message_id', $message['inReplyTo'] ?? null)
@@ -172,7 +182,7 @@ class OutlookController extends Controller
             }
 
             // 5️⃣ Save reply
-            EmailLog::on('tenant')->create([
+            EmailLog::create([
                 'parent_id'   => $parent?->id,
                 'agent_id'    => $employeeId,
                 'contact_id'  => $contactId,
@@ -191,4 +201,70 @@ class OutlookController extends Controller
 
         return response()->json(['message' => 'Webhook processed']);
     }
+
+    public function getOutlookIntegration(Request $request)
+    {
+        $user = $request->user();
+
+        $integration = Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+            ->where('master_id', $user->id)
+            ->first();
+
+        return response()->json([
+            "code"    => 200,
+            "message" => "Outlook integration fetched successfully",
+            "data"    => $integration,
+        ]);
+    }
+
+    public function deleteOutlookIntegration(Request $request)
+    {
+        $user = $request->user();
+
+        $integration = Integration::on('tenant')
+            ->where('provider', Integration::PROVIDER_OUTLOOK)
+            ->where('master_id', $user->id)
+            ->first();
+
+        if (!$integration) {
+            return response()->json([
+                "code"    => 404,
+                "message" => "Outlook integration not found",
+            ], 404);
+        }
+
+        $integration->delete();
+
+        return response()->json([
+            "code"    => 200,
+            "message" => "Outlook integration deleted successfully",
+        ]);
+    }
+
+    // public function addOutlookIntegration(Request $request)
+    // {
+    //     $user = $request->user();
+
+    //     $request->validate([
+    //         "value" => ["required", "array"],
+    //     ]);
+
+    //     $data = Integration::on('tenant')->updateOrCreate(
+    //         [
+    //             'provider'  => 'outlook',
+    //             'key'       => 'config',
+    //             'master_id' => $user->id,
+    //         ],
+    //         [
+    //             'value'        => json_encode($request->value),
+    //             'connected_at' => now(),
+    //         ]
+    //     );
+
+    //     return response()->json([
+    //         "code"    => 200,
+    //         "message" => "Outlook integration saved successfully",
+    //         "data"    => $data,
+    //     ]);
+    // }
 }

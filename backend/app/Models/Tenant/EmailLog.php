@@ -222,6 +222,13 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $response = Http::withToken($accessToken)
                 ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
 
+            // 🔄 If token expired, refresh & retry once
+            if ($response->status() === 401) {
+                $accessToken = self::refreshAccessToken($integration);
+                $response = Http::withToken($accessToken)
+                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+            }
+
             if (!$response->successful()) {
                 logger()->error("Outlook sendMail failed", ['response' => $response->json()]);
                 return ['success' => false];
@@ -243,6 +250,43 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage());
             return ['success' => false];
         }
+    }
+
+    private static function refreshAccessToken($integration)
+    {
+        $config = json_decode($integration->value, true);
+
+        if (empty($config['refresh_token'])) {
+            throw new \Exception("No refresh token available");
+        }
+
+        $response = Http::asForm()->post(config('services.microsoft.authority') . '/oauth2/v2.0/token', [
+            'client_id'     => config('services.microsoft.client_id'),
+            'client_secret' => config('services.microsoft.client_secret'),
+            'redirect_uri'  => config('services.microsoft.redirect_uri'),
+            'grant_type'    => 'refresh_token',
+            'refresh_token' => $config['refresh_token'],
+        ]);
+
+        $tokenResponse = $response->json();
+
+        if (!isset($tokenResponse['access_token'])) {
+            logger()->error("Failed to refresh Outlook token", ['response' => $tokenResponse]);
+            throw new \Exception("Failed to refresh Outlook token");
+        }
+
+        // Update integration with new tokens
+        $config['access_token'] = $tokenResponse['access_token'];
+        $config['expires_at']   = now()->addSeconds($tokenResponse['expires_in']);
+        if (isset($tokenResponse['refresh_token'])) {
+            $config['refresh_token'] = $tokenResponse['refresh_token']; // replace old one
+        }
+
+        $integration->update([
+            'value' => json_encode($config),
+        ]);
+
+        return $config['access_token'];
     }
 
     public function updateFromRequest(UpdateEmailLogStatusRequest $request)
