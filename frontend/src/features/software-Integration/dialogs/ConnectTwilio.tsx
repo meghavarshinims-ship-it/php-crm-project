@@ -125,7 +125,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
         <>
             {/* 🔹 Setup Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogClose onClick={() => { setOpen(false); form.reset(configData) }} />
+                {/* <DialogClose onClick={() => { setOpen(false); form.reset(configData) }} /> */}
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
                         <DialogTitle>Connect Twilio</DialogTitle>

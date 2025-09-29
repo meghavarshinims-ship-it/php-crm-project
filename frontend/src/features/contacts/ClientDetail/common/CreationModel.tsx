@@ -231,6 +231,10 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 <div
                     ref={textRef}
                     contentEditable
+                   onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    setBodyText(e.currentTarget.innerHTML) // ✅ use innerHTML instead of textContent
+                    }
+                    //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"

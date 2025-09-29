@@ -12,7 +12,7 @@ import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
 import { formatFloatValue } from '@/utils/numberFormat';
 
 
-import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot } from '@/api/lot';
+import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot,getContacts,getSalesAgent, getSupervisor } from '@/api/lot';
 
 interface HomeDesign {
   id: number;
@@ -58,7 +58,7 @@ interface IFormInput {
   projected_packet_prep_date:Date | null;
   packet_prep_completed_date:Date | null;
 
-  construction_status:string | null;
+
   permit_number:string;
   permit_issued_date: Date | null;
   construction_start_date: Date | null;
@@ -75,20 +75,12 @@ interface IFormInput {
   community_id:string;
     is_qmi: number;
 
-
 }
 
 interface Option {
   label: string;
   value: string;
 }
-
-
-const priorityOptions = [
-  { label: 'Hello', value: '1' },
-  { label: 'World', value: '2' },
-];
-
 
 const lotFacingOptions = [
   { label: 'North', value: 'north' },
@@ -97,24 +89,17 @@ const lotFacingOptions = [
     { label: 'West', value: 'west' },
 ];
 
-const contructionStatuses = [
-  { label: 'Planned', value: 'planned' },
-  { label: 'Permitted', value: 'permitted' },
-  { label: 'Under Construction', value: 'under_construction' },
-  { label: 'Completed', value: 'completed' },
-];
-
 
  const EditForm: React.FC = () => {
 
   const navigate = useNavigate();
   const { identifier } = useParams({ strict: false });
-  const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+  const { id,community_id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
   
   const form = useForm<IFormInput>({
     defaultValues: {
       lot_number: '',      
-      community_id:'1',
+      community_id:community_id,
       community_name: '',
       home_design_id: '',
       phase: '',
@@ -142,7 +127,6 @@ const contructionStatuses = [
       redesign_finish_date:null,
       projected_packet_prep_date:null,
       packet_prep_completed_date:null,
-      construction_status:'planned',
       permit_number:'',
       permit_issued_date:null,
       construction_start_date:null,
@@ -165,8 +149,15 @@ const contructionStatuses = [
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
   const [lotID, setLotID] = useState<string>(id);
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([]);
+   const [buyers, setBuyers] = useState<Option[]>([]);
+   const [searchBuyer, setBuyerSearch] = useState('')
+   const [agents, setAgents] = useState<Option[]>([]);
+   const [searchAgent, setAgentSearch] = useState('')
 
+   const [supervisor, setSupervisor] = useState<Option[]>([]);
+   const [searchSupervisor, setSupervisorSearch] = useState('')
 
+ 
   
 const toApiDate = (date?: Date | string | null) => {
   if (!date) return null;
@@ -206,6 +197,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
     total_price: normalizeNumber(data.total_price),
     reservation_fee: normalizeNumber(data.reservation_fee),
     hoa_fees: normalizeNumber(data.hoa_fees),
+    lot_size: normalizeNumber(data.lot_size),
 
   
     contract_date: toApiDate(data.contract_date),
@@ -219,7 +211,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
           packet_prep_completed_date: toApiDate(data.packet_prep_completed_date),
       },
         construction_tracking: {
-            construction_status: data.construction_status == 'null' ? null : data.construction_status,
+            construction_status: 'planned',
             supervisor_id:data.supervisor_id  ? parseInt(data.supervisor_id as unknown as string, 10) : null,
             permit_number: data.permit_number,
             permit_issued_date:toApiDate(data.permit_issued_date),
@@ -238,7 +230,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/lot` });
+     navigate({ to: `/${identifier}/community/${community_id}` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");
@@ -246,8 +238,6 @@ const normalizeNumber = (value: string | number | undefined): number =>
 
 
   };
-
-
 
    const handleApiError = (error: unknown, message: string) => {
       if (error instanceof Error) {
@@ -257,12 +247,9 @@ const normalizeNumber = (value: string | number | undefined): number =>
       }
     };
 
-
      const fetchHomeDesign = async () => {
         try {
         const data = await getHomeDesign();
-
-
        const formattedOptions = [
       { label: "Choose Home Design", value: null }, 
       ...data.map((item: any) => ({
@@ -270,7 +257,6 @@ const normalizeNumber = (value: string | number | undefined): number =>
         value: String(item.id),
       })),
     ];
-
       setHomeDesigns(data)
       setHomeDesignOptions(formattedOptions);
       
@@ -284,7 +270,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
         try {
         const data = await getHomeDesignStories();
        
-           const formattedOptions = [
+        const formattedOptions = [
       { label: "Choose Stories", value: null }, 
       ...data.map((item: any) => ({
         label: item.title,
@@ -311,8 +297,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
             })),
           ];
 
-
-      setLotStatusOptions(formattedOptions);
+          setLotStatusOptions(formattedOptions);
       
         } catch (error) {
           handleApiError(error, "Failed to fetch Lot status");
@@ -346,7 +331,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
       form.setValue('reservation_fee', formatFloatValue(data.reservation_fee) || '');
       form.setValue('hoa_fees', formatFloatValue(data.hoa_fees) || '');
      
-      form.setValue('construction_status', data.construction_tracking?.construction_status || null);
+
       form.setValue('permit_number', data.construction_tracking?.permit_number || '');
       form.setValue('permit_issued_date', data.construction_tracking?.permit_issued_date || '');
       form.setValue('construction_start_date', data.construction_tracking?.start_date || '');
@@ -386,6 +371,70 @@ const normalizeNumber = (value: string | number | undefined): number =>
         }
       };
 
+        const fetchContacts = async () => {
+        try {
+        const data = await getContacts(searchBuyer);
+            const formattedOptions = [
+            { label: "Choose Buyer", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setBuyers(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch contacts");
+        }
+      };
+
+        useEffect(() => {
+         fetchContacts()
+      },[searchBuyer])
+
+     const fetchAgents = async () => {
+        try {
+        const data = await getSalesAgent(searchAgent);
+            const formattedOptions = [
+            { label: "Choose Sales Agent", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setAgents(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchAgents()
+      },[searchAgent])
+
+
+
+       const fetchSupervisor = async () => {
+        try {
+        const data = await getSupervisor(searchSupervisor);
+            const formattedOptions = [
+            { label: "Choose Supervisor", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setSupervisor(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchSupervisor()
+      },[searchSupervisor])
+
+
 
       useEffect(() => {
         setLotID(id)
@@ -394,6 +443,8 @@ const normalizeNumber = (value: string | number | undefined): number =>
          fetchLotStatus()
          fetchLotInfo()
       },[])
+
+
 
 
 
@@ -506,7 +557,7 @@ useEffect(() => {
               <Controller
                 name="phase"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Phase" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' placeholder="Enter Phase" />}
               />
             </FormControl>
           </FormItem>
@@ -560,60 +611,93 @@ useEffect(() => {
           <h2>Sales & Tracking</h2>
         </div>
 
-        {/* Buyer */}
+       
         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Buyer Information</FormLabel>
             <FormControl>
-              <Controller
-                name="buyer_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Buyer" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="buyer_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Buyer" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Buyer..."
+                value={searchBuyer}
+                onChange={(e) => setBuyerSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {buyers.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
-        {/* Sales Agent */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+
+              <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
-              <Controller
-                name="sales_agent_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Sales Agent" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="sales_agent_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Sales Agent" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Agents..."
+                value={searchAgent}
+                onChange={(e) => setAgentSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {agents.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
+      
 
         
          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
@@ -622,6 +706,7 @@ useEffect(() => {
             label="Contract Date"
             placeholder="Choose a Date"
             control={form.control}
+            
           />
         </div>
 
@@ -652,7 +737,8 @@ useEffect(() => {
               <Controller
                 name="address"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter address" />}
+                render={({ field }) => <Input className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                {...field} placeholder="Enter address" />}
               />
             </FormControl>
           </FormItem>
@@ -678,7 +764,7 @@ useEffect(() => {
               <Controller
                 name="lot_size"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Size" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Lot Size" />}
               />
             </FormControl>
           </FormItem>
@@ -730,7 +816,8 @@ useEffect(() => {
                 name="bedrooms"
                 control={form.control}
   
-                render={({ field }) => <Input {...field} placeholder="Enter Bedroom quantity" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Bedroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -745,7 +832,8 @@ useEffect(() => {
                 name="bathrooms"
                 control={form.control}
 
-                render={({ field }) => <Input {...field} placeholder="Enter Bathroom quantity" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                type="number" placeholder="Enter Bathroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -758,7 +846,9 @@ useEffect(() => {
               <Controller
                 name="garage_capacity"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Garage Capacity" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Garage Capacity" />}
               />
             </FormControl>
           </FormItem>
@@ -808,7 +898,9 @@ useEffect(() => {
               <Controller
                 name="base_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Base Price" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Base Price" />}
               />
             </FormControl>
           </FormItem>
@@ -822,7 +914,9 @@ useEffect(() => {
               <Controller
                 name="lot_premium_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Premium Price" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Lot Premium Price" />}
               />
             </FormControl>
           </FormItem>
@@ -835,7 +929,9 @@ useEffect(() => {
               <Controller
                 name="total_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Total Price" />}
+                render={({ field }) => <Input 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                {...field} type="number" placeholder="Enter Total Price" />}
               />
             </FormControl>
           </FormItem>
@@ -848,7 +944,9 @@ useEffect(() => {
               <Controller
                 name="reservation_fee"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Reservation Fee" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Reservation Fee" />}
               />
             </FormControl>
           </FormItem>
@@ -862,7 +960,9 @@ useEffect(() => {
               <Controller
                 name="hoa_fees"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter HOA / Community Fees" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" min={0} placeholder="Enter HOA / Community Fees" />}
               />
             </FormControl>
           </FormItem>
@@ -956,32 +1056,6 @@ useEffect(() => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Construction Status</FormLabel>
-            <FormControl>
-              <Controller
-                name="construction_status"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Construction Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                       
-                      {contructionStatuses.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
 
   <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
@@ -991,7 +1065,9 @@ useEffect(() => {
               <Controller
                 name="permit_number"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Permit Number(s)" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Permit Number(s)" />}
               />
             </FormControl>
           </FormItem>
@@ -1018,7 +1094,50 @@ useEffect(() => {
         </div>
 
 
-           <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <FormItem>
+            <FormLabel>Supervisor</FormLabel>
+            <FormControl>
+           <Controller
+      name="supervisor_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Supervisor" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Supervisor..."
+                value={searchSupervisor}
+                onChange={(e) => setSupervisorSearch(e.target.value)}
+                className="mb-2 w-full"
+              />
+            </div>
+
+            {/* Filtered options */}
+            {supervisor.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
+            </FormControl>
+          </FormItem>
+        </div>
+
+
+         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1042,7 +1161,7 @@ useEffect(() => {
               />
             </FormControl>
           </FormItem>
-        </div>
+        </div>*/}
 
 
 

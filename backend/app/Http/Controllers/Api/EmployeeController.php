@@ -25,6 +25,20 @@ class EmployeeController extends Controller
         });
     }
 
+    public function listSalesAgents(Request $request)
+    {
+        return ApiResponse::send(function () use ($request) {
+            return $this->employeeService->listSalesAgents($request);
+        });
+    }
+
+    public function listSupervisors(Request $request)
+    {
+        return ApiResponse::send(function () use ($request) {
+            return $this->employeeService->listSupervisors($request);
+        });
+    }
+
     public function store(EmployeeRequest $request)
     {
         return ApiResponse::send(function () use ($request) {

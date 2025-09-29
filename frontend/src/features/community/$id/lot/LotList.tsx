@@ -1,20 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ColumnDef,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from '@tanstack/react-table';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable';
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination';
+import { CommonTable } from '@/components/common-table/CommonTable';
 import { getLotColumns } from './LotColumns';
 import LotTableToolbar from './LotTableToolbar';
 import { getLots } from '@/api/lot';
 import { formatFloatValue } from '@/utils/numberFormat';
-                       
+import Pagination from '../../../../components/pagination/pagination';
+import { useParams } from '@tanstack/react-router';
+          
 // Skeleton Loader
 const LotTableSkeleton: React.FC = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -57,17 +51,43 @@ interface LotRecord {
   lotStatus?: string | number;
 }
 
+interface Meta {
+  current_page: number;
+  total: number | null;
+  per_page: number | null;
+  last_page: number;
+}
 
 const LotList: React.FC = () => {
+
+  const { id } = useParams({
+      from: '/$identifier/_authenticated/community/$id/',
+    })
+    const communityId = Number(id)
+
+
   const [lotData, setLotData] = useState<LotRecord[]>([]);
   const [loading, setLoading] = useState(true);
    const [addOption, setAddOption] = useState<number | undefined>(undefined);
 
+    const [meta, setMeta] = useState<Meta | null>(null);
+  const [page, setPage] = useState<number>(1);
+
+  const [filters, setFilters] = useState({
+    status: '',
+    buyerName: '',
+  });
+
+
+     const handleApplyFilter = (newFilters: { status: string; buyerName: string }) => {
+    setFilters(newFilters);
+    setPage(1); 
+  };
 
 
 const fetchLots = async () => {
   try {
-    const data = await getLots();
+    const {data,meta} = await getLots(filters,page,communityId);
 
     const formattedData: LotRecord[] = data.map((item: any) => ({
       id: item.id,
@@ -79,6 +99,7 @@ const fetchLots = async () => {
       lotStatus: item.lot_status?.name,
     }));
 
+    setMeta(meta)
     setLotData(formattedData); 
     setLoading(false);
 
@@ -91,26 +112,19 @@ const fetchLots = async () => {
 
   useEffect(() => {
     fetchLots()
-  }, [addOption]);
+  }, [addOption,filters,page]);
 
 
 
   // Columns
   const lotColumns = getLotColumns({setAddOption});
 
-  const table = useReactTable({
-    data: lotData,
-    columns: lotColumns as ColumnDef<LotRecord, any>[],
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  });
 
   if (loading) return <LotTableSkeleton />;
 
   return (
     <> 
-     <LotTableToolbar setAddOption={setAddOption}/>
+     <LotTableToolbar setAddOption={setAddOption}  onApplyFilter={handleApplyFilter} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">
@@ -122,10 +136,13 @@ const fetchLots = async () => {
         </CardContent>
       </Card>
 
-      {lotData.length > 0 && (
-        <DataTableNewPagination table={table} moduleName="lots">
-          <CustomFooter />
-        </DataTableNewPagination>
+      {meta && lotData.length > 0 && (
+        <Pagination
+    page={page}
+    total={meta.total ?? 0}     
+    pageSize={meta.per_page ?? 10} 
+    onPageChange={setPage}
+  />
       )}
     </>
   );

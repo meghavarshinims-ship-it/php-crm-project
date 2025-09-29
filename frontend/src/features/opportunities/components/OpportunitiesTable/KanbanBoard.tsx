@@ -22,7 +22,7 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 type Deal = {
     id: string
     name: string
-    opp_name:string
+    opp_name: string
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
@@ -200,12 +200,12 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             id: String(item.id),
             opp_name: `${item.opportunity_name || ""}`.trim(),
             ...(item.business_name?.trim()
-            ? { business: item.business_name?.trim()}
-            : {name:`${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim()}),
+                ? { business: item.business_name?.trim() }
+                : { name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim() }),
             value: `$${item.opportunity_value || "0.00"}`,
             owner: {
                 name: `${item.owner?.first_name || ""
-    } ${ item.owner?.last_name || "" }`.trim(),
+                    } ${item.owner?.last_name || ""}`.trim(),
                 avatar: item.owner?.profile_picture || "",
                 fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
             },
@@ -271,12 +271,19 @@ export default function KanbanBoard({ type, data }: any) {
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
-                const response = await getOpportunityStages(selectedPipeline);
-                setAllStages(response)
-                if (data) {
-                    const mappedColumns = mapApiDataToColumns(data, response)
-                    setColumns(mappedColumns)
+                if (selectedPipeline) {
+                    const response = await getOpportunityStages(selectedPipeline);
+                    setAllStages(response)
+                    if (data) {
+                        const mappedColumns = mapApiDataToColumns(data, response)
+                        const responseIds = response.map((r: any) => r.id);
+                        const filteredColumns = mappedColumns.filter((col) =>
+                            responseIds.includes(Number(col.id)) // convert to number if needed
+                        );
+                        setColumns(filteredColumns)
+                    }
                 }
+
             } catch (error) {
                 console.error("Error fetching stages:", error)
             } finally {
@@ -289,13 +296,15 @@ export default function KanbanBoard({ type, data }: any) {
     useMemo(() => {
         const fetchAllStages = async () => {
             try {
-                const response = await getPipelinesById(selectedPipeline);
-                setAllStages(response)
-                if (data) {
-                    const mappedColumns = mapApiDataToColumns(data, response)
-
-                    setColumns(mappedColumns)
+                if (selectedPipeline) {
+                    const response = await getPipelinesById(selectedPipeline);
+                    setAllStages(response)
+                    if (data) {
+                        const mappedColumns = mapApiDataToColumns(data, response)
+                        setColumns(mappedColumns)
+                    }
                 }
+
             } catch (error) {
                 console.error("Error fetching stages:", error)
             } finally {
@@ -305,7 +314,7 @@ export default function KanbanBoard({ type, data }: any) {
         fetchAllStages()
     }, [isAnyThingChangedInOpportunities])
 
-    if (loading || !columns.length) {
+    if (loading) {
         return <KanbanBoardSkeleton />
     }
 
@@ -356,11 +365,11 @@ export default function KanbanBoard({ type, data }: any) {
                             }
                             updateOpportunity(Number(dealId), properData)
                                 .then(() => {
-                                    toast.success(`Successfully Moved to ${ stageName }`, { duration: 3000 });
+                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
                                     setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
                                 })
                                 .catch(() => {
-                                    toast.error(`Failed to move to ${ stageName }`, { duration: 3000 });
+                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
                                 });
 
                         }
@@ -385,13 +394,13 @@ export default function KanbanBoard({ type, data }: any) {
                 </div>
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">
-                    {/* {columns.map((col) => (
+                    {columns.map((col) => (
                         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                    ))} */}
-                    {columns
-                        .filter(
-                            col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
-                        ) // :small_blue_diamond: filter first
+                    ))}
+                    {/* {columns
+                        // .filter(
+                        //     col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
+                        // ) // :small_blue_diamond: filter first
                         .map(col => (
                             <Column
                                 key={col.id}
@@ -399,7 +408,7 @@ export default function KanbanBoard({ type, data }: any) {
                                 onDrop={handleDrop}
                                 setOpenEditDialog={setOpenEditDialog}
                             />
-                        ))}
+                        ))} */}
 
                 </div>
             )}
