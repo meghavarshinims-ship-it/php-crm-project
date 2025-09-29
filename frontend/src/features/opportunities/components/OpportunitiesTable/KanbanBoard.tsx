@@ -13,7 +13,7 @@ import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { getOpportunityStages, getPipelinesById, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
+import { getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
@@ -22,7 +22,7 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 type Deal = {
     id: string
     name: string
-    opp_name:string
+    opp_name: string
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
@@ -163,17 +163,21 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
     )
 }
 
-function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string }[]): Column[] {
+function mapApiDataToColumns(
+    apiData: any[],
+    stages: { id: number; name: string }[],
+    pipeline_id: string
+): Column[] {
     const stageColors: string[] = [
         "bg-blue-500",
         "bg-yellow-500",
         "bg-red-800",
         "bg-green-500",
         "bg-gray-400",
-    ]
+    ];
 
     // Step 1: Create stageMap from stages API
-    const stageMap: { [key: string]: Column } = {}
+    const stageMap: { [key: string]: Column } = {};
     stages.forEach((stage) => {
         stageMap[stage.name] = {
             id: String(stage.id),
@@ -181,56 +185,63 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             color: stageColors[stage.id % 5],
             deals: [],
             pipeline: { id: 0, name: "", stages: [] },
-        }
-    })
+        };
+    });
 
-    // Step 2: Fill deals into stageMap
-    apiData.forEach((item) => {
-        const stageName = item.opportunityStage?.name || "Unknown"
-        const statusName = item.opportunityStatus?.status || "Open"
+    // Step 2: Filter apiData by pipeline_id and fill deals into stageMap
+    apiData
+        .filter((item) => String(item.pipline_id) === pipeline_id) // Filter by pipeline_id here
+        .forEach((item) => {
+            const stageName = item.opportunityStage?.name || "Unknown";
+            const statusName = item.opportunityStatus?.status || "Open";
 
-        const normalizedStatus =
-            statusName.toLowerCase().includes("abandon")
-                ? "Abandon"
-                : statusName.toLowerCase().includes("lost")
-                    ? "Lost"
-                    : "Open"
+            const normalizedStatus =
+                statusName.toLowerCase().includes("abandon")
+                    ? "Abandon"
+                    : statusName.toLowerCase().includes("lost")
+                        ? "Lost"
+                        : "Open";
 
-        const deal: any = {
-            id: String(item.id),
-            opp_name: `${item.opportunity_name || ""}`.trim(),
-            ...(item.business_name?.trim()
-            ? { business: item.business_name?.trim()}
-            : {name:`${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim()}),
-            value: `$${item.opportunity_value || "0.00"}`,
-            owner: {
-                name: `${item.owner?.first_name || ""
-    } ${ item.owner?.last_name || "" }`.trim(),
-                avatar: item.owner?.profile_picture || "",
-                fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
-            },
-            status: normalizedStatus as "Open" | "Lost" | "Abandon",
-            avatar: "", // use contact profile if available
-            contact_id: item.contact_id
-        }
-        // Add deal only if stage exists, else create fallback "Unknown"
-        if (!stageMap[stageName]) {
-            stageMap[stageName] = {
-                id: item.opportunityStage?.id || -1,
-                title: stageName,
-                color: stageColors[item.opportunityStage?.id % 5],
-                deals: [],
-                pipeline: { id: 0, name: "", stages: [] },
+            const deal: any = {
+                id: String(item.id),
+                opp_name: `${item.opportunity_name || ""}`.trim(),
+                ...(item.business_name?.trim()
+                    ? { business: item.business_name?.trim() }
+                    : {
+                        name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""
+                            }`.trim(),
+                    }),
+                value: `$${item.opportunity_value || "0.00"}`,
+                owner: {
+                    name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""
+                        }`.trim(),
+                    avatar: item.owner?.profile_picture || "",
+                    fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
+                },
+                status: normalizedStatus as "Open" | "Lost" | "Abandon",
+                avatar: "", // use contact profile if available
+                contact_id: item.contact_id,
+            };
+
+            // Add deal only if stage exists, else create fallback "Unknown"
+            if (!stageMap[stageName]) {
+                stageMap[stageName] = {
+                    id: item.opportunityStage?.id || -1,
+                    title: stageName,
+                    color: stageColors[item.opportunityStage?.id % 5],
+                    deals: [],
+                    pipeline: { id: 0, name: "", stages: [] },
+                };
             }
-        }
 
-        stageMap[stageName].deals.push(deal)
-        stageMap[stageName].pipeline = item?.pipline
-    })
+            stageMap[stageName].deals.push(deal);
+            stageMap[stageName].pipeline = item?.pipline;
+        });
 
     // Step 3: Return all stages in order
-    return Object.values(stageMap)
+    return Object.values(stageMap);
 }
+
 
 export function KanbanBoardSkeleton() {
     return (
@@ -271,11 +282,13 @@ export default function KanbanBoard({ type, data }: any) {
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
-                const response = await getOpportunityStages(selectedPipeline);
-                setAllStages(response)
-                if (data) {
-                    const mappedColumns = mapApiDataToColumns(data, response)
-                    setColumns(mappedColumns)
+                if (selectedPipeline) {
+                    const response = await getOpportunityStages(selectedPipeline);
+                    setAllStages(response)
+                    if (data) {
+                        const mappedColumns = mapApiDataToColumns(data, response, selectedPipeline)
+                        setColumns(mappedColumns)
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching stages:", error)
@@ -289,12 +302,14 @@ export default function KanbanBoard({ type, data }: any) {
     useMemo(() => {
         const fetchAllStages = async () => {
             try {
-                const response = await getPipelinesById(selectedPipeline);
-                setAllStages(response)
-                if (data) {
-                    const mappedColumns = mapApiDataToColumns(data, response)
+                if (selectedPipeline) {
+                    const response = await getOpportunityStages(selectedPipeline);
+                    setAllStages(response)
+                    if (data) {
+                        const mappedColumns = mapApiDataToColumns(data, response, selectedPipeline)
 
-                    setColumns(mappedColumns)
+                        setColumns(mappedColumns)
+                    }
                 }
             } catch (error) {
                 console.error("Error fetching stages:", error)
@@ -305,7 +320,7 @@ export default function KanbanBoard({ type, data }: any) {
         fetchAllStages()
     }, [isAnyThingChangedInOpportunities])
 
-    if (loading || !columns.length) {
+    if (loading) {
         return <KanbanBoardSkeleton />
     }
 
@@ -356,11 +371,11 @@ export default function KanbanBoard({ type, data }: any) {
                             }
                             updateOpportunity(Number(dealId), properData)
                                 .then(() => {
-                                    toast.success(`Successfully Moved to ${ stageName }`, { duration: 3000 });
+                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
                                     setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
                                 })
                                 .catch(() => {
-                                    toast.error(`Failed to move to ${ stageName }`, { duration: 3000 });
+                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
                                 });
 
                         }
@@ -373,7 +388,6 @@ export default function KanbanBoard({ type, data }: any) {
             return newCols;
         });
     };
-
 
     return (
         <div>
@@ -389,9 +403,9 @@ export default function KanbanBoard({ type, data }: any) {
                         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
                     ))} */}
                     {columns
-                        .filter(
-                            col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
-                        ) // :small_blue_diamond: filter first
+                        // .filter(
+                        //     col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
+                        // ) // :small_blue_diamond: filter first
                         .map(col => (
                             <Column
                                 key={col.id}

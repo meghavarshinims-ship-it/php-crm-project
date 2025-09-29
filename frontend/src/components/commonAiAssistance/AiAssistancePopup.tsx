@@ -81,7 +81,11 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
       <textarea
         className="w-full h-32 resize-none rounded-md border border-gray-300 p-2 text-gray-800 text-sm leading-relaxed focus:outline-blue-500"
         value={text}
-        onChange={(e) =>handleInsert(e.target.value)}
+        onChange={(e) =>{
+          e.stopPropagation();
+          handleInsert(e.target.value)
+        }}
+        onClick={(e) => e.stopPropagation()}
       />
 
 </>)}
@@ -91,7 +95,10 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
         {/* Discard */}
         <button
           className="border px-3 py-1 rounded-[6px] text-sm hover:bg-gray-100"
-          onClick={onClose}
+          onClick={(e)=>{
+            e.stopPropagation();
+            onClose();
+          }}
         >
           Discard
         </button>
@@ -100,7 +107,10 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
         <div className="relative">
           <button
             className="border px-3 py-1 rounded-[6px] text-sm hover:bg-gray-100 flex items-center gap-1"
-            onClick={() => setShowRefineMenu((prev) => !prev)}
+            onClick={(e) => { 
+              e.stopPropagation(); 
+              setShowRefineMenu((prev) => !prev)
+            }}
           >
             Refine <svg width="16" height="16" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M4.17578 7.5L9.1766 12.08L14.1758 7.5" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -131,7 +141,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
               <ul className="text-sm text-gray-700">
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onRefine("action","Improve writing");
                     setShowRefineMenu(false);
                   }}
@@ -148,7 +159,10 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center"
                   onMouseEnter={() => setShowToneSubmenu(true)}
                   onMouseLeave={() => setShowToneSubmenu(false)}
-                  onClick={() => setShowToneSubmenu(true)}
+                  onClick={(e) => { 
+                    e.stopPropagation();
+                    setShowToneSubmenu(true)
+                  }}
                 >
                    <span className="flex justify-between items-center gap-2"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M8.38991 4.71151C8.36977 4.62314 8.32022 4.54422 8.24936 4.4877C8.1785 4.43117 8.09055 4.40039 7.99991 4.40039C7.90927 4.40039 7.82132 4.43117 7.75047 4.4877C7.67961 4.54422 7.63005 4.62314 7.60991 4.71151L7.38851 5.68491C7.33835 5.90547 7.22687 6.10737 7.06692 6.26732C6.90698 6.42726 6.70508 6.53875 6.48451 6.58891L5.51131 6.81031C5.42294 6.83045 5.34403 6.88001 5.2875 6.95086C5.23098 7.02172 5.2002 7.10967 5.2002 7.20031C5.2002 7.29095 5.23098 7.3789 5.2875 7.44976C5.34403 7.52061 5.42294 7.57017 5.51131 7.59031L6.48451 7.81171C6.70508 7.86187 6.90698 7.97335 7.06692 8.1333C7.22687 8.29325 7.33835 8.49514 7.38851 8.71571L7.60991 9.68891C7.63005 9.77728 7.67961 9.85619 7.75047 9.91272C7.82132 9.96924 7.90927 10 7.99991 10C8.09055 10 8.1785 9.96924 8.24936 9.91272C8.32022 9.85619 8.36977 9.77728 8.38991 9.68891L8.61131 8.71571C8.66148 8.49514 8.77296 8.29325 8.93291 8.1333C9.09285 7.97335 9.29475 7.86187 9.51531 7.81171L10.4887 7.59031C10.5771 7.57017 10.656 7.52061 10.7125 7.44976C10.769 7.3789 10.7998 7.29095 10.7998 7.20031C10.7998 7.10967 10.769 7.02172 10.7125 6.95086C10.656 6.88001 10.5771 6.83045 10.4887 6.81031L9.51531 6.58891C9.29475 6.53875 9.09285 6.42726 8.93291 6.26732C8.77296 6.10737 8.66148 5.90547 8.61131 5.68491L8.38991 4.71151ZM7.12751 7.20031C7.50293 7.00863 7.80824 6.70332 7.99991 6.32791C8.19159 6.70332 8.4969 7.00863 8.87231 7.20031C8.4969 7.39199 8.19159 7.6973 7.99991 8.07271C7.80824 7.6973 7.50293 7.39199 7.12751 7.20031Z" fill="#444CE7"/>
@@ -161,7 +175,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                       <ul className="text-sm text-gray-700">
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             onRefine("Tone", "Professional");
                             setShowRefineMenu(false);
                             setShowToneSubmenu(false);
@@ -174,7 +189,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         </li>
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             onRefine("Tone", "Friendly");
                             setShowRefineMenu(false);
                           }}
@@ -186,7 +202,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         </li>
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             onRefine("Tone", "Creative");
                             setShowRefineMenu(false);
                           }}
@@ -198,7 +215,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         </li>
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             onRefine("Tone", "Casual");
                             setShowRefineMenu(false);
                           }}
@@ -210,7 +228,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                         </li>
                         <li
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                          onClick={() => {
+                          onClick={(e) => { 
+                            e.stopPropagation();
                             onRefine("Tone", "Persuasive");
                             setShowRefineMenu(false);
                           }}
@@ -227,7 +246,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
 
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onRefine("action","Make longer");
                     setShowRefineMenu(false);
                   }}
@@ -238,7 +258,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                 </li>
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
-                  onClick={() => {
+                  onClick={(e) => { 
+                    e.stopPropagation();
                     onRefine("action","Make shorter");
                     setShowRefineMenu(false);
                   }}
@@ -257,7 +278,8 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
         {/* Insert */}
         <button
           className="bg-[#444CE7] text-white px-3 py-1 rounded-[6px] text-sm hover:bg-blue-700"
-          onClick={() => {
+          onClick={(e) => { 
+            e.stopPropagation();
             if (text.trim() !== "") {
               onInsert(text);   // ✅ update text
               onClose();        // ✅ close popup only if not empty

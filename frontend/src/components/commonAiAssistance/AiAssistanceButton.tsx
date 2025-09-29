@@ -70,7 +70,10 @@ useEffect(() => {
       {/* Button */}
       <button
         ref={buttonRef}
-        onClick={() => setOpen(!open)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(!open)
+        }}
         className={`flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2 shadow-sm hover:shadow-md hover:bg-accent transition ${className}`}
       >
          <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Check, ListFilter, X } from "lucide-react"
 import {
@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { getOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
+import { getEmployees } from "@/api/Employee"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -54,7 +55,7 @@ const handleFilterChange = async (filters: { [key: string]: string[] }, setOppor
     try {
         const data = await getOpportunity(params)
         setOpportunitiesData(data)
-        toast.success('Filter applied successfully', { duration: 3000 })
+        // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
         toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
     }
@@ -138,15 +139,33 @@ function MultiSelect({
 
 export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
-    const [selectedFilters, setSelectedFilters] = useState<{
-        [key: string]: string[]
-    }>({})
-
+    const [selectedFilters, setSelectedFilters] = useState<{ [key: string]: string[] }>({})
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
 
+    // API state
+    const [owners, setOwners] = useState<string[]>([])
+
+    // Fetch owners & followers from API
+    useEffect(() => {
+        const fetchFilters = async () => {
+            try {
+                const ownersRes = await getEmployees() 
+                setOwners(ownersRes || [])
+            } catch (err) {
+                console.error("Failed to fetch owners/followers", err)
+            }
+        }
+        fetchFilters()
+    }, [])
+
+    useMemo(() => {
+        if (Object.keys(selectedFilters).length < 1) {
+            handleFilterChange(selectedFilters, setOpportunitiesData)
+        }
+    }, [selectedFilters])
+
     // mapping filters → data fields
-    const filterConfig: Record<string, (item: any) => string | null | undefined> =
-    {
+    const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         Owner: (d) => d.owner,
         Followers: (d) => d.follower,
         Status: (d) => d.opportunityStatus,
@@ -158,7 +177,6 @@ export function FiltersPanel({ type, data }: any) {
         "Opportunity Lost On": (d) => d.lost_at,
         "Created On": (d) => d.created_at,
         "Updated On": (d) => d.updated_at,
-
     }
 
     return (
@@ -167,8 +185,7 @@ export function FiltersPanel({ type, data }: any) {
             <Button
                 variant="outline"
                 size="icon"
-                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""
-                    } px-4 border-gray-300 border-1`}
+                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`}
                 onClick={() => setIsOpen(true)}
             >
                 <ListFilter className="w-[24px] h-[24px] text-black" />
@@ -199,10 +216,15 @@ export function FiltersPanel({ type, data }: any) {
                 {/* Scrollable Content */}
                 <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                     {Object.entries(filterConfig).map(([label, accessor]) => {
-                        const allValues = Array.from(
-                            new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
-                        ) as string[]
+                        let allValues: string[] = []
 
+                        if (label === "Owner") {
+                            allValues = owners
+                        } else {
+                            allValues = Array.from(
+                                new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
+                            ) as string[]
+                        }
 
                         return (
                             <MultiSelect
@@ -220,10 +242,23 @@ export function FiltersPanel({ type, data }: any) {
 
                 {/* Footer */}
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setSelectedFilters({})} className="w-[155px] h-[48px]">
+                    <Button
+                        variant="outline"
+                        onClick={() => setSelectedFilters({})}
+                        className="w-[155px] h-[48px]"
+                    >
                         Reset
                     </Button>
-                    <Button onClick={() => { handleFilterChange(selectedFilters, setOpportunitiesData); setIsOpen(false) }} disabled={Object.keys(selectedFilters).length === 0} className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Apply</Button>
+                    <Button
+                        onClick={() => {
+                            handleFilterChange(selectedFilters, setOpportunitiesData)
+                            setIsOpen(false)
+                        }}
+                        disabled={Object.keys(selectedFilters).length === 0}
+                        className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    >
+                        Apply
+                    </Button>
                 </div>
             </div>
         </>
