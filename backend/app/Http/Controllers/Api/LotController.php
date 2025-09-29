@@ -23,24 +23,45 @@ class LotController extends Controller
     }
 
     public function store(LotRequest $request)
-    {
-        $lot = Lot::create($request->validated());
-        // Create related records if data is provided
-        if ($request->has('construction_tracking')) {
-            $lot->constructionTracking()->create($request->construction_tracking);
+{
+    // Expecting $request->lots to be an array of lot data
+    $validatedLots = $request->validated();
+
+    // If you're passing lots as an array, validate each item
+    $lotsData = $validatedLots['lots'] ?? [$validatedLots]; // fallback for single
+
+    $createdLots = [];
+
+    foreach ($lotsData as $lotData) {
+        // Create Lot
+        $lot = Lot::create($lotData);
+
+        // Handle related models for each lot
+        if (isset($lotData['construction_tracking'])) {
+            $lot->constructionTracking()->create($lotData['construction_tracking']);
         }
-        if ($request->has('pre_construction_schedule')) {
-            $lot->preConstructionSchedule()->create($request->pre_construction_schedule);
+
+        if (isset($lotData['pre_construction_schedule'])) {
+            $lot->preConstructionSchedule()->create($lotData['pre_construction_schedule']);
         }
-        if ($request->design_document) {
-            $lot->addMediaFromRequest('design_document')->toMediaCollection("design_document");
+
+        // Handle file uploads (optional)
+        if (request()->hasFile("design_document")) {
+            $lot->addMediaFromRequest("design_document")->toMediaCollection("design_document");
         }
-        if ($request->lot_image) {
-            $lot->addMediaFromRequest('lot_image')->toMediaCollection("lot_image");
+        if (request()->hasFile("lot_image")) {
+            $lot->addMediaFromRequest("lot_image")->toMediaCollection("lot_image");
         }
-        $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
-        return apiResponse(200, "Lot saved successfully", $lot);
+
+        // Push transformed LotResource to array
+        $createdLots[] = new LotResource(
+            $lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus'])
+        );
     }
+
+    return apiResponse(200, "Lots saved successfully", $createdLots);
+}
+
 
     public function show(Lot $lot)
     {

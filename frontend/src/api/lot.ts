@@ -18,10 +18,22 @@ export const getLotStatus = async () => {
   return data.data;
 };
 
+export interface LotFilters {
+  status?: string;
+  buyerName?: string;
+}
 
-export const getLots = async () => {
-  const { data } = await axios.get(`/lots`);
-  return data.data;
+export const getLots = async (filters: LotFilters = {},page:number,id:number) => {
+
+    const params: Record<string, any> = {};
+
+  if (filters.status) params.lot_status_id = filters.status;
+  if (filters.buyerName) params.buyerName = filters.buyerName;
+  if (page) params.page = page;
+  if (id) params.community_id = id;
+  
+  const { data } = await axios.get(`/lots`,{params});
+  return data;
 };
 
 export const getLotInfo = async (id:string) => {
@@ -64,3 +76,24 @@ export const deleteFiles = async (lotId: string, payload: any) => {
 };
 
 
+export const getContacts = async (q:string) => {
+
+   const params: Record<string, any> = {};
+  if (q) params.name = q;
+  const { data } = await axios.get(`/contacts`,{params});
+  return data.data;
+};
+
+export const getSalesAgent = async (q:string) => {
+   const params: Record<string, any> = {};
+  if (q) params.q = q;
+  const { data } = await axios.get(`/employees/sales_agents`,{params});
+  return data.data;
+};
+
+export const getSupervisor = async (q:string) => {
+   const params: Record<string, any> = {};
+  if (q) params.q = q;
+  const { data } = await axios.get(`/employees/supervisors`,{params});
+  return data.data;
+};
