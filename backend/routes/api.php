@@ -684,6 +684,7 @@ Route::prefix('v1')->group(function () {
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
         Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
+        Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
 
         Route::prefix('lots/{lot}/files')->group(function () {
             Route::get('/', [LotFileController::class, 'index']);

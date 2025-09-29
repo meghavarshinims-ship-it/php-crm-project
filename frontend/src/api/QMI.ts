@@ -2,6 +2,13 @@
 import axios from 'axios'
 import { QmiFilters, QmiResponse } from '@/types/qmi'
 
+export interface EmailData {
+  to_email: string
+  subject: string
+  message: string
+  qmi_lot_id: number
+}
+
 export const getQmiLots = async (
   filters: QmiFilters = {}
 ): Promise<QmiResponse> => {
@@ -26,6 +33,16 @@ export const downloadQmiPdf = async (lotId: number): Promise<Blob> => {
     responseType: 'blob',
     headers: {
       Accept: 'application/pdf',
+    },
+  })
+  return data
+}
+export const sendQmiEmail = async (
+  emailData: EmailData
+): Promise<{ success: boolean; message: string }> => {
+  const { data } = await axios.post('send-qmi-email', emailData, {
+    headers: {
+      'Content-Type': 'application/json',
     },
   })
   return data
