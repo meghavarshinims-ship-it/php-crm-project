@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 class HomeDesign extends Model implements HasMedia, AuditableContract
@@ -121,4 +122,31 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
             'is_online' => $media->getCustomProperty('is_online', null),
         ];
     }
+    // Add this to your HomeDesign model
+    public function orderedFiles()
+    {
+        return $this->files()
+            ->orderByRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(custom_properties, '$.sort_order')) AS UNSIGNED) ASC");
+    }
+    public function scopeWithFilteredFiles($query, $categoryIds = [6, 7], $isOnline = true)
+    {
+        return $query->with([
+            'files' => function ($query) use ($categoryIds, $isOnline) {
+                // Category filter
+                $query->where(function ($q) use ($categoryIds) {
+                    foreach ($categoryIds as $categoryId) {
+                        $q->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(custom_properties, '$.category')) = ?", [$categoryId]);
+                    }
+                });
+
+                // Online status filter
+                $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(custom_properties, '$.is_online')) = ?", [$isOnline ? '1' : '0']);
+
+                // Ordering
+                $query->orderByRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(custom_properties, '$.sort_order')) AS UNSIGNED) ASC");
+            }
+        ]);
+    }
+    // In your HomeDesign model
+
 }

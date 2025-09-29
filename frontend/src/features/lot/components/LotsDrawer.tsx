@@ -4,8 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Drawer } from './Drawer'
 import { Lot } from './LotItem'
 import LotsList from './LotListItems'
+import { createLot } from '@/api/lot'
+import { toast } from 'sonner'
 
-export default function LotsDrawer() {
+interface LotsDrawerProps {
+   setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+}
+export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
   const [open, setOpen] = useState(false)
   const [lots, setLots] = useState<Lot[]>([
     { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
@@ -23,10 +28,69 @@ export default function LotsDrawer() {
       prev.map((lot) => (lot.id === id ? { ...lot, [field]: value } : lot))
     )
 
-  const handleSave = () => {
-    console.log('Saving lots:', lots)
+  const handleSave = async () => {
+
+ 
+const missingLots: string[] = [];
+
+      lots.forEach((lot, index) => {
+        if (!lot.number || lot.number.trim().length === 0) {
+          missingLots.push(`#${index + 1}`);
+        }
+      });
+
+      if (missingLots.length > 0) {
+        const message =
+          missingLots.length === 1
+            ? `Enter lot number for lot ${missingLots[0]}`
+            : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+
+        toast.error(message, { duration: 3000 });
+        return;
+      }
+
+
+
+        try {
+    const payload = {
+      lots: lots.map(lotInfo => ({
+        lot_number: lotInfo.number,
+        community_id: 1,
+        lot_status_id: 1,
+        phase: lotInfo.phase,
+        base_price: lotInfo.price === '' ? 0 : lotInfo.price ,
+        lot_size: lotInfo.sqft ==='' ? 0 : lotInfo.sqft,
+        
+      }))
+    };
+    const {data} = await createLot(payload)
+      setAddOption(data[0]?.id)
     setOpen(false)
+    setLots([
+    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+  ])
+    toast.success("Lot created successfully!", { duration: 3000 });
+
+    } catch (error) {
+       handleApiError(error, "Failed to update lot");
   }
+
+  }
+
+
+    const handleApiError = (error: any, message: string) => {
+      
+      if (error.response?.data?.message) {
+        const cleanedMessage = error.response.data.message.replace(/\(and \d+ more error[s]?\)/, '').trim();
+        if (cleanedMessage) {
+          toast.error(cleanedMessage, { duration: 3000 });
+        }
+      } else if (error instanceof Error) {
+      toast.error(`${message}: ${error.message}`, { duration: 3000 });
+    } else {
+      toast.error(`${message}: Unknown error`, { duration: 3000 });
+    }
+  };
 
   return (
     <>

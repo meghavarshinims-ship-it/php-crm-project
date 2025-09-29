@@ -145,34 +145,33 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=email_management`,
           //   icon: EmailManagementIcon,
           // },
-             {
+           {
             title: 'Home Builders',
             icon: HomeSvgIcon,
             items: [
+            
                 {
-            title: 'Community',
-            url: `/${identifier}/community`,
-            icon: CommunityIcon,
-          },
-          {
-            title: 'Home Designs',
-            url: `/${identifier}/home-designs`,
-            icon: ManageEmployeeIcon,
-          },
-              
-              {
-            title: 'Model Homes',
-            url: `/${identifier}/model-homes`,
-            icon: HomeSvgIcon,
-          },
-          {
-            title: 'QMI Brochure',
-            url: `/${identifier}/qmi`,
-            icon: ManageHomeDesignIcon,
-          },
+                  title: 'Community',
+                  url: `/${identifier}/Community-Creations`,
+                  icon: CommunityIcon,
+                },
+                {
+                  title: 'Home Designs',
+                  url: `/${identifier}/home-designs`,
+                  icon: ManageEmployeeIcon,
+                },
+                 {
+                  title: 'Model Homes',
+                  url: `/${identifier}/model-homes`,
+                  icon: HomeSvgIcon,
+                },
+                {
+                  title: 'QMI Brochure',
+                  url: `/${identifier}/qmi`,
+                  icon: ManageHomeDesignIcon,
+                },
             ],
           },
-          
           {
             title: 'Settings',
             icon: SettingsIcon,
