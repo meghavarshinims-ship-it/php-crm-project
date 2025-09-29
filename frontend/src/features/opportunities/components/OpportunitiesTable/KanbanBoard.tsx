@@ -287,9 +287,14 @@ export default function KanbanBoard({ type, data }: any) {
                     setAllStages(response)
                     if (data) {
                         const mappedColumns = mapApiDataToColumns(data, response, selectedPipeline)
-                        setColumns(mappedColumns)
+                        const responseIds = response.map((r: any) => r.id);
+                        const filteredColumns = mappedColumns.filter((col) =>
+                            responseIds.includes(Number(col.id)) // convert to number if needed
+                        );
+                        setColumns(filteredColumns)
                     }
                 }
+
             } catch (error) {
                 console.error("Error fetching stages:", error)
             } finally {
@@ -311,6 +316,7 @@ export default function KanbanBoard({ type, data }: any) {
                         setColumns(mappedColumns)
                     }
                 }
+
             } catch (error) {
                 console.error("Error fetching stages:", error)
             } finally {
@@ -399,10 +405,10 @@ export default function KanbanBoard({ type, data }: any) {
                 </div>
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">
-                    {/* {columns.map((col) => (
+                    {columns.map((col) => (
                         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                    ))} */}
-                    {columns
+                    ))}
+                    {/* {columns
                         // .filter(
                         //     col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
                         // ) // :small_blue_diamond: filter first
@@ -413,7 +419,7 @@ export default function KanbanBoard({ type, data }: any) {
                                 onDrop={handleDrop}
                                 setOpenEditDialog={setOpenEditDialog}
                             />
-                        ))}
+                        ))} */}
 
                 </div>
             )}

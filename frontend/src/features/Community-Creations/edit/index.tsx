@@ -2,9 +2,9 @@ import { useParams } from '@tanstack/react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
-import CommunityPage from '../components/communityPage'
+import { CommunityCreations } from '../components/communityCreations'
 
-function EditCommunityPage(): React.ReactElement {
+function EditCommunityPage(type:any): React.ReactElement {
   const { identifier } = useParams({ strict: false })
 
   return (
@@ -18,7 +18,7 @@ function EditCommunityPage(): React.ReactElement {
       </PageHeader>
 
       <Main className='px-4 py-4 pt-6'>
-        <CommunityPage />
+        <CommunityCreations type ={type}/>
       </Main>
     </EmployeesProvider>
   )

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\Tenant\GalleryCategory;
 
 class HomeDesignResource extends JsonResource
 {
@@ -37,19 +38,24 @@ class HomeDesignResource extends JsonResource
                     ];
                 });
             }),
-            'floorplan_files' => $this->getMedia('home_design_files')
-            ->filter(function ($media) {
-                return isset($media->custom_properties['category']) && ($media->custom_properties['category'] == "floorplan");
-            })
-            ->map(function ($media) {
-                return [
-                    'id' => $media->id,
-                    'url' => $media->getFullUrl(),
-                    'name' => $media->name,
-                    'custom_properties' => $media->custom_properties,
-                ];
-            })
-            ->values(),
+            "files" => $this->whenLoaded('files', function () {
+                return $this->files->map(function ($file) {
+                    // Get category name using a simple query
+                    $categoryId = $file->getCustomProperty('category');
+                    $categoryName = GalleryCategory::where('id', $categoryId)->value('name');
+
+                    return [
+                        'id' => $file->id,
+                        'title' => $file->getCustomProperty('title'),
+                        'category' => $file->getCustomProperty('category'),
+                        'category_name' => $categoryName,
+                        'sort_order' => $file->getCustomProperty('sort_order'),
+                        'is_online' => $file->getCustomProperty('is_online'),
+                        'file_name' => $file->file_name,
+                        'file_url' => $file->getUrl(),
+                    ];
+                })->sortBy('sort_order')->values();
+            }),
         ];
     }
 }

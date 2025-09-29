@@ -18,13 +18,61 @@ export const getLotStatus = async () => {
   return data.data;
 };
 
+export interface LotFilters {
+  status?: string;
+  buyerName?: string;
+}
+
+export const getLots = async (filters: LotFilters = {},page:number) => {
+
+    const params: Record<string, any> = {};
+
+  if (filters.status) params.lot_status_id = filters.status;
+  if (filters.buyerName) params.buyerName = filters.buyerName;
+  if (page) params.page = page;
+
+
+  const { data } = await axios.get(`/lots`,{params});
+  return data;
+};
 
 export const getLotInfo = async (id:string) => {
   const { data } = await axios.get(`/lots/${id}`);
   return data.data;
 };
 
+export const createLot = async (payload: any) => {
+  const { data } = await axios.post(`/lots`, payload);
+  return data;
+};
+
 export const updateLot = async (id: number | string, payload: any) => {
   const { data } = await axios.put(`/lots/${id}`, payload);
   return data;
 };
+
+export const deleteLot = async (lotId: number) => {
+  const { data } = await axios.delete(`/lots/${lotId}`);
+  return data;
+};
+
+
+
+export const uploadFile= async (lotId: string, payload: any) => {
+  const { data } = await axios.post(`/lots/${lotId}/files/upload`, payload);
+  return data;
+};
+
+
+export const getFiles= async (lotId: string, category: string) => {
+  const { data } = await axios.get(`/lots/${lotId}/files?collection_name=${category}`, );
+  return data;
+};
+
+
+export const deleteFiles = async (lotId: string, payload: any) => {
+  const { data } = await axios.post(`/lots/${lotId}/files`,payload );
+  return data;
+};
+
+

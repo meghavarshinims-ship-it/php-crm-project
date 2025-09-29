@@ -317,7 +317,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     };
 
     const formatPhoneNumber = (value: string): string => {
-        const cleaned = value.replace(/\D/g, '').slice(0, 10)
+        const cleaned = value.replace(/\D/g, '').slice(0, 12)
         const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/)
 
         if (!match) return value
@@ -547,23 +547,23 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     }, []);
 
     // const memoArr = useMemo(() => [1, 2, 3], []);
-    
+
     useEffect(() => {
-        
+
         if (stageId) {
             setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }));
         }
         (async function () {
             if (pipeline && pipeline.id !== 0) {
                 await fetchStagesForPipeline(pipeline.id);
-                setFormData((prev) => ({ ...prev, pipline_id: pipeline.id}));
-            }else if (selectedPipeline) {
-                 await fetchStagesForPipeline(selectedPipeline);
+                setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }));
+            } else if (selectedPipeline) {
+                await fetchStagesForPipeline(selectedPipeline);
                 setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
-    }, [stageId, pipeline,isDialogOpen])
-    
+    }, [stageId, pipeline, isDialogOpen])
+
     return (
         <Dialog
             open={isDialogOpen}

@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import LotsDrawer from './LotsDrawer'
+import { getLotStatus } from '@/api/lot'
+
+type Props = {
+  onApplyFilter?: (filters: {
+    status: string
+    buyerName: string
+  }) => void;
+    setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+}
+
+interface Option {
+  label: string;
+  value: string;
+}
+
+
+const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
+  const [filters, setFilters] = useState({
+    status: '',
+    buyerName: '',
+  })
+
+  const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
+
+  useEffect(() => {
+    fetchLotStatus();
+  }, [])
+
+    const fetchLotStatus = async () => {
+        try {
+        const data = await getLotStatus();
+            const formattedOptions = [
+            { label: "Choose Status", value: null }, 
+            ...data.map((item: any) => ({
+              label: item.name,
+              value: String(item.id),
+            })),
+          ];
+      setLotStatusOptions(formattedOptions);
+      
+        } catch (error) {
+          console.error(`Error fetching status`, error)
+        }
+      }
+
+  return (
+    <div className='flex w-full gap-4 bg-white py-4 px-0 flex-row items-end justify-between flex-wrap'>
+      <div className='flex-shrink-0'>
+        <LotsDrawer setAddOption={setAddOption}/>
+      </div>
+
+      <div className='flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-end sm:flex-wrap lg:w-auto'>
+        <div className='flex w-full flex-col gap-1 sm:w-auto'>
+         <label className='text-sm font-medium'>Status</label>
+          <Select 
+          value={filters.status} 
+          onValueChange={(value) =>
+            setFilters((prev) => ({
+              ...prev,
+              status: value, 
+            }))
+          }
+          >
+          <SelectTrigger className='w-full sm:w-[200px]'>
+            <SelectValue placeholder="Choose Status" />
+          </SelectTrigger>
+          <SelectContent>
+            {lotStatusOptions?.map(option => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+          </Select>
+        </div>
+
+
+          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+          <label className='text-sm font-medium'>Buyer Name</label>
+                  <Select 
+                  
+                  value={filters.status} 
+            onValueChange={(value) =>
+              setFilters((prev) => ({
+                ...prev,
+                status: value, 
+              }))
+            }
+          >
+            <SelectTrigger className='w-full sm:w-[200px]'>
+              <SelectValue placeholder="Choose Buyer" />
+            </SelectTrigger>
+            <SelectContent>
+            
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className='flex w-full flex-col gap-1 sm:w-auto'>
+          <label className='invisible text-sm font-medium'>Apply</label>
+          <Button
+            className='w-full sm:w-[120px]'
+            onClick={() => onApplyFilter?.(filters)}
+          >
+            Apply Filter
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+})
+
+export default LotTableToolbar
