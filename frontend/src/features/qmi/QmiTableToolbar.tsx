@@ -160,7 +160,7 @@ const QmiTableToolbar = React.memo(
 
     return (
       <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
-        <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto'>
+        <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
             <label className='text-sm font-medium'>Community Name</label>
             <Select
@@ -169,7 +169,7 @@ const QmiTableToolbar = React.memo(
               }
               value={filters.community}
             >
-              <SelectTrigger className='w-full sm:w-[260px]'>
+              <SelectTrigger className='w-full sm:w-[200px]'>
                 <SelectValue placeholder='Choose community' />
               </SelectTrigger>
               <SelectContent>
@@ -197,7 +197,7 @@ const QmiTableToolbar = React.memo(
               }
               value={filters.homeDesign}
             >
-              <SelectTrigger className='w-full sm:w-[260px]'>
+              <SelectTrigger className='w-full sm:w-[200px]'>
                 <SelectValue placeholder='Choose home design' />
               </SelectTrigger>
               <SelectContent>
@@ -223,7 +223,7 @@ const QmiTableToolbar = React.memo(
               onValueChange={(value) => handleDropdownChange('status', value)}
               value={filters.status}
             >
-              <SelectTrigger className='w-full sm:w-[260px]'>
+              <SelectTrigger className='w-full sm:w-[180px]'>
                 <SelectValue placeholder='Choose status' />
               </SelectTrigger>
               <SelectContent>
@@ -245,7 +245,6 @@ const QmiTableToolbar = React.memo(
 
           <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
             <div className='flex flex-col gap-1'>
-              <label className='invisible text-sm font-medium'>Apply</label>
               <Button
                 className='w-full sm:w-[120px]'
                 onClick={handleApplyFilter}
@@ -255,7 +254,6 @@ const QmiTableToolbar = React.memo(
             </div>
 
             <div className='flex flex-col gap-1'>
-              <label className='invisible text-sm font-medium'>Clear</label>
               <Button
                 variant='outline'
                 className='w-full sm:w-[120px]'
@@ -265,10 +263,11 @@ const QmiTableToolbar = React.memo(
               </Button>
             </div>
           </div>
+            <Button className='w-fit'>
+               <Mail className='h-5 w-5' />
+            </Button>
         </div>
-        <Button>
-          <Mail className='h-5 w-5' />
-        </Button>
+
       </div>
     )
   }
