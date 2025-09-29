@@ -12,7 +12,7 @@ import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
 import { formatFloatValue } from '@/utils/numberFormat';
 
 
-import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot } from '@/api/lot';
+import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot,getContacts,getSalesAgent, getSupervisor } from '@/api/lot';
 
 interface HomeDesign {
   id: number;
@@ -75,20 +75,12 @@ interface IFormInput {
   community_id:string;
     is_qmi: number;
 
-
 }
 
 interface Option {
   label: string;
   value: string;
 }
-
-
-const priorityOptions = [
-  { label: 'Hello', value: '1' },
-  { label: 'World', value: '2' },
-];
-
 
 const lotFacingOptions = [
   { label: 'North', value: 'north' },
@@ -97,24 +89,17 @@ const lotFacingOptions = [
     { label: 'West', value: 'west' },
 ];
 
-/*const contructionStatuses = [
-  { label: 'Planned', value: 'planned' },
-  { label: 'Permitted', value: 'permitted' },
-  { label: 'Under Construction', value: 'under_construction' },
-  { label: 'Completed', value: 'completed' },
-];*/
-
 
  const EditForm: React.FC = () => {
 
   const navigate = useNavigate();
   const { identifier } = useParams({ strict: false });
-  const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+  const { id,community_id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
   
   const form = useForm<IFormInput>({
     defaultValues: {
       lot_number: '',      
-      community_id:'1',
+      community_id:community_id,
       community_name: '',
       home_design_id: '',
       phase: '',
@@ -164,8 +149,15 @@ const lotFacingOptions = [
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
   const [lotID, setLotID] = useState<string>(id);
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([]);
+   const [buyers, setBuyers] = useState<Option[]>([]);
+   const [searchBuyer, setBuyerSearch] = useState('')
+   const [agents, setAgents] = useState<Option[]>([]);
+   const [searchAgent, setAgentSearch] = useState('')
 
+   const [supervisor, setSupervisor] = useState<Option[]>([]);
+   const [searchSupervisor, setSupervisorSearch] = useState('')
 
+ 
   
 const toApiDate = (date?: Date | string | null) => {
   if (!date) return null;
@@ -238,7 +230,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/community/${id}` });
+     navigate({ to: `/${identifier}/community/${community_id}` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");
@@ -246,8 +238,6 @@ const normalizeNumber = (value: string | number | undefined): number =>
 
 
   };
-
-
 
    const handleApiError = (error: unknown, message: string) => {
       if (error instanceof Error) {
@@ -257,12 +247,9 @@ const normalizeNumber = (value: string | number | undefined): number =>
       }
     };
 
-
      const fetchHomeDesign = async () => {
         try {
         const data = await getHomeDesign();
-
-
        const formattedOptions = [
       { label: "Choose Home Design", value: null }, 
       ...data.map((item: any) => ({
@@ -270,7 +257,6 @@ const normalizeNumber = (value: string | number | undefined): number =>
         value: String(item.id),
       })),
     ];
-
       setHomeDesigns(data)
       setHomeDesignOptions(formattedOptions);
       
@@ -284,7 +270,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
         try {
         const data = await getHomeDesignStories();
        
-           const formattedOptions = [
+        const formattedOptions = [
       { label: "Choose Stories", value: null }, 
       ...data.map((item: any) => ({
         label: item.title,
@@ -311,8 +297,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
             })),
           ];
 
-
-      setLotStatusOptions(formattedOptions);
+          setLotStatusOptions(formattedOptions);
       
         } catch (error) {
           handleApiError(error, "Failed to fetch Lot status");
@@ -386,6 +371,70 @@ const normalizeNumber = (value: string | number | undefined): number =>
         }
       };
 
+        const fetchContacts = async () => {
+        try {
+        const data = await getContacts(searchBuyer);
+            const formattedOptions = [
+            { label: "Choose Buyer", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setBuyers(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch contacts");
+        }
+      };
+
+        useEffect(() => {
+         fetchContacts()
+      },[searchBuyer])
+
+     const fetchAgents = async () => {
+        try {
+        const data = await getSalesAgent(searchAgent);
+            const formattedOptions = [
+            { label: "Choose Sales Agent", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setAgents(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchAgents()
+      },[searchAgent])
+
+
+
+       const fetchSupervisor = async () => {
+        try {
+        const data = await getSupervisor(searchSupervisor);
+            const formattedOptions = [
+            { label: "Choose Supervisor", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setSupervisor(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchSupervisor()
+      },[searchSupervisor])
+
+
 
       useEffect(() => {
         setLotID(id)
@@ -394,6 +443,8 @@ const normalizeNumber = (value: string | number | undefined): number =>
          fetchLotStatus()
          fetchLotInfo()
       },[])
+
+
 
 
 
@@ -560,60 +611,93 @@ useEffect(() => {
           <h2>Sales & Tracking</h2>
         </div>
 
-        {/* Buyer */}
+       
         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Buyer Information</FormLabel>
             <FormControl>
-              <Controller
-                name="buyer_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Buyer" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="buyer_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Buyer" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Buyer..."
+                value={searchBuyer}
+                onChange={(e) => setBuyerSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {buyers.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
-        {/* Sales Agent */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+
+              <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
-              <Controller
-                name="sales_agent_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Sales Agent" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="sales_agent_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Sales Agent" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Agents..."
+                value={searchAgent}
+                onChange={(e) => setAgentSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {agents.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
+      
 
         
          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
@@ -992,7 +1076,50 @@ useEffect(() => {
         </div>
 
 
-           <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <FormItem>
+            <FormLabel>Supervisor</FormLabel>
+            <FormControl>
+           <Controller
+      name="supervisor_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Supervisor" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Supervisor..."
+                value={searchSupervisor}
+                onChange={(e) => setSupervisorSearch(e.target.value)}
+                className="mb-2 w-full"
+              />
+            </div>
+
+            {/* Filtered options */}
+            {supervisor.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
+            </FormControl>
+          </FormItem>
+        </div>
+
+
+         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1016,7 +1143,7 @@ useEffect(() => {
               />
             </FormControl>
           </FormItem>
-        </div>
+        </div>*/}
 
 
 

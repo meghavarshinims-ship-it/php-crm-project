@@ -8,7 +8,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import LotsDrawer from './LotsDrawer'
-import { getLotStatus } from '@/api/lot'
+import { getLotStatus,getContacts } from '@/api/lot'
+import { Input } from '@/components/ui/input';
 
 type Props = {
   onApplyFilter?: (filters: {
@@ -29,6 +30,9 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
     status: '',
     buyerName: '',
   })
+
+  const [buyers, setBuyers] = useState<Option[]>([]);
+  const [searchBuyer, setBuyerSearch] = useState('')
 
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
 
@@ -52,6 +56,29 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
           console.error(`Error fetching status`, error)
         }
       }
+
+
+        const fetchContacts = async () => {
+        try {
+        const data = await getContacts(searchBuyer);
+            const formattedOptions = [
+            { label: "Choose Buyer", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+          setBuyers(formattedOptions)
+    
+        } catch (error) {
+          console.error(`Error fetching contacts`, error)
+        }
+      };
+
+        useEffect(() => {
+          fetchContacts()
+      },[searchBuyer])
+      
 
   return (
     <div className='flex w-full gap-4 bg-white py-4 px-0 flex-row items-end justify-between flex-wrap'>
@@ -82,28 +109,48 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
             ))}
           </SelectContent>
           </Select>
+
         </div>
 
 
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
           <label className='text-sm font-medium'>Buyer Name</label>
-                  <Select 
-                  
-                  value={filters.status} 
+              
+
+           <Select
+                    value={filters.buyerName} 
             onValueChange={(value) =>
               setFilters((prev) => ({
                 ...prev,
-                status: value, 
+                buyerName: value, 
               }))
             }
-          >
-            <SelectTrigger className='w-full sm:w-[200px]'>
+                  >
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Choose Buyer" />
             </SelectTrigger>
+  
             <SelectContent>
-            
+              {/* Search input inside dropdown */}
+              <div className="p-2">
+                <Input
+                  placeholder="Search Buyers..."
+                  value={searchBuyer}
+                  onChange={(e) => setBuyerSearch(e.target.value)}
+                  className="mb-2 w-full"
+                />
+              </div>
+  
+              {/* Filtered options */}
+              {buyers.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
+
+
         </div>
 
         <div className='flex w-full flex-col gap-1 sm:w-auto'>
