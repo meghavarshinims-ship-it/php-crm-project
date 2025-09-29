@@ -58,7 +58,7 @@ interface IFormInput {
   projected_packet_prep_date:Date | null;
   packet_prep_completed_date:Date | null;
 
-  construction_status:string | null;
+
   permit_number:string;
   permit_issued_date: Date | null;
   construction_start_date: Date | null;
@@ -97,12 +97,12 @@ const lotFacingOptions = [
     { label: 'West', value: 'west' },
 ];
 
-const contructionStatuses = [
+/*const contructionStatuses = [
   { label: 'Planned', value: 'planned' },
   { label: 'Permitted', value: 'permitted' },
   { label: 'Under Construction', value: 'under_construction' },
   { label: 'Completed', value: 'completed' },
-];
+];*/
 
 
  const EditForm: React.FC = () => {
@@ -142,7 +142,6 @@ const contructionStatuses = [
       redesign_finish_date:null,
       projected_packet_prep_date:null,
       packet_prep_completed_date:null,
-      construction_status:'planned',
       permit_number:'',
       permit_issued_date:null,
       construction_start_date:null,
@@ -219,7 +218,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
           packet_prep_completed_date: toApiDate(data.packet_prep_completed_date),
       },
         construction_tracking: {
-            construction_status: data.construction_status == 'null' ? null : data.construction_status,
+            construction_status: 'planned',
             supervisor_id:data.supervisor_id  ? parseInt(data.supervisor_id as unknown as string, 10) : null,
             permit_number: data.permit_number,
             permit_issued_date:toApiDate(data.permit_issued_date),
@@ -346,7 +345,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
       form.setValue('reservation_fee', formatFloatValue(data.reservation_fee) || '');
       form.setValue('hoa_fees', formatFloatValue(data.hoa_fees) || '');
      
-      form.setValue('construction_status', data.construction_tracking?.construction_status || null);
+
       form.setValue('permit_number', data.construction_tracking?.permit_number || '');
       form.setValue('permit_issued_date', data.construction_tracking?.permit_issued_date || '');
       form.setValue('construction_start_date', data.construction_tracking?.start_date || '');
@@ -678,7 +677,7 @@ useEffect(() => {
               <Controller
                 name="lot_size"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Size" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Lot Size" />}
               />
             </FormControl>
           </FormItem>
@@ -730,7 +729,7 @@ useEffect(() => {
                 name="bedrooms"
                 control={form.control}
   
-                render={({ field }) => <Input {...field} placeholder="Enter Bedroom quantity" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Bedroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -745,7 +744,7 @@ useEffect(() => {
                 name="bathrooms"
                 control={form.control}
 
-                render={({ field }) => <Input {...field} placeholder="Enter Bathroom quantity" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Bathroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -758,7 +757,7 @@ useEffect(() => {
               <Controller
                 name="garage_capacity"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Garage Capacity" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Garage Capacity" />}
               />
             </FormControl>
           </FormItem>
@@ -808,7 +807,7 @@ useEffect(() => {
               <Controller
                 name="base_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Base Price" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Base Price" />}
               />
             </FormControl>
           </FormItem>
@@ -822,7 +821,7 @@ useEffect(() => {
               <Controller
                 name="lot_premium_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Premium Price" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Lot Premium Price" />}
               />
             </FormControl>
           </FormItem>
@@ -835,7 +834,7 @@ useEffect(() => {
               <Controller
                 name="total_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Total Price" />}
+                render={({ field }) => <Input {...field} type="number" placeholder="Enter Total Price" />}
               />
             </FormControl>
           </FormItem>
@@ -862,7 +861,7 @@ useEffect(() => {
               <Controller
                 name="hoa_fees"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter HOA / Community Fees" />}
+                render={({ field }) => <Input {...field} type="number" min={0} placeholder="Enter HOA / Community Fees" />}
               />
             </FormControl>
           </FormItem>
@@ -956,32 +955,6 @@ useEffect(() => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Construction Status</FormLabel>
-            <FormControl>
-              <Controller
-                name="construction_status"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Construction Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                       
-                      {contructionStatuses.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
 
   <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">

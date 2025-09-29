@@ -58,16 +58,29 @@ interface LotRecord {
 }
 
 
+
 const LotList: React.FC = () => {
   const [lotData, setLotData] = useState<LotRecord[]>([]);
   const [loading, setLoading] = useState(true);
    const [addOption, setAddOption] = useState<number | undefined>(undefined);
 
+   
+
+  const [filters, setFilters] = useState({
+    status: '',
+    buyerName: '',
+  });
+
+
+    const handleApplyFilter = (newFilters: { status: string; buyerName: string }) => {
+    setFilters(newFilters);
+   
+  };
 
 
 const fetchLots = async () => {
   try {
-    const data = await getLots();
+    const data = await getLots(filters);
 
     const formattedData: LotRecord[] = data.map((item: any) => ({
       id: item.id,
@@ -91,7 +104,7 @@ const fetchLots = async () => {
 
   useEffect(() => {
     fetchLots()
-  }, [addOption]);
+  }, [addOption,filters]);
 
 
 
@@ -110,7 +123,7 @@ const fetchLots = async () => {
 
   return (
     <> 
-     <LotTableToolbar setAddOption={setAddOption}/>
+     <LotTableToolbar setAddOption={setAddOption}  onApplyFilter={handleApplyFilter} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">

@@ -9,7 +9,9 @@ use App\Models\Tenant\Employee;
 use App\Models\Tenant\Filesentry;
 use App\Models\User;
 use App\Models\Tenant\TenantUser;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Artisan;
@@ -47,6 +49,51 @@ class TenantService
         return !empty(getenv('CPANEL_USER')) ||
                strpos(getcwd(), '/public_html/') !== false ||
                file_exists('/usr/local/cpanel');
+    }
+
+    private function registerOnGotincite($company)
+    {
+        $envValue = config('app.env', 'production');
+
+        if ($envValue !== 'production') { 
+            return null;
+        }
+
+        try {
+            $payload = [
+                'company_name' => $company->name,
+                'domain_name'  => $company->identifier,
+                'email'        => $company->email,
+                'page'         => 'account',
+                'authKey'      => env('GOTINCITE_AUTH_KEY'),
+                'mobile'       => $company->phone ?? '',
+            ];
+
+            // Log what we are sending
+            Log::info('Gotincite API Request', $payload);
+
+            $response = Http::asForm()->post(env('GOTINCITE_API_URL'), $payload);
+
+            // Log raw response
+            Log::info('Gotincite API Response', [
+                'status_code' => $response->status(),
+                'body' => $response->body()
+            ]);
+
+            if ($response->successful() && $response->json('status') === 'success') {
+                return $response->json('company.company_id');
+            }
+
+            return null;
+
+        } catch (\Exception $e) {
+            // Log exceptions
+            Log::error('Gotincite API Exception', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return null;
+        }
     }
 
     public function createCompanyWithTenant(array $companyData, array $userData, array $employeeData): array
@@ -96,7 +143,13 @@ class TenantService
                 "country_code" => $companyData['country_code'] ?? null,
             ]);
 
+            // Call Gotincite API
+            $gotinciteId = $this->registerOnGotincite($company);
 
+            if ($gotinciteId) {
+                $company->gotincite_company_id = $gotinciteId;
+                $company->save();
+            }
 
             // Step 2: Store database credentials
             try {
@@ -223,6 +276,7 @@ class TenantService
                     "country_code" => $company->country_code,
                     'created_at' => now(),
                     'updated_at' => now(),
+                    "gotincite_company_id" => $company->gotincite_company_id
                 ]);
 
                 $roleService = app(\App\Services\RoleService::class);
