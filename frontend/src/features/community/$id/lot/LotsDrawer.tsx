@@ -33,6 +33,7 @@ export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
  
 const missingLots: string[] = [];
 
+
       lots.forEach((lot, index) => {
         if (!lot.number || lot.number.trim().length === 0) {
           missingLots.push(`#${index + 1}`);

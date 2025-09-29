@@ -327,7 +327,6 @@ export default function UserRole() {
         }
 
         try {
-            // let res: any;
             if (update_id) {
                 await addNewRoles(update_id, editname);
             } else {

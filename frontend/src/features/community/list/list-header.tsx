@@ -19,6 +19,7 @@ type CommunityListHeaderProps = {
   setStatus?: (status: string) => void
  // onAdd?: () => void
   onExport?: () => void
+  setPage?: (page: number) => void
 }
 
 export default function CommunityListHeader({
@@ -28,7 +29,18 @@ export default function CommunityListHeader({
   setStatus,
  // onAdd,
   onExport,
+  setPage
 }: CommunityListHeaderProps) {
+
+  const handleSearchChange = (value: string) => {
+    setSearch?.(value)
+    setPage?.(1)
+  }
+
+  const handleStatusChange = (value: string) => {
+    setStatus?.(value)
+    setPage?.(1)
+  }
 
    const navigate = useNavigate()
    const { identifier } = useParams({ strict: false })
@@ -48,13 +60,13 @@ export default function CommunityListHeader({
             className='rounded-lg border-gray-200 py-2 pr-4 pl-10'
             placeholder='Search Homes'
             type='text'
-            onChange={(e) => setSearch?.(e.target.value)}
+           onChange={(e) => handleSearchChange(e.target.value)}
             value={search}
           />
         </div>
 
         {/* Status Dropdown */}
-        <Select onValueChange={setStatus} value={status}>
+        <Select onValueChange={handleStatusChange} value={status}>
           <SelectTrigger className='w-[180px]'>
             <SelectValue placeholder='Select a status' />
           </SelectTrigger>

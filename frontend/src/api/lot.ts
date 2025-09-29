@@ -23,16 +23,17 @@ export interface LotFilters {
   buyerName?: string;
 }
 
-export const getLots = async (filters: LotFilters = {}) => {
+export const getLots = async (filters: LotFilters = {},page:number) => {
 
     const params: Record<string, any> = {};
 
   if (filters.status) params.lot_status_id = filters.status;
   if (filters.buyerName) params.buyerName = filters.buyerName;
+  if (page) params.page = page;
 
 
   const { data } = await axios.get(`/lots`,{params});
-  return data.data;
+  return data;
 };
 
 export const getLotInfo = async (id:string) => {
