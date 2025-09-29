@@ -327,11 +327,10 @@ export default function UserRole() {
         }
 
         try {
-            let res: any;
             if (update_id) {
-                res = await addNewRoles(update_id, editname);
+                await addNewRoles(update_id, editname);
             } else {
-                res = await addRole(obj);
+                await addRole(obj);
             }
             await fetchRolesData()
 
