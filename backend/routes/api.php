@@ -69,6 +69,7 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -704,6 +705,10 @@ Route::prefix('v1')->group(function () {
 
             Route::delete('/', [LotFileController::class, 'destroyMultiple']);
         });
+
+        // Gotincite URL
+        //----------------------------------
+        Route::get('/gotincite/url', GotinciteController::class);
     });
 });
 
