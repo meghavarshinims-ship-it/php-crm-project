@@ -6,11 +6,17 @@ import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
 import { toast } from 'sonner'
+import { useParams } from '@tanstack/react-router'
 
 interface LotsDrawerProps {
    setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
 }
 export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
+
+   const { id } = useParams({
+        from: '/$identifier/_authenticated/community/$id/',
+      })
+
   const [open, setOpen] = useState(false)
   const [lots, setLots] = useState<Lot[]>([
     { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
@@ -56,7 +62,7 @@ const missingLots: string[] = [];
     const payload = {
       lots: lots.map(lotInfo => ({
         lot_number: lotInfo.number,
-        community_id: 1,
+        community_id: id,
         lot_status_id: 1,
         phase: lotInfo.phase,
         base_price: lotInfo.price === '' ? 0 : lotInfo.price ,

@@ -69,7 +69,7 @@ export const FormDatePicker: React.FC<FormDatePickerProps> = ({
                     value={formatDate(selectedDate)}
                     placeholder={placeholder}
                     readOnly
-                  
+                    className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                   />
                   <CalendarIcon
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"

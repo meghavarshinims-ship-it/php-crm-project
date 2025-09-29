@@ -7,6 +7,7 @@ import LotTableToolbar from './LotTableToolbar';
 import { getLots } from '@/api/lot';
 import { formatFloatValue } from '@/utils/numberFormat';
 import Pagination from '../../../../components/pagination/pagination';
+import { useParams } from '@tanstack/react-router';
           
 // Skeleton Loader
 const LotTableSkeleton: React.FC = () => (
@@ -58,6 +59,13 @@ interface Meta {
 }
 
 const LotList: React.FC = () => {
+
+  const { id } = useParams({
+      from: '/$identifier/_authenticated/community/$id/',
+    })
+    const communityId = Number(id)
+
+
   const [lotData, setLotData] = useState<LotRecord[]>([]);
   const [loading, setLoading] = useState(true);
    const [addOption, setAddOption] = useState<number | undefined>(undefined);
@@ -79,7 +87,7 @@ const LotList: React.FC = () => {
 
 const fetchLots = async () => {
   try {
-    const {data,meta} = await getLots(filters,page);
+    const {data,meta} = await getLots(filters,page,communityId);
 
     const formattedData: LotRecord[] = data.map((item: any) => ({
       id: item.id,

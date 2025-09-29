@@ -45,6 +45,8 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 }) => {
 
 
+
+
   const handleDelete = async () => {
   
     try {
@@ -85,6 +87,10 @@ export const getLotColumns = ({
 
   const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
+        const { id:communityId } = useParams({
+        from: '/$identifier/_authenticated/community/$id/',
+      })
+
 
   return [
     {
@@ -139,7 +145,7 @@ export const getLotColumns = ({
       header: () => <div className="font-semibold">Actions</div>,
       cell: ({row}) => (
         <div className="flex items-center gap-2">
-          <button title="Edit" className="" onClick={ () =>  navigate({ to: `/${identifier}/lot/editLot?id=${row.original.id}` })  }>
+          <button title="Edit" className="" onClick={ () =>  navigate({ to: `/${identifier}/lot/editLot?id=${row.original.id}&community_id=${communityId}` })  }>
             <img src={EditIcon} alt="edit" className="h-5 w-5" />
           </button>
 
