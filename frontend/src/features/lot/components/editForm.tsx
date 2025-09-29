@@ -205,6 +205,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
     total_price: normalizeNumber(data.total_price),
     reservation_fee: normalizeNumber(data.reservation_fee),
     hoa_fees: normalizeNumber(data.hoa_fees),
+    lot_size: normalizeNumber(data.lot_size),
 
   
     contract_date: toApiDate(data.contract_date),
@@ -237,7 +238,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/lot` });
+     navigate({ to: `/${identifier}/community/${id}` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");

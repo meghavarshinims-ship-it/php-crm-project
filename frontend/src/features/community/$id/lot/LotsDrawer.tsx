@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PlusCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Drawer } from './Drawer'
+import { Drawer } from '@/features/lot/components/Drawer'
 import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
