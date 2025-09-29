@@ -43,11 +43,8 @@ export default function EmailIntegration() {
                     : 'Gmail email does not match your work email. Please use your work email.',
             };
             
-           // alert(errorMessages[error]);
-             toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
-            
-            // Clean URL after showing error message (give more time for error messages)
-            setTimeout(() => {
+           setTimeout(() => {
+                toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
                 window.history.replaceState({}, document.title, window.location.pathname);
             }, 2000);
         }
@@ -208,7 +205,7 @@ export default function EmailIntegration() {
     //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
 
     return (
-       <Card className="w-full max-w-sm text-center min-h-[550px] shadow-lg rounded-2xl">
+       <Card className="w-full max-w-sm text-center min-h-auto h-full shadow-lg rounded-2xl">
         <CardContent className="flex flex-col items-center p-6 space-y-6">
                 {/* Icon with status indicator */}
                 <div className="relative">

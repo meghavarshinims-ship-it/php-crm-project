@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { CirclePlus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -11,47 +11,62 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { FileManager } from './FileManager'
+import { toast } from 'sonner'
+import {  useSearch } from "@tanstack/react-router";
 
-export interface UploadedFile {
-  id: number
-  name: string
-  size?: string
-  preview: string
+
+
+interface DeleteFilesPayload {
+  file_ids: number[] | string[]; 
+  collection_name: string;
+  _method:string
 }
 
+interface ApiFile {
+  id: number
+  name: string
+  file_name: string
+  mime_type: string
+  size: number
+  url: string
+  collection_name: string
+  created_at: string
+}
+interface UploadedFile extends File {
+  preview: string
+  id: string
+}
+
+
+type FileCategory = "design_documents" | "lot_images" | "";
+import { uploadFile, getFiles, deleteFiles } from '@/api/lot'
+
 const FileUploadManager: React.FC = () => {
-  // Dummy uploaded files
-  const [uploadedFiles, setUploadedFiles] = useState([
-    {
-      id: 1,
-      name: 'Image1.jpg',
-      size: '200KB',
-      preview:
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrCvX-m7uJVsbWnNzF3ClFVBj0BdmJq05yIA&s',
-    },
-    {
-      id: 2,
-      name: 'Image2.png',
-      size: '200KB',
-      preview:
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxoxwEx7uoyhWLzJvkqBfgzm1QTn5ELdkRMw&shttps://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxoxwEx7uoyhWLzJvkqBfgzm1QTn5ELdkRMw&s',
-    },
-    {
-      id: 3,
-      name: 'Image3.jpeg',
-      size: '200KB',
-      preview:
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrCvX-m7uJVsbWnNzF3ClFVBj0BdmJq05yIA&s',
-    },
-    {
-      id: 4,
-      name: 'Image4.jpg',
-      size: '200KB',
-      preview:
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxoxwEx7uoyhWLzJvkqBfgzm1QTn5ELdkRMw&s',
-    },
-  ])
+  const [category, setCategory] = useState<FileCategory>("design_documents");
+  const [filter, setFilter] = useState<FileCategory>("");
+  const [files, setFiles] = useState<UploadedFile[]>([])
+  const [listFiles, setListFiles] = useState<ApiFile[]>([])
   const [selectedImages, setSelectedImages] = useState<number[]>([])
+  const [imgID, setImageID] = useState<number | null>(null)
+
+
+  const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+
+  // Fetch files from API
+  const fetchFiles = async () => {
+    try {
+      const { data } = await getFiles(id, filter);
+      setListFiles(data)
+    } catch (error) {
+      console.error('Error fetching files:', error)
+      toast.error("Failed to load files")
+    }
+  }
+
+  useEffect(() => {
+    fetchFiles()
+  }, [filter, id])
+
   // Toggle image selection
   const handleSelect = (id: number) => {
     if (selectedImages.includes(id)) {
@@ -61,83 +76,169 @@ const FileUploadManager: React.FC = () => {
     }
   }
 
-  // Delete selected images
-  const handleDelete = () => {
-    if (selectedImages.length === 0) return
-    setUploadedFiles(
-      uploadedFiles.filter((file) => !selectedImages.includes(file.id))
-    )
-    setSelectedImages([])
+
+const handleSingleDelete = async (ids:number) => {
+
+
+   const firstFile = listFiles.find(file => file.id === ids);
+  if (!firstFile) return toast.error("No valid file found to delete");
+
+  const payload: DeleteFilesPayload = {
+    file_ids: [ids],
+    collection_name: firstFile.collection_name,
+    _method: "DELETE",
+  };
+
+
+    try {
+    await deleteFiles(String(id), payload);
+    toast.success(`Files deleted successfully!`, { duration: 3000 });
+     setListFiles(prevFiles => prevFiles.filter(file => file.id !== ids));
+    setSelectedImages([]);
+  } catch (error:any) {
+    toast.error("Failed to delete files",error);
   }
-  const handleSingleDelete = (id: number) => {
-    setUploadedFiles(uploadedFiles.filter((file) => file.id !== id))
-    // Also remove from selectedImages if it was selected
-    setSelectedImages(selectedImages.filter((i) => i !== id))
+
+
+}
+
+  
+const handleBulkDelete = async () => {
+  if (selectedImages.length === 0) {
+    toast.error("Please select files to delete");
+    return;
   }
+
+  const firstFile = listFiles.find(file => selectedImages.includes(file.id));
+  if (!firstFile) return toast.error("No valid files selected");
+
+  const payload: DeleteFilesPayload = {
+    file_ids: selectedImages, 
+    collection_name: firstFile.collection_name,
+    _method: "DELETE",
+  };
+
+  try {
+    await deleteFiles(id, payload);
+    toast.success(`${selectedImages.length} files deleted successfully!`, { duration: 3000 });
+
+    // Update local state
+    setListFiles(listFiles.filter(file => !selectedImages.includes(file.id)));
+    setSelectedImages([]);
+  } catch (error) {
+    console.error("Error deleting files:", error);
+    toast.error("Failed to delete files");
+  }
+};
+  // File upload handling
+  const handleFilesChange = (newFiles: UploadedFile[]) => {
+    setFiles(newFiles)
+  }
+
+  const handleUpload = async () => {
+    if (files.length === 0) {
+      toast.error("Please upload the file", { duration: 3000 })
+      return
+    }
+
+    const formData = new FormData()
+    files.forEach((file) => {
+      formData.append('files[]', file as File)
+    })
+    formData.append('collection_name', category)
+
+    try {
+     const {data}= await uploadFile(id, formData)
+      setImageID(data.id)
+      toast.success("File uploaded successfully!", { duration: 3000 })
+      await fetchFiles()
+      setSelectedImages([]);
+    } catch (error) {
+      console.error('Error uploading file:', error)
+      toast.error("Failed to upload file")
+    }
+  }
+
+  function formatFileSize(bytes: number): string {
+  if (bytes === 0) return "0 B";
+
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+  const size = bytes / Math.pow(k, i);
+  return `${size.toFixed(2)} ${sizes[i]}`;
+}
+
 
   return (
     <div className='space-y-4'>
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>File Uploads</h3>
+      
       <div className='mt-2 space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
         <Label htmlFor='category'>Design Document</Label>
-        <Select>
+        <Select onValueChange={(value) => setCategory(value as FileCategory)} value={category}>
           <SelectTrigger id='category' className='w-full'>
             <SelectValue placeholder='Design Document' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value='light'>Light</SelectItem>
-            <SelectItem value='dark'>Dark</SelectItem>
-            <SelectItem value='system'>System</SelectItem>
+            <SelectItem value='design_documents'>Design Documents</SelectItem>
+            <SelectItem value='lot_images'>Lot Images</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className='my-5'>
-        <FileManager />
+        <FileManager files={files} onChange={handleFilesChange} imgID={imgID ?? 0} category={category} />
       </div>
+      
       <div>
-        <Button>
+        <Button onClick={handleUpload}>
           <CirclePlus className='h-4 w-4' />
           Add Files
         </Button>
       </div>
+      
       <div className='flex items-end justify-end gap-3'>
         <div>
           {selectedImages.length > 0 && (
             <Button
               variant='destructive'
               size='icon'
-              onClick={handleDelete}
+              onClick={handleBulkDelete}
               className='flex items-center justify-center'
             >
               <Trash2 className='text-fff-500 h-5 w-5' />
+              <span className='ml-1'>({selectedImages.length})</span>
             </Button>
           )}
         </div>
+        
         <div className='space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
-          <Label htmlFor='category'>Filter File type</Label>
-          <Select>
-            <SelectTrigger id='category' className='w-full'>
+          <Label htmlFor='filter'>Filter File type</Label>
+          <Select onValueChange={(value) => setFilter(value as FileCategory)}>
+            <SelectTrigger id='filter' className='w-full'>
               <SelectValue placeholder='Select Filter' />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='light'>Light</SelectItem>
-              <SelectItem value='dark'>Dark</SelectItem>
-              <SelectItem value='system'>System</SelectItem>
+              <SelectItem value='all'>All</SelectItem>
+              <SelectItem value='design_documents'>Design Documents</SelectItem>
+              <SelectItem value='lot_images'>Lot Images</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
+      
       <div className='mt-4'>
-        <h3 className='mb-2 text-sm font-semibold'>Uploaded Images:</h3>
+        <h3 className='mb-2 text-sm font-semibold'>Uploaded Images/Documents:</h3>
         <div className='flex flex-wrap gap-4'>
-          {uploadedFiles.map((file) => (
+          {listFiles?.map((file) => (
             <div
               key={file.id}
               className='group relative w-[172px] overflow-hidden rounded-lg border shadow-sm'
             >
               <img
-                src={file.preview}
+                src={file.url}
                 alt={file.name}
                 className='h-[130px] w-full object-cover'
               />
@@ -146,7 +247,7 @@ const FileUploadManager: React.FC = () => {
                   {file.name}
                 </p>
                 <p className='text-[#64748B]-400 text-[10px]'>
-                  {file.size && `(${file.size})`}
+                  {file.size && formatFileSize(file.size)}
                 </p>
               </div>
               <Checkbox
@@ -157,7 +258,7 @@ const FileUploadManager: React.FC = () => {
               <Button
                 variant='destructive'
                 size='icon'
-                onClick={() => handleSingleDelete(file.id)}
+                onClick={() => handleSingleDelete(Number(file.id))}
                 className='absolute top-[5px] right-[5px] flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
               >
                 <Trash2 className='text-fff-500 h-2 w-2' />
@@ -165,9 +266,10 @@ const FileUploadManager: React.FC = () => {
             </div>
           ))}
         </div>
-        {/* <DataTableNewPagination>
-          <CustomFooter />
-        </DataTableNewPagination> */}
+        
+        {listFiles.length === 0 && (
+          <p className='text-center text-gray-500'>No files uploaded yet</p>
+        )}
       </div>
     </div>
   )

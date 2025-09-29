@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import EditForm from './editForm';
-import LotList from './LotList';
 import FileUploadManager from './FileUploadManager';
 
 const tabTriggerClasses =
@@ -23,12 +22,10 @@ const EditView: React.FC = () => {
           </TabsTrigger>
 
           <TabsTrigger value="file" className={tabTriggerClasses}>
-            File Management
+            Gallery
           </TabsTrigger>
 
-          <TabsTrigger value="list" className={tabTriggerClasses}>
-            Lot
-          </TabsTrigger>
+       
         </TabsList>
 
         <TabsContent value="edit">
@@ -39,9 +36,7 @@ const EditView: React.FC = () => {
           <FileUploadManager />
         </TabsContent>
 
-        <TabsContent value="list">
-          <LotList />
-        </TabsContent>
+    
       </Tabs>
     </div>
   );

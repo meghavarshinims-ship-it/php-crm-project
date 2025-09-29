@@ -1,5 +1,5 @@
-import React,{ useState, useEffect } from 'react';
-import { useForm, Controller, SubmitHandler } from 'react-hook-form';
+import React,{ useState, useEffect,useRef } from 'react';
+import { useForm, Controller, SubmitHandler, useWatch  } from 'react-hook-form';
 import { Form, FormItem, FormLabel, FormControl } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
@@ -12,7 +12,17 @@ import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
 import { formatFloatValue } from '@/utils/numberFormat';
 
 
-import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot } from '@/api/lot';
+import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot,getContacts,getSalesAgent, getSupervisor } from '@/api/lot';
+
+interface HomeDesign {
+  id: number;
+  name: string;
+  number_of_bedrooms: number | null;
+  number_of_bathrooms: number | null;
+  garage_capacity: number | null;
+  home_design_story_id: number | null;
+  square_footage: number | null;
+}
 
 interface IFormInput {
   lot_number: string;
@@ -48,7 +58,7 @@ interface IFormInput {
   projected_packet_prep_date:Date | null;
   packet_prep_completed_date:Date | null;
 
-  construction_status:string | null;
+
   permit_number:string;
   permit_issued_date: Date | null;
   construction_start_date: Date | null;
@@ -65,20 +75,12 @@ interface IFormInput {
   community_id:string;
     is_qmi: number;
 
-
 }
 
 interface Option {
   label: string;
   value: string;
 }
-
-
-const priorityOptions = [
-  { label: 'Hello', value: '1' },
-  { label: 'World', value: '2' },
-];
-
 
 const lotFacingOptions = [
   { label: 'North', value: 'north' },
@@ -87,25 +89,17 @@ const lotFacingOptions = [
     { label: 'West', value: 'west' },
 ];
 
-const contructionStatuses = [
-  { label: 'Planned', value: 'planned' },
-  { label: 'Permitted', value: 'permitted' },
-  { label: 'Under Construction', value: 'under_construction' },
-  { label: 'Completed', value: 'completed' },
-];
-
 
  const EditForm: React.FC = () => {
 
   const navigate = useNavigate();
-      const { identifier } = useParams({ strict: false });
-
-        const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+  const { identifier } = useParams({ strict: false });
+  const { id,community_id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
   
   const form = useForm<IFormInput>({
     defaultValues: {
       lot_number: '',      
-      community_id:'1',
+      community_id:community_id,
       community_name: '',
       home_design_id: '',
       phase: '',
@@ -133,7 +127,6 @@ const contructionStatuses = [
       redesign_finish_date:null,
       projected_packet_prep_date:null,
       packet_prep_completed_date:null,
-      construction_status:'planned',
       permit_number:'',
       permit_issued_date:null,
       construction_start_date:null,
@@ -154,9 +147,17 @@ const contructionStatuses = [
   const [homeDesignOptions, setHomeDesignOptions] = useState<Option[]>([]);
   const [homeDesignOptionsStories, setHomeDesignOptionsStories] = useState<Option[]>([]);
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
-  const [lotID, setLotID] = useState<string>("1");
+  const [lotID, setLotID] = useState<string>(id);
+  const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([]);
+   const [buyers, setBuyers] = useState<Option[]>([]);
+   const [searchBuyer, setBuyerSearch] = useState('')
+   const [agents, setAgents] = useState<Option[]>([]);
+   const [searchAgent, setAgentSearch] = useState('')
 
+   const [supervisor, setSupervisor] = useState<Option[]>([]);
+   const [searchSupervisor, setSupervisorSearch] = useState('')
 
+ 
   
 const toApiDate = (date?: Date | string | null) => {
   if (!date) return null;
@@ -169,6 +170,9 @@ const toApiDate = (date?: Date | string | null) => {
   return `${year}-${month}-${day}`; // ✅ YYYY-MM-DD format
 };
 
+const normalizeNumber = (value: string | number | undefined): number =>
+  value === '' || value === undefined ? 0 : Number(value);
+
 
   const onSubmit: SubmitHandler<IFormInput> = async (data) => {
 
@@ -178,11 +182,23 @@ const toApiDate = (date?: Date | string | null) => {
      home_design_story_id : data.home_design_story_id  ? parseInt(data.home_design_story_id as unknown as string, 10) : null,
      buyer_id : data.buyer_id  ? parseInt(data.buyer_id as unknown as string, 10) : null,
     sales_agent_id : data.buyer_id  ? parseInt(data.sales_agent_id as unknown as string, 10) : null,
+    
+
     is_qmi : data.is_qmi ===1 ? 1: 0,
     lot_facing: data.lot_facing ==='' ? null : data.lot_facing,
     home_design_id: data.home_design_id ==='' ? null : data.home_design_id,
     
     
+    bedrooms: normalizeNumber(data.bedrooms),
+    bathrooms: normalizeNumber(data.bathrooms),
+    garage_capacity: normalizeNumber(data.garage_capacity),
+    base_price: normalizeNumber(data.base_price),
+    lot_premium_price: normalizeNumber(data.lot_premium_price),
+    total_price: normalizeNumber(data.total_price),
+    reservation_fee: normalizeNumber(data.reservation_fee),
+    hoa_fees: normalizeNumber(data.hoa_fees),
+    lot_size: normalizeNumber(data.lot_size),
+
   
     contract_date: toApiDate(data.contract_date),
     closing_date: toApiDate(data.closing_date),
@@ -195,8 +211,8 @@ const toApiDate = (date?: Date | string | null) => {
           packet_prep_completed_date: toApiDate(data.packet_prep_completed_date),
       },
         construction_tracking: {
-            construction_status: data.construction_status == 'null' ? null : data.construction_status,
-            supervisor_id:data.supervisor_id,
+            construction_status: 'planned',
+            supervisor_id:data.supervisor_id  ? parseInt(data.supervisor_id as unknown as string, 10) : null,
             permit_number: data.permit_number,
             permit_issued_date:toApiDate(data.permit_issued_date),
             start_date: toApiDate(data.construction_start_date),
@@ -214,7 +230,7 @@ const toApiDate = (date?: Date | string | null) => {
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/lot` });
+     navigate({ to: `/${identifier}/community/${community_id}` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");
@@ -223,22 +239,17 @@ const toApiDate = (date?: Date | string | null) => {
 
   };
 
-
-
    const handleApiError = (error: unknown, message: string) => {
       if (error instanceof Error) {
-        toast.error(`${message}: ${error.message}`);
+        toast.error(`${message}: ${error.message}`, { duration: 3000 });
       } else {
-        toast.error(`${message}: Unknown error`);
+        toast.error(`${message}: Unknown error`, { duration: 3000 });
       }
     };
-
 
      const fetchHomeDesign = async () => {
         try {
         const data = await getHomeDesign();
-
-
        const formattedOptions = [
       { label: "Choose Home Design", value: null }, 
       ...data.map((item: any) => ({
@@ -246,7 +257,7 @@ const toApiDate = (date?: Date | string | null) => {
         value: String(item.id),
       })),
     ];
-
+      setHomeDesigns(data)
       setHomeDesignOptions(formattedOptions);
       
         } catch (error) {
@@ -259,7 +270,7 @@ const toApiDate = (date?: Date | string | null) => {
         try {
         const data = await getHomeDesignStories();
        
-           const formattedOptions = [
+        const formattedOptions = [
       { label: "Choose Stories", value: null }, 
       ...data.map((item: any) => ({
         label: item.title,
@@ -286,8 +297,7 @@ const toApiDate = (date?: Date | string | null) => {
             })),
           ];
 
-
-      setLotStatusOptions(formattedOptions);
+          setLotStatusOptions(formattedOptions);
       
         } catch (error) {
           handleApiError(error, "Failed to fetch Lot status");
@@ -307,7 +317,7 @@ const toApiDate = (date?: Date | string | null) => {
       form.setValue('phase', data.phase || '');
       form.setValue('buyer_id', data.buyer_id || '');
       form.setValue('sales_agent_id', data.sales_agent_id || '');
-      form.setValue('lot_size', data.lot_size || '');
+      form.setValue('lot_size', formatFloatValue(data.lot_size) || '');
       form.setValue('address', data.address || '');
       form.setValue('bedrooms', formatFloatValue(data.bedrooms) || '');
       form.setValue('bathrooms', formatFloatValue(data.bathrooms) || '');
@@ -321,7 +331,7 @@ const toApiDate = (date?: Date | string | null) => {
       form.setValue('reservation_fee', formatFloatValue(data.reservation_fee) || '');
       form.setValue('hoa_fees', formatFloatValue(data.hoa_fees) || '');
      
-      form.setValue('construction_status', data.construction_tracking?.construction_status || '');
+
       form.setValue('permit_number', data.construction_tracking?.permit_number || '');
       form.setValue('permit_issued_date', data.construction_tracking?.permit_issued_date || '');
       form.setValue('construction_start_date', data.construction_tracking?.start_date || '');
@@ -361,6 +371,70 @@ const toApiDate = (date?: Date | string | null) => {
         }
       };
 
+        const fetchContacts = async () => {
+        try {
+        const data = await getContacts(searchBuyer);
+            const formattedOptions = [
+            { label: "Choose Buyer", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setBuyers(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch contacts");
+        }
+      };
+
+        useEffect(() => {
+         fetchContacts()
+      },[searchBuyer])
+
+     const fetchAgents = async () => {
+        try {
+        const data = await getSalesAgent(searchAgent);
+            const formattedOptions = [
+            { label: "Choose Sales Agent", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setAgents(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchAgents()
+      },[searchAgent])
+
+
+
+       const fetchSupervisor = async () => {
+        try {
+        const data = await getSupervisor(searchSupervisor);
+            const formattedOptions = [
+            { label: "Choose Supervisor", value: null }, 
+            ...data.map((item: any) => ({
+              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+              value: String(item.id),
+            })),
+          ];
+         setSupervisor(formattedOptions)
+   
+        } catch (error) {
+          handleApiError(error, "Failed to fetch agent");
+        }
+      };
+        useEffect(() => {
+         fetchSupervisor()
+      },[searchSupervisor])
+
+
 
       useEffect(() => {
         setLotID(id)
@@ -372,7 +446,44 @@ const toApiDate = (date?: Date | string | null) => {
 
 
 
-  //select APIs
+
+
+const homeDesignId = useWatch({ control: form.control, name: "home_design_id" });
+const appliedForIdRef = useRef<string | null | undefined>(undefined);
+useEffect(() => {
+  if (!homeDesigns || homeDesigns.length === 0) return;
+  const idStr = homeDesignId ? String(homeDesignId) : null;
+  if (appliedForIdRef.current === idStr) return;
+  appliedForIdRef.current = idStr;
+  if (!idStr) {
+    const currBed = form.getValues("bedrooms");
+    const currBath = form.getValues("bathrooms");
+    const currGarage = form.getValues("garage_capacity");
+    if (!currBed && !currBath && !currGarage) {
+      form.setValue("bedrooms", "");
+      form.setValue("bathrooms", "");
+      form.setValue("garage_capacity", "");
+    }
+    return;
+  }
+  const selectedId = Number(idStr);
+  const selectedDesign = homeDesigns.find((d) => d.id === selectedId);
+  if (!selectedDesign) return;
+  const newBedrooms = formatFloatValue(selectedDesign.number_of_bedrooms);
+  const newBathrooms = formatFloatValue(selectedDesign.number_of_bathrooms);
+  const newGarage = formatFloatValue(selectedDesign.garage_capacity);
+  if (form.getValues("bedrooms") !== newBedrooms) {
+    form.setValue("bedrooms", newBedrooms);
+  }
+  if (form.getValues("bathrooms") !== newBathrooms) {
+    form.setValue("bathrooms", newBathrooms);
+  }
+  if (form.getValues("garage_capacity") !== newGarage) {
+    form.setValue("garage_capacity", newGarage);
+  }
+}, [homeDesignId, homeDesigns, form]);
+
+
 
   return (
     <Form {...form}>
@@ -446,7 +557,7 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="phase"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Phase" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' placeholder="Enter Phase" />}
               />
             </FormControl>
           </FormItem>
@@ -500,60 +611,93 @@ const toApiDate = (date?: Date | string | null) => {
           <h2>Sales & Tracking</h2>
         </div>
 
-        {/* Buyer */}
+       
         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Buyer Information</FormLabel>
             <FormControl>
-              <Controller
-                name="buyer_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Buyer" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="buyer_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Buyer" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Buyer..."
+                value={searchBuyer}
+                onChange={(e) => setBuyerSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {buyers.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
-        {/* Sales Agent */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+
+              <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
-              <Controller
-                name="sales_agent_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Sales Agent" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+           <Controller
+      name="sales_agent_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Sales Agent" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Agents..."
+                value={searchAgent}
+                onChange={(e) => setAgentSearch(e.target.value)}
+                className="mb-2 w-full"
               />
+            </div>
+
+            {/* Filtered options */}
+            {agents.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
             </FormControl>
           </FormItem>
         </div>
 
+      
 
         
          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
@@ -562,6 +706,7 @@ const toApiDate = (date?: Date | string | null) => {
             label="Contract Date"
             placeholder="Choose a Date"
             control={form.control}
+            
           />
         </div>
 
@@ -592,7 +737,8 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="address"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter address" />}
+                render={({ field }) => <Input className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                {...field} placeholder="Enter address" />}
               />
             </FormControl>
           </FormItem>
@@ -618,7 +764,7 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="lot_size"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Size" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Lot Size" />}
               />
             </FormControl>
           </FormItem>
@@ -670,7 +816,8 @@ const toApiDate = (date?: Date | string | null) => {
                 name="bedrooms"
                 control={form.control}
   
-                render={({ field }) => <Input {...field} placeholder="Enter Bedroom quantity" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Bedroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -685,7 +832,8 @@ const toApiDate = (date?: Date | string | null) => {
                 name="bathrooms"
                 control={form.control}
 
-                render={({ field }) => <Input {...field} placeholder="Enter Bathroom quantity" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                type="number" placeholder="Enter Bathroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -698,7 +846,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="garage_capacity"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Garage Capacity" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Garage Capacity" />}
               />
             </FormControl>
           </FormItem>
@@ -748,7 +898,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="base_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Base Price" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Base Price" />}
               />
             </FormControl>
           </FormItem>
@@ -762,7 +914,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="lot_premium_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot Premium Price" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Lot Premium Price" />}
               />
             </FormControl>
           </FormItem>
@@ -775,7 +929,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="total_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Total Price" />}
+                render={({ field }) => <Input 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                {...field} type="number" placeholder="Enter Total Price" />}
               />
             </FormControl>
           </FormItem>
@@ -788,7 +944,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="reservation_fee"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Reservation Fee" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Reservation Fee" />}
               />
             </FormControl>
           </FormItem>
@@ -802,7 +960,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="hoa_fees"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter HOA / Community Fees" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" min={0} placeholder="Enter HOA / Community Fees" />}
               />
             </FormControl>
           </FormItem>
@@ -896,32 +1056,6 @@ const toApiDate = (date?: Date | string | null) => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Construction Status</FormLabel>
-            <FormControl>
-              <Controller
-                name="construction_status"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Construction Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                       
-                      {contructionStatuses.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
 
   <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
@@ -931,7 +1065,9 @@ const toApiDate = (date?: Date | string | null) => {
               <Controller
                 name="permit_number"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Permit Number(s)" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Permit Number(s)" />}
               />
             </FormControl>
           </FormItem>
@@ -958,7 +1094,50 @@ const toApiDate = (date?: Date | string | null) => {
         </div>
 
 
-           <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <FormItem>
+            <FormLabel>Supervisor</FormLabel>
+            <FormControl>
+           <Controller
+      name="supervisor_id"
+      control={form.control}
+      render={({ field }) => (
+        <Select
+          {...field}
+          onValueChange={field.onChange}
+          value={field.value || ''}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose Supervisor" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {/* Search input inside dropdown */}
+            <div className="p-2">
+              <Input
+                placeholder="Search Supervisor..."
+                value={searchSupervisor}
+                onChange={(e) => setSupervisorSearch(e.target.value)}
+                className="mb-2 w-full"
+              />
+            </div>
+
+            {/* Filtered options */}
+            {supervisor.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      />
+            </FormControl>
+          </FormItem>
+        </div>
+
+
+         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -982,7 +1161,7 @@ const toApiDate = (date?: Date | string | null) => {
               />
             </FormControl>
           </FormItem>
-        </div>
+        </div>*/}
 
 
 

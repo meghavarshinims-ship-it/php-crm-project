@@ -9,6 +9,6 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
   return (
-    <AddCommunityPage />
+    <AddCommunityPage type ="add"/>
   )
 }
