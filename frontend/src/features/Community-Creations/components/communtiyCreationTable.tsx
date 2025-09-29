@@ -35,50 +35,9 @@ export interface DataTableProps {
   columns: ColumnDef<CommunityModel, any>[]
   data: CommunityModel[]
 }
-export const sampleHomes: CommunityModel[] = [
-    {
-        id: "1",
-        communityName: "Aspen",
-        Code: "Greenwood Estates",
-        region: "Salt Lake",
-        price: "$200,000",
-        status: "Active",
-    },
-    {
-        id: "2",
-        communityName: "Cedar",
-        Code:"Lakeside Villas",
-         region: "Salt Lake",
-        price: "$500,000",
-        status: "Inactive",
-    },
-    {
-        id: "3",
-        communityName: "Birch",
-        Code:"Sunset Ridge",
-         region: "Salt Lake",
-        price: "$400,000",
-        status: "Active",
-    },
-    {
-        id: "4",
-        communityName: "Maple",
-        Code:"Hilltop Heights",
-       region: "Salt Lake",
-        price: "$400,000",
-        status: "Inactive",
-    },
-    {
-        id: "5",
-        communityName: "Oakwood",
-        Code:"Riverbend",
-         region: "Salt Lake",
-        price: "$350,000",
-        status: "Active",   
-    },
-]
-import { Skeleton } from "@/components/ui/skeleton"
-import TableToolbar from './communityCreationTable/TableToolbar'
+
+
+
 
 export function HomesTableSkeleton() {
   return (
