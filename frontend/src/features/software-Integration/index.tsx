@@ -17,7 +17,7 @@ export default function softwareIntegrationPage() {
                         </div>
                     </div>
                 </PageHeader>
-                <Main className="pt-5 flex items-center">
+                <Main className="pt-5 grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                     <SoftwareIntegration />
                     <TwilioConnect />
                     <EmailIntegration />
