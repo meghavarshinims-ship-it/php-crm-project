@@ -157,7 +157,7 @@ class LotController extends Controller
             $pdf->setOption('isHtml5ParserEnabled', true);
 
             // Return PDF as download
-            return $pdf->download("property-{$lot->lot_number}.pdf");
+            return $pdf->download("QMI-{$lot->lot_number}.pdf");
 
         } catch (\Exception $e) {
             Log::error('PDF Generation Error: ' . $e->getMessage());
