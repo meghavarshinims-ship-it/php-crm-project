@@ -4,8 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Drawer } from './Drawer'
 import { Lot } from './LotItem'
 import LotsList from './LotListItems'
+import { createLot } from '@/api/lot'
+import { toast } from 'sonner'
 
-export default function LotsDrawer() {
+interface LotsDrawerProps {
+   setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+}
+export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
   const [open, setOpen] = useState(false)
   const [lots, setLots] = useState<Lot[]>([
     { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
@@ -23,10 +28,39 @@ export default function LotsDrawer() {
       prev.map((lot) => (lot.id === id ? { ...lot, [field]: value } : lot))
     )
 
-  const handleSave = () => {
-    console.log('Saving lots:', lots)
+  const handleSave = async () => {
+     try {
+    const lotsInfo = lots[0]
+    const payload ={
+        lot_number: lotsInfo.number,
+        community_id:1,
+        lot_status_id:1,
+        phase:lotsInfo.phase,
+        base_price:lotsInfo.price,
+        lot_size:lotsInfo.sqft
+      }
+    const {data} = await createLot(payload)
+      setAddOption(data?.id)
     setOpen(false)
+    setLots([
+    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+  ])
+    toast.success("Lot created successfully!", { duration: 3000 });
+
+    } catch (error) {
+       handleApiError(error, "Failed to update lot");
   }
+
+  }
+
+
+    const handleApiError = (error: unknown, message: string) => {
+    if (error instanceof Error) {
+      toast.error(`${message}: ${error.message}`, { duration: 3000 });
+    } else {
+      toast.error(`${message}: Unknown error`, { duration: 3000 });
+    }
+  };
 
   return (
     <>

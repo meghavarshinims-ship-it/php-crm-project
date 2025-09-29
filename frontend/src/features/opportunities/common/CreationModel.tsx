@@ -44,8 +44,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                 <div
                     ref={textRef}
                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                    setBodyText(e.currentTarget.textContent || "")
-                }
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
@@ -250,17 +250,17 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                         </PopoverContent>
                     </Popover>
                 </div>
-                
-                
+
+
             </div>
         </div>
     )
 }
 
-function resetObj() {
+function resetObj(prev: any) {
     return {
         contact_id: 0,
-        to_email: "",
+        to_email: prev?.to_email || "",  // preserve existing email if available
         cc: [],
         bcc: [],
         subject: "",
@@ -370,7 +370,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             await sendMail(formData);
             // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
             toast.success("Email sent successfully", { duration: 3000 });
-            setRequestEmailObj(resetObj());
+            setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -409,14 +409,14 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 <div
                     ref={textRef}
                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                    setBodyText(e.currentTarget.textContent || "")
-                }
+                        setBodyText(e.currentTarget.textContent || "")
+                    }
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
                 >
-               
+
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (

@@ -1,0 +1,32 @@
+// api/qmi.ts
+import axios from 'axios'
+import { QmiFilters, QmiResponse } from '@/types/qmi'
+
+export const getQmiLots = async (
+  filters: QmiFilters = {}
+): Promise<QmiResponse> => {
+  const params = new URLSearchParams()
+
+  if (filters.page) params.append('page', filters.page.toString())
+  if (filters.search) params.append('search', filters.search)
+  if (filters.community) params.append('community', filters.community)
+  if (filters.status) params.append('lot_status', filters.status)
+  if (filters.home_design) params.append('home_design', filters.home_design)
+  if (filters.per_page) params.append('per_page', filters.per_page.toString())
+
+  const queryString = params.toString()
+  const url = `qmi-lots${queryString ? `?${queryString}` : ''}`
+
+  const { data } = await axios.get(url)
+  return data
+}
+
+export const downloadQmiPdf = async (lotId: number): Promise<Blob> => {
+  const { data } = await axios.get(`qmi-lots/${lotId}/pdf`, {
+    responseType: 'blob',
+    headers: {
+      Accept: 'application/pdf',
+    },
+  })
+  return data
+}

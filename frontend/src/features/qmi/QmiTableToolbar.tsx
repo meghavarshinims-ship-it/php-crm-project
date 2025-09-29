@@ -1,4 +1,6 @@
+// QmiTableToolbar.tsx
 import React, { useState, useEffect } from 'react'
+import { getCommunities, getLotStatus, getHomeDesigns } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -15,112 +17,261 @@ type Props = {
     homeDesign: string
     status: string
   }) => void
+  onFilterChange?: (filters: {
+    community: string
+    homeDesign: string
+    status: string
+  }) => void
+  currentFilters?: {
+    community: string
+    homeDesign: string
+    status: string
+  }
 }
 
-// Dropdowns metadata (labels, keys, API endpoints)
-const dropdowns = [
-  {
-    placeholder: 'Choose community',
-    label: 'Community Name',
-    key: 'community',
-    api: '/api/communities', // replace with real API
-  },
-  {
-    placeholder: 'Choose lot no',
-    label: 'Home Design',
-    key: 'homeDesign',
-    api: '/api/home-designs', // replace with real API
-  },
-  {
-    placeholder: 'Choose subdivision',
-    label: 'Status',
-    key: 'status',
-    api: '/api/statuses', // replace with real API
-  },
-]
+interface DropdownOption {
+  label: string
+  value: string
+}
 
-const QmiTableToolbar = React.memo(({ onApplyFilter }: Props) => {
-  const [filters, setFilters] = useState({
-    community: '',
-    homeDesign: '',
-    status: '',
-  })
+// Cache for dropdown data
+let dropdownCache: Record<string, DropdownOption[]> | null = null
+let loadingPromise: Promise<void> | null = null
 
-  const [options, setOptions] = useState<Record<string, string[]>>({})
-
-  // Fetch data for all dropdowns
-  useEffect(() => {
-    dropdowns.forEach(async (dropdown) => {
-      try {
-        // Mock API response (replace with fetch/axios)
-        const response = await new Promise<string[]>((resolve) =>
-          setTimeout(() => {
-            if (dropdown.key === 'community')
-              resolve(['Community A', 'Community B'])
-            if (dropdown.key === 'homeDesign') resolve(['Lot 101', 'Lot 102'])
-            if (dropdown.key === 'status')
-              resolve(['Available', 'Sold', 'Pending'])
-          }, 500)
-        )
-
-        setOptions((prev) => ({ ...prev, [dropdown.key]: response }))
-      } catch (error) {
-        console.error(`Error fetching ${dropdown.key}`, error)
-      }
+const QmiTableToolbar = React.memo(
+  ({ onApplyFilter, onFilterChange, currentFilters }: Props) => {
+    const [filters, setFilters] = useState({
+      community: currentFilters?.community || '',
+      homeDesign: currentFilters?.homeDesign || '',
+      status: currentFilters?.status || '',
     })
-  }, [])
 
-  const handleDropdownChange = (key: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }))
-  }
+    const [options, setOptions] = useState<Record<string, DropdownOption[]>>({
+      community: [],
+      homeDesign: [],
+      status: [],
+    })
 
-  const allSelected = Object.values(filters).every((val) => val !== '')
+    const [loading, setLoading] = useState({
+      community: true,
+      homeDesign: true,
+      status: true,
+    })
 
-  return (
-    <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
-      <div className='flex w-full gap-4 flex-wrap items-end lg:w-auto'>
-        {dropdowns.map((dropdown) => (
-          <div
-            key={dropdown.key}
-            className='flex w-full flex-col gap-1 sm:w-auto'
-          >
-            <label className='text-sm font-medium'>{dropdown.label}</label>
+    useEffect(() => {
+      if (currentFilters) {
+        setFilters({
+          community: currentFilters.community || '',
+          homeDesign: currentFilters.homeDesign || '',
+          status: currentFilters.status || '',
+        })
+      }
+    }, [currentFilters])
+
+    useEffect(() => {
+      const fetchDropdownData = async () => {
+        // Return cached data if available
+        if (dropdownCache) {
+          setOptions(dropdownCache)
+          setLoading({ community: false, homeDesign: false, status: false })
+          return
+        }
+
+        // Return existing promise if already loading
+        if (loadingPromise) {
+          await loadingPromise
+          return
+        }
+
+        try {
+          setLoading({ community: true, homeDesign: true, status: true })
+
+          loadingPromise = Promise.all([
+            getCommunities(),
+            getLotStatus(),
+            getHomeDesigns(),
+          ]).then(([communitiesData, statusData, homeDesignsData]) => {
+            const newOptions = {
+              community: communitiesData.map((item: any) => ({
+                label: item.name,
+                value: item.id.toString(),
+              })),
+              status: statusData.map((item: any) => ({
+                label: item.name,
+                value: item.id.toString(),
+              })),
+              homeDesign: homeDesignsData.map((item: any) => ({
+                label: item.name,
+                value: item.id.toString(),
+              })),
+            }
+
+            dropdownCache = newOptions
+            setOptions(newOptions)
+            setLoading({ community: false, homeDesign: false, status: false })
+          })
+
+          await loadingPromise
+        } catch (error) {
+          console.error('Error fetching dropdown data:', error)
+          setLoading({
+            community: false,
+            homeDesign: false,
+            status: false,
+          })
+        } finally {
+          loadingPromise = null
+        }
+      }
+
+      fetchDropdownData()
+    }, [])
+
+    const handleDropdownChange = (key: string, value: string) => {
+      const newFilters = { ...filters, [key]: value }
+      setFilters(newFilters)
+
+      if (onFilterChange) {
+        onFilterChange(newFilters)
+      }
+    }
+
+    const handleApplyFilter = () => {
+      if (onApplyFilter) {
+        onApplyFilter(filters)
+      }
+    }
+
+    const handleClearFilters = () => {
+      const clearedFilters = {
+        community: '',
+        homeDesign: '',
+        status: '',
+      }
+      setFilters(clearedFilters)
+
+      if (onFilterChange) {
+        onFilterChange(clearedFilters)
+      }
+      if (onApplyFilter) {
+        onApplyFilter(clearedFilters)
+      }
+    }
+
+    return (
+      <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
+        <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto'>
+          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+            <label className='text-sm font-medium'>Community Name</label>
             <Select
               onValueChange={(value) =>
-                handleDropdownChange(dropdown.key, value)
+                handleDropdownChange('community', value)
               }
-              value={filters[dropdown.key as keyof typeof filters]}
+              value={filters.community}
             >
-              <SelectTrigger className='w-full lg:w-[230px]'>
-                <SelectValue placeholder={dropdown.placeholder} />
+              <SelectTrigger className='w-full sm:w-[260px]'>
+                <SelectValue placeholder='Choose community' />
               </SelectTrigger>
               <SelectContent>
-                {(options[dropdown.key] ?? []).map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
+                <SelectItem value='all'>All Communities</SelectItem>
+                {loading.community ? (
+                  <SelectItem value='loading' disabled>
+                    Loading...
                   </SelectItem>
-                ))}
+                ) : (
+                  options.community.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
           </div>
-        ))}
 
-        {/* Apply Filter Button */}
-        <div className='flex w-full flex-col gap-1 sm:w-auto'>
-          <Button
-            className='w-full sm:w-[110px]'
-            disabled={!allSelected}
-            onClick={() => onApplyFilter?.(filters)}
-          >
-            Apply Filter
-          </Button>
+          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+            <label className='text-sm font-medium'>Home Design</label>
+            <Select
+              onValueChange={(value) =>
+                handleDropdownChange('homeDesign', value)
+              }
+              value={filters.homeDesign}
+            >
+              <SelectTrigger className='w-full sm:w-[260px]'>
+                <SelectValue placeholder='Choose home design' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='all'>All Home Designs</SelectItem>
+                {loading.homeDesign ? (
+                  <SelectItem value='loading' disabled>
+                    Loading...
+                  </SelectItem>
+                ) : (
+                  options.homeDesign.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+            <label className='text-sm font-medium'>Status</label>
+            <Select
+              onValueChange={(value) => handleDropdownChange('status', value)}
+              value={filters.status}
+            >
+              <SelectTrigger className='w-full sm:w-[260px]'>
+                <SelectValue placeholder='Choose status' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='all'>All Statuses</SelectItem>
+                {loading.status ? (
+                  <SelectItem value='loading' disabled>
+                    Loading...
+                  </SelectItem>
+                ) : (
+                  options.status.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
+            <div className='flex flex-col gap-1'>
+              <label className='invisible text-sm font-medium'>Apply</label>
+              <Button
+                className='w-full sm:w-[120px]'
+                onClick={handleApplyFilter}
+              >
+                Apply Filter
+              </Button>
+            </div>
+
+            <div className='flex flex-col gap-1'>
+              <label className='invisible text-sm font-medium'>Clear</label>
+              <Button
+                variant='outline'
+                className='w-full sm:w-[120px]'
+                onClick={handleClearFilters}
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </div>
         </div>
         <Button>
           <Mail className='h-5 w-5' />
         </Button>
       </div>
-    </div>
-  )
-})
+    )
+  }
+)
 
 export default QmiTableToolbar

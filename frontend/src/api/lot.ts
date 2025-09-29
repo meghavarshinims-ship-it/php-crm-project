@@ -19,12 +19,48 @@ export const getLotStatus = async () => {
 };
 
 
+export const getLots = async () => {
+  const { data } = await axios.get(`/lots`);
+  return data.data;
+};
+
 export const getLotInfo = async (id:string) => {
   const { data } = await axios.get(`/lots/${id}`);
   return data.data;
+};
+
+export const createLot = async (payload: any) => {
+  const { data } = await axios.post(`/lots`, payload);
+  return data;
 };
 
 export const updateLot = async (id: number | string, payload: any) => {
   const { data } = await axios.put(`/lots/${id}`, payload);
   return data;
 };
+
+export const deleteLot = async (lotId: number) => {
+  const { data } = await axios.delete(`/lots/${lotId}`);
+  return data;
+};
+
+
+
+export const uploadFile= async (lotId: string, payload: any) => {
+  const { data } = await axios.post(`/lots/${lotId}/files/upload`, payload);
+  return data;
+};
+
+
+export const getFiles= async (lotId: string, category: string) => {
+  const { data } = await axios.get(`/lots/${lotId}/files?collection_name=${category}`, );
+  return data;
+};
+
+
+export const deleteFiles = async (lotId: string, payload: any) => {
+  const { data } = await axios.post(`/lots/${lotId}/files`,payload );
+  return data;
+};
+
+
