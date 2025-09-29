@@ -67,4 +67,10 @@ class ProductTypeCategoryController extends Controller
 
         return apiResponse(200, "Product Type Category deleted successfully");
     }
+    public function getPropertytype(Request $request)
+    {
+        $propertytype = ProductTypeCategory::select('id', 'name')->whereNull('deleted_at')->get();
+
+        return apiResponse(200, "Property retrieved successfully", $propertytype);
+    }
 }

@@ -1,23 +1,8 @@
 'use client'
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Search,
-  Calendar,
-  List,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Calendar, List } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -37,8 +22,6 @@ export function CalendarHeader({
   onDateChange,
   viewType,
   onViewTypeChange,
-  searchQuery,
-  onSearchChange,
 }: CalendarHeaderProps) {
   const monthNames = [
     'January',
@@ -94,17 +77,6 @@ export function CalendarHeader({
             List View
           </button>
         </div>
-
-        {/* Search */}
-        {/* <div className='relative w-full sm:w-80'>
-          <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform' />
-          <Input
-            placeholder='Search...'
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className='pl-10'
-          />
-        </div> */}
       </div>
 
       {/* Calendar Controls */}
@@ -158,17 +130,6 @@ export function CalendarHeader({
 
         {/* Right Controls */}
         <div className='flex items-center gap-3'>
-          {/* <Select defaultValue='all'>
-            <SelectTrigger className='w-32'>
-              <SelectValue placeholder='Filter' />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='all'>All</SelectItem>
-              <SelectItem value='meetings'>Meetings</SelectItem>
-              <SelectItem value='events'>Events</SelectItem>
-            </SelectContent>
-          </Select> */}
-
           <Button className='bg-blue-600 hover:bg-blue-700'>
             <Plus className='mr-2 h-4 w-4' />
             Add

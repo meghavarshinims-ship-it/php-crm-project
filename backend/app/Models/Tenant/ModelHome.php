@@ -10,6 +10,12 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use App\Builders\ModelHomeBuilder;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\Tenant\HomeDesign;
+use App\Models\Tenant\Community;
 
 class ModelHome extends Model implements HasMedia, AuditableContract
 {
@@ -61,6 +67,13 @@ class ModelHome extends Model implements HasMedia, AuditableContract
         return $this->belongsToMany(Community::class, 'community_model_home', "mode_home_id", "community_id");
     }
 
+    // Use custom builder
+    public function newEloquentBuilder($query)
+    {
+        return new ModelHomeBuilder($query);
+    }
+
+
     public static function createFromRequest(ModelHomeRequest $request)
     {
         $modelHome = self::create($request->validated());
@@ -99,5 +112,29 @@ class ModelHome extends Model implements HasMedia, AuditableContract
         $this->uploadFiles($request);
         return $this;
         
+    }
+
+    public function city()
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+    
+    public function homeDesign()
+    {
+        return $this->belongsTo(HomeDesign::class, 'design_id');
+    }
+    public function community()
+    {
+        return $this->belongsTo(Community::class, 'community_id');
     }
 }

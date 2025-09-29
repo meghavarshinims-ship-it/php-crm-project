@@ -22,6 +22,7 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 type Deal = {
     id: string
     name: string
+    opp_name:string
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
@@ -81,13 +82,13 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
                         <div className="flex items-center gap-2">
                             <Avatar className="h-6 w-6">
                                 <AvatarImage src={deal.avatar} />
-                                <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.name.charAt(0)}</AvatarFallback>
+                                <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.opp_name.charAt(0)}</AvatarFallback>
                             </Avatar>
-                            <p className="font-medium">{deal.name}</p>
+                            <p className="font-medium">{deal.opp_name}</p>
                         </div>
 
                         <p className="text-xs text-gray-500">
-                            Business Name: <span className="text-black font-semibold">{deal.business}</span>
+                            {deal?.business ? "Business Name: " : "Name: "}<span className="text-black font-semibold">{deal?.business || deal?.name}</span>
                         </p>
 
                         <p className="text-xs text-gray-500">
@@ -195,13 +196,16 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
                     ? "Lost"
                     : "Open"
 
-        const deal: Deal = {
+        const deal: any = {
             id: String(item.id),
-            name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-            business: item.business_name || item.contact?.business_name || "Unknown",
+            opp_name: `${item.opportunity_name || ""}`.trim(),
+            ...(item.business_name?.trim()
+            ? { business: item.business_name?.trim()}
+            : {name:`${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim()}),
             value: `$${item.opportunity_value || "0.00"}`,
             owner: {
-                name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
+                name: `${item.owner?.first_name || ""
+    } ${ item.owner?.last_name || "" }`.trim(),
                 avatar: item.owner?.profile_picture || "",
                 fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
             },
@@ -209,7 +213,6 @@ function mapApiDataToColumns(apiData: any[], stages: { id: number; name: string 
             avatar: "", // use contact profile if available
             contact_id: item.contact_id
         }
-
         // Add deal only if stage exists, else create fallback "Unknown"
         if (!stageMap[stageName]) {
             stageMap[stageName] = {
@@ -264,25 +267,15 @@ export default function KanbanBoard({ type, data }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-                        console.log("SselectedPipeline", selectedPipeline);
-    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
-     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
                 const response = await getOpportunityStages(selectedPipeline);
-                console.log("response:", response);
-                
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
-                    console.log("data:", data);
-
                     setColumns(mappedColumns)
-                    console.log("Selected mappedColumns ID beforeeeeee:", mappedColumns);
-                    const pipelineId = pipelineData[0]?.id
-                    console.log("Selected Pipeline ID refreshhhhhhhhhh:", pipelineId);
-                    setSelectedPipeline(pipelineId)
                 }
             } catch (error) {
                 console.error("Error fetching stages:", error)
@@ -291,7 +284,7 @@ export default function KanbanBoard({ type, data }: any) {
             }
         }
         fetchAllStages()
-    }, [data])
+    }, [data, selectedPipeline])
 
     useMemo(() => {
         const fetchAllStages = async () => {
@@ -300,6 +293,7 @@ export default function KanbanBoard({ type, data }: any) {
                 setAllStages(response)
                 if (data) {
                     const mappedColumns = mapApiDataToColumns(data, response)
+
                     setColumns(mappedColumns)
                 }
             } catch (error) {
@@ -362,11 +356,11 @@ export default function KanbanBoard({ type, data }: any) {
                             }
                             updateOpportunity(Number(dealId), properData)
                                 .then(() => {
-                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
+                                    toast.success(`Successfully Moved to ${ stageName }`, { duration: 3000 });
                                     setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
                                 })
                                 .catch(() => {
-                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
+                                    toast.error(`Failed to move to ${ stageName }`, { duration: 3000 });
                                 });
 
                         }
@@ -380,35 +374,43 @@ export default function KanbanBoard({ type, data }: any) {
         });
     };
 
+
     return (
         <div>
             <TableToolbar selectedRowsData={{}} type={type} />
-            {columns.length === 0 || columns.every(col => col.deals.length === 0) ? (
+            {columns.length === 0 ? (
                 // Show this when no deals found
                 <div className="flex items-center justify-center h-40">
                     <p className="text-gray-500">No Deals Found</p>
                 </div>
             ) : (
-                <>
-                    <div className="flex gap-4 p-6 overflow-x-auto">
-                        {columns
-                            .filter(col => col.pipeline?.id == selectedPipeline) // :small_blue_diamond: filter first
-                            .map(col => (
-                                <Column
-                                    key={col.id}
-                                    column={col}
-                                    onDrop={handleDrop}
-                                    setOpenEditDialog={setOpenEditDialog}
-                                />
-                            ))}
-                    </div>
-                </>
-                // <div className="flex gap-4 p-6 overflow-x-auto">
-                //     {columns.map((col) => (
-                //         <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
-                //     ))}
-                // </div>
+                <div className="flex gap-4 p-6 overflow-x-auto">
+                    {/* {columns.map((col) => (
+                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                    ))} */}
+                    {columns
+                        .filter(
+                            col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
+                        ) // :small_blue_diamond: filter first
+                        .map(col => (
+                            <Column
+                                key={col.id}
+                                column={col}
+                                onDrop={handleDrop}
+                                setOpenEditDialog={setOpenEditDialog}
+                            />
+                        ))}
+
+                </div>
             )}
+
+            {/* {columns.length > 0 && columns.some(col => col.deals?.length > 0) && (
+    <>
+    
+    </>
+)
+} */}
+
             <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     )

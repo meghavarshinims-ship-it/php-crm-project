@@ -34,6 +34,13 @@ class EmployeeService
             });
         }
 
+        // ✅ Filter by role_name
+        if ($roleName = $request->get('role_name')) {
+            $query->whereHas('role', function ($roleQuery) use ($roleName) {
+                $roleQuery->where('name', 'LIKE', "%{$roleName}%");
+            });
+        }
+
         // Filter by is_active
         if (!is_null($request->get('is_active'))) {
             $query->where('is_active', $request->get('is_active'));

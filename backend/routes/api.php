@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
 use App\Http\Controllers\Api\HomeDesignFileController;
 use App\Http\Controllers\Api\HomeDesignStoryController;
+use App\Http\Controllers\Api\HomeDesignStatusController;
 use App\Http\Controllers\Api\HomeRequirementController;
 use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\IndustryTypeController;
@@ -72,7 +73,7 @@ use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
-
+use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -82,6 +83,14 @@ Route::get('/test', function (Request $request) {
 });
 
 Route::prefix('v1')->group(function () {
+    Route::prefix('dropdown')->group(function () {
+        Route::get('/communities', [DropdownController::class, 'communities']);
+        Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+        Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+        Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+        Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+        Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
+    });
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
@@ -91,7 +100,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
-    
+
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
@@ -245,6 +254,11 @@ Route::prefix('v1')->group(function () {
         // Statuses
         //----------------------------------
         Route::apiResource("statuses", StatusController::class);
+        Route::get('/get-property-category', [ProductTypeCategoryController::class, 'getPropertytype']);
+        Route::get('/get-status', [StatusController::class, 'getStatus']);
+        Route::get('/get-home-designs-stories', [HomeDesignStoryController::class, 'getHomeDesignStory']);
+        Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
+
 
         // Model Homes
         //----------------------------------
@@ -294,6 +308,7 @@ Route::prefix('v1')->group(function () {
         // Home Designs
         //----------------------------------
         Route::apiResource("home-designs", HomeDeisgnController::class);
+        Route::post('home-designs/{homeDesign}', [HomeDeisgnController::class, 'update']);
         Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
 
         // Home Designs  file management
@@ -443,7 +458,7 @@ Route::prefix('v1')->group(function () {
 
 
         //Calendar Appointment
-        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);  
+        Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
@@ -538,7 +553,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
-        
+
         Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
         Route::get('/whatsapp-templates/approved', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'getApprovedTemplates']);
         Route::get('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'show']);
@@ -556,7 +571,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/whatsapp/meta-business-status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getMetaBusinessStatus']);
 
-       
+
 
         // Update employee opportunity settings
         //----------------------------------
@@ -581,13 +596,13 @@ Route::prefix('v1')->group(function () {
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
-        
+
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
 
         Route::post('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'update']);
 
         Route::delete('/whatsapp-templates/{template}', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'destroy']);
-   
+
         Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
 
         Route::prefix('integrations/whatsapp')->group(function () {
@@ -630,14 +645,14 @@ Route::prefix('v1')->group(function () {
         // Email Integration Routes
         Route::get('/gmail/auth-url', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
         Route::get('/gmail/status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailStatusForEmployee']);
-
+        Route::post('/gmail/disconnect', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmailForEmployee']);
         //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
-       // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
+        // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
         Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
         Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
         Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
-       // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
-        Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
+        // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
+        // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
         Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints
@@ -671,6 +686,19 @@ Route::prefix('v1')->group(function () {
         // Outlook endpoints
         //----------------------------------
         Route::get('auth-url', [OutlookController::class, 'getAuthUrl']);
+        Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
+
+        Route::prefix('lots/{lot}/files')->group(function () {
+            Route::get('/', [LotFileController::class, 'index']);
+
+            Route::post('/upload', [LotFileController::class, 'store']);
+
+            Route::get('/download/{fileId}', [LotFileController::class, 'download']);
+
+            Route::delete('/{fileId}', [LotFileController::class, 'destroy']);
+
+            Route::delete('/', [LotFileController::class, 'destroyMultiple']);
+        });
     });
 });
 

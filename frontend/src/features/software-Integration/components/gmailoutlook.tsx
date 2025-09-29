@@ -26,6 +26,8 @@ export default function EmailIntegration() {
         const gmailConnected = urlParams.get('gmail');
         const email = urlParams.get('email');
         const error = urlParams.get('error');
+        const gmailEmail = urlParams.get('gmail_email');
+        const workEmail = urlParams.get('work_email');
 
         if (gmailConnected === 'connected' && email) {
             toast.success(`Gmail connected successfully! (${email})`, { duration: 4000 });
@@ -36,11 +38,15 @@ export default function EmailIntegration() {
                 'token_exchange_failed': 'Failed to exchange authorization code. Please try again.',
                 'profile_fetch_failed': 'Failed to fetch Gmail profile. Please try again.',
                 'callback_failed': 'OAuth callback failed. Please try again.',
+                'email_mismatch': gmailEmail && workEmail 
+                    ? `Gmail account (${gmailEmail}) does not match your work email (${workEmail}). Please login with your work email.`
+                    : 'Gmail email does not match your work email. Please use your work email.',
             };
             
-            toast.error(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 4000 });
-            // Clean URL
-            window.history.replaceState({}, document.title, window.location.pathname);
+           setTimeout(() => {
+                toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 2000);
         }
     }, []);
 
@@ -124,45 +130,47 @@ export default function EmailIntegration() {
         }
     };
 
-    const formatExpiryDate = (dateString: string) => {
-        try {
-            const expiryDate = new Date(dateString);
-            const now = new Date();
-            const isExpired = expiryDate <= now;
-            const timeUntilExpiry = expiryDate.getTime() - now.getTime();
-            const hoursUntilExpiry = Math.floor(timeUntilExpiry / (1000 * 60 * 60));
-            const minutesUntilExpiry = Math.floor((timeUntilExpiry % (1000 * 60 * 60)) / (1000 * 60));
+    // const formatExpiryDate = (dateString: string) => {
+    //     try {
+    //         const expiryDate = new Date(dateString);
+    //         const now = new Date();
+    //         const isExpired = expiryDate <= now;
+    //         const timeUntilExpiry = expiryDate.getTime() - now.getTime();
+    //         const hoursUntilExpiry = Math.floor(timeUntilExpiry / (1000 * 60 * 60));
+    //         const minutesUntilExpiry = Math.floor((timeUntilExpiry % (1000 * 60 * 60)) / (1000 * 60));
 
-            if (isExpired) {
-                return 'Expired';
-            } else if (hoursUntilExpiry < 1) {
-                return `Expires in ${minutesUntilExpiry}m`;
-            } else if (hoursUntilExpiry < 24) {
-                return `Expires in ${hoursUntilExpiry}h ${minutesUntilExpiry}m`;
-            } else {
-                return expiryDate.toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                });
-            }
-        } catch {
-            return 'Invalid date';
-        }
-    };
+    //         if (isExpired) {
+    //             return 'Expired';
+    //         } else if (hoursUntilExpiry < 1) {
+    //             return `Expires in ${minutesUntilExpiry}m`;
+    //         } else if (hoursUntilExpiry < 24) {
+    //             return `Expires in ${hoursUntilExpiry}h ${minutesUntilExpiry}m`;
+    //         } else {
+    //             return expiryDate.toLocaleDateString('en-US', {
+    //                 year: 'numeric',
+    //                 month: 'short',
+    //                 day: 'numeric'
+    //             });
+    //         }
+    //     } catch {
+    //         return 'Invalid date';
+    //     }
+    // };
 
-    const getStatusColor = (connected: boolean) => {
-        return connected ? 'text-green-600' : 'text-gray-600';
-    };
+    // const getStatusColor = (connected: boolean, tokenExpired: boolean) => {
+    //     if (!connected) return 'text-gray-600';
+    //     if (tokenExpired) return 'text-yellow-600';
+    //     return 'text-green-600';
+    // };
 
-    const isTokenExpired = (expiresAt?: string | null) => {
-        if (!expiresAt) return false;
-        try {
-            return new Date(expiresAt) <= new Date();
-        } catch {
-            return false;
-        }
-    };
+    // const isTokenExpired = (expiresAt?: string | null) => {
+    //     if (!expiresAt) return false;
+    //     try {
+    //         return new Date(expiresAt) <= new Date();
+    //     } catch {
+    //         return false;
+    //     }
+    // };
 
     const EmailCard = ({
         title,
@@ -170,7 +178,7 @@ export default function EmailIntegration() {
         connected,
         email,
         connectedAt,
-        expiresAt,
+       // expiresAt,
         webhookStatus,
         employeeName,
         onConnect,
@@ -193,119 +201,102 @@ export default function EmailIntegration() {
         disconnecting: boolean;
         description: string;
     }) => {
-        const tokenExpired = isTokenExpired(expiresAt);
-        //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
+            //const tokenExpired = isTokenExpired(expiresAt);
+    //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
 
-        return (
-           <Card className="w-full max-w-sm text-center min-h-[550px] shadow-lg rounded-2xl">
-            <CardContent className="flex flex-col items-center p-6 space-y-6">
-                    {/* Icon with status indicator */}
-                    <div className="relative">
-                        <div className="text-white p-4 rounded-full shadow-md">
-                            {icon}
-                        </div>
-                        {!loading && (
-                            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
-                                connected && !tokenExpired ? 'bg-green-500' : 
-                                connected && tokenExpired ? 'bg-yellow-500' : 
-                                'bg-gray-400'
-                            }`}>
-                            </div>
-                        )}
+    return (
+       <Card className="w-full max-w-sm text-center min-h-[550px] shadow-lg rounded-2xl">
+        <CardContent className="flex flex-col items-center p-6 space-y-6">
+                {/* Icon with status indicator */}
+                <div className="relative">
+                    <div className="text-white p-4 rounded-full shadow-md">
+                        {icon}
                     </div>
-
-                    {/* Title and Status */}
-                    <div>
-                        <h2 className="text-xl font-semibold font-funnel">{title}</h2>
-                        <p className={`text-sm mt-1 font-funnel ${getStatusColor(connected && !tokenExpired)}`}>
-                            {loading ? 'Checking status...' :
-                                connected ? (tokenExpired ? 'Token Expired' : 'Connected') : 'Not Connected'}
-                        </p>
-                        {employeeName && (
-                            <p className="text-xs text-gray-500 font-funnel mt-1">
-                                Employee: {employeeName}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Connection Details */}
-                    {connected && email && (
-                        <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 font-funnel">Email:</span>
-                                <span className="text-sm font-medium font-funnel truncate ml-2">{email}</span>
-                            </div>
-                            {connectedAt && (
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 font-funnel">Connected:</span>
-                                    <span className="text-sm font-medium font-funnel">{formatConnectedDate(connectedAt)}</span>
-                                </div>
-                            )}
-                            {webhookStatus && (
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 font-funnel">Webhook:</span>
-                                    <span className={`text-sm font-medium font-funnel ${
-                                        webhookStatus === 'active' ? 'text-green-600' : 'text-red-600'
-                                    }`}>
-                                        {webhookStatus}
-                                    </span>
-                                </div>
-                            )}
+                    {!loading && (
+                        <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
+                            connected ? 'bg-green-500' : 'bg-gray-400'
+                        }`}>
                         </div>
                     )}
+                </div>
 
-                    {/* Warning Messages */}
-                    {/* showWarning && (
-                        <div className="w-full text-center bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                            {tokenExpired && (
-                                <p className="text-sm text-yellow-700 font-funnel">
-                                    ⚠️ Token expired. Please reconnect.
-                                </p>
-                            )}
-                            {webhookStatus !== 'active' && !tokenExpired && (
-                                <p className="text-sm text-yellow-700 font-funnel">
-                                    ⚠️ Webhook not active. Real-time sync may not work.
-                                </p>
-                            )}
-                        </div>
-                    ) */}
-
-                    {/* Description */}
-                    <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
-                        {connected && !tokenExpired
-                            ? `Your ${title} account is connected and ready to sync emails.`
-                            : description
-                        }
+                {/* Title and Status */}
+                <div>
+                    <h2 className="text-xl font-semibold font-funnel">{title}</h2>
+                    <p className={`text-sm mt-1 font-funnel ${connected ? 'text-green-600' : 'text-gray-600'}`}>
+                        {loading ? 'Checking status...' :
+                            connected ? 'Connected' : 'Not Connected'}
                     </p>
-
-                    {/* Action Button */}
-                    <Button
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${
-                            connected && !tokenExpired
-                                ? 'bg-red-600 hover:bg-red-700 text-white'
-                                : 'bg-blue-600 hover:bg-blue-700 text-white'
-                        }`}
-                        onClick={connected && !tokenExpired ? onDisconnect : onConnect}
-                        disabled={loading || connecting || disconnecting}
-                    >
-                        {loading ? 'Checking...' :
-                            connecting ? 'Connecting...' :
-                                disconnecting ? 'Disconnecting...' :
-                                    connected && !tokenExpired ? 'Disconnect' : 'Connect'}
-                    </Button>
-
-                    {/* Token Expiry Info */}
-                    {connected && expiresAt && !tokenExpired && (
-                        <div className="w-full text-center">
-                            <p className="text-xs text-gray-500 font-funnel">
-                                {formatExpiryDate(expiresAt)}
-                            </p>
-                        </div>
+                    {employeeName && (
+                        <p className="text-xs text-gray-500 font-funnel mt-1">
+                            Employee: {employeeName}
+                        </p>
                     )}
-                </CardContent>
-            </Card>
-        );
-    };
+                </div>
+
+                {/* Connection Details */}
+                {connected && email && (
+                    <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
+                        <div className="flex justify-between items-center">
+                            <span className="text-sm text-gray-600 font-funnel">Email:</span>
+                            <span className="text-sm font-medium font-funnel truncate ml-2">{email}</span>
+                        </div>
+                        {connectedAt && (
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm text-gray-600 font-funnel">Connected:</span>
+                                <span className="text-sm font-medium font-funnel">{formatConnectedDate(connectedAt)}</span>
+                            </div>
+                        )}
+                        {webhookStatus && (
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm text-gray-600 font-funnel">Webhook:</span>
+                                <span className={`text-sm font-medium font-funnel ${
+                                    webhookStatus === 'active' ? 'text-green-600' : 'text-red-600'
+                                }`}>
+                                    {webhookStatus}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* Description */}
+                <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
+                    {connected
+                        ? `Your ${title} account is connected and ready to sync emails.`
+                        : description
+                    }
+                </p>
+
+                {/* Action Button - FIXED: Only check connected status */}
+                <Button
+                    className={`w-full font-medium font-funnel py-2 rounded-xl ${
+                        connected
+                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    }`}
+                    onClick={connected ? onDisconnect : onConnect}
+                    disabled={loading || connecting || disconnecting}
+                >
+                    {loading ? 'Checking...' :
+                        connecting ? 'Connecting...' :
+                            disconnecting ? 'Disconnecting...' :
+                                connected ? 'Disconnect' : 'Connect'}
+                </Button>
+
+                {/* Token Expiry Info - Show for all connected accounts */}
+                {/* {connected && expiresAt && (
+                    <div className="w-full text-center">
+                        <p className="text-xs text-gray-500 font-funnel">
+                            {formatExpiryDate(expiresAt)}
+                        </p>
+                    </div>
+                )} */}
+            </CardContent>
+        </Card>
+    );
+};
+    
 
     return (
         <div className="flex flex-wrap gap-6 items-start justify-start bg-gray-50 p-4">

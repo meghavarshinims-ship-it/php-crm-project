@@ -218,7 +218,7 @@ class EmailIntegrationController extends Controller
                 ]);
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . '/integrations?error=' . urlencode($error));
+                return redirect($frontendUrl . '/software-integration?error=' . urlencode($error));
             }
 
             if (!$state || !$code) {
@@ -319,6 +319,29 @@ class EmailIntegrationController extends Controller
                 return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed'));
             }
 
+            // Validate Gmail email matches employee work email
+            $gmailEmail = strtolower(trim($userProfile['email']));
+            $workEmail = strtolower(trim($employee->work_email));
+
+            if ($gmailEmail !== $workEmail) {
+                Log::warning('Gmail email does not match employee work email', [
+                    'employee_id' => $employeeId,
+                    'employee_name' => $employee->first_name . ' ' . $employee->last_name,
+                    'gmail_email' => $gmailEmail,
+                    'work_email' => $workEmail,
+                    'tenant' => $tenantIdentifier
+                ]);
+                
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . "/$tenantIdentifier/software-integration?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
+            }
+
+            Log::info('Gmail email validation passed', [
+                'employee_id' => $employeeId,
+                'email' => $gmailEmail,
+                'tenant' => $tenantIdentifier
+            ]);
+
             // Setup Gmail webhook for this employee's account
             $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId);
 
@@ -352,7 +375,7 @@ class EmailIntegrationController extends Controller
 
             // Redirect to frontend with success
             $frontendUrl = config('app.frontend_url');
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
+            return redirect($frontendUrl . "/$tenantIdentifier/software-integration?gmail=connected&email=" . urlencode($userProfile['email']));
 
         } catch (\Exception $e) {
             Log::error('Gmail OAuth callback failed', [
@@ -365,7 +388,7 @@ class EmailIntegrationController extends Controller
             $frontendUrl = config('app.frontend_url');
             $tenantIdentifier = $stateData['tenant'] ?? 'unknown';
             
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
+            return redirect($frontendUrl . "/$tenantIdentifier/software-integration?error=" . urlencode('callback_failed'));
         }
     }
     /**
@@ -1587,6 +1610,59 @@ class EmailIntegrationController extends Controller
             ]);
         } catch (\Exception $e) {
             return apiResponse(500, 'Failed to get integration status', [
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+    /**
+     * Disconnect Gmail for specific employee
+     */
+    public function disconnectGmailForEmployee(Request $request)
+    {
+        try {
+            $employeeId = $request->get('employee_id') ?? auth()->id();
+            
+            if (!$employeeId) {
+                return apiResponse(400, 'Employee ID is required');
+            }
+
+            $employee = \App\Models\Tenant\Employee::find($employeeId);
+            if (!$employee) {
+                return apiResponse(404, 'Employee not found');
+            }
+
+            // Clear Gmail integration data for this employee
+            $keys = [
+                'access_token', 'refresh_token', 'expires_in', 'expires_at', 
+                'email', 'name', 'picture', 'user_id', 'connected_at', 'status',
+                'webhook_status', 'webhook_topic', 'webhook_subscription', 'history_id',
+                'webhook_status'
+            ];
+
+            foreach ($keys as $key) {
+                Integration::where('provider', Integration::PROVIDER_GMAIL)
+                    ->where('key', $key)
+                    ->where('master_id', $employeeId)
+                    ->delete();
+            }
+
+            Log::info('Gmail disconnected for employee', [
+                'employee_id' => $employeeId,
+                'employee_name' => $employee->first_name . ' ' . $employee->last_name
+            ]);
+
+            return apiResponse(200, 'Gmail disconnected successfully', [
+                'employee_id' => $employeeId,
+                'employee_name' => $employee->first_name . ' ' . $employee->last_name
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to disconnect Gmail for employee', [
+                'employee_id' => $request->get('employee_id'),
+                'error' => $e->getMessage()
+            ]);
+
+            return apiResponse(500, 'Failed to disconnect Gmail', [
                 'error' => $e->getMessage()
             ]);
         }

@@ -17,13 +17,15 @@ class HomeDeisgnController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $homeDesigns = HomeDesign::applyFilters($request->all())
+        $homeDesigns = HomeDesign::with(['status', 'homeDesignStory', 'communities'])
+            ->applyFilters($request->all())
             ->paginateData($limit);
 
         $homeDesigns = HomeDesignResource::collection($homeDesigns);
 
         return apiResponse(200, "Home designs retrieved successfully", $homeDesigns);
     }
+
 
     /**
      * Store a newly created resource in storage.
@@ -36,14 +38,18 @@ class HomeDeisgnController extends Controller
         return apiResponse(200, "Home design saved successfully", $homeDesign);
     }
 
+
     /**
      * Display the specified resource.
      */
-    public function show(HomeDesign $homeDesign)
+    public function show($id)
     {
-        $homeDesign = new HomeDesignResource($homeDesign);
-        return apiResponse(200, "Home design retrieved successfully", $homeDesign);
+        // Load home design with all necessary relations
+        $homeDesign = HomeDesign::with(['status', 'homeDesignStory', 'communities'])->findOrFail($id);
+
+        return apiResponse(200, "Home design retrieved successfully", new HomeDesignResource($homeDesign));
     }
+
 
     /**
      * Update the specified resource in storage.
@@ -66,7 +72,7 @@ class HomeDeisgnController extends Controller
     }
     public function getHomeDesigns(Request $request)
     {
-        $homeDesigns = HomeDesign::select('id', 'name')->get();
+        $homeDesigns = HomeDesign::select('id', 'name', 'number_of_bedrooms', 'number_of_bathrooms', 'garage_capacity', 'home_design_story_id', 'square_footage')->get();
 
         return apiResponse(200, "Home Designs retrieved successfully", $homeDesigns);
     }

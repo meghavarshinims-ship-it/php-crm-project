@@ -110,11 +110,21 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $user = Employee::where('work_email', $user->email)->first();
         } elseif (!empty($user->work_email)) {
             $user = Employee::where('work_email', $user->work_email)->first();
+        }else{
+            $user = Employee::first();
         }
 
         $agentEmail   = $user?->work_email;
         $adminEmail   = config('mail.from.address');
         $replyToEmail = $agentEmail ?: $adminEmail;
+       // $replyToEmail='nirmalgoswami247@gmail.com';
+        
+        Mail::to($emailLog->to_email)
+            ->cc($emailLog->cc ?? [])
+            ->bcc($emailLog->bcc ?? [])
+            ->send(new EmailMailable(
+                $emailLog, $replyToEmail
+            ));
 
         // 1️⃣ Try Outlook Integration
         $integration = Integration::on('tenant')
