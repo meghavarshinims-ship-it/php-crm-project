@@ -180,7 +180,7 @@ const TableToolbar = React.memo(
                 null
               }
               onChange={(opt) => setSelectedCommunity(opt?.value || '')}
-              clearTrigger={true}
+              clearTrigger={resetKey > 0}
             /> */}
 
             <SingleSelectDropdown
@@ -190,7 +190,7 @@ const TableToolbar = React.memo(
               options={stories}
               value={stories.find((opt) => opt.value === selectedStory) || null}
               onChange={(opt) => setSelectedStory(opt?.value || '')}
-              clearTrigger={true}
+              clearTrigger={resetKey > 0}
             />
 
             <SingleSelectDropdown
@@ -202,7 +202,7 @@ const TableToolbar = React.memo(
                 statuses.find((opt) => opt.value === selectedStatus) || null
               }
               onChange={(opt) => setSelectedStatus(opt?.value || '')}
-              clearTrigger={true}
+              clearTrigger={resetKey > 0}
             />
 
             {hasActiveFilters && (

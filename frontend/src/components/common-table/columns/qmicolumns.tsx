@@ -1,14 +1,21 @@
-import { useNavigate, useParams } from '@tanstack/react-router'
+// qmicolumns.tsx
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { pdf } from '@react-pdf/renderer'
+//import { pdf } from '@react-pdf/renderer'
 import { Eye } from 'lucide-react'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
+import { downloadQmiPdf } from '@/api/QMI'
+import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
-import PdfDocument from '@/features/qmi/components/PdfDocument'
+import { MailDialog } from '@/features/qmi/components/MailDialog'
 
 export interface Employee {
   id: number
+}
+
+//import PdfDocument from '@/features/qmi/components/PdfDocument'
+
+// Define the same extended interface that matches your component
+export interface QmiLot extends BaseQmiLot {
   employeeId: string
   first_name: string
   job_title: string
@@ -115,12 +122,34 @@ export const getQmiColumns = ({
   {
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
-    cell: ({ row }: any) => {
-      const emp = row.original
-      const { identifier } = useParams({ strict: false })
-      const navigate = useNavigate()
-
+    cell: ({ row }: { row: { original: QmiLot } }) => {
+      const qmi = row.original
       const openPdf = async () => {
+        try {
+          console.log('Downloading PDF for lot:', qmi.id)
+          // Download PDF from backend
+          const pdfBlob = await downloadQmiPdf(qmi.id)
+          // Create blob URL and open in new tab
+          const blobUrl = URL.createObjectURL(pdfBlob)
+          // Create a temporary anchor element to trigger download
+          const link = document.createElement('a')
+          link.href = blobUrl
+          link.download = `property-${qmi.lot_number || qmi.id}.pdf`
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+          // Also open in new tab for viewing
+          window.open(blobUrl, '_blank')
+          // Clean up blob URL after some time
+          setTimeout(() => {
+            URL.revokeObjectURL(blobUrl)
+          }, 1000)
+        } catch (error) {
+          console.error('Error downloading PDF:', error)
+          alert('Failed to generate PDF. Please try again.')
+        }
+      }
+      /*  const openPdf = async () => {
         const blob = await pdf(
           <PdfDocument
             data={{
@@ -170,22 +199,21 @@ export const getQmiColumns = ({
         const url = URL.createObjectURL(blob)
         // Open in new tab
         window.open(url, '_blank')
-      }
-
-      const onEdit = () => {
-        navigate({ to: `/${identifier}/employees/edit/${emp.id}` })
-      }
-
+      } */
+      /*  const onEdit = () => {
+        console.log('Edit QMI lot:', qmi.id)
+      } */
       return (
         <div className='flex items-center gap-3'>
-          {/* View */}
-          <button onClick={openPdf} className='text-black-600' title='View'>
+          <button
+            onClick={openPdf}
+            className='text-black-600 transition-colors hover:text-blue-700'
+            title='View PDF'
+          >
             <Eye className='h-5 w-5' />
           </button>
-
-          {/* Edit */}
-          <button onClick={onEdit} className='' title='Edit'>
-            <img src={EditIcon} alt='edit' className='h-5 w-5' />
+          <button title='Send Email'>
+            <MailDialog />
           </button>
         </div>
       )

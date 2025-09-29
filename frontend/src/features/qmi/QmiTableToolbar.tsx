@@ -1,5 +1,6 @@
 // QmiTableToolbar.tsx
 import React, { useState, useEffect } from 'react'
+import { Mail } from 'lucide-react'
 import { getCommunities, getLotStatus, getHomeDesigns } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Mail } from 'lucide-react'
 
 type Props = {
   onApplyFilter?: (filters: {

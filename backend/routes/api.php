@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeDesignExportController;
 use App\Http\Controllers\Api\HomeDesignFileController;
 use App\Http\Controllers\Api\HomeDesignStoryController;
 use App\Http\Controllers\Api\HomeDesignStatusController;
@@ -309,6 +310,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("home-designs", HomeDeisgnController::class);
         Route::post('home-designs/{homeDesign}', [HomeDeisgnController::class, 'update']);
         Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
+        Route::get('home-design/export-data', HomeDesignExportController::class);
 
         // Home Designs  file management
         //----------------------------------
