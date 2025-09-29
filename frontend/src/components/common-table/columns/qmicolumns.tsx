@@ -2,10 +2,15 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
 //import { pdf } from '@react-pdf/renderer'
-import { Eye, Mail } from 'lucide-react'
+import { Eye } from 'lucide-react'
 import { downloadQmiPdf } from '@/api/QMI'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
+import { MailDialog } from '@/features/qmi/components/MailDialog'
+
+export interface Employee {
+  id: number
+}
 
 //import PdfDocument from '@/features/qmi/components/PdfDocument'
 
@@ -195,9 +200,9 @@ export const getQmiColumns = ({
         // Open in new tab
         window.open(url, '_blank')
       } */
-      const onEdit = () => {
+      /*  const onEdit = () => {
         console.log('Edit QMI lot:', qmi.id)
-      }
+      } */
       return (
         <div className='flex items-center gap-3'>
           <button
@@ -207,12 +212,8 @@ export const getQmiColumns = ({
           >
             <Eye className='h-5 w-5' />
           </button>
-          <button
-            onClick={onEdit}
-            className='cursor-not-allowed opacity-50'
-            title='Edit (Not Available)'
-          >
-            <Mail className='h-5 w-5' />
+          <button title='Send Email'>
+            <MailDialog />
           </button>
         </div>
       )

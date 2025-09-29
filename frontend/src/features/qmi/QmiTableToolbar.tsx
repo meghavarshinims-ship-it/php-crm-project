@@ -1,5 +1,6 @@
 // QmiTableToolbar.tsx
 import React, { useState, useEffect } from 'react'
+import { Mail } from 'lucide-react'
 import { getCommunities, getLotStatus, getHomeDesigns } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import {
@@ -265,6 +266,9 @@ const QmiTableToolbar = React.memo(
             </div>
           </div>
         </div>
+        <Button>
+          <Mail className='h-5 w-5' />
+        </Button>
       </div>
     )
   }

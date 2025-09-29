@@ -216,11 +216,14 @@ export function HomeDesignsTable({
           </div>
 
           {homeDesigns.length === 0 && !isLoading ? (
-            <div className='flex flex-col items-center justify-center py-12'>
-              <p className='mt-2 text-sm text-gray-500'>
-                No home designs found.
-              </p>
-            </div>
+            // <div className='flex flex-col items-center justify-center py-12'>
+            //   <p className='mt-2 text-sm text-gray-500'>
+            //     No home designs found.
+            //   </p>
+            // </div>
+            <Card>
+                <p className="text-center text-gray-500 py-6">No data found</p>
+            </Card>
           ) : (
             <CommonTable<HomeDesign> columns={columns} data={homeDesigns} />
           )}
