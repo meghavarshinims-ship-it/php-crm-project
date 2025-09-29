@@ -510,15 +510,27 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     }
 
 
-    const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
+    // const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
+    //     try {
+    //         const res = await fn();
+    //         setter(res);
+    //         // console.log(fn.name, res);
+    //     } catch (error) {
+    //         console.error(`Failed to fetch ${fn.name}:`, error);
+    //     }
+    // };
+    const safeFetch = async <T,>(
+        fn: () => Promise<T>,
+        setter: React.Dispatch<React.SetStateAction<T>>
+    ): Promise<void> => {
         try {
             const res = await fn();
             setter(res);
-            // console.log(fn.name, res);
         } catch (error) {
             console.error(`Failed to fetch ${fn.name}:`, error);
         }
     };
+
 
     const fetchStagesForPipeline = async (pipelineId: number) => {
         setIsStagesLoading(true);
@@ -533,18 +545,33 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         }
     };
 
-    useEffect(() => {
-        Promise.all([
-            safeFetch(getPipelines, setPipelines),
-            safeFetch(getStatuses, setStatuses),
-            safeFetch(getTags, setTags),
-            safeFetch(getIndustryTypes, setIndustryTypes),
-            safeFetch(getEmployees, setEmployees),
-            safeFetch(getContact, setContact),
-        ]);
+    // useEffect(() => {
+    //     Promise.all([
+    //         safeFetch(getPipelines, setPipelines),
+    //         safeFetch(getStatuses, setStatuses),
+    //         safeFetch(getTags, setTags),
+    //         safeFetch(getIndustryTypes, setIndustryTypes),
+    //         safeFetch(getEmployees, setEmployees),
+    //         safeFetch(getContact, setContact),
+    //     ]);
 
-        // fetchStagesForPipeline(selectedPipeline);
+    // }, []);
+
+    useEffect(() => {
+        const loadData = async () => {
+            await Promise.allSettled([
+                safeFetch(getPipelines, setPipelines),
+                safeFetch(getStatuses, setStatuses),
+                safeFetch(getTags, setTags),
+                safeFetch(getIndustryTypes, setIndustryTypes),
+                safeFetch(getEmployees, setEmployees),
+                safeFetch(getContact, setContact),
+            ]);
+        };
+
+        loadData();
     }, []);
+
 
     // const memoArr = useMemo(() => [1, 2, 3], []);
 

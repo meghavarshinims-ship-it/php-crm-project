@@ -7,7 +7,7 @@ import {
   // DocumentIcon,
   // EmailManagementIcon,
   // EmployeeListIcon,
-  ManageEmployeeIcon,
+  // ManageEmployeeIcon,
   //ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
@@ -22,14 +22,24 @@ import {
   SitesIcon,
   CommunityIcon,
   HomeSvgIcon,
-  UserSettingIcon,
+  // UserSettingIcon,
+  UserRoleIcon,
   ManageHomeDesignIcon,
+  SurveyLinkIcon,
+  EmployeeSideBarIcon,
+  HomeBuilderIcon,
+  BusinessProfileIcon,
+  SoftwareIcon,
+  WhatsAppBusinessIcon
+  // AddEmployeeIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
+import { useSurveyURL } from '@/hooks/useSurveyURL'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user } = useAuth()
+  const surveyURL = useSurveyURL()
   return {
     user: {
       name: 'satnaing',
@@ -80,13 +90,17 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Employee',
             url: `/${identifier}/employees`,
-            icon: UserSettingIcon,
+            icon: EmployeeSideBarIcon,
           },
-        
           {
             title: 'Sites',
             url: `/${identifier}/Sites`,
             icon: SitesIcon,
+          },
+          {
+            title: 'Survey',
+            url: surveyURL || `/${identifier}/coming-soon?page=survey`,
+            icon: SurveyLinkIcon,
           },
           // {
           //   title: "Employee",
@@ -123,7 +137,7 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'User Role',
             url: `/${identifier}/User-Role`,
-            icon: UserSettingIcon,
+            icon: UserRoleIcon,
           },
           // {
           //   title: "Reports",
@@ -147,7 +161,7 @@ export function getSidebarData(identifier: any): SidebarData {
           // },
            {
             title: 'Home Builders',
-            icon: HomeSvgIcon,
+            icon: HomeBuilderIcon,
             items: [
             
                 {
@@ -158,7 +172,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 {
                   title: 'Home Designs',
                   url: `/${identifier}/home-designs`,
-                  icon: ManageEmployeeIcon,
+                  icon: ManageHomeDesignIcon,
                 },
                  {
                   title: 'Model Homes',
@@ -182,19 +196,19 @@ export function getSidebarData(identifier: any): SidebarData {
                     {
                       title: 'Business Profile',
                       url: `/${identifier}/business-profile`,
-                      icon: UserSettingIcon,
+                      icon: BusinessProfileIcon,
                     },
                   ]
                 : []),
               {
                 title: 'Software Integration',
                 url: `/${identifier}/software-integration`,
-                icon: UserSettingIcon,
+                icon: SoftwareIcon,
               },
               {
                 title: 'WhatsApp Business',
                 url: `/${identifier}/whatsapp-business`,
-                icon: UserSettingIcon,
+                icon: WhatsAppBusinessIcon,
               },
               {
                 title: 'Calendar Master',

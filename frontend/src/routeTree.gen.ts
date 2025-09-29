@@ -40,6 +40,7 @@ import { Route as IdentifierAuthenticatedWhatsAppBusinessIndexImport } from './r
 import { Route as IdentifierAuthenticatedViewTemplateIndexImport } from './routes/$identifier/_authenticated/view-template/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
+import { Route as IdentifierAuthenticatedSurveyIndexImport } from './routes/$identifier/_authenticated/survey/index'
 import { Route as IdentifierAuthenticatedSoftwareIntegrationIndexImport } from './routes/$identifier/_authenticated/software-Integration/index'
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
@@ -272,6 +273,13 @@ const IdentifierAuthenticatedTasksIndexRoute =
   IdentifierAuthenticatedTasksIndexImport.update({
     id: '/tasks/',
     path: '/tasks/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedSurveyIndexRoute =
+  IdentifierAuthenticatedSurveyIndexImport.update({
+    id: '/survey/',
+    path: '/survey/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -1061,6 +1069,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/survey/': {
+      id: '/$identifier/_authenticated/survey/'
+      path: '/survey'
+      fullPath: '/$identifier/survey'
+      preLoaderRoute: typeof IdentifierAuthenticatedSurveyIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/tasks/': {
       id: '/$identifier/_authenticated/tasks/'
       path: '/tasks'
@@ -1290,6 +1305,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSoftwareIntegrationIndexRoute: typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
@@ -1370,6 +1386,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedSitesIndexRoute,
     IdentifierAuthenticatedSoftwareIntegrationIndexRoute:
       IdentifierAuthenticatedSoftwareIntegrationIndexRoute,
+    IdentifierAuthenticatedSurveyIndexRoute:
+      IdentifierAuthenticatedSurveyIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
@@ -1563,6 +1581,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
@@ -1643,6 +1662,7 @@ export interface FileRoutesByTo {
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/software-Integration': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
@@ -1729,6 +1749,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/software-Integration/': typeof IdentifierAuthenticatedSoftwareIntegrationIndexRoute
+  '/$identifier/_authenticated/survey/': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
@@ -1814,6 +1835,7 @@ export interface FileRouteTypes {
     | '/$identifier/settings/'
     | '/$identifier/sites'
     | '/$identifier/software-Integration'
+    | '/$identifier/survey'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/view-template'
@@ -1893,6 +1915,7 @@ export interface FileRouteTypes {
     | '/$identifier/settings'
     | '/$identifier/sites'
     | '/$identifier/software-Integration'
+    | '/$identifier/survey'
     | '/$identifier/tasks'
     | '/$identifier/users'
     | '/$identifier/view-template'
@@ -1977,6 +2000,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/software-Integration/'
+    | '/$identifier/_authenticated/survey/'
     | '/$identifier/_authenticated/tasks/'
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/view-template/'
@@ -2099,6 +2123,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/qmi/",
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/software-Integration/",
+        "/$identifier/_authenticated/survey/",
         "/$identifier/_authenticated/tasks/",
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/view-template/",
@@ -2354,6 +2379,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/software-Integration/": {
       "filePath": "$identifier/_authenticated/software-Integration/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/survey/": {
+      "filePath": "$identifier/_authenticated/survey/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/tasks/": {

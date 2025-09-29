@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Check, ListFilter, X } from "lucide-react"
 import {
@@ -158,12 +158,6 @@ export function FiltersPanel({ type, data }: any) {
         fetchFilters()
     }, [])
 
-    useMemo(() => {
-        if (Object.keys(selectedFilters).length < 1) {
-            handleFilterChange(selectedFilters, setOpportunitiesData)
-        }
-    }, [selectedFilters])
-
     // mapping filters → data fields
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         Owner: (d) => d.owner,
@@ -244,7 +238,10 @@ export function FiltersPanel({ type, data }: any) {
                 <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
                     <Button
                         variant="outline"
-                        onClick={() => setSelectedFilters({})}
+                        onClick={() => {
+                            handleFilterChange({}, setOpportunitiesData)
+                            setSelectedFilters({})
+                        }}
                         className="w-[155px] h-[48px]"
                     >
                         Reset

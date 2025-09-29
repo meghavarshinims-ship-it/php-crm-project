@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
 import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
 import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
-import { Mail, PhoneIcon } from "lucide-react"
+import { CirclePlus, Mail, PhoneIcon } from "lucide-react"
 import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
@@ -131,7 +131,7 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
     )
 }
 
-function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop: any; setOpenEditDialog: any }) {
+function Column({ column, onDrop, setOpenEditDialog, onAddOpportunity }: { column: Column; onDrop: any; setOpenEditDialog: any, onAddOpportunity: any }) {
     return (
         <Card
             className="min-w-[340px] p-3 bg-white shadow-sm rounded-2xl min-h-72 h-fit overflow-y-auto max-h-[75vh] border-none pt-0"
@@ -148,7 +148,8 @@ function Column({ column, onDrop, setOpenEditDialog }: { column: Column; onDrop:
                             {column.title} <span className="text-gray-400">({column.deals.length})</span>
                         </h3>
                         {/* <img src={addColumnCardIcon} className="h-5 w-5 cursor-pointer hover:scale-110" onClick={} /> */}
-                        <AddOpportunityDialog type="column" pipeline={column.pipeline} stageId={column.id} />
+                        <CirclePlus className="h-5 w-5 cursor-pointer hover:scale-110" onClick={() => onAddOpportunity(column.pipeline, column.id)} />
+                        {/* <AddOpportunityDialog type="column" pipeline={column.pipeline} stageId={column.id} /> */}
                     </div>
                 </div>
             </div>
@@ -278,7 +279,7 @@ export default function KanbanBoard({ type, data }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-
+    const [openDialog, setOpenDialog] = useState<any>(null)
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
@@ -406,8 +407,22 @@ export default function KanbanBoard({ type, data }: any) {
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">
                     {columns.map((col) => (
-                        <Column key={col.id} column={col} onDrop={handleDrop} setOpenEditDialog={setOpenEditDialog} />
+                        <Column
+                            key={col.id}
+                            column={col}
+                            onDrop={handleDrop}
+                            setOpenEditDialog={setOpenEditDialog}
+                            onAddOpportunity={() => setOpenDialog({ pipeline: col.pipeline, stageId: col.id })}
+                        />
                     ))}
+                    {openDialog && (
+                        <AddOpportunityDialog
+                            type="column"
+                            pipeline={openDialog.pipeline}
+                            stageId={openDialog.stageId}
+                            onClose={() => setOpenDialog(null)}
+                        />
+                    )}
                     {/* {columns
                         // .filter(
                         //     col => col.deals?.length > 0 && col.pipeline?.id == selectedPipeline
