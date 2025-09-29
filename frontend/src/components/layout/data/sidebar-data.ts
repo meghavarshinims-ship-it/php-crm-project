@@ -84,7 +84,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: 'Community',
-            url: `/${identifier}/community`,
+            url: `/${identifier}/Community-Creations`,
             icon: CommunityIcon,
           },
           {
