@@ -22,8 +22,18 @@ class ContactBuilder extends Builder
         return $this->where(function ($query) use ($search) {
             $query->where('first_name', 'LIKE', '%' . $search . '%')
                 ->orWhere('last_name', 'LIKE', '%' . $search . '%')
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
                 ->orWhere('email', 'LIKE', '%' . $search . '%');
         });
+    }
+
+    public function whereSearchName($search)
+    {
+        return $this->where(function ($query) use ($search) {
+            $query->where('first_name', 'LIKE', '%' . $search . '%')
+                ->orWhere('last_name', 'LIKE', '%' . $search . '%')
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+        })->limit(10);
     }
 
     public function whereOrder($orderByField, $orderBy)
@@ -90,6 +100,11 @@ class ContactBuilder extends Builder
         if ($filters->has('search')) {
             $this->whereSearch($filters->get('search'));
         }
+
+        if ($filters->has('name')) {
+            $this->whereSearchName($filters->get('name'));
+        }
+        
 
         if ($filters->get('order_by_field')) {
             $orderBy = $filters->get('order_by') ?? 'desc';

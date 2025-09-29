@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PlusCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Drawer } from './Drawer'
+import { Drawer } from '@/features/lot/components/Drawer'
 import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
@@ -29,18 +29,42 @@ export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
     )
 
   const handleSave = async () => {
-     try {
-    const lotsInfo = lots[0]
-    const payload ={
-        lot_number: lotsInfo.number,
-        community_id:1,
-        lot_status_id:1,
-        phase:lotsInfo.phase,
-        base_price:lotsInfo.price,
-        lot_size:lotsInfo.sqft
+
+ 
+const missingLots: string[] = [];
+
+      lots.forEach((lot, index) => {
+        if (!lot.number || lot.number.trim().length === 0) {
+          missingLots.push(`#${index + 1}`);
+        }
+      });
+
+      if (missingLots.length > 0) {
+        const message =
+          missingLots.length === 1
+            ? `Enter lot number for lot ${missingLots[0]}`
+            : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+
+        toast.error(message, { duration: 3000 });
+        return;
       }
+
+
+
+        try {
+    const payload = {
+      lots: lots.map(lotInfo => ({
+        lot_number: lotInfo.number,
+        community_id: 1,
+        lot_status_id: 1,
+        phase: lotInfo.phase,
+        base_price: lotInfo.price === '' ? 0 : lotInfo.price ,
+        lot_size: lotInfo.sqft ==='' ? 0 : lotInfo.sqft,
+        
+      }))
+    };
     const {data} = await createLot(payload)
-      setAddOption(data?.id)
+      setAddOption(data[0]?.id)
     setOpen(false)
     setLots([
     { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
@@ -54,8 +78,14 @@ export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
   }
 
 
-    const handleApiError = (error: unknown, message: string) => {
-    if (error instanceof Error) {
+    const handleApiError = (error: any, message: string) => {
+      
+      if (error.response?.data?.message) {
+        const cleanedMessage = error.response.data.message.replace(/\(and \d+ more error[s]?\)/, '').trim();
+        if (cleanedMessage) {
+          toast.error(cleanedMessage, { duration: 3000 });
+        }
+      } else if (error instanceof Error) {
       toast.error(`${message}: ${error.message}`, { duration: 3000 });
     } else {
       toast.error(`${message}: Unknown error`, { duration: 3000 });

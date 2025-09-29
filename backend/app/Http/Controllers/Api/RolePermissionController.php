@@ -22,7 +22,8 @@ class RolePermissionController extends Controller
 
             $rolesQuery = Role::on('tenant')
                 ->with('permissions')
-                ->where('slug', '!=', 'super_admin'); // Exclude super_admin
+                ->where('slug', '!=', 'super_admin')
+                ->orderBy('name', 'asc');
 
             // Apply search if provided
             if ($search) {
@@ -138,7 +139,9 @@ class RolePermissionController extends Controller
     public function listPermissions()
     {
         try {
-            $allPermissions = Permission::on('tenant')->get();
+            $allPermissions = Permission::on('tenant')
+                ->orderBy('display_name', 'asc')
+                ->get();
             return apiResponse(200, 'Permissions retrieved successfully', $allPermissions);
         } catch (\Exception $e) {
             return apiResponse(500, 'Something went wrong', [
