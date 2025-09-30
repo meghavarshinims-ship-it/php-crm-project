@@ -50,8 +50,6 @@ class OutlookController extends Controller
 
         $tenantIdentifier = $state['tenant_id'] ?? null;
         $employeeId       = $state['employee_id'] ?? null;
-        
-        logger("Hi", [$tenantIdentifier, $employeeId]);
 
         // 1️⃣ Switch tenant DB
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -87,7 +85,6 @@ class OutlookController extends Controller
 
         // 3️⃣ Fetch employee’s Outlook email
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
-        logger("Hi from me", $me);
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
 
         // 4️⃣ Create subscription for inbox
@@ -121,16 +118,30 @@ class OutlookController extends Controller
             ]
         );
 
-        return response()->json(['message' => 'Outlook connected successfully!']);
+        // Clear Gmail integration data for this employee
+        $keys = [
+            'access_token', 'refresh_token', 'expires_in', 'expires_at', 
+            'email', 'name', 'picture', 'user_id', 'connected_at', 'status',
+            'webhook_status', 'webhook_topic', 'webhook_subscription', 'history_id',
+            'webhook_status'
+        ];
+
+        foreach ($keys as $key) {
+            Integration::where('provider', Integration::PROVIDER_GMAIL)
+                ->where('key', $key)
+                ->where('master_id', $employeeId)
+                ->delete();
+        }
+
+        // return response()->json(['message' => 'Outlook connected successfully!']);
 
         //kept to redirect to our system
-        // $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
-        //return redirect($url);
+        $url = env("FRONTEND_URL") . "/$tenantIdentifier/software-integration";
+        return redirect($url);
     }
 
     public function webhook(Request $request)
     {
-        logger("Hi from webhook", $request->all());
         // 1️⃣ Microsoft validation handshake
         if ($request->has('validationToken')) {
             return response($request->get('validationToken'), 200)
