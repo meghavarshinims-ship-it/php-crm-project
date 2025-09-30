@@ -36,9 +36,11 @@ class EmailLogController extends Controller
     /**
      * Get inbox emails (status = 'received')
      */
-    public function inbox(Request $request, $provider)
+    public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $provider = EmailLog::getProvider($request);
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)   // filter by provider from route
@@ -55,9 +57,11 @@ class EmailLogController extends Controller
     /**
      * Get sent emails (status = 'SENT')
      */
-    public function sent(Request $request, $provider)
+    public function sent(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $provider = EmailLog::getProvider($request);
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
@@ -74,9 +78,11 @@ class EmailLogController extends Controller
     /**
      * Get read emails (is_read = 1)
      */
-    public function read(Request $request, $provider)
+    public function read(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $provider = EmailLog::getProvider($request);
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
@@ -93,9 +99,11 @@ class EmailLogController extends Controller
     /**
      * Get unread emails (is_read = 0)
      */
-    public function unread(Request $request, $provider)
+    public function unread(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $provider = EmailLog::getProvider($request);
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
@@ -190,8 +198,10 @@ class EmailLogController extends Controller
     /**
      * Mark email as read
      */
-    public function markAsRead($provider, EmailLog $emailLog)
+    public function markAsRead(Request $request, EmailLog $emailLog)
     {
+        $provider = EmailLog::getProvider($request);
+
         if ($emailLog->provider !== $provider) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
@@ -202,8 +212,10 @@ class EmailLogController extends Controller
         return apiResponse(200, "{$providerName} email marked as read successfully");
     }
 
-    public function markAsUnread($provider, EmailLog $emailLog)
+    public function markAsUnread(Request $request, EmailLog $emailLog)
     {
+        $provider = EmailLog::getProvider($request);
+
         if ($emailLog->provider !== $provider) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
@@ -214,8 +226,10 @@ class EmailLogController extends Controller
         return apiResponse(200, "{$providerName} email marked as unread successfully");
     }
 
-    public function thread($provider, EmailLog $emailLog)
+    public function thread(Request $request, EmailLog $emailLog)
     {
+        $provider = EmailLog::getProvider($request);
+
         if ($emailLog->provider !== $provider) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }

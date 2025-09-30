@@ -298,4 +298,27 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         return $this;
     }
+
+    public static function getProvider($request)
+    {
+        $user = $request->user();
+
+        $integration = Integration::where("master_id", $user->id)
+            ->where("provider", Integration::PROVIDER_OUTLOOK)
+            ->first();
+
+        if (!$integration) {
+            $integration = Integration::where("master_id", $user->id)
+                ->where("provider", Integration::PROVIDER_GMAIL)
+                ->first();
+
+            if (!$integration) {
+                return null;
+            }
+
+            return Integration::PROVIDER_GMAIL;
+        }
+
+        return Integration::PROVIDER_OUTLOOK;
+    }
 }
