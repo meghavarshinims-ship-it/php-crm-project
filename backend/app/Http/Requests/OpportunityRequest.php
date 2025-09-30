@@ -61,6 +61,10 @@ class OpportunityRequest extends FormRequest
             "appointment_title" => [
                 "nullable",
             ],
+            'source_id' => [
+                'nullable',
+                Rule::exists('tenant.lead_sources', 'id')->whereNull('deleted_at'),
+            ],
             "employee_id" => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
 
             // New fields
