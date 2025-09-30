@@ -36,11 +36,13 @@ import {
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user } = useAuth()
   const surveyURL = useSurveyURL()
-  return {
+  const permissions = usePermissionStore((state) => state.industryType)
+  const obj: any = {
     user: {
       name: 'satnaing',
       email: 'satnaingdev@gmail.com',
@@ -154,33 +156,33 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=email_management`,
           //   icon: EmailManagementIcon,
           // },
-          {
-            title: 'Home Builders',
-            icon: HomeBuilderIcon,
-            items: [
+          //  {
+          //   title: 'Home Builders',
+          //   icon: HomeBuilderIcon,
+          //   items: [
 
-              {
-                title: 'Community',
-                url: `/${identifier}/community`,
-                icon: CommunityIcon,
-              },
-              {
-                title: 'Home Designs',
-                url: `/${identifier}/home-designs`,
-                icon: ManageHomeDesignIcon,
-              },
-              {
-                title: 'Model Homes',
-                url: `/${identifier}/model-homes`,
-                icon: HomeSvgIcon,
-              },
-              {
-                title: 'QMI Brochure',
-                url: `/${identifier}/qmi`,
-                icon: ManageHomeDesignIcon,
-              },
-            ],
-          },
+          //       {
+          //         title: 'Community',
+          //         url: `/${identifier}/community`,
+          //         icon: CommunityIcon,
+          //       },
+          //       {
+          //         title: 'Home Designs',
+          //         url: `/${identifier}/home-designs`,
+          //         icon: ManageHomeDesignIcon,
+          //       },
+          //        {
+          //         title: 'Model Homes',
+          //         url: `/${identifier}/model-homes`,
+          //         icon: HomeSvgIcon,
+          //       },
+          //       {
+          //         title: 'QMI Brochure',
+          //         url: `/${identifier}/qmi`,
+          //         icon: ManageHomeDesignIcon,
+          //       },
+          //   ],
+          // },
           {
             title: 'Settings',
             icon: SettingsIcon,
@@ -221,4 +223,34 @@ export function getSidebarData(identifier: any): SidebarData {
       },
     ],
   }
+  if (permissions === "homeBuilder") {
+    obj.navGroups.push({
+      title: "Home Builders",
+      icon: HomeBuilderIcon,
+      items: [
+        {
+          title: "Community",
+          url: `/${identifier}/community`,
+          icon: CommunityIcon,
+        },
+        {
+          title: "Home Designs",
+          url: `/${identifier}/home-designs`,
+          icon: ManageHomeDesignIcon,
+        },
+        {
+          title: "Model Homes",
+          url: `/${identifier}/model-homes`,
+          icon: HomeSvgIcon,
+        },
+        {
+          title: "QMI Brochure",
+          url: `/${identifier}/qmi`,
+          icon: ManageHomeDesignIcon,
+        },
+      ],
+    })
+  }
+
+  return obj
 }

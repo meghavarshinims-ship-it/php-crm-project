@@ -149,7 +149,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setTags([...tags, { id: response.id, name: response.name }])
-                    toast.success('Tag added successfully!', { duration: 3000 })
+                    toast.success('Tag created successfully!', { duration: 3000 })
                 }
             } catch (error) {
                 toast.error('Failed to add tag.', { duration: 3000 })
