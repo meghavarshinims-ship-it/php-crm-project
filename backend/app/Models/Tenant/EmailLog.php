@@ -171,8 +171,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     private static function sendViaOutlook($user, $emailLog, $request)
     {
-        $integration = Integration::on('tenant')
-            ->where('provider', 'outlook')
+        $integration = Integration::where('provider', 'outlook')
             ->where('key', 'config')
             ->where('master_id', $user?->id)
             ->first();
@@ -221,6 +220,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             // Send mail
             $response = Http::withToken($accessToken)
                 ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                
 
             // 🔄 If token expired, refresh & retry once
             if ($response->status() === 401) {
@@ -238,6 +238,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $sentMessage = Http::withToken($accessToken)
                 ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
                 ->json();
+                
 
             $msg = $sentMessage['value'][0] ?? null;
 
