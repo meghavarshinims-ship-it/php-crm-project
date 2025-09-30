@@ -194,7 +194,7 @@ export default function UserRole() {
                     'opportunities': 'OpportunityIcon',
                     'model-homes': 'model homes',
                     'settings': 'settings',
-                    'software-integration': 'Software Integration Settings',
+                    'integrations': 'Software Integration Settings',
                     'whatsapp': 'whatsapp',
                 };
 
