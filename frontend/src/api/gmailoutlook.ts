@@ -122,6 +122,9 @@ export const getOutlookStatus = async ()=> {
 // Disconnect Outlook
 export const disconnectOutlook = async () => {
    
-    const response = await axios.delete(`/outlook/disconnect`);
+    const response = await axios.post("/outlook/disconnect", {
+  _method: "DELETE", // tell backend to treat this as DELETE
+});
+
     return response.data.data ?? response.data;
 };
