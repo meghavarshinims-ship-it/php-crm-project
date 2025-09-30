@@ -6,20 +6,17 @@ import { toast } from "sonner";
 import {
     getOutlookAuthUrl,
     getOutlookStatus,
-    disconnectOutlook,
-    type OutlookStatusResponse
+    disconnectOutlook
 } from "@/api/gmailoutlook";
 
 export default function OutlookIntegration() {
-    const [outlookStatus, setOutlookStatus] = useState<OutlookStatusResponse | null>(null);
+  const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
+
     const [loading, setLoading] = useState(true);
     const [connecting, setConnecting] = useState(false);
     const [disconnecting, setDisconnecting] = useState(false);
     
-    const rawUserData = localStorage.getItem('user_data');
-    const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
-    const currentEmployeeId = userData.id;
-
+   
     // Check URL params for OAuth callback result
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
@@ -58,20 +55,11 @@ export default function OutlookIntegration() {
     const checkOutlookStatus = async () => {
         try {
             setLoading(true);
-            const statusData = await getOutlookStatus(currentEmployeeId);
-            setOutlookStatus(statusData);
+            const statusData = await getOutlookStatus();
+            setOutlookStatus({id:statusData?.id});
         } catch (error: any) {
             console.error('Error checking Outlook status:', error);
-            setOutlookStatus({
-                employee_id: currentEmployeeId,
-                employee_name: 'Current Employee',
-                outlook: {
-                    connected: false,
-                    email: null,
-                    connected_at: null,
-                    expires_at: null
-                }
-            });
+            setOutlookStatus({id:null});
         } finally {
             setLoading(false);
         }
@@ -81,7 +69,7 @@ export default function OutlookIntegration() {
     const handleOutlookLogin = async () => {
         try {
             setConnecting(true);
-            const authData = await getOutlookAuthUrl(currentEmployeeId);
+            const authData = await getOutlookAuthUrl();
             toast.info('Redirecting to Outlook authorization...', { duration: 2000 });
             window.location.href = authData.url;
         } catch (error: any) {
@@ -96,7 +84,7 @@ export default function OutlookIntegration() {
     const handleOutlookDisconnect = async () => {
         try {
             setDisconnecting(true);
-            await disconnectOutlook(currentEmployeeId);
+            await disconnectOutlook();
             toast.success('Outlook disconnected successfully!', { duration: 3000 });
             await checkOutlookStatus();
         } catch (error: any) {
@@ -108,7 +96,7 @@ export default function OutlookIntegration() {
         }
     };
 
-    const formatConnectedDate = (dateString: string) => {
+   /* const formatConnectedDate = (dateString: string) => {
         try {
             return new Date(dateString).toLocaleDateString('en-US', {
                 year: 'numeric',
@@ -121,16 +109,12 @@ export default function OutlookIntegration() {
             return 'Invalid date';
         }
     };
+    */
 
     const EmailCard = ({
         title,
         icon,
-        connected,
-        email,
-        connectedAt,
-        //expiresAt,
-        webhookStatus,
-        employeeName,
+        outlookStatus,
         onConnect,
         onDisconnect,
         connecting,
@@ -139,12 +123,9 @@ export default function OutlookIntegration() {
     }: {
         title: string;
         icon: React.ReactNode;
+        outlookStatus:{ id: number | null },
         connected: boolean;
-        email: string | null;
-        connectedAt: string | null;
-        expiresAt?: string | null;
-        webhookStatus?: string;
-        employeeName?: string;
+      
         onConnect: () => void;
         onDisconnect: () => void;
         connecting: boolean;
@@ -160,7 +141,7 @@ export default function OutlookIntegration() {
                         </div>
                         {!loading && (
                             <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
-                                connected ? 'bg-green-500' : 'bg-gray-400'
+                                outlookStatus?.id ? 'bg-green-500' : 'bg-gray-400'
                             }`}>
                             </div>
                         )}
@@ -168,18 +149,18 @@ export default function OutlookIntegration() {
 
                     <div>
                         <h2 className="text-xl font-semibold font-funnel">{title}</h2>
-                        <p className={`text-sm mt-1 font-funnel ${connected ? 'text-green-600' : 'text-gray-600'}`}>
+                        <p className={`text-sm mt-1 font-funnel ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
                             {loading ? 'Checking status...' :
-                                connected ? 'Connected' : 'Not Connected'}
+                                outlookStatus?.id ? 'Connected' : 'Not Connected'}
                         </p>
-                        {employeeName && (
+                        {/*employeeName && (
                             <p className="text-xs text-gray-500 font-funnel mt-1">
                                 Employee: {employeeName}
                             </p>
-                        )}
+                        )*/}
                     </div>
 
-                    {connected && email && (
+                    {/*outlookStatus?.id  && (
                         <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
                             <div className="flex justify-between items-center">
                                 <span className="text-sm text-gray-600 font-funnel">Email:</span>
@@ -202,10 +183,10 @@ export default function OutlookIntegration() {
                                 </div>
                             )}
                         </div>
-                    )}
+                    )*/}
 
                     <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
-                        {connected
+                        {outlookStatus?.id
                             ? `Your ${title} account is connected and ready to sync emails.`
                             : description
                         }
@@ -213,17 +194,17 @@ export default function OutlookIntegration() {
 
                     <Button
                         className={`w-full font-medium font-funnel py-2 rounded-xl ${
-                            connected
+                            outlookStatus?.id
                                 ? 'bg-red-600 hover:bg-red-700 text-white'
                                 : 'bg-blue-600 hover:bg-blue-700 text-white'
                         }`}
-                        onClick={connected ? onDisconnect : onConnect}
+                        onClick={outlookStatus?.id ? onDisconnect : onConnect}
                         disabled={loading || connecting || disconnecting}
                     >
                         {loading ? 'Checking...' :
                             connecting ? 'Connecting...' :
                                 disconnecting ? 'Disconnecting...' :
-                                    connected ? 'Disconnect' : 'Connect'}
+                                    outlookStatus?.id ? 'Disconnect' : 'Connect'}
                     </Button>
                 </CardContent>
             </Card>
@@ -235,12 +216,8 @@ export default function OutlookIntegration() {
             <EmailCard
                 title="Outlook"
                 icon={<img src={OutlookIcon} alt="Outlook" className="w-12 h-12" />}
-                connected={outlookStatus?.outlook?.connected || false}
-                email={outlookStatus?.outlook?.email ?? null}
-                connectedAt={outlookStatus?.outlook?.connected_at ?? null}
-                expiresAt={outlookStatus?.outlook?.expires_at}
-                webhookStatus={outlookStatus?.outlook?.webhook_status}
-                employeeName={outlookStatus?.employee_name}
+                outlookStatus={outlookStatus}
+           
                 onConnect={handleOutlookLogin}
                 onDisconnect={handleOutlookDisconnect}
                 connecting={connecting}

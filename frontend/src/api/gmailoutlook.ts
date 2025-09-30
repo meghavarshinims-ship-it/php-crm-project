@@ -104,17 +104,7 @@ export interface OutlookAuthUrlResponse {
     employee_name: string;
 }
 
-export interface OutlookStatusResponse {
-    employee_id: number;
-    employee_name: string;
-    outlook: {
-        connected: boolean;
-        email: string | null;
-        connected_at: string | null;
-        expires_at?: string | null;
-        webhook_status?: string;
-    };
-}
+
 
 // Get Outlook OAuth URL
 export const getOutlookAuthUrl = async (employeeId?: number): Promise<OutlookAuthUrlResponse> => {
@@ -124,15 +114,14 @@ export const getOutlookAuthUrl = async (employeeId?: number): Promise<OutlookAut
 };
 
 // Get Outlook status
-export const getOutlookStatus = async (employeeId?: number): Promise<OutlookStatusResponse> => {
-    const params = employeeId ? { employee_id: employeeId } : {};
-    const response = await axios.get(`outlook/integration`, { params });
+export const getOutlookStatus = async ()=> {
+    const response = await axios.get(`outlook/integration`);
     return response.data.data ?? response.data;
 };
 
 // Disconnect Outlook
-export const disconnectOutlook = async (employeeId?: number) => {
-    const params = employeeId ? { employee_id: employeeId } : {};
-    const response = await axios.post(`/outlook/disconnect`, params);
+export const disconnectOutlook = async () => {
+   
+    const response = await axios.delete(`/outlook/disconnect`);
     return response.data.data ?? response.data;
 };
