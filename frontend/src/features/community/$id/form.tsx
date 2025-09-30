@@ -68,8 +68,9 @@ const schema = z.object({
   description: z.string().optional(),
   imageGallery: z.any().optional(),
   country: z.string().optional(),
-  city: z.string().optional(),
   state: z.string().optional(),
+  city: z.string().optional(),
+   zip_code: z.string().optional().nullable(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -124,6 +125,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
           country: "",
         state: "",
         city: "",
+        zip_code:null,
 
         },
       })
@@ -257,6 +259,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue('educationZone', res.nearest_school || '')
           setValue('supermarket', res.nearest_supermarket || '')
           setValue('hospital', res.hospitals || '')
+          setValue('zip_code', res.zip_code || '')
 
             setValue("country", res.country_id?.toString() || "");
         setValue("state", ""); // temporarily clear state
@@ -336,7 +339,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
         if (data.city) formData.append('city_id', data.city)
         if (data.country) formData.append('country_id', data.country)
         if (data.state) formData.append('state_id', data.state)
-        if (data.zipCode) formData.append('zip_code', data.zipCode)
+        if (data.zip_code) formData.append('zip_code', data.zip_code)
         if (data.region) formData.append('region_id', data.region)
         if (data.latitude) formData.append('latitude', data.latitude)
         if (data.longitude) formData.append('longitude', data.longitude)
@@ -671,6 +674,15 @@ const Form: React.FC<FormProps> = ({ id }) => {
       </div>
 
 
+ <div className='space-y-2'>
+                <Label>Zip Code</Label>
+                <Input
+                  placeholder='Enter Zip Code'
+                  {...register('zip_code')}
+                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                />
+              </div>
+
 
 
 
@@ -696,7 +708,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 </Select>
               </div>
 
-               <div className='space-y-2'>
+             
+
+          
+            </div>
+
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+              
+                  <div className='space-y-2'>
                 <Label>Phone number</Label>
                 <Input
                   placeholder='Enter phoneNumber'
@@ -706,12 +725,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
               
 
-          
-            </div>
-
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-              
-                
               <div className='space-y-2'>
                 <Label>latitude, longitude</Label>
                 <Input
