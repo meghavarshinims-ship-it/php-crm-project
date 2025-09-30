@@ -1642,7 +1642,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 </div>
             </section>
 
-            <section className="px-2">
+            <section className="px-2 hidden">
                 <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
                     Pay Details
                 </h2>
@@ -1685,7 +1685,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 </div>
             </section>
 
-            <section className="px-2">
+            <section className="px-2 hidden">
                 <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
                     Emergency Contact
                 </h2>
