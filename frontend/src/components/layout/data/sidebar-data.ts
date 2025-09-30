@@ -59,7 +59,7 @@ export function getSidebarData(identifier: any): SidebarData {
         items: [
           {
             title: 'Dashboard',
-            url: `/${identifier}/`,
+            url: `/${identifier}`,
             icon: DashboardIcon,
           },
           {
@@ -91,11 +91,6 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Employee',
             url: `/${identifier}/employees`,
             icon: EmployeeSideBarIcon,
-          },
-          {
-            title: 'Sites',
-            url: `/${identifier}/Sites`,
-            icon: SitesIcon,
           },
           {
             title: 'Survey',
@@ -133,7 +128,7 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_lot`,
           //   icon: ManageLotIcon,
           // },
-         
+
           {
             title: 'User Role',
             url: `/${identifier}/User-Role`,
@@ -159,31 +154,31 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=email_management`,
           //   icon: EmailManagementIcon,
           // },
-           {
+          {
             title: 'Home Builders',
             icon: HomeBuilderIcon,
             items: [
-            
-                {
-                  title: 'Community',
-                  url: `/${identifier}/community`,
-                  icon: CommunityIcon,
-                },
-                {
-                  title: 'Home Designs',
-                  url: `/${identifier}/home-designs`,
-                  icon: ManageHomeDesignIcon,
-                },
-                 {
-                  title: 'Model Homes',
-                  url: `/${identifier}/model-homes`,
-                  icon: HomeSvgIcon,
-                },
-                {
-                  title: 'QMI Brochure',
-                  url: `/${identifier}/qmi`,
-                  icon: ManageHomeDesignIcon,
-                },
+
+              {
+                title: 'Community',
+                url: `/${identifier}/community`,
+                icon: CommunityIcon,
+              },
+              {
+                title: 'Home Designs',
+                url: `/${identifier}/home-designs`,
+                icon: ManageHomeDesignIcon,
+              },
+              {
+                title: 'Model Homes',
+                url: `/${identifier}/model-homes`,
+                icon: HomeSvgIcon,
+              },
+              {
+                title: 'QMI Brochure',
+                url: `/${identifier}/qmi`,
+                icon: ManageHomeDesignIcon,
+              },
             ],
           },
           {
@@ -191,23 +186,28 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-              user?.role?.name === 'Super Administrator'
+                user?.role?.name === 'Super Administrator'
                 ? [
-                    {
-                      title: 'Business Profile',
-                      url: `/${identifier}/business-profile`,
-                      icon: BusinessProfileIcon,
-                    },
-                  ]
+                  {
+                    title: 'Company Profile',
+                    url: `/${identifier}/company-profile`,
+                    icon: BusinessProfileIcon,
+                  },
+                ]
                 : []),
               {
-                title: 'Software Integration',
-                url: `/${identifier}/software-integration`,
+                title: 'Integrations',
+                url: `/${identifier}/integrations`,
                 icon: SoftwareIcon,
               },
               {
-                title: 'WhatsApp Business',
-                url: `/${identifier}/whatsapp-business`,
+                title: 'Sites',
+                url: `/${identifier}/Sites`,
+                icon: SitesIcon,
+              },
+              {
+                title: 'WhatsApp Setup',
+                url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
               },
               {
