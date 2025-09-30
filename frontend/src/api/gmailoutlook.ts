@@ -90,6 +90,7 @@ export const saveGmailCredentials = async (payload: EmailCredentials) => {
 
 
 
+// ===================== Outlook =====================
 
 export interface OutlookCredentials {
     access_token: string;
@@ -115,23 +116,23 @@ export interface OutlookStatusResponse {
     };
 }
 
-// Get Outlook OAuth URL for employee
+// Get Outlook OAuth URL
 export const getOutlookAuthUrl = async (employeeId?: number): Promise<OutlookAuthUrlResponse> => {
     const params = employeeId ? { employee_id: employeeId } : {};
-    const { data } = await axios.get<{ data: OutlookAuthUrlResponse }>(`outlook/auth-url`, { params });
-    return data;
+    const response = await axios.get(`outlook/auth-url`, { params });
+    return response.data.data ?? response.data;
 };
 
-// Get Outlook status for employee
+// Get Outlook status
 export const getOutlookStatus = async (employeeId?: number): Promise<OutlookStatusResponse> => {
     const params = employeeId ? { employee_id: employeeId } : {};
-    const { data } = await axios.get<{ data: OutlookStatusResponse }>(`outlook/status`, { params });
-    return data.data;
+    const response = await axios.get(`outlook/status`, { params });
+    return response.data.data ?? response.data;
 };
 
-// Disconnect Outlook integration
+// Disconnect Outlook
 export const disconnectOutlook = async (employeeId?: number) => {
     const params = employeeId ? { employee_id: employeeId } : {};
-    const { data } = await axios.post(`/outlook/disconnect`, params);
-    return data.data;
+    const response = await axios.post(`/outlook/disconnect`, params);
+    return response.data.data ?? response.data;
 };
