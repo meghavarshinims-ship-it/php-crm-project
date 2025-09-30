@@ -1299,7 +1299,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         />
                     </div>
 
-                    {personalDetailsFields.map(({ label, field, required }) => (
+                    {personalDetailsFields.map(({ label, field, required }, index) => (
                         <div key={field} className={`space-y-2 ${index === 0 ? "row-start-1 row-span-1" : ""}`}>
                             <Label>
                                 {label}
@@ -1543,7 +1543,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                     <div className="space-y-2">
                         <Label>
-                            Address<span className="text-destructive">*</span>
+                            Address<span className="text-destructive"></span>
                         </Label>
                         <Textarea
                             placeholder="Enter Address"
