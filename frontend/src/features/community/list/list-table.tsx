@@ -11,7 +11,7 @@ export type Community = {
   id: string | number
   name: string
   code: string
-  region: string
+  region: string | { id: string | number; name: string }
   price: string
   status: string
 }
@@ -25,6 +25,7 @@ export default function CommunityListTable({ communities }: TableProps) {
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/community/',
   })
+ 
   return (
     <div className='rounded-lg border border-gray-200 bg-white shadow-sm'>
       <table className='w-full border-collapse'>
@@ -45,7 +46,7 @@ export default function CommunityListTable({ communities }: TableProps) {
             <tr key={c.name} className='border-b last:border-b-0'>
               <td className='px-6 py-4'>{c.name}</td>
               <td className='px-6 py-4'>{c.code}</td>
-              <td className='px-6 py-4'>{c.region}</td>
+              <td className='px-6 py-4'>{typeof c.region === "string" ? c.region : c.region?.name}</td>
               <td className='px-6 py-4'>{c.price}</td>
               <td className='px-6 py-4'>
                 <StatusBadge status={c.status} />

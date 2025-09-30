@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { useCommunity } from '../context/community-context'
 import CommunityListHeader from './list-header'
 import CommunityListTable from './list-table'
-import Pagination from './pagination'
+import Pagination from '@/components/pagination/pagination'
 
 export default function CommunityList() {
   const {
@@ -14,6 +14,9 @@ export default function CommunityList() {
     status,
     setStatus,
   } = useCommunity()
+
+
+  
 
   if (loadingCommunities) {
     return (
@@ -36,6 +39,7 @@ export default function CommunityList() {
         setSearch={setSearchQuery}
         setStatus={setStatus}
         status={status}
+        setPage={setPage}
       />
       {!communities || communities?.data?.length === 0 ? (
         <NoRecordFound />

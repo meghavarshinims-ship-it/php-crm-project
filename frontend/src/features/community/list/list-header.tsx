@@ -10,14 +10,16 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useListStatus } from '../hooks/useListStatus'
+import { useParams,useNavigate } from '@tanstack/react-router'
 
 type CommunityListHeaderProps = {
   search?: string
   setSearch?: (search: string) => void
   status?: string
   setStatus?: (status: string) => void
-  onAdd?: () => void
+ // onAdd?: () => void
   onExport?: () => void
+  setPage?: (page: number) => void
 }
 
 export default function CommunityListHeader({
@@ -25,9 +27,24 @@ export default function CommunityListHeader({
   setSearch,
   status,
   setStatus,
-  onAdd,
+ // onAdd,
   onExport,
+  setPage
 }: CommunityListHeaderProps) {
+
+  const handleSearchChange = (value: string) => {
+    setSearch?.(value)
+    setPage?.(1)
+  }
+
+  const handleStatusChange = (value: string) => {
+    setStatus?.(value)
+    setPage?.(1)
+  }
+
+   const navigate = useNavigate()
+   const { identifier } = useParams({ strict: false })
+
   const { data: statusData } = useListStatus()
   return (
     <div className='flex items-center gap-3'>
@@ -43,18 +60,19 @@ export default function CommunityListHeader({
             className='rounded-lg border-gray-200 py-2 pr-4 pl-10'
             placeholder='Search Homes'
             type='text'
-            onChange={(e) => setSearch?.(e.target.value)}
+           onChange={(e) => handleSearchChange(e.target.value)}
             value={search}
           />
         </div>
 
         {/* Status Dropdown */}
-        <Select onValueChange={setStatus} value={status}>
+        <Select onValueChange={handleStatusChange} value={status}>
           <SelectTrigger className='w-[180px]'>
             <SelectValue placeholder='Select a status' />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
+             
               {statusData?.data?.map((status) => (
                 <SelectItem key={status.id} value={status.id?.toString()}>
                   {status.status}
@@ -68,10 +86,10 @@ export default function CommunityListHeader({
       {/* Right Controls */}
       <div className='flex items-center gap-2'>
         {/* Circular Button - Primary */}
-        <Button
+        <Button onClick = {() =>  navigate({ to: `/${identifier}/community/add` }) }
           size='icon'
           className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
-          onClick={onAdd}
+          //onClick={onAdd}
         >
           {/* Plus icon in a circle */}
           <PlusCircle className='h-5 w-5' />

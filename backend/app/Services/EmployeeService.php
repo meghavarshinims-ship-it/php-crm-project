@@ -50,6 +50,54 @@ class EmployeeService
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
     }
 
+    public function listSalesAgents(Request $request)
+    {
+        $query = Employee::with(["calendar","language","role","country","city","state"])
+            ->whereHas('role', function ($q) {
+                $q->where('name', 'LIKE', '%Sales Agent%'); // filter by role name
+            });
+
+        // 🔍 Search by employee name
+        if ($search = $request->get('q')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            });
+
+            // ✅ Limit results to 10 when searching
+            return $query->orderBy('id', 'desc')->take(10)->get();
+        }
+
+        // Default paginated response
+        return $query->orderBy('id', 'desc')
+            ->paginate($request->get('per_page', Pagination::PER_PAGE));
+    }
+
+    public function listSupervisors(Request $request)
+    {
+        $query = Employee::with(["calendar","language","role","country","city","state"])
+            ->whereHas('role', function ($q) {
+                $q->where('name', 'LIKE', 'Supervisor'); // filter by role name
+            });
+
+        // 🔍 Search by employee name
+        if ($search = $request->get('q')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            });
+
+            // ✅ Limit results to 10 when searching
+            return $query->orderBy('id', 'desc')->take(10)->get();
+        }
+
+        // Default paginated response
+        return $query->orderBy('id', 'desc')
+            ->paginate($request->get('per_page', Pagination::PER_PAGE));
+    }
+
     public function show($id)
     {
         $employee = Employee::find($id);

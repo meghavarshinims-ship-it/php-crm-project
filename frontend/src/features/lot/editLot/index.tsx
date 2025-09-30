@@ -3,17 +3,19 @@ import { PageHeader } from '@/components/ui/page-header'
 import { useParams } from '@tanstack/react-router'
 import { Main } from '@/components/layout/main'
 import EditView from '../components/editView'
+import { useSearch } from '@tanstack/react-router'
 
 function Index(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
 
-
+  const { community_id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
+  
   
   
   return (
    <>
    
-   <PageHeader showBackButton hideSidebar backTo={`/${identifier}/lot/`}>
+   <PageHeader showBackButton hideSidebar backTo={`/${identifier}/community/${community_id}`}>
            <p className="text-lg font-semibold">Update Lot</p>
          </PageHeader>
 

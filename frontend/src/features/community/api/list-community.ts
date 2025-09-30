@@ -12,6 +12,7 @@ export const listCommunity = async (params: Params) => {
     params: {
       status_id: params?.status?.trim().length ? params.status : undefined,
       name: params?.q?.trim().length ? params.q : undefined,
+      page:params.page,
       limit: 10,
     },
   })
