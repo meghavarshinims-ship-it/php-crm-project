@@ -56,7 +56,8 @@ export default function OutlookIntegration() {
         try {
             setLoading(true);
             const statusData = await getOutlookStatus();
-            setOutlookStatus({id:statusData?.id});
+            setOutlookStatus({ id: statusData?.id ?? null });
+
         } catch (error: any) {
             console.error('Error checking Outlook status:', error);
             setOutlookStatus({id:null});
