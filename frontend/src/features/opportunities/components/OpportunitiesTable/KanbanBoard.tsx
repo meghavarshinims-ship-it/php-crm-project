@@ -279,7 +279,8 @@ export default function KanbanBoard({ type, data }: any) {
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-    const [openDialog, setOpenDialog] = useState<any>(null)
+    const [openAddDialog, setOpenAddDialog] = useState<boolean>(false)
+    const [columnData, setColumnData] = useState<any>(null)
     useEffect(() => {
         const fetchAllStages = async () => {
             try {
@@ -412,15 +413,19 @@ export default function KanbanBoard({ type, data }: any) {
                             column={col}
                             onDrop={handleDrop}
                             setOpenEditDialog={setOpenEditDialog}
-                            onAddOpportunity={() => setOpenDialog({ pipeline: col.pipeline, stageId: col.id })}
+                            onAddOpportunity={() => {
+                                setColumnData({ pipeline: col.pipeline, stageId: col.id })
+                                setOpenAddDialog(true)
+                            }}
                         />
                     ))}
-                    {openDialog && (
+                    {openAddDialog && (
                         <AddOpportunityDialog
-                            type="column"
-                            pipeline={openDialog.pipeline}
-                            stageId={openDialog.stageId}
-                            onClose={() => setOpenDialog(null)}
+                            pipeline={columnData.pipeline}
+                            stageId={columnData.stageId}
+                            open={openAddDialog}
+                            onOpenChange={setOpenAddDialog}
+                            onClose={() => setOpenAddDialog(false)}
                         />
                     )}
                     {/* {columns

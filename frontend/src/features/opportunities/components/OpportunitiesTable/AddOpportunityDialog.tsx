@@ -131,7 +131,7 @@ export function CustomPhoneInput({
     );
 }
 
-export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
+export function AddOpportunityDialog({type, pipeline, stageId, open, onOpenChange }: any) {
 
     const [formData, setFormData] = useState({
         contact_name: "",
@@ -183,7 +183,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     const [contact, setContact] = useState<Contact[]>([]);
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [loading, setLoading] = useState(false)
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    // const [isDialogOpen, setIsDialogOpen] = useState(false);
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([]);
@@ -480,7 +480,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
             resetForm();
-            setIsDialogOpen(false);
+            onOpenChange(false);
         } catch (error) {
             const err = error as AxiosError<any>
             console.error("Error creating opportunity:", err)
@@ -589,13 +589,13 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                 setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
-    }, [stageId, pipeline, isDialogOpen])
+    }, [stageId, pipeline, open])
 
     return (
         <Dialog
-            open={isDialogOpen}
+            open={open}
             onOpenChange={(open) => {
-                setIsDialogOpen(open);
+                onOpenChange(open);
                 if (!open) {
                     resetForm()
                 }
@@ -608,7 +608,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                     <Button
                         variant="default"
                         size="icon"
-                        onClick={() => setIsDialogOpen(true)}
+                        onClick={() => onOpenChange(true)}
                         className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                     >
                         <CirclePlus className="h-4 w-4" />
