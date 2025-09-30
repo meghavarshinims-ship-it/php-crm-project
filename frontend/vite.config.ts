@@ -31,6 +31,12 @@ export default defineConfig({
         secure: false,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
+      "/storage": {
+        target: "http://localhost/crm/backend/public/storage",
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/storage/, ""),
+      },
     },
   }
 })
