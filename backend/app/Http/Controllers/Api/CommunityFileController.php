@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Models\Tenant\Community;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\Models\Tenant\GalleryCategory;
 class CommunityFileController extends Controller
 {
     public function index(Community $community)
     {
         $community_files = $community->files()->get()->map(function ($media) {
+                $category = GalleryCategory::find($media->getCustomProperty('category'));
                 return [
                     'id' => $media->id,
                     'title' => $media->getCustomProperty('title'),
+                    'category_name' => $category?->name ?? '',
                     'category' => $media->getCustomProperty('category'),
                     'sort_order' => $media->getCustomProperty('sort_order'),
                     'is_online' => $media->getCustomProperty('is_online'),

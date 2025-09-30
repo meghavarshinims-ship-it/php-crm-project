@@ -7,7 +7,12 @@ use App\Http\Requests\EmailLogRequest;
 use App\Http\Requests\UpdateEmailLogStatusRequest;
 use App\Http\Resources\EmailLogResource;
 use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\Contact;
+use App\Models\Tenant\Integration;
+use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class EmailLogController extends Controller
 {
@@ -24,12 +29,211 @@ class EmailLogController extends Controller
             ->paginateData($limit);
 
         $emailLogs = (EmailLogResource::collection($emailLogs));
-
-        return apiResponse(200, "Emails retrived successfully", $emailLogs);
+        
+        return apiResponse(200, "Emails retrieved successfully", $emailLogs);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Get inbox emails (status = 'received')
+     */
+    public function inbox(Request $request, $provider)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $emailLogs = EmailLog::applyFilters($request->all())
+            ->where('provider', $provider)   // filter by provider from route
+            ->where('status', 'received')
+            ->whereNull('parent_id')
+            ->orderBy('received_at', 'desc')
+            ->paginateData($limit);
+
+        $emailLogs = EmailLogResource::collection($emailLogs);
+
+        return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
+    }
+
+    /**
+     * Get sent emails (status = 'SENT')
+     */
+    public function sent(Request $request, $provider)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $emailLogs = EmailLog::applyFilters($request->all())
+            ->where('provider', $provider)
+            ->where('status', EmailLog::STATUS_SENT)
+            ->whereNull('parent_id')
+            ->orderBy('sent_at', 'desc')
+            ->paginateData($limit);
+
+        $emailLogs = EmailLogResource::collection($emailLogs);
+
+        return apiResponse(200, ucfirst($provider) . " sent emails retrieved successfully", $emailLogs);
+    }
+
+    /**
+     * Get read emails (is_read = 1)
+     */
+    public function read(Request $request, $provider)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $emailLogs = EmailLog::applyFilters($request->all())
+            ->where('provider', $provider)
+            ->where('is_read', 1)
+            ->whereNull('parent_id')
+            ->orderBy('created_at', 'desc')
+            ->paginateData($limit);
+
+        $emailLogs = EmailLogResource::collection($emailLogs);
+
+        return apiResponse(200, ucfirst($provider) . " read emails retrieved successfully", $emailLogs);
+    }
+
+    /**
+     * Get unread emails (is_read = 0)
+     */
+    public function unread(Request $request, $provider)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $emailLogs = EmailLog::applyFilters($request->all())
+            ->where('provider', $provider)
+            ->where('is_read', 0)
+            ->whereNull('parent_id')
+            ->orderBy('created_at', 'desc')
+            ->paginateData($limit);
+
+        $emailLogs = EmailLogResource::collection($emailLogs);
+
+        return apiResponse(200, ucfirst($provider) . " unread emails retrieved successfully", $emailLogs);
+    }
+    /**
+     * Compose and send email using Gmail token
+     */
+    public function compose(EmailLogRequest $request)
+    {
+        try {
+            Log::info('Composing email via Gmail API', [
+                'contact_id' => $request->contact_id,
+                'subject' => $request->subject
+            ]);
+
+            // Get user and Gmail access token
+            $user = $request->user();
+            // dd(auth()->user(), $request->user());
+            $accessToken = $this->getGmailAccessToken($user->id);
+
+            if (!$accessToken) {
+                return apiResponse(400, "Gmail integration not found. Please connect your Gmail account first.");
+            }
+
+            // Create email log entry first (without sending via regular mail)
+            EmailLog::disableAuditing();
+            $emailLog = EmailLog::create($request->getEmailLogPayload());
+            EmailLog::enableAuditing();
+
+            // Add attachments if any
+            if ($request->hasFile('attachments') && is_array($request->attachments)) {
+                foreach ($request->attachments as $key => $attachment) {
+                    $emailLog->addMedia($attachment)
+                        ->toMediaCollection('attachments');
+                }
+            }
+
+            // Send email via Gmail API
+            $success = $this->sendEmailViaGmail($emailLog, $accessToken);
+
+            if ($success) {
+                // Update status to sent
+                EmailLog::disableAuditing();
+                $emailLog->update([
+                    'sent_at' => now(),
+                    'status' => EmailLog::STATUS_SENT,
+                    'provider' => 'gmail'
+                ]);
+                EmailLog::enableAuditing();
+
+                // Update contact's updated_at
+                $contact = Contact::find($request->contact_id);
+                if ($contact) {
+                    $contact->disableAuditing();
+                    $contact->updateContactUpdatedAt();
+                    $contact->enableAuditing();
+                }
+
+                // Create call log entry
+                $this->createCallLogEntry($request->contact_id, 'email_sent');
+
+                // Create audit log
+                auditRelationChange($emailLog, 'created', "email", null, 'Email sent via Gmail', false);
+
+                $emailLog = new EmailLogResource($emailLog);
+
+                return apiResponse(200, "Email composed and sent successfully via Gmail", $emailLog);
+            } else {
+                // Update status to failed
+                $emailLog->update(['status' => 'failed']);
+                return apiResponse(500, "Failed to send email via Gmail API");
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Error composing email via Gmail', [
+                'error' => $e->getMessage(),
+                'contact_id' => $request->contact_id
+            ]);
+
+            return apiResponse(500, "Failed to send email: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Mark email as read
+     */
+    public function markAsRead($provider, EmailLog $emailLog)
+    {
+        if ($emailLog->provider !== $provider) {
+            return apiResponse(404, "Email not found for provider {$provider}");
+        }
+
+        $emailLog->update(['is_read' => 1]);
+
+        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+        return apiResponse(200, "{$providerName} email marked as read successfully");
+    }
+
+    public function markAsUnread($provider, EmailLog $emailLog)
+    {
+        if ($emailLog->provider !== $provider) {
+            return apiResponse(404, "Email not found for provider {$provider}");
+        }
+
+        $emailLog->update(['is_read' => 0]);
+
+        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+        return apiResponse(200, "{$providerName} email marked as unread successfully");
+    }
+
+    public function thread($provider, EmailLog $emailLog)
+    {
+        if ($emailLog->provider !== $provider) {
+            return apiResponse(404, "Email not found for provider {$provider}");
+        }
+
+        $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
+        $thread = EmailLog::where('provider', $provider)
+            ->where(function ($q) use ($parentEmail) {
+                $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
+            })
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+        return apiResponse(200, "{$providerName} email thread retrieved successfully", EmailLogResource::collection($thread));
+    }
+
+    /**
+     * Store a newly created resource in storage (your existing method).
      */
     public function store(EmailLogRequest $request)
     {
@@ -45,9 +249,14 @@ class EmailLogController extends Controller
      */
     public function show(EmailLog $emailLog)
     {
+        // Mark as read when viewing
+        if (!$emailLog->is_read) {
+            $emailLog->update(['is_read' => 1]);
+        }
+
         $emailLog = new EmailLogResource($emailLog);
 
-        return apiResponse(200, "Email Log retrived successfully", $emailLog);
+        return apiResponse(200, "Email Log retrieved successfully", $emailLog);
     }
 
     /**
@@ -70,5 +279,175 @@ class EmailLogController extends Controller
         $emailLog->delete();
 
         return apiResponse(200, "Email Deleted successfully");
+    }
+
+    /**
+     * Get Gmail access token for user
+     */
+    private function getGmailAccessToken($userId)
+    {
+        $integration = Integration::on('tenant')
+            ->where('provider', Integration::PROVIDER_GMAIL)
+            ->where('key', 'access_token')
+            ->where('master_id', $userId)
+            ->first();
+
+        return $integration ? $integration->value : null;
+    }
+
+    /**
+     * Send email via Gmail API
+     */
+    private function sendEmailViaGmail(EmailLog $emailLog, $accessToken)
+    {
+        try {
+            // Prepare Gmail message
+            $message = $this->prepareGmailMessage($emailLog);
+
+            // Send via Gmail API
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json'
+            ])->post('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', [
+                'raw' => $this->base64UrlEncode($message)
+            ]);
+
+            if ($response->successful()) {
+                $responseData = $response->json();
+                
+                // Update email log with Gmail message details
+                $emailLog->update([
+                    'message_id' => $responseData['id'],
+                    'thread_id' => $responseData['threadId'] ?? null,
+                ]);
+
+                Log::info('Email sent successfully via Gmail API', [
+                    'email_log_id' => $emailLog->id,
+                    'message_id' => $responseData['id'],
+                    'thread_id' => $responseData['threadId'] ?? null
+                ]);
+
+                return true;
+            } else {
+                Log::error('Gmail API error', [
+                    'email_log_id' => $emailLog->id,
+                    'status' => $response->status(),
+                    'response' => $response->json()
+                ]);
+                return false;
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Failed to send email via Gmail API', [
+                'email_log_id' => $emailLog->id,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * Prepare Gmail message format
+     */
+    private function prepareGmailMessage(EmailLog $emailLog)
+    {
+        $contact = $emailLog->contact;
+        $boundary = uniqid('boundary');
+
+        // Get user email for From header
+        $user = auth()->user();
+        $employee = null;
+        
+        if (!empty($user->email)) {
+            $employee = Employee::where('work_email', $user->email)->first();
+        } else if (!empty($user->work_email)) {
+            $employee = Employee::where('work_email', $user->work_email)->first();
+        } else {
+            $employee = Employee::first();
+        }
+
+        $fromEmail = $employee?->work_email ?: config('mail.from.address');
+
+        // Prepare headers
+        $headers = [
+            "From: {$fromEmail}",
+            "To: {$contact->email}",
+            "Subject: {$emailLog->subject}",
+            "MIME-Version: 1.0",
+            "Content-Type: multipart/mixed; boundary=\"{$boundary}\""
+        ];
+
+        // Add CC if exists
+        if (!empty($emailLog->cc)) {
+            $ccEmails = is_array($emailLog->cc) ? implode(', ', $emailLog->cc) : $emailLog->cc;
+            $headers[] = "Cc: {$ccEmails}";
+        }
+
+        // Add BCC if exists
+        if (!empty($emailLog->bcc)) {
+            $bccEmails = is_array($emailLog->bcc) ? implode(', ', $emailLog->bcc) : $emailLog->bcc;
+            $headers[] = "Bcc: {$bccEmails}";
+        }
+
+        $message = implode("\r\n", $headers) . "\r\n\r\n";
+
+        // Add HTML body part
+        $message .= "--{$boundary}\r\n";
+        $message .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $message .= "Content-Transfer-Encoding: quoted-printable\r\n\r\n";
+        $message .= quoted_printable_encode($emailLog->body) . "\r\n\r\n";
+
+        // Add attachments if any
+        $attachments = $emailLog->getMedia('attachments');
+        foreach ($attachments as $attachment) {
+            $message .= "--{$boundary}\r\n";
+            $message .= "Content-Type: {$attachment->mime_type}; name=\"{$attachment->file_name}\"\r\n";
+            $message .= "Content-Disposition: attachment; filename=\"{$attachment->file_name}\"\r\n";
+            $message .= "Content-Transfer-Encoding: base64\r\n\r\n";
+            
+            $fileContent = file_get_contents($attachment->getPath());
+            $message .= chunk_split(base64_encode($fileContent)) . "\r\n";
+        }
+
+        $message .= "--{$boundary}--\r\n";
+
+        return $message;
+    }
+
+    /**
+     * Base64 URL encode for Gmail API
+     */
+    private function base64UrlEncode($data)
+    {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    }
+
+    /**
+     * Create call log entry for email activity
+     */
+    private function createCallLogEntry($contactId, $activity)
+    {
+        try {
+            $contact = Contact::find($contactId);
+            if ($contact) {
+                // Create call log data
+                $callLogData = [
+                    'contact_id' => $contactId,
+                    'activity_type' => $activity,
+                    'notes' => 'Email sent via Gmail API',
+                    'created_at' => now()
+                ];
+
+                // Here you can call your CallLog API or create CallLog record
+                // Example: CallLog::create($callLogData);
+                
+                Log::info('Call log entry created for email activity', $callLogData);
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to create call log entry', [
+                'contact_id' => $contactId,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }

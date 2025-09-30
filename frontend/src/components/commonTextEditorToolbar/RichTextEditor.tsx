@@ -313,7 +313,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 </Dialog>
 
                 {/* Attach File */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={handleFileAttachment}>
+                <Button variant="ghost" size="icon" disabled={disabled} onClick={(e)=>{
+                    e.stopPropagation();
+                    handleFileAttachment()
+                    }}>
                     <img src={AttachIcon} alt="Attach" className="w-4 h-4" />
                 </Button>
 

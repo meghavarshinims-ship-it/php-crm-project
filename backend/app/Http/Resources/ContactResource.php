@@ -116,9 +116,10 @@ class ContactResource extends JsonResource
             "state" => new StateResource(
                 $this->state
             ),
-            "timezone" => new TimezoneResource(
+            
+            "timezone" => isset($this->timezone) ? new TimezoneResource(
                 $this->timezone
-            ),
+            ) : null,
             "priceRange" => new PriceRangeResource(
                 $this->priceRange
             ),
