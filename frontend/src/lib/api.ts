@@ -40,6 +40,7 @@ export interface RegisterData {
   name: string
   email: string
   phone: string
+  industry: string
   address: string
   identifier: string
   password: string
