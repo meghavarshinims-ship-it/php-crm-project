@@ -53,7 +53,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
                 <img
                   src={businessLogo}
                   alt='Company Logo'
-                  className='h-full w-full object-cover'
+                  className='max-w-full object-contain max-h-[50px]'
                 />
               </div>
             </div>
@@ -62,7 +62,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         {sidebarData.navGroups.map((props) => (
-          <NavGroup key={props.title} {...props} />
+          <NavGroup {...props} />
         ))}
       </SidebarContent>
       <SidebarFooter>{/* <NavUser /> */}</SidebarFooter>

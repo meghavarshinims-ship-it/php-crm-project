@@ -116,7 +116,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
-            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
+            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Primary No" : "Secondary No",
             date: formattedDate,
             time: time,
             duration: item.formatted_duration,
