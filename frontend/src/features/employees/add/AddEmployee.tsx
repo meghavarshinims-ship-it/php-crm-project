@@ -1247,7 +1247,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     Personal Details
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start">
+                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start col-start-2 col-span-1">
                         <div className="relative w-16 h-16">
                             <Avatar className="w-16 h-16 rounded-full border bg-[#FFCC8A]">
                                 <AvatarImage
@@ -1300,7 +1300,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
 
                     {personalDetailsFields.map(({ label, field, required }) => (
-                        <div className="space-y-2" key={field}>
+                        <div key={field} className={`space-y-2 ${index === 0 ? "row-start-1 row-span-1" : ""}`}>
                             <Label>
                                 {label}
                                 {required && <span className="text-destructive">*</span>}
