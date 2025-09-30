@@ -1189,7 +1189,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                     <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
-                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect WhatsApp
                                     </Button>
