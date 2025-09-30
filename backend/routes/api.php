@@ -74,6 +74,7 @@ use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
@@ -108,7 +109,7 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
-
+        // Auth routes
         Route::group(['prefix' => '{provider}'], function () {
 
             // New email box routes
@@ -125,7 +126,10 @@ Route::prefix('v1')->group(function () {
             Route::patch('{emailLog}/mark-unread', [EmailLogController::class, 'markAsUnread']);
             Route::get('{emailLog}/thread', [EmailLogController::class, 'thread']);
         });
-        // Auth routes
+
+        Route::apiResource('lead-sources', LeadSourceController::class);
+        Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);
+
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
