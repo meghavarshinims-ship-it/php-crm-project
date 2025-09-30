@@ -240,13 +240,13 @@
 
 <body>
     @php
-        $hasMainImage = $mainImage && file_exists($mainImage);
+        $hasMainImage = $mainImage;
         $hasFloorPlans = false;
         $availableFloorPlans = [];
 
         if (isset($floorPlans) && count($floorPlans) > 0) {
             $availableFloorPlans = array_filter($floorPlans, function ($plan) {
-                return $plan['imageUrl'] && file_exists($plan['imageUrl']);
+                return $plan['imageUrl'];
             });
             $availableFloorPlans = array_slice($availableFloorPlans, 0, 4);
             $hasFloorPlans = count($availableFloorPlans) > 0;

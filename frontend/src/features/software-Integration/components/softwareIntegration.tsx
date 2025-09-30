@@ -128,7 +128,7 @@ export default function WhatsAppConnect() {
                 setConnecting(false)
             }
         }, {
-            scope: 'whatsapp_business_management,business_management'
+            scope: 'whatsapp_business_management,business_management,whatsapp_business_messaging'
         })
     }
 

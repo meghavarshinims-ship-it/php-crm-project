@@ -33,6 +33,7 @@ class OutlookController extends Controller
             'response_mode' => 'query',
             'scope'         => config('services.microsoft.scope'),
             'state'         => $state,
+            "prompt"        => 'select_account'
         ]);
 
         return response()->json(['url' => $authUrl]);
@@ -49,6 +50,8 @@ class OutlookController extends Controller
 
         $tenantIdentifier = $state['tenant_id'] ?? null;
         $employeeId       = $state['employee_id'] ?? null;
+        
+        logger("Hi", [$tenantIdentifier, $employeeId]);
 
         // 1️⃣ Switch tenant DB
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -84,6 +87,7 @@ class OutlookController extends Controller
 
         // 3️⃣ Fetch employee’s Outlook email
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
+        logger("Hi from me", $me);
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
 
         // 4️⃣ Create subscription for inbox
@@ -92,7 +96,7 @@ class OutlookController extends Controller
                 'changeType'        => 'created',
                 'notificationUrl'   => route('outlook.webhook'),
                 'resource'          => "/me/mailFolders('inbox')/messages",
-                'expirationDateTime'=> now()->addHours(1)->toIso8601String(),
+                'expirationDateTime'=> now()->addDays(3)->toIso8601String(),
                 'clientState'       => $tenantIdentifier . '|' . $employeeId,
             ])
             ->json();
@@ -126,6 +130,7 @@ class OutlookController extends Controller
 
     public function webhook(Request $request)
     {
+        logger("Hi from webhook", $request->all());
         // 1️⃣ Microsoft validation handshake
         if ($request->has('validationToken')) {
             return response($request->get('validationToken'), 200)
@@ -176,7 +181,7 @@ class OutlookController extends Controller
             // 4️⃣ Resolve contact_id
             $contactId = $parent?->contact_id;
             if (!$contactId && !empty($message['from']['emailAddress']['address'])) {
-                $contact = Contact::where('email', $message['from']['emailAddress']['address'])
+                $contact = Contact::where('work_email', $message['from']['emailAddress']['address'])
                     ->first();
                 $contactId = $contact?->id;
             }
@@ -194,7 +199,9 @@ class OutlookController extends Controller
                 'thread_id'   => $message['conversationId'] ?? null,
                 'in_reply_to' => $message['inReplyTo'] ?? null,
                 'provider'    => 'outlook',
-                'received_at' => $message['receivedDateTime'] ?? now(),
+                'received_at' => !empty($message['receivedDateTime'])
+                    ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
+                    : now(),
                 'status'      => 'received',
             ]);
         }

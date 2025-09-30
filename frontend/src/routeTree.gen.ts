@@ -63,7 +63,6 @@ import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './route
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
 import { Route as IdentifierAuthenticatedHomeDesignIndexImport } from './routes/$identifier/_authenticated/Home-Design/index'
-import { Route as IdentifierAuthenticatedCommunityCreationsIndexImport } from './routes/$identifier/_authenticated/Community-Creations/index'
 import { Route as IdentifierAuthenticatedBusinessProfileIndexImport } from './routes/$identifier/_authenticated/Business-Profile/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
@@ -81,8 +80,6 @@ import { Route as IdentifierAuthenticatedModelHomesAddIndexImport } from './rout
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexImport } from './routes/$identifier/_authenticated/home-designs/add/index'
 import { Route as IdentifierAuthenticatedCommunityIdIndexImport } from './routes/$identifier/_authenticated/community/$id/index'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
-import { Route as IdentifierAuthenticatedCommunityCreationsEditIndexImport } from './routes/$identifier/_authenticated/Community-Creations/edit/index'
-import { Route as IdentifierAuthenticatedCommunityCreationsAddIndexImport } from './routes/$identifier/_authenticated/Community-Creations/add/index'
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
 import { Route as IdentifierAuthenticatedQmiEditQmiIDImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
 import { Route as IdentifierAuthenticatedQmiAddqmiAddImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
@@ -94,7 +91,6 @@ import { Route as IdentifierAuthenticatedHomeDesignsEditHomeDesignIdImport } fro
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
-import { Route as IdentifierAuthenticatedCommunityCreationsEditCommunityEditidImport } from './routes/$identifier/_authenticated/Community-Creations/edit/$communityEditid'
 
 // Create Virtual Routes
 
@@ -437,13 +433,6 @@ const IdentifierAuthenticatedHomeDesignIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedCommunityCreationsIndexRoute =
-  IdentifierAuthenticatedCommunityCreationsIndexImport.update({
-    id: '/Community-Creations/',
-    path: '/Community-Creations/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedBusinessProfileIndexRoute =
   IdentifierAuthenticatedBusinessProfileIndexImport.update({
     id: '/Business-Profile/',
@@ -561,20 +550,6 @@ const IdentifierAuthenticatedCalendarIdIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedCommunityCreationsEditIndexRoute =
-  IdentifierAuthenticatedCommunityCreationsEditIndexImport.update({
-    id: '/Community-Creations/edit/',
-    path: '/Community-Creations/edit/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedCommunityCreationsAddIndexRoute =
-  IdentifierAuthenticatedCommunityCreationsAddIndexImport.update({
-    id: '/Community-Creations/add/',
-    path: '/Community-Creations/add/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute =
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport.update({
     id: '/view-template/view/$templateViewId',
@@ -649,13 +624,6 @@ const IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute =
   IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport.update({
     id: '/create-template/edit/$templateEditId',
     path: '/create-template/edit/$templateEditId',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute =
-  IdentifierAuthenticatedCommunityCreationsEditCommunityEditidImport.update({
-    id: '/Community-Creations/edit/$communityEditid',
-    path: '/Community-Creations/edit/$communityEditid',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -908,13 +876,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedBusinessProfileIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/Community-Creations/': {
-      id: '/$identifier/_authenticated/Community-Creations/'
-      path: '/Community-Creations'
-      fullPath: '/$identifier/Community-Creations'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/Home-Design/': {
       id: '/$identifier/_authenticated/Home-Design/'
       path: '/Home-Design'
@@ -1104,13 +1065,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/Community-Creations/edit/$communityEditid': {
-      id: '/$identifier/_authenticated/Community-Creations/edit/$communityEditid'
-      path: '/Community-Creations/edit/$communityEditid'
-      fullPath: '/$identifier/Community-Creations/edit/$communityEditid'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsEditCommunityEditidImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/create-template/edit/$templateEditId': {
       id: '/$identifier/_authenticated/create-template/edit/$templateEditId'
       path: '/create-template/edit/$templateEditId'
@@ -1186,20 +1140,6 @@ declare module '@tanstack/react-router' {
       path: '/view-template/view/$templateViewId'
       fullPath: '/$identifier/view-template/view/$templateViewId'
       preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/Community-Creations/add/': {
-      id: '/$identifier/_authenticated/Community-Creations/add/'
-      path: '/Community-Creations/add'
-      fullPath: '/$identifier/Community-Creations/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsAddIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/Community-Creations/edit/': {
-      id: '/$identifier/_authenticated/Community-Creations/edit/'
-      path: '/Community-Creations/edit'
-      fullPath: '/$identifier/Community-Creations/edit'
-      preLoaderRoute: typeof IdentifierAuthenticatedCommunityCreationsEditIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/calendar/$id/': {
@@ -1283,7 +1223,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
   IdentifierAuthenticatedBusinessProfileIndexRoute: typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  IdentifierAuthenticatedCommunityCreationsIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   IdentifierAuthenticatedHomeDesignIndexRoute: typeof IdentifierAuthenticatedHomeDesignIndexRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
@@ -1310,7 +1249,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
   IdentifierAuthenticatedWhatsAppBusinessIndexRoute: typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute: typeof IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute
   IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1322,8 +1260,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  IdentifierAuthenticatedCommunityCreationsAddIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
-  IdentifierAuthenticatedCommunityCreationsEditIndexRoute: typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
   IdentifierAuthenticatedCommunityIdIndexRoute: typeof IdentifierAuthenticatedCommunityIdIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
@@ -1344,8 +1280,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedLotEditLotRoute,
     IdentifierAuthenticatedBusinessProfileIndexRoute:
       IdentifierAuthenticatedBusinessProfileIndexRoute,
-    IdentifierAuthenticatedCommunityCreationsIndexRoute:
-      IdentifierAuthenticatedCommunityCreationsIndexRoute,
     IdentifierAuthenticatedHomeDesignIndexRoute:
       IdentifierAuthenticatedHomeDesignIndexRoute,
     IdentifierAuthenticatedUserRoleIndexRoute:
@@ -1396,8 +1330,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedViewTemplateIndexRoute,
     IdentifierAuthenticatedWhatsAppBusinessIndexRoute:
       IdentifierAuthenticatedWhatsAppBusinessIndexRoute,
-    IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute:
-      IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute,
     IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute:
       IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute,
     IdentifierAuthenticatedEmployeesAddemployeeAddRoute:
@@ -1420,10 +1352,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedQmiEditQmiIDRoute,
     IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute:
       IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
-    IdentifierAuthenticatedCommunityCreationsAddIndexRoute:
-      IdentifierAuthenticatedCommunityCreationsAddIndexRoute,
-    IdentifierAuthenticatedCommunityCreationsEditIndexRoute:
-      IdentifierAuthenticatedCommunityCreationsEditIndexRoute,
     IdentifierAuthenticatedCalendarIdIndexRoute:
       IdentifierAuthenticatedCalendarIdIndexRoute,
     IdentifierAuthenticatedCommunityIdIndexRoute:
@@ -1558,7 +1486,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
@@ -1586,7 +1513,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/Community-Creations/edit/$communityEditid': typeof IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1598,8 +1524,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/Community-Creations/add': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
-  '/$identifier/Community-Creations/edit': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
@@ -1639,7 +1563,6 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/Business-Profile': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/Community-Creations': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
@@ -1667,7 +1590,6 @@ export interface FileRoutesByTo {
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-Business': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/Community-Creations/edit/$communityEditid': typeof IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1679,8 +1601,6 @@ export interface FileRoutesByTo {
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/Community-Creations/add': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
-  '/$identifier/Community-Creations/edit': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
@@ -1726,7 +1646,6 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/Business-Profile/': typeof IdentifierAuthenticatedBusinessProfileIndexRoute
-  '/$identifier/_authenticated/Community-Creations/': typeof IdentifierAuthenticatedCommunityCreationsIndexRoute
   '/$identifier/_authenticated/Home-Design/': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
@@ -1754,7 +1673,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/_authenticated/whatsApp-Business/': typeof IdentifierAuthenticatedWhatsAppBusinessIndexRoute
-  '/$identifier/_authenticated/Community-Creations/edit/$communityEditid': typeof IdentifierAuthenticatedCommunityCreationsEditCommunityEditidRoute
   '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1766,8 +1684,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  '/$identifier/_authenticated/Community-Creations/add/': typeof IdentifierAuthenticatedCommunityCreationsAddIndexRoute
-  '/$identifier/_authenticated/Community-Creations/edit/': typeof IdentifierAuthenticatedCommunityCreationsEditIndexRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/_authenticated/community/$id/': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
@@ -1812,7 +1728,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
     | '/$identifier/Home-Design'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
@@ -1840,7 +1755,6 @@ export interface FileRouteTypes {
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-Business'
-    | '/$identifier/Community-Creations/edit/$communityEditid'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
@@ -1852,8 +1766,6 @@ export interface FileRouteTypes {
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
-    | '/$identifier/Community-Creations/add'
-    | '/$identifier/Community-Creations/edit'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/home-designs/add'
@@ -1892,7 +1804,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
     | '/$identifier/Business-Profile'
-    | '/$identifier/Community-Creations'
     | '/$identifier/Home-Design'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
@@ -1920,7 +1831,6 @@ export interface FileRouteTypes {
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-Business'
-    | '/$identifier/Community-Creations/edit/$communityEditid'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
@@ -1932,8 +1842,6 @@ export interface FileRouteTypes {
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
-    | '/$identifier/Community-Creations/add'
-    | '/$identifier/Community-Creations/edit'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/home-designs/add'
@@ -1977,7 +1885,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/Business-Profile/'
-    | '/$identifier/_authenticated/Community-Creations/'
     | '/$identifier/_authenticated/Home-Design/'
     | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
@@ -2005,7 +1912,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/view-template/'
     | '/$identifier/_authenticated/whatsApp-Business/'
-    | '/$identifier/_authenticated/Community-Creations/edit/$communityEditid'
     | '/$identifier/_authenticated/create-template/edit/$templateEditId'
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
@@ -2017,8 +1923,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/qmi/Addqmi/add'
     | '/$identifier/_authenticated/qmi/edit/$qmiID'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
-    | '/$identifier/_authenticated/Community-Creations/add/'
-    | '/$identifier/_authenticated/Community-Creations/edit/'
     | '/$identifier/_authenticated/calendar/$id/'
     | '/$identifier/_authenticated/community/$id/'
     | '/$identifier/_authenticated/home-designs/add/'
@@ -2101,7 +2005,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/lot/editLot",
         "/$identifier/_authenticated/Business-Profile/",
-        "/$identifier/_authenticated/Community-Creations/",
         "/$identifier/_authenticated/Home-Design/",
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
@@ -2128,7 +2031,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/view-template/",
         "/$identifier/_authenticated/whatsApp-Business/",
-        "/$identifier/_authenticated/Community-Creations/edit/$communityEditid",
         "/$identifier/_authenticated/create-template/edit/$templateEditId",
         "/$identifier/_authenticated/employees/Addemployee/add",
         "/$identifier/_authenticated/employees/edit/$employeeId",
@@ -2140,8 +2042,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/qmi/Addqmi/add",
         "/$identifier/_authenticated/qmi/edit/$qmiID",
         "/$identifier/_authenticated/view-template/view/$templateViewId",
-        "/$identifier/_authenticated/Community-Creations/add/",
-        "/$identifier/_authenticated/Community-Creations/edit/",
         "/$identifier/_authenticated/calendar/$id/",
         "/$identifier/_authenticated/community/$id/",
         "/$identifier/_authenticated/home-designs/add/",
@@ -2289,10 +2189,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/Business-Profile/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/Community-Creations/": {
-      "filePath": "$identifier/_authenticated/Community-Creations/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/Home-Design/": {
       "filePath": "$identifier/_authenticated/Home-Design/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2401,10 +2297,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/whatsApp-Business/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/Community-Creations/edit/$communityEditid": {
-      "filePath": "$identifier/_authenticated/Community-Creations/edit/$communityEditid.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/create-template/edit/$templateEditId": {
       "filePath": "$identifier/_authenticated/create-template/edit/$templateEditId.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2447,14 +2339,6 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/view-template/view/$templateViewId": {
       "filePath": "$identifier/_authenticated/view-template/view/$templateViewId.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/Community-Creations/add/": {
-      "filePath": "$identifier/_authenticated/Community-Creations/add/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/Community-Creations/edit/": {
-      "filePath": "$identifier/_authenticated/Community-Creations/edit/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar/$id/": {
