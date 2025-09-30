@@ -68,6 +68,7 @@ const schema = z.object({
   description: z.string().optional(),
   imageGallery: z.any().optional(),
   country: z.string().optional(),
+  state: z.string().optional(),
   city: z.string().optional(),
    zip_code: z.string().optional().nullable(),
 })
