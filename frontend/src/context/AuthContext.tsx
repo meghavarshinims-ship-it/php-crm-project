@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { api, User, Company, RegisterData } from '@/lib/api'
 import { toast } from 'sonner'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface AuthContextType {
   user: User | null
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [tenantIdentifier, setTenantIdentifier] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasInitialized, setHasInitialized] = useState(false)
+  const setPermission = usePermissionStore((state) => state.setIndustryType)
 
   const clearAuthData = () => {
     localStorage.removeItem('auth_token')
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(userData)
     setCompany(companyData)
     setTenantIdentifier(identifier)
+    setPermission(companyData.crm_type)
   }
 
   const checkAuth = async () => {

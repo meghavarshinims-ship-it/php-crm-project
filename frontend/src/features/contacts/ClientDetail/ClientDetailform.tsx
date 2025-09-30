@@ -27,8 +27,10 @@ import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { toast } from 'sonner';
-import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
+// import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { usePermissionStore } from '@/stores/permissionStore';
+import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 // import TagsDialog from '../components/ContactTable/dialogs/TagsDialog';
 // import { UpdateTagsDialog } from './dialogs/UpdateTagsDialog';
 
@@ -872,7 +874,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [verifyingWorkEmailError, setVerifyingWorkEmailError] = useState('');
     const [verifyingEmail, setVerifyingEmail] = useState(false);
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
-
+    const permission = usePermissionStore((state) => state.industryType)
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -1484,7 +1486,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider> */}
-                <ShowAllTagsDialog
+                {/* <ShowAllTagsDialog
+                    open={openShowAllTags}
+                    setOpen={setOpenShowAllTags}
+                    tagsData={contactTags}
+                /> */}
+                <ShowAllTagsAddNewTags
                     open={openShowAllTags}
                     setOpen={setOpenShowAllTags}
                     tagsData={contactTags}
@@ -1590,43 +1597,47 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     )}
 
                             </div>
-                            <FormInput control={form.control} name="homeBudget" label="Home Budget" placeholder="Enter Home Budget" />
-                            <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />
-                            <FormSelect
+                            <FormInput control={form.control} name="homeBudget" label="Project Budget" placeholder="Enter Project Budget" />
+                            {permission === "homeBuilder" && <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />}
+                            {permission === "homeBuilder" && <FormSelect
                                 control={form.control}
                                 name="homeType"
                                 label="Home Type"
                                 placeholder="Select Home Type"
                                 options={homeTypeOptions}
-                            />
+                            />}
 
                             {/* <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" /> */}
 
 
                             <FormSelect control={form.control} name="knowAboutUs" label="How did you hear about us" placeholder="Select" options={hearAboutOptions} />
-                            <FormInput control={form.control} name="intendToBuy" label="Intend to Buy" placeholder="Enter Intend to Buy" />
-                            <FormMultiSelect
+                            {permission === "homeBuilder" && <FormInput control={form.control} name="intendToBuy" label="Intend to Buy" placeholder="Enter Intend to Buy" />}
+                            {permission === "homeBuilder" && <FormMultiSelect
                                 control={form.control}
                                 name="homeRequirement"
                                 label="Home Requirement"
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
-                            />
+                            />}
                             <FormInput control={form.control} name="employerName" label="Employer Name" placeholder="Enter Employer Name" />
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
                             <FormInput control={form.control} name="facebookUrl" label="Facebook URL" placeholder="Enter Facebook URL" />
                             <FormInput control={form.control} name="instagramUrl" label="Instagram URL" placeholder="Enter Instagram URL" />
-                            <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
-                            <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
-                            <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
-                            <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" />
+                            {permission === "homeBuilder" && (
+                                <>
+                                    <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
+                                    <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
+                                    <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
+                                    <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" />
 
-                            <DatePickerInput control={form.control} name="estimatedMoveInDate" label="Estimated Move in Date" placeholder="Select Estimated Move in Date" />
-                            <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
-                            <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
-                            <FormInput control={form.control} name="totalFamilyMembers" label="Total Family Members" placeholder="Enter Total Family Members" />
+                                    <DatePickerInput control={form.control} name="estimatedMoveInDate" label="Estimated Move in Date" placeholder="Select Estimated Move in Date" />
+                                    <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
+                                    <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
+                                    <FormInput control={form.control} name="totalFamilyMembers" label="Total Family Members" placeholder="Enter Total Family Members" />
+                                </>
+                            )}
                         </CollapsibleSection>
 
                         <CollapsibleSection
@@ -1638,7 +1649,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
 
                         >
-                            <FormInput control={form.control} name="businessName" label="Business Name" placeholder="Enter Business Name" />
+                            <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" />
                             <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
                             <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
@@ -1767,7 +1778,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         </CollapsibleSection>
 
-                        <CollapsibleSection
+                        {permission === "homeBuilder" && <CollapsibleSection
                             title="Additional Information"
                             isCollapsed={true}
                             // onToggle={() => setCollapsedThree(!collapsedThree)}
@@ -1778,9 +1789,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         >
                             <FormInput control={form.control} name="currentlyRenting" label="Are You Currently Renting?" placeholder="Yes / No" />
                             <FormInput control={form.control} name="howManyChildren" label="How Many Children?" placeholder="Enter number of children" />
-                        </CollapsibleSection>
+                        </CollapsibleSection>}
 
-                        <CollapsibleSection
+                        {permission === "homeBuilder" && <CollapsibleSection
                             title="Realtor Details"
                             isCollapsed={true}
                             // onToggle={() => setCollapsedFour(!collapsedFour)}
@@ -1794,7 +1805,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <PhoneInputField control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
-                        </CollapsibleSection>
+                        </CollapsibleSection>}
                     </div>
                     <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
                         <Button
