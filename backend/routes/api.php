@@ -108,6 +108,23 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+
+        Route::group(['prefix' => '{provider}'], function () {
+
+            // New email box routes
+            Route::get('inbox', [EmailLogController::class, 'inbox']);
+            Route::get('sent', [EmailLogController::class, 'sent']);
+            Route::get('read', [EmailLogController::class, 'read']);
+            Route::get('unread', [EmailLogController::class, 'unread']);
+
+            // Compose email via Gmail API
+            Route::post('compose', [EmailLogController::class, 'compose']);
+
+            // Email actions
+            Route::patch('{emailLog}/mark-read', [EmailLogController::class, 'markAsRead']);
+            Route::patch('{emailLog}/mark-unread', [EmailLogController::class, 'markAsUnread']);
+            Route::get('{emailLog}/thread', [EmailLogController::class, 'thread']);
+        });
         // Auth routes
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
