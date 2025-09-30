@@ -124,8 +124,8 @@ export default function OutlookIntegration() {
     }: {
         title: string;
         icon: React.ReactNode;
-        outlookStatus:{ id: number | null },
-        connected: boolean;
+        outlookStatus:{ id: number | null } | null,
+       // connected: boolean;
       
         onConnect: () => void;
         onDisconnect: () => void;
