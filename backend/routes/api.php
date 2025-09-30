@@ -109,23 +109,19 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
-        // Auth routes
-        Route::group(['prefix' => '{provider}'], function () {
+        // New email box routes
+        Route::get('inbox', [EmailLogController::class, 'inbox']);
+        Route::get('sent', [EmailLogController::class, 'sent']);
+        Route::get('read', [EmailLogController::class, 'read']);
+        Route::get('unread', [EmailLogController::class, 'unread']);
 
-            // New email box routes
-            Route::get('inbox', [EmailLogController::class, 'inbox']);
-            Route::get('sent', [EmailLogController::class, 'sent']);
-            Route::get('read', [EmailLogController::class, 'read']);
-            Route::get('unread', [EmailLogController::class, 'unread']);
+        // Compose email via Gmail API
+        Route::post('compose', [EmailLogController::class, 'compose']);
 
-            // Compose email via Gmail API
-            Route::post('compose', [EmailLogController::class, 'compose']);
-
-            // Email actions
-            Route::patch('{emailLog}/mark-read', [EmailLogController::class, 'markAsRead']);
-            Route::patch('{emailLog}/mark-unread', [EmailLogController::class, 'markAsUnread']);
-            Route::get('{emailLog}/thread', [EmailLogController::class, 'thread']);
-        });
+        // Email actions
+        Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
+        Route::patch('mark-unread/{emailLog}', [EmailLogController::class, 'markAsUnread']);
+        Route::get('thread/{emailLog}', [EmailLogController::class, 'thread']);
 
         Route::apiResource('lead-sources', LeadSourceController::class);
         Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);

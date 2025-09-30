@@ -61,7 +61,7 @@ export function getSidebarData(identifier: any): SidebarData {
         items: [
           {
             title: 'Dashboard',
-            url: `/${identifier}/`,
+            url: `/${identifier}`,
             icon: DashboardIcon,
           },
           {
@@ -93,11 +93,6 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Employee',
             url: `/${identifier}/employees`,
             icon: EmployeeSideBarIcon,
-          },
-          {
-            title: 'Sites',
-            url: `/${identifier}/Sites`,
-            icon: SitesIcon,
           },
           {
             title: 'Survey',
@@ -196,20 +191,25 @@ export function getSidebarData(identifier: any): SidebarData {
                 user?.role?.name === 'Super Administrator'
                 ? [
                   {
-                    title: 'Business Profile',
-                    url: `/${identifier}/business-profile`,
+                    title: 'Company Profile',
+                    url: `/${identifier}/company-profile`,
                     icon: BusinessProfileIcon,
                   },
                 ]
                 : []),
               {
-                title: 'Software Integration',
-                url: `/${identifier}/software-integration`,
+                title: 'Integrations',
+                url: `/${identifier}/integrations`,
                 icon: SoftwareIcon,
               },
               {
-                title: 'WhatsApp Business',
-                url: `/${identifier}/whatsapp-business`,
+                title: 'Sites',
+                url: `/${identifier}/Sites`,
+                icon: SitesIcon,
+              },
+              {
+                title: 'WhatsApp Setup',
+                url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
               },
               {

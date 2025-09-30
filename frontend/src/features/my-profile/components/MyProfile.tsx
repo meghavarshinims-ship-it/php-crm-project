@@ -51,8 +51,10 @@ const MyProfile = () => {
     const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
-    
-    
+    const [passwordError, setPasswordError] = useState('')
+    const [confirmPasswordError, setConfirmPasswordError] = useState('')
+
+
 
     useEffect(() => {
         const user_role = user?.role;
@@ -112,7 +114,50 @@ const MyProfile = () => {
 
     }, []);
 
-
+    // Password validation function - returns only ONE error at a time
+    const validatePassword = (password: string) => {
+        if (password.length === 0) {
+            return '' // No error when empty
+        }
+        // Check requirements in specific order
+        if (!/(?=.*[A-Z])/.test(password)) {
+            return 'Include at least one uppercase letter.'
+        }
+        if (!/(?=.*[a-z])/.test(password)) {
+            return 'Include at least one lowercase letter.'
+        }
+        if (!/(?=.*\d)/.test(password)) {
+            return 'Include at least one number.'
+        }
+        if (!/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(password)) {
+            return 'Include at least one special character.'
+        }
+        if (password.length < 8) {
+            return 'Password must be at least 8 characters long.'
+        }
+        return '' // No errors - all requirements met
+    }
+    // Handle password change
+    const handlePasswordChange = (password: string) => {
+        setNewPassword(password)
+        const error = validatePassword(password)
+        setPasswordError(error)
+        // Also validate confirm password when password changes
+        if (confirmPassword && password !== confirmPassword) {
+            setConfirmPasswordError('Passwords do not match.')
+        } else {
+            setConfirmPasswordError('')
+        }
+    }
+    // Handle confirm password change
+    const handleConfirmPasswordChange = (password: string) => {
+        setConfirmPassword(password)
+        if (newPassword !== password) {
+            setConfirmPasswordError('Passwords do not match.')
+        } else {
+            setConfirmPasswordError('')
+        }
+    }
     const handleUpdateProfile = async () => {
 
         setLoading(true)
@@ -164,7 +209,7 @@ const MyProfile = () => {
             );
         }
 
-        if(selectedTimeZone){
+        if (selectedTimeZone) {
             formData.append("timezone_id", selectedTimeZone ? String(selectedTimeZone) : "");
         }
 
@@ -554,7 +599,7 @@ const MyProfile = () => {
                 </div>
                 {/* Time Zone */}
 
-                            <div>
+                <div>
                     {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
                     <label
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
@@ -572,10 +617,10 @@ const MyProfile = () => {
                         </SelectTrigger>
                         <SelectContent>
                             {timeZones.map((time) => (
-                                    <SelectItem key={time.id} value={time.id.toString()}>
-                                        {time.name}
-                                    </SelectItem>
-                                ))}
+                                <SelectItem key={time.id} value={time.id.toString()}>
+                                    {time.name}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
 
@@ -624,86 +669,102 @@ const MyProfile = () => {
                     </div>
 
                     {/* New Password */}
-                    <div className="relative">
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">
-                            Password
-                        </label> */}
+                    <div className='relative'>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedPassword ? "text-blue-500" : "text-[#030712]"
+                            className={`font-funnel mb-1 block text-sm font-medium ${isFocusedPassword ? 'text-blue-500' : 'text-[#030712]'
                                 }`}
                         >
                             Password
                         </label>
-                        <div className="relative">
+                        <div className='relative'>
                             <Input
-                                type={showNewPassword ? "text" : "password"}
-                                placeholder="Enter new password"
+                                type={showNewPassword ? 'text' : 'password'}
+                                placeholder='Enter new password'
                                 value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                                className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                onChange={(e) => handlePasswordChange(e.target.value)}
+                                className={`font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : 'border-gray-300'}`}
                                 onBlur={() => setIsFocusedPassword(false)}
                                 onFocus={() => setIsFocusedPassword(true)}
                             />
                             <button
-                                type="button"
-                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                type='button'
+                                className='absolute inset-y-0 right-0 flex items-center pr-3'
                                 onClick={() => setShowNewPassword(!showNewPassword)}
                             >
                                 {showNewPassword ? (
-                                    <EyeOff className="w-4 h-4 text-[#64748B]" />
+                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
                                 ) : (
-                                    <Eye className="w-4 h-4 text-[#64748B]" />
+                                    <Eye className='h-4 w-4 text-[#64748B]' />
                                 )}
                             </button>
                         </div>
+                        {/* Single Password Error Message */}
+                        {passwordError && (
+                            <p className='font-funnel mt-2 flex items-start text-xs text-red-500'>
+                                <span className='mr-1'>•</span>
+                                {passwordError}
+                            </p>
+                        )}
+                        {/* Success Message when all validations pass */}
+                        {/* {newPassword.length > 0 && !passwordError && (
+              <p className='font-funnel mt-2 text-xs text-green-500'>
+                ✓ Password meets all requirements
+              </p>
+            )} */}
                     </div>
-
                     {/* Confirm Password */}
-                    <div className="relative">
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">
-                            Confirm password
-                        </label> */}
+                    <div className='relative'>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedConfirmpassword ? "text-blue-500" : "text-[#030712]"
+                            className={`font-funnel mb-1 block text-sm font-medium ${isFocusedConfirmpassword ? 'text-blue-500' : 'text-[#030712]'
                                 }`}
                         >
                             Confirm password
                         </label>
-                        <div className="relative">
+                        <div className='relative'>
                             <Input
-                                type={showConfirmPassword ? "text" : "password"}
-                                placeholder="Confirm new password"
+                                type={showConfirmPassword ? 'text' : 'password'}
+                                placeholder='Confirm new password'
                                 value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                className="`w-full text-xs sm:text-sm rounded-lg border border-gray-300
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                onChange={(e) => handleConfirmPasswordChange(e.target.value)}
+                                className={`font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : 'border-gray-300'}`}
                                 onBlur={() => setIsFocusedConfirmpassword(false)}
                                 onFocus={() => setIsFocusedConfirmpassword(true)}
                             />
                             <button
-                                type="button"
-                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                type='button'
+                                className='absolute inset-y-0 right-0 flex items-center pr-3'
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             >
                                 {showConfirmPassword ? (
-                                    <EyeOff className="w-4 h-4 text-[#64748B]" />
+                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
                                 ) : (
-                                    <Eye className="w-4 h-4 text-[#64748B]" />
+                                    <Eye className='h-4 w-4 text-[#64748B]' />
                                 )}
                             </button>
                         </div>
+                        {/* Confirm Password Error Message */}
+                        {confirmPasswordError && (
+                            <p className='font-funnel mt-2 text-xs text-red-500'>
+                                {confirmPasswordError}
+                            </p>
+                        )}
+                        {/* Success Message when passwords match */}
+                        {/* {confirmPassword.length > 0 &&
+              !confirmPasswordError &&
+              newPassword === confirmPassword && (
+                <p className='font-funnel mt-2 text-xs text-green-500'>
+                  ✓ Passwords match
+                </p>
+              )} */}
                     </div>
                 </div>
 
                 {/* Update button aligned left */}
-                <div className="mt-4">
+                {/* <div className="mt-4">
                     <Button className="bg-white border text-xs font-funnel text-[#030712] font-medium hover:bg-gray-50">
                         Update password
                     </Button>
-                </div>
+                </div> */}
             </div>
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Signature */}

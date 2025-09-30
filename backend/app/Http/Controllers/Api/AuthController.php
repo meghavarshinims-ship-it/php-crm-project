@@ -120,7 +120,8 @@ class AuthController extends Controller
                     'id' => $company->id,
                     'name' => $company->name,
                     'identifier' => $company->identifier,
-                    'company_url' => $company->identifier_url
+                    'company_url' => $company->identifier_url,
+                    "crm_type" => $company->crm_type
                 ],
                 'token' => $token
             ]

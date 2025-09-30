@@ -49,7 +49,13 @@ class OpportunityResource extends JsonResource
             "follow_up_id" => $this->follow_up_id,
             "priority" => $this->priority,
             'attachments' => $this->attachments,
-
+            "source_detail" => $this->source_details
+                ? [
+                    "id" => $this->source_details?->id,
+                    "name" => $this->source_details?->name,
+                    "status" => $this->source_details?->status,
+                ]
+                : null,
             'tags' => TagResource::collection(
                 $this->tags
             ),
