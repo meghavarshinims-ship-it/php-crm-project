@@ -3,6 +3,8 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
 
 return new class extends Migration {
     /**
@@ -10,11 +12,24 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::connection('tenant')->table('home_designs', function (Blueprint $table) {
-            // First, drop the existing foreign key constraint
-            $table->dropForeign(['status_id']);
+        $fkName = DB::connection('tenant')->selectOne("
+            SELECT CONSTRAINT_NAME as fk_name
+            FROM information_schema.KEY_COLUMN_USAGE
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = 'home_designs'
+              AND COLUMN_NAME = 'status_id'
+              AND REFERENCED_TABLE_NAME IS NOT NULL
+            LIMIT 1
+        ");
 
-            // Then change the column to reference home_design_status table
+        if ($fkName && $fkName->fk_name) {
+            DB::connection('tenant')->statement(
+                "ALTER TABLE home_designs DROP FOREIGN KEY {$fkName->fk_name}"
+            );
+        }
+
+        // 🔹 Now update the column & add the new FK
+        Schema::connection('tenant')->table('home_designs', function (Blueprint $table) {
             $table->foreignId('status_id')
                 ->nullable()
                 ->change()
@@ -22,6 +37,8 @@ return new class extends Migration {
                 ->onDelete('cascade')
                 ->comment('References home_design_status table');
         });
+        
+
     }
 
     /**

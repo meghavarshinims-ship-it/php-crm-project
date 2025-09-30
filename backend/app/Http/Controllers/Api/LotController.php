@@ -2,12 +2,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Requests\LotRequest;
 use App\Http\Resources\LotResource;
 use App\Models\Tenant\Lot;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Log;
+use App\Http\Requests\SendQmiEmailRequest;
+use App\Mail\QmiEmail;
+use Illuminate\Support\Facades\Mail;
+
+use App\Jobs\SendQmiEmailJob;
 
 class LotController extends Controller
 {
@@ -131,7 +137,6 @@ class LotController extends Controller
         $lots = LotResource::collection($lots);
         return apiResponse(200, "Qmi Lots retrieved successfully", $lots);
     }
-
     public function generateQmiPdf(Request $request, $lotId)
     {
         try {
@@ -142,6 +147,7 @@ class LotController extends Controller
             $isOnline = $request->has('is_online')
                 ? filter_var($request->is_online, FILTER_VALIDATE_BOOLEAN)
                 : true;
+
             $lot = Lot::where('id', $lotId)
                 ->where('is_qmi', 1)
                 ->with([
@@ -157,7 +163,6 @@ class LotController extends Controller
                 ])
                 ->firstOrFail();
 
-            // Check if homeDesign exists
             if (!$lot->homeDesign) {
                 throw new \Exception('Home design not found for this lot');
             }
@@ -165,7 +170,6 @@ class LotController extends Controller
             // Prepare data for PDF
             $pdfData = $this->preparePdfData($lot);
 
-            Log::warning($lot);
             // Generate PDF using the blade template
             $pdf = PDF::loadView('pdf.qmi', $pdfData);
 
@@ -174,12 +178,20 @@ class LotController extends Controller
             $pdf->setOption('enable-local-file-access', true);
             $pdf->setOption('isRemoteEnabled', true);
             $pdf->setOption('isHtml5ParserEnabled', true);
+            $pdf->setOption('dpi', 96);
+            $pdf->setOption('defaultFont', 'Arial');
+            $pdf->setOption('isPhpEnabled', true);
+            $pdf->setOption('debugCss', false);
+            $pdf->setOption('debugLayout', false);
+            $pdf->setOption('margin-top', 0);
+            $pdf->setOption('margin-right', 0);
+            $pdf->setOption('margin-bottom', 0);
+            $pdf->setOption('margin-left', 0);
 
             // Return PDF as download
-            return $pdf->download("property-{$lot->lot_number}.pdf");
+            return $pdf->download("QMI-{$lot->lot_number}.pdf");
 
         } catch (\Exception $e) {
-            Log::error('PDF Generation Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to generate PDF: ' . $e->getMessage()
@@ -187,85 +199,81 @@ class LotController extends Controller
         }
     }
 
-    private function preparePdfData(Lot $lot)
+    public function preparePdfData(Lot $lot)
     {
-        // Check if homeDesign and files exist and are loaded
         $files = $lot->homeDesign->files ?? collect();
-
-        Log::warning('Total files found: ' . $files->count());
-
-        // Log all files for debugging
-        foreach ($files as $index => $file) {
-            Log::warning("File {$index}:");
-            Log::warning("  - ID: " . $file->id);
-            Log::warning("  - Category: " . ($file->custom_properties['category'] ?? 'N/A'));
-            Log::warning("  - Title: " . ($file->custom_properties['title'] ?? 'N/A'));
-            Log::warning("  - Original URL: " . $file->original_url);
-            Log::warning("  - File exists: " . (file_exists($this->getAbsoluteImagePath($file->original_url)) ? 'Yes' : 'No'));
-        }
 
         // Extract elevation image (category 6)
         $elevationImage = $files->where('custom_properties.category', '6')->first();
 
         // Extract floor plan images (category 7)
         $floorPlans = $files->where('custom_properties.category', '7')
+            ->take(4) // Only allow max 4 floor plans
             ->map(function ($file) {
-                $absolutePath = $this->getAbsoluteImagePath($file->original_url);
-                Log::warning("Processing floor plan: " . ($file->custom_properties['title'] ?? 'N/A'));
-                Log::warning("  - Original URL: " . $file->original_url);
-                Log::warning("  - Absolute Path: " . $absolutePath);
-                Log::warning("  - File exists: " . (file_exists($absolutePath) ? 'Yes' : 'No'));
-
                 return [
                     'label' => $file->custom_properties['title'] ?? 'Floor Plan',
-                    'imageUrl' => $absolutePath
+                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url)
                 ];
             })
             ->toArray();
 
-        Log::warning('Elevation image found: ' . ($elevationImage ? 'Yes' : 'No'));
-        if ($elevationImage) {
-            $elevationPath = $this->getAbsoluteImagePath($elevationImage->original_url);
-            Log::warning("Elevation image path: " . $elevationPath);
-            Log::warning("Elevation image exists: " . (file_exists($elevationPath) ? 'Yes' : 'No'));
-        }
-        Log::warning('Floor plans found: ' . count($floorPlans));
+        // Function to format float values
+        $formatFloatValue = function ($value) {
+            if ($value === null || $value === '') {
+                return '';
+            }
+
+            $floatValue = floatval($value);
+            $truncated = floor($floatValue * 100) / 100;
+            $str = (string) $truncated;
+
+            if (strpos($str, '.') !== false && substr($str, -1) === '0') {
+                $str = rtrim(rtrim($str, '0'), '.');
+            }
+
+            return $str;
+        };
+
+        // Format numeric values
+        $formattedBedrooms = $formatFloatValue($lot->bedrooms);
+        $formattedBathrooms = $formatFloatValue($lot->bathrooms);
+        $formattedGarages = $formatFloatValue($lot->garage_capacity);
+        $formattedLotSize = $formatFloatValue($lot->lot_size);
+        $formattedPrice = $lot->total_price ? '$' . number_format(floatval($lot->total_price), 0) : 'N/A';
+
+        // Use lot address first, fallback to community address - remove any question marks
+        $address = str_replace('?', '', $lot->address ?? $lot->community->address ?? '');
+        $city = str_replace('?', '', $lot->city->name ?? $lot->community->city->name ?? '');
+        $state = str_replace('?', '', $lot->state->name ?? $lot->community->state->name ?? '');
+        $zipCode = str_replace('?', '', $lot->zip_code ?? $lot->community->zip_code ?? '');
 
         $pdfData = [
             'title' => $lot->community->name ?? 'Community',
-            'address' => $lot->community->address ?? '',
-            'city' => $lot->community->city->name ?? '',
-            'state' => $lot->community->state->name ?? '',
-            'country' => $lot->community->country->name ?? '',
-            'zipCode' => $lot->community->zip_code ?? '',
-            'price' => $lot->total_price ? '$' . number_format($lot->total_price, 2) : 'N/A',
+            'address' => $address,
+            'city' => $city,
+            'state' => $state,
+            'zipCode' => $zipCode,
+            'price' => $formattedPrice,
             'lotNumber' => $lot->lot_number ?? 'N/A',
-            'totalSqFt' => $lot->lot_size ? number_format($lot->lot_size, 2) : 'N/A',
-            'finishedSqFt' => $lot->lot_size ? number_format($lot->lot_size, 2) : 'N/A',
-            'style' => $lot->homeDesign->name ?? 'N/A',
-            'garages' => $lot->garage_capacity ?? 'N/A',
+            'totalSqFt' => $formattedLotSize,
+            'bedrooms' => $formattedBedrooms,
+            'bathrooms' => $formattedBathrooms,
+            'style' => $lot->homeDesign->homeDesignStory->title ?? 'N/A',
+            'garages' => $formattedGarages,
             'homeDesign' => $lot->homeDesign->name ?? 'N/A',
-            'bedBath' => ($lot->bedrooms ? number_format($lot->bedrooms, 1) : 'N/A') . ' / ' .
-                ($lot->bathrooms ? number_format($lot->bathrooms, 1) : 'N/A'),
+            'bedBath' => $formattedBedrooms . ' / ' . $formattedBathrooms,
             'status' => $lot->lotStatus->name ?? 'Available',
-            'mls' => $lot->lot_number ?? 'N/A',
             'mainImage' => $elevationImage ? $this->getAbsoluteImagePath($elevationImage->original_url) : null,
             'floorPlans' => $floorPlans,
             'businessLogo' => $this->getBusinessLogo(),
+            'description' => $lot->community->description ?? null,
+            'planDescription' => $lot->homeDesign->plan_description ?? null,
         ];
-
-        // Log final PDF data for debugging
-        Log::warning('Final PDF Data:');
-        Log::warning('Main Image: ' . ($pdfData['mainImage'] ?? 'NULL'));
-        Log::warning('Floor Plans count: ' . count($pdfData['floorPlans']));
-        foreach ($pdfData['floorPlans'] as $index => $plan) {
-            Log::warning("Floor Plan {$index}: " . $plan['label'] . ' - ' . $plan['imageUrl']);
-        }
 
         return $pdfData;
     }
 
-    private function getAbsoluteImagePath($fileUrl)
+    public function getAbsoluteImagePath($fileUrl)
     {
         // If it's a localhost HTTP URL, convert it to a local file path
         if (strpos($fileUrl, 'http://localhost') === 0) {
@@ -282,17 +290,13 @@ class LotController extends Controller
 
                 // Check if file exists
                 if (file_exists($absolutePath)) {
-                    Log::warning("Converted URL to local path: " . $absolutePath);
                     return $absolutePath;
-                } else {
-                    Log::warning("Local file not found: " . $absolutePath);
                 }
             }
         }
 
         // If it's already a full URL (not localhost), return as is
         if (filter_var($fileUrl, FILTER_VALIDATE_URL)) {
-            Log::warning("Using HTTP URL: " . $fileUrl);
             return $fileUrl;
         }
 
@@ -304,9 +308,6 @@ class LotController extends Controller
             // Check if file exists
             if (file_exists($absolutePath)) {
                 return $absolutePath;
-            } else {
-                Log::warning("Image file not found: " . $absolutePath);
-                return null;
             }
         }
 
@@ -315,23 +316,128 @@ class LotController extends Controller
             return $fileUrl;
         }
 
-        Log::warning("Could not resolve image path: " . $fileUrl);
         return null;
+    }
+    public function getBusinessLogo()
+    {
+        try {
+            $request = new \Illuminate\Http\Request();
+            $businessProfileController = new BusinessProfileController();
+            $response = $businessProfileController->getCompanyLogo($request);
+
+            if ($response->getStatusCode() === 200) {
+                $data = json_decode($response->getContent(), true);
+                return $data['data']['logo'] ?? null;
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 
 
 
-    private function getBusinessLogo()
-    {
-        // You can get business logo from your settings or config
-        // For example, from a settings table or config file
-        $logoPath = config('app.business_logo_path');
 
-        if ($logoPath && file_exists(public_path($logoPath))) {
-            return public_path($logoPath);
+
+    public function sendQmiEmail(SendQmiEmailRequest $request)
+    {
+        try {
+            // Get the lot
+            $lot = Lot::where('id', $request->qmi_lot_id)
+                ->where('is_qmi', 1)
+                ->first();
+
+            if (!$lot) {
+                return apiResponse(404, "QMI lot not found");
+            }
+
+            // Generate PDF
+            $pdf = $this->generatePdfForEmail($lot);
+
+            // Send email with PDF attachment
+            Mail::send('emails.qmi.qmi-template', [
+                'description' => $request->message,
+                'fileName' => "QMI-{$lot->lot_number}.pdf",
+            ], function ($message) use ($request, $pdf, $lot) {
+                $message->to($request->to_email)
+                    ->subject($request->subject)
+                    ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com']);
+
+                // Attach PDF
+                if ($pdf) {
+                    $message->attachData($pdf, "QMI-{$lot->lot_number}.pdf", [
+                        'mime' => 'application/pdf',
+                    ]);
+                }
+            });
+
+            return apiResponse(200, "Email sent successfully to {$request->to_email}");
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to send email: " . $e->getMessage());
+        }
+    }
+    /**
+     * Clean email data to prevent encoding issues
+     */
+    public function cleanEmailData($data)
+    {
+        if (is_null($data)) {
+            return '';
         }
 
-        // Return a default logo path or null
-        return null;
+        $data = (string) $data;
+        $data = mb_convert_encoding($data, 'UTF-8', 'UTF-8');
+        $data = iconv('UTF-8', 'UTF-8//IGNORE', $data);
+        $data = preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', '', $data);
+
+        return trim($data);
+    }
+    public function generatePdfForEmail(Lot $lot)
+    {
+        try {
+            $categoryIds = [6, 7];
+            $isOnline = true;
+
+            $lotWithRelations = Lot::where('id', $lot->id)
+                ->where('is_qmi', 1)
+                ->with([
+                    'community.city',
+                    'community.state',
+                    'community.country',
+                    'homeDesign.homeDesignStory',
+                    'homeDesign' => function ($query) use ($categoryIds, $isOnline) {
+                        $query->with(['homeDesignStory'])
+                            ->withFilteredFiles($categoryIds, $isOnline);
+                    },
+                    'lotStatus'
+                ])
+                ->firstOrFail();
+
+            if (!$lotWithRelations->homeDesign) {
+                throw new \Exception('Home design not found for this lot');
+            }
+
+            // Prepare data for PDF
+            $pdfData = $this->preparePdfData($lotWithRelations);
+
+            // Generate PDF
+            $pdf = PDF::loadView('pdf.qmi', $pdfData);
+
+            // Set PDF options
+            $pdf->setPaper('a4', 'portrait');
+            $pdf->setOption('enable-local-file-access', true);
+            $pdf->setOption('isRemoteEnabled', true);
+            $pdf->setOption('isHtml5ParserEnabled', true);
+            $pdf->setOption('dpi', 96);
+            $pdf->setOption('defaultFont', 'Arial');
+
+            return $pdf->output();
+
+        } catch (\Exception $e) {
+            throw new \Exception('PDF generation failed: ' . $e->getMessage());
+        }
+
     }
 }

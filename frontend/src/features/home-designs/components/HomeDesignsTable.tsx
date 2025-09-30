@@ -17,6 +17,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
+import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
 type HomeDesignsTableProps = {
@@ -30,7 +31,9 @@ export function FullPageSkeleton() {
     <div className='absolute inset-0 z-50 flex flex-col gap-4 bg-white p-6'>
       <Skeleton className='h-10 w-1/3 rounded-md' />
       {[...Array(5)].map((_, i) => (
-        <div key={i} className='grid grid-cols-5 items-center gap-4'>
+        <div key={i} className='grid grid-cols-7 items-center gap-4'>
+          <Skeleton className='h-6 w-full' />
+          <Skeleton className='h-6 w-full' />
           <Skeleton className='h-6 w-full' />
           <Skeleton className='h-6 w-full' />
           <Skeleton className='h-6 w-full' />
@@ -50,6 +53,7 @@ export function HomeDesignsTable({
 }: HomeDesignsTableProps) {
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>(data ?? [])
   const [isLoading, setIsLoading] = useState(true)
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
   const [filters, setFilters] = useState<Filters>({
     search: '',
     community: '',
@@ -207,16 +211,19 @@ export function HomeDesignsTable({
             <TableToolbar
               currentFilters={filters}
               onFiltersChange={handleFiltersChange}
-              onExportClick={() => console.log('Export clicked')}
+              onExportClick={() => setExportDialogOpen(true)}
             />
           </div>
 
           {homeDesigns.length === 0 && !isLoading ? (
-            <div className='flex flex-col items-center justify-center py-12'>
-              <p className='mt-2 text-sm text-gray-500'>
-                No home designs found.
-              </p>
-            </div>
+            // <div className='flex flex-col items-center justify-center py-12'>
+            //   <p className='mt-2 text-sm text-gray-500'>
+            //     No home designs found.
+            //   </p>
+            // </div>
+            <Card>
+                <p className="text-center text-gray-500 py-6">No data found</p>
+            </Card>
           ) : (
             <CommonTable<HomeDesign> columns={columns} data={homeDesigns} />
           )}
@@ -232,6 +239,11 @@ export function HomeDesignsTable({
           onPageChange={handlePageChange}
         />
       )}
+      <ExportHomeDesignDialog
+        open={exportDialogOpen}
+        setOpen={setExportDialogOpen}
+        /* exportData={homeDesigns.length > 0 ? homeDesigns : []} */
+      />
     </div>
   )
 }

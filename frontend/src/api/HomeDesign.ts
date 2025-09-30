@@ -146,3 +146,15 @@ export const updateFileManagement = async (
   )
   return response.data
 }
+export interface ExportHomeDesignsParams {
+  type: 'PDF' | 'CSV'
+}
+
+export const exportHomeDesigns = async (params: ExportHomeDesignsParams) => {
+  const response = await axios.get(`home-design/export-data`, {
+    // Changed endpoint
+    params,
+    responseType: 'blob',
+  })
+  return response
+}
