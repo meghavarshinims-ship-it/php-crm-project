@@ -125,6 +125,11 @@ class Contact extends Model implements HasMedia, AuditableContract
         return $this->belongsToMany(Employee::class, 'contact_follower', "contact_id", "follower_id");
     }
 
+    public function source_details()
+    {
+        return $this->belongsTo(LeadSource::class, 'source_id');
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('profile');
