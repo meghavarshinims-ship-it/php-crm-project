@@ -28,7 +28,7 @@ import { FormControl, FormItem, FormLabel, FormMessage } from "@/components/ui/f
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import { Controller, FormProvider, useForm } from "react-hook-form";
-import { getOpportunityById, updateOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getFollowUps, getInterested, getIndustries } from "@/api/Opportunity";
+import { getOpportunityById, updateOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getFollowUps, getInterested, getIndustries, getSources } from "@/api/Opportunity";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
@@ -99,6 +99,7 @@ import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup";
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "@/features/contacts/ClientDetail/common/ReplyEditor";
+import { SourceSelect } from "../components/OpportunitiesTable/SourceSelect";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1652,6 +1653,7 @@ type FormValues = {
     intendedClosingDay: string | null;
     notesModifiedDate: string | null;
     attachment?: File | null;
+    source_id: number | null
 };
 
 type OpportunityDetailProps = {
@@ -1685,6 +1687,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
             intendedClosingDay: null,
             notesModifiedDate: null,
             attachment: null,
+            source_id: null
         };
     }
 
@@ -1734,6 +1737,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         intendedClosingDay: apiData?.intended_closing_day ?? null,
         notesModifiedDate: apiData?.notes_modified_date ?? null,
         attachment: null,
+        source_id: apiData.source_id
     };
 }
 
@@ -1947,12 +1951,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [followUps, setFollowUps] = useState<any[]>([]);
     const [industries, setIndustries] = useState<any[]>([]);
     const [interestedList, setInterestedList] = useState<any[]>([]);
+    const [sources, setSources] = useState<any[]>([]);
     const [selectDataLoading, setSelectDataLoading] = useState(true);
 
     const fetchSelectData = async () => {
         try {
             setSelectDataLoading(true);
-            const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes] = await Promise.all([
+            const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes, sourcesRes] = await Promise.all([
                 getPipelines(),
                 getStatuses(),
                 getEmployees(),
@@ -1962,6 +1967,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 getFollowUps(),
                 getIndustries(),
                 getInterested(),
+                getSources(),
             ]);
             setPipelines(pipelinesRes);
             setStatuses(statusesRes);
@@ -1972,6 +1978,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             setFollowUps(followUpsRes);
             setIndustries(industriesRes);
             setInterestedList(interestedRes);
+            setSources(sourcesRes);
         } catch (err) {
             console.error("Failed fetching select data: ", err);
         } finally {
@@ -2084,6 +2091,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             notes_modified_date: values.notesModifiedDate,
             _method: "PUT",
             contact_id: data?.contact?.id,
+            source_id: values.source_id,
             additional_contact_ids: values.additionalContacts,
         };
 
@@ -2109,10 +2117,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const onSubmit = async (values: FormValues) => {
         try {
             setLoading(true);
+            if (sources.find((item=>item.name === values.opportunitySource))) {
+                values.source_id = sources.find((item=>item.name === values.opportunitySource))?.id
+            }
             const payload = mapFormToPayload(values);
             await updateOpportunity(data.id, payload);
             // alert("Opportunity updated successfully ✅");
-            console.log("Opportunity updated successfully ");
             toast.success("Opportunity updated successfully", { duration: 3000 });
 
         } catch (error) {
@@ -2562,8 +2572,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                             name="opportunitySource"
                             render={({ field }) => (
                                 <div>
-                                    <Label className="text-sm mb-2">Opportunity Source</Label>
-                                    <Input {...field} />
+                                    {/* <Label className="text-sm mb-2">Opportunity Source</Label>
+                                    <Input {...field} /> */}
+                                    <SourceSelect {...field} sources={sources} setValue={setValue} />
                                 </div>
                             )}
                         />

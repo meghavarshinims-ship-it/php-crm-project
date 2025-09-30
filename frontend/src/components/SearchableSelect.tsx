@@ -41,7 +41,7 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
   return (
     <Popover open={open} onOpenChange={setOpen} >
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-start">
+        <Button variant="outline" className="justify-start min-w-[375px]">
           {selectedTags.length > 0 ? selectedTags.map((tag) => tag.name).join(", ") : "Create or Search tags"}
         </Button>
       </PopoverTrigger>

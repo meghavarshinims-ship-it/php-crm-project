@@ -459,7 +459,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         name: data.name,
         email: data.email,
         phone: cleanPhoneNumber,
-        industry: data.industry,
+        crm_type: data.industry,
         address: data.address,
         identifier: data.identifier,
         password: data.password,
@@ -646,14 +646,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormControl>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
                     >
                       <SelectTrigger className="h-11 w-full">
                         <SelectValue placeholder="Select an industry" />
                       </SelectTrigger>
                       <SelectContent className='w-full'>
-                        <SelectItem value="0">General</SelectItem>
-                        <SelectItem value="1">Home Builder</SelectItem>
+                        <SelectItem value="general">General</SelectItem>
+                        <SelectItem value="homeBuilder">Home Builder</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormControl>

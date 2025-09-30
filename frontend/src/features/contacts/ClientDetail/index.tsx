@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
@@ -7,6 +7,10 @@ import { useSearch } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
+import { getContactById } from '@/api/contact';
+import { useContactStore } from '@/stores/contactStore';
+import { FormattedContact, RawContact } from '@/types/contact';
+import { transformContactData } from '../components/ContactTable/table';
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
@@ -14,6 +18,7 @@ function ClientDetail() {
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
+  const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
 
   const [profileData, setProfileData] = useState<{ name: string, profileUrl: string }>({
     name: '',
@@ -22,6 +27,16 @@ function ClientDetail() {
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
+
+
+  useEffect(() => {
+    const fetchContactById = async () => {
+      const response = await getContactById(id)
+      const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
+      setSelectedRowsState(data)
+    }
+    fetchContactById()
+  }, [id]);
 
   return (
     <>
