@@ -1327,23 +1327,39 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
         setOpenReply(!openReply)
     }
 
-    const downloadFile = (fileUrl: string, fileName: string) => {
-        // fetch(fileUrl)
-        //     .then(res => res.blob())
-        //     .then(blob => {
-        // const url = window.URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = fileUrl
-        link.target = "_blank"
-        link.download = fileName
-        link.rel = "noopener"
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        // window.URL.revokeObjectURL(fileUrl) // cleanup
-        //         })
-        //         .catch(err => console.error("Download failed:", err))
-    }
+    const normalizeFileUrl = (url: string) => {
+        if (import.meta.env.DEV) {
+            // Strip local backend prefix and keep only the /storage part
+            return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/");
+        }
+        // In production, use the server-provided URL directly
+        return url;
+    };
+
+    const downloadFile = async (fileUrl: string, fileName?: string) => {
+        try {
+            const finalUrl = normalizeFileUrl(fileUrl);
+
+            const response = await fetch(finalUrl, { method: "GET" });
+            if (!response.ok) {
+                throw new Error(`Failed to fetch file: ${response.statusText}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName || finalUrl.split("/").pop() || "download";
+            document.body.appendChild(link);
+            link.click();
+
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Download failed:", error);
+        }
+    };
 
     return (
         <div
