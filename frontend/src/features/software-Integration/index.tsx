@@ -4,6 +4,8 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import SoftwareIntegration, { TwilioConnect, OpenAIConnect, GeminiConnect } from './components/softwareIntegration'
 import EmailIntegration from './components/gmailoutlook'
 import { IntegrationProvider } from './dialogs/IntegrationContext'
+import OutlookIntegration from './components/outlookIntegration'
+
 export default function softwareIntegrationPage() {
     return (
         <EmployeesProvider>
@@ -22,7 +24,9 @@ export default function softwareIntegrationPage() {
                     <TwilioConnect />
                     <EmailIntegration />
                     <OpenAIConnect />   
-                    <GeminiConnect />  
+                    <GeminiConnect /> 
+                    <OutlookIntegration /> 
+                 
                 </Main>
             </IntegrationProvider>
         </EmployeesProvider>
