@@ -126,7 +126,7 @@ export const getOutlookAuthUrl = async (employeeId?: number): Promise<OutlookAut
 // Get Outlook status
 export const getOutlookStatus = async (employeeId?: number): Promise<OutlookStatusResponse> => {
     const params = employeeId ? { employee_id: employeeId } : {};
-    const response = await axios.get(`outlook/status`, { params });
+    const response = await axios.get(`outlook/integration`, { params });
     return response.data.data ?? response.data;
 };
 
