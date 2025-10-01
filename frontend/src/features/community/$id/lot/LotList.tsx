@@ -123,7 +123,7 @@ const fetchLots = async () => {
   if (loading) return <LotTableSkeleton />;
 
   return (
-    <> 
+    <div className='bg-white p-4 rounded-md ctl-block-border space-y-6'> 
      <LotTableToolbar setAddOption={setAddOption}  onApplyFilter={handleApplyFilter} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
@@ -144,7 +144,7 @@ const fetchLots = async () => {
     onPageChange={setPage}
   />
       )}
-    </>
+    </div>
   );
 };
 

@@ -25,7 +25,7 @@ class ModelHomeController extends Controller
     // 3. Build query and apply filters
     $modelHomesQuery = ModelHome::query();
 
- $modelHomesQuery->when($filters['status'] !== '' && isset($filters['status']), function ($q) use ($filters) {
+ $modelHomesQuery->when(isset($filters['status']) && $filters['status'] !== '' && isset($filters['status']), function ($q) use ($filters) {
     $q->where('status', (int) $filters['status']);
 });
 

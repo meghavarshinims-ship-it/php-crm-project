@@ -7,7 +7,7 @@ const tabTriggerClasses =
   'relative px-4 py-3 text-base font-medium text-gray-600 ' +
   'after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:scale-x-0 ' +
   'after:bg-[#5D5BD4] after:transition-transform ' +
-  'data-[state=active]:bg-[#F9F9FF] ' +
+  'data-[state=active]:bg-white ' +
   'data-[state=active]:text-[var(--crm-btn-color)] ' +
   'data-[state=active]:shadow-none ' +
   'data-[state=active]:after:scale-x-100';

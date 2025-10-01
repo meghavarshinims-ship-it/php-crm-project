@@ -268,7 +268,7 @@ const handleBulkDelete = async () => {
         </div>
         
         {listFiles.length === 0 && (
-          <p className='text-center text-gray-500'>No files uploaded yet</p>
+          <p className='text-center text-gray-500 border rounded-md p-4 mt-2'>No files uploaded yet</p>
         )}
       </div>
     </div>
