@@ -367,6 +367,7 @@ function PropertyHistory() {
 }
 
 import { Skeleton } from "@/components/ui/skeleton"
+import { usePermissionStore } from "@/stores/permissionStore"
 
 export function ClientActivitySkeleton() {
     return (
@@ -419,6 +420,7 @@ export function ClientActivitySkeleton() {
 }
 
 function ClientActivity({ contactId }: any) {
+    const permissions = usePermissionStore((state) => state.industryType)
     return (
         <div className="overflow-y-auto flex flex-col gap-4 h-[calc(100vh-100px)]" style={{
             scrollbarWidth: 'none',
@@ -426,7 +428,7 @@ function ClientActivity({ contactId }: any) {
         }}>
             <AppointmentsCards contactId={contactId} />
             <RecentActivities contactId={contactId} />
-            <PropertyHistory />
+            {permissions === "homeBuilder" && <PropertyHistory />}
         </div>
     )
 }

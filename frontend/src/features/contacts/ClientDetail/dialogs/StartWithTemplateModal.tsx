@@ -12,7 +12,7 @@ import clearSvg from '@/assets/clearFilter.svg'
 import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { getApprovedWhatsAppTemplates } from "@/api/contact"
-import { toast } from "sonner"
+// import { toast } from "sonner"
 import { useContactStore } from "@/stores/contactStore"
 
 const fetchAllWhatsAppTemplates = async () => {
@@ -20,7 +20,7 @@ const fetchAllWhatsAppTemplates = async () => {
         const response = await getApprovedWhatsAppTemplates();
         return response.templates
     } catch (error) {
-        toast.error('Failed to fetch templates.', { duration: 3000 })
+        // toast.error('Failed to fetch templates.', { duration: 3000 })
     }
 }
 const StartWithTemplateModal = ({ open, setOpen, setOpenTemplateEdit, setTemplateList, templateList }: any) => {

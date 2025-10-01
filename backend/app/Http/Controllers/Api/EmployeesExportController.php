@@ -18,10 +18,27 @@ class EmployeesExportController extends Controller
     public function __invoke(ExportEmployeesRequest $request)
     {
         $fileName = 'employees-' . now()->format('d-m-y-h_i_s');
-        $employees = Employee::where('is_active', 1)
-                        ->orderBy('first_name', 'asc')
-                        ->get();
-        $employees->load(['city','state']);
+        $query = Employee::with(['city','state']);
+
+        
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "%{$search}%")
+                ->orWhere('last_name', 'LIKE', "%{$search}%")
+                ->orWhere('personal_email', 'LIKE', "%{$search}%")
+                ->orWhere('work_email', 'LIKE', "%{$search}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            });
+        }
+
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->is_active);
+        }
+
+        $employees = $query->orderBy('first_name', 'asc')->get();
+        // $employees->load(['city','state']);
         if ($request->type == "CSV") {
             return Excel::download(new EmployeeExport(
                 $employees

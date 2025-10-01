@@ -1,8 +1,9 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-// Export the type so it can be used in forms
-export interface UploadedFile extends File {
+import { toast } from 'sonner'
+
+ interface UploadedFile extends File {
   preview: string // Object URL for image preview
   id: string // Unique ID for keying and removal
 }
@@ -10,12 +11,19 @@ export interface UploadedFile extends File {
 interface FileUploadProps {
   files?: UploadedFile[]
   onChange?: (files: UploadedFile[]) => void
+  category:string
+  imgID:number
 }
 
 export const FileManager: React.FC<FileUploadProps> = ({
   files = [],
   onChange,
+  category,
+  imgID
 }) => {
+
+
+
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(files)
   const [isDragOver, setIsDragOver] = useState(false)
 
@@ -23,12 +31,35 @@ export const FileManager: React.FC<FileUploadProps> = ({
     (filesList: FileList | null) => {
       if (!filesList) return
 
-      const newFiles: UploadedFile[] = Array.from(filesList).map((file) =>
+
+         const allowedTypes: Record<string, string[]> = {
+      design_documents: [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/zip',
+      ],
+      lot_images: ['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp'],
+    }
+
+
+         const newFiles: UploadedFile[] = Array.from(filesList)
+      .filter((file) => {
+        const allowed = allowedTypes[category] || []
+        if (!allowed.includes(file.type)) {
+           toast.success(`${file.name}" is not allowed`, { duration: 3000 });
+          return false
+        }
+        return true
+      })
+      .map((file) =>
         Object.assign(file, {
           preview: URL.createObjectURL(file),
           id: `${file.name}-${file.lastModified}`,
         })
       )
+
+    if (newFiles.length === 0) return
 
       const updatedFiles = [...uploadedFiles, ...newFiles]
       setUploadedFiles(updatedFiles)
@@ -81,6 +112,12 @@ export const FileManager: React.FC<FileUploadProps> = ({
       uploadedFiles.forEach((file) => URL.revokeObjectURL(file.preview))
     }
   }, [uploadedFiles])
+
+   useEffect(() => {
+    setUploadedFiles([])
+  }, [imgID])
+
+  
 
   return (
     <div className='w-full'>
@@ -162,7 +199,7 @@ export const FileManager: React.FC<FileUploadProps> = ({
           Browse files
         </Button>
         <span className='text-[#444CE7]'>
-          Only support .jpg, .png and .svg and zip files{' '}
+       {category ==='design_documents' ? 'Only support  pdf, doc files' : 'Only support  jpg, png, webp files'}   
         </span>
       </div>
 

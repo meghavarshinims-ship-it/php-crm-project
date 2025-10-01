@@ -1,5 +1,4 @@
-// EmployeeListView.tsx
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import {
   ColumnDef,
   getCoreRowModel,
@@ -7,6 +6,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import type { QmiLot as BaseQmiLot, QmiFilters, QmiResponse } from '@/types/qmi'
+import { getQmiLots } from '@/api/QMI'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -14,25 +15,10 @@ import {
   CustomFooter,
 } from '@/components/common-table/CommonTable'
 import { getQmiColumns } from '@/components/common-table/columns/qmicolumns'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import QmiTableToolbar from './QmiTableToolbar'
 
-// Updated Employee type to include country
-export interface Employee {
-  id: number
-  employeeId: string
-  first_name: string
-  personal_email?: string
-  job_title: string
-  city: string
-  state?: string
-  country?: string // Added
-  profile_picture?: string
-  status?: string
-}
-
-// Skeletons
-function EmployeeTableSkeleton() {
+function QmiTableSkeleton() {
   return (
     <Card className='w-full rounded-xl bg-white shadow-sm'>
       <CardContent className='p-0'>
@@ -64,105 +50,191 @@ function EmployeeTableSkeleton() {
   )
 }
 
-// Static employee data
-const staticEmployees: Employee[] = [
-  {
-    id: 1,
-    employeeId: 'John',
-    first_name: 'EMP001',
-    job_title: 'Software Engineer',
-    city: 'New York',
-    state: 'NY',
-    country: 'USA',
-    status: 'Unsold',
-  },
-  {
-    id: 2,
-    employeeId: 'Jane',
-    first_name: 'EMP002',
-    job_title: 'Product Manager',
-    city: 'San Francisco',
-    state: 'CA',
-    country: 'USA',
-    status: 'Sold',
-  },
-]
+// Create a proper interface that extends the base QmiLot with table-specific fields
+interface QmiLotForTable extends BaseQmiLot {
+  employeeId: string
+  first_name: string
+  job_title: string
+  city: string
+  state?: string
+  country?: string
+  status?: string
+}
 
-const QmiListView = () => {
+interface MetaData {
+  meta: {
+    total: number
+    last_page: number
+    per_page: number
+  }
+  links: any[]
+}
+
+interface FilterChangeParams {
+  community: string
+  homeDesign: string
+  status: string
+}
+
+const QmiListView: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
-  const [employeeData, setEmployeeData] = useState<Employee[]>([])
-  const [loading, setLoading] = useState(true)
+  const [qmiData, setQmiData] = useState<QmiLotForTable[]>([])
+  const [loading, setLoading] = useState<boolean>(true)
+  const [metaData, setMetaData] = useState<MetaData | null>(null)
+  const [filters, setFilters] = useState<QmiFilters>({
+    page: 1,
+    search: '',
+    community: '',
+    status: '',
+    home_design: '',
+    per_page: 10,
+  })
 
-  const toggleRow = (e: React.MouseEvent, row: Employee) => {
+  const toggleRow = useCallback((e: React.MouseEvent, row: QmiLotForTable) => {
     e.stopPropagation()
-    setSelectedRows((prev) => {
+    setSelectedRows((prev: Record<number, boolean>) => {
       const newRows = { ...prev }
-      if (newRows[row.id]) delete newRows[row.id]
-      else newRows[row.id] = true
+      if (newRows[row.id]) {
+        delete newRows[row.id]
+      } else {
+        newRows[row.id] = true
+      }
       return newRows
     })
-  }
-
-  useEffect(() => {
-    // Show skeleton then load static data
-    const timer = setTimeout(() => {
-      setEmployeeData(staticEmployees)
-      setLoading(false)
-    }, 1000) // 1s skeleton
-    return () => clearTimeout(timer)
   }, [])
 
-  const onStatusChangeSuccess = (
-    employeeId: number,
-    newStatus: 'Unsold' | 'Sold'
-  ) => {
-    setEmployeeData((prev) =>
-      prev.map((emp) =>
-        emp.id === employeeId ? { ...emp, status: newStatus } : emp
-      )
-    )
-  }
+  const fetchQmiData = useCallback(async (currentFilters: QmiFilters) => {
+    try {
+      setLoading(true)
+      const response: QmiResponse = await getQmiLots(currentFilters)
 
-  const qmiColumns = getQmiColumns({
-    selectedRows,
-    toggleRow,
-    onStatusChangeSuccess,
-  }) as ColumnDef<Employee, any>[]
+      const transformedData: QmiLotForTable[] = response.data.map(
+        (lot: BaseQmiLot) => ({
+          ...lot,
+          employeeId: lot.lot_number,
+          first_name: lot.lot_number,
+          job_title: lot.home_design?.name || 'N/A',
+          city: lot.lot_size || 'N/A',
+          state: lot.total_price || 'N/A',
+          country: lot.community?.name || 'N/A',
+          status: lot.lot_status?.name || 'Available',
+        })
+      )
+
+      setQmiData(transformedData)
+      setMetaData({
+        meta: {
+          total: response.meta.total,
+          last_page: response.meta.last_page,
+          per_page: response.meta.per_page,
+        },
+        links: response.links,
+      })
+    } catch (error) {
+      console.error('Error fetching QMI data:', error)
+      setQmiData([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      fetchQmiData(filters)
+    }, 300)
+
+    return () => clearTimeout(timeoutId)
+  }, [filters, fetchQmiData])
+
+  const onStatusChangeSuccess = useCallback(
+    (qmiId: number, newStatus: 'Available' | 'Sold') => {
+      setQmiData((prev: QmiLotForTable[]) =>
+        prev.map((qmi) =>
+          qmi.id === qmiId
+            ? {
+                ...qmi,
+                lot_status: { ...qmi.lot_status, name: newStatus },
+              }
+            : qmi
+        )
+      )
+    },
+    []
+  )
+
+  const handleFiltersChange = useCallback((newFilters: FilterChangeParams) => {
+    setFilters((prev: QmiFilters) => ({
+      ...prev,
+      community: newFilters.community === 'all' ? '' : newFilters.community,
+      home_design: newFilters.homeDesign === 'all' ? '' : newFilters.homeDesign,
+      status: newFilters.status === 'all' ? '' : newFilters.status,
+      page: 1,
+    }))
+  }, [])
+
+  const handlePageChange = useCallback((page: number) => {
+    setFilters((prev: QmiFilters) => ({ ...prev, page }))
+  }, [])
+
+  const qmiColumns = React.useMemo(
+    () =>
+      getQmiColumns({
+        selectedRows,
+        toggleRow,
+        onStatusChangeSuccess,
+      }) as ColumnDef<QmiLotForTable, any>[],
+    [selectedRows, toggleRow, onStatusChangeSuccess]
+  )
 
   const table = useReactTable({
-    data: employeeData,
+    data: qmiData,
     columns: qmiColumns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   })
 
-  if (loading) return <EmployeeTableSkeleton />
+  if (loading) {
+    return <QmiTableSkeleton />
+  }
 
   return (
     <>
       <Card className='w-full rounded-xl bg-white py-0 pt-1 shadow-sm'>
         <CardContent className='p-0'>
-          <QmiTableToolbar />
-          {employeeData.length === 0 ? (
+          <QmiTableToolbar
+            onApplyFilter={handleFiltersChange}
+            onFilterChange={handleFiltersChange}
+            currentFilters={{
+              community: filters.community || '',
+              homeDesign: filters.home_design || '',
+              status: filters.status || '',
+            }}
+          />
+          {qmiData.length === 0 && !loading ? (
             <Card>
-              <p className='py-6 text-center text-gray-500'>No data found</p>
+              <p className='py-6 text-center text-gray-500'>
+                No QMI lots found
+              </p>
             </Card>
           ) : (
             <CommonTable
               columns={qmiColumns}
-              data={employeeData}
+              data={qmiData}
               disableRowClick={true}
             />
           )}
         </CardContent>
       </Card>
 
-      {employeeData.length > 0 && (
+      {qmiData.length > 0 && metaData && (
         <DataTableNewPagination
           table={table}
           children={<CustomFooter />}
-          moduleName='employees'
+          moduleName='qmi'
+          externalMetaData={metaData}
+          currentPage={filters.page || 1}
+          onPageChange={handlePageChange}
         />
       )}
     </>

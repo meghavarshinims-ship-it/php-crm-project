@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\HomeDeisgnController;
+use App\Http\Controllers\Api\HomeDesignExportController;
 use App\Http\Controllers\Api\HomeDesignFileController;
 use App\Http\Controllers\Api\HomeDesignStoryController;
 use App\Http\Controllers\Api\HomeDesignStatusController;
@@ -69,8 +70,11 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
+use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
@@ -105,7 +109,23 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
-        // Auth routes
+        // New email box routes
+        Route::get('inbox', [EmailLogController::class, 'inbox']);
+        Route::get('sent', [EmailLogController::class, 'sent']);
+        Route::get('read', [EmailLogController::class, 'read']);
+        Route::get('unread', [EmailLogController::class, 'unread']);
+
+        // Compose email via Gmail API
+        Route::post('compose', [EmailLogController::class, 'compose']);
+
+        // Email actions
+        Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
+        Route::patch('mark-unread/{emailLog}', [EmailLogController::class, 'markAsUnread']);
+        Route::get('thread/{emailLog}', [EmailLogController::class, 'thread']);
+
+        Route::apiResource('lead-sources', LeadSourceController::class);
+        Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);
+
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -130,6 +150,8 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
+        Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
         Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
@@ -309,6 +331,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("home-designs", HomeDeisgnController::class);
         Route::post('home-designs/{homeDesign}', [HomeDeisgnController::class, 'update']);
         Route::get('/get-home-designs', [HomeDeisgnController::class, 'getHomeDesigns']);
+        Route::get('home-design/export-data', HomeDesignExportController::class);
 
         // Home Designs  file management
         //----------------------------------
@@ -681,6 +704,15 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
+        
+        Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
+        Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
+
+        // Outlook endpoints
+        //----------------------------------
+        Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
+        Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
+        Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);
 
         Route::prefix('lots/{lot}/files')->group(function () {
             Route::get('/', [LotFileController::class, 'index']);
@@ -693,6 +725,10 @@ Route::prefix('v1')->group(function () {
 
             Route::delete('/', [LotFileController::class, 'destroyMultiple']);
         });
+
+        // Gotincite URL
+        //----------------------------------
+        Route::get('/gotincite/url', GotinciteController::class);
     });
 });
 
@@ -717,6 +753,17 @@ Route::prefix('webhooks/twilio')->group(function () {
 
     Route::post('/sms', [MessageLogsController::class, 'smsWebhook'])->name('twilio.sms-webhook');
 });
+
+Route::get('/outlook/callback', [OutlookController::class, 'callback']);
+Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
+    ->name('outlook.webhook');
+
+Route::get('/communities', [DropdownController::class, 'communities']);
+Route::get('/designs', [DropdownController::class, 'homeDesigns']);
+Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
+Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
+Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
+Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
 
 // Handle preflight requests
 Route::options('{any}', function () {

@@ -417,11 +417,16 @@ class WhatsAppIntegrationController extends Controller
             ]);
 
             if (!$whatsappResponse->successful()) {
-                return [
+                /*return [
                     'success' => false,
                     'message' => 'Failed to get WhatsApp business accounts',
                     'error' => $whatsappResponse->json()
-                ];
+                ];*/
+                //hack for test account
+                $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/me/businesses", [
+                    'access_token' => $accessToken
+                ]);
+            
             }
 
             $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];

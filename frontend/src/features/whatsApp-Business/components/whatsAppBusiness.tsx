@@ -287,7 +287,7 @@ export const WhatsAppBusiness = () => {
                     setTokenDialogOpen(isOpen);
 
                     if (!isOpen) {
-                        navigate({ to: `/${identifier}/software-integration` });
+                        navigate({ to: `/${identifier}/integrations` });
                     }
                 }}
             >
@@ -300,7 +300,7 @@ export const WhatsAppBusiness = () => {
                         className="mt-4"
                         onClick={() => {
                             setTokenDialogOpen(false);
-                            navigate({ to: `/${identifier}/software-integration` });
+                            navigate({ to: `/${identifier}/integrations` });
                         }}
                     >
                         OK

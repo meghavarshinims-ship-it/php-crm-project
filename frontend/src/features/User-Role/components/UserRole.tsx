@@ -34,7 +34,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { addRole, addRoles, addRolesPermission, deleteRole, getSearchRoleValues } from "@/api/userRole"
+import { addNewRoles, addRole, addRoles, addRolesPermission, deleteRole, getSearchRoleValues } from "@/api/userRole"
 import { toast } from "sonner"
 import { CalendarIcon, ContactIcon, DashboardIcon, HomeSvgIcon, MediaStorageIcon, OpportunityIcon, SettingsIcon, UserSettingIcon } from "@/components/icons/custom-icons"
 
@@ -194,7 +194,7 @@ export default function UserRole() {
                     'opportunities': 'OpportunityIcon',
                     'model-homes': 'model homes',
                     'settings': 'settings',
-                    'software-integration': 'Software Integration Settings',
+                    'integrations': 'Software Integration Settings',
                     'whatsapp': 'whatsapp',
                 };
 
@@ -217,13 +217,6 @@ export default function UserRole() {
                     label: permission.display_name,
                     icon: iconMapping[permission.module] || DashboardIcon
                 }
-
-                // return {
-                //     id: permission.id.toString(),
-                //     key: keyMapping[permission.module] || permission.module,
-                //     label: permission.display_name,
-                //     icon: iconMapping[permission.module] || DashboardIcon
-                // };
             });
             setPermissionList(transformedPermissions);
 
@@ -317,6 +310,7 @@ export default function UserRole() {
                 return matchedPermission ? Number(matchedPermission.id) : null
             })
             .filter(id => id !== null)
+
         if (permissionsArray.length === 0) {
             toast.error("Please select at least one permission")
             return
@@ -326,14 +320,22 @@ export default function UserRole() {
             name: selectedRole,
             permissions: permissionsArray,
         }
+
+        const editname = {
+            role_name: selectedRole,
+            permissions: permissionsArray,
+        }
+
         try {
-            const res = await addRole(obj)
-            console.log(res)
+            if (update_id) {
+                await addNewRoles(update_id, editname);
+            } else {
+                await addRole(obj);
+            }
             await fetchRolesData()
 
             toast.success(update_id ? "Role updated successfully" : "Role added successfully", { duration: 3000 })
 
-            // Reset form
             setOpenDialog(false)
             setUpdate_id(null)
             setSelectedRole("")
@@ -345,10 +347,10 @@ export default function UserRole() {
     }
 
     const handleEdit = (role: Role) => {
-
         setPayload(role)
         setUpdate_id(role.id)
         setSelectedRole(role.name)
+
         const rolePermissions = Object.fromEntries(
             permissionList.map((p) => [
                 p.key,
@@ -514,12 +516,17 @@ export default function UserRole() {
                                 id="role-name"
                                 type="text"
                                 placeholder="Enter user role"
+                                readOnly={payload?.is_protected === 1}
                                 value={selectedRole}
                                 onChange={(e) => setSelectedRole(e.target.value)}
                                 className="w-full mt-1"
                             />
+                            {payload?.is_protected === 1 && (
+                                <p className="text-sm text-gray-500 mt-1">
+                                    This is a protected role and cannot be renamed.
+                                </p>
+                            )}
                         </div>
-
                         <div className="mt-6 space-y-3">
                             <div className="flex justify-between font-medium text-sm text-gray-600 pb-2 border-b">
                                 <span>Module Permissions</span>

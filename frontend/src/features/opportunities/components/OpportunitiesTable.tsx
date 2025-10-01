@@ -86,18 +86,22 @@ export default function OpportunitiesTable() {
         try {
             setLoading(true);
             const opps = await getOpportunity({});
-            const pipes = await getPipelines({});
             setOpportunitiesData(opps);
-            setPipelineData(pipes);
-            setSelectedPipeline(pipes?.[0]?.id?.toString() || "");
+
         } catch (err) {
             console.error(err);
         } finally {
             setLoading(false);
         }
     };
+    const getPipeline = async () => {
+        const pipes = await getPipelines({});
+        setPipelineData(pipes);
+        setSelectedPipeline(pipes?.[0]?.id?.toString() || "");
+    }
     useEffect(() => {
         fetchData();
+        getPipeline();
     }, []);
     useMemo(() => {
         fetchData();

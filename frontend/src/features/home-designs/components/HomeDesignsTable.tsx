@@ -17,6 +17,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
+import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
 type HomeDesignsTableProps = {
@@ -25,23 +26,38 @@ type HomeDesignsTableProps = {
   onRefresh?: (refreshFn: () => Promise<void>) => void
 }
 
-export function FullPageSkeleton() {
+function TableSkeleton() {
   return (
-    <div className='absolute inset-0 z-50 flex flex-col gap-4 bg-white p-6'>
-      <Skeleton className='h-10 w-1/3 rounded-md' />
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className='grid grid-cols-5 items-center gap-4'>
-          <Skeleton className='h-6 w-full' />
-          <Skeleton className='h-6 w-full' />
-          <Skeleton className='h-6 w-full' />
-          <Skeleton className='h-6 w-full' />
-          <Skeleton className='h-6 w-full' />
+    <Card className='w-full rounded-xl bg-white shadow-sm'>
+      <CardContent className='p-0'>
+        <div className='flex items-center justify-between border-b p-4'>
+          <Skeleton className='h-8 w-40' />
+          <div className='flex gap-2'>
+            <Skeleton className='h-8 w-24' />
+            <Skeleton className='h-8 w-24' />
+          </div>
         </div>
-      ))}
-      <Skeleton className='mt-4 h-10 w-1/4 rounded-md' />
-    </div>
+
+        <div className='grid grid-cols-6 gap-4 border-b px-6 py-3'>
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className='h-4 w-20' />
+          ))}
+        </div>
+
+        <div className='divide-y'>
+          {[...Array(6)].map((_, row) => (
+            <div key={row} className='grid grid-cols-6 gap-4 px-6 py-4'>
+              {[...Array(6)].map((_, col) => (
+                <Skeleton key={col} className='h-4 w-24' />
+              ))}
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   )
 }
+
 
 export function HomeDesignsTable({
   columns,
@@ -50,6 +66,7 @@ export function HomeDesignsTable({
 }: HomeDesignsTableProps) {
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>(data ?? [])
   const [isLoading, setIsLoading] = useState(true)
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
   const [filters, setFilters] = useState<Filters>({
     search: '',
     community: '',
@@ -196,27 +213,30 @@ export function HomeDesignsTable({
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
-
+   if (isLoading) {
+    return <TableSkeleton />
+  }
   return (
-    <div className='relative w-full'>
-      {isLoading && <FullPageSkeleton />}
-
-      <Card className='relative z-0 w-full rounded-xl py-[-1px] shadow-sm'>
+    <>
+      <Card className='w-full rounded-xl bg-white py-0 pt-1 shadow-sm'>
         <CardContent className='p-0'>
           <div className={isLoading ? 'pointer-events-none opacity-50' : ''}>
             <TableToolbar
               currentFilters={filters}
               onFiltersChange={handleFiltersChange}
-              onExportClick={() => console.log('Export clicked')}
+              onExportClick={() => setExportDialogOpen(true)}
             />
           </div>
 
           {homeDesigns.length === 0 && !isLoading ? (
-            <div className='flex flex-col items-center justify-center py-12'>
-              <p className='mt-2 text-sm text-gray-500'>
-                No home designs found.
-              </p>
-            </div>
+            // <div className='flex flex-col items-center justify-center py-12'>
+            //   <p className='mt-2 text-sm text-gray-500'>
+            //     No home designs found.
+            //   </p>
+            // </div>
+            <Card>
+                <p className="text-center text-gray-500 py-6">No data found</p>
+            </Card>
           ) : (
             <CommonTable<HomeDesign> columns={columns} data={homeDesigns} />
           )}
@@ -232,6 +252,11 @@ export function HomeDesignsTable({
           onPageChange={handlePageChange}
         />
       )}
-    </div>
+      <ExportHomeDesignDialog
+        open={exportDialogOpen}
+        setOpen={setExportDialogOpen}
+        /* exportData={homeDesigns.length > 0 ? homeDesigns : []} */
+      />
+      </>
   )
 }

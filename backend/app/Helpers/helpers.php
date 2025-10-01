@@ -470,3 +470,23 @@ function getUserOrCompanyTimezone()
 
     return 'UTC';
 }
+
+function getUserOrCompanyTimezoneDetails()
+{
+    $user = request()->user();
+    $company = Company::first();
+
+    if ($user && $user->timezone_id) {
+        return Timezone::find($user->timezone_id) ?? Timezone::where('name', 'UTC')->first();
+    } elseif ($company && $company->timezone_id) {
+        return Timezone::find($company->timezone_id) ?? Timezone::where('name', 'UTC')->first();
+    }
+
+    return Timezone::where('name', 'UTC')->first();
+}
+
+function getUserCompanyDetails()
+{
+    $company = Company::first();
+    return $company;
+}

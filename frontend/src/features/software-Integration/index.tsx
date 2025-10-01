@@ -4,6 +4,8 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import SoftwareIntegration, { TwilioConnect, OpenAIConnect, GeminiConnect } from './components/softwareIntegration'
 import EmailIntegration from './components/gmailoutlook'
 import { IntegrationProvider } from './dialogs/IntegrationContext'
+import OutlookIntegration from './components/outlookIntegration'
+
 export default function softwareIntegrationPage() {
     return (
         <EmployeesProvider>
@@ -17,12 +19,14 @@ export default function softwareIntegrationPage() {
                         </div>
                     </div>
                 </PageHeader>
-                <Main className="pt-5 flex items-center">
+                <Main className="pt-5 grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                     <SoftwareIntegration />
                     <TwilioConnect />
                     <EmailIntegration />
                     <OpenAIConnect />   
-                    <GeminiConnect />  
+                    <GeminiConnect /> 
+                    <OutlookIntegration /> 
+                 
                 </Main>
             </IntegrationProvider>
         </EmployeesProvider>
