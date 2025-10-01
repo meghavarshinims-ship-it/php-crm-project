@@ -232,6 +232,7 @@ class OutlookController extends Controller
             "code"    => 200,
             "message" => "Outlook integration fetched successfully",
             "data"    => $integration,
+            "user"    => $user,
         ]);
     }
 
