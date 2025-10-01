@@ -24,7 +24,7 @@ class ModelHomeResource extends JsonResource
             "status"             => $this->status,
 
             "design_id"          => $this->design_id,
-            "visiting_hours"     => $this->visiting_hours ? json_decode($this->visiting_hours) : null,
+            "visiting_hours"     => $this->visiting_hours,
             "sales_rep_id"       => $this->sales_rep_id,
 
             "marketing_description" => $this->marketing_description,

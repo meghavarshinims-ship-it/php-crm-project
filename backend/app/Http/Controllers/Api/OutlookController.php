@@ -151,6 +151,10 @@ class OutlookController extends Controller
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
 
+            if (($notification['changeType'] ?? '') !== 'created') {
+                continue; // skip updates, deletes, etc.
+            }
+
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
             if (!$company) {
@@ -183,6 +187,11 @@ class OutlookController extends Controller
             }
 
             $message = $response->json();
+
+            if (!empty($message['internetMessageId']) &&
+                EmailLog::where('message_id', $message['internetMessageId'])->exists()) {
+                continue;
+            }
 
             // 3️⃣ Find original parent email log
             $parent = EmailLog::where('message_id', $message['inReplyTo'] ?? null)
@@ -232,6 +241,7 @@ class OutlookController extends Controller
             "code"    => 200,
             "message" => "Outlook integration fetched successfully",
             "data"    => $integration,
+            "user"    => $user,
         ]);
     }
 
