@@ -81,12 +81,9 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
       
 
   return (
-    <div className='flex w-full gap-4 bg-white py-4 px-0 flex-row items-end justify-between flex-wrap'>
-      <div className='flex-shrink-0'>
-        <LotsDrawer setAddOption={setAddOption}/>
-      </div>
-
-      <div className='flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-end sm:flex-wrap lg:w-auto'>
+    <div className='flex w-full gap-4 bg-white px-0 flex-row items-end justify-between flex-wrap mb-3'>
+    
+      <div className='flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-start sm:flex-wrap lg:w-auto'>
         <div className='flex w-full flex-col gap-1 sm:w-auto'>
          <label className='text-sm font-medium'>Status</label>
           <Select 
@@ -113,7 +110,7 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
         </div>
 
 
-          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+          <div className='flex w-full flex-col gap-1 sm:w-[200px]'>
           <label className='text-sm font-medium'>Buyer Name</label>
               
 
@@ -162,6 +159,9 @@ const LotTableToolbar = React.memo(({ onApplyFilter, setAddOption }: Props) => {
             Apply Filter
           </Button>
         </div>
+        <div className='flex-shrink-0'>
+        <LotsDrawer setAddOption={setAddOption}/>
+      </div>
       </div>
     </div>
   )
