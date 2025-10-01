@@ -568,13 +568,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         )}
 
         {/* Company Information Section */}
-        <div className="bg-card border rounded-lg p-6">
+        <div className='max-h-[45vh]  2xl:max-h-[50vh] overflow-x-auto'>
+        <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Building2 className="w-5 h-5" />
             Company Information
           </h3>
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
             <FormField
               control={form.control}
               name='name'
@@ -650,7 +651,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         </div>
 
         {/* Domain Configuration Section */}
-        <div className="bg-card border rounded-lg p-6">
+        <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5" />
             Your Company URL
@@ -733,10 +734,10 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         </div>
 
         {/* Security Section */}
-        <div className="bg-card border rounded-lg p-6">
+        <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4">Security Settings</h3>
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
             <FormField
               control={form.control}
               name='password'
@@ -770,9 +771,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             />
           </div>
         </div>
-
+      </div>
         {/* Submit Button */}
-        <div className="flex justify-center pt-6">
+        <div className="flex justify-center pt-0">
           <Button 
             className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
             disabled={
