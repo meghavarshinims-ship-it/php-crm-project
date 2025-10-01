@@ -11,41 +11,41 @@ export default function UpdateCommunity() {
 
 
   return (
-    <div>
-      <Tabs defaultValue='subdivision' className='w-full'>
-        <TabsList className='grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-6'>
+    <div className='bg-white rounded-md '>
+      <Tabs defaultValue='subdivision' className='w-full '>
+        <TabsList className='grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-6 shadow-none py-0 rounded-bl-none rounded-br-none'>
           <TabsTrigger
             value='subdivision'
-            className="font-funnel relative flex items-center p-2 px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-['']"
+            className="font-funnel relative flex items-center py-4 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-[''] data-[state=active]:shadow-none"
           >
             {id == 'add' ? 'Add Community' : 'Edit Community'}
           </TabsTrigger>
         
           {id !== 'add' && <TabsTrigger
             value='file-management'
-            className="font-funnel relative flex items-center p-2 px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-['']"
+            className="font-funnel relative flex items-center py-4 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-[''] data-[state=active]:shadow-none"
           >
             Gallery
           </TabsTrigger> }
 
            {id !== 'add' && <TabsTrigger
             value='lot'
-            className="font-funnel relative flex items-center p-2 px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-['']"
+            className="font-funnel relative flex items-center py-4 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-[''] data-[state=active]:shadow-none"
           >
             Lot
           </TabsTrigger> }
 
         </TabsList>
 
-        <TabsContent value='subdivision' className='pt-4'>
+        <TabsContent value='subdivision'>
           <Form id={id}/>
         </TabsContent>
 
-         {id !== 'add' &&  <TabsContent value='file-management' className='pt-4'>
+         {id !== 'add' &&  <TabsContent value='file-management'>
           <FileManagement />
         </TabsContent> }
 
-         {id !== 'add' &&  <TabsContent value='lot' className='pt-4'>
+         {id !== 'add' &&  <TabsContent value='lot'>
           <LotList/>
         </TabsContent> }
 

@@ -1,16 +1,16 @@
-type Email = {
-  id: number
-  sender: string
-  senderEmail: string
-  recipientName: string
-  subject: string
-  body: string
-  time: string
-  attachments?: { name: string; size: string }[]
-  senderAvatar: string
-  starred?: boolean
-  status: "read" | "unread"
-}
+// type Email = {
+//   id: number
+//   sender: string
+//   senderEmail: string
+//   recipientName: string
+//   subject: string
+//   body: string
+//   time: string
+//   attachments?: { name: string; size: string }[]
+//   senderAvatar: string
+//   starred?: boolean
+//   status: "read" | "unread"
+// }
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   return (
     <div

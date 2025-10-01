@@ -28,6 +28,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
 import { toast } from 'sonner'
+import { Separator } from '@/components/ui/separator'
 
 interface FormProps {
   id: string;
@@ -454,20 +455,21 @@ const Form: React.FC<FormProps> = ({ id }) => {
     
 
   return (
-
-     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-12 m-4'>
+   <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
+     <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
           {/* Basic Information */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3'>
               Basic Information
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <Separator className="mb-5" />
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Community Name</Label>
                 <Input
                   placeholder='Enter Community Name'
                   {...register('communityName')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
                 {errors.communityName && (
                   <p className='text-sm text-red-500'>
@@ -480,7 +482,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Community Code'
                   {...register('communityCode')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -488,19 +490,16 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Builder Name'
                   {...register('builderName')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-    
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>Property Type</Label>
                 <Select
                   value={watch('propertyType')}
                   onValueChange={(val) => setValue('propertyType', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                  <SelectTrigger className='font-funnel w-full  '>
                     <SelectValue placeholder='Select Property Type' />
                   </SelectTrigger>
                   <SelectContent>
@@ -512,13 +511,13 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   </SelectContent>
                 </Select>
               </div>
-              <div className='space-y-2'>
+               <div className='space-y-2'>
                 <Label>Status</Label>
                 <Select
                   value={watch('status')}
                   onValueChange={(val) => setValue('status', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                  <SelectTrigger className='font-funnel w-full  '>
                     <SelectValue placeholder='Select Status' />
                   </SelectTrigger>
                   <SelectContent>
@@ -532,19 +531,19 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-    
+          <Separator className="my-5" />
           {/* Location Details */}
           <div className='space-y-6'>
             <h3 className='text-md font-semibold text-[#111322]'>
               Location Details
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Address</Label>
                 <Input
                   placeholder='Enter Site Address'
                   {...register('address')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             
@@ -679,7 +678,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Zip Code'
                   {...register('zip_code')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
 
@@ -695,7 +694,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('region')}
                   onValueChange={(val) => setValue('region', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                  <SelectTrigger className='font-funnel w-full  '>
                     <SelectValue placeholder='Select Region' />
                   </SelectTrigger>
                   <SelectContent>
@@ -713,14 +712,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
           
             </div>
 
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               
                   <div className='space-y-2'>
                 <Label>Phone number</Label>
                 <Input
                   placeholder='Enter phoneNumber'
                   {...register('phoneNumber')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               
@@ -731,7 +730,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   placeholder='e.g. 40.7608, -111.8910'
                   value={geoCoordinates}
                   onChange={(e) => handleCoordinatesChange(e.target.value)}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -739,12 +738,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Nearby Landmarks'
                   {...register('nearbyLandmarks')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             </div>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1'>
-              <Card className='w-full'>
+              <Card className='w-full p-4'>
                 <iframe
                   width='100%'
                   height='200'
@@ -755,20 +754,20 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </Card>
             </div>
           </div>
-    
+           <Separator className="my-7" />
           {/* Pricing & Availability */}
           <div className='space-y-6'>
             <h3 className='text-md font-semibold text-[#111322]'>
               Pricing & Availability
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Start Price</Label>
                 <Input
                   type='number'
                   placeholder='Enter price'
                   {...register('startPrice')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -777,7 +776,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='number'
                   placeholder='Enter HOA Fees'
                   {...register('hoaFees')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -786,7 +785,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('floorPlanOptions')}
                   onValueChange={(val) => setValue('floorPlanOptions', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                  <SelectTrigger className='font-funnel w-full  '>
                     <SelectValue placeholder='Select Floor Plan Options' />
                   </SelectTrigger>
                   <SelectContent>
@@ -798,15 +797,13 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>Model Homes Linked</Label>
                 <Select
                   value={watch('homesLinked')}
                   onValueChange={(val) => setValue('homesLinked', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
+                  <SelectTrigger className='font-funnel w-full  '>
                     <SelectValue placeholder='Select homesLinked' />
                   </SelectTrigger>
                   <SelectContent>
@@ -824,7 +821,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter HOA Coverage'
                   {...register('hoaCoverage')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -833,18 +830,16 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter HOA Company'
                   {...register('hoaCompany')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>HOA Company Contact</Label>
                 <Input
                   type='number'
                   placeholder='Enter HOA Company Contact'
                   {...register('hoaCompanyContact')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -853,25 +848,26 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='number'
                   placeholder='Enter Available Specs'
                   {...register('availableSpecs')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             </div>
           </div>
-    
+
+         <Separator className="my-6" />
           {/* Community Features */}
           <div className='space-y-6'>
             <h3 className='text-md font-semibold text-[#111322]'>
               Community Features
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Amenities</Label>
                 <Input
                   type='text'
                   placeholder='Enter Amenities'
                   {...register('amenities')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -880,7 +876,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter Education Zone'
                   {...register('educationZone')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -889,18 +885,16 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter Hospital'
                   {...register('hospital')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
-              <div className='space-y-2'>
+               <div className='space-y-2'>
                 <Label>Supermarket</Label>
                 <Input
                   type='text'
                   placeholder='Enter Supermarket'
                   {...register('supermarket')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -909,14 +903,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='number'
                   placeholder='Enter Available Specs'
                   {...register('parks')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             </div>
           </div>
-    
+         <Separator className="my-5" />
           {/* Sales & Marketing */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
             <div className='space-y-6'>
               <h3 className='text-md font-semibold text-[#111322]'>
                 Sales & Marketing
@@ -931,17 +925,17 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-    
+     
           {/* Description */}
-          <div className='space-y-2'>
+          <div className='space-y-2 mt-4'>
             <Label>Description</Label>
             <Textarea
               placeholder='Description'
               {...register('description')}
-              className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+              className='font-funnel w-full  '
             />
           </div>
-    
+         <Separator className="my-5" />
           {/* Actions */}
           <div className='flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row'>
             <Button type='reset' variant='outline' className='w-full sm:w-auto'>
@@ -955,7 +949,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
             </Button>
           </div>
         </form>
-
+ </div>
   );
 };
 
