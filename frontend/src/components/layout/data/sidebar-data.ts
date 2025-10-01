@@ -30,7 +30,9 @@ import {
   HomeBuilderIcon,
   BusinessProfileIcon,
   SoftwareIcon,
-  WhatsAppBusinessIcon
+  WhatsAppBusinessIcon,
+  Emailsidebaricon
+ 
   // AddEmployeeIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
@@ -99,6 +101,12 @@ export function getSidebarData(identifier: any): SidebarData {
             url: surveyURL || `/${identifier}/coming-soon?page=survey`,
             icon: SurveyLinkIcon,
           },
+          {
+            title: 'Email',
+            url: `/${identifier}/email`,
+            icon: Emailsidebaricon,
+          },
+
           // {
           //   title: "Employee",
           //   icon: ManageEmployeeIcon,
