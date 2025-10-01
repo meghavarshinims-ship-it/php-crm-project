@@ -18,7 +18,7 @@ class ContactsExportController extends Controller
     public function __invoke(ExportContactRequest $request)
     {
         $fileName = 'contact-' . now()->format('d-m-y-h_i_s');
-        $contacts = Contact::latest()->get();
+        $contacts = Contact::applyFilters($request->all())->latest()->get();
 
         if ($request->type == "CSV") {
             return Excel::download(new ContactExport(
