@@ -18,7 +18,7 @@ class ContactsExportController extends Controller
     public function __invoke(ExportContactRequest $request)
     {
         $fileName = 'contact-' . now()->format('d-m-y-h_i_s');
-        $contacts = Contact::latest()->get();
+        $contacts = Contact::applyFilters($request->all())->latest()->get();
 
         if ($request->type == "CSV") {
             return Excel::download(new ContactExport(
@@ -32,7 +32,6 @@ class ContactsExportController extends Controller
                 "email" => $contact->email,
                 "phone_no" => $contact->phone_no ?? '-',
                 "tags" => $contact->tags->pluck('name')->implode(', ') ?: '-',
-                "agent" => $contact->agent ? $contact->agent->work_email : '-',
                 "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
             ];
         });

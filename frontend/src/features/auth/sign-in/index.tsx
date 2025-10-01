@@ -1,10 +1,10 @@
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
+  // CardDescription,
+  // CardFooter,
   CardHeader,
-  CardTitle,
+  // CardTitle,
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
@@ -16,39 +16,42 @@ export default function SignIn() {
  const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
   return (
     <AuthLayout>
-      <div className="w-full max-w-6xl mx-auto px-4">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold tracking-tight">Welcome Back</h2>
-          <p className="text-muted-foreground mt-2">
-            Enter your credentials to access your CRM platform
+      <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto py-10">
+       <div className="mb-4 text-center lg:text-left max-w-full lg:max-w-[1024px] mx-auto">
+          <h2 className="text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px] max-w-[400px]">
+            Welcome back to your command center
+          </h2>
+          <p className="mt-1 text-[16px] lg:text-[16px] text-[#000000] mb-5">
+            Sign In & Get Started
           </p>
-           {!isSubdomain() && (
-          <p className="text-muted-foreground mt-1">
-            Don't have an account?{' '}
-            <Link
-              to={signUpLink as any}
-              className='hover:text-primary underline underline-offset-4 font-medium'
-            >
-              Create Account
-            </Link>
-          </p>
+          {!isSubdomain() && (
+            <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
+              Don't have an account?{' '}
+              <Link
+                to={signUpLink as any}
+                className="hover:text-primary underline underline-offset-4 font-medium"
+              >
+                Create Account
+              </Link>
+            </p>
           )}
         </div>
 
-        <div className="max-w-md mx-auto">
-          <Card className="shadow-lg">
+
+        <div className="w-full">
+          <Card className="shadow-none border-0 bg-none p-0 gap-0">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold tracking-tight">
+              {/* <CardTitle className="text-2xl font-bold tracking-tight">
                 Sign In
               </CardTitle>
               <CardDescription>
                 Enter your email and password below to log into your account
-              </CardDescription>
+              </CardDescription> */}
             </CardHeader>
-            <CardContent className="pt-0">
+            <CardContent className="pt-0 px-0">
               <UserAuthForm />
             </CardContent>
-            <CardFooter className="pt-6 pb-6 flex justify-center">
+            {/* <CardFooter className="pt-6 pb-6 flex justify-center">
               <p className='text-muted-foreground text-center text-sm'>
                 By signing in, you agree to our{' '}
                 <a
@@ -66,7 +69,7 @@ export default function SignIn() {
                 </a>
                 .
               </p>
-            </CardFooter>
+            </CardFooter> */}
           </Card>
         </div>
       </div>

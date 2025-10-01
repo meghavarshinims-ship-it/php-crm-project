@@ -5,6 +5,7 @@ import SoftwareIntegration, { TwilioConnect, OpenAIConnect, GeminiConnect } from
 import EmailIntegration from './components/gmailoutlook'
 import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
+import LinqhiveCard from './components/linqhiveCard'
 
 export default function softwareIntegrationPage() {
     return (
@@ -19,15 +20,20 @@ export default function softwareIntegrationPage() {
                         </div>
                     </div>
                 </PageHeader>
-                <Main className="pt-5 grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+                <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                     <SoftwareIntegration />
                     <TwilioConnect />
                     <EmailIntegration />
                     <OpenAIConnect />   
                     <GeminiConnect /> 
                     <OutlookIntegration /> 
-                 
+                
                 </Main>
+                <div className="pt-1 pb-8 px-4 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+                    <LinqhiveCard/>
+                </div>
+               
+                
             </IntegrationProvider>
         </EmployeesProvider>
     )

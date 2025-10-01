@@ -666,9 +666,7 @@ setLeadChart(
                         </Popover>
                       </li>
                       <li className="px-2 py-2 flex justify-center items-center">
-                        <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6L1 11" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                        to
                       </li>
                       <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
                         <Popover open={openTRToDate} onOpenChange={setToDateTROpen} >
@@ -787,9 +785,7 @@ setLeadChart(
                         </Popover>
                       </li>
                       <li className="px-2 py-2 flex justify-center items-center">
-                        <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L6 6L1 11" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                        to
                       </li>
                       <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
                         <Popover open={openSalesToDate} onOpenChange={setToDateSalesOpen} >

@@ -1,8 +1,8 @@
-import { Loader2, Pencil, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Loader2, Trash2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import useListFiles from '../hooks/useListFiles'
+import EditIcon from '@/assets/Employee/EditIcon.svg';
 
 type CommunityListFilesProps = {
   onEdit?: (row: any) => void
@@ -91,19 +91,18 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
                 </td>
                 <td className='px-4 py-3'>
                   <div className='flex gap-3'>
-                    <Button
+                    <button
                       className='rounded'
                       onClick={() => props?.onEdit?.(row)}
                     >
-                      <Pencil size={18} />
-                    </Button>
-                    <Button
-                      variant={'destructive'}
+                      <img src={EditIcon} alt="edit" className="h-5 w-5" />
+                    </button>
+                    <button
                       className='rounded p-2'
                       onClick={() => props?.onDelete?.(row)}
                     >
-                      <Trash2 size={18} />
-                    </Button>
+                        <Trash2 className="h-5 w-5 text-red-500" />
+                    </button>
                   </div>
                 </td>
               </tr>

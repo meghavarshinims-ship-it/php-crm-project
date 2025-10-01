@@ -105,7 +105,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         // Find current employee
         $user = $request->user();
-        
+
         if (!empty($user->email)) {
             $user = Employee::where('work_email', $user->email)->first();
         } elseif (!empty($user->work_email)) {
@@ -123,7 +123,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         // 1️⃣ Try Outlook integration
         $result = self::sendViaOutlook($user, $emailLog, $request);
-        
+
         if ($result['success']) {
             $mailSent     = true;
             $providerUsed = Integration::PROVIDER_OUTLOOK;
@@ -184,20 +184,74 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $config      = json_decode($integration->value, true);
             $accessToken = $config['access_token'];
 
-            // Prepare attachments
+            $mediaItems  = $emailLog->getMedia('attachments');
+
+            // Separate small vs big files
             $attachments = [];
-            if ($request->hasFile('attachments') && is_array($request->attachments)) {
-                foreach ($request->attachments as $attachment) {
+            $bigFiles    = [];
+
+            foreach ($mediaItems as $attachment) {
+                if ($attachment->size > 4194304) { // <= 4MB
+                    $bigFiles[] = $attachment;
+                } else {
                     $attachments[] = [
                         '@odata.type'  => '#microsoft.graph.fileAttachment',
-                        'name'         => $attachment->getClientOriginalName(),
-                        'contentBytes' => base64_encode(file_get_contents($attachment->getRealPath())),
+                        'name'         => $attachment->file_name,
+                        'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
                     ];
                 }
             }
+            
 
-            $payload = [
-                'message' => [
+            $messageId = null;
+            $threadId  = null;
+            $response  = null;
+
+            // --- Case 1: Small attachments only ---
+            if (empty($bigFiles)) {
+                $payload = [
+                    'message' => [
+                        'subject' => $emailLog->subject,
+                        'body' => [
+                            'contentType' => 'HTML',
+                            'content'     => $emailLog->body,
+                        ],
+                        'toRecipients' => [
+                            ['emailAddress' => ['address' => $emailLog->to_email]],
+                        ],
+                        'ccRecipients' => collect($emailLog->cc ?? [])->map(fn($cc) => [
+                            'emailAddress' => ['address' => $cc]
+                        ])->values()->toArray(),
+                        'bccRecipients' => collect($emailLog->bcc ?? [])->map(fn($bcc) => [
+                            'emailAddress' => ['address' => $bcc]
+                        ])->values()->toArray(),
+                        'attachments' => $attachments,
+                    ],
+                    'saveToSentItems' => true,
+                ];
+
+                $response = Http::withToken($accessToken)
+                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+
+                // Refresh token if expired
+                if ($response->status() === 401) {
+                    $accessToken = self::refreshAccessToken($integration);
+                    $response = Http::withToken($accessToken)
+                        ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                }
+
+                if ($response->successful()) {
+                    $sentMessage = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                        ->json();
+
+                    $msg = $sentMessage['value'][0] ?? null;
+                    $messageId = $msg['internetMessageId'] ?? null;
+                    $threadId  = $msg['conversationId'] ?? null;
+                }
+            } else {
+                // --- Case 2: Large attachments (use upload session) ---
+                $draftPayload = [
                     'subject' => $emailLog->subject,
                     'body' => [
                         'contentType' => 'HTML',
@@ -212,40 +266,86 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                     'bccRecipients' => collect($emailLog->bcc ?? [])->map(fn($bcc) => [
                         'emailAddress' => ['address' => $bcc]
                     ])->values()->toArray(),
-                    'attachments' => $attachments,
-                ],
-                'saveToSentItems' => true,
-            ];
+                ];
 
-            // Send mail
-            $response = Http::withToken($accessToken)
-                ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
-                
+                $draft = Http::withToken($accessToken)
+                    ->post("https://graph.microsoft.com/v1.0/me/messages", $draftPayload)
+                    ->json();
 
-            // 🔄 If token expired, refresh & retry once
-            if ($response->status() === 401) {
-                $accessToken = self::refreshAccessToken($integration);
+                $draftId = $draft['id'] ?? null;
+                if (!$draftId) {
+                    return ['success' => false];
+                }
+
+                foreach ($bigFiles as $file) {
+                    $uploadSession = Http::withToken($accessToken)
+                        ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/attachments/createUploadSession", [
+                            "AttachmentItem" => [
+                                "attachmentType" => "file",
+                                "name" => $file->file_name,
+                                "size" => $file->size
+                            ]
+                        ])->json();
+
+                    if (empty($uploadSession['uploadUrl'])) {
+                        return ['success' => false];
+                    }
+
+                    $uploadUrl = $uploadSession['uploadUrl'];
+
+                    $filePath = $file->getPath();
+                    $handle   = fopen($filePath, 'rb');
+                    $fileSize = filesize($filePath);
+                    $chunkSize = 3276800; // 3.2 MB
+                    $bytesRead = 0;
+
+                    while (!feof($handle)) {
+                        $chunk = fread($handle, $chunkSize);
+                        $start = $bytesRead;
+                        $end   = $bytesRead + strlen($chunk) - 1;
+                        $bytesRead += strlen($chunk);
+
+                        $chunkResponse = Http::withBody($chunk, 'application/octet-stream')
+                            ->withHeaders([
+                                'Content-Length' => strlen($chunk),
+                                'Content-Range'  => "bytes {$start}-{$end}/{$fileSize}",
+                            ])
+                            ->put($uploadUrl);
+
+                        if (!$chunkResponse->successful() && $chunkResponse->status() !== 201 && $chunkResponse->status() !== 202) {
+                            fclose($handle);
+                            logger()->error("Outlook upload chunk failed", ['response' => $chunkResponse->json()]);
+                            return ['success' => false];
+                        }
+                    }
+
+                    fclose($handle);
+                }
+
+                // Send Draft
                 $response = Http::withToken($accessToken)
-                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+
+                if ($response->successful()) {
+                    // You already have draftId, fetch full message
+                    $sentMessage = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages/{$draftId}")
+                        ->json();
+
+                    $messageId = $sentMessage['internetMessageId'] ?? null;
+                    $threadId  = $sentMessage['conversationId'] ?? null;
+                }
             }
 
-            if (!$response->successful()) {
-                logger()->error("Outlook sendMail failed", ['response' => $response->json()]);
+            if (!$response || !$response->successful()) {
+                logger()->error("Outlook sendMail failed", ['response' => $response?->json()]);
                 return ['success' => false];
             }
 
-            // Fetch last sent mail to get messageId + threadId
-            $sentMessage = Http::withToken($accessToken)
-                ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
-                ->json();
-                
-
-            $msg = $sentMessage['value'][0] ?? null;
-
             return [
                 'success'    => true,
-                'message_id' => $msg['internetMessageId'] ?? null,
-                'thread_id'  => $msg['conversationId'] ?? null,
+                'message_id' => $messageId,
+                'thread_id'  => $threadId,
             ];
         } catch (\Throwable $e) {
             logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage());
