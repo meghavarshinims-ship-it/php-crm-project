@@ -82,15 +82,15 @@ class EdificeController extends Controller
                 'submit' => 'ApiSignup'
             ];
 
-            // $payload = [
-            //     'companyName' => 'test',
-            //     'name' => 'test',
-            //     'email' => 'vest5532@gmail.com',
-            //     'countryCode' => '91',
-            //     'phone' => '2353367890',
-            //     'password' => 'Test@123',
-            //     'submit' => 'ApiSignup'
-            // ];
+            $payload = [
+                'companyName' => 'test',
+                'name' => 'test',
+                'email' => '2bestt5532@gmail.com',
+                'countryCode' => '91',
+                'phone' => '222153367890',
+                'password' => 'Test@123',
+                'submit' => 'ApiSignup'
+            ];
 
             Log::info('Creating Edifice account', [
                 'email' => $user->work_email,
@@ -113,7 +113,7 @@ class EdificeController extends Controller
             }
 
             $edificeResponse = $response->json();
-
+            Log::info('Edifice Response',$edificeResponse);
             // Check Edifice response for error
             if (isset($edificeResponse['Error']) && $edificeResponse['Error'] === true) {
                 Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
@@ -121,6 +121,26 @@ class EdificeController extends Controller
                 
                 return apiResponse(400, 'Failed to create Edifice account', [
                     'error' => $edificeResponse['Msg'] ?? 'Unknown error',
+                    'edifice_response' => $edificeResponse
+                ]);
+            }
+            $externalId = null;
+            if (isset($edificeResponse['data']['u_id'])) {
+                $externalId = $edificeResponse['data']['u_id'];
+            } elseif (isset($edificeResponse['u_id'])) {
+                $externalId = $edificeResponse['u_id'];
+            }
+
+            if (!$externalId) {
+                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
+                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', 'No user ID returned from Edifice API');
+                
+                Log::error('No external ID found in Edifice response', [
+                    'response' => $edificeResponse
+                ]);
+                
+                return apiResponse(400, 'Failed to create Edifice account', [
+                    'error' => 'No user ID returned from Edifice API',
                     'edifice_response' => $edificeResponse
                 ]);
             }
@@ -133,23 +153,24 @@ class EdificeController extends Controller
                 'countryCode' => '91',
                 'phone' => $user->mobile_no,
                 'account_status' => 'created',
-                'external_id' => $edificeResponse['u_id'] ?? 0,
+                'external_id' => $externalId,
                 'created_at' => now()->toISOString(),
                 'edifice_response' => json_encode($edificeResponse),
+
             ];
 
             Integration::setEdificeCredentials($credentials);
 
             Log::info('Edifice account created successfully', [
                 'email' => $user->work_email,
-                'external_id' => $edificeResponse['u_id'] ?? null
+                'external_id' => $externalId
             ]);
 
             return apiResponse(201, 'Edifice account created successfully', [
                 'status' => 'created',
-                'external_id' => $edificeResponse['u_id'] ?? null,
+                'external_id' => $externalId,
                 'edifice_response' => $edificeResponse,
-                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$edificeResponse['u_id'] ?? null
+                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$externalId
             ]);
 
         } catch (\Exception $e) {
