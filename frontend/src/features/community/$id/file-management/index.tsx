@@ -40,7 +40,7 @@ export default function FileManagement() {
   }
 
   return (
-    <div>
+    <div className='bg-white p-4 rounded-md ctl-block-border space-y-6'>
       <div>
         <div className='flex justify-end pb-4'>
           <Button onClick={addFile}>
