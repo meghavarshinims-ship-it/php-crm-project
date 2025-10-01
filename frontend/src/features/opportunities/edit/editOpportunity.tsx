@@ -1513,7 +1513,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
     if (isEmpty) {
         return (
             <div>
-                {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} profileData={{ toEmail }} />}
+                {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} profileData={toEmail} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
                     No email history available.
                 </div>
@@ -1523,7 +1523,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} profileData={{ toEmail }} />}
+            {showCreationModel && <CreationModel mode={activeTab} refreshData={refreshData} profileData={toEmail} />}
             {Object.keys(groupedEmails).length === 0 ? (
                 <div className="text-center text-sm text-gray-500 py-6">
                     No emails found
@@ -2117,8 +2117,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const onSubmit = async (values: FormValues) => {
         try {
             setLoading(true);
-            if (sources.find((item=>item.name === values.opportunitySource))) {
-                values.source_id = sources.find((item=>item.name === values.opportunitySource))?.id
+            if (sources.find((item => item.name === values.opportunitySource))) {
+                values.source_id = sources.find((item => item.name === values.opportunitySource))?.id
             }
             const payload = mapFormToPayload(values);
             await updateOpportunity(data.id, payload);
@@ -2878,6 +2878,7 @@ const EditOpportunities = ({ }) => {
         TWILIO_API_SECRET: "",
         TWILIO_APP_SID: "",
     })
+    const [emails, setEmails] = useState<any[]>([]);
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
 
     const refreshData = () => setReloadFlag((prev) => prev + 1);
@@ -2917,14 +2918,28 @@ const EditOpportunities = ({ }) => {
         }
     }
 
+    // const fetchContactById = async () => {
+    //     try {
+    //         const response = await getContactById(contact_id)
+    //         setContactDataById(response)
+    //     } catch (error) {
+    //         console.error('Error fetching contact:', error);
+    //     }
+    // };
     const fetchContactById = async () => {
         try {
             const response = await getContactById(contact_id)
             setContactDataById(response)
+            if (response.email) {
+                setEmails([response.email]);
+            }
+            if (response.business_email) {
+                setEmails((emails) => [...emails, response.business_email]);
+            }
         } catch (error) {
             console.error('Error fetching contact:', error);
         }
-    };
+    }
 
     // const handleMakeCall = async (toNumber: string, refreshData: () => void) => {
     //     const request = {
@@ -3438,7 +3453,7 @@ const EditOpportunities = ({ }) => {
                         <div className="flex-1  pr-1" >
                             <div className="flex flex-col gap-4">
                                 <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
-                                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} refreshData={refreshData} searchEmailLogs={searchEmailLogs} toEmail={contactDataById.email} />
+                                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} refreshData={refreshData} searchEmailLogs={searchEmailLogs} toEmail={emails} />
                                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                                 </div>
                             </div>
