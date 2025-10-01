@@ -157,6 +157,7 @@ export function SourceSelect({
     useEffect(() => {
         const data = formatSourceName(sources)
         setLocalSources(data)
+        sources.push(data)
     }, [sources])
 
     return (

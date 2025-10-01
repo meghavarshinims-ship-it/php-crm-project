@@ -17,21 +17,22 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout>
-      <Card className='gap-4'>
-        <CardHeader>
-          <CardTitle className='text-lg tracking-tight'>
+      <div className='w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto'>
+      <Card className='gap-8 shadow-none border-0 my-auto'>
+        <CardHeader className='px-0'>
+          <CardTitle className='text-[24px] lg:text-[32px] font-bold tracking-tight text-[#444CE7] leading-[38px] max-w-[400px]'>
             Forgot Password
           </CardTitle>
-          <CardDescription>
+          <CardDescription className='mt-1 text-[14px] lg:text-[16px] text-[#000000]'>
             Enter your registered email and <br /> we will send you a link to
             reset your password.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className='px-0'>
           <ForgotPasswordForm />
         </CardContent>
-        <CardFooter>
-          <p className='text-muted-foreground px-8 text-center text-sm'>
+        <CardFooter className='px-0'>
+          <p className='text-muted-foreground text-center text-sm'>
             Don't have an account?{' '}
             <Link
               to={`/${identifier}/sign-up` as any}
@@ -43,6 +44,7 @@ export default function ForgotPassword() {
           </p>
         </CardFooter>
       </Card>
+      </div>
     </AuthLayout>
   )
 }
