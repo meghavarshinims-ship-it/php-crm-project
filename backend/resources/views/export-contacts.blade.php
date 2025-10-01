@@ -27,7 +27,6 @@
                 <th>Email</th>
                 <th>Phone No</th>
                 <th>Tags</th>
-                <th>Agent</th>
                 <th>Date</th>
             </tr>
         </thead>
@@ -38,7 +37,6 @@
                     <td>{{ $contact['email'] }}</td>
                     <td>{{ $contact['phone_no'] }}</td>
                     <td>{{ $contact['tags'] }}</td>
-                    <td>{{ $contact['agent'] }}</td>
                     <td>{{ $contact['assigned_agent_date'] }}</td>
                 </tr>
             @endforeach

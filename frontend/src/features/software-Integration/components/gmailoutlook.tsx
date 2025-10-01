@@ -205,7 +205,7 @@ export default function EmailIntegration() {
     //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
 
     return (
-       <Card className="w-full max-w-sm text-center min-h-auto h-full shadow-lg rounded-2xl">
+       <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto h-full shadow-lg rounded-2xl">
         <CardContent className="flex flex-col items-center p-6 space-y-6">
                 {/* Icon with status indicator */}
                 <div className="relative">

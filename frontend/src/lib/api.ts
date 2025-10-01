@@ -109,9 +109,9 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid - clear auth data
-      localStorage.removeItem('auth_token')
-      localStorage.removeItem('user_data')
-      localStorage.removeItem('company_data')
+      // localStorage.removeItem('auth_token')
+      // localStorage.removeItem('user_data')
+      // localStorage.removeItem('company_data')
     }
 
     return Promise.reject(error)

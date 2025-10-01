@@ -1619,7 +1619,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
                             />}
-                            <FormInput control={form.control} name="employerName" label="Employer Name" placeholder="Enter Employer Name" />
+                            <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
@@ -1649,7 +1649,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
 
                         >
-                            <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" />
+                            {/* <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" /> */}
                             <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
                             <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
 

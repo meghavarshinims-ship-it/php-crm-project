@@ -1,4 +1,3 @@
-
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const getTextFromHtml = (html: string) => {
   const parser = new DOMParser();
