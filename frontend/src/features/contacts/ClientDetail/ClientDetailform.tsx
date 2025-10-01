@@ -1530,7 +1530,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <PhoneInputField
                                 control={form.control}
                                 name="phone_no"
-                                label="Personal No"
+                                label="Primary No"
                                 placeholder="Enter Mobile No"
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
@@ -1538,13 +1538,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <PhoneInputField
                                 control={form.control}
                                 name="home_phone_no"
-                                label="Work No"
+                                label="Secondary No"
                                 placeholder="Enter Mobile No"
                                 onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                             />
 
                             <div className='relative'>
-                                <FormInput control={form.control} name="email" label="Personal Email" placeholder="Enter Personal Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
+                                <FormInput control={form.control} name="email" label="Primary Email" placeholder="Enter Primary Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
                                 {/* {verifiedPersonalEmail ? (<CircleCheckBig className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] w-4 h-4' />) : (<span className='absolute top-[0%] right-2 transform text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)] ' onClick={() => handleVerifyEmail(form.getValues('email'), setVerifiedPersonalEmail)}>Verify</span>)} */}
                                 {verifiedPersonalEmail || form.getValues("is_email_verified") ? (
                                     <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -1573,7 +1573,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 )}
                             </div>
                             <div className='relative'>
-                                <FormInput control={form.control} name="business_email" label="Work Email" placeholder="Enter Work Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
+                                <FormInput control={form.control} name="business_email" label="Secondary Email" placeholder="Enter Secondary Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
                                 {
                                     verifiedWorkEmail || form.getValues("is_business_email_verified") ? (
                                         <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -1802,7 +1802,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
                             <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
                             <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" />
-                            <PhoneInputField control={form.control} name="realtorPhoneNo" label="Personal No" placeholder="Enter Phone No" />
+                            <PhoneInputField control={form.control} name="realtorPhoneNo" label="Primary No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
                         </CollapsibleSection>}

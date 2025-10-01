@@ -22,7 +22,7 @@ import {
 import { InputField } from '../form/InputField'
 import { SelectField } from '../form/SelectField'
 import { MultiSelectField } from '../form/Multiselect'
-import { CheckboxField } from '../form/CheckboxField'
+// import { CheckboxField } from '../form/CheckboxField'
 import { Contact } from "@/types/contact"
 import type { Option } from '@/types/api';
 import { useNavigate } from '@tanstack/react-router'
@@ -32,6 +32,7 @@ import { AxiosError } from 'axios';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { getEmployees } from '@/api/Opportunity'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface PhoneInputFieldProps {
   name: string;
@@ -114,7 +115,7 @@ function AddContact(): React.ReactElement {
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
 
-  const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
+  // const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
   const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
@@ -125,6 +126,7 @@ function AddContact(): React.ReactElement {
   const [isCitiesLoading, setIsCitiesLoading] = useState(false);
   const [isStateLoading, setIsStateLoading] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const permission = usePermissionStore((state) => state.industryType)
 
 
 
@@ -258,7 +260,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           // statesRes,
-          priceRangeRes,
+          // priceRangeRes,
           // communitiesRes,
           // regionsRes,
           tagsRes,
@@ -278,7 +280,7 @@ function AddContact(): React.ReactElement {
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
+        // setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
@@ -575,6 +577,24 @@ function AddContact(): React.ReactElement {
               <h1 className="text-lg font-semibold mb-2">Primary Contact</h1>
               <Separator className="mb-4" />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                <InputField
+                  name="firstName"
+                  label="First Name *"
+                  placeholder="Enter First Name"
+                  form={form}
+                  rules={{
+                    required: { value: true, message: "First name is required" },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
+                      }
+                    }
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
                 <div className="md:col-span-1 lg:col-span-1 flex flex-col sm:flex-col md:flex-row gap-4 items-center text-center sm:text-center md:text-left lg:text-left lg:h-16">
                   <Avatar className="w-16 h-16">
                     <AvatarImage
@@ -620,24 +640,7 @@ function AddContact(): React.ReactElement {
                   </div>
                 </div>
 
-                <InputField
-                  name="firstName"
-                  label="First Name *"
-                  placeholder="Enter First Name"
-                  form={form}
-                  rules={{
-                    required: { value: true, message: "First name is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'First name can only contain letters and spaces'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
+                
 
                 <InputField
                   name="lastName"
@@ -718,16 +721,16 @@ function AddContact(): React.ReactElement {
                 /> */}
                 <PhoneInputField
                   name="personalNumber"
-                  label="Personal Number"
-                  placeholder="Enter Personal Number"
+                  label="Primary Number"
+                  placeholder="Enter Primary Number"
                   onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                   required={true}
                 />
 
                 <PhoneInputField
                   name="homePhone"
-                  label="Home Phone"
-                  placeholder="Enter Home Phone"
+                  label="Secondary Phone"
+                  placeholder="Enter Secondary Phone"
                   onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 />
 
@@ -863,13 +866,13 @@ function AddContact(): React.ReactElement {
                   }}
                 />
 
-                <SelectField
+                {/* <SelectField
                   name="priceRange"
                   label="Price Range"
                   placeholder="Select Price Range"
                   options={priceRanges}
                   form={form}
-                />
+                /> */}
 
                 {/* <MultiSelectField
                   name="preferredCommunities"
@@ -971,11 +974,11 @@ function AddContact(): React.ReactElement {
                   }}
                 /> */}
 
-                <CheckboxField
+                {/* <CheckboxField
                   name="financialFit"
                   label="Financial Fit"
                   form={form}
-                />
+                /> */}
 
                 <SelectField
                   name="owner_id"
@@ -1002,7 +1005,7 @@ function AddContact(): React.ReactElement {
               </div >
             </section >
 
-            <section>
+           {permission === "homeBuilder" && <section>
               <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
               <Separator className="mb-4" />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
@@ -1073,8 +1076,8 @@ function AddContact(): React.ReactElement {
 
                 <PhoneInputField
                   name="secondaryPhone"
-                  label="Personal Number"
-                  placeholder="Enter Personal Number"
+                  label="Primary Number"
+                  placeholder="Enter Primary Number"
                 // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 />
                 {/* <InputField
@@ -1097,7 +1100,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
               </div>
-            </section>
+            </section>}
 
             {/* <section>
               <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>

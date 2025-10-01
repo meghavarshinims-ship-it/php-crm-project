@@ -118,10 +118,10 @@ export const BusinessProfile = () => {
       } else {
         // Invalid aspect ratio - show error
         toast.error(
-          'Please upload a landscape image (16:9 ratio or similar landscape format)',{
-            duration: 2000,
-          }
-          
+          'Please upload a landscape image (16:9 ratio or similar landscape format)', {
+          duration: 2000,
+        }
+
         )
 
         // Reset file input
@@ -553,6 +553,26 @@ export const BusinessProfile = () => {
               )}
             </div>
             <div className='space-y-2'>
+              <Label className='font-funnel text-sm'>Industry</Label>
+              <Select
+                value={selectedBusinessIndustry}
+                onValueChange={(value) => setSelectedBusinessIndustry(value)}
+              >
+                <SelectTrigger
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                >
+                  <SelectValue placeholder='Select Industry' />
+                </SelectTrigger>
+                <SelectContent>
+                  {businessIndustry.map((ins) => (
+                    <SelectItem key={ins.id} value={ins.id.toString()}>
+                      {ins.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Company Industry</Label>
               <Select
                 value={business?.company?.business_niche || ''}
@@ -574,7 +594,7 @@ export const BusinessProfile = () => {
                   <SelectItem value='Home Builder'>Home Builder</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </div> */}
           </div>
         </CardContent>
       </div>
@@ -827,8 +847,8 @@ export const BusinessProfile = () => {
               </Select>
             </div>
 
-            <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Industry</Label>
+            {/* <div className='space-y-2'>
+              <Label className='font-funnel text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
                 onValueChange={(value) => setSelectedBusinessIndustry(value)}
@@ -846,11 +866,8 @@ export const BusinessProfile = () => {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
-            <div className='space-y-2'>
+            </div> */}
+             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Company Registration ID Type
               </Label>
@@ -872,6 +889,10 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          {/* Row 2 */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+           
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Company Registration Number

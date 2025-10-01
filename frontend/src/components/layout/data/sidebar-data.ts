@@ -131,11 +131,11 @@ export function getSidebarData(identifier: any): SidebarData {
           //   icon: ManageLotIcon,
           // },
 
-          {
-            title: 'User Role',
-            url: `/${identifier}/User-Role`,
-            icon: UserRoleIcon,
-          },
+          // {
+          //   title: 'User Role',
+          //   url: `/${identifier}/User-Role`,
+          //   icon: UserRoleIcon,
+          // },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
@@ -191,12 +191,17 @@ export function getSidebarData(identifier: any): SidebarData {
                 user?.role?.name === 'Super Administrator'
                 ? [
                   {
-                    title: 'Company Profile',
+                    title: 'Company Setup',
                     url: `/${identifier}/company-profile`,
                     icon: BusinessProfileIcon,
                   },
                 ]
                 : []),
+              {
+                title: 'User Role',
+                url: `/${identifier}/User-Role`,
+                icon: UserRoleIcon,
+              },
               {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
@@ -224,7 +229,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
   }
   if (permissions === "homeBuilder") {
-    obj.navGroups.push({
+    obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 1, 0,{
       title: "Home Builders",
       icon: HomeBuilderIcon,
       items: [
@@ -249,7 +254,7 @@ export function getSidebarData(identifier: any): SidebarData {
           icon: ManageHomeDesignIcon,
         },
       ],
-    })
+    })    
   }
 
   return obj
