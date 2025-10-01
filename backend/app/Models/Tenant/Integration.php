@@ -235,4 +235,54 @@ class Integration extends Model
             ]
         );
     }
+    /**
+     * Get LinkHive account status for specific user
+     */
+    public static function getLinkHiveAccountStatusForUser($userId)
+    {
+        $integration = self::where('provider', self::PROVIDER_LINKHIVE)
+            ->where('key', 'account_status')
+            ->where('master_id', $userId)
+            ->first();
+            
+        return $integration ? $integration->value : null;
+    }
+
+    /**
+     * Check if LinkHive account exists for specific user
+     */
+    public static function isLinkHiveAccountCreatedForUser($userId)
+    {
+        return self::where('provider', self::PROVIDER_LINKHIVE)
+            ->where('key', 'account_status')
+            ->where('master_id', $userId)
+            ->exists();
+    }
+
+    /**
+     * Get LinkHive credentials for specific user
+     */
+    public static function getLinkHiveCredentialsForUser($userId)
+    {
+        $integrations = self::where('provider', self::PROVIDER_LINKHIVE)
+            ->where('master_id', $userId)
+            ->get();
+        
+        $credentials = [];
+        foreach ($integrations as $integration) {
+            $credentials[$integration->key] = $integration->value;
+        }
+        
+        return $credentials;
+    }
+
+    /**
+     * Set LinkHive credentials for specific user
+     */
+    public static function setLinkHiveCredentialsForUser($credentials, $userId)
+    {
+        foreach ($credentials as $key => $value) {
+            self::setValueForUser(self::PROVIDER_LINKHIVE, $key, $value, $userId);
+        }
+    }
 }
