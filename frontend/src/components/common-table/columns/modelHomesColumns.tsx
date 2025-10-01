@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import EditIcon from '@/assets/Employee/EditIcon.svg'
+import { deleteModelHome } from "@/api/modelHomes"
 
 type HomeModel = {
     id: string
@@ -18,9 +19,12 @@ type HomeModel = {
 }
 
 export const getHomeColumns = ({
-    onDeleteSuccess,
+
+      setAddOption,
+
 }: {
-    onDeleteSuccess?: (id: string) => void
+   
+     setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
 }): ColumnDef<HomeModel, any>[] => [
         {
             accessorKey: "modelName",
@@ -68,15 +72,16 @@ export const getHomeColumns = ({
 
                  const onEdit = () => {
                     setPopoverOpen(false)
-                    navigate({ to: `/${identifier}/model-homes/edit/` })
+                    navigate({ to: `/${identifier}/model-homes/edit/${row.original.id}` })
                 }
 
                 const handleDelete = async () => {
                     setLoading(true)
                     try {
-                        // TODO: replace with your delete API
-                        await new Promise(res => setTimeout(res, 1000))
-                        onDeleteSuccess?.(model.id)
+                  
+                        await deleteModelHome(Number(row.original.id))
+                          setAddOption(Number(row.original.id));
+                        
                         toast.success("Deleted successfully!", { duration: 3000 })
                     } catch (error) {
                         toast.error("Failed to delete!", { duration: 3000 })
