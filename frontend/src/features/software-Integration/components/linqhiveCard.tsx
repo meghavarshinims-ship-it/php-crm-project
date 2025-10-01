@@ -38,8 +38,9 @@ const LinqhiveCard = () => {
         setLoading(true);
         try {
             if (!status?.exists || status?.status === "disconnected") {
-                const newStatus = await createLinqhiveAccount();
+                await createLinqhiveAccount();  // no need to assign to newStatus
                 toast.success("Linqhive account connected!");
+                
                 const updatedStatus = await getLinqhiveStatus();
                 setStatus(updatedStatus);
                 setProfileLinks({
