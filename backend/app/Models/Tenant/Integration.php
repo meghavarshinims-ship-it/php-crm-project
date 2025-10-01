@@ -168,4 +168,71 @@ class Integration extends Model
             self::setValue(self::PROVIDER_LINKHIVE, $key, $value);
         }
     }
+    /**
+     * Get Edifice account status for specific user
+     */
+    public static function getEdificeAccountStatusForUser($userId)
+    {
+        $integration = self::where('provider', self::PROVIDER_EDIFICE)
+            ->where('key', 'account_status')
+            ->where('master_id', $userId)
+            ->first();
+            
+        return $integration ? $integration->value : null;
+    }
+
+    /**
+     * Check if Edifice account exists for specific user
+     */
+    public static function isEdificeAccountCreatedForUser($userId)
+    {
+        return self::where('provider', self::PROVIDER_EDIFICE)
+            ->where('key', 'account_status')
+            ->where('master_id', $userId)
+            ->exists();
+    }
+
+    /**
+     * Get Edifice credentials for specific user
+     */
+    public static function getEdificeCredentialsForUser($userId)
+    {
+        $integrations = self::where('provider', self::PROVIDER_EDIFICE)
+            ->where('master_id', $userId)
+            ->get();
+        
+        $credentials = [];
+        foreach ($integrations as $integration) {
+            $credentials[$integration->key] = $integration->value;
+        }
+        
+        return $credentials;
+    }
+
+    /**
+     * Set Edifice credentials for specific user
+     */
+    public static function setEdificeCredentialsForUser($credentials, $userId)
+    {
+        foreach ($credentials as $key => $value) {
+            self::setValueForUser(self::PROVIDER_EDIFICE, $key, $value, $userId);
+        }
+    }
+
+    /**
+     * Set integration value for specific user
+     */
+    public static function setValueForUser($provider, $key, $value, $userId)
+    {
+        return self::updateOrCreate(
+            [
+                'provider' => $provider,
+                'key' => $key,
+                'master_id' => $userId
+            ],
+            [
+                'value' => $value
+            ]
+        );
+    }
 }

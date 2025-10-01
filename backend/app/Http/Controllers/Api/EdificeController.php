@@ -8,27 +8,51 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
 use App\Models\Tenant\Employee;
+
 class EdificeController extends Controller
 {
-    const EDIFICE_AUTH_URL = 'https://betaapp.edificecms.net/ajax/ajax-auth.php';
-    const EDIFICE_DASHBOARD_URL = 'https://betaapp.edificecms.net/sso/index.php';
-    // live url : https://beta.edificecms.com/ajax/ajax-auth.php
+    /**
+     * Get Edifice Auth URL from environment
+     */
+    private function getEdificeAuthUrl()
+    {
+        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.net'));
+        $endpoint = config('services.edifice.auth_endpoint', env('EDIFICE_AUTH_ENDPOINT', '/ajax/ajax-auth.php'));
+        
+        return rtrim($baseUrl, '/') . $endpoint;
+    }
 
     /**
-     * Create Edifice account
+     * Get Edifice Dashboard URL from environment
+     */
+    private function getEdificeDashboardUrl()
+    {
+        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.net'));
+        $endpoint = config('services.edifice.dashboard_endpoint', env('EDIFICE_DASHBOARD_ENDPOINT', '/sso/index.php'));
+        
+        return rtrim($baseUrl, '/') . $endpoint;
+    }
+
+    /**
+     * Create Edifice account for the authenticated employee
      */
     public function createAccount()
     {
         try {
             // Get logged in user
-            $user = auth()->user();
+            $authUser = auth()->user();
+            $user = null;
             
-            if(!empty($user->email))
-            {
-                $user = Employee::where('work_email', $user->email)->first();
-            }else if(!empty($user->work_email))
-            {
-                $user = Employee::where('work_email', $user->work_email)->first();
+            // Get the employee record
+            if (!empty($authUser->email)) {
+                $user = Employee::where('work_email', $authUser->email)->first();
+            } else if (!empty($authUser->work_email)) {
+                $user = Employee::where('work_email', $authUser->work_email)->first();
+            }
+            
+            // If no employee found, use the authenticated user directly
+            if (!$user) {
+                $user = $authUser;
             }
            
             $company = Company::first();
@@ -39,91 +63,134 @@ class EdificeController extends Controller
             if ($user->first_name == null && $user->last_name == null) {
                 return apiResponse(401, 'User First Name and Last Name Not Found', []);
             }
-            if ($user->work_email == null) {
+            if ($user->work_email == null && $user->email == null) {
                 return apiResponse(401, 'User Work Email Not Found', []);
             }
-            // if ($user->country_code == null) {
-            //     return apiResponse(401, 'User Country Code Not Found', []);
-            // }
             if ($user->mobile_no == null) {
                 return apiResponse(401, 'User Mobile No Not Found', []);
             }
 
-
-            // Check if account already exists
-            $currentStatus = \App\Models\Tenant\Integration::getEdificeAccountStatus();
+            // Check if account already exists for this specific employee
+            $currentStatus = Integration::getEdificeAccountStatusForUser($user->id);
 
             if ($currentStatus === 'created') {
-                $credentials = \App\Models\Tenant\Integration::getEdificeCredentials();
-                return apiResponse(409, 'Edifice account already exists', [
+                $credentials = Integration::getEdificeCredentialsForUser($user->id);
+                return apiResponse(409, 'Edifice account already exists for this employee', [
                     'status' => $currentStatus,
                     'credentials' => $credentials,
-                    'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
+                    'employee_id' => $user->id,
+                    'sso_url' => $this->getEdificeDashboardUrl().'?u_id='.($credentials['external_id'] ?? null)
                 ]);
             }
 
             // If status is 'disconnected', just update to 'created' and return success
             if ($currentStatus === 'disconnected') {
-                \App\Models\Tenant\Integration::setValue(\App\Models\Tenant\Integration::PROVIDER_EDIFICE, 'account_status', 'created');
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'account_status', 
+                    'created', 
+                    $user->id
+                );
+                
                 return apiResponse(200, 'Edifice account reconnected successfully', [
                     'status' => 'created',
-                    'credentials' => \App\Models\Tenant\Integration::getEdificeCredentials()
+                    'employee_id' => $user->id,
+                    'credentials' => Integration::getEdificeCredentialsForUser($user->id)
                 ]);
             }
+            
+            // Get user email (work_email or email)
+            $userEmail = $user->work_email ?? $user->email;
             
             // Prepare payload for Edifice API
             $payload = [
                 'companyName' => $company->name,
                 'name' => $user->first_name.' '.$user->last_name,
-                'email' => $user->work_email,
+                'email' => $userEmail,
                 'countryCode' => '91',
                 'phone' => $user->mobile_no,
                 'password' => 'Test@123',
                 'submit' => 'ApiSignup'
             ];
 
-            $payload = [
-                'companyName' => 'test',
-                'name' => 'test',
-                'email' => '2bestt5532@gmail.com',
-                'countryCode' => '91',
-                'phone' => '222153367890',
-                'password' => 'Test@123',
-                'submit' => 'ApiSignup'
-            ];
+            // Remove test payload for production
+            // $payload = [
+            //     'companyName' => 'test',
+            //     'name' => 'test',
+            //     'email' => '4bestt5532@gmail.com',
+            //     'countryCode' => '91',
+            //     'phone' => '422153367890',
+            //     'password' => 'Test@123',
+            //     'submit' => 'ApiSignup'
+            // ];
 
-            Log::info('Creating Edifice account', [
-                'email' => $user->work_email,
-                'company_name' => $company->name
+            Log::info('Creating Edifice account for employee', [
+                'employee_id' => $user->id,
+                'email' => $userEmail,
+                'company_name' => $company->name,
+                'auth_url' => $this->getEdificeAuthUrl()
             ]);
 
-            // Set initial status as pending
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'pending');
+            // Set initial status as pending for this specific employee
+            Integration::setValueForUser(
+                Integration::PROVIDER_EDIFICE, 
+                'account_status', 
+                'pending', 
+                $user->id
+            );
 
-            // Make API call to Edifice
-            $response = Http::asForm()->post(self::EDIFICE_AUTH_URL, $payload);
+            // Make API call to Edifice using dynamic URL
+            $response = Http::asForm()->post($this->getEdificeAuthUrl(), $payload);
 
             if (!$response->successful()) {
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $response->body());
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'account_status', 
+                    'failed', 
+                    $user->id
+                );
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'error_message', 
+                    $response->body(), 
+                    $user->id
+                );
 
                 return apiResponse(400, 'Failed to create Edifice account', [
-                    'error' => $response->body()
+                    'error' => $response->body(),
+                    'employee_id' => $user->id
                 ]);
             }
 
             $edificeResponse = $response->json();
-            Log::info('Edifice Response',$edificeResponse);
+            Log::info('Edifice Response for employee', [
+                'employee_id' => $user->id,
+                'response' => $edificeResponse
+            ]);
+
             // Check Edifice response for error
             if (isset($edificeResponse['Error']) && $edificeResponse['Error'] === true) {
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $edificeResponse['Msg'] ?? 'Unknown error');
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'account_status', 
+                    'failed', 
+                    $user->id
+                );
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'error_message', 
+                    $edificeResponse['Msg'] ?? 'Unknown error', 
+                    $user->id
+                );
                 
                 return apiResponse(400, 'Failed to create Edifice account', [
                     'error' => $edificeResponse['Msg'] ?? 'Unknown error',
+                    'employee_id' => $user->id,
                     'edifice_response' => $edificeResponse
                 ]);
             }
+
+            // Extract external ID from response
             $externalId = null;
             if (isset($edificeResponse['data']['u_id'])) {
                 $externalId = $edificeResponse['data']['u_id'];
@@ -132,129 +199,255 @@ class EdificeController extends Controller
             }
 
             if (!$externalId) {
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-                Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', 'No user ID returned from Edifice API');
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'account_status', 
+                    'failed', 
+                    $user->id
+                );
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'error_message', 
+                    'No user ID returned from Edifice API', 
+                    $user->id
+                );
                 
                 Log::error('No external ID found in Edifice response', [
+                    'employee_id' => $user->id,
                     'response' => $edificeResponse
                 ]);
                 
                 return apiResponse(400, 'Failed to create Edifice account', [
                     'error' => 'No user ID returned from Edifice API',
+                    'employee_id' => $user->id,
                     'edifice_response' => $edificeResponse
                 ]);
             }
 
-            // Save credentials in integrations table
+            // Save credentials for this specific employee
             $credentials = [
                 'companyName' => $company->name,
                 'name' => $user->first_name.' '.$user->last_name,
-                'email' => $user->work_email,
+                'email' => $userEmail,
                 'countryCode' => '91',
                 'phone' => $user->mobile_no,
                 'account_status' => 'created',
                 'external_id' => $externalId,
+                'employee_id' => $user->id,
                 'created_at' => now()->toISOString(),
                 'edifice_response' => json_encode($edificeResponse),
-
             ];
 
-            Integration::setEdificeCredentials($credentials);
+            Integration::setEdificeCredentialsForUser($credentials, $user->id);
 
-            Log::info('Edifice account created successfully', [
-                'email' => $user->work_email,
+            Log::info('Edifice account created successfully for employee', [
+                'employee_id' => $user->id,
+                'email' => $userEmail,
                 'external_id' => $externalId
             ]);
 
             return apiResponse(201, 'Edifice account created successfully', [
                 'status' => 'created',
+                'employee_id' => $user->id,
                 'external_id' => $externalId,
                 'edifice_response' => $edificeResponse,
-                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$externalId
+                'sso_url' => $this->getEdificeDashboardUrl().'?u_id='.$externalId
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to create Edifice account', [
+            Log::error('Failed to create Edifice account for employee', [
+                'employee_id' => $user->id ?? null,
                 'error' => $e->getMessage(),
-                'email' => $company->email ?? null,
+                'trace' => $e->getTraceAsString()
             ]);
 
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'failed');
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'error_message', $e->getMessage());
+            if (isset($user) && $user->id) {
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'account_status', 
+                    'failed', 
+                    $user->id
+                );
+                Integration::setValueForUser(
+                    Integration::PROVIDER_EDIFICE, 
+                    'error_message', 
+                    $e->getMessage(), 
+                    $user->id
+                );
+            }
 
             return apiResponse(500, 'Failed to create Edifice account', [
                 'error' => $e->getMessage(),
+                'employee_id' => $user->id ?? null
             ]);
         }
     }
 
     /**
-     * Get Edifice account status
+     * Get Edifice account status for the authenticated employee
      */
     public function getStatus()
     {
         try {
-            // Check if account exists
-            $exists = Integration::isEdificeAccountCreated();
+            $authUser = auth()->user();
+            $user = null;
+            
+            // Get the employee record
+            if (!empty($authUser->email)) {
+                $user = Employee::where('work_email', $authUser->email)->first();
+            } else if (!empty($authUser->work_email)) {
+                $user = Employee::where('work_email', $authUser->work_email)->first();
+            }
+            
+            // If no employee found, use the authenticated user directly
+            if (!$user) {
+                $user = $authUser;
+            }
+
+            if (!$user) {
+                return apiResponse(401, 'User not found', []);
+            }
+
+            // Check if account exists for this specific employee
+            $exists = Integration::isEdificeAccountCreatedForUser($user->id);
             
             if (!$exists) {
-                return apiResponse(200, 'Edifice account does not exist', [
+                return apiResponse(200, 'Edifice account does not exist for this employee', [
                     'exists' => false,
+                    'employee_id' => $user->id,
                     'status' => null,
                     'data' => null
                 ]);
             }
 
-            $status = Integration::getEdificeAccountStatus();
-            $credentials = Integration::getEdificeCredentials();
+            $status = Integration::getEdificeAccountStatusForUser($user->id);
+            $credentials = Integration::getEdificeCredentialsForUser($user->id);
 
             return apiResponse(200, 'Edifice account status retrieved', [
                 'exists' => true,
+                'employee_id' => $user->id,
                 'status' => $status,
                 'data' => $credentials,
-                'sso_url' => self::EDIFICE_DASHBOARD_URL.'?u_id='.$credentials['external_id'] ?? null
+                'sso_url' => $this->getEdificeDashboardUrl().'?u_id='.($credentials['external_id'] ?? null)
             ]);
+
         } catch (\Exception $e) {
             return apiResponse(500, 'Internal server error', [
                 'error' => $e->getMessage()
             ]);
         }
     }
+
     /**
-     * Disconnect Edifice account
+     * Disconnect Edifice account for the authenticated employee
      */
     public function disconnect()
     {
         try {
-            // Check if account exists
-            if (!Integration::isEdificeAccountCreated()) {
-                return apiResponse(404, 'No Edifice account found to disconnect', [
-                    'exists' => false
+            $authUser = auth()->user();
+            $user = null;
+            
+            // Get the employee record
+            if (!empty($authUser->email)) {
+                $user = Employee::where('work_email', $authUser->email)->first();
+            } else if (!empty($authUser->work_email)) {
+                $user = Employee::where('work_email', $authUser->work_email)->first();
+            }
+            
+            // If no employee found, use the authenticated user directly
+            if (!$user) {
+                $user = $authUser;
+            }
+
+            if (!$user) {
+                return apiResponse(401, 'User not found', []);
+            }
+
+            // Check if account exists for this specific employee
+            if (!Integration::isEdificeAccountCreatedForUser($user->id)) {
+                return apiResponse(404, 'No Edifice account found to disconnect for this employee', [
+                    'exists' => false,
+                    'employee_id' => $user->id
                 ]);
             }
 
-            Log::info('Disconnecting Edifice account');
+            Log::info('Disconnecting Edifice account for employee', [
+                'employee_id' => $user->id
+            ]);
 
-            // Update status to disconnected
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'account_status', 'disconnected');
-            Integration::setValue(Integration::PROVIDER_EDIFICE, 'disconnected_at', now()->toISOString());
+            // Update status to disconnected for this specific employee
+            Integration::setValueForUser(
+                Integration::PROVIDER_EDIFICE, 
+                'account_status', 
+                'disconnected', 
+                $user->id
+            );
+            Integration::setValueForUser(
+                Integration::PROVIDER_EDIFICE, 
+                'disconnected_at', 
+                now()->toISOString(), 
+                $user->id
+            );
 
-            // Optionally, you can also clear some credentials but keep the record for history
-            // Integration::setValue(Integration::PROVIDER_EDIFICE, 'external_id', null);
-
-            Log::info('Edifice account disconnected successfully');
+            Log::info('Edifice account disconnected successfully for employee', [
+                'employee_id' => $user->id
+            ]);
 
             return apiResponse(200, 'Edifice account disconnected successfully', [
                 'status' => 'disconnected',
+                'employee_id' => $user->id,
                 'disconnected_at' => now()->toISOString()
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to disconnect Edifice account', [
+            Log::error('Failed to disconnect Edifice account for employee', [
+                'employee_id' => $user->id ?? null,
                 'error' => $e->getMessage()
             ]);
 
             return apiResponse(500, 'Failed to disconnect Edifice account', [
+                'error' => $e->getMessage(),
+                'employee_id' => $user->id ?? null
+            ]);
+        }
+    }
+
+    /**
+     * Get all Edifice accounts for admin (optional - for management)
+     */
+    public function getAllAccounts()
+    {
+        try {
+            // Only allow admin users to view all accounts
+            $authUser = auth()->user();
+            if (!$authUser->hasRole('admin')) {
+                return apiResponse(403, 'Access denied. Admin role required.', []);
+            }
+
+            $accounts = Integration::where('provider', Integration::PROVIDER_EDIFICE)
+                ->where('key', 'account_status')
+                ->with(['employee:id,first_name,last_name,work_email'])
+                ->get()
+                ->map(function ($integration) {
+                    $credentials = Integration::getEdificeCredentialsForUser($integration->master_id);
+                    return [
+                        'employee_id' => $integration->master_id,
+                        'employee' => $integration->employee,
+                        'status' => $integration->value,
+                        'credentials' => $credentials,
+                        'sso_url' => isset($credentials['external_id']) 
+                            ? $this->getEdificeDashboardUrl().'?u_id='.$credentials['external_id'] 
+                            : null
+                    ];
+                });
+
+            return apiResponse(200, 'All Edifice accounts retrieved', [
+                'accounts' => $accounts,
+                'total' => $accounts->count()
+            ]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Internal server error', [
                 'error' => $e->getMessage()
             ]);
         }
