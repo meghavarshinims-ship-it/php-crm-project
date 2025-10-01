@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Tenant\Contact;
+use App\Models\Tenant\EmailLog;
 use App\Services\EmailReplyService;
 use App\Models\Tenant\Integration;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Config;
@@ -28,95 +31,141 @@ class GmailWebhookController extends Controller
      */
     public function handleGmailWebhook(Request $request, $tenantId, $employeeId = null): JsonResponse
     {
-        try {
-            Log::info('Gmail webhook received', [
-                'tenant_id' => $tenantId,
-                'employee_id' => $employeeId,
-                'url' => $request->fullUrl()
-            ]);
-
-            // Find and configure tenant database
-            $company = Company::on('mysql')->where('identifier', $tenantId)->first();
-
-            if (!$company) {
-                Log::error('Tenant not found for Gmail webhook', [
-                    'tenant_id' => $tenantId,
-                    'employee_id' => $employeeId
-                ]);
-                return response()->json(['message' => 'Tenant not found'], 404);
-            }
-
-            // Configure tenant database connection
-            Config::set('database.connections.tenant.database', $company->database_name);
-            DB::purge('tenant');
-            DB::reconnect('tenant');
-
-            // Verify database connection works
-            try {
-                DB::connection('tenant')->getPdo();
-                Log::info('Tenant database connected successfully', [
-                    'tenant_id' => $tenantId,
-                    'database' => $company->database_name
-                ]);
-            } catch (\Exception $e) {
-                Log::error('Failed to connect to tenant database', [
-                    'tenant_id' => $tenantId,
-                    'database' => $company->database_name,
-                    'error' => $e->getMessage()
-                ]);
-                return response()->json(['error' => 'Database connection failed'], 500);
-            }
-
-            // Decode the Pub/Sub message
-            $payload = $request->getContent();
-            $decodedMessage = json_decode($payload, true);
-
-            Log::info('Gmail webhook payload', [
-                'tenant_id' => $tenantId,
-                'employee_id' => $employeeId,
-                'has_message' => isset($decodedMessage['message']),
-                'has_data' => isset($decodedMessage['message']['data'])
-            ]);
-
-            if (isset($decodedMessage['message']['data'])) {
-                $messageData = json_decode(base64_decode($decodedMessage['message']['data']), true);
-
-                Log::info('Gmail webhook message data', [
-                    'tenant_id' => $tenantId,
-                    'employee_id' => $employeeId,
-                    'email_address' => $messageData['emailAddress'] ?? null,
-                    'history_id' => $messageData['historyId'] ?? null
-                ]);
-
-                if (isset($messageData['emailAddress']) && isset($messageData['historyId'])) {
-                    // If no employee ID provided, try to find it by email address
-                    if (!$employeeId) {
-                        $employeeId = $this->findEmployeeByEmail($messageData['emailAddress']);
-                        Log::info('Employee ID found by email lookup', [
-                            'email' => $messageData['emailAddress'],
-                            'found_employee_id' => $employeeId
-                        ]);
-                    }
-
-                    $this->processGmailHistoryChange(
-                        $messageData['emailAddress'],
-                        $messageData['historyId'],
-                        $employeeId
-                    );
-                }
-            }
-
-            return response()->json(['status' => 'success'], 200);
-        } catch (\Exception $e) {
-            Log::error('Error processing Gmail webhook', [
-                'tenant_id' => $tenantId,
-                'employee_id' => $employeeId,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return response()->json(['error' => 'Internal server error'], 500);
+        // 🔹 1. Switch to correct tenant DB
+        $company = Company::where('identifier', $tenantId)->first();
+        if (!$company) {
+            return response()->json(['message' => "Tenant not found"], 404);
         }
+
+        Config::set('database.connections.tenant.database', $company->database_name);
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+
+        // 🔹 2. Find integration
+        $integration = Integration::where('provider', Integration::PROVIDER_GMAIL)
+            ->where('master_id', $employeeId)
+            ->first();
+
+        if (!$integration) {
+            return response()->json(['message' => "No Gmail integration found"], 404);
+        }
+
+        $config = json_decode($integration->value, true);
+        $accessToken = $config['access_token'] ?? null;
+
+        if (!$accessToken) {
+            return response()->json(['message' => "Missing Gmail access token"], 401);
+        }
+
+        // 🔹 3. Gmail Pub/Sub sends message data base64 encoded
+        $data = $request->input('message.data') ?? null;
+        if (!$data) {
+            return response()->json(['message' => "No message data found"], 400);
+        }
+
+        $decoded = json_decode(base64_decode($data), true);
+
+        // Example decoded structure:
+        // {
+        //   "emailAddress": "user@gmail.com",
+        //   "historyId": "1234567"
+        // }
+
+        $historyId = $decoded['historyId'] ?? null;
+        $userEmail = $decoded['emailAddress'] ?? null;
+
+        if (!$historyId || !$userEmail) {
+            return response()->json(['message' => "Invalid Gmail webhook payload"], 400);
+        }
+
+        // 🔹 4. Fetch new messages from Gmail history
+        $messages = Http::withToken($accessToken)
+            ->get("https://gmail.googleapis.com/gmail/v1/users/me/history", [
+                'startHistoryId' => $historyId,
+                'historyTypes'   => 'messageAdded',
+            ])
+            ->json();
+
+        if (!isset($messages['history'])) {
+            return response()->json(['message' => 'No new Gmail messages found']);
+        }
+
+        foreach ($messages['history'] as $history) {
+            foreach ($history['messagesAdded'] ?? [] as $msg) {
+                $messageId = $msg['message']['id'];
+
+                // Fetch full message
+                $messageResp = Http::withToken($accessToken)
+                    ->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}", [
+                        'format' => 'full',
+                    ]);
+
+                if ($messageResp->status() === 401) {
+                    // 🔄 Refresh token
+                    $accessToken = EmailLog::refreshGmailToken($integration);
+                    $messageResp = Http::withToken($accessToken)
+                        ->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}", [
+                            'format' => 'full',
+                        ]);
+                }
+
+                $message = $messageResp->json();
+
+                // Extract headers
+                $headers = collect($message['payload']['headers'] ?? [])->mapWithKeys(function ($h) {
+                    return [$h['name'] => $h['value']];
+                });
+
+                $from    = $headers['From'] ?? null;
+                $to      = $headers['To'] ?? null;
+                $subject = $headers['Subject'] ?? '(no subject)';
+                $date    = isset($headers['Date']) ? Carbon::parse($headers['Date'])->format('Y-m-d H:i:s') : now();
+
+                // Extract body (simple case: first part plain/html)
+                $body = '';
+                if (!empty($message['payload']['parts'])) {
+                    foreach ($message['payload']['parts'] as $part) {
+                        if (($part['mimeType'] ?? '') === 'text/html') {
+                            $body = base64_decode(strtr($part['body']['data'], '-_', '+/'));
+                            break;
+                        }
+                    }
+                } elseif (!empty($message['payload']['body']['data'])) {
+                    $body = base64_decode(strtr($message['payload']['body']['data'], '-_', '+/'));
+                }
+
+                // Find parent email log
+                $parent = EmailLog::where('message_id', $headers['In-Reply-To'] ?? null)
+                    ->orWhere('thread_id', $message['threadId'] ?? null)
+                    ->first();
+
+                // Resolve contact
+                $contactId = $parent?->contact_id;
+                if (!$contactId && $from) {
+                    $contact = Contact::where('work_email', $from)->first();
+                    $contactId = $contact?->id;
+                }
+
+                // Save EmailLog
+                EmailLog::create([
+                    'parent_id'   => $parent?->id,
+                    'agent_id'    => $employeeId,
+                    'contact_id'  => $contactId,
+                    'to_email'    => $to,
+                    'from_email'  => $from,
+                    'subject'     => $subject,
+                    'body'        => $body,
+                    'message_id'  => $headers['Message-ID'] ?? null,
+                    'thread_id'   => $message['threadId'] ?? null,
+                    'in_reply_to' => $headers['In-Reply-To'] ?? null,
+                    'provider'    => 'gmail',
+                    'received_at' => $date,
+                    'status'      => 'received',
+                ]);
+            }
+        }
+
+        return response()->json(['message' => 'Gmail webhook processed']);
     }
 
     /**
