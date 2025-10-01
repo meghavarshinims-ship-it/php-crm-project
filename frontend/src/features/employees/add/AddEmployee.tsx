@@ -1533,13 +1533,14 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         )}
                     </div>
 
-                    <DatePickerField
+                    {/* <DatePickerField
                         placeholder="Select Date of Birth"
                         label="Date of Birth"
                         value={formData.dob}
                         onChange={(val) => handleChange("dob", val)}
                         error={errors.dob}
-                    />
+                        
+                    /> */}
 
                     <div className="space-y-2">
                         <Label>
