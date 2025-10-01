@@ -1,18 +1,18 @@
 import axios from 'axios'
 
-
 export const getInboxEmail = async () => {
-  const { data } = await axios.get(`api/v1/inbox`);
+  const { data } = await axios.get(`inbox`);
   return data.data;
 };
+
 
 
 export const sentEmail = async () => {
-  const { data } = await axios.post(`api/v1/sent`);
+  const { data } = await axios.post(`sent`);
   return data.data;
 };
 export const readmail = async () => {
-  const { data } = await axios.post(`api/v1/read`);
+  const { data } = await axios.post(`read`);
   return data.data;
 };
 export const unreadEmail = async () => {

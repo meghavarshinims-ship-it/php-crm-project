@@ -1,17 +1,10 @@
-type Email = {
-  id: number
-  sender: string
-  senderEmail: string
-  recipientName: string
-  subject: string
-  body: string
-  time: string
-  attachments?: { name: string; size: string }[]
-  senderAvatar: string
-  starred?: boolean
-  status: "read" | "unread"
-}
+
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
+  const getTextFromHtml = (html: string) => {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+  return doc.body.textContent || "";
+};
   return (
     <div
       key={email.id}
@@ -82,7 +75,16 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       {/* Subject and body */}
       <div className="gap-2 items-center mt-1 px-[35px] overflow-hidden whitespace-nowrap">
         <h3 className="font-semibold text-gray-900 truncate ">{email.subject}</h3>
-        <p className="text-sm text-gray-600 truncate ">{email.body}</p>
+        {/* <p className="text-sm text-gray-600 truncate ">{email.body}</p> */}
+         <ul className="list-none list-inside text-sm text-gray-600">
+          {getTextFromHtml(email.body)
+            .split("\n") // split by line breaks
+            .map((line) => line.trim()) // trim spaces
+            .filter((line) => line.length > 0) // ignore empty lines
+            .map((line, idx) => (
+              <li key={idx}>{line}</li>
+            ))}
+        </ul>
       </div>
     </div>
   );

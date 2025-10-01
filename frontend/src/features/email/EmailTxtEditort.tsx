@@ -1,20 +1,47 @@
 import React from "react";
 
-type Attachment = {
+export type Attachment = {
   name: string;
   size: string;
   url?: string;
 };
 
-export type Email = {   // 👈 Export it if you’ll use in other files
+export type Agent = {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name?: string | null;
+  work_email: string;
+  personal_email?: string | null;
+  mobile_no?: string | null;
+  work_phone_no?: string | null;
+  country_id?: number | null;
+  state_id?: number | null;
+  city_id?: number | null;
+  address?: string | null;
+  employee_id: string;
+  profile_picture?: string | null;
+  date_of_birth?: string | null;
+  job_title?: string | null;
+  role_id?: number | null;
+  is_active: boolean;
+  to_email:string | null;
+};
+
+export type Email = {
+  id: number;
   subject: string;
-  sender: string;
   senderEmail: string;
   senderAvatar: string;
-  recipientName: string;
+  to_email: string;
   time: string;
   body: string;
+  status: "read" | "unread";
+  is_favorite: boolean;
   attachments?: Attachment[];
+  agent: Agent;
+  contact?: any; // can type more strictly if needed
+  replies?: any[];
 };
 
 interface EmailViewerProps {
@@ -33,20 +60,20 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
           <div className="flex">
             <img
               src={selectedEmail.senderAvatar}
-              alt={selectedEmail.sender}
+              alt={selectedEmail.senderAvatar}
               className="w-12 h-12 rounded-full mr-4"
             />
             <div className="flex flex-col">
               <div className="text-sm font-semibold text-gray-900">
-                {selectedEmail.sender} |{" "}
+               {selectedEmail.agent.first_name} |{" "}
                 <span className="text-sm text-gray-500">
-                  {selectedEmail.senderEmail}
+                  {selectedEmail.agent.work_email}
                 </span>
               </div>
               <div className="text-xs text-gray-400 mt-1">
                 To:{" "}
                 <span className="font-semibold text-gray-900">
-                  {selectedEmail.recipientName}
+                  {selectedEmail.to_email}
                 </span>
               </div>
             </div>
@@ -57,9 +84,10 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
         </div>
 
         {/* Email body */}
-        <div className="whitespace-pre-line text-gray-800 mb-6">
-          {selectedEmail.body}
-        </div>
+        <div
+        className="text-gray-800"
+        dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
+      />
 
         {/* Attachments */}
         {selectedEmail.attachments &&
