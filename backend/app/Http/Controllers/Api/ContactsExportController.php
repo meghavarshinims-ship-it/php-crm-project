@@ -32,7 +32,6 @@ class ContactsExportController extends Controller
                 "email" => $contact->email,
                 "phone_no" => $contact->phone_no ?? '-',
                 "tags" => $contact->tags->pluck('name')->implode(', ') ?: '-',
-                "agent" => $contact->agent ? $contact->agent->work_email : '-',
                 "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
             ];
         });
