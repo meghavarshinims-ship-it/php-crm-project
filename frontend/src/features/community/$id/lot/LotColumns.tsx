@@ -118,19 +118,29 @@ export const getLotColumns = ({
       cell: ({ row }) => <div>{row.original.price}</div>,
     },
     {
-      accessorKey: 'lotStatus',
+      accessorKey: "lotStatus",
       header: () => <div className="w-[100px] font-semibold">Lot Status</div>,
       cell: ({ row }) => {
-        const status = row.original.lotStatus;
-       // const isUnsold = status.toLowerCase() === 'unsold';
-       const isUnsold ='';
+        const rawStatus = row.original.lotStatus;
+        const status = rawStatus ? String(rawStatus) : undefined;
+
+        const statusColors: Record<string, string> = {
+          Available: "bg-green-100 text-green-700",
+          Reserved: "bg-yellow-100 text-yellow-700",
+          "Under Contract": "bg-blue-100 text-blue-700",
+          Sold: "bg-red-100 text-red-700",
+          Hold: "bg-gray-200 text-black",
+          "Construction Started": "bg-purple-100 text-purple-700",
+        };
+
+        const colorClass =
+          statusColors[status ?? ""] || "bg-gray-100 text-black";
+
         return (
           <div
-            className={`inline-block rounded-sm px-2 py-1 text-xs font-semibold ${
-              isUnsold ? 'bg-[#FDE9EA] text-[#ED4C5C]' : 'bg-[#FFF7E8] text-[#F5A524]'
-            }`}
+            className={`inline-block rounded-sm px-2 py-1 text-xs text-center font-semibold w-[138px] mx-w-[140px] ${colorClass}`}
           >
-            {status}
+            {status || "Unknown"}
           </div>
         );
       },
