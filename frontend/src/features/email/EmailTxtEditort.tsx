@@ -25,8 +25,79 @@ export type Agent = {
   job_title?: string | null;
   role_id?: number | null;
   is_active: boolean;
-  to_email:string | null;
+  to_email: string | null;
 };
+
+export type Contact = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  gender: string;
+  nick_name?: string | null;
+  email: string;
+  phone_no: string;
+  home_phone_no?: string | null;
+  address: string;
+  office_no?: string | null;
+  city_id?: number | null;
+  country_id: number;
+  state_id: number;
+  timezone_id?: number | null;
+  zip_code: string;
+  price_range_id?: number | null;
+  financial_fit: number;
+  profile?: any;
+  status?: string | null;
+  sell_through: number;
+  lease_through: number;
+  description?: string | null;
+  home_type?: string | null;
+  social_reference_id?: string | null;
+  project_deadline?: string | null;
+  bedrooms?: number | null;
+  job_title?: string | null;
+  facebook_url?: string | null;
+  instagram_url?: string | null;
+  linkedin_url?: string | null;
+  estimated_move_in?: string | null;
+  additional_information?: string | null;
+  no_of_people?: number | null;
+  business_email?: string | null;
+  is_email_subscribed: number;
+  is_message_subscribed: number;
+  business_name?: string | null;
+  first_contact_date?: string | null;
+  second_contact_date?: string | null;
+  currently_renting?: string | null;
+  no_of_children?: number | null;
+  documents: any[];
+  pipline_id?: number | null;
+  dnd_whatsapp: number;
+  dnd_sms: number;
+  dnd_call: number;
+  dnd_mail: number;
+  priority: string;
+  agent_id: number;
+  agent_assign_date: string;
+  home_budget?: string | null;
+  intend_to_buy?: string | null;
+  employer_name?: string | null;
+  owner_id: number;
+  special_instruction?: string | null;
+  created_at: string;
+  updated_at: string;
+  formatted_agent_assign_date: string;
+  formatted_created_at: string;
+  formatted_updated_at: string;
+  phone_number_country_code: string;
+  home_phone_number_country_code?: string | null;
+  is_email_verified: number;
+  is_business_email_verified: number;
+  source?: string | null;
+  source_detail?: string | null;
+}
+
+
 
 export type Email = {
   id: number;
@@ -40,12 +111,12 @@ export type Email = {
   is_favorite: boolean;
   attachments?: Attachment[];
   agent: Agent;
-  contact?: any; // can type more strictly if needed
+  contact?: Contact; // can type more strictly if needed
   replies?: any[];
 };
 
 interface EmailViewerProps {
-  selectedEmail: Email; // 👈 single email, not array
+  selectedEmail: any; // 👈 single email, not array
 }
 
 const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
@@ -59,15 +130,16 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
         <div className="flex items-center mb-6 justify-between">
           <div className="flex">
             <img
-              src={selectedEmail.senderAvatar}
-              alt={selectedEmail.senderAvatar}
+              src={selectedEmail.contact?.profile || "/default-avatar.png"}
+              alt={selectedEmail.contact?.first_name || "User"}
               className="w-12 h-12 rounded-full mr-4"
             />
+
             <div className="flex flex-col">
               <div className="text-sm font-semibold text-gray-900">
-               {selectedEmail.agent.first_name} |{" "}
+                {selectedEmail?.contact?.first_name} |{" "}
                 <span className="text-sm text-gray-500">
-                  {selectedEmail.agent.work_email}
+                  {selectedEmail?.contact?.email}
                 </span>
               </div>
               <div className="text-xs text-gray-400 mt-1">
@@ -79,15 +151,19 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
             </div>
           </div>
           <div className="ml-auto text-xs text-gray-400">
-            {selectedEmail.time}
+            {selectedEmail.inbox_formatted_received_at
+              ? selectedEmail.inbox_formatted_received_at.split(" ")[1] // "01/10/2025"
+              : selectedEmail.inbox_formatted_sent_at
+                ? selectedEmail.inbox_formatted_sent_at.split(" ")[1] // fallback if received_at is null
+                : ""}
           </div>
         </div>
 
         {/* Email body */}
         <div
-        className="text-gray-800"
-        dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
-      />
+          className="text-gray-800"
+          dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
+        />
 
         {/* Attachments */}
         {selectedEmail.attachments &&
@@ -95,7 +171,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
             <div className="bg-gray-50 p-4 rounded border border-gray-100">
               <div className="font-semibold mb-3">Attachments</div>
               <div className="flex gap-4 flex-wrap">
-                {selectedEmail.attachments.map((att, idx) => (
+                {selectedEmail.attachments.map((att: any, idx: any) => (
                   <div
                     key={idx}
                     className="flex items-center gap-2 p-2 border border-gray-300 rounded-lg bg-white w-fit"

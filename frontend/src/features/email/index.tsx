@@ -5,10 +5,8 @@ import EmailSearch from "./EmailSearch";
 import EmailStatustab from "./EmailStatustab";
 import ComposeEmail from "./ComposeEmail";
 import EmailViewer from "./EmailTxtEditort";
-import { getInboxEmail, sentEmail } from "@/api/emailApi";
-
-// Import API functions
-// import { getInboxEmail, sentEmail } from ";
+import SentEmailViewer from "./sentemailcard";
+import { getInboxEmail, sentEmail, markAsReadEmail } from "@/api/emailApi";
 
 type Email = {
   id: number;
@@ -21,72 +19,66 @@ type Email = {
   attachments?: { name: string; size: string }[];
   senderAvatar: string;
   starred?: boolean;
-  status: "read" | "unread";
+  is_read: boolean;
 };
 
 const Email: FC = () => {
   const [inboxEmails, setInboxEmails] = useState<Email[]>([]);
   const [sentEmails, setSentEmails] = useState<Email[]>([]);
-  const [selectedEmail, setSelectedEmail] = useState<any>(null);
+  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isComposing, setIsComposing] = useState(false);
-  const [loading, setLoading] = useState({ inbox: false, sent: false });
-  const [error, setError] = useState<{ inbox?: string; sent?: string }>({});
 
-  // Fetch inbox emails
-  useEffect(() => {
-    let isMounted = true; // ✅ prevent state update after unmount
-    const fetchInbox = async () => {
-      // setLoading((prev) => ({ ...prev, inbox: true }));
-      try {
-        const data = await getInboxEmail();
-          console.log("dnhdskbfjds", data)
-
-        if (isMounted) {
-          setInboxEmails(data);
-          if (data.length > 0 && !selectedEmail) {
-            setSelectedEmail(data[0]);
-          }
-        }
-      } catch (err) {
-        setError((prev) => ({ ...prev, inbox: "Failed to load inbox" }));
-        console.error("Inbox fetch error:", err);
-      } finally {
-        if (isMounted) {
-          // setLoading((prev) => ({ ...prev, inbox: false }));
-        }
-      }
-    };
-    fetchInbox();
-
-    return () => {
-      isMounted = false; // ✅ cleanup
-    };
-  }, [selectedEmail]);
-
-  // Fetch sent emails
+  // Fetch inbox and sent emails
   useEffect(() => {
     let isMounted = true;
-    const fetchSent = async () => {
-      setLoading((prev) => ({ ...prev, sent: true }));
+
+    const fetchEmails = async () => {
       try {
-        const data = await sentEmail();
-        if (isMounted) setSentEmails(data);
-      } catch (err) {
-        setError((prev) => ({ ...prev, sent: "Failed to load sent emails" }));
-        console.error("Sent fetch error:", err);
-      } finally {
+        const [inboxData, sentData] = await Promise.all([getInboxEmail(), sentEmail()]);
         if (isMounted) {
-          setLoading((prev) => ({ ...prev, sent: false }));
+          setInboxEmails(inboxData);
+          setSentEmails(sentData);
+
+          // Set first inbox email as default selected
+          if (inboxData.length && !selectedEmail) setSelectedEmail(inboxData[0]);
         }
+      } catch (err) {
+        console.error("Error fetching emails:", err);
       }
     };
-    fetchSent();
 
-    return () => {
-      isMounted = false;
-    };
+    fetchEmails();
+    return () => { isMounted = false; };
   }, []);
+
+  // Filter emails based on search term
+  const filterEmails = (emails: Email[]) =>
+    emails.filter(
+      (e) =>
+        e.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        e.body.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+  const filteredInbox = filterEmails(inboxEmails);
+  const filteredSent = filterEmails(sentEmails);
+
+  // Handle email selection and mark as read if unread
+  const handleSelectEmail = async (email: Email) => {
+    setSelectedEmail(email);
+    setIsComposing(false);
+
+    if (!email.is_read) {
+      try {
+        await markAsReadEmail(email.id);
+        setInboxEmails((prev) =>
+          prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
+        );
+      } catch (err) {
+        console.error("Failed to mark email as read:", err);
+      }
+    }
+  };
 
   return (
     <div>
@@ -101,69 +93,51 @@ const Email: FC = () => {
         <div className="w-[400px] bg-white flex flex-col">
           <Tabs defaultValue="inbox" className="w-[400px]">
             <TabsList className="w-full bg-white border border-gray-100 rounded-lg p-2 grid grid-cols-2 gap-2">
-              <TabsTrigger value="inbox">Inbox</TabsTrigger>
-              <TabsTrigger value="sent">Sent</TabsTrigger>
+              <TabsTrigger className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+              data-[state=active]:text-white 
+              data-[state=active]:border-b-[3px] 
+              data-[state=active]:border-blue-600 
+              data-[state=active]:bg-[var(--crm-btn-color)]" value="inbox">Inbox</TabsTrigger>
+              <TabsTrigger className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+              data-[state=active]:text-white 
+              data-[state=active]:border-b-[3px] 
+              data-[state=active]:border-blue-600 
+              data-[state=active]:bg-[var(--crm-btn-color)]" value="sent">Sent</TabsTrigger>
             </TabsList>
 
             {/* Inbox */}
             <TabsContent value="inbox">
               <EmailSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-              {loading.inbox ? (
-                <p className="p-4 text-gray-500">Loading inbox...</p>
-              ) : error.inbox ? (
-                <p className="p-4 text-red-500">{error.inbox}</p>
-              ) : (
-                <>
-                  <div className="p-4">
-                    <button
-                      onClick={() => {
-                        setIsComposing(true);
-                        setSelectedEmail(null);
-                      }}
-                      className="w-full bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)]"
-                    >
-                      <img
-                        alt="AddIcon"
-                        src="/images/Employee/AddIcon.svg"
-                        className="inline-block mr-2"
-                      />
-                      Compose
-                    </button>
-                  </div>
-                  <EmailStatustab
-                    emails={inboxEmails}
-                    selectedEmail={selectedEmail}
-                    setSelectedEmail={(email) => {
-                      setSelectedEmail(email);
-                      setIsComposing(false);
-                    }}
-                  />
-                </>
-              )}
+              <div className="p-4">
+                <button
+                  onClick={() => { setIsComposing(true); setSelectedEmail(null); }}
+                  className="w-full bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)]"
+                >
+                  <img alt="AddIcon" src="/images/Employee/AddIcon.svg" className="inline-block mr-2" />
+                  Compose
+                </button>
+              </div>
+              <EmailStatustab
+                emails={filteredInbox}
+                selectedEmail={selectedEmail}
+                setSelectedEmail={handleSelectEmail}
+              />
             </TabsContent>
 
             {/* Sent */}
             <TabsContent value="sent">
               <EmailSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-              {loading.sent ? (
-                <p className="p-4 text-gray-500">Loading sent emails...</p>
-              ) : error.sent ? (
-                <p className="p-4 text-red-500">{error.sent}</p>
-              ) : (
-                <EmailStatustab
-                  emails={sentEmails}
-                  selectedEmail={selectedEmail}
-                  setSelectedEmail={(email) => {
-                    setSelectedEmail(email);
-                    setIsComposing(false);
-                  }}
-                />
-              )}
+              <SentEmailViewer
+                sentEmails={filteredSent}
+                setSentEmails={setSentEmails}
+                setSelectedEmail={(email: Email) => { setSelectedEmail(email); setIsComposing(false); }}
+                searchTerm={searchTerm}
+              />
             </TabsContent>
           </Tabs>
         </div>
 
-        {/* Right side content */}
+        {/* Right Content */}
         <div className="w-full m-[20px]">
           {isComposing ? (
             <ComposeEmail />

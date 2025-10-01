@@ -1,9 +1,17 @@
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const getTextFromHtml = (html: string) => {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  return doc.body.textContent || "";
-};
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html || "", "text/html"); // default to empty string
+    return doc.body.textContent || "";
+  };
+
+  // Determine background color based on read/unread and selection
+  const bgColor = selectedEmail?.id === email.id
+    ? "bg-gray-100"
+    : !email.is_read
+    ? "bg-gray-200"
+    : "bg-white";
+
   return (
     <div
       key={email.id}
@@ -12,10 +20,10 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         flex flex-col gap-1
         hover:bg-gray-50
         mb-[2px] last:mb-0
-        ${selectedEmail?.id === email.id ? "bg-gray-100" : ""}
+        ${bgColor}
       `}
     >
-      <div className="flex items-center ">
+      <div className="flex items-center">
         {/* Arrow space */}
         <span className="w-[14px] h-[14px] relative top-[10px] mr-[7px] inline-block">
           {selectedEmail?.id === email.id && (
@@ -39,33 +47,24 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         {/* Email header */}
         <div className="w-full">
           <div className="flex justify-between items-center">
-            {/* Sender info */}
             <div className="flex items-center">
               <span className="w-[22px] h-[22px] rounded-full border-[0.75px] border-gray-500 overflow-hidden relative top-[7px] mr-[7px] inline-block">
                 <img
-                  src="https://cdn.dribbble.com/userupload/26760204/file/original-68fca258bc411b33b04302bf774aa3af.png?resize=752x564&vertical=center"
-                  alt="Profile"
+                  src={email.senderAvatar || "https://via.placeholder.com/150"}
+                  alt={email.senderEmail || "avatar"}
                   className="w-full h-full object-cover"
                 />
               </span>
 
-              <span className="font-semibold">{email.sender}</span>
+              <span className="font-semibold">{email.to_email || "Unknown"}</span>
               {email.starred && <span className="text-yellow-500 ml-1">★</span>}
             </div>
 
-            {/* Time and button */}
+            {/* Time */}
             <div className="flex">
-              <div className="text-xs text-gray-400 pr-[5px]">{email.time}</div>
-              <span>
-                <button
-                  data-slot="tooltip-trigger"
-                  className="inline-flex items-center justify-center p-0 m-0 text-secondary-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none outline-none focus-visible:ring-0 hover:bg-transparent border-0 shadow-none"
-                  disabled
-                  data-state="closed"
-                >
-                  {/* SVG icon */}
-                </button>
-              </span>
+              <div className="text-xs text-gray-400 pr-[5px]">
+                {email.time?.split(" ")[1] || ""}
+              </div>
             </div>
           </div>
         </div>
@@ -73,13 +72,12 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
       {/* Subject and body */}
       <div className="gap-2 items-center mt-1 px-[35px] overflow-hidden whitespace-nowrap">
-        <h3 className="font-semibold text-gray-900 truncate ">{email.subject}</h3>
-        {/* <p className="text-sm text-gray-600 truncate ">{email.body}</p> */}
-         <ul className="list-none list-inside text-sm text-gray-600">
+        <h3 className="font-semibold text-gray-900 truncate">{email.subject || "No Subject"}</h3>
+        <ul className="list-none list-inside text-sm text-gray-600">
           {getTextFromHtml(email.body)
-            .split("\n") // split by line breaks
-            .map((line) => line.trim()) // trim spaces
-            .filter((line) => line.length > 0) // ignore empty lines
+            .split("\n")
+            .map((line) => line.trim())
+            .filter((line) => line.length > 0)
             .map((line, idx) => (
               <li key={idx}>{line}</li>
             ))}
