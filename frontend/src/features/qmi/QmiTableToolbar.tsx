@@ -136,12 +136,6 @@ const QmiTableToolbar = React.memo(
       }
     }
 
-    const handleApplyFilter = () => {
-      if (onApplyFilter) {
-        onApplyFilter(filters)
-      }
-    }
-
     const handleClearFilters = () => {
       const clearedFilters = {
         community: '',
@@ -244,15 +238,6 @@ const QmiTableToolbar = React.memo(
           </div>
 
           <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
-            <div className='flex flex-col gap-1'>
-              <Button
-                className='w-full sm:w-[120px]'
-                onClick={handleApplyFilter}
-              >
-                Apply Filter
-              </Button>
-            </div>
-
             <div className='flex flex-col gap-1'>
               <Button
                 variant='outline'

@@ -1,0 +1,231 @@
+// import { useState } from "react"
+// import {
+//     Dialog,
+//     DialogContent,
+//     DialogHeader,
+//     DialogTitle,
+//     DialogDescription,
+//     DialogFooter,
+//     DialogClose,
+// } from "@/components/ui/dialog"
+// import { Button } from "@/components/ui/button"
+// import { Label } from "@/components/ui/label"
+// import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+// import { Input } from "@/components/ui/input"
+// import { createSource } from "@/api/Opportunity"
+// import { toast } from "sonner"
+
+// export function SourceSelect({ value, onChange, sources, name }: any) {
+//     const [open, setOpen] = useState(false)
+//     const [newSource, setNewSource] = useState("")
+
+//     const handleAddSource = async () => {
+//         if (!newSource.trim()) return
+//         try {
+//             const response = await createSource({ name: newSource, status: "active" })
+//             console.log(response)
+//             sources.push(newSource)
+//             onChange(name || "opportunity_source", newSource)
+//             // onChange("source_id", response.id)
+//             setNewSource("")
+//             setOpen(false)
+//             toast.success("Source created successfully", { duration: 3000 })
+//         } catch (error) {
+//             console.log(error)
+//         }
+//     }
+
+//     return (
+//         <div className="space-y-2">
+//             <Label>Source</Label>
+
+//             {/* Existing sources */}
+//             <Select
+//                 value={value.opportunity_source || ""}
+//                 onValueChange={(value) => onChange("opportunity_source", value)}
+//             >
+//                 <SelectTrigger className="w-full">
+//                     <SelectValue placeholder="Select Source" />
+//                 </SelectTrigger>
+//                 <SelectContent>
+//                     {sources.map((src: string, i: number) => (
+//                         <SelectItem key={i} value={src}>
+//                             {src}
+//                         </SelectItem>
+//                     ))}
+//                     {sources.length === 0 && <p className="text-muted-foreground text-sm w-full text-center py-3">No sources found</p>}
+//                 </SelectContent>
+//             </Select>
+
+//             {/* Add new source button */}
+//             <Button
+//                 type="button"
+//                 variant="outline"
+//                 size="sm"
+//                 className="mt-2"
+//                 onClick={() => setOpen(true)}
+//             >
+//                 + Add Source
+//             </Button>
+
+//             {/* Dialog for adding new source */}
+//             <Dialog open={open} onOpenChange={setOpen}>
+//                 <DialogContent className="sm:max-w-[425px]">
+//                     <DialogHeader>
+//                         <DialogTitle>Add New Source</DialogTitle>
+//                         <DialogDescription>create a new source</DialogDescription>
+//                     </DialogHeader>
+
+//                     <div className="grid gap-4 py-4">
+//                         <Label htmlFor="newSource">Source</Label>
+//                         <Input
+//                             id="newSource"
+//                             placeholder="Enter new source"
+//                             value={newSource}
+//                             onChange={(e) => setNewSource(e.target.value)}
+//                         />
+//                     </div>
+
+//                     <DialogFooter>
+//                         <DialogClose asChild>
+//                             <Button variant="outline">Cancel</Button>
+//                         </DialogClose>
+//                         <Button
+//                             onClick={handleAddSource}
+//                             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+//                         >
+//                             Add
+//                         </Button>
+//                     </DialogFooter>
+//                 </DialogContent>
+//             </Dialog>
+//         </div>
+//     )
+// }
+import { useEffect, useState } from "react"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { Input } from "@/components/ui/input"
+import { createSource } from "@/api/Opportunity"
+import { toast } from "sonner"
+
+const formatSourceName = (sourceArray: any) => {
+    return sourceArray
+        .map((item: any) => { return { "name": item.name, "id": item.id } })
+}
+
+export function SourceSelect({
+    value,
+    onChange,
+    sources = [],
+    setValue,
+}: {
+    value?: string
+    onChange: (val: string) => void
+    sources: string[]
+    setValue?: any
+}) {
+    const [open, setOpen] = useState(false)
+    const [newSource, setNewSource] = useState("")
+    const [localSources, setLocalSources] = useState(sources)
+
+    const handleAddSource = async () => {
+        if (!newSource.trim()) return
+        try {
+            const response = await createSource({ name: newSource, status: "active" })
+            const updated = [...localSources, response.name]
+            setLocalSources(updated)
+            onChange(response.name)
+            setNewSource("")
+            setOpen(false)
+            toast.success("Source created successfully", { duration: 3000 })
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    useEffect(() => {
+        const data = formatSourceName(sources)
+        setLocalSources(data)
+        sources.push(data)
+    }, [sources])
+
+    return (
+        <div className="space-y-2">
+            <Label>Source</Label>
+
+            {/* Dropdown of sources */}
+            <Select value={value} onValueChange={(val) => {
+                onChange(val);
+                const selected: any = sources.find((s: any) => s.name === val);
+                if (selected && setValue) {
+                    setValue(selected.id)
+                }
+            }}>
+                <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select Source" />
+                </SelectTrigger>
+                <SelectContent>
+                    {localSources.map((src: any, i) => (
+                        <SelectItem key={i} value={src.name}>
+                            {src.name}
+                        </SelectItem>
+                    ))}
+                    {sources.length === 0 && <p className="text-muted-foreground text-sm w-full text-center py-3">No sources found</p>}
+                </SelectContent>
+            </Select>
+
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => setOpen(true)}
+            >
+                + Add Source
+            </Button>
+
+            {/* Dialog */}
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Add New Source</DialogTitle>
+                        <DialogDescription>Search or create a new source</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid gap-4 py-4">
+                        <Label htmlFor="newSource">Source</Label>
+                        <Input
+                            id="newSource"
+                            placeholder="Enter new source"
+                            value={newSource}
+                            onChange={(e) => setNewSource(e.target.value)}
+                        />
+                    </div>
+
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            onClick={handleAddSource}
+                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                        >
+                            Add
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+    )
+}

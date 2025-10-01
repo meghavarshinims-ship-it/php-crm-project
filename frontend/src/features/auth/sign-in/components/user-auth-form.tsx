@@ -20,6 +20,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from 'sonner'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { handleApiError } from '@/lib/api'
+import { Checkbox } from '@/components/ui/checkbox'
 
 type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -158,7 +159,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                 <Input 
                   placeholder='name@example.com or username' 
                   type='text'
-                  className="h-11"
+                  className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                   disabled={isLoading}
                   autoComplete="email"
                   {...field} 
@@ -178,7 +179,6 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               <FormControl>
                 <PasswordInput 
                   placeholder='••••••••' 
-                  className="h-11"
                   disabled={isLoading}
                   autoComplete="current-password"
                   {...field} 
@@ -187,16 +187,23 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               <FormMessage />
               <Link
                 to={`/${identifier}/forgot-password` as any}
-                className='text-muted-foreground absolute -top-0.5 right-0 text-sm font-medium hover:text-primary transition-colors'
+                className='text-[#444CE7] text-right text-sm font-medium hover:text-black transition-colors underline'
               >
-                Forgot password?
+                <span>Forgot password?</span>
               </Link>
             </FormItem>
           )}
         />
-
+          <div className="flex items-center space-x-2">
+            <Checkbox
+                className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+            />
+            <FormLabel htmlFor="remember" className="text-sm text-[#000000]">
+              Remember me
+            </FormLabel>
+          </div>
         <Button 
-          className='mt-4 h-11 w-full' 
+          className='mt-4 h-11 w-full bg-[#444CE7]' 
           disabled={isLoading}
           type='submit'
         >

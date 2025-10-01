@@ -19,12 +19,14 @@ class RolePermissionController extends Controller
         try {
             // Get search keyword from request
             $search = $request->get('q', null);
-
+            $companyDetails = getUserCompanyDetails();
             $rolesQuery = Role::on('tenant')
                 ->with('permissions')
                 ->where('slug', '!=', 'super_admin')
                 ->orderBy('name', 'asc');
-
+            if (!is_null($companyDetails->crm_type) && $companyDetails->crm_type != 1) {
+                $rolesQuery->whereNotIn('slug', ['supervisor', 'sales_agent']);
+            }
             // Apply search if provided
             if ($search) {
                 $rolesQuery->where(function($query) use ($search) {

@@ -30,7 +30,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
 
-            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'crm_type']);
             $userData = $request->only(['name', 'email', 'password']);
             $employeeData = [
                 "password" => Hash::make($request->password),
@@ -56,7 +56,8 @@ class CompanyController extends Controller
                         'id' => $result['company']->id,
                         'name' => $result['company']->name,
                         'identifier' => $result['company']->identifier,
-                        'company_url' => $result['company']->identifier_url
+                        'company_url' => $result['company']->identifier_url,
+                        "crm_type" => $result["company"]->crm_type
                     ],
                     'user' => [
                         'id' => $result['user']->id,
