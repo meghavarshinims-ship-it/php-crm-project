@@ -925,9 +925,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-         <Separator className="my-5" />
+     
           {/* Description */}
-          <div className='space-y-2'>
+          <div className='space-y-2 mt-4'>
             <Label>Description</Label>
             <Textarea
               placeholder='Description'
