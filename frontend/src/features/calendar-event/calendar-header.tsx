@@ -1,8 +1,10 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Plus, Calendar, List } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus/*, Calendar*/, List } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
+import { useState } from 'react'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -23,6 +25,7 @@ export function CalendarHeader({
   viewType,
   onViewTypeChange,
 }: CalendarHeaderProps) {
+  const [openBookingDialog, setOpenBookingDialog] = useState(false)
   const monthNames = [
     'January',
     'February',
@@ -65,7 +68,7 @@ export function CalendarHeader({
           >
             Calendar View
           </button>
-          <button
+          {/* <button
             onClick={() => onViewChange('list')}
             className={cn(
               'border-b-2 px-4 py-2 text-sm font-medium transition-colors',
@@ -75,7 +78,7 @@ export function CalendarHeader({
             )}
           >
             List View
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -116,7 +119,7 @@ export function CalendarHeader({
               <List className='mr-2 h-4 w-4' />
               Monthly
             </Button>
-            <Button
+            {/* <Button
               variant={viewType === 'daily' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => onViewTypeChange('daily')}
@@ -124,18 +127,21 @@ export function CalendarHeader({
             >
               <Calendar className='mr-2 h-4 w-4' />
               Daily
-            </Button>
+            </Button> */}
           </div>
         </div>
 
         {/* Right Controls */}
         <div className='flex items-center gap-3'>
-          <Button className='bg-blue-600 hover:bg-blue-700'>
+          <Button className='bg-blue-600 hover:bg-blue-700' onClick={() => {
+            setOpenBookingDialog(true)
+          }}>
             <Plus className='mr-2 h-4 w-4' />
             Add
           </Button>
         </div>
       </div>
+      <BookAppointmentDialog open={openBookingDialog} onOpenChange={setOpenBookingDialog} />
     </div>
   )
 }

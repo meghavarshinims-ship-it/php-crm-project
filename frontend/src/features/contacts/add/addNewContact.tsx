@@ -992,7 +992,7 @@ function AddContact(): React.ReactElement {
                 // }}
                 />
 
-                <MultiSelectField
+                {/* <MultiSelectField
                   name="followers"
                   label="Followers"
                   placeholder="Select Followers"
@@ -1000,7 +1000,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> */}
 
               </div >
             </section >
