@@ -42,7 +42,7 @@ function SitesSkeleton() {
                     key={idx}
                     className="flex-1 flex flex-col md:flex-row bg-white rounded-lg px-4"
                 >
-                    <div className="flex-shrink-0 flex items-center justify-center md:w-48">
+                    <div className="flex-shrink-0 flex items-center justify-center md:w-48 m-auto">
                         <Skeleton className="h-32 w-full md:h-40 md:w-48 rounded-md" />
                     </div>
                     <div className="flex flex-col justify-between flex-1 ml-0 md:ml-6 py-4 w-full">
@@ -293,11 +293,11 @@ function SitesView() {
             {loading ? (
                 <SitesSkeleton />
             ) : (
-                <div className="flex flex-col md:flex-row gap-8 justify-center items-stretch">
+                <div className=" pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                     {cardsData.map((card, idx) => (
                         <Card
                             key={idx}
-                            className="flex-1 flex flex-col md:flex-row bg-white rounded-lg px-4"
+                            className="flex-1 flex flex-col bg-white rounded-lg px-4"
                         >
                             <div className="flex-shrink-0 flex items-center justify-center md:w-48">
                                 <img src={card.CoverPh} alt={card.title} className="mb-4 md:mb-0" />
@@ -310,11 +310,11 @@ function SitesView() {
                                 </CardHeader>
                                 <CardContent>
                                     <div className="flex flex-col gap-3 mt-4">
-                                        <div className="flex flex-row gap-3">
+                                        <div className="flex flex-col gap-3 items-left">
                                             {card.title === "edifice CMS" && (
                                                 <>
                                                     <Button
-                                                        className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                        className="w-full bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
                                                         onClick={handleCreateWebsiteClick}
                                                         disabled={loading}
                                                     >
@@ -329,7 +329,7 @@ function SitesView() {
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            className="text-xs px-2 py-1 h-8"
+                                                            className="text-xs px-2 py-1 h-8 bg-red-600 text-white hover:bg-red-700 hover:text-white"
                                                             onClick={() => setDisconnectModalOpen(true)}
                                                         >
                                                             Disconnect
@@ -339,9 +339,9 @@ function SitesView() {
                                             )}
                                             {card.title === "LinqHive" && (
                                                 <>
-                                                    <div className="flex flex-row gap-2 items-center">
+                                                    <div className="flex flex-col gap-3 items-left ">
                                                         <Button
-                                                            className="w-fit bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
+                                                            className="w-full bg-white hover:bg-black text-black hover:text-white border-1 shadow-sm"
                                                             onClick={handleCreateLinqhiveClick}
                                                             disabled={linqhiveLoading}
                                                         >
@@ -358,7 +358,7 @@ function SitesView() {
                                                                 <Button
                                                                     size="sm"
                                                                     variant="outline"
-                                                                    className="text-xs px-2 py-1 h-8"
+                                                                    className="text-xs px-2 py-1 h-8 bg-red-600 text-white hover:bg-red-700 hover:text-white"
                                                                     onClick={() => setDisconnectLinqhiveModalOpen(true)}
                                                                 >
                                                                     Disconnect
