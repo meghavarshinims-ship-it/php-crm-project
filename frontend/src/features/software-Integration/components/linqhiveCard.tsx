@@ -91,7 +91,7 @@ const LinqhiveCard = () => {
     return (
         <>
             <Card className="flex-1 flex flex-col bg-white rounded-lg px-4">
-                <div className="flex-shrink-0 flex items-center justify-center md:w-48">
+                <div className="flex-shrink-0 flex items-center justify-center md:w-48 m-auto">
                     <img src={LinqhiveCover} alt="Linqhive Cover" />
                 </div>
                 <div className="flex flex-col ml-0 md:ml-6">
