@@ -7,12 +7,15 @@ import ModelHomesForm from './ModelHomesForm'
 
 
 function AddModalHomePage(): React.ReactElement {
-    const { identifier } = useParams({ strict: false })
+    const { id ,identifier } = useParams({ strict: false })
 
+    const title = id ? 'Edit Model Homes' : 'Add New Model Homes';
+   
+    
     return (
         <EmployeesProvider>
             <PageHeader showBackButton hideSidebar backTo={`/${identifier}/model-homes/`}>
-                <p className="text-lg font-semibold">Add New Model Homes</p>
+                <p className="text-lg font-semibold">{title}</p>
             </PageHeader>
 
             <Main className="pt-6 px-4 py-4">

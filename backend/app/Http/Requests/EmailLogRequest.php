@@ -43,7 +43,7 @@ class EmailLogRequest extends FormRequest
             "attachments.*" => [
                 'nullable',
                 'file',
-                'max:2048'
+                'max:4096'
             ]
         ];
     }
