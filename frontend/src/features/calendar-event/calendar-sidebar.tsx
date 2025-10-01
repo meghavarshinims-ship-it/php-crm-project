@@ -51,7 +51,7 @@ export function CalendarSidebar({
         >
           Users
         </button>
-        <button
+        {/* <button
           onClick={() => setActiveTab('calendar')}
           className={cn(
             'flex-1 border-b-2 px-4 py-3 text-sm font-medium transition-colors',
@@ -61,7 +61,7 @@ export function CalendarSidebar({
           )}
         >
           Calendar
-        </button>
+        </button> */}
       </div>
 
       {/* Tab Content */}
