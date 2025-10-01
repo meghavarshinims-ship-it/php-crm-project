@@ -61,8 +61,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                     {/* Add the dialog component */}
                     <AddOpportunityDialog
                         type={type}
-                        isOpen={isAddDialogOpen}
+                        open={isAddDialogOpen}
                         onOpenChange={setIsAddDialogOpen}
+                        pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
                     />
                 </div>
             </div>
@@ -286,7 +287,8 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         </Button> */}
                         <AddOpportunityDialog
                             type={type}
-                            isOpen={isAddDialogOpen}
+                            pipeline={pipelineData.find((pipeline) => pipeline.id === selectedPipeline)}
+                            open={isAddDialogOpen}
                             onOpenChange={setIsAddDialogOpen}
                         />
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1' onClick={handleDirectExport}>

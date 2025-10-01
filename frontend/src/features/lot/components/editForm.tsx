@@ -557,7 +557,7 @@ useEffect(() => {
               <Controller
                 name="phase"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Phase" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' placeholder="Enter Phase" />}
               />
             </FormControl>
           </FormItem>
@@ -706,6 +706,7 @@ useEffect(() => {
             label="Contract Date"
             placeholder="Choose a Date"
             control={form.control}
+            
           />
         </div>
 
@@ -736,7 +737,8 @@ useEffect(() => {
               <Controller
                 name="address"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter address" />}
+                render={({ field }) => <Input className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                {...field} placeholder="Enter address" />}
               />
             </FormControl>
           </FormItem>
@@ -762,7 +764,7 @@ useEffect(() => {
               <Controller
                 name="lot_size"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Lot Size" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Lot Size" />}
               />
             </FormControl>
           </FormItem>
@@ -814,7 +816,8 @@ useEffect(() => {
                 name="bedrooms"
                 control={form.control}
   
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Bedroom quantity" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Bedroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -829,7 +832,8 @@ useEffect(() => {
                 name="bathrooms"
                 control={form.control}
 
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Bathroom quantity" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                type="number" placeholder="Enter Bathroom quantity" />}
               />
             </FormControl>
           </FormItem>
@@ -842,7 +846,9 @@ useEffect(() => {
               <Controller
                 name="garage_capacity"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Garage Capacity" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Garage Capacity" />}
               />
             </FormControl>
           </FormItem>
@@ -892,7 +898,9 @@ useEffect(() => {
               <Controller
                 name="base_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Base Price" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Base Price" />}
               />
             </FormControl>
           </FormItem>
@@ -906,7 +914,9 @@ useEffect(() => {
               <Controller
                 name="lot_premium_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Lot Premium Price" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" placeholder="Enter Lot Premium Price" />}
               />
             </FormControl>
           </FormItem>
@@ -919,7 +929,9 @@ useEffect(() => {
               <Controller
                 name="total_price"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" placeholder="Enter Total Price" />}
+                render={({ field }) => <Input 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                {...field} type="number" placeholder="Enter Total Price" />}
               />
             </FormControl>
           </FormItem>
@@ -932,7 +944,9 @@ useEffect(() => {
               <Controller
                 name="reservation_fee"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Reservation Fee" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Reservation Fee" />}
               />
             </FormControl>
           </FormItem>
@@ -946,7 +960,9 @@ useEffect(() => {
               <Controller
                 name="hoa_fees"
                 control={form.control}
-                render={({ field }) => <Input {...field} type="number" min={0} placeholder="Enter HOA / Community Fees" />}
+                render={({ field }) => <Input {...field} 
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                type="number" min={0} placeholder="Enter HOA / Community Fees" />}
               />
             </FormControl>
           </FormItem>
@@ -1049,7 +1065,9 @@ useEffect(() => {
               <Controller
                 name="permit_number"
                 control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Permit Number(s)" />}
+                render={({ field }) => <Input {...field}
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder="Enter Permit Number(s)" />}
               />
             </FormControl>
           </FormItem>

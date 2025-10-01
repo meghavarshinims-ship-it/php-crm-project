@@ -141,3 +141,30 @@ export const getCurrentEmployee = async (id: number) => {
   const { data } = await axios.get(`/employees/${id}`)
   return data.data
 }
+
+// sources
+
+export const createSource = async (payload: any) => {
+  const { data } = await axios.post(`/lead-sources`, payload);
+  return data.data;
+}
+
+export const updateSource = async (id: number, payload: any) => {
+  const { data } = await axios.put(`/lead-sources/${id}`, payload);
+  return data;
+}
+
+export const deleteSource = async (id: number) => {
+  const { data } = await axios.delete(`/lead-sources/${id}`);
+  return data;
+}
+
+export const getSources = async () => {
+  const { data } = await axios.get(`/lead-sources`);
+  return data.data;
+}
+
+export const getSourcesById = async (id: number) => {
+  const { data } = await axios.get(`/lead-sources/${id}`);
+  return data.data;
+}

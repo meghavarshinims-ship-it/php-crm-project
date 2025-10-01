@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select"
 import { AlertCircle, ChevronDown, CirclePlus, Loader, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
+import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById, getSources } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
@@ -29,6 +29,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 // import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css';
+import { SourceSelect } from "./SourceSelect"
 
 
 type Pipeline = {
@@ -131,7 +132,7 @@ export function CustomPhoneInput({
     );
 }
 
-export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
+export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChange }: any) {
 
     const [formData, setFormData] = useState({
         contact_name: "",
@@ -150,6 +151,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         opportunity_source: "",
         tags: [] as number[],
         industry_type_id: "",
+        source_id: "",
     })
 
     const resetForm = () => {
@@ -170,6 +172,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             opportunity_source: "",
             tags: [] as number[],
             industry_type_id: "",
+            source_id: "",
         })
         setErrors({})
     }
@@ -180,10 +183,11 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     const [tags, setTags] = useState<Tag[]>([])
     const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
     const [employees, setEmployees] = useState<Employee[]>([])
+    const [sources, setSources] = useState<any[]>([])
     const [contact, setContact] = useState<Contact[]>([]);
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
     const [loading, setLoading] = useState(false)
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    // const [isDialogOpen, setIsDialogOpen] = useState(false);
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([]);
@@ -480,7 +484,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
             toast.success("Opportunity added successfully", { duration: 3000 });
             resetForm();
-            setIsDialogOpen(false);
+            onOpenChange(false);
         } catch (error) {
             const err = error as AxiosError<any>
             console.error("Error creating opportunity:", err)
@@ -510,21 +514,35 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
     }
 
 
-    const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
+    // const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
+    //     try {
+    //         const res = await fn();
+    //         setter(res);
+    //         // console.log(fn.name, res);
+    //     } catch (error) {
+    //         console.error(`Failed to fetch ${fn.name}:`, error);
+    //     }
+    // };
+    const safeFetch = async <T,>(
+        fn: () => Promise<T>,
+        setter: React.Dispatch<React.SetStateAction<T>>
+    ): Promise<void> => {
         try {
             const res = await fn();
             setter(res);
-            // console.log(fn.name, res);
         } catch (error) {
             console.error(`Failed to fetch ${fn.name}:`, error);
         }
     };
 
+
     const fetchStagesForPipeline = async (pipelineId: number) => {
         setIsStagesLoading(true);
         try {
-            const res = await getOpportunityStages(pipelineId);
-            setStages(res);
+            if (pipelineId) {
+                const res = await getOpportunityStages(pipelineId);
+                setStages(res);
+            }
             // console.log("stages", res);
         } catch (error) {
             console.error("Failed to fetch opportunity stages:", error);
@@ -533,18 +551,34 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
         }
     };
 
-    useEffect(() => {
-        Promise.all([
-            safeFetch(getPipelines, setPipelines),
-            safeFetch(getStatuses, setStatuses),
-            safeFetch(getTags, setTags),
-            safeFetch(getIndustryTypes, setIndustryTypes),
-            safeFetch(getEmployees, setEmployees),
-            safeFetch(getContact, setContact),
-        ]);
+    // useEffect(() => {
+    //     Promise.all([
+    //         safeFetch(getPipelines, setPipelines),
+    //         safeFetch(getStatuses, setStatuses),
+    //         safeFetch(getTags, setTags),
+    //         safeFetch(getIndustryTypes, setIndustryTypes),
+    //         safeFetch(getEmployees, setEmployees),
+    //         safeFetch(getContact, setContact),
+    //     ]);
 
-        // fetchStagesForPipeline(selectedPipeline);
+    // }, []);
+
+    useEffect(() => {
+        const loadData = async () => {
+            await Promise.allSettled([
+                safeFetch(getPipelines, setPipelines),
+                safeFetch(getStatuses, setStatuses),
+                safeFetch(getTags, setTags),
+                safeFetch(getIndustryTypes, setIndustryTypes),
+                safeFetch(getEmployees, setEmployees),
+                safeFetch(getContact, setContact),
+                safeFetch(getSources, setSources),
+            ]);
+        };
+
+        loadData();
     }, []);
+
 
     // const memoArr = useMemo(() => [1, 2, 3], []);
 
@@ -562,13 +596,13 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                 setFormData((prev) => ({ ...prev, pipline_id: selectedPipeline.toString() }));
             }
         })()
-    }, [stageId, pipeline, isDialogOpen])
+    }, [stageId, pipeline, open])
 
     return (
         <Dialog
-            open={isDialogOpen}
+            open={open}
             onOpenChange={(open) => {
-                setIsDialogOpen(open);
+                onOpenChange(open);
                 if (!open) {
                     resetForm()
                 }
@@ -581,7 +615,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                     <Button
                         variant="default"
                         size="icon"
-                        onClick={() => setIsDialogOpen(true)}
+                        onClick={() => onOpenChange(true)}
                         className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow ${type === "grid" ? "w-auto" : ""} px-4`}
                     >
                         <CirclePlus className="h-4 w-4" />
@@ -796,7 +830,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             // fetchStagesForPipeline(Number(val));
                                         }}
                                         //  value={selectedPipeline?.toString() || ""}
-                                        value={formData.pipline_id.toString() || ""}
+                                        value={formData?.pipline_id?.toString() || ""}
                                     >
                                         <SelectTrigger className="w-full">
                                             <SelectValue placeholder="Select Pipeline" />
@@ -1009,7 +1043,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             ) : (
                                                 <div className="flex flex-col gap-2">
                                                     {employees.map(emp => {
-                                                        const isSelected = formData.followers.includes(emp.id);
+                                                        const isSelected = formData?.followers?.includes(emp?.id);
                                                         const toggleFollower = () => {
                                                             setFormData(prev => ({
                                                                 ...prev,
@@ -1051,12 +1085,15 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Source</Label>
+                                    {/* <Label>Source</Label>
                                     <Input
                                         placeholder="Enter Source"
                                         value={formData.opportunity_source}
                                         onChange={(e) => handleChange("opportunity_source", e.target.value)}
-                                    />
+                                    /> */}
+                                    <SourceSelect onChange={(e) => handleChange("opportunity_source", e)} sources={sources} value={formData.opportunity_source} setValue={(val: any) =>
+                                        setFormData((prev) => ({ ...prev, source_id: val }))
+                                    } />
                                 </div>
 
                                 <div className="space-y-2">
@@ -1081,7 +1118,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId }: any) {
                                             align="start"
                                             sideOffset={4}
                                             style={{ width: 'var(--radix-popover-trigger-width)' }}
-                                            className="p-0 max-h-[200px] overflow-y-auto"
+                                            className="max-h-[200px] overflow-y-auto"
                                         >
                                             {tags.length === 0 ? (
                                                 <div className="px-4 py-2 text-muted-foreground text-sm">

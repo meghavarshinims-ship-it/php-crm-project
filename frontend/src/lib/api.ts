@@ -24,6 +24,7 @@ export interface Company {
   name: string
   identifier: string
   company_url: string,
+  crm_type: string
 }
 
 export interface LoginResponse {
@@ -40,6 +41,7 @@ export interface RegisterData {
   name: string
   email: string
   phone: string
+  crm_type: string
   address: string
   identifier: string
   password: string

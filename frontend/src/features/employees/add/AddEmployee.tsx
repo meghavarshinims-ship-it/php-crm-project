@@ -599,15 +599,15 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // password: "Password is required.",
         first_name: 'First name is required.',
         last_name: 'Last name is required.',
-        work_email: 'Work email is required.',
-        personal_email: 'Personal email is required.',
+        work_email: 'Secondary email is required.',
+        personal_email: 'Primary email is required.',
         // employee_id: "Employee ID is required.",
         // country: "Country selection is required.",
         // state: "State selection is required.",
         // city: "City selection is required.",
         // address: "Address is required.",
-        mobile_no: 'Mobile number is required.',
-        work_phone_no: 'Work number is required.',
+        mobile_no: 'Primary number is required.',
+        work_phone_no: 'Secondary number is required.',
         emergency_mobile_no: 'Mobile number is required.',
         // job_title: "Job title is required."
     };
@@ -737,20 +737,20 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
         // Email format validation
         if (formData.work_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.work_email)) {
-            newErrors.work_email = "Please enter a valid work email address";
+            newErrors.work_email = "Please enter a valid secondary email address";
             isValid = false;
         }
 
         if (formData.personal_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.personal_email)) {
-            newErrors.personal_email = "Please enter a valid personal email address";
+            newErrors.personal_email = "Please enter a valid primary email address";
             isValid = false;
         }
 
         // Check if emails are the same
         if (formData.work_email && formData.personal_email &&
             formData.work_email.trim() === formData.personal_email.trim()) {
-            newErrors.work_email = "Work email and personal email cannot be the same";
-            newErrors.personal_email = "Work email and personal email cannot be the same";
+            newErrors.work_email = "secondary email and primary email cannot be the same";
+            newErrors.personal_email = "secondary email and primary email cannot be the same";
             isValid = false;
         }
 
@@ -758,7 +758,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         if (formData.mobile_no) {
             const numericLength = formData.mobile_no.replace(/\D/g, "").length;
             if (numericLength < 10 || numericLength > 15) {
-                newErrors.mobile_no = "Please enter a valid mobile number";
+                newErrors.mobile_no = "Please enter a valid primary number";
                 isValid = false;
             }
         }
@@ -766,7 +766,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         if (formData.work_phone_no) {
             const numericLength = formData.work_phone_no.replace(/\D/g, "").length;
             if (numericLength < 10 || numericLength > 15) {
-                newErrors.work_phone_no = "Please enter a valid work phone number";
+                newErrors.work_phone_no = "Please enter a valid secondary phone number";
                 isValid = false;
             }
         }
@@ -890,8 +890,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
             ) {
                 setErrors(prevErrors => ({
                     ...prevErrors,
-                    work_email: 'Work email and personal email cannot be the same',
-                    personal_email: 'Work email and personal email cannot be the same',
+                    work_email: 'secondary email and primary email cannot be the same',
+                    personal_email: 'secondary email and primary email cannot be the same',
                 }));
             } else {
                 setErrors(prevErrors => {
@@ -991,7 +991,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     // const inputRef = useRef<HTMLInputElement>(null);
     // const validateEmails = () => {
     //     if (workEmail.trim() && personalEmail.trim() && workEmail.trim() === personalEmail.trim()) {
-    //         setError('Work email and personal email cannot be the same.');
+    //         setError('secondary email and personal email cannot be the same.');
     //         return false;
     //     }
     //     setError('');
@@ -1169,10 +1169,10 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
         { label: "First Name", field: "first_name", required: true },
         { label: "Last Name", field: "last_name", required: true },
-        { label: "Work Email", field: "work_email", required: true },
-        { label: "Personal Email", field: "personal_email", required: true },
-        { label: "Mobile Number", field: "mobile_no", required: true },
-        { label: "Work Phone Number", field: "work_phone_no", required: true },
+        { label: "Secondary Email", field: "work_email", required: true },
+        { label: "Primary Email", field: "personal_email", required: true },
+        { label: "Primary Number", field: "mobile_no", required: true },
+        { label: "Secondary Number", field: "work_phone_no", required: true },
     ];
 
     if (loadingStatic) return <AddEmployeeSkeleton />;
@@ -1247,7 +1247,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     Personal Details
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start">
+                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start col-start-2 col-span-1">
                         <div className="relative w-16 h-16">
                             <Avatar className="w-16 h-16 rounded-full border bg-[#FFCC8A]">
                                 <AvatarImage
@@ -1299,8 +1299,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         />
                     </div>
 
-                    {personalDetailsFields.map(({ label, field, required }) => (
-                        <div className="space-y-2" key={field}>
+                    {personalDetailsFields.map(({ label, field, required }, index) => (
+                        <div key={field} className={`space-y-2 ${index === 0 ? "row-start-1 row-span-1" : ""}`}>
                             <Label>
                                 {label}
                                 {required && <span className="text-destructive">*</span>}
@@ -1543,7 +1543,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                     <div className="space-y-2">
                         <Label>
-                            Address<span className="text-destructive">*</span>
+                            Address<span className="text-destructive"></span>
                         </Label>
                         <Textarea
                             placeholder="Enter Address"
@@ -1642,7 +1642,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 </div>
             </section>
 
-            <section className="px-2">
+            <section className="px-2 hidden">
                 <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
                     Pay Details
                 </h2>
@@ -1685,7 +1685,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 </div>
             </section>
 
-            <section className="px-2">
+            <section className="px-2 hidden">
                 <h2 className="text-lg font-semibold mb-4 border-b-1 border-[#D5D7DA] pb-2">
                     Emergency Contact
                 </h2>

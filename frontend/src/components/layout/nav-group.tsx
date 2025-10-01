@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/collapsible'
 import {
   SidebarGroup,
-  SidebarGroupLabel,
+  // SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -29,12 +29,12 @@ import {
 } from '../ui/dropdown-menu'
 import { NavCollapsible, NavItem, NavLink, type NavGroup } from './types'
 
-export function NavGroup({ title, items }: NavGroup) {
+export function NavGroup({ items }: NavGroup) {
   const { state } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{title}</SidebarGroupLabel>
+      {/* <SidebarGroupLabel>{title}</SidebarGroupLabel> */}
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.title}-${item.url}`
@@ -67,7 +67,11 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
       >
-        <Link to={item.url} onClick={() => setOpenMobile(false)} className='active-btn-left border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]'>
+        <Link target={`${item.title === "Survey" ? "_blank" : "_self"}`} to={item.url} onClick={() => setOpenMobile(false)}
+          className={`${checkIsActive(href, item)
+              ? "active-btn-left"
+              : "border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]"
+            }`}        >
           {item.icon && <item.icon />}
           <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>{item.title}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}

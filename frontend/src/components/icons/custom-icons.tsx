@@ -29,6 +29,13 @@ import UserSetting from '@/assets/UserSetting.svg'
 import Sites from '@/assets/sites.svg'
 import { SvgIconWrapper } from './svg-icon-wrapper'
 import ModelHomesMenuIcon from '@/assets/ModelHomes/ModelHomesMenuIcon.svg'
+import SurveyIcon from '@/assets/SurveyIcon.svg'
+import EmployeeIcon from '@/assets/EmployeeSideBarIcon.svg'
+import UserRoleIconSvg from '@/assets/UserRoleIcon.svg'
+import HomeBuilderSvg from '@/assets/HomeBuilderIcon.svg'
+import BusinessProfileSvg from '@/assets/BusinessProfile.svg'
+import SoftwareIconSvg from '@/assets/Software.svg'
+import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
@@ -135,4 +142,32 @@ export const HomeSvgIcon: React.ElementType = (props: any) => (
 
 export const UserSettingIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={UserSetting} {...props} />
+)
+
+export const SurveyLinkIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SurveyIcon} {...props} />
+)
+
+export const EmployeeSideBarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={EmployeeIcon} {...props} />
+)
+
+export const UserRoleIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={UserRoleIconSvg} {...props} />
+)
+
+export const HomeBuilderIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={HomeBuilderSvg} {...props} />
+)
+
+export const BusinessProfileIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={BusinessProfileSvg} {...props} />
+)
+
+export const SoftwareIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SoftwareIconSvg} {...props} />
+)
+
+export const WhatsAppBusinessIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={WhatsAppBusinessSvg} {...props} />
 )

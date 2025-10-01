@@ -74,6 +74,7 @@ use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 Route::get('/test', function (Request $request) {
@@ -108,7 +109,23 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
-        // Auth routes
+        // New email box routes
+        Route::get('inbox', [EmailLogController::class, 'inbox']);
+        Route::get('sent', [EmailLogController::class, 'sent']);
+        Route::get('read', [EmailLogController::class, 'read']);
+        Route::get('unread', [EmailLogController::class, 'unread']);
+
+        // Compose email via Gmail API
+        Route::post('compose', [EmailLogController::class, 'compose']);
+
+        // Email actions
+        Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
+        Route::patch('mark-unread/{emailLog}', [EmailLogController::class, 'markAsUnread']);
+        Route::get('thread/{emailLog}', [EmailLogController::class, 'thread']);
+
+        Route::apiResource('lead-sources', LeadSourceController::class);
+        Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);
+
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -689,6 +706,7 @@ Route::prefix('v1')->group(function () {
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
         
         Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
+        Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
 
         // Outlook endpoints
         //----------------------------------

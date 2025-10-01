@@ -116,7 +116,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
-            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Personal No" : "Work No",
+            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Primary No" : "Secondary No",
             date: formattedDate,
             time: time,
             duration: item.formatted_duration,
@@ -1006,7 +1006,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                     <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
-                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect WhatsApp
                                     </Button>
@@ -1143,23 +1143,42 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
         }
     }
 
-    const downloadFile = (fileUrl: string, fileName: string) => {
-        // fetch(fileUrl)
-        //     .then(res => res.blob())
-        //     .then(blob => {
-        // const url = window.URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = fileUrl
-        link.target = "_blank"
-        link.download = fileName
-        link.rel = "noopener"
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        // window.URL.revokeObjectURL(fileUrl) // cleanup
-        //         })
-        //         .catch(err => console.error("Download failed:", err))
-    }
+    const normalizeFileUrl = (url: string) => {
+        if (import.meta.env.DEV) {
+            // Strip local backend prefix and keep only the /storage part
+            return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/");
+        }
+        // In production, use the server-provided URL directly
+        return url;
+    };
+
+    const downloadFile = async (fileUrl: string, fileName?: string) => {
+        try {
+            const finalUrl = normalizeFileUrl(fileUrl);
+
+            const response = await fetch(finalUrl, { method: "GET" });
+            if (!response.ok) {
+                throw new Error(`Failed to fetch file: ${response.statusText}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName || finalUrl.split("/").pop() || "download";
+            document.body.appendChild(link);
+            link.click();
+
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Download failed:", error);
+        }
+    };
+
+
+
 
     const handleReplayPopOver = () => {
         setOpenReply(!openReply)

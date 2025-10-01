@@ -47,6 +47,8 @@ const FileUploadManager: React.FC = () => {
   const [files, setFiles] = useState<UploadedFile[]>([])
   const [listFiles, setListFiles] = useState<ApiFile[]>([])
   const [selectedImages, setSelectedImages] = useState<number[]>([])
+  const [imgID, setImageID] = useState<number | null>(null)
+
 
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
 
@@ -146,10 +148,11 @@ const handleBulkDelete = async () => {
     formData.append('collection_name', category)
 
     try {
-      await uploadFile(id, formData)
+     const {data}= await uploadFile(id, formData)
+      setImageID(data.id)
       toast.success("File uploaded successfully!", { duration: 3000 })
       await fetchFiles()
-      setFiles([])
+      setSelectedImages([]);
     } catch (error) {
       console.error('Error uploading file:', error)
       toast.error("Failed to upload file")
@@ -186,7 +189,7 @@ const handleBulkDelete = async () => {
       </div>
 
       <div className='my-5'>
-        <FileManager files={files} onChange={handleFilesChange} category={category} />
+        <FileManager files={files} onChange={handleFilesChange} imgID={imgID ?? 0} category={category} />
       </div>
       
       <div>
@@ -227,7 +230,7 @@ const handleBulkDelete = async () => {
       </div>
       
       <div className='mt-4'>
-        <h3 className='mb-2 text-sm font-semibold'>Uploaded Images:</h3>
+        <h3 className='mb-2 text-sm font-semibold'>Uploaded Images/Documents:</h3>
         <div className='flex flex-wrap gap-4'>
           {listFiles?.map((file) => (
             <div

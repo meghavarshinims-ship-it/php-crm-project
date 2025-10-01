@@ -7,7 +7,7 @@ import {
   // DocumentIcon,
   // EmailManagementIcon,
   // EmployeeListIcon,
-  ManageEmployeeIcon,
+  // ManageEmployeeIcon,
   //ManageHomeDesignIcon,
   // ManageLotIcon,
   // ManageSubDivisionIcon,
@@ -22,15 +22,27 @@ import {
   SitesIcon,
   CommunityIcon,
   HomeSvgIcon,
-  UserSettingIcon,
+  // UserSettingIcon,
+  UserRoleIcon,
   ManageHomeDesignIcon,
+  SurveyLinkIcon,
+  EmployeeSideBarIcon,
+  HomeBuilderIcon,
+  BusinessProfileIcon,
+  SoftwareIcon,
+  WhatsAppBusinessIcon
+  // AddEmployeeIcon,
   // EmployeeListIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
+import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user } = useAuth()
-  return {
+  const surveyURL = useSurveyURL()
+  const permissions = usePermissionStore((state) => state.industryType)
+  const obj: any = {
     user: {
       name: 'satnaing',
       email: 'satnaingdev@gmail.com',
@@ -49,7 +61,7 @@ export function getSidebarData(identifier: any): SidebarData {
         items: [
           {
             title: 'Dashboard',
-            url: `/${identifier}/`,
+            url: `/${identifier}`,
             icon: DashboardIcon,
           },
           {
@@ -80,13 +92,12 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Employee',
             url: `/${identifier}/employees`,
-            icon: UserSettingIcon,
+            icon: EmployeeSideBarIcon,
           },
-        
           {
-            title: 'Sites',
-            url: `/${identifier}/Sites`,
-            icon: SitesIcon,
+            title: 'Survey',
+            url: surveyURL || `/${identifier}/coming-soon?page=survey`,
+            icon: SurveyLinkIcon,
           },
           // {
           //   title: "Employee",
@@ -119,12 +130,12 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=manage_lot`,
           //   icon: ManageLotIcon,
           // },
-         
-          {
-            title: 'User Role',
-            url: `/${identifier}/User-Role`,
-            icon: UserSettingIcon,
-          },
+
+          // {
+          //   title: 'User Role',
+          //   url: `/${identifier}/User-Role`,
+          //   icon: UserRoleIcon,
+          // },
           // {
           //   title: "Reports",
           //   url: `/${identifier}/coming-soon?page=reports`,
@@ -145,56 +156,66 @@ export function getSidebarData(identifier: any): SidebarData {
           //   url: `/${identifier}/coming-soon?page=email_management`,
           //   icon: EmailManagementIcon,
           // },
-           {
-            title: 'Home Builders',
-            icon: HomeSvgIcon,
-            items: [
-            
-                {
-                  title: 'Community',
-                  url: `/${identifier}/community`,
-                  icon: CommunityIcon,
-                },
-                {
-                  title: 'Home Designs',
-                  url: `/${identifier}/home-designs`,
-                  icon: ManageEmployeeIcon,
-                },
-                 {
-                  title: 'Model Homes',
-                  url: `/${identifier}/model-homes`,
-                  icon: HomeSvgIcon,
-                },
-                {
-                  title: 'QMI Brochure',
-                  url: `/${identifier}/qmi`,
-                  icon: ManageHomeDesignIcon,
-                },
-            ],
-          },
+          //  {
+          //   title: 'Home Builders',
+          //   icon: HomeBuilderIcon,
+          //   items: [
+
+          //       {
+          //         title: 'Community',
+          //         url: `/${identifier}/community`,
+          //         icon: CommunityIcon,
+          //       },
+          //       {
+          //         title: 'Home Designs',
+          //         url: `/${identifier}/home-designs`,
+          //         icon: ManageHomeDesignIcon,
+          //       },
+          //        {
+          //         title: 'Model Homes',
+          //         url: `/${identifier}/model-homes`,
+          //         icon: HomeSvgIcon,
+          //       },
+          //       {
+          //         title: 'QMI Brochure',
+          //         url: `/${identifier}/qmi`,
+          //         icon: ManageHomeDesignIcon,
+          //       },
+          //   ],
+          // },
           {
             title: 'Settings',
             icon: SettingsIcon,
             items: [
               ...(user?.role === 'super_admin' ||
-              user?.role?.name === 'Super Administrator'
+                user?.role?.name === 'Super Administrator'
                 ? [
-                    {
-                      title: 'Business Profile',
-                      url: `/${identifier}/business-profile`,
-                      icon: UserSettingIcon,
-                    },
-                  ]
+                  {
+                    title: 'Company Setup',
+                    url: `/${identifier}/company-profile`,
+                    icon: BusinessProfileIcon,
+                  },
+                ]
                 : []),
               {
-                title: 'Software Integration',
-                url: `/${identifier}/software-integration`,
-                icon: UserSettingIcon,
+                title: 'User Role',
+                url: `/${identifier}/User-Role`,
+                icon: UserRoleIcon,
               },
               {
-                title: 'WhatsApp Business',
-                url: `/${identifier}/whatsapp-business`,
-                icon: UserSettingIcon,
+                title: 'Integrations',
+                url: `/${identifier}/integrations`,
+                icon: SoftwareIcon,
+              },
+              {
+                title: 'Sites',
+                url: `/${identifier}/Sites`,
+                icon: SitesIcon,
+              },
+              {
+                title: 'WhatsApp Setup',
+                url: `/${identifier}/whatsapp-setup`,
+                icon: WhatsAppBusinessIcon,
               },
               {
                 title: 'Calendar Master',
@@ -207,4 +228,34 @@ export function getSidebarData(identifier: any): SidebarData {
       },
     ],
   }
+  if (permissions === "homeBuilder") {
+    obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 1, 0,{
+      title: "Home Builders",
+      icon: HomeBuilderIcon,
+      items: [
+        {
+          title: "Community",
+          url: `/${identifier}/community`,
+          icon: CommunityIcon,
+        },
+        {
+          title: "Home Designs",
+          url: `/${identifier}/home-designs`,
+          icon: ManageHomeDesignIcon,
+        },
+        {
+          title: "Model Homes",
+          url: `/${identifier}/model-homes`,
+          icon: HomeSvgIcon,
+        },
+        {
+          title: "QMI Brochure",
+          url: `/${identifier}/qmi`,
+          icon: ManageHomeDesignIcon,
+        },
+      ],
+    })    
+  }
+
+  return obj
 }

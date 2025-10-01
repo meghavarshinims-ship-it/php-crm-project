@@ -33,6 +33,7 @@ class OutlookController extends Controller
             'response_mode' => 'query',
             'scope'         => config('services.microsoft.scope'),
             'state'         => $state,
+            "prompt"        => 'select_account'
         ]);
 
         return response()->json(['url' => $authUrl]);
@@ -92,7 +93,7 @@ class OutlookController extends Controller
                 'changeType'        => 'created',
                 'notificationUrl'   => route('outlook.webhook'),
                 'resource'          => "/me/mailFolders('inbox')/messages",
-                'expirationDateTime'=> now()->addHours(1)->toIso8601String(),
+                'expirationDateTime'=> now()->addDays(3)->toIso8601String(),
                 'clientState'       => $tenantIdentifier . '|' . $employeeId,
             ])
             ->json();
@@ -117,11 +118,26 @@ class OutlookController extends Controller
             ]
         );
 
-        return response()->json(['message' => 'Outlook connected successfully!']);
+        // Clear Gmail integration data for this employee
+        $keys = [
+            'access_token', 'refresh_token', 'expires_in', 'expires_at', 
+            'email', 'name', 'picture', 'user_id', 'connected_at', 'status',
+            'webhook_status', 'webhook_topic', 'webhook_subscription', 'history_id',
+            'webhook_status'
+        ];
+
+        foreach ($keys as $key) {
+            Integration::where('provider', Integration::PROVIDER_GMAIL)
+                ->where('key', $key)
+                ->where('master_id', $employeeId)
+                ->delete();
+        }
+
+        // return response()->json(['message' => 'Outlook connected successfully!']);
 
         //kept to redirect to our system
-        // $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage";
-        //return redirect($url);
+        $url = env("FRONTEND_URL") . "/$tenantIdentifier/software-integration";
+        return redirect($url);
     }
 
     public function webhook(Request $request)
@@ -176,7 +192,7 @@ class OutlookController extends Controller
             // 4️⃣ Resolve contact_id
             $contactId = $parent?->contact_id;
             if (!$contactId && !empty($message['from']['emailAddress']['address'])) {
-                $contact = Contact::where('email', $message['from']['emailAddress']['address'])
+                $contact = Contact::where('work_email', $message['from']['emailAddress']['address'])
                     ->first();
                 $contactId = $contact?->id;
             }
@@ -194,7 +210,9 @@ class OutlookController extends Controller
                 'thread_id'   => $message['conversationId'] ?? null,
                 'in_reply_to' => $message['inReplyTo'] ?? null,
                 'provider'    => 'outlook',
-                'received_at' => $message['receivedDateTime'] ?? now(),
+                'received_at' => !empty($message['receivedDateTime'])
+                    ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
+                    : now(),
                 'status'      => 'received',
             ]);
         }

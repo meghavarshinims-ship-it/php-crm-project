@@ -81,7 +81,10 @@ class TenantService
             ]);
 
             if ($response->successful() && $response->json('status') === 'success') {
-                return $response->json('company.company_id');
+                return [
+                    'company_id' => $response->json('company.company_id'),
+                    'apikey'     => $response->json('company.apikey'),
+                ];
             }
 
             return null;
@@ -141,13 +144,15 @@ class TenantService
                 'address' => $companyData['address'] ?? null,
                 'status' => 'active',
                 "country_code" => $companyData['country_code'] ?? null,
+                "crm_type" => $companyData['crm_type'] ?? null,
             ]);
 
             // Call Gotincite API
-            $gotinciteId = $this->registerOnGotincite($company);
+            $gotincite = $this->registerOnGotincite($company);
 
-            if ($gotinciteId) {
-                $company->gotincite_company_id = $gotinciteId;
+            if ($gotincite) {
+                $company->gotincite_company_id = $gotincite['company_id'];
+                $company->gotincite_apikey     = $gotincite['apikey'];
                 $company->save();
             }
 
@@ -276,7 +281,9 @@ class TenantService
                     "country_code" => $company->country_code,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    "gotincite_company_id" => $company->gotincite_company_id
+                    "gotincite_company_id" => $company->gotincite_company_id,
+                    "gotincite_apikey" => $company->gotincite_apikey,
+                    "crm_type" => $company->crm_type
                 ]);
 
                 $roleService = app(\App\Services\RoleService::class);

@@ -12,12 +12,14 @@ interface FileUploadProps {
   files?: UploadedFile[]
   onChange?: (files: UploadedFile[]) => void
   category:string
+  imgID:number
 }
 
 export const FileManager: React.FC<FileUploadProps> = ({
   files = [],
   onChange,
-  category
+  category,
+  imgID
 }) => {
 
 
@@ -110,6 +112,12 @@ export const FileManager: React.FC<FileUploadProps> = ({
       uploadedFiles.forEach((file) => URL.revokeObjectURL(file.preview))
     }
   }, [uploadedFiles])
+
+   useEffect(() => {
+    setUploadedFiles([])
+  }, [imgID])
+
+  
 
   return (
     <div className='w-full'>

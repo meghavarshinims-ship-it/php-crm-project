@@ -28,7 +28,7 @@ import { FormControl, FormItem, FormLabel, FormMessage } from "@/components/ui/f
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import { Controller, FormProvider, useForm } from "react-hook-form";
-import { getOpportunityById, updateOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getFollowUps, getInterested, getIndustries } from "@/api/Opportunity";
+import { getOpportunityById, updateOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getFollowUps, getInterested, getIndustries, getSources } from "@/api/Opportunity";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
@@ -99,6 +99,7 @@ import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup";
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "@/features/contacts/ClientDetail/common/ReplyEditor";
+import { SourceSelect } from "../components/OpportunitiesTable/SourceSelect";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1189,7 +1190,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                     <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
-                                        onClick={() => navigate({ to: `/${identifier}/software-integration` })}
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect WhatsApp
                                     </Button>
@@ -1327,23 +1328,39 @@ function EmailCard({ email, onDelete, refreshData }: { email: any; onDelete?: (i
         setOpenReply(!openReply)
     }
 
-    const downloadFile = (fileUrl: string, fileName: string) => {
-        // fetch(fileUrl)
-        //     .then(res => res.blob())
-        //     .then(blob => {
-        // const url = window.URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = fileUrl
-        link.target = "_blank"
-        link.download = fileName
-        link.rel = "noopener"
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        // window.URL.revokeObjectURL(fileUrl) // cleanup
-        //         })
-        //         .catch(err => console.error("Download failed:", err))
-    }
+    const normalizeFileUrl = (url: string) => {
+        if (import.meta.env.DEV) {
+            // Strip local backend prefix and keep only the /storage part
+            return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/");
+        }
+        // In production, use the server-provided URL directly
+        return url;
+    };
+
+    const downloadFile = async (fileUrl: string, fileName?: string) => {
+        try {
+            const finalUrl = normalizeFileUrl(fileUrl);
+
+            const response = await fetch(finalUrl, { method: "GET" });
+            if (!response.ok) {
+                throw new Error(`Failed to fetch file: ${response.statusText}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName || finalUrl.split("/").pop() || "download";
+            document.body.appendChild(link);
+            link.click();
+
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Download failed:", error);
+        }
+    };
 
     return (
         <div
@@ -1636,6 +1653,7 @@ type FormValues = {
     intendedClosingDay: string | null;
     notesModifiedDate: string | null;
     attachment?: File | null;
+    source_id: number | null
 };
 
 type OpportunityDetailProps = {
@@ -1669,6 +1687,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
             intendedClosingDay: null,
             notesModifiedDate: null,
             attachment: null,
+            source_id: null
         };
     }
 
@@ -1718,6 +1737,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         intendedClosingDay: apiData?.intended_closing_day ?? null,
         notesModifiedDate: apiData?.notes_modified_date ?? null,
         attachment: null,
+        source_id: apiData.source_id
     };
 }
 
@@ -1931,12 +1951,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [followUps, setFollowUps] = useState<any[]>([]);
     const [industries, setIndustries] = useState<any[]>([]);
     const [interestedList, setInterestedList] = useState<any[]>([]);
+    const [sources, setSources] = useState<any[]>([]);
     const [selectDataLoading, setSelectDataLoading] = useState(true);
 
     const fetchSelectData = async () => {
         try {
             setSelectDataLoading(true);
-            const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes] = await Promise.all([
+            const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes, sourcesRes] = await Promise.all([
                 getPipelines(),
                 getStatuses(),
                 getEmployees(),
@@ -1946,6 +1967,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 getFollowUps(),
                 getIndustries(),
                 getInterested(),
+                getSources(),
             ]);
             setPipelines(pipelinesRes);
             setStatuses(statusesRes);
@@ -1956,6 +1978,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             setFollowUps(followUpsRes);
             setIndustries(industriesRes);
             setInterestedList(interestedRes);
+            setSources(sourcesRes);
         } catch (err) {
             console.error("Failed fetching select data: ", err);
         } finally {
@@ -2068,6 +2091,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             notes_modified_date: values.notesModifiedDate,
             _method: "PUT",
             contact_id: data?.contact?.id,
+            source_id: values.source_id,
             additional_contact_ids: values.additionalContacts,
         };
 
@@ -2093,10 +2117,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const onSubmit = async (values: FormValues) => {
         try {
             setLoading(true);
+            if (sources.find((item=>item.name === values.opportunitySource))) {
+                values.source_id = sources.find((item=>item.name === values.opportunitySource))?.id
+            }
             const payload = mapFormToPayload(values);
             await updateOpportunity(data.id, payload);
             // alert("Opportunity updated successfully ✅");
-            console.log("Opportunity updated successfully ");
             toast.success("Opportunity updated successfully", { duration: 3000 });
 
         } catch (error) {
@@ -2546,8 +2572,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                             name="opportunitySource"
                             render={({ field }) => (
                                 <div>
-                                    <Label className="text-sm mb-2">Opportunity Source</Label>
-                                    <Input {...field} />
+                                    {/* <Label className="text-sm mb-2">Opportunity Source</Label>
+                                    <Input {...field} /> */}
+                                    <SourceSelect {...field} sources={sources} setValue={setValue} />
                                 </div>
                             )}
                         />

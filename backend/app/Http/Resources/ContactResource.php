@@ -88,7 +88,13 @@ class ContactResource extends JsonResource
             "is_email_verified" => $this->is_email_verified,
             "is_business_email_verified" => $this->is_business_email_verified,
             "source" => $this->source,
-
+            "source_detail" => $this->source_details
+                ? [
+                    "id" => $this->source_details?->id,
+                    "name" => $this->source_details?->name,
+                    "status" => $this->source_details?->status,
+                ]
+                : null,
             "agent" => new EmployeeResource(
                 $this->agent
             ),
@@ -116,9 +122,10 @@ class ContactResource extends JsonResource
             "state" => new StateResource(
                 $this->state
             ),
-            "timezone" => new TimezoneResource(
+            
+            "timezone" => isset($this->timezone) ? new TimezoneResource(
                 $this->timezone
-            ),
+            ) : null,
             "priceRange" => new PriceRangeResource(
                 $this->priceRange
             ),

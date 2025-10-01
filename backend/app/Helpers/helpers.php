@@ -484,3 +484,9 @@ function getUserOrCompanyTimezoneDetails()
 
     return Timezone::where('name', 'UTC')->first();
 }
+
+function getUserCompanyDetails()
+{
+    $company = Company::first();
+    return $company;
+}

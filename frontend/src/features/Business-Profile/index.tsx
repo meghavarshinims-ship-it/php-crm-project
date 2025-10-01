@@ -10,10 +10,10 @@ export default function BusinessProfilePage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-sm font-funnel lg:text-xl tracking-tight mt-1">
-                            Business Profile Settings
+                            Company Profile Settings
                         </h2>
                         <p className="hidden md:block font-funnel lg:text-md text-muted-foreground text-xs pt-2">
-                            Manage your business profile information & settings
+                            Manage your Company profile information & settings
                         </p>
                     </div>
                 </div>

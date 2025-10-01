@@ -1,6 +1,6 @@
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { useForm, FormProvider } from 'react-hook-form';
-import { useEffect,useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Select,
   SelectContent,
@@ -18,17 +18,19 @@ import {
 } from '@/components/ui/form'
 
 import { getPipelines } from "@/api/Opportunity";
+import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
 
 
 
 interface CalendarFormValues {
-  type: 'All' | 'Event' | 'test' | ''; 
+  type: 'All' | 'Event' | 'test' | '';
 }
 
 interface LeadSourceReportViewProps {
   columns: any
   data: any[]
-  onFilterChange?: (value: string) => void; 
+  onFilterChange?: (value: string) => void;
+  setLeadData?: any
 }
 
 type PipelineOption = {
@@ -36,14 +38,14 @@ type PipelineOption = {
   name: string;
 };
 
-export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSourceReportViewProps) {
+export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
 
 
-    const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
+  const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
 
   const form = useForm<CalendarFormValues>({
     defaultValues: {
-      type: '', 
+      type: '',
     },
   });
 
@@ -55,34 +57,37 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
   }, [form.watch('type')]);
 
 
-  useEffect( () => {
+  useEffect(() => {
 
-    
-        async function fetchPipelines() {
-              try {
-                    
-                 const pipes = await getPipelines({});
-                 const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
-                  id: p.id,
-                  name: p.name,
-                }));
-                 setPipelineData(mappedPipelines);
-  
-                } catch (err) {
-                    console.error(err);
-                } 
-          }
 
-           fetchPipelines()
-    
+    async function fetchPipelines() {
+      try {
 
-  },[])
+        const pipes = await getPipelines({});
+        const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+        }));
+        setPipelineData(mappedPipelines);
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    fetchPipelines()
+
+
+  }, [])
 
   return (
     <>
       <div className='mb-5 flex items-start justify-between'>
         <div className='flex flex-col'>
-          <p className='text-[#111322]'>Lead Source Report</p>
+          <div className='flex items-center gap-4'>
+            <p className='text-[#111322]'>Lead Source Report</p>
+            <AddSourceDialog setLeadData={setLeadData} />
+          </div>
           <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
         </div>
 
@@ -110,7 +115,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange }: LeadSour
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="all">All</SelectItem>
-                     
+
                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                           <SelectItem key={pipeline.id} value={String(pipeline.id)}>
                             {pipeline.name}

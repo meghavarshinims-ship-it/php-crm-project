@@ -14,7 +14,7 @@ export default function Pagination({
   onPageChange,
 }: PaginationProps) {
   const numPages = Math.ceil(total / pageSize);
-  if (numPages <= 1) return null;
+  //if (numPages <= 1) return null;
 
   const getPageNumbers = () => {
     const maxVisible = 5; // ✅ show max 5 pages at a time
