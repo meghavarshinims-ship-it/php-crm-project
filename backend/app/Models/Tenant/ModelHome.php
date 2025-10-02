@@ -44,11 +44,9 @@ class ModelHome extends Model implements HasMedia, AuditableContract
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('banner');
-        $this->addMediaCollection('elevation');
-        $this->addMediaCollection('floor_plan');
-        $this->addMediaCollection('photos');
-        $this->addMediaCollection('interior');
+      
+        $this->addMediaCollection('home_design_files');
+ 
     }
 
     public function getImage($media)
@@ -136,5 +134,10 @@ class ModelHome extends Model implements HasMedia, AuditableContract
     public function community()
     {
         return $this->belongsTo(Community::class, 'community_id');
+    }
+
+    public function files()
+    {
+        return $this->media()->where('collection_name', 'model_homes_files');
     }
 }

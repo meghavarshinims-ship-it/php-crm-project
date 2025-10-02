@@ -53,6 +53,8 @@ export function AddFileForm({
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
 
+  console.log(editData)
+
   useEffect(() => {
     if (mode === 'edit' && editData) {
       // @ts-ignore
@@ -60,7 +62,7 @@ export function AddFileForm({
         ...formData,
         ...editData,
         sort_order: editData.sort_order ? String(editData.sort_order) : '',
-        is_online: Boolean(editData.is_online),
+        is_online: editData.is_online ==='1'?  true :false,
       })
     }
   }, [mode, editData])
@@ -135,7 +137,7 @@ export function AddFileForm({
       payload.append('category', formData.category)
       payload.append('is_online', formData.is_online ? '1' : '0')
       for (const file of formData.files) {
-        payload.append('file', file)
+        payload.append('files[]', file)
       }
 
       if (mode === 'edit') {

@@ -77,6 +77,8 @@ use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
+use App\Http\Controllers\Api\ModelHomeFileController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -284,6 +286,17 @@ Route::prefix('v1')->group(function () {
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
+
+         Route::prefix('model-home-file-management/{modelhome}')->group(function () {
+            Route::get('files', [ModelHomeFileController::class, 'index']);
+            Route::post('files', [ModelHomeFileController::class, 'store']);
+            Route::get('files/{fileId}', [ModelHomeFileController::class, 'show']);
+            Route::put('files/{fileId}', [ModelHomeFileController::class, 'update']);
+            Route::delete('files/{fileId}', [ModelHomeFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [ModelHomeFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [ModelHomeFileController::class, 'updateSortOrder']);
+        });
+ 
 
         Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
 
