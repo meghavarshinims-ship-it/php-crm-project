@@ -402,26 +402,21 @@ export default function ModelHomesForm() {
     // try {
     const payload = {
       ...values,
-
-
     city_id:  values.city_id !== "" ? Number(values.city_id) : null,
-  state_id:  values.state_id !== "" ? Number(values.state_id) : null,
-  country_id:  values.country_id !== "" ? Number(values.country_id) : null,
-  design_id:  values.design_id !== "" ? Number(values.design_id) : null,
-
-latitude: values?.latitude ? Number(values.latitude) : null,
-longitude: values?.longitude ? Number(values.longitude) : null,
-
-
+    state_id:  values.state_id !== "" ? Number(values.state_id) : null,
+    country_id:  values.country_id !== "" ? Number(values.country_id) : null,
+    design_id:  values.design_id !== "" ? Number(values.design_id) : null,
+    latitude: values?.latitude ? Number(values.latitude) : null,
+    longitude: values?.longitude ? Number(values.longitude) : null,
     sales_rep_id:  values.sales_rep_id !== "" ? values.sales_rep_id : null,
-
-  
     };
 
     try {
       if(id){
         await updateModelHome(id,payload);
+          toast.success('Model homes updated successfully', { duration: 3000 })
       } else {
+         toast.success('Model homes added successfully', { duration: 3000 })
         await createModelHome(payload);
       }
       
@@ -595,7 +590,7 @@ fetchDataByID()
              
 
                   <FormItem>
-                          <FormLabel>Region</FormLabel>
+                          <FormLabel>Home Design</FormLabel>
                           <FormControl>
                             <Controller
                               name="design_id"
