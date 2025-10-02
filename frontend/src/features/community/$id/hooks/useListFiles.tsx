@@ -7,7 +7,6 @@ export default function useListFiles(page:number) {
     from: '/$identifier/_authenticated/community/$id/',
   })
 
-  console.log(page+"11111")
   return useQuery({
     queryKey: ['list-community-files',id,page],
     queryFn: () => listFiles({ community_id: id || '',page }),

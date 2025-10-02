@@ -16,7 +16,6 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
 const [page, setPage] = useState(1);
 const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
 
-console.log(page);
 
 
   return (
