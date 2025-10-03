@@ -30,17 +30,27 @@ export const markAsReadEmail = async (email_log_id?: number) => {
   return data.data;
 };
 
-export const markAsUnReadEmail = async () => {
-  const { data } = await axios.post(`api/v1/mark-unread/email_log_id`);
+export const markAsUnReadEmail = async (email_log_id?: number) => {
+  if (!email_log_id) return; // optional safety
+  const { data } = await axios.patch(`mark-unread/${email_log_id}`);
   return data.data;
 };
 
-export const ThreadEmail = async () => {
-  const { data } = await axios.post(`api/v1/thread/email_log_id`);
-  return data.data;
-};
+// export const markAsUnReadEmail = async () => {
+//   const { data } = await axios.post(`mark-unread/email_log_id`);
+//   return data.data;
+// };
 
-export const sendEmail = async () => {
-  const { data } = await axios.post(`/email/inbox`);
+// export const ThreadEmail = async () => {
+//   const { data } = await axios.post(`api/v1/thread/email_log_id`);
+//   return data.data;
+// };
+
+export const composeEmail = async (formData: FormData) => {
+  const { data } = await axios.post("email-logs", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return data.data;
 };

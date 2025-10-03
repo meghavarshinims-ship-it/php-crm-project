@@ -128,7 +128,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
 
               {/* Sender */}
               <span className="font-semibold">{email.to_email || email.senderEmail}</span>
-              {email.is_favorite && <span className="text-yellow-500 ml-1">★</span>}
+                 <span className={`ml-1 cursor-pointer text-yellow-500`}>{email.is_favorite ? "★" : "☆"}</span>
 
               {/* Date */}
               <div className="text-xs text-gray-400 ml-auto">
