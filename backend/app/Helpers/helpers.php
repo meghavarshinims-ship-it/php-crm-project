@@ -470,7 +470,21 @@ function getUserOrCompanyTimezone()
 
     return 'UTC';
 }
+function convertToUserTimezone($datetime, $calendarTimezone = null, $userTimezone = null)
+{
+    if (!$datetime) return null;
 
+    // Detect user timezone if not provided
+    $userTimezone = $userTimezone ?? getUserOrCompanyTimezone() ?? 'UTC';
+
+    // Parse datetime as Carbon object in calendar timezone
+    $dt = $datetime instanceof \Carbon\Carbon 
+        ? $datetime->copy()
+        : \Carbon\Carbon::parse($datetime, $calendarTimezone ?? 'UTC');
+
+    // Convert to user timezone
+    return $dt->setTimezone($userTimezone);
+}
 function getUserOrCompanyTimezoneDetails()
 {
     $user = request()->user();
