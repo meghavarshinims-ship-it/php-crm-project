@@ -29,25 +29,26 @@ import { Textarea } from '@/components/ui/textarea'
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
 import { toast } from 'sonner'
 import { Separator } from '@/components/ui/separator'
+import { AlertCircle } from 'lucide-react'
 
 interface FormProps {
   id: string;
 }
 
 const schema = z.object({
-  communityName: z.string().min(1, 'communityPage Name is required'),
+  communityName: z.string().trim().min(1, 'Community Name is required'),
   communityCode: z.string().optional(),
   builderName: z.string().optional(),
   propertyType: z.string().optional(),
-  status: z.string().optional(),
+  status:  z.string().trim().min(1, 'Status is required'),
   address: z.string().optional(),
   phoneNumber: z.string().optional(),
-  region: z.string().optional(),
+  region: z.string().trim().min(1, 'Region is required'),
   nearbyLandmarks: z.string().optional(),
   coordinates: z.string().optional(),
   latitude: z.string().optional(),
   longitude: z.string().optional(),
-  startPrice: z.string().optional(),
+  startPrice: z.string().trim().min(1, 'Start Price is required'),
   hoaFees: z.string().optional(),
   hoaCoverage: z.string().optional(),
   amenities: z.string().optional(),
@@ -76,6 +77,15 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
+type Option = {
+  id: string | number | null;
+  name: string;
+};
+
+type OptionStatus = {
+  id: string | number | null;
+  status: string;
+};
 
 
 const Form: React.FC<FormProps> = ({ id }) => {
@@ -85,10 +95,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
       if (id !== 'add') {
         communityId = id
       }
-   
 
-      const [geoCoordinates, setGeoCoordinates] = useState('')
-    
       const form = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
@@ -130,7 +137,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
         },
       })
-    
       const {
         register,
         handleSubmit,
@@ -138,22 +144,25 @@ const Form: React.FC<FormProps> = ({ id }) => {
         watch,
         formState: { errors },
       } = form
-    
-      const navigate = useNavigate()
-      const { identifier } = useParams({ strict: false })
+  
 
-  const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
-  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
-  const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
+    const [geoCoordinates, setGeoCoordinates] = useState('')
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+    const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
+    const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+    const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
+    const [countrySearch, setCountrySearch] = useState("");
+    const [stateSearch, setStateSearch] = useState("");
+    const [citySearch, setCitySearch] = useState("");
+    const [propertyTypeOptions, setPropertyTypeOptions] = useState<Option[]>([]);
+    const [communityStatus, setCommunityStatus] =useState<OptionStatus[]>([]);
+    const [communityModalHome, setCommunityModalHome] = useState<OptionStatus[]>([]);
+    const [communityHomeDesign, setCommunityHomeDesign] =  useState<Option[]>([]);
+    const [communityRegion, setCommunityRegion] = useState([])
 
-  const [countrySearch, setCountrySearch] = useState("");
-  const [stateSearch, setStateSearch] = useState("");
-  const [citySearch, setCitySearch] = useState("");
-
-
-
-  const selectedCountryId = form.watch("country");
-  const selectedStateId = form.watch("state");
+    const selectedCountryId = form.watch("country");
+    const selectedStateId = form.watch("state");
 
     useEffect(() => {
     const fetchCountries = async () => {
@@ -167,7 +176,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
     fetchCountries();
   }, []);
 
-  // ------------------ Fetch States when country changes ------------------
   useEffect(() => {
     if (!selectedCountryId) {
       setStates([]);
@@ -196,7 +204,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
     fetchStates();
   }, [selectedCountryId, setValue, form]);
 
-  // ------------------ Fetch Cities when state changes ------------------
   useEffect(() => {
     if (!selectedStateId) {
       setCities([]);
@@ -247,7 +254,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue('startPrice', res.starting_price || '')
           setValue('propertyType', res.product_type_category_id?.toString() || '')
           setValue('floorPlanOptions', res.plan_style || '')
-    
           setValue('description', res.description || '')
           setValue('phoneNumber', res.phone || '')
           setValue('address', res.address || '')
@@ -261,10 +267,10 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue('supermarket', res.nearest_supermarket || '')
           setValue('hospital', res.hospitals || '')
           setValue('zip_code', res.zip_code || '')
-
-            setValue("country", res.country_id?.toString() || "");
-        setValue("state", ""); // temporarily clear state
-        setValue("city", "");  // temporarily clear city
+          setValue("country", res.country_id?.toString() || "");
+          setValue("state", "");
+          setValue("city", ""); 
+           setValue('communityWebsite', res.page_url || '')
 
        if (res.country_id) {
         const statesRes = await getStatesByCountry(res.country_id);
@@ -303,11 +309,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
       const onSubmit = (data: any) => {
     
-        
-    
         const formData = new FormData()
-    
-        // Required
         formData.append('name', data.communityName)
         formData.append('status_id', data.status)
     
@@ -369,6 +371,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
             data.communityTermsDescription
           )
     
+           if (data.communityWebsite)
+          formData.append('page_url', data.communityWebsite)
+
         // File if you have a file for property_conditions_file
         if (data.propertyConditionsFile) {
           formData.append('property_conditions_file', data.propertyConditionsFile)
@@ -424,15 +429,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
         }
         setValue('coordinates', value)
       }
-      const [propertyTypeOptions, setPropertyTypeOptions] = useState([])
-      const [communityStatus, setCommunityStatus] = useState([])
-      const [communityModalHome, setCommunityModalHome] = useState([])
-      const [communityHomeDesign, setCommunityHomeDesign] = useState([])
-      const [communityRegion, setCommunityRegion] = useState([])
+
     
       useEffect(() => {
         getAllPropertyTypeCategory().then((res: any) => {
-          setPropertyTypeOptions(res)
+           setPropertyTypeOptions([
+              { id: null, name: "Select Property Type" },
+              ...res
+            ]);
         })
     
         getAllCommunityStatus().then((res: any) => {
@@ -440,10 +444,17 @@ const Form: React.FC<FormProps> = ({ id }) => {
         })
     
         getAllCommunityModalHome().then((res: any) => {
-          setCommunityModalHome(res)
+         setCommunityHomeDesign([
+              { id: null, name: "Select Floor Plan Options" },
+              ...res
+            ])
+
         })
         getAllCommunityHomeDesigns().then((res: any) => {
-          setCommunityHomeDesign(res)
+          setCommunityModalHome([
+              { id: null, name: "Select Model Homes Linked" },
+              ...res
+            ])
         })
         getAllCommunityRegions().then((res: any) => {
           setCommunityRegion(res)
@@ -472,10 +483,11 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   className='font-funnel w-full  '
                 />
                 {errors.communityName && (
-                  <p className='text-sm text-red-500'>
-                    {errors.communityName.message}
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.communityName.message}
                   </p>
                 )}
+
               </div>
               <div className='space-y-2'>
                 <Label>Community Code</Label>
@@ -503,8 +515,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
                     <SelectValue placeholder='Select Property Type' />
                   </SelectTrigger>
                   <SelectContent>
-                    {propertyTypeOptions.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
+           
+                    {propertyTypeOptions.map((item: any,index:number) => (
+                      <SelectItem key={index} value={String(item.id)}>
                         {item.name}
                       </SelectItem>
                     ))}
@@ -521,13 +534,18 @@ const Form: React.FC<FormProps> = ({ id }) => {
                     <SelectValue placeholder='Select Status' />
                   </SelectTrigger>
                   <SelectContent>
-                    {communityStatus.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
+                    {communityStatus.map((item: any,index:number) => (
+                      <SelectItem key={index} value={ String(item.id) || ''}>
                         {item.status}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                 {errors.status && (
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.status.message}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -684,10 +702,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
 
 
-
-
-               
-
                 <div className='space-y-2'>
                 <Label>Region</Label>
                 <Select
@@ -705,6 +719,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
                     ))}
                   </SelectContent>
                 </Select>
+               
+                {errors.region && (
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.region.message}
+                  </p>
+                )}
               </div>
 
              
@@ -769,6 +789,13 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   {...register('startPrice')}
                   className='font-funnel w-full  '
                 />
+                 
+                 {errors.startPrice && (
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.startPrice.message}
+                  </p>
+                )}
+
               </div>
               <div className='space-y-2'>
                 <Label>HOA Fees</Label>
@@ -804,7 +831,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   onValueChange={(val) => setValue('homesLinked', val)}
                 >
                   <SelectTrigger className='font-funnel w-full  '>
-                    <SelectValue placeholder='Select homesLinked' />
+                    <SelectValue placeholder='Select Model Homes Linked' />
                   </SelectTrigger>
                   <SelectContent>
                     {communityModalHome.map((item: any) => (
@@ -843,10 +870,10 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 />
               </div>
               <div className='space-y-2'>
-                <Label>Available Specs</Label>
+                <Label>Available Lots</Label>
                 <Input
                   type='number'
-                  placeholder='Enter Available Specs'
+                  placeholder='Enter Available Lots'
                   {...register('availableSpecs')}
                   className='font-funnel w-full  '
                 />
@@ -935,17 +962,17 @@ const Form: React.FC<FormProps> = ({ id }) => {
               className='font-funnel w-full  '
             />
           </div>
-         <Separator className="my-5" />
+       
           {/* Actions */}
-          <div className='flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row'>
+          <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
             <Button type='reset' variant='outline' className='w-full sm:w-auto'>
-              Discard
+              Cancel
             </Button>
             <Button
               type='submit'
               className='w-full bg-blue-600 hover:bg-blue-700 sm:w-auto'
             >
-              Apply Changes
+              Submit
             </Button>
           </div>
         </form>
