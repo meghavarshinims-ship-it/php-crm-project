@@ -1,6 +1,7 @@
 import { useParams, useRouter } from '@tanstack/react-router'
-import { MoreVertical } from 'lucide-react'
+import { MoreVertical, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import EditIcon from '@/assets/Employee/EditIcon.svg'
 import {
   Popover,
   PopoverTrigger,
@@ -59,10 +60,10 @@ export default function CommunityListTable({ communities }: TableProps) {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className='w-32 p-0'>
-                    <div className='py-1'>
+                    <div className=''>
                       <Button
                         variant='ghost'
-                        className='w-full justify-start px-4 py-2 text-sm'
+                        className='w-full justify-start px-2 py-2 text-sm text-[#64748B]'
                         onClick={() => {
                           router.navigate({
                             to: '/$identifier/community/$id',
@@ -72,14 +73,14 @@ export default function CommunityListTable({ communities }: TableProps) {
                             },
                           })
                         }}
-                      >
+                      > <img src={EditIcon} alt='editIcon' />
                         Edit
                       </Button>
                       <Button
                         variant='ghost'
-                        className='w-full justify-start px-4 py-2 text-sm text-red-600'
+                        className='w-full justify-start px-4 py-2 text-sm text-[#64748B]'
                         onClick={() => {}}
-                      >
+                      > <Trash2 className='h-5 w-5 stroke-[#000] fill-transparent' />
                         Delete
                       </Button>
                     </div>
@@ -102,9 +103,9 @@ function StatusBadge({ status }: StatusBadgeProps) {
   return (
     <span
       className={
-        status === 'Released'
-          ? 'rounded bg-red-100 px-3 py-1 text-xs font-medium text-red-500'
-          : 'rounded bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700'
+        status === '0'
+          ? 'rounded bg-red-100 px-3 py-1 text-xs font-medium text-red-700'
+          : 'rounded bg-green-100 px-3 py-1 text-xs font-medium text-green-700'
       }
     >
       {status}

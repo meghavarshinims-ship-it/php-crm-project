@@ -3,7 +3,7 @@ import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { AlignJustify, X } from 'lucide-react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch,useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 // import { Header } from '@/components/layout/header';
 // import { ProfileDropdown } from '@/components/profile-dropdown';
@@ -16,7 +16,10 @@ import { PageHeader } from '@/components/ui/page-header';
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
 function ClientDetail() {
-  const { id, identifier }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+  const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+   const { identifier } = useParams({ strict: false })
+ 
+  
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
   const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)

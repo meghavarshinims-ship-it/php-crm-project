@@ -453,6 +453,9 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("opportunity-stages", OpportunityStageController::class)
             ->except(["store", "update"]);
 
+        //Update Opportunity Stage Reorder
+            Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
+
         // opportunity Statuses
         //----------------------------------
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
