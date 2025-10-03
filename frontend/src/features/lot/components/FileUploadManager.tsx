@@ -173,9 +173,10 @@ const handleBulkDelete = async () => {
 
   return (
     <div className='space-y-4'>
-      <h3 className='mt-0 mb-3 text-[16px] font-bold'>File Uploads</h3>
-      
-      <div className='mt-2 space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
+      <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">File Uploads</h2>
+        </div>
+      <div className='mt-6 space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
         <Label htmlFor='category'>Design Document</Label>
         <Select onValueChange={(value) => setCategory(value as FileCategory)} value={category}>
           <SelectTrigger id='category' className='w-full'>

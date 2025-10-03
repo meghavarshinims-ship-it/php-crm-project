@@ -1519,7 +1519,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             // onToggle={() => setCollapsed(!collapsed)}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <FormInput control={form.control} name="username" label="User Name" placeholder="Enter User Name" />
+                            <FormInput control={form.control} name="username" label="First Name and Last Name" placeholder="Enter User Name" />
                             {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
                             <FormMultiSelect
                                 control={form.control}
@@ -1539,13 +1539,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
-                            <PhoneInputField
-                                control={form.control}
-                                name="home_phone_no"
-                                label="Secondary No"
-                                placeholder="Enter Mobile No"
-                                onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                            />
+                            {permission && permission === "homeBuilder"  && (
+
+                                <PhoneInputField
+                                    control={form.control}
+                                    name="home_phone_no"
+                                    label="Secondary No"
+                                    placeholder="Enter Mobile No"
+                                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                                />
+                            )}
 
                             <div className='relative'>
                                 <FormInput control={form.control} name="email" label="Primary Email" placeholder="Enter Primary Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
@@ -1623,7 +1626,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
                             />}
+                            
+                            {permission && permission === "homeBuilder"  && (
+                            
                             <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
+                            
+                             )}
+                            
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />

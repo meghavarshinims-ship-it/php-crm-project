@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
-import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
+//import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 // import DownArrow from "@/assets/Contact/DownArrow.svg" 
 import blueReplayIcon from "@/assets/Contact/blueReplayIcon.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
@@ -51,7 +51,7 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                     <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-3 my-5 w-full">
                             <span className="text-lg">{email.subject}</span>
-                            <img src={ShiftRightIcon} alt="reply" className="w-4 h-4" />
+                            {/* <img src={ShiftRightIcon} alt="reply" className="w-4 h-4" /> */}
                         </div>
                         <div className="flex items-center justify-end">
                             {!emailCardRef && (

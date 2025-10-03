@@ -466,7 +466,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
     
 
   return (
-   <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
+   <div className="bg-white px-0 py-4">
      <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
           {/* Basic Information */}
           <div className='space-y-6'>
@@ -511,7 +511,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('propertyType')}
                   onValueChange={(val) => setValue('propertyType', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full  '>
+                  <SelectTrigger className='font-funnel w-full mb-0'>
                     <SelectValue placeholder='Select Property Type' />
                   </SelectTrigger>
                   <SelectContent>
@@ -530,7 +530,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('status')}
                   onValueChange={(val) => setValue('status', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full  '>
+                  <SelectTrigger className='font-funnel w-full mb-0'>
                     <SelectValue placeholder='Select Status' />
                   </SelectTrigger>
                   <SelectContent>
@@ -549,12 +549,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-          <Separator className="my-5" />
           {/* Location Details */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-5'>
               Location Details
             </h3>
+            <Separator/>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Address</Label>
@@ -579,7 +579,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 field.onChange(val);
               }}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select Country" />
               </SelectTrigger>
               <SelectContent>
@@ -620,7 +620,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
             //  disabled={!selectedCountryId}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select State" />
               </SelectTrigger>
               <SelectContent>
@@ -661,7 +661,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
            //   disabled={!selectedStateId}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select City" />
               </SelectTrigger>
               <SelectContent>
@@ -708,7 +708,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('region')}
                   onValueChange={(val) => setValue('region', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full  '>
+                  <SelectTrigger className='font-funnel w-full mb-0 '>
                     <SelectValue placeholder='Select Region' />
                   </SelectTrigger>
                   <SelectContent>
@@ -774,12 +774,13 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </Card>
             </div>
           </div>
-           <Separator className="my-7" />
+
           {/* Pricing & Availability */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-7'>
               Pricing & Availability
             </h3>
+              <Separator/>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Start Price</Label>
@@ -812,7 +813,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('floorPlanOptions')}
                   onValueChange={(val) => setValue('floorPlanOptions', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full  '>
+                  <SelectTrigger className='font-funnel w-full mb-0 '>
                     <SelectValue placeholder='Select Floor Plan Options' />
                   </SelectTrigger>
                   <SelectContent>
@@ -830,7 +831,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   value={watch('homesLinked')}
                   onValueChange={(val) => setValue('homesLinked', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full  '>
+                  <SelectTrigger className='font-funnel w-full mb-0 '>
                     <SelectValue placeholder='Select Model Homes Linked' />
                   </SelectTrigger>
                   <SelectContent>
@@ -880,13 +881,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-
-         <Separator className="my-6" />
           {/* Community Features */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-7'>
               Community Features
             </h3>
+            <Separator/>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Amenities</Label>
@@ -935,13 +935,13 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-         <Separator className="my-5" />
           {/* Sales & Marketing */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
-            <div className='space-y-6'>
-              <h3 className='text-md font-semibold text-[#111322]'>
+          <h3 className='text-md font-semibold text-[#111322] mb-3 mt-5'>
                 Sales & Marketing
               </h3>
+              <Separator/>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 mt-5'>
+            <div className='space-y-6'>
               <div className='space-y-2'>
                 <Label>Community Website</Label>
                 <Input
