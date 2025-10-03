@@ -320,7 +320,7 @@ function RecentActivities({ contactId }: any) {
 
                                         {/* Content */}
                                         <div className="flex flex-col gap-2 pl-6 relative z-20">
-                                            <p className="text-xs text-muted-foreground">{date}</p>
+                                            <p className="text-xs text-muted-foreground">{date} {event.time}</p>
                                             <p className="text-sm font-medium">{event.message}</p>
                                         </div>
                                     </div>
