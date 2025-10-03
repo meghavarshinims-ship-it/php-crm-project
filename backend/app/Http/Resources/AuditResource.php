@@ -19,7 +19,10 @@ class AuditResource extends JsonResource
             "id" => $this->id,
             "title" => getAuditTitle($this),
             "by" => optional($this->user)->first_name ?? 'System',
-            "date_time" => $this->created_at->format('M j, Y')
+            "date_time" => $this->created_at->format('M j, Y'),
+            "time" => $this->created_at
+                        ? $this->created_at->format('g:i A') // e.g. 6:30 PM
+                        : null,
         ];
     }
 }
