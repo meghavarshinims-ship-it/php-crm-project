@@ -1,19 +1,21 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import EmailCard from "./EmailNotificationCard"
+import ReadEmailViewer from "./readEmails"
+import UnreadEmailViewer from "./UnreadEmails"
 
 type Email = {
-  id: number
-  sender: string
-  senderEmail: string
-  recipientName: string
-  subject: string
-  body: string
-  time: string
-  attachments?: { name: string; size: string }[]
-  senderAvatar: string
-  starred?: boolean
-  status: "read" | "unread"
-}
+  id: number;
+  sender: string;
+  senderEmail: string;
+  recipientName: string;
+  subject: string;
+  body: string;
+  time: string;
+  attachments?: { name: string; size: string }[];
+  senderAvatar: string;
+  starred?: boolean;
+  is_read: boolean; // boolean from API
+};
 
 interface Props {
   emails: Email[]
@@ -52,29 +54,11 @@ export default function EmailStatustab({ emails, selectedEmail, setSelectedEmail
       </TabsContent>
 
       <TabsContent value="read">
-        {emails
-          .filter((email) => email.status === "read")
-          .map((email) => (
-            <EmailCard
-              key={email.id}
-              email={email}
-              selectedEmail={selectedEmail}
-              setSelectedEmail={setSelectedEmail}
-            />
-          ))}
+        <ReadEmailViewer setSelectedEmail={setSelectedEmail}/>
       </TabsContent>
 
       <TabsContent value="unread">
-        {emails
-          .filter((email) => email.status === "unread")
-          .map((email) => (
-            <EmailCard
-              key={email.id}
-              email={email}
-              selectedEmail={selectedEmail}
-              setSelectedEmail={setSelectedEmail}
-            />
-          ))}
+       <UnreadEmailViewer setSelectedEmail={setSelectedEmail}/>
       </TabsContent>
     </Tabs>
   )
