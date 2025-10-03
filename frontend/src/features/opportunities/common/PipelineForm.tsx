@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Trash2 } from "lucide-react";
+import { AlertCircle, Trash2, GripVertical } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { CreatePiplines, getByIdPipelines, updatePipeline } from "@/api/Opportunity";
+import { CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
 
 export interface Stage {
     id: number;
@@ -36,14 +36,15 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
 
     const [pipelineName, setPipelineName] = useState("");
+    const [pipeline_id, setPipeline_id] = useState("");
     const [stages, setStages] = useState<Stage[]>([
         { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
     ]);
     const [loading, setLoading] = useState(false);
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
+    const [draggedStage, setDraggedStage] = useState<Stage | null>(null);
 
-    // Load data when editing
     useEffect(() => {
         const fetchPipelineData = async () => {
             if (isEdit && editData) {
@@ -51,12 +52,13 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                     setLoading(true);
                     const data = await getByIdPipelines(editData.id);
                     setPipelineName(data.name || "");
+                    setPipeline_id(data.id || '')
                     const formattedStages =
                         data.stages?.map((stage: Stage, index: number) => ({
                             id: stage.id || index + 1,
                             name: stage.name || "",
-                            hidePie: false,
-                            hideFunnel: false,
+                            hidePie: stage.hidePie || false,
+                            hideFunnel: stage.hideFunnel || false,
                             isInitial: index === 0,
                         })) || [
                             { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
@@ -80,8 +82,9 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     };
 
     const handleAddStage = () => {
+        const newId = stages.length > 0 ? Math.max(...stages.map(s => s.id)) + 1 : 1;
         const newStage = {
-            id: stages.length + 1,
+            id: newId,
             name: "",
             hidePie: false,
             hideFunnel: false,
@@ -90,8 +93,74 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         setStages([...stages, newStage]);
     };
 
-    const handleDeleteStage = (id: number) => {
-        setStages(stages.filter((stage) => stage.id !== id));
+    const handleDeleteStage = async (id: number) => {
+        if (stages.length <= 1) {
+            toast.error("At least one stage is required");
+            return;
+        }
+
+        if(id){
+            await deleteStages(id)
+        }
+
+        const updatedStages = stages.filter((stage) => stage.id !== id);
+        // Ensure first stage remains as initial
+        const finalStages = updatedStages.map((stage, index) => ({
+            ...stage,
+            isInitial: index === 0
+        }));
+        setStages(finalStages);
+    };
+
+    // Drag and drop handlers
+    const handleDragStart = (e: React.DragEvent<HTMLDivElement>, stage: Stage) => {
+        setDraggedStage(stage);
+        e.dataTransfer.effectAllowed = "move";
+        setTimeout(() => {
+            e.currentTarget.classList.add("opacity-50");
+        }, 0);
+    };
+
+    const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
+        e.currentTarget.classList.remove("opacity-50", "border-2", "border-blue-500");
+        setDraggedStage(null);
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        e.currentTarget.classList.add("border-2", "border-blue-500");
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+        e.currentTarget.classList.remove("border-2", "border-blue-500");
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>, targetStage: Stage) => {
+        e.preventDefault();
+        e.currentTarget.classList.remove("border-2", "border-blue-500");
+
+        if (!draggedStage || draggedStage.id === targetStage.id) {
+            return;
+        }
+
+        const draggedIndex = stages.findIndex(s => s.id === draggedStage.id);
+        const targetIndex = stages.findIndex(s => s.id === targetStage.id);
+
+        if (draggedIndex === -1 || targetIndex === -1) {
+            return;
+        }
+
+        const newStages = [...stages];
+        const [removed] = newStages.splice(draggedIndex, 1);
+        newStages.splice(targetIndex, 0, removed);
+
+        const updatedStages = newStages.map((stage, index) => ({
+            ...stage,
+            isInitial: index === 0
+        }));
+        setStages(updatedStages);
+        setDraggedStage(null);
     };
 
     const handleSubmit = async () => {
@@ -115,32 +184,46 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
 
         if (hasError) return;
 
-        const payload = isEdit
-            ? {
-                name: pipelineName.trim(),
-                stages: validStages.map((stage) => ({
-                    id: stage.id,
-                    name: stage.name.trim(),
-                })),
-            }
-            : {
-                name: pipelineName.trim(),
-                stages: validStages.map((stage) => stage.name.trim()),
-            };
+        const payload = isEdit ? {
+            name: pipelineName.trim(),
+            stages: validStages.map((stage) => ({
+                id: stage.id,
+                name: stage.name.trim(),
+            })),
+        } : {
+            name: pipelineName.trim(),
+            stages: validStages.map((stage) => stage.name.trim()),
+        };
+
+        const reorderPayload = isEdit ? {
+            pipline_id: pipeline_id,
+            order: stages.map((stage, index) => ({
+                id: stage.id,
+                order: index + 1,
+            })),
+        } : ""
 
         setLoading(true);
 
         try {
             if (isEdit && editData) {
-                await updatePipeline(editData.id, payload);
+
+                const response = await updatePipeline(editData.id, payload)
+
+                if (response)
+                    await updatePipelineStages(reorderPayload);
                 toast.success("Pipeline updated successfully", { duration: 3000 });
             } else {
-                await CreatePiplines(payload);
+                await CreatePiplines(payload)
                 toast.success("Pipeline added successfully", { duration: 3000 });
             }
 
             resetForm();
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
+            refreshData?.();
+            navigate({ to: `/${identifier}/opportunities` });
+            setSelectedPipeline(0);
+
         } catch (error) {
             const err = error as AxiosError<any>;
             console.error(`Failed to ${isEdit ? "update" : "create"} pipeline:`, err);
@@ -165,12 +248,8 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             }
         } finally {
             setLoading(false);
-            refreshData?.();
-            navigate({ to: `/${identifier}/opportunities` });
-            setSelectedPipeline(0);
         }
     };
-
     return (
         <div className="space-y-4 max-h-[90vh]">
             {loading && (
@@ -208,23 +287,42 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         {stages.map((stage, index) => (
                             <div
                                 key={stage.id}
-                                className="flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4 w-full"
+                                className={`flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4 w-full p-3 rounded-lg border border-gray-200 transition-all duration-200 ${draggedStage?.id === stage.id ? 'bg-blue-50' : 'bg-white'
+                                    }`}
+                                draggable
+                                onDragStart={(e) => handleDragStart(e, stage)}
+                                onDragEnd={handleDragEnd}
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={(e) => handleDrop(e, stage)}
                             >
+                                {/* Drag Handle */}
+                                <div
+                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors"
+                                    draggable
+                                    onDragStart={(e) => handleDragStart(e, stage)}
+                                >
+                                    <GripVertical className="w-5 h-5" />
+                                </div>
+
                                 <div className="flex-1 space-y-2 w-full">
-                                    <Label>Stage Name</Label>
+                                    <Label>
+                                        Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)</span>}
+                                    </Label>
                                     <Input
                                         placeholder="Enter Stage Name"
                                         value={stage.name}
                                         required
-                                        onChange={(e) =>
+                                        onChange={(e) => {
                                             setStages(
                                                 stages.map((s) =>
                                                     s.id === stage.id ? { ...s, name: e.target.value } : s
                                                 )
-                                            )
-                                        }
+                                            );
+                                            setStageError(null);
+                                        }}
                                     />
-                                    {index === 0 && stageError && (
+                                    {stageError && index === 0 && (
                                         <p className="flex items-center gap-1 text-sm text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
                                             {stageError}
