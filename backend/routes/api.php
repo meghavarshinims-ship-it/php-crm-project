@@ -116,6 +116,7 @@ Route::prefix('v1')->group(function () {
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
         Route::get('unread', [EmailLogController::class, 'unread']);
+        Route::post('/emails/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
 
         // Compose email via Gmail API
        // Route::post('compose', [EmailLogController::class, 'compose']);
@@ -405,6 +406,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
 
+        // contact list api
+        Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
+
         // Add Contact Documents
         //----------------------------------
         Route::post("contact-documents/{contact}", [ContactDocumentsController::class, "addDocuments"]);
@@ -447,6 +451,7 @@ Route::prefix('v1')->group(function () {
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
+        
 
         // opportunity Stages
         //----------------------------------

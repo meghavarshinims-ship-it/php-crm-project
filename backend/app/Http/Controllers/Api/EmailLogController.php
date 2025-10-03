@@ -464,4 +464,38 @@ class EmailLogController extends Controller
             ]);
         }
     }
+    /**
+     * Toggle favorite status for email
+     */
+    public function toggleFavorite(Request $request, EmailLog $emailLog)
+    {
+        try {
+            $provider = EmailLog::getProvider($request);
+
+            if ($emailLog->provider !== $provider) {
+                return apiResponse(404, "Email not found for provider {$provider}");
+            }
+
+            // Toggle the favorite status
+            $newFavoriteStatus = !$emailLog->is_favorite;
+            
+            $emailLog->update(['is_favorite' => $newFavoriteStatus]);
+
+            $statusText = $newFavoriteStatus ? 'added to favorites' : 'removed from favorites';
+            $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+            
+            return apiResponse(200, "{$providerName} email {$statusText} successfully", [
+                'is_favorite' => $newFavoriteStatus,
+                'email_id' => $emailLog->id
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error toggling favorite status', [
+                'email_id' => $emailLog->id,
+                'error' => $e->getMessage()
+            ]);
+
+            return apiResponse(500, "Failed to update favorite status: " . $e->getMessage());
+        }
+    }
 }

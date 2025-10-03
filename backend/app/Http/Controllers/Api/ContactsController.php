@@ -11,9 +11,18 @@ use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Tenant\Contact;
 use Illuminate\Http\Request;
+use App\Services\ContactService;
 
 class ContactsController extends Controller
 {
+    protected ContactService $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
+    
     /**
      * Display a listing of the resource.
      */
@@ -121,5 +130,22 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Profile picture updated successfully", $contact);
+    }
+    /**
+     * Get contact emails for dropdown (compose email)
+     */
+    public function getContactEmailsForDropdown(Request $request)
+    {
+        
+        $contacts = $this->contactService->getContactEmailsForDropdown($request);
+        
+        return [
+            'contacts' => $contacts,
+            'search_query' => $request->get('search', ''),
+            'current_page' => $request->get('page', 1),
+            'limit' => $request->get('limit', 20)
+        ];
+        return apiResponse(200, "Contact emails retrieved successfully", $contacts);
+        
     }
 }

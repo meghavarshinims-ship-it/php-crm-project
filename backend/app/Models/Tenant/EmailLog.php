@@ -34,6 +34,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         "sent_at" => "datetime",
         'is_favorite' => 'boolean',
         'is_read' => 'boolean',
+        'is_favorite' => 'boolean',
     ];
 
     public function resolveRouteBinding($value, $field = null)
