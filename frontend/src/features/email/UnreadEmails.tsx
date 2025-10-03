@@ -69,11 +69,10 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
   // Fetch read emails from API
   useEffect(() => {
     let isMounted = true;
-    const fetchReadEmails = async () => {
+    const fetchunReadEmails = async () => {
       setLoading(true);
       try {
         const data = await unreadEmail(); // API returns array of emails
-        console.log("shdgfhs", data)
         if (isMounted) {
           setunreadEmails(data);
         }
@@ -83,7 +82,7 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
         if (isMounted) setLoading(false);
       }
     };
-    fetchReadEmails();
+    fetchunReadEmails();
     return () => {
       isMounted = false;
     };
@@ -107,13 +106,13 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
   if (loading) return <p className="p-4 text-gray-500">Loading emails...</p>;
 
   return (
-    <div className="divide-y border border-gray-100 rounded-lg overflow-hidden">
+    <div className="divide-y border border-gray-100 rounded-lg overflow-hidden ">
       {filteredEmails.length > 0 ? (
         filteredEmails.map((email) => (
           <div
             key={email.id}
             onClick={() => setSelectedEmail(email)}
-            className="p-2 cursor-pointer border border-gray-200 rounded-lg flex flex-col gap-1 hover:bg-gray-50 mb-[2px] last:mb-0"
+            className="p-2 cursor-pointer border border-gray-200 rounded-lg flex flex-col gap-1 hover:bg-gray-50 mb-[2px] last:mb-0 bg-[#F9F9FF]"
           >
             <div className="flex items-center">
               {/* Avatar */}
@@ -127,7 +126,7 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
 
               {/* Sender */}
               <span className="font-semibold">{email.to_email || email.senderEmail}</span>
-              {email.is_favorite && <span className="text-yellow-500 ml-1">★</span>}
+                 <span className={`ml-1 cursor-pointer text-yellow-500`}>{email.is_favorite ? "★" : "☆"}</span>
 
               {/* Date */}
               <div className="text-xs text-gray-400 ml-auto">
