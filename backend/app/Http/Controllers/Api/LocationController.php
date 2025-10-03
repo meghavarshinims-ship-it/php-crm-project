@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use App\Models\Timezone;
+use App\Models\Country;
 
 class LocationController extends Controller
 {
@@ -15,52 +16,59 @@ class LocationController extends Controller
     public function getUserLocation(Request $request)
     {
         try {
-            $country = 'Unknown';
+            $countryName = 'Unknown';
+            $timezoneName = null;
 
-            // 1️⃣ First try from header (frontend can pass X-Timezone)
-            $timezone = $request->header('X-Timezone');
+            // 1️⃣ Try from header
+            $timezoneName = $request->header('X-Timezone');
 
             // 2️⃣ Fallback: Detect from IP
-            if (!$timezone) {
+            if (!$timezoneName) {
                 $ip = $request->ip();
                 $response = Http::get("https://ipapi.co/{$ip}/json/");
 
                 if ($response->ok()) {
                     $data = $response->json();
-                    $timezone = $data['timezone'] ?? 'UTC';
-                    $country  = $data['country_name'] ?? 'Unknown';
+                    $timezoneName = $data['timezone'] ?? 'UTC';
+                    $countryName  = $data['country_name'] ?? 'Unknown';
                 } else {
-                    $timezone = 'UTC';
-                    $country  = 'Unknown';
+                    $timezoneName = 'UTC';
+                    $countryName  = 'Unknown';
                 }
             } else {
                 // If timezone is provided, try mapping country
-                $response = Http::get("https://worldtimeapi.org/api/timezone/{$timezone}");
+                $response = Http::get("https://worldtimeapi.org/api/timezone/{$timezoneName}");
                 if ($response->ok()) {
-                    $country = $response->json()['timezone'] ?? 'Unknown';
+                    $countryName = $response->json()['timezone'] ?? 'Unknown';
                 }
             }
 
-            // 3️⃣ Validate timezone against DB
-            $timezoneExists = Timezone::where('name', $timezone)->exists();
+            // 3️⃣ Validate timezone from DB
+            $timezone = Timezone::where('name', $timezoneName)->first();
 
-            if (!$timezoneExists) {
-                return response()->json([
-                    "code"    => 404,
-                    "message" => "Timezone not found in system",
-                    "data"    => [
-                        "timezone" => $timezone,
-                        "country"  => $country
-                    ]
-                ], 404);
-            }
+            // 4️⃣ Validate country from DB
+            $country = Country::where('name', $countryName)->first();
 
             return response()->json([
-                "code"     => 200,
-                "message"  => "User location fetched successfully",
-                "data"     => [
-                    "timezone" => $timezone,
-                    "country"  => $country
+                "code"    => 200,
+                "message" => "User location fetched successfully",
+                "data"    => [
+                    "timezone" => $timezone ? [
+                        "id"   => $timezone->id,
+                        "name" => $timezone->name,
+                    ] : [
+                        "id"   => null,
+                        "name" => $timezoneName,
+                    ],
+                    "country" => $country ? [
+                        "id"       => $country->id,
+                        "name"     => $country->name,
+                        "iso_code" => $country->iso_code,
+                    ] : [
+                        "id"       => null,
+                        "name"     => $countryName,
+                        "iso_code" => null,
+                    ],
                 ]
             ]);
 
