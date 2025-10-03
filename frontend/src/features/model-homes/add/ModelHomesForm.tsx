@@ -557,8 +557,9 @@ fetchDataByID()
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
         <>
           <section className="space-y-6">
-            <h2 className="text-lg font-semibold">Basic Information</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <h2 className="text-md font-semibold text-[#111322] mb-0">Basic Information</h2>
+            <Separator className="mb-5 mt-3" />
+            <div className="grid md:grid-cols-2 gap-4">
 
               <FormField
                 control={form.control}
@@ -692,10 +693,10 @@ fetchDataByID()
               />
             </div>
           </section>
-          <Separator className="my-5" />
           <section className="space-y-6">
-            <h2 className="text-lg font-semibold">Location Details</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <h2 className="text-md font-semibold text-[#111322] mb-0">Location Details</h2>
+              <Separator className="mb-5 mt-3" />
+            <div className="grid md:grid-cols-2 gap-4">
               <FormField control={form.control} name="home_address" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Address</FormLabel>
@@ -899,10 +900,11 @@ fetchDataByID()
 
             </div>
           </section>
-<Separator className="my-5" />
+
           <section className="space-y-6">
-            <h2 className="text-lg font-semibold">Specifications</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <h2 className="text-md font-semibold text-[#111322] mb-0">Specifications</h2>
+            <Separator className="mb-5 mt-3" />
+            <div className="grid md:grid-cols-2 gap-4">
        <FormField
   control={form.control}
   name="area_sqft"
@@ -1022,10 +1024,11 @@ fetchDataByID()
 
             </div>
           </section>
-<Separator className="my-5" />
+
           <section className="space-y-6">
-            <h2 className="text-lg font-semibold">Sales & Marketing</h2>
-            <div className="grid md:grid-cols-2 gap-6">
+            <h2 className="text-md font-semibold text-[#111322] mb-0">Sales & Marketing</h2>
+            <Separator className="mb-5 mt-3" />
+            <div className="grid md:grid-cols-2 gap-4">
 
               <FormField control={form.control} name="visiting_hours" render={({ field }) => (
                 <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
@@ -1081,7 +1084,7 @@ fetchDataByID()
               <FormItem><FormLabel>Marketing Description</FormLabel><FormControl><Textarea placeholder="Enter Description" {...field} /></FormControl></FormItem>
             )} />
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-4">
               <FormField control={form.control} name="virtual_tour_url" render={({ field }) => (
                 <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl>
                   <Input type="url" placeholder='Paste the Virtual Tour URL' {...field} /></FormControl></FormItem>

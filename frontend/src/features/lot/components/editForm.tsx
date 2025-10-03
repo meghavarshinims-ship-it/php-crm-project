@@ -490,6 +490,7 @@ useEffect(() => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-4">
         <div className="col-span-12">
           <h2 className="text-md font-semibold text-[#111322] my-3">Community Information</h2>
+          <Separator />
         </div>
 
     
@@ -598,17 +599,10 @@ useEffect(() => {
         </div>
 
 
-     
-
-
-
-        <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
         {/* Sales & Tracking */}
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Sales & Tracking</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Sales & Tracking</h2>
+          <Separator />
         </div>
 
        
@@ -719,15 +713,10 @@ useEffect(() => {
           />
         </div>
 
-
-
-        <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
         {/* Location Details */}
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Location Details</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Location Details</h2>
+           <Separator />
         </div>
 
         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
@@ -797,14 +786,9 @@ useEffect(() => {
           </FormItem>
         </div>
 
-
-        <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
-     
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Specifications</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Specifications</h2>
+          <Separator />
         </div>
 
 
@@ -880,14 +864,9 @@ useEffect(() => {
           </FormItem>
         </div>
 
-
-  <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
-     
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Pricing & Financials</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pricing & Financials</h2>
+          <Separator />
         </div>
 
       
@@ -968,14 +947,9 @@ useEffect(() => {
           </FormItem>
         </div>
 
-
-         <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
-     
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Pre Construction Schedule</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pre Construction Schedule</h2>
+          <Separator />
         </div>
 
 
@@ -1043,15 +1017,10 @@ useEffect(() => {
             control={form.control}
           />
         </div>
-
-
-  <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
      
         <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3'>Construction Tracking</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Construction Tracking</h2>
+           <Separator />
         </div>
 
 
