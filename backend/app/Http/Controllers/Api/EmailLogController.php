@@ -45,7 +45,7 @@ class EmailLogController extends Controller
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)   // filter by provider from route
             ->where('status', 'received')
-            // ->whereNull('parent_id')
+            ->whereNull('parent_id')
             ->orderBy('received_at', 'desc')
             ->paginateData($limit);
 
