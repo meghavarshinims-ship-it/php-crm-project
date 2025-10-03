@@ -105,8 +105,8 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
               </span>
 
               {/* Sender name and starred */}
-              <span className="font-semibold">{email.to_email || email.senderEmail}</span>
-              {email.is_favorite && <span className="text-yellow-500 ml-1">★</span>}
+               <span className="font-semibold">{email.to_email || email.senderEmail}</span>
+                 <span className={`ml-1 cursor-pointer text-yellow-500`}>{email.is_favorite ? "★" : "☆"}</span>
 
               {/* Time */}
               <div className="text-xs text-gray-400 ml-auto">{email.inbox_formatted_sent_at.split(" ")[1]}</div>

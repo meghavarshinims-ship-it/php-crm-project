@@ -6,7 +6,7 @@ import EmailStatustab from "./EmailStatustab";
 import ComposeEmail from "./ComposeEmail";
 import EmailViewer from "./EmailTxtEditort";
 import SentEmailViewer from "./sentemailcard";
-import { getInboxEmail, sentEmail, markAsReadEmail } from "@/api/emailApi";
+import { getInboxEmail, sentEmail, markAsReadEmail, markAsUnReadEmail } from "@/api/emailApi";
 
 type Email = {
   id: number;
@@ -28,6 +28,7 @@ const Email: FC = () => {
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isComposing, setIsComposing] = useState(false);
+  const [activeTab, setActiveTab] = useState<"inbox" | "sent">("inbox");
 
   // Fetch inbox and sent emails
   useEffect(() => {
@@ -39,17 +40,22 @@ const Email: FC = () => {
         if (isMounted) {
           setInboxEmails(inboxData);
           setSentEmails(sentData);
-
-          // Set first inbox email as default selected
-          if (inboxData.length && !selectedEmail) setSelectedEmail(inboxData[0]);
         }
       } catch (err) {
         console.error("Error fetching emails:", err);
       }
     };
 
+    // Initial fetch
     fetchEmails();
-    return () => { isMounted = false; };
+
+    // Poll every 3 seconds
+    const intervalId = setInterval(fetchEmails, 3000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId); // cleanup
+    };
   }, []);
 
   // Filter emails based on search term
@@ -63,20 +69,27 @@ const Email: FC = () => {
   const filteredInbox = filterEmails(inboxEmails);
   const filteredSent = filterEmails(sentEmails);
 
-  // Handle email selection and mark as read if unread
-  const handleSelectEmail = async (email: Email) => {
+  // ✅ Toggle read/unread on email click
+  const handleSelectEmail = async (email: any) => {
     setSelectedEmail(email);
     setIsComposing(false);
 
-    if (!email.is_read) {
-      try {
+    try {
+      if (!email.is_read) {
+        // mark as read
         await markAsReadEmail(email.id);
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
         );
-      } catch (err) {
-        console.error("Failed to mark email as read:", err);
+      } else {
+        // mark as unread
+        await markAsUnReadEmail(email.id);
+        setInboxEmails((prev) =>
+          prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
+        );
       }
+    } catch (err) {
+      console.error("Failed to update read/unread state:", err);
     }
   };
 
@@ -91,18 +104,37 @@ const Email: FC = () => {
       <div className="flex h-screen bg-gray-100">
         {/* Sidebar */}
         <div className="w-[400px] bg-white flex flex-col">
-          <Tabs defaultValue="inbox" className="w-[400px]">
+          <Tabs
+            defaultValue="inbox"
+            value={activeTab}
+            onValueChange={(val) => {
+              setActiveTab(val as "inbox" | "sent");
+              setSelectedEmail(null);
+              setIsComposing(false);
+            }}
+            className="w-[400px]"
+          >
             <TabsList className="w-full bg-white border border-gray-100 rounded-lg p-2 grid grid-cols-2 gap-2">
-              <TabsTrigger className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
-              data-[state=active]:text-white 
-              data-[state=active]:border-b-[3px] 
-              data-[state=active]:border-blue-600 
-              data-[state=active]:bg-[var(--crm-btn-color)]" value="inbox">Inbox</TabsTrigger>
-              <TabsTrigger className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
-              data-[state=active]:text-white 
-              data-[state=active]:border-b-[3px] 
-              data-[state=active]:border-blue-600 
-              data-[state=active]:bg-[var(--crm-btn-color)]" value="sent">Sent</TabsTrigger>
+              <TabsTrigger
+                className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+                data-[state=active]:text-white 
+                data-[state=active]:border-b-[3px] 
+                data-[state=active]:border-blue-600 
+                data-[state=active]:bg-[var(--crm-btn-color)]"
+                value="inbox"
+              >
+                Inbox
+              </TabsTrigger>
+              <TabsTrigger
+                className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+                data-[state=active]:text-white 
+                data-[state=active]:border-b-[3px] 
+                data-[state=active]:border-blue-600 
+                data-[state=active]:bg-[var(--crm-btn-color)]"
+                value="sent"
+              >
+                Sent
+              </TabsTrigger>
             </TabsList>
 
             {/* Inbox */}
@@ -120,7 +152,7 @@ const Email: FC = () => {
               <EmailStatustab
                 emails={filteredInbox}
                 selectedEmail={selectedEmail}
-                setSelectedEmail={handleSelectEmail}
+                setSelectedEmail={handleSelectEmail}  // 👈 pass click handler
               />
             </TabsContent>
 
