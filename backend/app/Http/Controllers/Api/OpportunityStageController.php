@@ -19,6 +19,7 @@ class OpportunityStageController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $opportunityStages = OpportunityStage::applyFilters($request->all())
+            ->orderBy('order')
             ->paginateData($limit);
 
         $opportunityStages = OpportunityStageResource::collection($opportunityStages);
