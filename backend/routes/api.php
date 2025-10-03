@@ -78,6 +78,7 @@ use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 use App\Http\Controllers\Api\ModelHomeFileController;
+use App\Http\Controllers\Api\LocationController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -96,6 +97,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
         Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
     });
+
+    Route::get('/user/location', [LocationController::class, 'getUserLocation']);
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
