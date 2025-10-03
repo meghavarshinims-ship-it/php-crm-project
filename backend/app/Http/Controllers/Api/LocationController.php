@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use App\Models\Timezone;
 
 class LocationController extends Controller
 {
@@ -14,6 +15,8 @@ class LocationController extends Controller
     public function getUserLocation(Request $request)
     {
         try {
+            $country = 'Unknown';
+
             // 1️⃣ First try from header (frontend can pass X-Timezone)
             $timezone = $request->header('X-Timezone');
 
@@ -31,9 +34,25 @@ class LocationController extends Controller
                     $country  = 'Unknown';
                 }
             } else {
-                // If timezone is provided, map country via API
+                // If timezone is provided, try mapping country
                 $response = Http::get("https://worldtimeapi.org/api/timezone/{$timezone}");
-                $country  = $response->ok() ? ($response->json()['timezone'] ?? 'Unknown') : 'Unknown';
+                if ($response->ok()) {
+                    $country = $response->json()['timezone'] ?? 'Unknown';
+                }
+            }
+
+            // 3️⃣ Validate timezone against DB
+            $timezoneExists = Timezone::where('name', $timezone)->exists();
+
+            if (!$timezoneExists) {
+                return response()->json([
+                    "code"    => 404,
+                    "message" => "Timezone not found in system",
+                    "data"    => [
+                        "timezone" => $timezone,
+                        "country"  => $country
+                    ]
+                ], 404);
             }
 
             return response()->json([
