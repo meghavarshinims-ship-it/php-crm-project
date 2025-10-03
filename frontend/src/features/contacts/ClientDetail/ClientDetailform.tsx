@@ -1540,7 +1540,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             />
 
                             {permission && permission === "homeBuilder"  && (
-                                
+
                                 <PhoneInputField
                                     control={form.control}
                                     name="home_phone_no"
@@ -1626,7 +1626,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
                             />}
+                            
+                            {permission && permission === "homeBuilder"  && (
+                            
                             <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
+                            
+                             )}
+                            
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
