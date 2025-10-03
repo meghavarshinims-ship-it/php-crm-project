@@ -93,8 +93,17 @@ const fetchLots = async () => {
       id: item.id,
       lotNo: item.lot_number,
       phaseType: item.phase,
-      buyerName: item.buyer_name || '', // fallback
-      price: item.base_price ? '$' + formatFloatValue(item.base_price) : '',
+      buyerName: item.buyer 
+        ? `${item.buyer.first_name ?? ''} ${item.buyer.last_name ?? ''}`.trim()
+        : '',
+        price: item.base_price !== null && item.base_price !== undefined
+      ? new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+        }).format(item.base_price)
+      : "",
+
       sqft: formatFloatValue(item.lot_size),
       lotStatus: item.lot_status?.name,
     }));

@@ -19,17 +19,18 @@ export function ShareCalendarModal({
   const [copied, setCopied] = useState(false)
   const { data, isLoading } = useShareCalendar(id && isOpen ? id : undefined)
 
+  if (!isOpen) return null
+  const URL = window.location.origin + data?.data?.custom_url
+
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(data?.data?.custom_url as string)
+      await navigator.clipboard.writeText(URL as string)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
       console.error('Failed to copy text: ', err)
     }
   }
-
-  if (!isOpen) return null
 
   return (
     <div
@@ -64,7 +65,7 @@ export function ShareCalendarModal({
             <div className='flex gap-3'>
               <Input
                 id='scheduling-link'
-                value={isLoading ? '' : data?.data?.custom_url}
+                value={isLoading ? '' : URL}
                 readOnly
                 disabled={isLoading}
                 className='flex-1 rounded-lg border-2 border-blue-200 bg-white px-4 py-3 text-blue-600 focus:border-blue-400 focus:ring-0'

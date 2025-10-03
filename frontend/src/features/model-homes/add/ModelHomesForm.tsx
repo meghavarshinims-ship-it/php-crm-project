@@ -402,26 +402,21 @@ export default function ModelHomesForm() {
     // try {
     const payload = {
       ...values,
-
-
     city_id:  values.city_id !== "" ? Number(values.city_id) : null,
-  state_id:  values.state_id !== "" ? Number(values.state_id) : null,
-  country_id:  values.country_id !== "" ? Number(values.country_id) : null,
-  design_id:  values.design_id !== "" ? Number(values.design_id) : null,
-
-latitude: values?.latitude ? Number(values.latitude) : null,
-longitude: values?.longitude ? Number(values.longitude) : null,
-
-
+    state_id:  values.state_id !== "" ? Number(values.state_id) : null,
+    country_id:  values.country_id !== "" ? Number(values.country_id) : null,
+    design_id:  values.design_id !== "" ? Number(values.design_id) : null,
+    latitude: values?.latitude ? Number(values.latitude) : null,
+    longitude: values?.longitude ? Number(values.longitude) : null,
     sales_rep_id:  values.sales_rep_id !== "" ? values.sales_rep_id : null,
-
-  
     };
 
     try {
       if(id){
         await updateModelHome(id,payload);
+          toast.success('Model homes updated successfully', { duration: 3000 })
       } else {
+         toast.success('Model homes added successfully', { duration: 3000 })
         await createModelHome(payload);
       }
       
@@ -595,7 +590,7 @@ fetchDataByID()
              
 
                   <FormItem>
-                          <FormLabel>Region</FormLabel>
+                          <FormLabel>Home Design</FormLabel>
                           <FormControl>
                             <Controller
                               name="design_id"
@@ -837,7 +832,7 @@ fetchDataByID()
 
 
               <FormField control={form.control} name="zip_code" render={({ field }) => (
-                <FormItem><FormLabel>Zipcode</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel>Zipcode</FormLabel><FormControl><Input placeholder='Enter ZipCode' {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="latitude" render={({ field }) => (
                 <FormItem><FormLabel>Latitude</FormLabel><FormControl>
@@ -849,6 +844,7 @@ fetchDataByID()
           onChange={(e) =>
             field.onChange(e.target.value === "" ? null : Number(e.target.value))
           }
+          placeholder='Enter Latitude'
         />
                   </FormControl></FormItem>
               )} />
@@ -862,6 +858,7 @@ fetchDataByID()
           onChange={(e) =>
             field.onChange(e.target.value === "" ? null : Number(e.target.value))
           }
+           placeholder='Enter Longitude'
         />
                   
                   
@@ -916,6 +913,7 @@ fetchDataByID()
           type="number"
           value={field.value ?? ''}
           onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+          placeholder='Enter Square Footage'
         />
       </FormControl>
     </FormItem>
@@ -933,6 +931,7 @@ fetchDataByID()
           type="number"
           value={field.value ?? ''}
           onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+          placeholder='Enter Bedrooms'
         />
       </FormControl>
     </FormItem>
@@ -950,6 +949,7 @@ fetchDataByID()
           type="number"
           value={field.value ?? ''}
           onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+          placeholder='Enter Bathrooms'
         />
       </FormControl>
     </FormItem>
@@ -967,6 +967,7 @@ fetchDataByID()
           type="number"
           value={field.value ?? ''}
           onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+          placeholder='Enter Garage Capacity'
         />
       </FormControl>
     </FormItem>
@@ -999,22 +1000,23 @@ fetchDataByID()
                         </FormItem>
 
 
-        <FormField
-  control={form.control}
-  name="lot_size"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Lot Size</FormLabel>
-      <FormControl>
-        <Input
-          type="number"
-          value={field.value ?? ''}
-          onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-        />
-      </FormControl>
-    </FormItem>
-  )}
-/>
+                  <FormField
+            control={form.control}
+            name="lot_size"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Lot Size</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    value={field.value ?? ''}
+                    onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                    placeholder='Enter Lot Size'
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
 
 
             </div>
@@ -1080,10 +1082,13 @@ fetchDataByID()
 
             <div className="grid md:grid-cols-2 gap-6">
               <FormField control={form.control} name="virtual_tour_url" render={({ field }) => (
-                <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl>
+                  <Input type="url" placeholder='Paste the Virtual Tour URL' {...field} /></FormControl></FormItem>
               )} />
               <FormField control={form.control} name="video_url" render={({ field }) => (
-                <FormItem><FormLabel>Video URL</FormLabel><FormControl><Input type="url" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel>Video URL</FormLabel><FormControl>
+                  <Input placeholder='Paste the Video URL' type="url" {...field} /></FormControl>
+                  </FormItem>
               )} />
             </div>
           </section>

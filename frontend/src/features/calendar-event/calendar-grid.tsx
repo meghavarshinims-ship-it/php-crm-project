@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { CalendarDay } from './calendar-day'
 import { useListAppointments } from './hooks/useListAppointments'
 
@@ -9,10 +10,10 @@ interface CalendarGridProps {
   selectedUsers: string[]
 }
 
-export function CalendarGrid({ currentDate }: CalendarGridProps) {
+export function CalendarGrid({ currentDate , selectedUsers}: CalendarGridProps) {
   const { data: calendarEvents = {} } = useListAppointments({
     calendar_id: '',
-    team_member: '',
+    team_member: selectedUsers?.length ? selectedUsers.join(",") : "",
   })
 
   const year = currentDate.getFullYear()
@@ -44,6 +45,10 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
   }
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+  useEffect(() => {
+    console.log(calendarEvents)
+  }, [calendarEvents])
 
   return (
     <div className='border-border overflow-hidden rounded-lg border bg-white'>

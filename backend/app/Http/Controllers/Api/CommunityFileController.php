@@ -6,11 +6,12 @@ use App\Models\Tenant\Community;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant\GalleryCategory;
+use Illuminate\Support\Facades\DB as FacadesDB;
 class CommunityFileController extends Controller
 {
-    public function index(Community $community)
+    public function index(Community $community,Request $request)
     {
-        $community_files = $community->files()->get()->map(function ($media) {
+       /* $community_files = $community->files()->get()->map(function ($media) {
                 $category = GalleryCategory::find($media->getCustomProperty('category'));
                 return [
                     'id' => $media->id,
@@ -22,9 +23,137 @@ class CommunityFileController extends Controller
                     'file_name' => $media->file_name,
                     'file_url' => $media->getUrl(),
                 ];
+            });*/
+
+
+                 $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        // Join with gallery_categories to get category name
+        $filesQuery = $community->files()
+            ->leftJoin('gallery_categories', function ($join) {
+                $join->on(
+                    FacadesDB::raw("CAST(JSON_UNQUOTE(JSON_EXTRACT(media.custom_properties, '$.category')) AS UNSIGNED)"),
+                    '=',
+                    'gallery_categories.id'
+                );
+            })
+            ->select('media.*', 'gallery_categories.name as category_name')
+            ->orderByRaw("
+            CAST(JSON_UNQUOTE(JSON_EXTRACT(media.custom_properties, '$.category')) AS UNSIGNED) ASC,
+            CAST(JSON_UNQUOTE(JSON_EXTRACT(media.custom_properties, '$.sort_order')) AS UNSIGNED) ASC
+        ");
+
+        // Handle 'all' limit
+        if ($limit === 'all') {
+            $files = $filesQuery->get()->map(function ($media) {
+                return [
+                    'id' => $media->id,
+                    'title' => $media->getCustomProperty('title'),
+                    'category' => $media->category_name, // Use category name instead of ID
+                    'category_id' => $media->getCustomProperty('category'), // Keep ID if needed
+                    'sort_order' => $media->getCustomProperty('sort_order'),
+                    'is_online' => $media->getCustomProperty('is_online'),
+                    'file_name' => $media->file_name,
+                    'file_url' => $media->getUrl(),
+                    'created_at' => $media->created_at,
+                    'updated_at' => $media->updated_at,
+                ];
             });
 
-        return apiResponse(200, "Community Files retrived successfully", $community_files);
+            return apiResponse(200, "Community Files retrived successfully", [
+                'data' => $files,
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $files->count(),
+                    'total' => $files->count(),
+                ],
+                'links' => [
+                    [
+                        'url' => null,
+                        'label' => '&laquo; Previous',
+                        'page' => null,
+                        'active' => false
+                    ],
+                    [
+                        'url' => request()->fullUrl(),
+                        'label' => '1',
+                        'page' => 1,
+                        'active' => true
+                    ],
+                    [
+                        'url' => null,
+                        'label' => 'Next &raquo;',
+                        'page' => null,
+                        'active' => false
+                    ]
+                ]
+            ]);
+        }
+
+        // Paginate for limited results
+        $filesPaginated = $filesQuery->paginate($limit);
+
+        // Set the custom path for pagination URLs
+        $filesPaginated->withPath(request()->url());
+
+        $files = $filesPaginated->getCollection()->map(function ($media) {
+            return [
+                'id' => $media->id,
+                'title' => $media->getCustomProperty('title'),
+                'category' => $media->category_name, // Use category name instead of ID
+                'category_id' => $media->getCustomProperty('category'), // Keep ID if needed
+                'sort_order' => $media->getCustomProperty('sort_order'),
+                'is_online' => $media->getCustomProperty('is_online'),
+                'file_name' => $media->file_name,
+                'file_url' => $media->getUrl(),
+                'created_at' => $media->created_at,
+                'updated_at' => $media->updated_at,
+            ];
+        });
+
+        // Generate proper pagination links
+        $links = [];
+
+        // Previous link
+        $links[] = [
+            'url' => $filesPaginated->previousPageUrl(),
+            'label' => '&laquo; Previous',
+            'page' => $filesPaginated->currentPage() > 1 ? $filesPaginated->currentPage() - 1 : null,
+            'active' => false
+        ];
+
+        // Page links
+        for ($page = 1; $page <= $filesPaginated->lastPage(); $page++) {
+            $links[] = [
+                'url' => $filesPaginated->url($page),
+                'label' => (string) $page,
+                'page' => $page,
+                'active' => $page === $filesPaginated->currentPage()
+            ];
+        }
+
+        // Next link
+        $links[] = [
+            'url' => $filesPaginated->nextPageUrl(),
+            'label' => 'Next &raquo;',
+            'page' => $filesPaginated->currentPage() < $filesPaginated->lastPage() ? $filesPaginated->currentPage() + 1 : null,
+            'active' => false
+        ];
+
+        return apiResponse(200, "Community Files retrived successfully", [
+            'data' => $files,
+            'meta' => [
+                'current_page' => $filesPaginated->currentPage(),
+                'last_page' => $filesPaginated->lastPage(),
+                'per_page' => $filesPaginated->perPage(),
+                'total' => $filesPaginated->total(),
+            ],
+            'links' => $links
+        ]);   
+            
+
+        //return apiResponse(200, "Community Files retrived successfully", $community_files);
     }
 
     // Store new file
@@ -33,26 +162,36 @@ class CommunityFileController extends Controller
         $request->validate([
             'title' => 'required|string',
             'category' => 'required|string',
-            'file' => 'required|file|max:10240',
+            'files.*' => 'required|file|max:10240',
             'is_online' => 'boolean',
         ]);
     
-        // Get max sort_order within the same category
-        $maxSort = $community->files()
-            ->where('custom_properties->category', $request->category)
-            ->max('custom_properties->sort_order');
+          $uploadedMedia = [];
+
     
-        $sortOrder = $maxSort ? $maxSort + 1 : 1;
-    
-        $media = $community
-            ->addMediaFromRequest('file')
-            ->toMediaCollection('community_files');
-    
-        $media->setCustomProperty('title', $request->title);
-        $media->setCustomProperty('category', $request->category);
-        $media->setCustomProperty('sort_order', $sortOrder);
-        $media->setCustomProperty('is_online', $request->is_online ?? true);
-        $media->save();
+        foreach ($request->file('files') as $file) {
+            // Determine sort order for this category
+            $maxSort = $community->files()
+                ->where('custom_properties->category', $request->category)
+                ->max('custom_properties->sort_order');
+
+            $sortOrder = $maxSort ? $maxSort + 1 : 1;
+
+            // Add media from each uploaded file
+            $media = $community
+                ->addMedia($file)
+                ->toMediaCollection('community_files');
+
+            $media->setCustomProperty('title', $request->title);
+            $media->setCustomProperty('category', $request->category);
+            $media->setCustomProperty('sort_order', $sortOrder);
+            $media->setCustomProperty('is_online', $request->is_online ?? true);
+            $media->save();
+
+            $uploadedMedia[] = $media;
+          //  Log::info($media);
+        }
+        
     
         return apiResponse(201, "Community Files stored successfully", $media);
     }
@@ -74,14 +213,26 @@ class CommunityFileController extends Controller
             'category' => 'sometimes|string',
             'sort_order' => 'nullable|integer|min:1',
             'is_online' => 'boolean',
-            'file' => 'nullable|file|max:10240',
+           // 'files' => 'nullable|file|max:10240',
+            'files' => 'nullable|array',
+            'files.*' => 'file|max:10240',
         ]);
 
         // If file replaced
-        if ($request->hasFile('file')) {
+      /*  if ($request->hasFile('file')) {
             $media->delete();
             $media = $community->addMediaFromRequest('file')->toMediaCollection('community_files');
         }
+
+        */
+
+         if ($request->hasFile('files') && count($request->file('files')) > 0) {
+            $file = $request->file('files')[0];
+            $media->delete();
+            $media = $community->addMedia($file)->toMediaCollection('community_files');
+        }
+
+   
 
         // Update metadata
         if ($request->has('title')) $media->setCustomProperty('title', $request->title);
