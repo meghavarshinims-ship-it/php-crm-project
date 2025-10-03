@@ -30,7 +30,7 @@ export default function FileManagement() {
     setSelectedFile({
       title: '',
       category: '',
-      is_online: false,
+      is_online: "0",
       file_name: '',
       file_url: '',
       sort_order: 0,
