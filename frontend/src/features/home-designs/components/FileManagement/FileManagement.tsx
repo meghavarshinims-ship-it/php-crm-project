@@ -166,7 +166,7 @@ if (isLoading) {
 
       {/* Show form only in add/edit mode */}
       {(mode === 'add' || mode === 'edit') && (
-        <Card className='relative z-0 w-full rounded-xl shadow-sm'>
+        <Card className='relative z-0 w-full rounded-xl shadow-sm p-0'>
           <CardContent className='p-6'>
             <div className='mb-6 flex items-center justify-between'>
               <h3 className='text-lg font-semibold'>
@@ -195,7 +195,7 @@ if (isLoading) {
               <div className='flex flex-col items-center justify-center py-12'>
                 <p className='mt-2 text-sm text-gray-500'>No files found.</p>
                 <Button onClick={handleAddNew} className='mt-4'>
-                  <Plus className='mr-2 h-4 w-4' />
+                  <Plus className='h-4 w-4' />
                   Add First File
                 </Button>
               </div>
