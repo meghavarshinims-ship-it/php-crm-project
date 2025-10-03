@@ -25,7 +25,7 @@ class ReorderOpportunityStagesRequest extends FormRequest
         return [
             "pipline_id" => [
                 "required",
-                Rule::exists("tenant.opportunities", "id")->whereNull("deleted_at")
+                Rule::exists("tenant.opportunity_stages", "pipline_id")->whereNull("deleted_at")
             ],
             "order" => [
                 "required", 
