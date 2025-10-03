@@ -455,7 +455,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
     
 
   return (
-   <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
+   <div className="bg-white px-0 py-4">
      <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
           {/* Basic Information */}
           <div className='space-y-6'>
