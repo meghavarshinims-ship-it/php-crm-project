@@ -47,7 +47,8 @@ export default function CommunityListHeader({
 
   const { data: statusData } = useListStatus()
   return (
-    <div className='flex items-center gap-3 mt-3'>
+    <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
+    <div className='flex items-center gap-3'>
       {/* Left Controls */}
       <div className='flex flex-1 items-center gap-3'>
         {/* Search Input */}
@@ -106,5 +107,6 @@ export default function CommunityListHeader({
         </Button>
       </div>
     </div>
+  </div>
   )
 }

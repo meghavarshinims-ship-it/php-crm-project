@@ -40,9 +40,9 @@ export default function FileManagement() {
   }
 
   return (
-    <div className='bg-white p-4 rounded-md ctl-block-border space-y-6'>
+    <div className='bg-white py-4 px-0 rounded-md'>
       <div>
-        <div className='flex justify-end pb-4'>
+        <div className='flex justify-end pb-5'>
           <Button onClick={addFile}>
             <Plus className='h-4 w-4' />
             Add New File
