@@ -7,6 +7,7 @@ use App\Http\Requests\OpportunityStageRequest;
 use App\Http\Resources\OpportunityStageResource;
 use App\Models\Tenant\OpportunityStage;
 use Illuminate\Http\Request;
+use App\Http\Requests\ReorderOpportunityStagesRequest;
 
 class OpportunityStageController extends Controller
 {
@@ -18,6 +19,7 @@ class OpportunityStageController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $opportunityStages = OpportunityStage::applyFilters($request->all())
+            ->orderBy('order')
             ->paginateData($limit);
 
         $opportunityStages = OpportunityStageResource::collection($opportunityStages);
@@ -67,5 +69,16 @@ class OpportunityStageController extends Controller
         $opportunityStage->delete();
 
         return apiResponse(200, "Stage deleted successfully");
+    }
+
+    public function reorderOpportunityStages(ReorderOpportunityStagesRequest $request)
+    {
+        foreach ($request->order as $item) {
+            OpportunityStage::where('id', $item['id'])
+                ->where('pipline_id', $request->pipline_id) // ensure safety
+                ->update(['order' => $item['order']]);
+        }
+
+        return apiResponse(200, "Stages order updated successfully");
     }
 }

@@ -118,7 +118,7 @@ Route::prefix('v1')->group(function () {
         Route::get('unread', [EmailLogController::class, 'unread']);
 
         // Compose email via Gmail API
-        Route::post('compose', [EmailLogController::class, 'compose']);
+       // Route::post('compose', [EmailLogController::class, 'compose']);
 
         // Email actions
         Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
@@ -453,6 +453,9 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("opportunity-stages", OpportunityStageController::class)
             ->except(["store", "update"]);
 
+        //Update Opportunity Stage Reorder
+            Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
+
         // opportunity Statuses
         //----------------------------------
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
@@ -683,12 +686,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/gmail/disconnect', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmailForEmployee']);
         //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
         // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
-        Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
-        Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
-        Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
+        // Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
+        // Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
+        // Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
         // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
         // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
-        Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
+        // Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints
         //----------------------------------

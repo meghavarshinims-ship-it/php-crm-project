@@ -291,3 +291,17 @@ export const getCallTwilioToken = async () => {
   const { data } = await axios.get(`/twilio/token`)
   return data.token
 }
+
+type UpdateProfileParams = {
+  file: File; // the actual file
+  type: string; // e.g., "Update"
+};
+
+export const updateProfilePicture = async (id: number, params: UpdateProfileParams) => {
+  const formData = new FormData();
+  formData.append("profile_picture", params.file); // ✅ match server field name
+  formData.append("type", params.type);
+  
+  const { data } = await axios.post(`/contact-profile-picture/${id}`,formData)
+  return data.data
+}

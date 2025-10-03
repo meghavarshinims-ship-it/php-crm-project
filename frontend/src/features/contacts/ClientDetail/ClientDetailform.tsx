@@ -1,4 +1,4 @@
-import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture } from '@/api/contact';
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
@@ -1186,7 +1186,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Client details updated successfully", { duration: 3000 });
+            toast.success("Contact details updated successfully", { duration: 3000 });
         } catch (error) {
             toast.error("Failed to update client details: " + (error as any).message, {
                 duration: 3000,
@@ -1362,34 +1362,37 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         )
     }
-    const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+   const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (reader.readyState === 2) {
-                const previewUrl = reader.result as string;
-                // setUploadedProfileFile(previewUrl);
+  // Optional: check file type before uploading
+  const allowedTypes = ["image/jpeg", "image/png"];
+  if (!allowedTypes.includes(file.type)) {
+    toast.success('Only JPG or PNG files are allowed', { duration: 3000 });
+    return;
+  }
 
-                const fullName = `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim();
-                setProfileData({ name: fullName, profileUrl: previewUrl });
+  try {
+    const response = await updateProfilePicture(contact.id, { file, type: "Update" });
+    toast.success('Profile profile updated successfully', { duration: 3000 });
 
-                setContact((prev: any) => ({
-                    ...prev,
-                    profile: previewUrl
-                }));
-            }
-        };
-        reader.readAsDataURL(file); // will generate base64 string
-    };
+    setContact((prev: any) => ({
+      ...prev,
+      profile: response.profile || prev.profile,
+    }));
+  } catch (error: any) {
+    console.error("Upload failed:", error.response?.data || error.message);
+  }
+};
+
 
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
                     <Avatar className='w-12 h-12'>
-                        <AvatarImage src={contact?.profile} alt={'User'} />
+                        <AvatarImage src={contact?.profile} alt={'User'} className="object-contain" />
                         <AvatarFallback>
                             {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
                         </AvatarFallback>
@@ -1399,6 +1402,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <Pencil className='w-5 h-5 bg-transparent' />
                         </label>
                     </div>
+                
                     <input
                         type="file"
                         id="profile-upload"
