@@ -14,12 +14,16 @@ export const useAddFile = () => {
       data: FormData
       fileId?: string
     }) => {
+      
       const response = await addFile(id, data, fileId)
 
       return response
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['list-community-files'] })
+      onSuccess: (_data, variables) => {
+      const { id } = variables
+
+        queryClient.invalidateQueries({ queryKey: ['list-community-files', id, 1] })
+      
     },
   })
 }

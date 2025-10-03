@@ -230,7 +230,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/community/${community_id}` });
+     navigate({ to: `/${identifier}/community/${community_id}?tab=lot` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");
@@ -358,8 +358,8 @@ const normalizeNumber = (value: string | number | undefined): number =>
       form.setValue(
         'ct_st_city',
         [
-          data.community?.city,
-          data.community?.state,
+          data.community?.city?.name,
+          data.community?.state?.name,
           data.community?.zip_code
         ]
           .filter(Boolean) 

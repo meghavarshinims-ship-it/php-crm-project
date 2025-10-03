@@ -8,3 +8,9 @@ export const getCalendar = async (id: string) => {
 
   return response.data
 }
+
+export const getAllCalendarsList = async () => {
+  const { data } = await axios.get<ICalendar[]>('/calendars')
+
+  return data
+}

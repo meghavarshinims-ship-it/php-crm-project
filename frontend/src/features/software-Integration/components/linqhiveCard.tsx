@@ -40,13 +40,13 @@ const LinqhiveCard = () => {
             if (!status?.exists || status?.status === "disconnected") {
                 await createLinqhiveAccount();  // no need to assign to newStatus
                 toast.success("Linqhive account connected!");
-                
+                handleSyncProfile();
                 const updatedStatus = await getLinqhiveStatus();
                 setStatus(updatedStatus);
-                setProfileLinks({
-                    personal_profile_link: updatedStatus.personal_profile_link || "",
-                    business_profile_link: updatedStatus.business_profile_link || "",
-                });
+                // setProfileLinks({
+                //     personal_profile_link: updatedStatus.personal_profile_link || "",
+                //     business_profile_link: updatedStatus.business_profile_link || "",
+                // });
             } else if (status?.exists && status?.status !== "disconnected") {
                 const syncResult = await syncLinqhiveProfile();
                 setProfileLinks(syncResult);

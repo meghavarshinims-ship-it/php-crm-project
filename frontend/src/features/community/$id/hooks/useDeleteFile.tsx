@@ -15,9 +15,10 @@ export const useDeleteFile = () => {
       const response = await deleteFile(community_id, file_id)
       return response
     },
-    onSuccess: () => {
-      // Invalidate and refetch
-      queryClient.invalidateQueries({ queryKey: ['list-community-files'] })
+    onSuccess: (_data, variables) => {
+      const { community_id } = variables
+      // Invalidate and refetch the files list for this community
+      queryClient.invalidateQueries({ queryKey: ['list-community-files', community_id,1] })
     },
   })
 }
