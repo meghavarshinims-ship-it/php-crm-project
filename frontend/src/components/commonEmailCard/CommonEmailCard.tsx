@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
-import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
+//import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 // import DownArrow from "@/assets/Contact/DownArrow.svg" 
 import blueReplayIcon from "@/assets/Contact/blueReplayIcon.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
