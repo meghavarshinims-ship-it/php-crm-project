@@ -118,7 +118,7 @@ Route::prefix('v1')->group(function () {
         Route::get('unread', [EmailLogController::class, 'unread']);
 
         // Compose email via Gmail API
-        Route::post('compose', [EmailLogController::class, 'compose']);
+       // Route::post('compose', [EmailLogController::class, 'compose']);
 
         // Email actions
         Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);

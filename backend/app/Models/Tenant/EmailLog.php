@@ -43,7 +43,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
-
+    public const STATUS_RECEIVED = 'RECEIVED';
     public const STATUS_SENT = 'SENT';
 
     public function newEloquentBuilder($builder)
@@ -145,6 +145,8 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 ->where('key', 'access_token')
                 ->where('master_id', $user?->id)
                 ->first();
+                
+                
 
             if ($gmailIntegration) {
                 $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
@@ -259,47 +261,110 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             return ['success' => false];
         }
     }
-
     /**
      * Refresh Gmail Access Token
      */
     private static function refreshGmailToken($user)
     {
-        $integration = Integration::where('provider', 'gmail')
-            ->where('key', 'refresh_token')
-            ->where('master_id', $user?->id)
-            ->first();
-
-        // $config = json_decode($integration->value, true);
-
-        // logger("hi from refresh token", $config);
-
-        if ($integration->refresh_token) {
-            throw new \Exception("No refresh token available");
+        try {
+            // Get refresh token integration
+            $refreshTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'refresh_token')
+                ->where('master_id', $user?->id)
+                ->first();
+    
+            // Fixed: Check if refresh token is missing or empty
+            if (!$refreshTokenIntegration || !$refreshTokenIntegration->value) {
+                throw new \Exception("No refresh token available for user");
+            }
+    
+            $refreshToken = $refreshTokenIntegration->value;
+    
+            $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+                'client_id'     => env("GOOGLE_EMAIL_CLIENT_ID"),
+                'client_secret' => env("GOOGLE_EMAIL_CLIENT_SECRET"),
+                'refresh_token' => $refreshToken,
+                'grant_type'    => 'refresh_token',
+            ]);
+    
+            if (!$response->successful()) {
+                logger()->error("Gmail token refresh HTTP error", [
+                    'status' => $response->status(),
+                    'response' => $response->json(),
+                    'user_id' => $user?->id
+                ]);
+                throw new \Exception("Failed to refresh Gmail token: HTTP " . $response->status());
+            }
+    
+            $tokenResponse = $response->json();
+    
+            if (!isset($tokenResponse['access_token'])) {
+                logger()->error("Gmail token refresh response missing access_token", [
+                    'response' => $tokenResponse,
+                    'user_id' => $user?->id
+                ]);
+                throw new \Exception("Failed to refresh Gmail token: No access token in response");
+            }
+    
+            // Update access token
+            $accessTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'access_token')
+                ->where('master_id', $user?->id)
+                ->first();
+    
+            if ($accessTokenIntegration) {
+                $accessTokenIntegration->update(['value' => $tokenResponse['access_token']]);
+            } else {
+                // Create new access token record if it doesn't exist
+                Integration::create([
+                    'provider' => 'gmail',
+                    'key' => 'access_token',
+                    'value' => $tokenResponse['access_token'],
+                    'master_id' => $user?->id
+                ]);
+            }
+    
+            // Update refresh token if a new one is provided
+            if (isset($tokenResponse['refresh_token'])) {
+                $refreshTokenIntegration->update(['value' => $tokenResponse['refresh_token']]);
+            }
+    
+            // Update expires_at if provided
+            if (isset($tokenResponse['expires_in'])) {
+                $expiresAtIntegration = Integration::where('provider', 'gmail')
+                    ->where('key', 'expires_at')
+                    ->where('master_id', $user?->id)
+                    ->first();
+    
+                $expiresAt = now()->addSeconds($tokenResponse['expires_in'])->toISOString();
+    
+                if ($expiresAtIntegration) {
+                    $expiresAtIntegration->update(['value' => $expiresAt]);
+                } else {
+                    Integration::create([
+                        'provider' => 'gmail',
+                        'key' => 'expires_at',
+                        'value' => $expiresAt,
+                        'master_id' => $user?->id
+                    ]);
+                }
+            }
+    
+            logger()->info("Gmail token refreshed successfully", [
+                'user_id' => $user?->id,
+                'expires_in' => $tokenResponse['expires_in'] ?? 'unknown'
+            ]);
+    
+            return $tokenResponse['access_token'];
+    
+        } catch (\Throwable $e) {
+            logger()->error("Gmail token refresh failed", [
+                'user_id' => $user?->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
         }
-
-        $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
-            'client_id'     => env("GOOGLE_EMAIL_CLIENT_ID"),
-            'client_secret' => env("GOOGLE_EMAIL_CLIENT_SECRET"),
-            'refresh_token' => $integration->refresh_token,
-            'grant_type'    => 'refresh_token',
-        ]);
-
-        $tokenResponse = $response->json();
-
-        if (!isset($tokenResponse['access_token'])) {
-            logger()->error("Failed to refresh Gmail token", ['response' => $tokenResponse]);
-            throw new \Exception("Failed to refresh Gmail token");
-        }
-
-        $config['access_token'] = $tokenResponse['access_token'];
-        if (isset($tokenResponse['refresh_token'])) {
-            $config['refresh_token'] = $tokenResponse['refresh_token'];
-        }
-
-        $integration->update(['value' => json_encode($config)]);
-
-        return $config['access_token'];
     }
 
     private static function sendViaOutlook($user, $emailLog, $request)
