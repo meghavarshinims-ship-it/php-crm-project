@@ -20,12 +20,16 @@ type Email = {
 interface Props {
   emails: Email[]
   selectedEmail: Email | null
-  setSelectedEmail: (email: Email) => void
+ setSelectedEmail: (email: Email | null) => void; 
 }
 
 export default function EmailStatustab({ emails, selectedEmail, setSelectedEmail }: Props) {
   return (
-    <Tabs defaultValue="all" className="w-full">
+    <Tabs 
+      defaultValue="all" 
+      className="w-full"
+      onValueChange={() => setSelectedEmail(null)}   // 🔹 clear selected email on tab change
+    >
       <TabsList className="border-b border-gray-200 bg-[#F9F9FF] grid grid-cols-3 w-full">
         {["all", "read", "unread"].map((tab) => (
           <TabsTrigger
@@ -54,11 +58,11 @@ export default function EmailStatustab({ emails, selectedEmail, setSelectedEmail
       </TabsContent>
 
       <TabsContent value="read">
-        <ReadEmailViewer setSelectedEmail={setSelectedEmail}/>
+        <ReadEmailViewer setSelectedEmail={setSelectedEmail} />
       </TabsContent>
 
       <TabsContent value="unread">
-       <UnreadEmailViewer setSelectedEmail={setSelectedEmail}/>
+        <UnreadEmailViewer setSelectedEmail={setSelectedEmail} />
       </TabsContent>
     </Tabs>
   )
