@@ -340,7 +340,7 @@ export function FileManagementForm({
       </div>
 
       {mode === 'edit' && editData && (
-        <div className='rounded border bg-gray-50 p-3'>
+        <div className='rounded border bg-gray-50 p-3 w-fit'>
           <Label className='text-sm font-medium'>Current File:</Label>
           <div className='mt-2 flex items-center gap-3'>
             <img

@@ -38,6 +38,7 @@ import { toast } from 'sonner'
 import { getHomeDesignStories } from '@/api/lot';
 import { getSalesAgent } from '@/api/lot';
 import { getAllCommunityRegions } from '@/api/Community';
+import { Separator } from '@/components/ui/separator';
 
 // Validation schema
 const formSchema = z.object({
@@ -691,7 +692,7 @@ fetchDataByID()
               />
             </div>
           </section>
-
+          <Separator className="my-5" />
           <section className="space-y-6">
             <h2 className="text-lg font-semibold">Location Details</h2>
             <div className="grid md:grid-cols-2 gap-6">
@@ -898,7 +899,7 @@ fetchDataByID()
 
             </div>
           </section>
-
+<Separator className="my-5" />
           <section className="space-y-6">
             <h2 className="text-lg font-semibold">Specifications</h2>
             <div className="grid md:grid-cols-2 gap-6">
@@ -1021,7 +1022,7 @@ fetchDataByID()
 
             </div>
           </section>
-
+<Separator className="my-5" />
           <section className="space-y-6">
             <h2 className="text-lg font-semibold">Sales & Marketing</h2>
             <div className="grid md:grid-cols-2 gap-6">

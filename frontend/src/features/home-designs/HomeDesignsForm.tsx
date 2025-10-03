@@ -271,7 +271,7 @@ const SelectWithLabel = ({
         setValue(name, val, { shouldValidate: true })
       }
     >
-      <SelectTrigger className='w-full'>
+      <SelectTrigger className='w-full mb-0'>
         <SelectValue placeholder={placeholder || `Select ${label}`} />
       </SelectTrigger>
       <SelectContent>
@@ -800,10 +800,6 @@ export default function HomeDesignsForm({
           error={errors.status_id?.message}
           required
         />
-      </div>
-
-      {/* Dimensions & Specs */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
@@ -837,10 +833,6 @@ export default function HomeDesignsForm({
           error={errors.home_design_story_id?.message}
           required
         />
-      </div>
-
-      {/* Pricing */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Starting Price'
           name='starting_price'
@@ -853,11 +845,8 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.end_price?.message}
         />
-      </div>
 
-      {/* Media */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <div>
+         <div>
           <Label className='mb-2'>Plan Description</Label>
           <Textarea
             {...register('plan_description', {
@@ -881,17 +870,13 @@ export default function HomeDesignsForm({
             </p>
           )}
         </div>
-
-        <FileUploadWithLabel
+         <FileUploadWithLabel
           label='Brochure Upload (PDF only)'
           error={brochureError}
           existingFile={existingBrochure}
           onFileChange={handleBrochureChange}
           accept='.pdf'
         />
-      </div>
-
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Video URL'
           name='video_url'
@@ -904,10 +889,7 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.virtual_walkthrough?.message}
         />
-      </div>
-
-      {/* Communities */}
-      <div>
+         <div>
         <MultiSelectWithLabel
           label='Communities Available In'
           name='communities'
@@ -918,7 +900,7 @@ export default function HomeDesignsForm({
           required
         />
       </div>
-
+      </div>
       {/* Actions */}
       <div className='flex justify-end gap-4'>
         <Button type='button' variant='outline' onClick={resetForm}>

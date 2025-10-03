@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { FileRecord } from '@/types/filemanagement'
-import { Pencil, Trash2, Loader2 } from 'lucide-react'
+import {Trash2, Loader2 } from 'lucide-react'
+import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { toast } from 'sonner'
 import {
   deleteFileManagement,
@@ -39,7 +40,7 @@ export const filemanagementColumns = ({
     cell: ({ row }) => {
       const itemsPerPage = 10
       const slNo = (currentPage - 1) * itemsPerPage + row.index + 1
-      return <div className='text-center'>{slNo}</div>
+      return <div className=''>{slNo}</div>
     },
   },
   {
@@ -196,7 +197,7 @@ export const filemanagementColumns = ({
             className='h-8 w-8 p-0 hover:bg-blue-50'
             title='Edit file'
           >
-            <Pencil className='h-4 w-4 text-blue-600' />
+            <img src={EditIcon} alt="editIcon" />
           </Button>
 
           {/* Delete Button */}
