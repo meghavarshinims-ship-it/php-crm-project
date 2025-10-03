@@ -113,9 +113,11 @@ export function ModelHomesTable({ columns,addOption  }: DataTableProps) {
                 <CardContent className="p-0">
                     <TableToolbar setFilters={setFilters} filters={filters} />
                     {homeData.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-4">
-                            <p className="text-sm mt-2">No data found.</p>
-                        </div>
+                        <Card className="flex flex-col items-center justify-center py-4">
+                            <p className='py-6 text-center text-gray-500'>
+                                No data found.
+                            </p>
+                        </Card>
                     )
                         : <CommonTable<HomeModel> columns={columns} data={homeData} />}
                 </CardContent>

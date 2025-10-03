@@ -47,6 +47,7 @@ export default function CommunityListHeader({
 
   const { data: statusData } = useListStatus()
   return (
+    <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
     <div className='flex items-center gap-3'>
       {/* Left Controls */}
       <div className='flex flex-1 items-center gap-3'>
@@ -102,19 +103,10 @@ export default function CommunityListHeader({
           className='rounded-lg'
         >
           {/* Upload Icon */}
-          <svg
-            width='22'
-            height='22'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            viewBox='0 0 24 24'
-          >
-            <path d='M12 16V8M8 12l4-4 4 4' />
-            <rect x='4' y='16' width='16' height='4' rx='2' />
-          </svg>
+           <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
         </Button>
       </div>
     </div>
+  </div>
   )
 }
