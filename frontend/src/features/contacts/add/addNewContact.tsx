@@ -5,6 +5,7 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { useForm, FieldError, useFormContext, Controller } from 'react-hook-form'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
+import { useAuth } from '@/context/AuthContext'
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -203,7 +204,7 @@ function AddContact(): React.ReactElement {
     mode: 'onChange',
     reValidateMode: 'onChange',
   })
-
+    const { user } = useAuth()
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -346,7 +347,7 @@ function AddContact(): React.ReactElement {
         setEmployees(data);
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
-          form.setValue('owner_id', data[0].id.toString(), {
+          form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : data[0].id.toString(), {
             shouldValidate: true,
             shouldDirty: true,
           });
@@ -360,7 +361,7 @@ function AddContact(): React.ReactElement {
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
-      form.setValue('owner_id', employees[0].id.toString(), {
+      form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : employees[0].id.toString(), {
         shouldValidate: true,
         shouldDirty: true,
       });
@@ -726,13 +727,14 @@ function AddContact(): React.ReactElement {
                   onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                   required={true}
                 />
-
-                <PhoneInputField
-                  name="homePhone"
-                  label="Secondary Phone"
-                  placeholder="Enter Secondary Phone"
-                  onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                />
+                {permission && permission === "homeBuilder"  && (
+                  <PhoneInputField
+                    name="homePhone"
+                    label="Secondary Number"
+                    placeholder="Enter Secondary Number"
+                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                  />
+                )}
 
 
                 {/* <InputField
@@ -980,17 +982,15 @@ function AddContact(): React.ReactElement {
                   form={form}
                 /> */}
 
+                {permission && permission === "homeBuilder"  && (
                 <SelectField
                   name="owner_id"
                   label="Owner (Assign To)"
                   placeholder="Select Owner"
                   options={employeeOptions}
                   form={form}
-                // Optionally, handle side-effects on change:
-                // onValueChange={(val) => {
-                // Handle any logic on owner change
-                // }}
-                />
+                />)
+                }
 
                 {/* <MultiSelectField
                   name="followers"
@@ -1259,7 +1259,7 @@ function AddContact(): React.ReactElement {
             </section> */}
 
             <div className="flex justify-end gap-2 pt-6">
-              <Button type="button" variant="outline" className='w-[155px] h-[48px]'>Cancel</Button>
+              <Button type="button" variant="outline" className='w-[155px] h-[48px]' onClick={() =>  navigate({ to: `/${identifier}/contacts/` }) }>Cancel</Button>
               {/* <Button type="submit">Submit</Button> */}
               <Button type="submit" disabled={isSubmitting} className='w-[155px] h-[48px] bg-[var(--crm-btn-color)]'>
                 {isSubmitting ? (
