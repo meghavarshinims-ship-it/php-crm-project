@@ -116,7 +116,7 @@ Route::prefix('v1')->group(function () {
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
         Route::get('unread', [EmailLogController::class, 'unread']);
-        Route::post('/emails/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
+        Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
 
         // Compose email via Gmail API
        // Route::post('compose', [EmailLogController::class, 'compose']);
