@@ -94,8 +94,9 @@ export interface FileItem {
   id: number
   title: string
   category: string
+  category_name: string | undefined
   sort_order: number
-  is_online: boolean
+  is_online: string | boolean
   file_name: string
   file_url: string
 }
