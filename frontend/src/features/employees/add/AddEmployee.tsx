@@ -724,6 +724,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // Add employee_id to required fields ONLY in add mode
         if (employeeId) {
             requiredFields.push("employee_id");
+              requiredFields = requiredFields.filter(field => field !== "password");
+
         }
 
         // Validate required fields

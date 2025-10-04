@@ -51,6 +51,7 @@ export function CalendarHeader({
     onDateChange(newDate)
   }
 
+
   return (
     <div className='space-y-4'>
       {/* Top Navigation */}
@@ -96,7 +97,7 @@ export function CalendarHeader({
               <ChevronLeft className='h-4 w-4' />
             </Button>
             <div className='min-w-[120px] px-4 py-2 text-center font-medium'>
-              {monthNames[currentDate.getMonth()]}
+              {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
             </div>
             <Button
               variant='ghost'
@@ -113,12 +114,14 @@ export function CalendarHeader({
             <Button
               variant={viewType === 'monthly' ? 'default' : 'ghost'}
               size='sm'
-              onClick={() => onViewTypeChange('monthly')}
+              onClick={() => onViewTypeChange('monthly') }
               className='rounded-none'
             >
               <List className='mr-2 h-4 w-4' />
               Monthly
             </Button>
+
+            
             {/* <Button
               variant={viewType === 'daily' ? 'default' : 'ghost'}
               size='sm'
@@ -129,6 +132,19 @@ export function CalendarHeader({
               Daily
             </Button> */}
           </div>
+
+           <div className='border-border flex overflow-hidden rounded-lg border'>
+              <Button
+              variant='outline'
+              size='sm'
+              onClick={() =>{ onDateChange(new Date()); onViewTypeChange('daily')} }
+              className='rounded-none'
+             //   disabled={isToday(currentDate)}
+            >
+             
+              Today
+            </Button>
+           </div>
         </div>
 
         {/* Right Controls */}

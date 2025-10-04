@@ -71,6 +71,7 @@ export default function CalendarManagement() {
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
     })
+    
 
   const clearFilters = () => {
     setSearchTerm('')
@@ -184,7 +185,7 @@ export default function CalendarManagement() {
 
           {/* Help Button */}
           <div className='flex justify-end lg:justify-start'>
-            <AddCalendarModal />
+            <AddCalendarModal timeZone ={listCalenderResponse?.meta?.company_timezone ?? null} />
           </div>
         </div>
 

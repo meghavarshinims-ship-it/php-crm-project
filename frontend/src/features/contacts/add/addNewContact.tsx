@@ -116,7 +116,7 @@ function AddContact(): React.ReactElement {
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
 
-  // const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
+   const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
   const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
@@ -261,7 +261,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           // statesRes,
-          // priceRangeRes,
+           priceRangeRes,
           // communitiesRes,
           // regionsRes,
           tagsRes,
@@ -281,7 +281,7 @@ function AddContact(): React.ReactElement {
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        // setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
+         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
@@ -867,14 +867,15 @@ function AddContact(): React.ReactElement {
                     // required: { value: true, message: "Address is required" }
                   }}
                 />
-
-                {/* <SelectField
+                 {permission && permission === "homeBuilder"  && (
+                <SelectField
                   name="priceRange"
                   label="Price Range"
                   placeholder="Select Price Range"
                   options={priceRanges}
                   form={form}
-                /> */}
+                />
+                 )}
 
                 {/* <MultiSelectField
                   name="preferredCommunities"
@@ -992,7 +993,9 @@ function AddContact(): React.ReactElement {
                 />)
                 }
 
-                {/* <MultiSelectField
+                 {permission && permission === "homeBuilder"  && (
+
+                 <MultiSelectField
                   name="followers"
                   label="Followers"
                   placeholder="Select Followers"
@@ -1000,7 +1003,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                /> */}
+                /> )}
 
               </div >
             </section >
