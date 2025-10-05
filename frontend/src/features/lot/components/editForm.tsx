@@ -1231,7 +1231,10 @@ useEffect(() => {
 
 
         <div className="col-span-12 mt-4 text-right">
-          <Button type="submit">Save</Button>
+          <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
+          <Button type='reset' variant='outline' className='w-full sm:w-auto' onClick={() =>  navigate({ to: `/${identifier}/community/${community_id}?tab=lot` }) }>Cancel</Button>
+          <Button type="submit">Submit</Button>
+          </div>
         </div>
       </form>
     </Form>

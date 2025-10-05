@@ -44,21 +44,21 @@ const schema = z.object({
   address: z.string().optional(),
   phoneNumber: z.string().optional(),
   region: z.string().trim().min(1, 'Region is required'),
-  nearbyLandmarks: z.string().optional(),
+  nearbyLandmarks: z.string().nullable().optional(),
   coordinates: z.string().optional(),
   latitude: z.string().optional(),
   longitude: z.string().optional(),
   startPrice: z.string().trim().min(1, 'Start Price is required'),
-  hoaFees: z.string().optional(),
+  hoaFees: z.string().nullable().optional(),
   hoaCoverage: z.string().optional(),
   amenities: z.string().optional(),
   educationZone: z.string().optional(),
   hospital: z.string().optional(),
   supermarket: z.string().optional(),
-  parks: z.string().optional(),
+  parks: z.string().nullable().optional(),
   hoaCompanyContact: z.string().optional(),
   hoaCompany: z.string().optional(),
-  availableSpecs: z.string().optional(),
+  availableSpecs: z.string().nullable().optional(),
   floorPlanOptions: z.string().optional(),
   homesLinked: z.string().optional(),
   amenitiesLifestyle: z.string().optional(),
@@ -97,7 +97,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
       }
 
       const form = useForm<FormValues>({
+     
         resolver: zodResolver(schema),
+        
         defaultValues: {
           communityName: '',
           communityCode: '',
@@ -146,7 +148,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
       } = form
   
 
-    const [geoCoordinates, setGeoCoordinates] = useState('')
+
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
@@ -239,6 +241,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
     c.label.toLowerCase().includes(citySearch.toLowerCase())
   );
 
+
    useEffect(() => {
          if (!communityId) return
 
@@ -270,7 +273,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue("country", res.country_id?.toString() || "");
           setValue("state", "");
           setValue("city", ""); 
-           setValue('communityWebsite', res.page_url || '')
+          setValue('communityWebsite', res.page_url || '')
+          setValue('hoaCompanyContact', res.hoa_contact || '')
+          setValue('nearbyLandmarks', res.nearby_landmarks)
+          setValue('hoaFees', res.hoa_fees)
+          setValue('availableSpecs', res.available_lots)
+           setValue('parks', res.parks)
+
+
 
        if (res.country_id) {
         const statesRes = await getStatesByCountry(res.country_id);
@@ -326,11 +336,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
           formData.append('seo_keywords', data.pageUrl)
           formData.append('hoa_due', data.pageUrl) // reused pageUrl
         }
-    
+
+
         if (data.propertyType)
           formData.append('product_type_category_id', data.propertyType)
         if (data.floorPlanOptions)
-          formData.append('plan_style', data.floorPlanOptions)
+          formData.append('plan_style', data.floorPlanOptions ==='null' ? null : data.floorPlanOptions)
         if (data.communityCode) formData.append('code', data.communityCode)
         if (data.startPrice) formData.append('starting_price', data.startPrice)
         if (data.priceRangeId) formData.append('price_range_id', data.priceRangeId)
@@ -353,6 +364,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
         if (data.amenities) formData.append('community_amenities', data.amenities)
         if (data.hoaCompany) formData.append('hoa_company', data.hoaCompany)
         if (data.hoaCoverage) formData.append('hoa_coverage', data.hoaCoverage)
+        if (data.hoaCompanyContact) formData.append('hoa_contact', data.hoaCompanyContact)
+        if (data.nearbyLandmarks) formData.append('nearby_landmarks', data.nearbyLandmarks)
+        if (data.hoaFees) formData.append('hoa_fees', data.hoaFees)
+        if (data.availableSpecs) formData.append('available_lots', data.availableSpecs)
+        if (data.parks) formData.append('parks', data.parks)
+        
+      
+   
         if (data.educationZone)
           formData.append('nearest_school', data.educationZone)
         if (data.supermarket)
@@ -392,7 +411,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
           })
         }
     
-        if (data.homesLinked) {
+        if (data.homesLinked && data.homesLinked !='null') {
           const modelHomesArray = data.homesLinked
             .split(',')
             .map((id: string) => id.trim())
@@ -400,6 +419,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
           modelHomesArray.forEach((item: string, index: number) => {
             formData.append(`model_homes[${index}]`, item)
           })
+        } else {
+            formData.append("model_homes", "");
+
         }
     
     
@@ -413,6 +435,21 @@ const Form: React.FC<FormProps> = ({ id }) => {
           saveCommunity(formData, 'form-data').then((res: any) => {
             if (res) {
               navigate({ to: `/${identifier}/community` })
+            } else {
+
+              
+                const errorData = res?.response?.data;
+        if (errorData?.errors) {
+          // Example: log all field errors
+          Object.entries(errorData.errors).forEach(([field, messages]) => {
+            toast.error(`${field}: ${(messages as string[]).join(', ')}`);
+          });
+        } else if (errorData?.message) {
+          toast.error(errorData.message);
+        } else {
+          toast.error("Something went wrong");
+        }
+            
             }
           })
         }
@@ -420,7 +457,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
        
       }
     
-      const handleCoordinatesChange = (value: string) => {
+     /* const handleCoordinatesChange = (value: string) => {
         setGeoCoordinates(value)
         const parts = value.split(',').map((p) => parseFloat(p.trim()))
         if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
@@ -429,7 +466,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
         }
         setValue('coordinates', value)
       }
-
+      */
     
       useEffect(() => {
         getAllPropertyTypeCategory().then((res: any) => {
@@ -526,26 +563,36 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
                <div className='space-y-2'>
                 <Label>Status</Label>
-                <Select
-                  value={watch('status')}
-                  onValueChange={(val) => setValue('status', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full mb-0'>
-                    <SelectValue placeholder='Select Status' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {communityStatus.map((item: any,index:number) => (
-                      <SelectItem key={index} value={ String(item.id) || ''}>
-                        {item.status}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                 {errors.status && (
-                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
-                    <AlertCircle className="w-4 h-4" /> {errors.status.message}
-                  </p>
+              
+              
+                            <Controller
+                name="status"
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value || ''}
+                    onValueChange={(val) => field.onChange(val)}
+                  >
+                    <SelectTrigger className='font-funnel w-full mb-0'>
+                      <SelectValue placeholder='Select Status' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {communityStatus.map((item, index) => (
+                        <SelectItem key={index} value={String(item.id)}>
+                          {item.status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
+              />
+
+              {form.formState.errors.status && (
+                <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                  <AlertCircle className="w-4 h-4" /> {form.formState.errors.status.message}
+                </p>
+              )}
+
               </div>
             </div>
           </div>
@@ -704,27 +751,35 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
                 <div className='space-y-2'>
                 <Label>Region</Label>
-                <Select
-                  value={watch('region')}
-                  onValueChange={(val) => setValue('region', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full mb-0 '>
-                    <SelectValue placeholder='Select Region' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {communityRegion.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-               
-                {errors.region && (
-                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
-                    <AlertCircle className="w-4 h-4" /> {errors.region.message}
-                  </p>
-                )}
+               <Controller
+  name="region"
+  control={form.control}
+  rules={{ required: 'Region is required' }} // optional if using zod resolver
+  render={({ field }) => (
+    <Select
+      value={field.value || ''}
+      onValueChange={(val) => field.onChange(val)}
+    >
+      <SelectTrigger className='font-funnel w-full mb-0'>
+        <SelectValue placeholder='Select Region' />
+      </SelectTrigger>
+      <SelectContent>
+        {communityRegion.map((item: any) => (
+          <SelectItem key={item.id} value={String(item.id)}>
+            {item.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )}
+/>
+
+{form.formState.errors.region && (
+  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+    <AlertCircle className="w-4 h-4" /> {form.formState.errors.region.message}
+  </p>
+)}
+
               </div>
 
              
@@ -745,33 +800,51 @@ const Form: React.FC<FormProps> = ({ id }) => {
               
 
               <div className='space-y-2'>
-                <Label>latitude, longitude</Label>
+                <Label>Latitude</Label>
                 <Input
-                  placeholder='e.g. 40.7608, -111.8910'
-                  value={geoCoordinates}
-                  onChange={(e) => handleCoordinatesChange(e.target.value)}
+                  placeholder='e.g. 40.7608'
+                    {...register('latitude')}
+               //   onChange={(e) => handleCoordinatesChange(e.target.value)}
                   className='font-funnel w-full  '
                 />
               </div>
+
+              <div className='space-y-2'>
+                <Label>Longitude</Label>
+                <Input
+                  placeholder='e.g. 111.8910'
+                 {...register('longitude')}
+               //   onChange={(e) => handleCoordinatesChange(e.target.value)}
+                  className='font-funnel w-full  '
+                />
+              </div>
+
               <div className='space-y-2'>
                 <Label>Nearby Landmarks</Label>
                 <Input
                   placeholder='Enter Nearby Landmarks'
-                  {...register('nearbyLandmarks')}
+                   {...register("nearbyLandmarks", { required: false })}
                   className='font-funnel w-full  '
                 />
               </div>
             </div>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1'>
-              <Card className='w-full p-4'>
-                <iframe
-                  width='100%'
-                  height='200'
-                  style={{ border: 0 }}
-                  src={`https://www.google.com/maps?q=${form.getValues('latitude')},${form.getValues('longitude')}&hl=es;z=14&output=embed`}
-                  allowFullScreen
-                />
+              <Card className="w-full p-4">
+                {form.watch('latitude') && form.watch('longitude') ? (
+                  <iframe
+                    width="100%"
+                    height="200"
+                    style={{ border: 0 }}
+                    src={`https://www.google.com/maps?q=${form.watch('latitude')},${form.watch('longitude')}&hl=en&z=14&output=embed`}
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="text-gray-500 text-center py-20">
+                    Enter coordinates to preview map
+                  </div>
+                )}
               </Card>
+
             </div>
           </div>
 
@@ -818,7 +891,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   </SelectTrigger>
                   <SelectContent>
                     {communityHomeDesign.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.name)}>
+                      <SelectItem key={item.id} value={String(item.id)}>
                         {item.name}
                       </SelectItem>
                     ))}
@@ -965,7 +1038,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
        
           {/* Actions */}
           <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
-            <Button type='reset' variant='outline' className='w-full sm:w-auto'>
+            <Button type='reset' variant='outline' className='w-full sm:w-auto' onClick={() =>   navigate({ to: `/${identifier}/community` }) }>
               Cancel
             </Button>
             <Button

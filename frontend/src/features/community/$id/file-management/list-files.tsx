@@ -1,7 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
 import useListFiles from '../hooks/useListFiles'
 import EditIcon from '@/assets/Employee/EditIcon.svg';
 import Pagination from '@/components/pagination/pagination';
@@ -83,12 +82,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
                 </td>
                 <td className='px-4 py-3'>
                   <div className='flex items-center gap-2'>
-                    <Switch
-                      checked={row.is_online === '1' ? true: false}
-                      onCheckedChange={(val) =>
-                        props?.onStatusChange?.(row, val)
-                      }
-                    />
+                   
                     <span
                       className={
                        row.is_online === '1' 
