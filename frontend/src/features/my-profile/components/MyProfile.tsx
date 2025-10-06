@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
+import fallbackLogo from '@/assets/user.png'
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -32,6 +33,7 @@ const MyProfile = () => {
     const [calendars, setCalendars] = useState<calender[]>([]);
     const [selectedCalendar, setSelectedCalendar] = useState<calender | null>(null);
     const [profileData, setProfileData] = useState<any | null>(null);
+    console.log("profie data----------->>>", profileData)
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
@@ -252,9 +254,14 @@ const MyProfile = () => {
             }
 
         } catch (err: any) {
-            toast.error('Failed to Update User Profile', {
-                duration: 3000
-            })
+            console.log("err---->>>", err)
+            const message = err?.response?.data?.message;
+
+            if (message?.toLowerCase().includes("email")) {
+                // Highlight the email field if error mentions email
+                toast.error(message, { duration: 3000 });
+                setEmailError(message);
+            }
         }
         finally {
             setLoading(false)
@@ -278,7 +285,9 @@ const MyProfile = () => {
     };
 
     const handleRemove = () => {
-        setSelectedImage(null);
+        // setSelectedImage(null);
+        setSelectedImage({ file: null, preview: fallbackLogo });
+
     };
 
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -290,16 +299,16 @@ const MyProfile = () => {
 
 
     const formatPhoneValue = (value: any) => {
-        value = value.replace(/\D/g, '');
+        value = value?.replace(/\D/g, '');
 
-        if (value.length > 10) value = value.slice(0, 10);
+        if (value?.length > 10) value = value?.slice(0, 10);
 
         let formatted = value;
-        if (value.length > 6) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6)}`;
-        } else if (value.length > 3) {
-            formatted = `(${value.slice(0, 3)}) ${value.slice(3)}`;
-        } else if (value.length > 0) {
+        if (value?.length > 6) {
+            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
+        } else if (value?.length > 3) {
+            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
+        } else if (value?.length > 0) {
             formatted = `(${value}`;
         }
         return formatted;
@@ -348,19 +357,19 @@ const MyProfile = () => {
             {/* Image Upload */}
             <div className="mb-5 flex flex-col sm:flex-row sm:items-start sm:space-x-6 space-y-4 sm:space-y-0">
                 <Avatar className="w-20 h-20 sm:w-[80px] sm:h-[80px]">
-                    <AvatarImage
-                        src={selectedImage?.preview || undefined}
-                        alt="Profile"
-                        className="object-cover"
-                    />
+                    {selectedImage?.preview ? (
+                        <AvatarImage
+                            src={selectedImage.preview}
+                            alt="Profile"
+                            className="object-cover"
+                        />
+                    ) : null}
                     <AvatarFallback>
-                        <AvatarFallback>
-                            {profileData?.first_name?.charAt(0).toUpperCase()}
-                            {profileData?.last_name?.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-
+                        {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
+                        {profileData?.last_name?.[0]?.toUpperCase() || ''}
                     </AvatarFallback>
                 </Avatar>
+
                 <div className="flex flex-col space-y-3 ms-5 mt-3">
                     <div className="flex flex-col sm:flex-row gap-3">
                         <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
@@ -382,7 +391,7 @@ const MyProfile = () => {
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
                             }`}
                     >
-                        First Name
+                        First Name<span className='text-destructive'>*</span>
                     </label>
                     <Input
                         placeholder="Enter First name"
@@ -413,7 +422,7 @@ const MyProfile = () => {
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLname ? "text-blue-500" : "text-[#030712]"
                             }`}
                     >
-                        Last Name
+                        Last Name<span className='text-destructive'>*</span>
                     </label>
                     <Input
                         placeholder="Enter Last name"
@@ -452,7 +461,7 @@ const MyProfile = () => {
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedEmail ? "text-blue-500" : "text-[#030712]"
                             }`}
                     >
-                        Email
+                        Email<span className='text-destructive'>*</span>
                     </label>
                     <Input
                         type="email"
