@@ -36,17 +36,6 @@ export function CalendarSidebar({
     onUsersChange(newSelection)
   }
 
-  const isSuperAdmin = () => {
-    const userData = localStorage.getItem('user_data')
-    if (userData) {
-      const user = JSON.parse(userData)
-      return user?.role?.slug === 'super_admin'
-    }
-    return false
-  }
-
-  console.log(appointments)
-
   return (
     <div className='bg-background h-full'>
       {/* Tab Headers */}
@@ -62,19 +51,17 @@ export function CalendarSidebar({
         >
           Users
         </button>
-        {isSuperAdmin() && (
-          <button
-            onClick={() => setActiveTab('calendar')}
-            className={cn(
-              'flex-1 border-b-2 px-4 py-3 text-sm font-medium transition-colors',
-              activeTab === 'calendar'
-                ? 'border-blue-500 bg-blue-50 text-blue-600'
-                : 'text-muted-foreground hover:text-foreground border-transparent'
-            )}
-          >
-            Calendar
-          </button>
-        )}
+        <button
+          onClick={() => setActiveTab('calendar')}
+          className={cn(
+            'flex-1 border-b-2 px-4 py-3 text-sm font-medium transition-colors',
+            activeTab === 'calendar'
+              ? 'border-blue-500 bg-blue-50 text-blue-600'
+              : 'text-muted-foreground hover:text-foreground border-transparent'
+          )}
+        >
+          Calendar
+        </button>
       </div>
 
       {/* Tab Content */}

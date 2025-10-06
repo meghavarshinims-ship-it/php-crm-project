@@ -24,6 +24,16 @@ export default function CalendarView() {
 
   const currentDay = format(currentDate, 'yyyy-MM-dd')
   const currentDayEvents = calendarEvents[currentDay] || []
+
+  const isSuperAdmin = () => {
+    const userData = localStorage.getItem('user_data')
+    if (userData) {
+      const user = JSON.parse(userData)
+      return user?.role?.slug === 'super_admin'
+    }
+    return false
+  }
+
   return (
     <>
       <PageHeader>Calendar</PageHeader>
@@ -42,7 +52,7 @@ export default function CalendarView() {
         />
 
         <div className='flex gap-4'>
-          <div className='mt-6 w-[70%]'>
+          <div className={`mt-6 w-[${isSuperAdmin() ? '70%' : '100%'}]`}>
             {currentView === 'calendar' ? (
               viewType === 'monthly' ? (
                 <CalendarGrid
@@ -70,12 +80,15 @@ export default function CalendarView() {
               </div>
             )}
           </div>
-          <div className='border-border mt-6 border-t lg:w-80 lg:border-t-0 lg:border-l'>
-            <CalendarSidebar
-              selectedUsers={selectedUsers}
-              onUsersChange={setSelectedUsers}
-            />
-          </div>
+
+          {isSuperAdmin() && (
+            <div className='border-border mt-6 border-t lg:w-80 lg:border-t-0 lg:border-l'>
+              <CalendarSidebar
+                selectedUsers={selectedUsers}
+                onUsersChange={setSelectedUsers}
+              />
+            </div>
+          )}
         </div>
       </Main>
     </>
