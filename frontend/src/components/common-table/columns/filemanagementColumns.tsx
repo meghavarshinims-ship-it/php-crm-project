@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import {
   deleteFileManagement,
   updateFileSortOrder,
-  updateFileStatus,
+ // updateFileStatus,
 } from '@/api/HomeDesign'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Switch } from '@/components/ui/switch'
+//import { Switch } from '@/components/ui/switch'
 
 interface FileManagementColumnsProps {
   homeDesignId: number
@@ -52,7 +52,7 @@ export const filemanagementColumns = ({
     accessorKey: 'file_name',
     header: () => <div className='w-[200px] font-semibold'>File Name</div>,
     cell: ({ row }) => {
-      const fileName = row.original.file_name
+   //   const fileName = row.original.file_name
       const fileUrl = row.original.file_url
 
       return (
@@ -62,7 +62,7 @@ export const filemanagementColumns = ({
           rel='noopener noreferrer'
           className='block max-w-[180px] truncate text-blue-600 hover:underline'
         >
-          {fileName}
+           <img src={fileUrl} className="w-20 h-20 object-cover" />
         </a>
       )
     },
@@ -106,6 +106,7 @@ export const filemanagementColumns = ({
               onChange={(e) => handleSortOrderChange(Number(e.target.value))}
               className='w-16 rounded border px-2 py-1 text-sm'
               min='1'
+              disabled
             />
           )}
         </div>
@@ -116,10 +117,10 @@ export const filemanagementColumns = ({
     accessorKey: 'is_online',
     header: () => <div className='w-[100px] font-semibold'>Status</div>,
     cell: ({ row }) => {
-      const [loading, setLoading] = useState(false)
+    //  const [loading, setLoading] = useState(false)
       const isOnline = row.original.is_online === '1'
 
-      const handleStatusChange = async (checked: boolean) => {
+     /* const handleStatusChange = async (checked: boolean) => {
         setLoading(true)
         try {
           await updateFileStatus(homeDesignId, row.original.id, checked)
@@ -134,26 +135,26 @@ export const filemanagementColumns = ({
         } finally {
           setLoading(false)
         }
-      }
+      }*/
 
       return (
         <div className='flex items-center gap-2'>
-          {loading ? (
+          { /*loading ? (
             <Loader2 className='h-4 w-4 animate-spin' />
-          ) : (
+          ) : ( */ }
             <>
-              <Switch
+             {/* <Switch
                 checked={isOnline}
                 onCheckedChange={handleStatusChange}
                 className='scale-90'
-              />
+              /> */ }
               <span
                 className={`text-xs font-semibold ${isOnline ? 'text-green-600' : 'text-orange-600'}`}
               >
                 {isOnline ? 'Online' : 'Offline'}
               </span>
             </>
-          )}
+         { /*)} */ }
         </div>
       )
     },

@@ -165,7 +165,7 @@ const TableToolbar = React.memo(
               placeholder='Search Home Design'
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className='h-10 w-full rounded-md border border-gray-300 pr-4 pl-10 text-sm'
+              className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
             />
           </div>
 

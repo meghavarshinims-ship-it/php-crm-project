@@ -27,7 +27,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
             <tr className='bg-gray-100'>
               <th className='px-4 py-3 text-left font-semibold'>Sl.No</th>
               <th className='px-4 py-3 text-left font-semibold'>Title</th>
-              <th className='px-4 py-3 text-left font-semibold'>File Name</th>
+              <th className='px-4 py-3 text-left font-semibold'>File</th>
               <th className='px-4 py-3 text-left font-semibold'>Category</th>
               <th className='px-4 py-3 text-left font-semibold'>Sort Order</th>
               <th className='px-4 py-3 text-left font-semibold'>Status</th>
@@ -67,9 +67,8 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
                     rel='noopener noreferrer'
                     className='text-[#5f3cff] underline'
                   >
-                    {row.file_name.length > 24
-                      ? row.file_name.slice(0, 21) + '...'
-                      : row.file_name}
+                    <img src={row.file_url} className="w-20 h-20 object-cover" />
+
                   </a>
                 </td>
                 <td className='px-4 py-3'>{row.category}</td>

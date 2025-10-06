@@ -13,6 +13,7 @@ import {
 import { FileManager } from './FileManager'
 import { toast } from 'sonner'
 import {  useSearch } from "@tanstack/react-router";
+import { FileText } from 'lucide-react'
 
 
 
@@ -48,6 +49,7 @@ const FileUploadManager: React.FC = () => {
   const [listFiles, setListFiles] = useState<ApiFile[]>([])
   const [selectedImages, setSelectedImages] = useState<number[]>([])
   const [imgID, setImageID] = useState<number | null>(null)
+
 
 
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
@@ -149,10 +151,11 @@ const handleBulkDelete = async () => {
 
     try {
      const {data}= await uploadFile(id, formData)
-      setImageID(data.id)
+      setImageID(data[0].id)
       toast.success("File uploaded successfully!", { duration: 3000 })
       await fetchFiles()
-      setSelectedImages([]);
+    
+      
     } catch (error) {
       console.error('Error uploading file:', error)
       toast.error("Failed to upload file")
@@ -210,7 +213,7 @@ const handleBulkDelete = async () => {
               className='flex items-center justify-center'
             >
               <Trash2 className='text-fff-500 h-5 w-5' />
-              <span className='ml-1'>({selectedImages.length})</span>
+              
             </Button>
           )}
         </div>
@@ -238,11 +241,12 @@ const handleBulkDelete = async () => {
               key={file.id}
               className='group relative w-[172px] overflow-hidden rounded-lg border shadow-sm'
             >
-              <img
+              {file.collection_name !=='design_documents' ? <img
                 src={file.url}
                 alt={file.name}
                 className='h-[130px] w-full object-cover'
-              />
+              /> : <FileText className='text-gray-500 h-[130px] w-full object-cover' /> }
+
               <div className='truncate bg-[#F9F9FF] p-2'>
                 <p className='text-black-800 text-[14px] font-bold'>
                   {file.name}

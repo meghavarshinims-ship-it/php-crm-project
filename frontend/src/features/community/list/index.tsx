@@ -49,11 +49,11 @@ export default function CommunityList() {
               communities={
                 communities?.data?.map((el) => ({
                   id: el.id,
-                  name: el.name ?? 'N/A',
-                  code: el.code ?? 'N/A',
-                  region: el.region ?? 'N/A',
-                  price: el.starting_price ?? 'N/A',
-                  status: el.status?.status ?? 'N/A',
+                  name: el.name ?? '',
+                  available_lots: el.available_lots ?? '0',
+                  region: el.region ?? '',
+                  price: el.starting_price ?? '',
+                  status: el.status?.status ?? '',
                 })) ?? []
               }
                setPage={setPage}

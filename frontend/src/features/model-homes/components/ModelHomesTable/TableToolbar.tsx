@@ -96,7 +96,7 @@ const TableToolbar = React.memo(({ onExportClick,setFilters,filters }: Props) =>
                         placeholder="Search Homes"
                         value={filters.search}
                         onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
-                        className="pl-10 pr-4 h-10 border border-gray-300 rounded-md w-full text-sm"
+                        className="pl-10 pr-4 h-10 border border-gray-300 rounded-sm w-full text-sm"
                     />
                 </div>
 

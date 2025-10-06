@@ -51,6 +51,7 @@ export interface Community {
   region: string | null
   priceRange: string | null
   status: Status
+  available_lots:number,
   productTypeCategory: string | null
   homeDesigns: any[] // adjust if API provides structure
   otherCommunities: any[]
