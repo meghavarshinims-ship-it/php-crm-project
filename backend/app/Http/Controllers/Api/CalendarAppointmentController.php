@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use App\Models\Company;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Role;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,12 +28,27 @@ class CalendarAppointmentController extends Controller
     public function index(Request $request)
     {
         try {
+            $role = null;
+            if(!is_null(auth()->user()->role_id)){
+                $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
+            }
+
             $limit = $request->limit ?? config('crm.limit', 10);
 
-            $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
-                ->applyFilters($request->all())
-                ->latest()
-                ->paginate($limit);
+            if($role->slug == 'administrator'){
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                    ->applyFilters($request->all())
+                    ->latest()
+                    ->paginate($limit);
+
+            } else {
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                    ->where('team_member',auth()->user()->id)
+                    ->applyFilters($request->all())
+                    ->latest()
+                    ->paginate($limit);
+
+            }
 
             return apiResponse(
                 200,

@@ -82,6 +82,36 @@ class RenewOutlookSubscriptionsCommand extends Command
                         ->patch("https://graph.microsoft.com/v1.0/subscriptions/{$config['subscription_id']}", [
                             'expirationDateTime' => $newExp
                         ]);
+                        
+                    if ($response->status() === 404) {
+                        $this->warn("⚠️ Subscription {$config['subscription_id']} expired or deleted. Recreating...");
+
+                        $createResponse = Http::withToken($config['access_token'])
+                            ->post('https://graph.microsoft.com/v1.0/subscriptions', [
+                                'changeType'        => 'created',
+                                'notificationUrl'   => route('outlook.webhook'),
+                                'resource'          => "/me/mailFolders('inbox')/messages",
+                                'expirationDateTime'=> $newExp,
+                                'clientState'       => $company->identifier . '|' . $integration->master_id,
+                            ]);
+
+                        if ($createResponse->successful()) {
+                            $data = $createResponse->json();
+                            $config['subscription_id']  = $data['id'];
+                            $config['subscription_exp'] = $data['expirationDateTime'];
+
+                            $integration->update([
+                                'value' => json_encode($config)
+                            ]);
+
+                            $this->info("✅ Recreated subscription for tenant {$company->id}, employee {$integration->master_id}");
+                        } else {
+                            $this->error("❌ Failed to recreate subscription for tenant {$company->id}, employee {$integration->master_id}");
+                            $this->error(json_encode($createResponse->json()));
+                        }
+
+                        continue;
+                    }
 
                     if ($response->successful()) {
                         $data = $response->json();

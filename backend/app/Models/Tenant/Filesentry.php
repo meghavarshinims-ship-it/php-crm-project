@@ -28,15 +28,19 @@ class Filesentry extends Model
         'password',
     ];
 
-    public static function register($username, $email, $password)
+    public static function register($username, $email, $password, $identifier)
     {
         $url = config("services.filesentry.url") . "/api/signup";
 
-        $response = Http::asMultipart()->post($url, [
-            'username' => $username,
-            'Email' => $email,
-            'password' => $password
-        ]);
+        $response = Http::withHeaders([
+            'X-Source-System' => 'arches-crm',
+                'X-Tenant'        => $identifier,
+            ])
+            ->asMultipart()->post($url, [
+                'username' => $username,
+                'Email' => $email,
+                'password' => $password
+            ]);
 
         $encryptedPassword = encrypt($password);
 
