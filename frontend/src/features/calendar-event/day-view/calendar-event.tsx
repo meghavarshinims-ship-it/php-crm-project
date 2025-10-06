@@ -6,7 +6,6 @@ import {
   Calendar,
   Clock8,
   Link,
-  LinkIcon,
   PencilLine,
   Trash2,
   Users,
@@ -14,13 +13,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import type { Event } from './daily-calendar-view'
 
 interface CalendarEventProps {

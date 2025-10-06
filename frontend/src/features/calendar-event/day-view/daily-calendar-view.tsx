@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { CalendarHeader } from './calendar-header'
 import { TimeGrid } from './time-grid'
 
