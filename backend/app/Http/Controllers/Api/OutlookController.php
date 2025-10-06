@@ -7,6 +7,7 @@ use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\Employee;
 use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
@@ -89,6 +90,16 @@ class OutlookController extends Controller
         $existingSubs = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/subscriptions")->json();
     
         $subscription = collect($existingSubs['value'] ?? [])->firstWhere('resource', $resource);
+
+        $employee = Employee::where("id", $employeeId)->first();
+
+        if ($employee) {
+            if ($employee->work_email !== $outlookEmail) {
+                // return to frontend
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($outlookEmail) . '&work_email=' . urlencode($employee->work_email));
+            }
+        }
     
         if (!$subscription) {
             // create new subscription
