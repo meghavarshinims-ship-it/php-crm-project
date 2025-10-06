@@ -85,7 +85,7 @@ const EdificeCard = () => {
                             {status === null
                                 ? "Loading..."
                                 : !status.exists || status.status === "disconnected"
-                                    ? "Create Your VCard"
+                                    ? "Create Your Website"
                                     : "Login with Edifice"}
                         </Button>
 

@@ -108,7 +108,7 @@ const LinqhiveCard = () => {
                             onClick={handleCreateClick}
                             disabled={loading}
                         >
-                            {status === null ? "Loading..." : !status.exists || status.status === "disconnected" ? "Create Your VCard" : "Login with Linqhive"}
+                            {status === null ? "Loading..." : !status.exists || status.status === "disconnected" ? "Create Your Website" : "Login with Linqhive"}
                         </Button>
 
                         {status?.exists && status?.status === "created" && (
