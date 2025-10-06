@@ -59,7 +59,14 @@ export interface ICalendar {
         unit: DURATION_TYPE
       }
   timezone?: number
-  timezone_id?: number
+  timezone_id?: number | null
+}
+
+interface CompanyTimezone {
+  id: number
+  name: string
+  offset: string | null
+  abbreviation: string | null
 }
 
 export interface Meta {
@@ -67,6 +74,7 @@ export interface Meta {
   last_page: number
   per_page: number
   total: number
+  company_timezone: CompanyTimezone | null
 }
 
 export interface CalendarResponse {

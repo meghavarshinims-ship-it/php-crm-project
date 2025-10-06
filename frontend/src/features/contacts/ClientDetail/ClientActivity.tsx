@@ -298,11 +298,11 @@ function RecentActivities({ contactId }: any) {
         }}>
             <CardContent className="p-0">
                 <h2 className="text-lg font-medium mb-4">Recent activities</h2>
-                <div className="space-y-6 sticky top-10">
+                <div className="space-y-6 sticky top-10 overflow-y-auto max-h-80">
                     {Object.entries(groupedActivities).map(([date, events]: any) => (
                         <div key={date}>
                             <p className="text-sm mb-4 text-[#455DE4]">{date}</p>
-                            <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
+                            <div className="space-y-6 relative" style={{
                                 scrollbarWidth: 'none',
                                 msOverflowStyle: 'none',
                             }}>

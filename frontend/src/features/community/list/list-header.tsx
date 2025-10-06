@@ -73,7 +73,9 @@ export default function CommunityListHeader({
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-             
+               <SelectItem key="0" value="all">
+                 Select a status
+                </SelectItem>
               {statusData?.data?.map((status) => (
                 <SelectItem key={status.id} value={status.id?.toString()}>
                   {status.status}

@@ -56,6 +56,7 @@ export default function CommunityList() {
                   status: el.status?.status ?? 'N/A',
                 })) ?? []
               }
+               setPage={setPage}
             />
           )}
         </CardContent>
