@@ -23,6 +23,10 @@ interface ContactState {
     isAnyThingChangedInContactDetails: boolean
     selectedWhatsAppTemplate: { id: number, name: string, preview_text: string, button_text: string, image: string, header: { type: string, text: string, image: string } }
     chatsLoading: boolean
+    deleteSingleRow: number | null
+    showWhatsAppChat: boolean
+    setShowWhatsAppChat: (show: boolean) => void
+    setDeleteSingleRow: (contactId: number | null) => void
     setChatsLoading: (loading: boolean) => void
     setSelectedWhatsAppTemplate: (template: { id: number, name: string, preview_text: string, button_text: string, image: string, header: { type: string, text: string, image: string } }) => void
     setIsAnyThingChangedInContactDetails: (value: boolean) => void
@@ -70,6 +74,10 @@ export const useContactStore = create<ContactState>((set) => ({
     isAnyThingChangedInContactDetails: false,
     selectedWhatsAppTemplate: { id: 0, name: '', preview_text: '', button_text: '', image: '', header: { type: '', text: '', image: '' } },
     chatsLoading: false,
+    deleteSingleRow: null,
+    showWhatsAppChat: false,
+    setShowWhatsAppChat: (show) => set(() => ({ showWhatsAppChat: show })),
+    setDeleteSingleRow: (contactId) => set(() => ({ deleteSingleRow: contactId })),
     setChatsLoading: (loading) => set(() => ({ chatsLoading: loading })),
     setSelectedWhatsAppTemplate: (template) => set(() => ({ selectedWhatsAppTemplate: template })),
     setIsAnyThingChangedInContactDetails: (value) => set(() => ({ isAnyThingChangedInContactDetails: value })),

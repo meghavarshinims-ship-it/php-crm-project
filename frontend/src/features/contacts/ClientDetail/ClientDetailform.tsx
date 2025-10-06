@@ -552,11 +552,17 @@ const FormSelect: React.FC<FormSelectProps> = ({ control, name, label, placehold
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        {options.map(option => (
-                            <SelectItem key={option.value} value={option.value}>
-                                {option.label}
-                            </SelectItem>
-                        ))}
+                        {options.length > 0 ? (
+                            options.map(option => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))
+                        ) : (
+                            <p className="p-2 text-sm text-muted-foreground text-center w-full">
+                                No data found
+                            </p>
+                        )}
                     </SelectContent>
                 </Select>
             </FormItem>
@@ -622,19 +628,25 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                     className="p-2 max-h-[200px] overflow-y-auto"
                                 >
                                     <div className="flex flex-col gap-2">
-                                        {options.map((option) => (
-                                            <label
-                                                key={option.value}
-                                                className="flex items-center space-x-2 cursor-pointer"
-                                            >
-                                                <Checkbox
-                                                    checked={selectedValues.includes(option.value)}
-                                                    onCheckedChange={() => toggleValue(option.value)}
-                                                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                                                />
-                                                <span>{option.label}</span>
-                                            </label>
-                                        ))}
+                                        {options.length > 0 ? (
+                                            options.map((option) => (
+                                                <label
+                                                    key={option.value}
+                                                    className="flex items-center space-x-2 cursor-pointer"
+                                                >
+                                                    <Checkbox
+                                                        checked={selectedValues.includes(option.value)}
+                                                        onCheckedChange={() => toggleValue(option.value)}
+                                                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                                                    />
+                                                    <span>{option.label}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="p-2 text-sm text-muted-foreground text-center w-full">
+                                                No data found
+                                            </p>
+                                        )}
                                     </div>
                                 </PopoverContent>
                             </Popover>
@@ -1188,7 +1200,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             toast.success("Contact details updated successfully", { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update client details: " + (error as any).message, {
+            toast.error("Failed to update contact details: " + (error as any).message, {
                 duration: 3000,
             });
         } finally {
@@ -1318,6 +1330,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                         onClick={() => {
                                             switch (Icon) {
                                                 case MessageSquareMore:
+                                                    useContactStore.getState().setShowWhatsAppChat(false);
                                                     setActiveTab("chat");
                                                     break;
                                                 case Folder:
@@ -1328,6 +1341,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                                     break;
                                                 case MessageCircle:
                                                     setActiveTab("chat");
+                                                    useContactStore.getState().setShowWhatsAppChat(true);
                                                     break;
                                                 case Mail:
                                                     setActiveTab("email");
@@ -1362,29 +1376,29 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         )
     }
-   const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+    const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-  // Optional: check file type before uploading
-  const allowedTypes = ["image/jpeg", "image/png"];
-  if (!allowedTypes.includes(file.type)) {
-    toast.success('Only JPG or PNG files are allowed', { duration: 3000 });
-    return;
-  }
+        // Optional: check file type before uploading
+        const allowedTypes = ["image/jpeg", "image/png"];
+        if (!allowedTypes.includes(file.type)) {
+            toast.success('Only JPG or PNG files are allowed', { duration: 3000 });
+            return;
+        }
 
-  try {
-    const response = await updateProfilePicture(contact.id, { file, type: "Update" });
-    toast.success('Profile profile updated successfully', { duration: 3000 });
+        try {
+            const response = await updateProfilePicture(contact.id, { file, type: "Update" });
+            toast.success('Profile profile updated successfully', { duration: 3000 });
 
-    setContact((prev: any) => ({
-      ...prev,
-      profile: response.profile || prev.profile,
-    }));
-  } catch (error: any) {
-    console.error("Upload failed:", error.response?.data || error.message);
-  }
-};
+            setContact((prev: any) => ({
+                ...prev,
+                profile: response.profile || prev.profile,
+            }));
+        } catch (error: any) {
+            console.error("Upload failed:", error.response?.data || error.message);
+        }
+    };
 
 
     return (
@@ -1402,7 +1416,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <Pencil className='w-5 h-5 bg-transparent' />
                         </label>
                     </div>
-                
+
                     <input
                         type="file"
                         id="profile-upload"
@@ -1539,7 +1553,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
-                            {permission && permission === "homeBuilder"  && (
+                            {permission && permission === "homeBuilder" && (
 
                                 <PhoneInputField
                                     control={form.control}
@@ -1626,13 +1640,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
                             />}
-                            
-                            {permission && permission === "homeBuilder"  && (
-                            
-                            <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
-                            
-                             )}
-                            
+
+                            {permission && permission === "homeBuilder" && (
+
+                                <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
+
+                            )}
+
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
@@ -1826,7 +1840,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? 'Updating...' : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
                         </Button>
                     </div>
                 </Form>

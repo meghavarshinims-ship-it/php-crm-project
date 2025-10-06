@@ -23,6 +23,7 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
     const page = useContactStore((state) => state.page);
     const setPage = useContactStore((state) => state.setPage);
     const setMetaData = useContactStore((state) => state.setMetaData);
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails);
     const metaData = useContactStore((state) => state.metaData);
 
     const totalResults = metaData?.meta?.total ?? 0;
@@ -47,7 +48,7 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
                 useContactStore.setState({ contacts: data });
             });
         }
-    }, [page, setMetaData]);
+    }, [page, setMetaData, isAnyThingChangedInContactDetails]);
 
     const generatePages = () => {
         const pages: (number | string)[] = [];

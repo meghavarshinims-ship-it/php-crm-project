@@ -220,8 +220,8 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                 <div className="w-1/6 flex items-start justify-between">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-200" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
@@ -322,7 +322,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                     }
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter Description"
+                    data-placeholder="Enter your note here..."
                 >
                 </div>
 
@@ -365,7 +365,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             toast.error('Please enter title', { duration: 3000 })
             return
         }
-        if (!textRef.current) {
+        if (!textRef.current || textRef.current.textContent?.trim() === '') {
             toast.error('Please enter description', { duration: 3000 })
             return
 
@@ -434,7 +434,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                     <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                         <PopoverTrigger asChild>
                             <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
+                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'} <span className="text-red-500">*</span></p>
                                 <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
                             </div>
                         </PopoverTrigger>
@@ -461,7 +461,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
                     <PopoverTrigger asChild>
                         <div className="flex items-center gap-2">
-                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
+                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'} <span className="text-red-500">*</span></p>
                             <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
                         </div>
                     </PopoverTrigger>
@@ -498,11 +498,11 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 </Popover>
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Title</p>
+                <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Description</p>
+                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div

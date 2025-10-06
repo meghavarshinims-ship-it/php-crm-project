@@ -229,7 +229,6 @@ function RecentActivitiesSkeleton() {
                 <div className="space-y-6 sticky top-10">
                     {[...Array(3)].map((_, i) => (
                         <div key={i}>
-                            {/* Fake date */}
                             <Skeleton className="h-4 w-24 mb-4" />
 
                             <div className="space-y-6 relative overflow-y-auto max-h-60" style={{
@@ -310,11 +309,11 @@ function RecentActivities({ contactId }: any) {
                                     <div key={index} className="relative pl-6">
                                         {/* Vertical line only if not last */}
                                         {index !== events.length - 1 && (
-                                            <div className="absolute left-4 top-9 w-px h-full bg-[#455DE44D] z-0"></div>
+                                            <div className="absolute left-4 top-6 w-px h-full bg-[#455DE44D] z-0"></div>
                                         )}
 
                                         {/* Timeline dot */}
-                                        <div className="flex items-center justify-center bg-[#455DE44D] rounded-full w-8 h-8 absolute left-0 top-1.5 z-10">
+                                        <div className="flex items-center justify-center bg-[#E6E8FD] rounded-full w-8 h-8 absolute left-0 top-0 z-10">
                                             <span className="w-2 h-2 bg-[#455DE4] rounded-full"></span>
                                         </div>
 
