@@ -303,7 +303,7 @@ class TenantService
                 $envValue = config('app.env', 'production');
 
                 if ($envValue == 'production') { 
-                    Filesentry::register($employeeData['username'], $company->email, request()->password);
+                    Filesentry::register($employeeData['username'], $company->email, request()->password, $company->identifier);
                 }
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
