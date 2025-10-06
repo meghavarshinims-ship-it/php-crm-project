@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { format } from 'date-fns'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import { CalendarGrid } from './calendar-grid'
 import { CalendarHeader } from './calendar-header'
 import { CalendarSidebar } from './calendar-sidebar'
-import DailyView from './daily-view'
+import { DailyCalendarView } from './day-view/daily-calendar-view'
+import { useListAppointments } from './hooks/useListAppointments'
 
 export default function CalendarView() {
   const [currentView, setCurrentView] = useState<'calendar' | 'list'>(
@@ -14,6 +16,14 @@ export default function CalendarView() {
   const [viewType, setViewType] = useState<'daily' | 'monthly'>('monthly')
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+
+  const { data: calendarEvents = {} } = useListAppointments({
+    calendar_id: '',
+    team_member: selectedUsers?.length ? selectedUsers.join(',') : '',
+  })
+
+  const currentDay = format(currentDate, 'yyyy-MM-dd')
+  const currentDayEvents = calendarEvents[currentDay] || []
   return (
     <>
       <PageHeader>Calendar</PageHeader>
@@ -22,7 +32,9 @@ export default function CalendarView() {
           currentView={currentView}
           onViewChange={setCurrentView}
           currentDate={currentDate}
-          onDateChange={setCurrentDate}
+          onDateChange={(date) => {
+            setCurrentDate(date)
+          }}
           viewType={viewType}
           onViewTypeChange={setViewType}
           searchQuery={searchQuery}
@@ -36,10 +48,21 @@ export default function CalendarView() {
                 <CalendarGrid
                   currentDate={currentDate}
                   viewType={viewType}
-                  selectedUsers={selectedUsers}
+                  events={calendarEvents}
                 />
               ) : (
-                <DailyView currentDate={currentDate} />
+                <DailyCalendarView
+                  events={currentDayEvents?.map((el) => ({
+                    id: el?.meta?.calendar?.id || '',
+                    title: el?.title || '',
+                    startTime: el?.meta?.start_time?.split(' ')[1] || '',
+                    endTime: el?.meta?.end_time?.split(' ')[1] || '',
+                    color: el?.color || '',
+                    meta: el?.meta,
+                  }))}
+                  currentDate={currentDate}
+                  setCurrentDate={setCurrentDate}
+                />
               )
             ) : (
               <div className='text-muted-foreground py-12 text-center'>

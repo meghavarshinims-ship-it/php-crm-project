@@ -1,10 +1,16 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Plus/*, Calendar*/, List } from 'lucide-react'
+import { useState } from 'react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus /*, Calendar*/,
+  List,
+  Calendar,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
-import { useState } from 'react'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -119,7 +125,7 @@ export function CalendarHeader({
               <List className='mr-2 h-4 w-4' />
               Monthly
             </Button>
-            {/* <Button
+            <Button
               variant={viewType === 'daily' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => onViewTypeChange('daily')}
@@ -127,21 +133,27 @@ export function CalendarHeader({
             >
               <Calendar className='mr-2 h-4 w-4' />
               Daily
-            </Button> */}
+            </Button>
           </div>
         </div>
 
         {/* Right Controls */}
         <div className='flex items-center gap-3'>
-          <Button className='bg-blue-600 hover:bg-blue-700' onClick={() => {
-            setOpenBookingDialog(true)
-          }}>
+          <Button
+            className='bg-blue-600 hover:bg-blue-700'
+            onClick={() => {
+              setOpenBookingDialog(true)
+            }}
+          >
             <Plus className='mr-2 h-4 w-4' />
             Add
           </Button>
         </div>
       </div>
-      <BookAppointmentDialog open={openBookingDialog} onOpenChange={setOpenBookingDialog} />
+      <BookAppointmentDialog
+        open={openBookingDialog}
+        onOpenChange={setOpenBookingDialog}
+      />
     </div>
   )
 }
