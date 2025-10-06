@@ -124,7 +124,7 @@ export function MultiSelectDropdown({
         >
           <span className="truncate text-muted-foreground">{label ? `${label} | ` : ''}<span className='font-semibold text-black'>{display}</span></span>
           <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
-          <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' onClick={clearSelected} />
+          {label !== 'Change Status' && <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' onClick={clearSelected} />}
         </Button>
       </PopoverTrigger>
       {/* <PopoverContent className={`${widthClass} p-3 space-y-2`}>

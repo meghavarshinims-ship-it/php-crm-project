@@ -123,6 +123,7 @@ type TaskCardProps = {
     date: string
     status: "Overdue" | "Completed" | "Upcoming"
     onDelete?: () => void
+    description: string
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -148,6 +149,7 @@ function transformTasks(rawTasks: any[]) {
             user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
             date: task.formatted_start_date, // already "dd/mm/yyyy"
             status: task.status || "Upcoming", // fallback if null
+            description: task.description,
         };
 
         if (!acc[monthYear]) {
@@ -159,15 +161,93 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps) {
+// function TaskCard({ avatar, title, user, date, status, onDelete, description }: TaskCardProps) {
+//     const statusColor = {
+//         Overdue: "bg-red-100 text-red-600",
+//         Completed: "bg-green-100 text-green-600",
+//         Upcoming: "bg-purple-100 text-purple-600",
+//     }[status];
+
+//     return (
+//         <div className="border rounded-xl p-3 flex flex-col gap-2 shadow-sm mb-4">
+//             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+//                 <div className="flex flex-col gap-2 w-full">
+//                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
+//                         <div className="flex flex-col gap-2">
+//                             <h5 className="font-semibold text-sm text-black">{title}</h5>
+
+//                             <div className="flex items-center gap-2">
+//                                 <Avatar className='h-8 w-8'>
+//                                     <AvatarImage src={avatar} alt={avatar || 'User'} />
+//                                     <AvatarFallback>
+//                                         {user ? user.charAt(0).toUpperCase() : 'U'}
+//                                     </AvatarFallback>
+//                                 </Avatar>
+//                                 <p className="text-sm text-[#535862]">{user}</p>
+//                             </div>
+
+//                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+//                                 <img
+//                                     src="/images/ClientInfoIcons/calender.svg"
+//                                     alt="calendar"
+//                                     className="w-4 h-4"
+//                                 />
+//                                 <div className="flex flex-col justify-center">
+//                                     <span className="mt-[2px]">Start Date:</span>
+//                                     <span className="text-black font-medium mt-[2px]">{date}</span>
+//                                 </div>
+//                             </div>
+//                         </div>
+
+//                         <div className="flex flex-col sm:items-end items-start gap-2">
+//                             <span
+//                                 className={`text-xs font-semibold px-2 py-0.5 rounded ${statusColor} h-1/2`}
+//                             >
+//                                 {status}
+//                             </span>
+
+//                             {user && <div className="items-center gap-2 hidden sm:invisible sm:flex">
+//                                 <Avatar className='w-6 h-6'>
+//                                     <AvatarImage src={avatar} />
+//                                     <AvatarFallback className={`font-bold text-xs`}>
+//                                         {user?.charAt(0)}
+//                                     </AvatarFallback>
+//                                 </Avatar>
+//                                 <p className="text-sm text-[#535862]">{user}</p>
+//                             </div>}
+
+//                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+//                                 <img
+//                                     src="/images/ClientInfoIcons/duedate.svg"
+//                                     alt="due date"
+//                                     className="w-4 h-4"
+//                                 />
+//                                 <span>Due Date:</span>
+//                                 <span className="text-black font-medium">{date}</span>
+//                             </div>
+//                         </div>
+//                     </div>
+//                 </div>
+
+//                 <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
+//                     <Trash2 className="w-4 h-4" />
+//                 </button>
+//             </div>
+//         </div>
+//     );
+// }
+
+function TaskCard({ avatar, title, user, date, status, onDelete, description }: TaskCardProps) {
+    const [expanded, setExpanded] = useState(false)
+
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
         Completed: "bg-green-100 text-green-600",
         Upcoming: "bg-purple-100 text-purple-600",
-    }[status];
+    }[status]
 
     return (
-        <div className="border rounded-xl p-3 flex flex-col gap-2 shadow-sm mb-4">
+        <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
@@ -175,10 +255,10 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
                             <div className="flex items-center gap-2">
-                                <Avatar className='h-8 w-8'>
-                                    <AvatarImage src={avatar} alt={avatar || 'User'} />
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={avatar} alt={avatar || "User"} />
                                     <AvatarFallback>
-                                        {user ? user.charAt(0).toUpperCase() : 'U'}
+                                        {user ? user.charAt(0).toUpperCase() : "U"}
                                     </AvatarFallback>
                                 </Avatar>
                                 <p className="text-sm text-[#535862]">{user}</p>
@@ -190,8 +270,10 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span>Start Date:</span>
-                                <span className="text-black font-medium">{date}</span>
+                                <div className="flex flex-col justify-center">
+                                    <span className="mt-[2px]">Start Date:</span>
+                                    <span className="text-black font-medium mt-[2px]">{date}</span>
+                                </div>
                             </div>
                         </div>
 
@@ -202,15 +284,17 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
                                 {status}
                             </span>
 
-                            {user && <div className="items-center gap-2 hidden sm:invisible sm:flex">
-                                <Avatar className='w-6 h-6'>
-                                    <AvatarImage src={avatar} />
-                                    <AvatarFallback className={`font-bold text-xs`}>
-                                        {user?.charAt(0)}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <p className="text-sm text-[#535862]">{user}</p>
-                            </div>}
+                            {user && (
+                                <div className="items-center gap-2 hidden sm:invisible sm:flex">
+                                    <Avatar className="w-6 h-6">
+                                        <AvatarImage src={avatar} />
+                                        <AvatarFallback className="font-bold text-xs">
+                                            {user?.charAt(0)}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <p className="text-sm text-[#535862]">{user}</p>
+                                </div>
+                            )}
 
                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
@@ -225,12 +309,37 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
                     </div>
                 </div>
 
-                <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
+                <button
+                    className="text-gray-400 hover:text-red-500 self-end sm:self-auto"
+                    onClick={onDelete}
+                >
                     <Trash2 className="w-4 h-4" />
                 </button>
             </div>
+
+            {/* 📝 Description Section */}
+            {description && (
+                <div
+                    className="text-sm text-[#535862] cursor-pointer"
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    <p
+                        className={`transition-all duration-300 ${expanded
+                            ? "line-clamp-none"
+                            : "overflow-hidden text-ellipsis whitespace-nowrap"
+                            }`}
+                        title={!expanded ? description : ""}
+                    >
+                        <span className="font-semibold text-black">Description: </span>
+                        {description}
+                    </p>
+                    {!expanded && description.length > 50 && (
+                        <span className="text-blue-600 text-xs ml-1 underline">Read more</span>
+                    )}
+                </div>
+            )}
         </div>
-    );
+    )
 }
 
 type Note = {
@@ -421,7 +530,7 @@ function CallCard({ number, type, date, time, duration, recording_url, onDelete 
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
             <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
+                <div className="flex items-center gap-2 text-[#455DE4]">
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
@@ -1052,7 +1161,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
                                     <div className="flex items-center gap-1">
                                         <span>To: </span>
-                                        <span className="font-medium text-gray-800">{contactData?.phone_no.replace(/\D/g, "")}</span>
+                                        <span className="font-medium text-gray-800">{contactData?.phone_no?.replace?.(/\D/g, "")}</span>
                                     </div>
                                 </button>
                             </PopoverTrigger>
@@ -2840,6 +2949,8 @@ const NoResultFound = () => {
 
 const EditOpportunities = ({ }) => {
     const { id, contact_id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
+    const showWhatsAppChat = useContactStore((state) => state.showWhatsAppChat)
+    const setShowWhatsAppChat = useContactStore((state) => state.setShowWhatsAppChat)
     const [loading, setLoading] = useState(false)
     const [showCreationModel, setShowCreationModel] = useState(false)
     const [notesData, setNotesData] = useState<any[]>([])
@@ -2860,7 +2971,7 @@ const EditOpportunities = ({ }) => {
     const [messageLogsData, setMessageLogsData] = useState<any[]>([])
     const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
     const [showTextChat, setShowTextChat] = useState(true)
-    const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
+    // const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [openConfirmDeleteCallLog, setOpenConfirmDeleteCallLog] = useState(false);
     const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -3211,6 +3322,7 @@ const EditOpportunities = ({ }) => {
                                                             setDeleteTaskId(task.id);
                                                             setOpenConfirmDeleteTask(true);
                                                         }}
+                                                        description={task.description}
                                                     />
                                                 ))}
                                             </div>)

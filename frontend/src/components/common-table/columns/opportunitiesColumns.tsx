@@ -38,10 +38,10 @@ export const getOpportunitiesColumns = ({
                     <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                        className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                     />
                     <div
-                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1"
+                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
                     >
                         Opportunity Name
                     </div>
@@ -264,10 +264,10 @@ export const getPipelineColumns = ({
                     <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
-                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                        className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                     />
                     <div
-                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1"
+                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
                     >
                         Name
                     </div>
