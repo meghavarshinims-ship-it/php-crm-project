@@ -79,10 +79,6 @@ const LotList: React.FC = () => {
   });
 
 
-     const handleApplyFilter = (newFilters: { status: string; buyerName: string }) => {
-    setFilters(newFilters);
-    setPage(1); 
-  };
 
 
 const fetchLots = async () => {
@@ -133,7 +129,7 @@ const fetchLots = async () => {
 
   return (
     <div className='bg-white py-4 px-0'> 
-     <LotTableToolbar setAddOption={setAddOption}  onApplyFilter={handleApplyFilter} />
+     <LotTableToolbar setAddOption={setAddOption} filters={filters} setFilters={setFilters} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">

@@ -2,7 +2,7 @@
 
 import * as z from 'zod';
 import { useForm,Controller } from 'react-hook-form';
-
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-
+import { AlertCircle } from 'lucide-react'
 import { createModelHome,getModelHomesById,updateModelHome } from "@/api/modelHomes";
 import {
   getCommunities,
@@ -47,12 +47,10 @@ const formSchema = z.object({
   floor_plan: z.string().optional(),
  // design_id: z.string().min(1, "Design is required"),
   community_id: z.string().min(1, "Community is required"),
+  model_status: z.string(),
 
    design_id: z.string().optional(),
-  
-  model_status: z.enum(["open", "under_construction", "closed", "coming_soon"], {
-    required_error: "Model status is required",
-  }),
+
 
   status: z.number().optional(),
 
@@ -66,36 +64,11 @@ const formSchema = z.object({
 longitude: z.coerce.number().nullable(),
 latitude: z.coerce.number().nullable(),
 
-  area_sqft: z
-  .union([z.string(), z.number()])
-  .nullable()
-  .optional()
-  .transform((val) => (val === '' || val === null ? null : Number(val))),
-
-lot_size: z
-  .union([z.string(), z.number()])
-  .nullable()
-  .optional()
-  .transform((val) => (val === '' || val === null ? null : Number(val))),
-
-  bedrooms: z
-    .union([z.string(), z.number()])
-  .nullable()
-  .optional()
-  .transform((val) => (val === '' || val === null ? null : Number(val))),
-
-  bathrooms: z
-    .number()
-    .nullable()
-    .optional()
-    .transform((val) => (val ? Number(val) : null)),
-
-  garage_capacity: z
-  .union([z.string(), z.number()])
-  .nullable()
-  .optional()
-  .transform((val) => (val === '' || val === null ? null : Number(val))),
-
+area_sqft: z.number().optional(),
+lot_size: z.number().optional(),
+bedrooms: z.number().optional(),
+bathrooms: z.number().optional(),
+garage_capacity: z.number().optional(),
 
   stories: z.string().nullable().optional(),
  
@@ -263,7 +236,7 @@ export default function ModelHomesForm() {
 
   // Form hook with zod validation
   const form = useForm<z.infer<typeof formSchema>>({
-  //  resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       model_home_id: "",
@@ -281,16 +254,16 @@ export default function ModelHomesForm() {
       region: '',
       latitude: null,
       longitude: null,
-      area_sqft: null,
-      bedrooms: null,
-      bathrooms:null,
-      garage_capacity: null,
       stories: null,
-      lot_size: null,
       city_id: "",
       state_id: "",
       country_id: "",
       zip_code: "",
+      area_sqft: undefined,
+      lot_size: undefined,
+      bedrooms: undefined,
+      bathrooms: undefined,
+      garage_capacity: undefined,
     },
   });
 
@@ -417,8 +390,9 @@ export default function ModelHomesForm() {
         await updateModelHome(id,payload);
           toast.success('Model homes updated successfully', { duration: 3000 })
       } else {
-         toast.success('Model homes added successfully', { duration: 3000 })
+         
         await createModelHome(payload);
+        toast.success('Model homes added successfully', { duration: 3000 })
       }
       
       navigate({ to: `/${identifier}/model-homes` });
@@ -564,16 +538,21 @@ fetchDataByID()
               <FormField
                 control={form.control}
                 name="name"
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem>
                     <FormLabel>Model Home Name</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter Model Home Name" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    {fieldState.error && (
+                      <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                        <AlertCircle className="w-4 h-4" /> {fieldState.error.message}
+                      </p>
+                    )}
                   </FormItem>
                 )}
               />
+
 
               <FormField
                 control={form.control}
@@ -592,7 +571,7 @@ fetchDataByID()
              
 
                   <FormItem>
-                          <FormLabel>Home Design</FormLabel>
+                          <FormLabel>Home Designs</FormLabel>
                           <FormControl>
                             <Controller
                               name="design_id"
@@ -616,34 +595,42 @@ fetchDataByID()
                         </FormItem>
             
 
-             <FormItem>
-                          <FormLabel>Community</FormLabel>
-                          <FormControl>
-                            <Controller
-                              name="community_id"
-                              control={form.control}
-                              render={({ field }) => (
-                                <Select  onValueChange={field.onChange} value={field.value || ''}>
-                                  <SelectTrigger className="w-[100%]">
-                                    <SelectValue placeholder="Select Community" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {communities.map(c => (
-                          <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-                        ))}
-                                  </SelectContent>
-                                </Select>
-                              )}
-                            />
-                          </FormControl>
-                        </FormItem>
-            
+                      <FormItem>
+                    <FormLabel>Community</FormLabel>
+                    <FormControl>
+                      <Controller
+                        name="community_id"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value || ''}>
+                            <SelectTrigger className="w-[100%]">
+                              <SelectValue placeholder="Select Community" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {communities.map((c) => (
+                                <SelectItem key={c.id} value={String(c.id)}>
+                                  {c.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </FormControl>
+              
+                    {form.formState.errors.community_id && (
+                    <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                        <AlertCircle className="w-4 h-4" /> {form.formState.errors.community_id.message?.toString()}
+                      </p>
+                    )}
+                  </FormItem>
 
-     
+
+                      
 
 
                <FormItem>
-                          <FormLabel>Community</FormLabel>
+                          <FormLabel>Model Status</FormLabel>
                           <FormControl>
                             <Controller
                               name="model_status"
@@ -898,8 +885,29 @@ fetchDataByID()
 
 
 
+
+
             </div>
           </section>
+
+           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1'>
+              <Card className="w-full p-4">
+                {form.watch('latitude') && form.watch('longitude') ? (
+                  <iframe
+                    width="100%"
+                    height="200"
+                    style={{ border: 0 }}
+                    src={`https://www.google.com/maps?q=${form.watch('latitude')},${form.watch('longitude')}&hl=en&z=14&output=embed`}
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="text-gray-500 text-center py-20">
+                    Enter coordinates to preview map
+                  </div>
+                )}
+              </Card>
+
+            </div>
 
           <section className="space-y-6">
             <h2 className="text-md font-semibold text-[#111322] mb-0">Specifications</h2>
@@ -1031,7 +1039,7 @@ fetchDataByID()
             <div className="grid md:grid-cols-2 gap-4">
 
               <FormField control={form.control} name="visiting_hours" render={({ field }) => (
-                <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
+                <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
               )} />
 
               

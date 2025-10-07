@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react'
-import { XCircle } from 'lucide-react'
+import { XCircle,FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
@@ -115,7 +115,8 @@ export const FileManager: React.FC<FileUploadProps> = ({
 
    useEffect(() => {
     setUploadedFiles([])
-  }, [imgID])
+   
+  }, [imgID,category])
 
   
 
@@ -208,16 +209,19 @@ export const FileManager: React.FC<FileUploadProps> = ({
         <div className='mt-4'>
           <h3 className='mb-2 text-sm font-semibold'>Uploaded Images:</h3>
           <div className='flex flex-wrap gap-4'>
-            {uploadedFiles.map((file) => (
+            {uploadedFiles.map((file) => { 
+               const isImage = category !=='design_documents';
+              return (
               <div
                 key={file.id}
                 className='group relative h-[100px] w-[100px] overflow-hidden rounded-lg border shadow-sm'
               >
-                <img
+               {isImage ? <img
                   src={file.preview}
                   alt={file.name}
                   className='h-[75px] w-full object-cover'
-                />
+                /> : <FileText className='text-gray-500 h-[75px] w-full object-cover' />
+ }
                 <div className='truncate p-1 text-xs text-gray-700'>
                   {file.name}
                 </div>
@@ -230,7 +234,7 @@ export const FileManager: React.FC<FileUploadProps> = ({
                   <XCircle className='h-4 w-4' />
                 </Button>
               </div>
-            ))}
+            ) } )}
           </div>
         </div>
       )}

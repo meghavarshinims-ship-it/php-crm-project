@@ -51,6 +51,7 @@ import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './route
 import { Route as IdentifierAuthenticatedLotIndexImport } from './routes/$identifier/_authenticated/lot/index'
 import { Route as IdentifierAuthenticatedIntegrationsIndexImport } from './routes/$identifier/_authenticated/integrations/index'
 import { Route as IdentifierAuthenticatedHomeDesignsIndexImport } from './routes/$identifier/_authenticated/home-designs/index'
+import { Route as IdentifierAuthenticatedHomeBuildersSettingsIndexImport } from './routes/$identifier/_authenticated/home-builders-settings/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedEmailIndexImport } from './routes/$identifier/_authenticated/email/index'
@@ -64,7 +65,6 @@ import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$i
 import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
-import { Route as IdentifierAuthenticatedHomeDesignIndexImport } from './routes/$identifier/_authenticated/Home-Design/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpImport } from './routes/$identifier/clerk/(auth)/sign-up'
 import { Route as IdentifierClerkauthSignInImport } from './routes/$identifier/clerk/(auth)/sign-in'
@@ -350,6 +350,13 @@ const IdentifierAuthenticatedHomeDesignsIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedHomeBuildersSettingsIndexRoute =
+  IdentifierAuthenticatedHomeBuildersSettingsIndexImport.update({
+    id: '/home-builders-settings/',
+    path: '/home-builders-settings/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedHelpCenterIndexRoute =
   IdentifierAuthenticatedHelpCenterIndexImport.update({
     id: '/help-center/',
@@ -438,13 +445,6 @@ const IdentifierAuthenticatedUserRoleIndexRoute =
   IdentifierAuthenticatedUserRoleIndexImport.update({
     id: '/User-Role/',
     path: '/User-Role/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedHomeDesignIndexRoute =
-  IdentifierAuthenticatedHomeDesignIndexImport.update({
-    id: '/Home-Design/',
-    path: '/Home-Design/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -877,13 +877,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierClerkAuthenticatedUserManagementImport
       parentRoute: typeof IdentifierClerkAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/Home-Design/': {
-      id: '/$identifier/_authenticated/Home-Design/'
-      path: '/Home-Design'
-      fullPath: '/$identifier/Home-Design'
-      preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/User-Role/': {
       id: '/$identifier/_authenticated/User-Role/'
       path: '/User-Role'
@@ -973,6 +966,13 @@ declare module '@tanstack/react-router' {
       path: '/help-center'
       fullPath: '/$identifier/help-center'
       preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/home-builders-settings/': {
+      id: '/$identifier/_authenticated/home-builders-settings/'
+      path: '/home-builders-settings'
+      fullPath: '/$identifier/home-builders-settings'
+      preLoaderRoute: typeof IdentifierAuthenticatedHomeBuildersSettingsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/home-designs/': {
@@ -1237,7 +1237,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
-  IdentifierAuthenticatedHomeDesignIndexRoute: typeof IdentifierAuthenticatedHomeDesignIndexRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
@@ -1251,6 +1250,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmailIndexRoute: typeof IdentifierAuthenticatedEmailIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  IdentifierAuthenticatedHomeBuildersSettingsIndexRoute: typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   IdentifierAuthenticatedHomeDesignsIndexRoute: typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   IdentifierAuthenticatedIntegrationsIndexRoute: typeof IdentifierAuthenticatedIntegrationsIndexRoute
   IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
@@ -1294,8 +1294,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedLotEditLotRoute:
       IdentifierAuthenticatedLotEditLotRoute,
-    IdentifierAuthenticatedHomeDesignIndexRoute:
-      IdentifierAuthenticatedHomeDesignIndexRoute,
     IdentifierAuthenticatedUserRoleIndexRoute:
       IdentifierAuthenticatedUserRoleIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
@@ -1322,6 +1320,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
       IdentifierAuthenticatedHelpCenterIndexRoute,
+    IdentifierAuthenticatedHomeBuildersSettingsIndexRoute:
+      IdentifierAuthenticatedHomeBuildersSettingsIndexRoute,
     IdentifierAuthenticatedHomeDesignsIndexRoute:
       IdentifierAuthenticatedHomeDesignsIndexRoute,
     IdentifierAuthenticatedIntegrationsIndexRoute:
@@ -1503,7 +1503,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
@@ -1517,6 +1516,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
@@ -1581,7 +1581,6 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/Home-Design': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
@@ -1595,6 +1594,7 @@ export interface FileRoutesByTo {
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
@@ -1665,7 +1665,6 @@ export interface FileRoutesById {
   '/$identifier/clerk/(auth)/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
-  '/$identifier/_authenticated/Home-Design/': typeof IdentifierAuthenticatedHomeDesignIndexRoute
   '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
@@ -1679,6 +1678,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/email/': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
+  '/$identifier/_authenticated/home-builders-settings/': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/_authenticated/home-designs/': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/_authenticated/integrations/': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/_authenticated/lot/': typeof IdentifierAuthenticatedLotIndexRoute
@@ -1748,7 +1748,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
-    | '/$identifier/Home-Design'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/calendar-view'
@@ -1762,6 +1761,7 @@ export interface FileRouteTypes {
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
     | '/$identifier/lot'
@@ -1825,7 +1825,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
-    | '/$identifier/Home-Design'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/calendar-view'
@@ -1839,6 +1838,7 @@ export interface FileRouteTypes {
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
+    | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
     | '/$identifier/lot'
@@ -1907,7 +1907,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/(auth)/sign-in'
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
-    | '/$identifier/_authenticated/Home-Design/'
     | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/calendar-view/'
@@ -1921,6 +1920,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/email/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
+    | '/$identifier/_authenticated/home-builders-settings/'
     | '/$identifier/_authenticated/home-designs/'
     | '/$identifier/_authenticated/integrations/'
     | '/$identifier/_authenticated/lot/'
@@ -2028,7 +2028,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
         "/$identifier/_authenticated/lot/editLot",
-        "/$identifier/_authenticated/Home-Design/",
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/calendar-view/",
@@ -2042,6 +2041,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/email/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
+        "/$identifier/_authenticated/home-builders-settings/",
         "/$identifier/_authenticated/home-designs/",
         "/$identifier/_authenticated/integrations/",
         "/$identifier/_authenticated/lot/",
@@ -2210,10 +2210,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/clerk/_authenticated/user-management.tsx",
       "parent": "/$identifier/clerk/_authenticated"
     },
-    "/$identifier/_authenticated/Home-Design/": {
-      "filePath": "$identifier/_authenticated/Home-Design/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/User-Role/": {
       "filePath": "$identifier/_authenticated/User-Role/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2264,6 +2260,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/help-center/": {
       "filePath": "$identifier/_authenticated/help-center/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/home-builders-settings/": {
+      "filePath": "$identifier/_authenticated/home-builders-settings/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/home-designs/": {

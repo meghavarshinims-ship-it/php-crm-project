@@ -26,7 +26,7 @@ import useDeleteCommunity from '../hooks/useDeleteCommunity'
 export type Community = {
   id: string | number
   name: string
-  code: string
+  available_lots: number
   region: string | { id: string | number; name: string }
   price: string
   status: string
@@ -106,7 +106,7 @@ export default function CommunityListTable({ communities,setPage }: TableProps) 
             <th className='px-6 py-4 text-left font-semibold'>
               Community Name
             </th>
-            <th className='px-6 py-4 text-left font-semibold'>Code</th>
+            <th className='px-6 py-4 text-left font-semibold'>Lot Count</th>
             <th className='px-6 py-4 text-left font-semibold'>Region</th>
             <th className='px-6 py-4 text-left font-semibold'>Price</th>
             <th className='px-6 py-4 text-left font-semibold'>Status</th>
@@ -117,7 +117,7 @@ export default function CommunityListTable({ communities,setPage }: TableProps) 
           {communities?.map((c) => (
             <tr key={c.name} className='border-b last:border-b-0'>
               <td className='px-6 py-4'>{c.name}</td>
-              <td className='px-6 py-4'>{c.code}</td>
+              <td className='px-6 py-4'>{c.available_lots}</td>
               <td className='px-6 py-4'>{typeof c.region === 'object' ? c.region?.name : c.region}</td>
               <td className='px-6 py-4'>
                 {c.price
