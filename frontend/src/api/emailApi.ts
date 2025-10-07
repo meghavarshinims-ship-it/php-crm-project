@@ -20,10 +20,30 @@ export const unreadEmail = async () => {
   const { data } = await axios.get(`unread`);
   return data.data;
 };
-// export const markAsReadEmail = async () => {
-//   const { data } = await axios.post(`api/v1/mark-read/email_log_id`);
-//   return data.data;
-// };
+
+
+
+
+export const fetchContactEmails = async ({
+  limit = 10,
+  search = "",
+  page = 1,
+}: {
+  limit?: number;
+  search?: string;
+  page?: number;
+}) => {
+  const  data  = await axios.get("/contacts-emails", {
+    params: {
+      limit,
+      search,
+      page,
+    },
+  });
+
+  return data?.data;
+};
+
 export const markAsReadEmail = async (email_log_id?: number) => {
   if (!email_log_id) return; // optional safety
   const { data } = await axios.patch(`mark-read/${email_log_id}`);
@@ -36,10 +56,10 @@ export const markAsUnReadEmail = async (email_log_id?: number) => {
   return data.data;
 };
 
-// export const markAsUnReadEmail = async () => {
-//   const { data } = await axios.post(`mark-unread/email_log_id`);
-//   return data.data;
-// };
+export const toggleFavorite = async (emailId: number) => {
+  const { data } = await axios.put(`/inbox/${emailId}/toggle-favorite`);
+  return data.data;
+};
 
 // export const ThreadEmail = async () => {
 //   const { data } = await axios.post(`api/v1/thread/email_log_id`);
@@ -54,3 +74,5 @@ export const composeEmail = async (formData: FormData) => {
   });
   return data.data;
 };
+
+
