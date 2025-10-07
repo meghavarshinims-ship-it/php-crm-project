@@ -11,7 +11,7 @@ import cancelicon from '@/assets/Employee/cancelicon.svg'
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 

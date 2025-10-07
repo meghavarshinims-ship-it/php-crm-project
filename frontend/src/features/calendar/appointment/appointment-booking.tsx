@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { format, parse, set } from 'date-fns'
 import { useParams, useRouter, useSearch } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { useUpdateAppointment } from '../hooks/useUpdateAppointment'
 import { useAppointments } from './appointment-provider'
 import { AppointmentStep } from './appointment-step'

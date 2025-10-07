@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { useContactStore } from "@/stores/contactStore"
 import { addAppointment } from "@/api/contact"
 import { Loader2 } from "lucide-react"
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 
 type Props = {
     open: boolean

@@ -9,7 +9,7 @@ import { Separator } from "@radix-ui/react-separator";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast-utils'
 import { Upload, Trash2 } from "lucide-react"
 import fallbackLogo from '@/assets/user.png'
 

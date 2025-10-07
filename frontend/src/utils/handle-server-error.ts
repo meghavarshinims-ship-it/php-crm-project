@@ -1,5 +1,5 @@
 import { AxiosError } from 'axios'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 
 export function handleServerError(error: unknown) {
   // eslint-disable-next-line no-console

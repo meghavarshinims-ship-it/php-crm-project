@@ -26,7 +26,7 @@ import React, { useEffect, useState } from 'react';
 import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast-utils'
 // import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePermissionStore } from '@/stores/permissionStore';

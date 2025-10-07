@@ -8,7 +8,7 @@ import {
   Link,
   File as FileIcon,
 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'

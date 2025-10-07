@@ -3,6 +3,7 @@
 namespace App\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 
 class CalendarAppointmentBuilder extends Builder
 {
@@ -50,6 +51,25 @@ class CalendarAppointmentBuilder extends Builder
         return $this;
     }
 
+    public function whereBetweenDates($startDate, $endDate): static
+    {
+        try {
+
+            $start = Carbon::createFromFormat('m-d-Y', $startDate)->format('Y-m-d');
+            $end   = Carbon::createFromFormat('m-d-Y', $endDate)->format('Y-m-d');
+
+            $this->query->where(function ($q) use ($start, $end) {
+                $q->whereDate('start_time', '<=', $end)
+                ->whereDate('end_time', '>=', $start);
+            });
+
+        } catch (\Exception $e) {
+            return $this;
+        }
+
+        return $this;
+    }
+
     public function whereEmail($email): static
     {
         $this->query->where('email', 'LIKE', "%{$email}%");
@@ -83,6 +103,10 @@ class CalendarAppointmentBuilder extends Builder
 
         if (!empty($filters['contact'])) {
             $this->whereContactId($filters['contact']);
+        }
+        
+        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+            $this->whereBetweenDates($filters['start_date'], $filters['end_date']);
         }
 
         if (!empty($filters['date'])) {

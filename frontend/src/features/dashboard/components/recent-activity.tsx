@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { getRecentActivity } from "@/api/Dashboard";
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 
 type ActivityItem = {
   id:number

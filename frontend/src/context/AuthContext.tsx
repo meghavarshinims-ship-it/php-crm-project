@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { api, User, Company, RegisterData } from '@/lib/api'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { usePermissionStore } from '@/stores/permissionStore'
 
 interface AuthContextType {

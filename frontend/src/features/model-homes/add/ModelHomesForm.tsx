@@ -34,7 +34,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { getHomeDesignStories } from '@/api/lot';
 import { getSalesAgent } from '@/api/lot';
 import { getAllCommunityRegions } from '@/api/Community';

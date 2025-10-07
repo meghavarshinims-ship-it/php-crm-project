@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { deleteCalendar } from '../api/delete-calendar'
 
 export const useDeleteCalendar = () => {
