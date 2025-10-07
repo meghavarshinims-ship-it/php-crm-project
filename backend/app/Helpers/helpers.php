@@ -275,6 +275,18 @@ function getDashboardAuditTitle($audit)
         ? $audit->new_values
         : (json_decode($audit->new_values, true) ?: []);
 
+    // 👇 Define system fields to ignore globally
+    $ignoreAuditFields = [
+        'created_by', 'created_ip', 'created_at',
+        'updated_by', 'updated_ip', 'updated_at',
+        'deleted_by', 'deleted_ip', 'deleted_at',
+        'record_status'
+    ];
+
+    // Filter out ignored fields BEFORE formatting
+    $oldValues = array_diff_key($oldValues, array_flip($ignoreAuditFields));
+    $newValues = array_diff_key($newValues, array_flip($ignoreAuditFields));
+
     // Format field changes
     $formatChanges = function ($oldValues, $newValues) use ($lookups) {
         $changes = [];
@@ -285,12 +297,23 @@ function getDashboardAuditTitle($audit)
             $oldFormatted = mapFieldValue($field, $old, $lookups);
             $newFormatted = mapFieldValue($field, $new, $lookups);
 
-            if ((is_array($old) || is_array($new)) && !in_array($field, ['tags','cities','followers','homeRequirements'])) {
+            if ((is_array($old) || is_array($new)) && !in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
                 $changes[] = Str::of($field)->snake()->replace('_', ' ')->title() . " was updated";
                 continue;
             }
 
             if ($oldFormatted != $newFormatted) {
+                // 👇 Handle EmailLog-specific toggle fields in a readable way
+                if ($field === 'is_favorite') {
+                    $changes[] = $newFormatted == 1 ? "Marked as Favorite" : "Unmarked as Favorite";
+                    continue;
+                }
+
+                if ($field === 'is_read') {
+                    $changes[] = $newFormatted == 1 ? "Marked as Read" : "Marked as Unread";
+                    continue;
+                }
+
                 $label = Str::of($field)->snake()->replace('_', ' ')->title();
 
                 // Handle many-to-many type fields
@@ -369,6 +392,12 @@ function getDashboardAuditTitle($audit)
                 return !empty($changes)
                     ? "Email was updated: " . implode(', ', $changes)
                     : "Email was updated";
+            }
+            if ($audit->event === "deleted") {
+                $toEmail = $oldValues['to_email'] ?? $audit->auditable['to_email'] ?? null;
+                return $toEmail
+                    ? "Email log to {$toEmail} was deleted"
+                    : "Email log was deleted";
             }
             break;
 
