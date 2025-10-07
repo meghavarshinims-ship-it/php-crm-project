@@ -96,6 +96,7 @@ class CalendarController extends Controller
     public function destroy(Calendar $calendar)
     {
         try {
+            $calendar->appointments()->delete();
             $calendar->delete();
             return apiResponse(200, "Calendar deleted successfully");
         } catch (\Exception $e) {

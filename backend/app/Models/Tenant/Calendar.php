@@ -11,6 +11,7 @@ use OwenIt\Auditing\Auditable;
 use Illuminate\Support\Str;
 use App\Models\Timezone;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\CalendarAppointment;
 
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -62,6 +63,12 @@ class Calendar extends Model implements AuditableContract
     {
         return $this->belongsTo(Employee::class, 'team_member_id');
     }
+
+    public function appointments()
+    {
+        return $this->hasMany(CalendarAppointment::class, 'calendar_id');
+    }
+
 
     public static function createFromRequest(CalendarRequest $request)
     {
