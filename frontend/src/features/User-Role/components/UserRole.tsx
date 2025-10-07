@@ -427,24 +427,33 @@ export default function UserRole() {
         </div>
 
         <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                onClick={() => {
-                  setSelectedRole("")
-                  setUpdate_id(null)
-                  setOpenDialog(true)
-                }}
-                className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow"
-              >
-                <Plus className="w-5 h-5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Add Role</p>
-            </TooltipContent>
-          </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                <Button
+                    onClick={() => {
+                    setSelectedRole("")
+                    setUpdate_id(null)
+                    setPermissions((prev) =>
+                        Object.fromEntries(
+                        Object.keys(prev).map((key) => [
+                            key,
+                            { add: false, edit: false, view: false, delete: false, access: false },
+                        ])
+                        )
+                    )
+                    setOpenDialog(true)
+                    }}
+                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow"
+                >
+                    <Plus className="w-5 h-5" />
+                </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                <p>Add Role</p>
+                </TooltipContent>
+            </Tooltip>
         </TooltipProvider>
+        
       </div>
 
       {/* Roles Table */}
