@@ -20,14 +20,26 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
+    const [attachedFileData, setAttachedFileData] = useState([])
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
+
         try {
+            const formData = new FormData()
+            formData.append('note', note)
+            formData.append('contact_id', contact_id.toString())
+            formData.append('opportunity_id', opportunityId.toString())
+            if (attachedFileData?.length) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                });
+            }
             await addNotes({ contact_id, note, opportunity_id: opportunityId })
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
+                setAttachedFileData([])
             }
             refreshData();
         } catch (error) {
@@ -52,12 +64,33 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                     data-placeholder="Enter your note here..."
                 >
                 </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
+                </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
+                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -86,6 +119,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
     const [bodyText, setBodyText] = useState("")
+    const [attachedFileData, setAttachedFileData] = useState([])
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
             toast.error('Please enter title', { duration: 3000 })
@@ -115,6 +149,18 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             return
         }
         try {
+            const formData = new FormData()
+            formData.append('title', taskReq.title)
+            formData.append('contact_id', contact_id.toString())
+            formData.append('opportunity_id', opportunityId.toString())
+            formData.append('description', note)
+            formData.append('start_date', taskReq.start_date)
+            formData.append('due_date', taskReq.due_date)
+            if (attachedFileData?.length) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                })
+            }
             await addTask({
                 title: taskReq.title,
                 contact_id,
@@ -130,6 +176,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 taskReq.description = ''
                 taskReq.start_date = ''
                 taskReq.due_date = ''
+                setAttachedFileData([])
             }
             refreshData();
         } catch (error) {
@@ -160,8 +207,29 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                     data-placeholder="Enter Description"
                 >
                 </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
+                </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
             {/* Here add the toolbar section for editing text. */}

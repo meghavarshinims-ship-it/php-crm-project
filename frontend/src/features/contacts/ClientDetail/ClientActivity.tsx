@@ -213,6 +213,7 @@ function AppointmentsCards({ contactId }: any) {
                     )))}
                 </div>
                 <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} contactId={contactId} />
+                {/* <BookAppointmentDialog open={openAddAppointment} onOpenChange={setOpenAddAppointment} /> */}
             </CardContent>
         </Card>
     )
@@ -367,6 +368,7 @@ function PropertyHistory() {
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePermissionStore } from "@/stores/permissionStore"
+// import { BookAppointmentDialog } from "@/features/calendar/manage-calendar/add-appointment-dialog"
 
 export function ClientActivitySkeleton() {
     return (

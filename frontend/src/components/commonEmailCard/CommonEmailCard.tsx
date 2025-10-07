@@ -135,12 +135,12 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                                 </div>
 
                                 {email.emails?.cc && (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 mt-3">
                                         cc: <span className="text-black font-normal">{email?.emails?.cc}</span>
                                     </div>
                                 )}
                                 {email.emails?.bcc && (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 mt-3">
                                         bcc: <span className="text-black font-normal">{email?.emails?.bcc}</span>
                                     </div>
                                 )}
