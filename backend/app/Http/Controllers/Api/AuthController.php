@@ -67,7 +67,7 @@ class AuthController extends Controller
 
         if (!$tenantUser) {
             // $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
-            $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+            // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
             // if ($tenantUser) {
             //     $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
             //     $tenantUser->email = $tenantUser->work_email;

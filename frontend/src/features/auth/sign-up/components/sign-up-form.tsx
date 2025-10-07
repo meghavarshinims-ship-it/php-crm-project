@@ -753,7 +753,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                     <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
                     <p className="text-sm text-blue-600 font-mono">
-                      https://{import.meta.env.VITE_API_MAIN_DOMAIN}/{field.value || 'your-company'}
+                      {window.location.origin}/{field.value || 'your-company'}
                     </p>
                   </div>
                 </div>

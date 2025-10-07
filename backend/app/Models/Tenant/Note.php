@@ -81,7 +81,9 @@ class Note extends Model implements AuditableContract, HasMedia
     {
         if ($request->contact_id) {
             $contact = Contact::find($request->contact_id);
+            $contact->disableAuditing();
             $contact->updateContactUpdatedAt();
+            $contact->enableAuditing();
         }
 
         $note = self::create($request->getNotePayload());
@@ -93,6 +95,15 @@ class Note extends Model implements AuditableContract, HasMedia
             }
         }
 
+        if ($request->contact_id) {
+            auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
+        } 
+
+        if ($request->opportunity_id) {
+            $opportunity = Opportunity::find($request->opportunity_id);
+            auditRelationChange($opportunity, 'updated', 'notes', null, 'Note Added', false);
+        }
+
         return $note;
     }
 
@@ -100,7 +111,24 @@ class Note extends Model implements AuditableContract, HasMedia
     {
         if ($request->contact_id && $this->contact_id && $this->contact_id !== $request->contact_id) {
             $contact = Contact::find($request->contact_id);
+            $contact->disableAuditing();
             $contact->updateContactUpdatedAt();
+            $contact->enableAuditing();
+
+            auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
+        }
+
+        if ($request->note !== $this->note) {
+            if ($request->contact_id) {
+                $contact = Contact::find($request->contact_id);
+                auditRelationChange($contact, 'updated', 'notes', null, 'Note Updated', false);
+            }
+
+            if ($request->opportunity_id) {
+                $opportunity = Opportunity::find($request->opportunity_id);
+
+                auditRelationChange($opportunity, 'updated', 'notes', null, 'Note Updated', false);
+            }
         }
 
         return $this->update($request->getNotePayload());
