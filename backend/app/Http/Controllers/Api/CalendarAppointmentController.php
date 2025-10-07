@@ -80,11 +80,9 @@ class CalendarAppointmentController extends Controller
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
             // Step 3: Convert from user timezone → calendar timezone → store as UTC
-            $startTime = Carbon::parse($validated['start_time'], $userTimezone)
-                ->setTimezone($calendarTimezone);
+            $startTime = $validated['start_time'] ?? null;
 
-            $endTime = Carbon::parse($validated['end_time'], $userTimezone)
-                ->setTimezone($calendarTimezone);
+            $endTime = $validated['end_time'] ?? null;
 
             $contactId = $validated['contact_id'] ?? null;
 
@@ -171,6 +169,129 @@ class CalendarAppointmentController extends Controller
 
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to book appointment: " . $e->getMessage());
+        }
+    }
+
+    public function update(CalendarAppointmentRequest $request, $id)
+    {
+        try {
+            $validated = $request->validated();
+
+            $appointment = CalendarAppointment::findOrFail($id);
+
+            // Determine calendar and team member
+            $calendarId   = $validated['calendar_id'] ?? $appointment->calendar_id;
+            $calendar     = Calendar::findOrFail($calendarId);
+            $teamMemberId = $validated['team_member'] ?? $appointment->team_member;
+
+            // Step 1: Get start and end times exactly as sent
+            $startTime = $validated['start_time'] ?? $appointment->start_time;
+            $endTime   = $validated['end_time'] ?? $appointment->end_time;
+
+            // Step 2: Create or fetch contact
+            $contactId = $validated['contact_id'] ?? $appointment->contact_id;
+            $profileController = new BusinessProfileController();
+            $profileResponse = $profileController->getBusinessProfile($request);
+            $profile = $profileResponse->getData(true);
+            $company = $profile['data']['company'];
+
+            if (!empty($validated['email']) && is_null($contactId)) {
+                $contactId = Contact::where('email', $validated['email'])->value('id');
+
+                if (!$contactId) {
+                    $contactData = [
+                        'first_name'    => $validated['first_name'] ?? null,
+                        'last_name'     => $validated['last_name'] ?? null,
+                        'email'         => $validated['email'],
+                        'phone'         => $validated['phone'] ?? null,
+                        'status'        => 'PROTECT',
+                        'home_phone_no' => $validated['phone'] ?? null,
+                        'office_no'     => $company->id ?? null,
+                    ];
+
+                    $contact = Contact::create($contactData);
+                    $contactId = $contact->id;
+                }
+            }
+
+            // Fill contact details if available
+            $first_name = $validated['first_name'] ?? null;
+            $last_name  = $validated['last_name'] ?? null;
+            $email      = $validated['email'] ?? null;
+            $phone_no   = $validated['phone'] ?? null;
+
+            if (!is_null($contactId)) {
+                $contact = Contact::find($contactId);
+                if ($contact) {
+                    $first_name = $first_name ?? $contact->first_name;
+                    $last_name  = $last_name ?? $contact->last_name;
+                    $email      = $email ?? $contact->email;
+                    $phone_no   = $phone_no ?? $contact->phone_no;
+                }
+            }
+
+            // Step 3: Prevent overlapping appointments
+            $exists = CalendarAppointment::where('calendar_id', $calendar->id)
+                ->where('id', '!=', $appointment->id)
+                ->where('record_status', 1)
+                ->where(function ($q) use ($startTime, $endTime) {
+                    $q->where('start_time', '<', $endTime)
+                    ->where('end_time', '>', $startTime);
+                })
+                ->exists();
+
+            if ($exists) {
+                return apiResponse(409, "Selected slot is already booked");
+            }
+
+            $employee = Employee::find($teamMemberId);
+
+            // Step 4: Update the appointment
+            $appointment->update([
+                'calendar_id'       => $calendar->id,
+                'first_name'        => $first_name,
+                'last_name'         => $last_name,
+                'email'             => $email,
+                'phone'             => $phone_no,
+                'appointment_title' => $validated['appointment_title'] ?? $appointment->appointment_title,
+                'team_member'       => $teamMemberId,
+                'contact_id'        => $contactId,
+                'status'            => $validated['status'] ?? $appointment->status,
+                'start_time'        => $startTime,  // store exactly as sent
+                'end_time'          => $endTime,    // store exactly as sent
+                'additional_info'   => $validated['additional_info'] ?? $appointment->additional_info,
+            ]);
+
+            // Optional: Send email notification about update
+            try {
+                Mail::to($email)
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
+            } catch (\Exception $mailException) {
+                return apiResponse(
+                    500,
+                    "Appointment updated but failed to send email: " . $mailException->getMessage(),
+                    new CalendarAppointmentResource($appointment)
+                );
+            }
+
+            return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update appointment: " . $e->getMessage());
+        }
+    }
+
+
+    public function destroy($id)
+    {
+        try {
+            $appointment = CalendarAppointment::findOrFail($id);
+            $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
+            // $appointment->forceDelete();
+
+            return apiResponse(200, "Appointment deleted successfully");
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete appointment: " . $e->getMessage());
         }
     }
 

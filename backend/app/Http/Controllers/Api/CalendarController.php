@@ -609,7 +609,7 @@ class CalendarController extends Controller
     {
         try {
             // ✅ Determine user timezone
-            $userTimezone = $request->header('X-Timezone');
+            $userTimezone = $request->query('timezone');
 
             if (!$userTimezone) {
                 $ip = $request->ip();
