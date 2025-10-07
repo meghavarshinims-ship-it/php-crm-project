@@ -279,8 +279,8 @@ export default function UserRole() {
     })
   }
 
-  const isAllChecked = (key: string) =>
-    permissions[key] && Object.values(permissions[key]).every(Boolean)
+  // const isAllChecked = (key: string) =>
+  //   permissions[key] && Object.values(permissions[key]).every(Boolean)
 
   const fetchRolesData = async () => {
     try {
