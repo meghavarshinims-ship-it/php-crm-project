@@ -13,25 +13,26 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Create Administrator role if it doesn't exist
-        $adminRole = Role::firstOrCreate(
-            ['slug' => 'administrator'],
-            ['name' => 'Administrator']
-        );
+        return ;
+        // // Create Administrator role if it doesn't exist
+        // $adminRole = Role::firstOrCreate(
+        //     ['slug' => 'administrator'],
+        //     ['name' => 'Administrator']
+        // );
 
-        // Protect the Administrator role
-        $adminRole->is_protected = true;
-        $adminRole->save();
+        // // Protect the Administrator role
+        // $adminRole->is_protected = true;
+        // $adminRole->save();
 
-        // Update 'employee' role to 'general_user'
-        Role::where('slug', 'employee')->update([
-            'slug' => 'general_user',
-            'name' => 'General User',
-        ]);
+        // // Update 'employee' role to 'general_user'
+        // Role::where('slug', 'employee')->update([
+        //     'slug' => 'general_user',
+        //     'name' => 'General User',
+        // ]);
 
-        // Assign all permissions to Administrator
-        $allPermissions = Permission::all();
-        $adminRole->permissions()->sync($allPermissions->pluck('id'));
+        // // Assign all permissions to Administrator
+        // $allPermissions = Permission::all();
+        // $adminRole->permissions()->sync($allPermissions->pluck('id'));
     }
 
     /**
