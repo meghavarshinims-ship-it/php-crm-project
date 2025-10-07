@@ -559,6 +559,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
 
+        // Get Business favicon 
+        //----------------------------------
+        Route::get('/business-favicon', [BusinessProfileController::class, 'favicon']);
+
         // Home Requirements
         //----------------------------------
         Route::apiResource("home-requirements", HomeRequirementController::class);
