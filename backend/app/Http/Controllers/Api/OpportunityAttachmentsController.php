@@ -20,6 +20,8 @@ class OpportunityAttachmentsController extends Controller
             ->first()
             ->delete();
 
+        auditRelationChange($opportunity, 'updated', 'attachments', null, 'Attachment Deleted', false);
+
         $opportunity = new OpportunityResource($opportunity);
 
         return apiResponse(200, "Attachment updated successfully", $opportunity);

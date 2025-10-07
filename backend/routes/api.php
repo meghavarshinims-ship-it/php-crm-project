@@ -519,6 +519,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("employee-profile", [EmployeeProfileController::class, "getEmployeeProfile"]);
 
+        // Get Employee Profile Picture
+        //----------------------------------
+        Route::get("employee-profile-picture", [EmployeeProfileController::class, "getEmployeeProfilePicture"]);
+
         // Update Employee Profile
         //----------------------------------
         Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
