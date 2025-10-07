@@ -30,17 +30,21 @@ class CommunityRequest extends FormRequest
             "seo_keywords" => ["nullable"],
             "product_type_category_id" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],
             "video_url" => ["nullable"],
+            "nearby_landmarks" => ["nullable", "string"],
+            "hoa_fees" => ["nullable", "numeric", "min:0"],
+            "available_lots" => ["nullable", "integer", "min:0"],
+            "parks" => ["nullable", "string"],
             "plan_style" => [
                 "nullable",
                 Rule::in([
-                    CommunityPlanStyleEnum::PLAN_STYLE_ESTATE_HOME, 
+                    CommunityPlanStyleEnum::PLAN_STYLE_ESTATE_HOME,
                     CommunityPlanStyleEnum::PLAN_STYLE_TOWNHOMES,
-                    CommunityPlanStyleEnum::PLAN_STYLE_CONDOS, 
+                    CommunityPlanStyleEnum::PLAN_STYLE_CONDOS,
                     CommunityPlanStyleEnum::PLAN_STYLE_LOFTS,
-                    CommunityPlanStyleEnum::PLAN_STYLE_VILAS, 
+                    CommunityPlanStyleEnum::PLAN_STYLE_VILAS,
                     CommunityPlanStyleEnum::PLAN_STYLE_CASITAS,
                     CommunityPlanStyleEnum::PLAN_STYLE_COTTAGES,
-                    CommunityPlanStyleEnum::PLAN_STYLE_COLLECTIONS, 
+                    CommunityPlanStyleEnum::PLAN_STYLE_COLLECTIONS,
                     CommunityPlanStyleEnum::PLAN_STYLE_GARDENS,
                 ])
             ],
@@ -101,8 +105,8 @@ class CommunityRequest extends FormRequest
             ];
             $rules['ccnr'] = ['nullable', 'file', 'max:2048'];
             $rules['hoa_budget'] = ['nullable', 'file', 'max:2048'];
-            $rules["property_conditions_file"] =  ["nullable", "file", "max:2048"];
-            $rules["community_terms_file"] =   ["nullable", "file", "max:2048"];
+            $rules["property_conditions_file"] = ["nullable", "file", "max:2048"];
+            $rules["community_terms_file"] = ["nullable", "file", "max:2048"];
         }
 
         if ($this->isMethod('PUT')) {

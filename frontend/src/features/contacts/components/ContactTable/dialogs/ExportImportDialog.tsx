@@ -28,6 +28,8 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [loading, setLoading] = useState(false)
+  const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+  const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
@@ -74,6 +76,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   const importContacts = async () => {
     if (!file) return
+    if (file.size > 1024) return toast.error("File size should be less than 1MB", { duration: 3000 })
     setLoading(true)
 
     const formData = new FormData()
@@ -84,6 +87,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
       toast.success("Contacts imported successfully", { duration: 3000 })
+      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
     } catch (error) {

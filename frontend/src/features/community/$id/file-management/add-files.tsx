@@ -53,6 +53,8 @@ export function AddFileForm({
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
 
+  console.log(editData)
+
   useEffect(() => {
     if (mode === 'edit' && editData) {
       // @ts-ignore
@@ -60,7 +62,7 @@ export function AddFileForm({
         ...formData,
         ...editData,
         sort_order: editData.sort_order ? String(editData.sort_order) : '',
-        is_online: Boolean(editData.is_online),
+        is_online: editData.is_online ==='1'?  true :false,
       })
     }
   }, [mode, editData])
@@ -135,7 +137,7 @@ export function AddFileForm({
       payload.append('category', formData.category)
       payload.append('is_online', formData.is_online ? '1' : '0')
       for (const file of formData.files) {
-        payload.append('file', file)
+        payload.append('files[]', file)
       }
 
       if (mode === 'edit') {
@@ -186,7 +188,7 @@ export function AddFileForm({
   }
 
   return (
-    <div className='mx-auto max-w-2xl space-y-4 rounded-xl border border-gray-200 bg-white p-8'>
+    <div className='w-full space-y-4'>
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <div className='space-y-2'>
           <Label htmlFor='title'>
@@ -216,7 +218,7 @@ export function AddFileForm({
             value={formData.category}
             onValueChange={(value) => handleChange('category', value)}
           >
-            <SelectTrigger id='category'>
+            <SelectTrigger id='category' className='w-full'>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>
             <SelectContent>
@@ -277,7 +279,7 @@ export function AddFileForm({
       </div>
 
       {mode === 'edit' && editData && (
-        <div className='rounded border bg-gray-50 p-3'>
+        <div className='rounded border bg-gray-50 p-3 w-fit'>
           <Label className='text-sm font-medium'>Current File:</Label>
           <div className='mt-2 flex items-center gap-3'>
             <img
@@ -298,9 +300,9 @@ export function AddFileForm({
       <div className='flex gap-2'>
         <Button onClick={handleSave} disabled={loading}>
           {mode === 'edit' ? (
-            <Save className='mr-2 h-4 w-4' />
+            <Save className='h-4 w-4' />
           ) : (
-            <CirclePlus className='mr-2 h-4 w-4' />
+            <CirclePlus className='h-4 w-4' />
           )}
           {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Add File'}
         </Button>

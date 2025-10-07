@@ -7,6 +7,7 @@ use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\Employee;
 use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
@@ -43,25 +44,24 @@ class OutlookController extends Controller
     {
         $code  = $request->get('code');
         $state = json_decode(base64_decode($request->get('state')), true);
-
+    
         if (!$code || !$state) {
             return response()->json(['message' => 'Missing code or state'], 400);
         }
-
+    
         $tenantIdentifier = $state['tenant_id'] ?? null;
         $employeeId       = $state['employee_id'] ?? null;
-
+    
         // 1️⃣ Switch tenant DB
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
-
         if (!$company) {
             return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
         }
-
+    
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
-
+    
         // 2️⃣ Exchange code → tokens
         $response = Http::asForm()->post(config('services.microsoft.authority') . '/oauth2/v2.0/token', [
             'client_id'     => config('services.microsoft.client_id'),
@@ -70,34 +70,50 @@ class OutlookController extends Controller
             'grant_type'    => 'authorization_code',
             'code'          => $code,
         ]);
-
+    
         $tokenResponse = $response->json();
-
         if (isset($tokenResponse['error'])) {
             return response()->json(['message' => 'Microsoft OAuth error: ' . ($tokenResponse['error_description'] ?? 'Unknown error')], 422);
         }
-
         if (!isset($tokenResponse['refresh_token'])) {
             return response()->json(['message' => 'Could not obtain refresh token. Make sure to approve consent.'], 422);
         }
-
+    
         $accessToken = $tokenResponse['access_token'];
-
+    
         // 3️⃣ Fetch employee’s Outlook email
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
+    
+        // 4️⃣ Ensure only one subscription
+        $resource = "/me/mailFolders('inbox')/messages";
+        $existingSubs = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/subscriptions")->json();
+    
+        $subscription = collect($existingSubs['value'] ?? [])->firstWhere('resource', $resource);
 
-        // 4️⃣ Create subscription for inbox
-        $subscription = Http::withToken($accessToken)
-            ->post("https://graph.microsoft.com/v1.0/subscriptions", [
-                'changeType'        => 'created',
-                'notificationUrl'   => route('outlook.webhook'),
-                'resource'          => "/me/mailFolders('inbox')/messages",
-                'expirationDateTime'=> now()->addDays(3)->toIso8601String(),
-                'clientState'       => $tenantIdentifier . '|' . $employeeId,
-            ])
-            ->json();
+        $employee = Employee::where("id", $employeeId)->first();
 
+        if ($employee) {
+            if ($employee->work_email !== $outlookEmail) {
+                // return to frontend
+                $frontendUrl = config('app.frontend_url');
+                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($outlookEmail) . '&work_email=' . urlencode($employee->work_email));
+            }
+        }
+    
+        if (!$subscription) {
+            // create new subscription
+            $subscription = Http::withToken($accessToken)
+                ->post("https://graph.microsoft.com/v1.0/subscriptions", [
+                    'changeType'        => 'created',
+                    'notificationUrl'   => route('outlook.webhook'),
+                    'resource'          => $resource,
+                    'expirationDateTime'=> now()->addDays(3)->toIso8601String(),
+                    'clientState'       => $tenantIdentifier . '|' . $employeeId,
+                ])
+                ->json();
+        }
+    
         // 5️⃣ Save integration
         Integration::on('tenant')->updateOrCreate(
             [
@@ -117,26 +133,9 @@ class OutlookController extends Controller
                 'connected_at' => now(),
             ]
         );
-
-        // Clear Gmail integration data for this employee
-        $keys = [
-            'access_token', 'refresh_token', 'expires_in', 'expires_at', 
-            'email', 'name', 'picture', 'user_id', 'connected_at', 'status',
-            'webhook_status', 'webhook_topic', 'webhook_subscription', 'history_id',
-            'webhook_status'
-        ];
-
-        foreach ($keys as $key) {
-            Integration::where('provider', Integration::PROVIDER_GMAIL)
-                ->where('key', $key)
-                ->where('master_id', $employeeId)
-                ->delete();
-        }
-
-        // return response()->json(['message' => 'Outlook connected successfully!']);
-
-        //kept to redirect to our system
-        $url = env("FRONTEND_URL") . "/$tenantIdentifier/software-integration";
+    
+        // return to frontend
+        $url = env("FRONTEND_URL") . "/$tenantIdentifier/integrations";
         return redirect($url);
     }
 
@@ -149,6 +148,7 @@ class OutlookController extends Controller
         }
 
         foreach ($request->value as $notification) {
+            logger("hi from notification", $notification);
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
 
             // Switch tenant DB
@@ -183,10 +183,12 @@ class OutlookController extends Controller
             }
 
             $message = $response->json();
+            
+            logger("hi from message", $message);
+            
 
             // 3️⃣ Find original parent email log
-            $parent = EmailLog::where('message_id', $message['inReplyTo'] ?? null)
-                ->orWhere('thread_id', $message['conversationId'] ?? null)
+            $parent = EmailLog::where('thread_id', $message['conversationId'] ?? null)
                 ->first();
 
             // 4️⃣ Resolve contact_id
@@ -198,23 +200,45 @@ class OutlookController extends Controller
             }
 
             // 5️⃣ Save reply
-            EmailLog::create([
-                'parent_id'   => $parent?->id,
-                'agent_id'    => $employeeId,
-                'contact_id'  => $contactId,
-                'to_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null,
-                'from_email'  => $message['from']['emailAddress']['address'] ?? null,
-                'subject'     => $message['subject'] ?? null,
-                'body'        => $message['body']['content'] ?? null,
-                'message_id'  => $message['internetMessageId'] ?? null,
-                'thread_id'   => $message['conversationId'] ?? null,
-                'in_reply_to' => $message['inReplyTo'] ?? null,
-                'provider'    => 'outlook',
-                'received_at' => !empty($message['receivedDateTime'])
-                    ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
-                    : now(),
-                'status'      => 'received',
-            ]);
+            // EmailLog::create([
+            //     'parent_id'   => $parent?->id,
+            //     'agent_id'    => $employeeId,
+            //     'contact_id'  => $contactId,
+            //     'to_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null,
+            //     'from_email'  => $message['from']['emailAddress']['address'] ?? null,
+            //     'subject'     => $message['subject'] ?? null,
+            //     'body'        => $message['body']['content'] ?? null,
+            //     'message_id'  => $message['internetMessageId'] ?? null,
+            //     'thread_id'   => $message['conversationId'] ?? null,
+            //     'in_reply_to' => $message['inReplyTo'] ?? null,
+            //     'provider'    => 'outlook',
+            //     'received_at' => !empty($message['receivedDateTime'])
+            //         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
+            //         : now(),
+            //     'status'      => 'received',
+            // ]);
+            
+            EmailLog::updateOrCreate(
+                [
+                    'message_id' => $message['internetMessageId'] ?? null,
+                    'status'     => 'received',
+                ],
+                [
+                    'parent_id'   => $parent?->id,
+                    'agent_id'    => $employeeId,
+                    'contact_id'  => $contactId,
+                    'to_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null,
+                    'from_email'  => $message['from']['emailAddress']['address'] ?? null,
+                    'subject'     => $message['subject'] ?? null,
+                    'body'        => $message['body']['content'] ?? null,
+                    'thread_id'   => $message['conversationId'] ?? null,
+                    'in_reply_to' => $message['inReplyTo'] ?? null,
+                    'provider'    => 'outlook',
+                    'received_at' => !empty($message['receivedDateTime'])
+                        ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
+                        : now(),
+                ]
+            );
         }
 
         return response()->json(['message' => 'Webhook processed']);

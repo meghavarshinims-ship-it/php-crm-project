@@ -1,8 +1,9 @@
-import { Loader2, Pencil, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Loader2, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
 import useListFiles from '../hooks/useListFiles'
+import EditIcon from '@/assets/Employee/EditIcon.svg';
+import Pagination from '@/components/pagination/pagination';
 
 type CommunityListFilesProps = {
   onEdit?: (row: any) => void
@@ -11,7 +12,11 @@ type CommunityListFilesProps = {
 }
 
 export default function CommunityListFiles(props: CommunityListFilesProps) {
-  const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles()
+const [page, setPage] = useState(1);
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
+
+
+
   return (
     <div>
       <div className='overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm'>
@@ -20,7 +25,7 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
             <tr className='bg-gray-100'>
               <th className='px-4 py-3 text-left font-semibold'>Sl.No</th>
               <th className='px-4 py-3 text-left font-semibold'>Title</th>
-              <th className='px-4 py-3 text-left font-semibold'>File Name</th>
+              <th className='px-4 py-3 text-left font-semibold'>File</th>
               <th className='px-4 py-3 text-left font-semibold'>Category</th>
               <th className='px-4 py-3 text-left font-semibold'>Sort Order</th>
               <th className='px-4 py-3 text-left font-semibold'>Status</th>
@@ -28,14 +33,14 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
             </tr>
           </thead>
           <tbody>
-            {filesResponse && filesResponse.data.length === 0 && (
+            {filesResponse?.files && filesResponse.files.length === 0 && (
               <tr>
                 <td colSpan={7} className='px-4 py-3 text-center'>
                   No files found.
                 </td>
               </tr>
             )}
-            {isLoadingFiles && (
+            {isLoadingFiles &&  (
               <tr>
                 <td colSpan={7} className='px-4 py-3 text-center'>
                   <div className='flex items-center justify-center'>
@@ -44,20 +49,23 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
                 </td>
               </tr>
             )}
-            {filesResponse?.data.map((row, idx) => (
-              <tr key={row.file_name} className='border-b last:border-b-0'>
-                <td className='px-4 py-3'>{idx + 1}</td>
+            {filesResponse?.files?.map((row, idx) => { 
+                const currentPage = filesResponse?.meta?.current_page || 1;
+              const perPage = filesResponse?.meta?.per_page || filesResponse?.files?.length || 1;
+              const serialNumber = (currentPage - 1) * perPage + idx + 1;
+
+              return (
+              <tr key={row.id} className='border-b last:border-b-0'>
+                <td className='px-4 py-3'>{serialNumber}</td>
                 <td className='px-4 py-3'>{row.title}</td>
-                <td className='px-4 py-3'>
+                <td className='px-4 py-3' >
                   <a
                     href={row.file_url}
                     target='_blank'
                     rel='noopener noreferrer'
                     className='text-[#5f3cff] underline'
                   >
-                    {row.file_name.length > 24
-                      ? row.file_name.slice(0, 21) + '...'
-                      : row.file_name}
+                   <img src={row.file_url} className="w-20 h-20 object-cover" />
                   </a>
                 </td>
                 <td className='px-4 py-3'>{row.category}</td>
@@ -72,45 +80,50 @@ export default function CommunityListFiles(props: CommunityListFilesProps) {
                 </td>
                 <td className='px-4 py-3'>
                   <div className='flex items-center gap-2'>
-                    <Switch
-                      checked={row.is_online}
-                      onCheckedChange={(val) =>
-                        props?.onStatusChange?.(row, val)
-                      }
-                    />
+                   
                     <span
                       className={
-                        row.is_online
+                       row.is_online === '1' 
                           ? 'text-sm font-medium text-green-600'
                           : 'text-sm font-medium text-red-600'
                       }
                     >
-                      {row.is_online ? 'Online' : 'Offline'}
+                      {row.is_online === '1' ? 'Online' : 'Offline'}
                     </span>
                   </div>
                 </td>
                 <td className='px-4 py-3'>
                   <div className='flex gap-3'>
-                    <Button
+                    <button
                       className='rounded'
                       onClick={() => props?.onEdit?.(row)}
                     >
-                      <Pencil size={18} />
-                    </Button>
-                    <Button
-                      variant={'destructive'}
+                      <img src={EditIcon} alt="edit" className="h-5 w-5" />
+                    </button>
+                    <button
                       className='rounded p-2'
                       onClick={() => props?.onDelete?.(row)}
                     >
-                      <Trash2 size={18} />
-                    </Button>
+                        <Trash2 className="h-5 w-5 text-red-500" />
+                    </button>
                   </div>
                 </td>
               </tr>
-            ))}
+             )})}
           </tbody>
         </table>
+
+        
       </div>
+       {filesResponse?.meta && filesResponse.files.length > 0 && (
+                            <Pagination
+                        page={page}
+                        total={filesResponse?.meta.total ?? 0}     
+                        pageSize={filesResponse?.meta.per_page ?? 10} 
+                        onPageChange={setPage}
+                      />
+                    )}
+
     </div>
   )
 }

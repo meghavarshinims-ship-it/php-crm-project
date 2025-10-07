@@ -724,6 +724,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // Add employee_id to required fields ONLY in add mode
         if (employeeId) {
             requiredFields.push("employee_id");
+              requiredFields = requiredFields.filter(field => field !== "password");
+
         }
 
         // Validate required fields
@@ -1533,13 +1535,14 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                         )}
                     </div>
 
-                    <DatePickerField
+                    {/* <DatePickerField
                         placeholder="Select Date of Birth"
                         label="Date of Birth"
                         value={formData.dob}
                         onChange={(val) => handleChange("dob", val)}
                         error={errors.dob}
-                    />
+                        
+                    /> */}
 
                     <div className="space-y-2">
                         <Label>

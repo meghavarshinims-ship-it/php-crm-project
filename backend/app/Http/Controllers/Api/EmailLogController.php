@@ -44,8 +44,8 @@ class EmailLogController extends Controller
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)   // filter by provider from route
-            ->where('status', 'received')
-            ->whereNull('parent_id')
+            ->where('status', EmailLog::STATUS_RECEIVED)
+            // ->whereNull('parent_id')
             ->orderBy('received_at', 'desc')
             ->paginateData($limit);
 
@@ -66,7 +66,7 @@ class EmailLogController extends Controller
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('status', EmailLog::STATUS_SENT)
-            ->whereNull('parent_id')
+            // ->whereNull('parent_id')
             ->orderBy('sent_at', 'desc')
             ->paginateData($limit);
 
@@ -87,7 +87,7 @@ class EmailLogController extends Controller
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('is_read', 1)
-            ->whereNull('parent_id')
+            ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
 
@@ -108,7 +108,7 @@ class EmailLogController extends Controller
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('is_read', 0)
-            ->whereNull('parent_id')
+            ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
 
@@ -462,6 +462,40 @@ class EmailLogController extends Controller
                 'contact_id' => $contactId,
                 'error' => $e->getMessage()
             ]);
+        }
+    }
+    /**
+     * Toggle favorite status for email
+     */
+    public function toggleFavorite(Request $request, EmailLog $emailLog)
+    {
+        try {
+            $provider = EmailLog::getProvider($request);
+
+            if ($emailLog->provider !== $provider) {
+                return apiResponse(404, "Email not found for provider {$provider}");
+            }
+
+            // Toggle the favorite status
+            $newFavoriteStatus = !$emailLog->is_favorite;
+            
+            $emailLog->update(['is_favorite' => $newFavoriteStatus]);
+
+            $statusText = $newFavoriteStatus ? 'added to favorites' : 'removed from favorites';
+            $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+            
+            return apiResponse(200, "{$providerName} email {$statusText} successfully", [
+                'is_favorite' => $newFavoriteStatus,
+                'email_id' => $emailLog->id
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error toggling favorite status', [
+                'email_id' => $emailLog->id,
+                'error' => $e->getMessage()
+            ]);
+
+            return apiResponse(500, "Failed to update favorite status: " . $e->getMessage());
         }
     }
 }

@@ -121,7 +121,7 @@ class LinkHiveController extends Controller
             // $payload = [
             //     'first_name' => 'John',
             //     'last_name' => 'Die',
-            //     'email' => 'johndie6@gmail.com',
+            //     'email' => 'johndie61@gmail.com',
             //     'password' => 'Test@123'
             // ];
 
@@ -221,8 +221,8 @@ class LinkHiveController extends Controller
 
             // Save credentials for this specific employee
             $credentials = [
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
+                'first_name' => $user->first_name ?? 'Unknown',
+                'last_name' => $user->last_name ?? 'Unknown', 
                 'email' => $userEmail,
                 'account_status' => 'created',
                 'external_id' => $externalId,

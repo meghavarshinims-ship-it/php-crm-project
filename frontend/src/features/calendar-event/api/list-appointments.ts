@@ -20,9 +20,10 @@ function transformData(data: any[]) {
 
   data.forEach((item) => {
     const date = new Date(item.start_time)
-    const day = date.getDate().toString() // '29'
+    // Use full date string (YYYY-MM-DD) as key to avoid month issues
+    const dayKey = date.toISOString().slice(0, 10) // '2024-06-29'
 
-    const start = new Date(item.start_time).toLocaleTimeString([], {
+    const start = date.toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
     })
@@ -44,10 +45,10 @@ function transformData(data: any[]) {
       meta: item,
     }
 
-    if (!result[day]) {
-      result[day] = []
+    if (!result[dayKey]) {
+      result[dayKey] = []
     }
-    result[day].push(entry)
+    result[dayKey].push(entry)
   })
 
   return result

@@ -3,19 +3,23 @@ import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { AlignJustify, X } from 'lucide-react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch,useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
-import { Header } from '@/components/layout/header';
-import { ProfileDropdown } from '@/components/profile-dropdown';
+// import { Header } from '@/components/layout/header';
+// import { ProfileDropdown } from '@/components/profile-dropdown';
 import { getContactById } from '@/api/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { transformContactData } from '../components/ContactTable/table';
+import { PageHeader } from '@/components/ui/page-header';
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
 function ClientDetail() {
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+   const { identifier } = useParams({ strict: false })
+ 
+  
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
   const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
@@ -40,14 +44,16 @@ function ClientDetail() {
 
   return (
     <>
-      <Header fixed>
-        <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
-        {/* <Search /> */}
-        <div className='ml-auto flex items-center space-x-4'>
+      {/* <Header fixed> */}
+        {/* <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2> */}
+        {/* <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
-        </div>
-      </Header>
-      <Main className='pt-0'>
+        </div> */}
+      {/* </Header> */}
+        <PageHeader showBackButton hideSidebar backTo={`/${identifier}/contacts/`}>
+          <p className="text-lg font-semibold">Contact Details</p>
+        </PageHeader>
+      <Main className='pt-0 pb-0'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 
@@ -79,7 +85,7 @@ function ClientDetail() {
                   <X className="cursor-pointer hover:text-red-600" onClick={toggleActivity} />
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 h-[calc(100vh-100px)]">
-                  <ClientActivity />
+                  <ClientActivity contactId={id} />
                 </div>
               </div>
             </div>

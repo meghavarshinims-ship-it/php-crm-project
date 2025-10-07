@@ -10,6 +10,8 @@ import {
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
+import fallbackLogo from '@/assets/Logo_ACRM.png'
+
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -18,30 +20,43 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier } = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
-  const [businessLogo, setBusinessLogo] = useState<any>('')
+  const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
   useEffect(() => {
     let ignore = false
 
+    const cachedLogo = localStorage.getItem('businessLogo')
+    if (cachedLogo) {
+      setBusinessLogo(cachedLogo)
+    }
+
     const fetchBusinessDetails = async () => {
-      const res = await getBusinessLogo()
-      if (!ignore) {
-        setBusinessLogo(res?.logo)
+      try {
+        const res = await getBusinessLogo()
+        if (!ignore && res?.logo) {
+          setBusinessLogo(res.logo)
+          localStorage.setItem('businessLogo', res.logo)
+        } else {
+          setBusinessLogo(fallbackLogo) 
+          localStorage.removeItem('businessLogo')
+        }
+      } catch (error) {
+        console.error('Failed to fetch business logo', error)
+        setBusinessLogo(fallbackLogo)
       }
     }
 
-    if (!businessLogo) {
-      fetchBusinessDetails()
-    }
-
     if (business?.company?.logo) {
-      setBusinessLogo(business?.company?.logo)
+      setBusinessLogo(business.company.logo)
+      localStorage.setItem('businessLogo', business.company.logo)
+    } else if (!cachedLogo) {
+      fetchBusinessDetails()
     }
 
     return () => {
       ignore = true
     }
-  }, [businessLogo, business])
+  }, [business])
 
   return (
     <Sidebar collapsible='icon' variant='floating' {...props}>
@@ -52,9 +67,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
               <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
                 <img
                   src={businessLogo}
-                  alt='Company Logo'
-                  className='max-w-full object-contain max-h-[50px]'
+                  alt=""
+                  className="max-w-full object-contain max-h-[50px]"
                 />
+
               </div>
             </div>
           </Link>

@@ -230,7 +230,7 @@ const normalizeNumber = (value: string | number | undefined): number =>
   try {
     await updateLot(lotID, payload);
      toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/community/${community_id}` });
+     navigate({ to: `/${identifier}/community/${community_id}?tab=lot` });
    
   } catch (error) {
     handleApiError(error, "Failed to update lot");
@@ -358,8 +358,8 @@ const normalizeNumber = (value: string | number | undefined): number =>
       form.setValue(
         'ct_st_city',
         [
-          data.community?.city,
-          data.community?.state,
+          data.community?.city?.name,
+          data.community?.state?.name,
           data.community?.zip_code
         ]
           .filter(Boolean) 
@@ -489,11 +489,12 @@ useEffect(() => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-4">
         <div className="col-span-12">
-          <h2 className="m-2">Community Information</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Community Information</h2>
+          <Separator />
         </div>
 
     
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Lot No.</FormLabel>
             <FormControl>
@@ -508,7 +509,7 @@ useEffect(() => {
         </div>
 
  
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
@@ -522,7 +523,7 @@ useEffect(() => {
         </div>
 
         {/* Home Design */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Home Design Name</FormLabel>
             <FormControl>
@@ -550,21 +551,21 @@ useEffect(() => {
         </div>
 
         {/* Phase */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Phase</FormLabel>
             <FormControl>
               <Controller
                 name="phase"
                 control={form.control}
-                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' placeholder="Enter Phase" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full ' placeholder="Enter Phase" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
          <FormItem>
   <FormLabel>Status</FormLabel>
   <FormControl>
@@ -598,21 +599,14 @@ useEffect(() => {
         </div>
 
 
-     
-
-
-
-        <div className="col-span-12 mt-4 mb-4">
+        {/* Sales & Tracking */}
+        <div className="col-span-12">
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Sales & Tracking</h2>
           <Separator />
         </div>
 
-        {/* Sales & Tracking */}
-        <div className="col-span-12">
-          <h2>Sales & Tracking</h2>
-        </div>
-
        
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Buyer Information</FormLabel>
             <FormControl>
@@ -655,7 +649,7 @@ useEffect(() => {
         </div>
 
 
-              <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
@@ -700,7 +694,7 @@ useEffect(() => {
       
 
         
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="contract_date"
             label="Contract Date"
@@ -710,7 +704,7 @@ useEffect(() => {
           />
         </div>
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="closing_date"
             label="Closing Date"
@@ -719,32 +713,27 @@ useEffect(() => {
           />
         </div>
 
-
-
-        <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
         {/* Location Details */}
         <div className="col-span-12">
-          <h2>Location Details</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Location Details</h2>
+           <Separator />
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Street Address</FormLabel>
             <FormControl>
               <Controller
                 name="address"
                 control={form.control}
-                render={({ field }) => <Input className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                render={({ field }) => <Input className='font-funnel w-full ' 
                 {...field} placeholder="Enter address" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>City/ State/ Zip</FormLabel>
             <FormControl>
@@ -757,20 +746,20 @@ useEffect(() => {
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Lot Size</FormLabel>
             <FormControl>
               <Controller
                 name="lot_size"
                 control={form.control}
-                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Lot Size" />}
+                render={({ field }) => <Input {...field} className='font-funnel w-full ' type="number" placeholder="Enter Lot Size" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Lot Facing</FormLabel>
             <FormControl>
@@ -797,18 +786,13 @@ useEffect(() => {
           </FormItem>
         </div>
 
-
-        <div className="col-span-12 mt-4 mb-4">
+        <div className="col-span-12">
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Specifications</h2>
           <Separator />
         </div>
 
-     
-        <div className="col-span-12">
-          <h2>Specifications</h2>
-        </div>
 
-
-              <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Bedrooms</FormLabel>
             <FormControl>
@@ -817,14 +801,14 @@ useEffect(() => {
                 control={form.control}
   
                 render={({ field }) => <Input {...field} 
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' type="number" placeholder="Enter Bedroom quantity" />}
+                className='font-funnel w-full ' type="number" placeholder="Enter Bedroom quantity" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
 
-            <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+            <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Bathrooms</FormLabel>
             <FormControl>
@@ -832,14 +816,14 @@ useEffect(() => {
                 name="bathrooms"
                 control={form.control}
 
-                render={({ field }) => <Input {...field} className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500' 
+                render={({ field }) => <Input {...field} className='font-funnel w-full ' 
                 type="number" placeholder="Enter Bathroom quantity" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-            <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+            <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Garage Capacity</FormLabel>
             <FormControl>
@@ -847,14 +831,14 @@ useEffect(() => {
                 name="garage_capacity"
                 control={form.control}
                 render={({ field }) => <Input {...field}
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 type="number" placeholder="Enter Garage Capacity" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Stories</FormLabel>
             <FormControl>
@@ -880,18 +864,13 @@ useEffect(() => {
           </FormItem>
         </div>
 
-
-  <div className="col-span-12 mt-4 mb-4">
+        <div className="col-span-12">
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pricing & Financials</h2>
           <Separator />
         </div>
 
-     
-        <div className="col-span-12">
-          <h2>Pricing & Financials</h2>
-        </div>
-
       
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Base Price</FormLabel>
             <FormControl>
@@ -899,7 +878,7 @@ useEffect(() => {
                 name="base_price"
                 control={form.control}
                 render={({ field }) => <Input {...field} 
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 type="number" placeholder="Enter Base Price" />}
               />
             </FormControl>
@@ -907,7 +886,7 @@ useEffect(() => {
         </div>
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Lot Premium Price</FormLabel>
             <FormControl>
@@ -915,14 +894,14 @@ useEffect(() => {
                 name="lot_premium_price"
                 control={form.control}
                 render={({ field }) => <Input {...field}
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 type="number" placeholder="Enter Lot Premium Price" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Total Price(Home + Lot)</FormLabel>
             <FormControl>
@@ -930,14 +909,14 @@ useEffect(() => {
                 name="total_price"
                 control={form.control}
                 render={({ field }) => <Input 
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 {...field} type="number" placeholder="Enter Total Price" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Reservation Fee</FormLabel>
             <FormControl>
@@ -945,7 +924,7 @@ useEffect(() => {
                 name="reservation_fee"
                 control={form.control}
                 render={({ field }) => <Input {...field}
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 placeholder="Enter Reservation Fee" />}
               />
             </FormControl>
@@ -953,7 +932,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>HOA / Community Fees</FormLabel>
             <FormControl>
@@ -961,26 +940,21 @@ useEffect(() => {
                 name="hoa_fees"
                 control={form.control}
                 render={({ field }) => <Input {...field} 
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 type="number" min={0} placeholder="Enter HOA / Community Fees" />}
               />
             </FormControl>
           </FormItem>
         </div>
 
-
-         <div className="col-span-12 mt-4 mb-4">
+        <div className="col-span-12">
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pre Construction Schedule</h2>
           <Separator />
         </div>
 
-     
-        <div className="col-span-12">
-          <h2>Pre Construction Schedule</h2>
-        </div>
 
 
-
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="construction_meeting_scheduled"
             label="Construction Metting Scheduled"
@@ -992,7 +966,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="construction_meeting_held"
             label="Construction Metting held"
@@ -1003,7 +977,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="redesign_start_date"
             label="Redesign Start"
@@ -1013,7 +987,7 @@ useEffect(() => {
         </div>
 
            
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="redesign_finish_date"
             label="Redesign Finish"
@@ -1024,7 +998,7 @@ useEffect(() => {
 
 
 
-       <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+       <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
            <FormDatePicker
             name="projected_packet_prep_date"
             label="Projected Packet Prep"
@@ -1035,7 +1009,7 @@ useEffect(() => {
 
 
 
-    <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+    <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
                   <FormDatePicker
             name="packet_prep_completed_date"
             label="Projected Prep Completed Date"
@@ -1043,22 +1017,17 @@ useEffect(() => {
             control={form.control}
           />
         </div>
-
-
-  <div className="col-span-12 mt-4 mb-4">
-          <Separator />
-        </div>
-
      
         <div className="col-span-12">
-          <h2>Construction Tracking</h2>
+          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Construction Tracking</h2>
+           <Separator />
         </div>
 
 
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Permit Number(s)</FormLabel>
             <FormControl>
@@ -1066,7 +1035,7 @@ useEffect(() => {
                 name="permit_number"
                 control={form.control}
                 render={({ field }) => <Input {...field}
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full '
                 placeholder="Enter Permit Number(s)" />}
               />
             </FormControl>
@@ -1074,7 +1043,7 @@ useEffect(() => {
         </div>
 
 
-<div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+<div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
                   <FormDatePicker
             name="permit_issued_date"
             label="Permit Issued"
@@ -1084,7 +1053,7 @@ useEffect(() => {
         </div>
 
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
                   <FormDatePicker
             name="construction_start_date"
             label="Start Date"
@@ -1094,7 +1063,7 @@ useEffect(() => {
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1137,7 +1106,7 @@ useEffect(() => {
         </div>
 
 
-         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1165,7 +1134,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
                   <FormDatePicker
             name="dig"
             label="Dig"
@@ -1175,7 +1144,7 @@ useEffect(() => {
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="footing"
             label="Footing"
@@ -1186,7 +1155,7 @@ useEffect(() => {
 
 
             
-         <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="foundation"
             label="Foundation"
@@ -1196,7 +1165,7 @@ useEffect(() => {
         </div>
 
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="roofing"
             label="Roofing"
@@ -1206,7 +1175,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="four_way"
             label="4 way"
@@ -1216,7 +1185,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="city_final"
             label="City Final"
@@ -1227,7 +1196,7 @@ useEffect(() => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
         <FormDatePicker
             name="finishing"
             label="Finishing"
@@ -1235,7 +1204,7 @@ useEffect(() => {
             control={form.control}
           />
         </div>
-<div className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4">
+<div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
   <FormItem>
     <FormLabel>Home Availability</FormLabel>
     <FormControl>
@@ -1262,7 +1231,10 @@ useEffect(() => {
 
 
         <div className="col-span-12 mt-4 text-right">
-          <Button type="submit">Save</Button>
+          <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
+          <Button type='reset' variant='outline' className='w-full sm:w-auto' onClick={() =>  navigate({ to: `/${identifier}/community/${community_id}?tab=lot` }) }>Cancel</Button>
+          <Button type="submit">Submit</Button>
+          </div>
         </div>
       </form>
     </Form>

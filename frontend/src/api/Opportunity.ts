@@ -70,6 +70,17 @@ export const updatePipeline = async (id: number | string, payload: any) => {
   const { data } = await axios.put(`/piplines/${id}`, payload);
   return data;
 };
+
+export const updatePipelineStages = async (payload: any) => {
+  const { data } = await axios.post(`/opportunity-stages-reorder`, payload);
+  return data;
+};
+
+export const deleteStages = async (id: number) => {
+  const { data } = await axios.delete(`/opportunity-stages/${id}`);
+  return data;
+};
+
 export const DeletePipeline = async (id: number | string, payload: any) => {
   const { data } = await axios.delete(`/piplines/${id}`, {
     data: payload,

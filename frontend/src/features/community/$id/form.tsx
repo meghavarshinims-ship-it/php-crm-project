@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import * as z from 'zod'
 import { useForm,Controller } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
+import { zodResolver } from '@hookform/resolvers/zod';
+
 import {  useNavigate, useParams } from '@tanstack/react-router'
 import {
   getAllCommunityHomeDesigns,
@@ -28,25 +29,194 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
 import { toast } from 'sonner'
+import { Separator } from '@/components/ui/separator'
+import { AlertCircle } from 'lucide-react'
+import PhoneInput from "react-phone-input-2";
+import 'react-phone-input-2/lib/style.css';
+//import GoogleMap from '@/components/googleMap/googleMap';
 
 interface FormProps {
   id: string;
 }
 
+type Option = {
+  id: string | number | null;
+  name: string;
+};
+
+type OptionStatus = {
+  value: string | number | null;
+  label: string;
+};
+
+type OptionCommunity  = {
+  id: string | number | null;
+  status: string;
+};
+
+interface PhoneInputFieldProps {
+  name: string;
+ // label: string;
+  placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+  onCountryCodeChange?: (code: string) => void;
+  required?: boolean;
+}
+
+interface MultiSelectWithLabelProps {
+ label: string
+  name: string
+  options: OptionStatus[]
+  value: string[]
+  setValue: any
+  error?: string
+  required?: boolean
+}
+
+const MultiSelectWithLabel = ({
+  label,
+  name,
+  options,
+  value,
+  setValue,
+  error,
+  required = false,
+}: MultiSelectWithLabelProps) => {
+  const handleSelectChange = (selectedValue: string) => {
+    const newValue = value.includes(selectedValue)
+      ? value.filter((v: string) => v !== selectedValue)
+      : [...value, selectedValue]
+    setValue(name, newValue, { shouldValidate: true })
+  }
+
+  const removeCommunity = (val: string) => {
+    setValue(
+      name,
+      value.filter((v: string) => v !== val),
+      { shouldValidate: true }
+    )
+  }
+
+  return (
+    <div className='space-y-2'>
+      <Label>
+        {label}
+        {required && <span className='ml-1 text-red-500'>*</span>}
+      </Label>
+
+      {value.length > 0 && (
+        <div className='mb-2 flex flex-wrap gap-2'>
+          {value.map((val: string) => {
+            const opt = options.find((o) => o.value === val)
+            return (
+              <div
+                key={val}
+                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800'
+              >
+                {opt?.label}
+                <button
+                  type='button'
+                  onClick={() => removeCommunity(val)}
+                  className='ml-1 text-blue-600 hover:text-blue-800'
+                >
+                  ×
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <Select onValueChange={handleSelectChange}>
+        <SelectTrigger className='w-full'>
+          <SelectValue   placeholder={`Select ${label}`} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((opt) => (
+            <SelectItem
+              key={opt.value}
+              value={String(opt.value)}
+              disabled={value.includes(String(opt.value))}
+            >
+              {opt.label} {value.includes(String(opt.value)) && '✓'}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {error && <p className='text-sm text-red-500'>{error}</p>}
+    </div>
+  )
+}
+
+
+
+const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
+  name,
+  placeholder,
+  value,
+  onChange,
+  onCountryCodeChange,
+  required = false,
+}) => {
+  return (
+ 
+      <PhoneInput
+        country="in"
+        value={value}
+        onChange={(val, data) => {
+          onChange(val);
+          if (onCountryCodeChange) {
+            onCountryCodeChange((data as any)?.dialCode || "");
+          }
+        }}
+        inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+        buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+        dropdownClass="overflow-auto top-8"
+        containerClass="w-full"
+        inputProps={{
+          name,
+          placeholder,
+          required,
+        }}
+        enableSearch
+      />
+ 
+  );
+};
+
+const generateDesignCode = (name: string) => {
+  if (!name) return ''
+
+  const cleanName = name.replace(/\s+/g, '') // remove spaces
+  if (cleanName.length < 3) return '' // must be at least 3 chars
+
+  const year = new Date().getFullYear().toString().slice(-2) // e.g. "25"
+  const prefix = cleanName.slice(0, 2).toUpperCase() // first 2 chars
+  const lastChar = cleanName.slice(-1).toUpperCase() // last char
+
+  return `${prefix}${lastChar}${year}` // e.g. HOY254839
+}
+
+
 const schema = z.object({
-  communityName: z.string().min(1, 'communityPage Name is required'),
-  communityCode: z.string().optional(),
+  communityName: z.string().trim().min(1, 'Community Name is required'),
+ communityCode: z.string().optional(),
   builderName: z.string().optional(),
-  propertyType: z.string().optional(),
-  status: z.string().optional(),
+
+
+  // propertyType always string[]
+  propertyType: z.array(z.string()).optional(),  // always array or undefined
+  modelHomes: z.array(z.string()).optional(),   // always array or undefined
+
+  status: z.string().trim().min(1, 'Status is required'),
+  region: z.string().trim().min(1, 'Region is required'),
+  startPrice: z.string().trim().min(1, 'Start Price is required'),
+
   address: z.string().optional(),
   phoneNumber: z.string().optional(),
-  region: z.string().optional(),
   nearbyLandmarks: z.string().optional(),
   coordinates: z.string().optional(),
-  latitude: z.string().optional(),
-  longitude: z.string().optional(),
-  startPrice: z.string().optional(),
   hoaFees: z.string().optional(),
   hoaCoverage: z.string().optional(),
   amenities: z.string().optional(),
@@ -56,22 +226,26 @@ const schema = z.object({
   parks: z.string().optional(),
   hoaCompanyContact: z.string().optional(),
   hoaCompany: z.string().optional(),
-  availableSpecs: z.string().optional(),
-  floorPlanOptions: z.string().optional(),
-  homesLinked: z.string().optional(),
+
+latitude: z.number().nullable(),
+longitude: z.number().nullable(),
+availableLots: z.number().nullable(),
+ 
+  homeDesign: z.string().optional(),
   amenitiesLifestyle: z.string().optional(),
   amenitiesGuarantee: z.string().optional(),
   amenitiesFeatures: z.string().optional(),
-  communityWebsite: z
-    .string()
-    .optional(),
+  communityWebsite: z.string().optional(),
   description: z.string().optional(),
   imageGallery: z.any().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
   city: z.string().optional(),
-   zip_code: z.string().optional().nullable(),
-})
+  zip_code: z.string().nullable().optional(),
+  phone_number_country_code: z.string().optional(),
+});
+
+
 
 type FormValues = z.infer<typeof schema>
 
@@ -84,52 +258,47 @@ const Form: React.FC<FormProps> = ({ id }) => {
       if (id !== 'add') {
         communityId = id
       }
-   
-
-      const [geoCoordinates, setGeoCoordinates] = useState('')
-    
       const form = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
-          communityName: '',
-          communityCode: '',
-          builderName: '',
-          propertyType: '',
-          status: '',
-          address: '',
-          phoneNumber: '',
-          region: '',
-          nearbyLandmarks: '',
-          coordinates: '',
-          latitude: '',
-          longitude: '',
-          startPrice: '',
-          hoaFees: '',
-          hoaCoverage: '',
-          amenities: '',
-          educationZone: '',
-          hospital: '',
-          supermarket: '',
-          parks: '',
-          hoaCompanyContact: '',
-          hoaCompany: '',
-          availableSpecs: '',
-          floorPlanOptions: '',
-          homesLinked: '',
-          amenitiesLifestyle: '',
-          amenitiesGuarantee: '',
-          amenitiesFeatures: '',
-          communityWebsite: '',
-          description: '',
-          imageGallery: undefined,
-          country: "",
-        state: "",
-        city: "",
-        zip_code:null,
-
+           communityName: '',
+    communityCode: '',
+    builderName: '',
+    propertyType: [],    // matches schema array
+    modelHomes: [],      // matches schema array
+    status: '',
+    region: '',
+    startPrice: '',
+    address: '',
+    phoneNumber: '',
+    nearbyLandmarks: '',
+    coordinates: '',
+    hoaFees: '',
+    hoaCoverage: '',
+    amenities: '',
+    educationZone: '',
+    hospital: '',
+    supermarket: '',
+    parks: '',
+    hoaCompanyContact: '',
+    hoaCompany: '',
+   latitude: 20.5937,
+      longitude: 78.9629,
+    availableLots: null,
+    homeDesign: '',
+    amenitiesLifestyle: '',
+    amenitiesGuarantee: '',
+    amenitiesFeatures: '',
+    communityWebsite: '',
+    description: '',
+    imageGallery: undefined,
+    country: '',
+    state: '',
+    city: '',
+    zip_code: null,
+    phone_number_country_code: '91',
         },
       })
-    
       const {
         register,
         handleSubmit,
@@ -137,22 +306,34 @@ const Form: React.FC<FormProps> = ({ id }) => {
         watch,
         formState: { errors },
       } = form
+  
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+    const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
+    const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+    const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
+    const [countrySearch, setCountrySearch] = useState("");
+    const [stateSearch, setStateSearch] = useState("");
+    const [citySearch, setCitySearch] = useState("");
+    const [propertyTypeOptions, setPropertyTypeOptions] = useState<OptionStatus[]>([]);
+    const [communityStatus, setCommunityStatus] =useState<OptionCommunity[]>([]);
+    const [communityModalHome, setCommunityModalHome] = useState<OptionStatus[]>([]);
+    const [communityHomeDesign, setCommunityHomeDesign] =  useState<Option[]>([]);
+    const [communityRegion, setCommunityRegion] = useState([])
     
-      const navigate = useNavigate()
-      const { identifier } = useParams({ strict: false })
-
-  const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
-  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
-  const [cities, setCities] = useState<{ label: string; value: string }[]>([]);
-
-  const [countrySearch, setCountrySearch] = useState("");
-  const [stateSearch, setStateSearch] = useState("");
-  const [citySearch, setCitySearch] = useState("");
+    const selectedCountryId = form.watch("country");
+    const selectedStateId = form.watch("state");
 
 
+      const watchedName = watch('communityName')
+    
+      useEffect(() => {
+        if (watchedName) {
+          const newCode = generateDesignCode(watchedName.trim())
+          setValue('communityCode', newCode, { shouldValidate: true })
+        }
+      }, [watchedName, setValue])
 
-  const selectedCountryId = form.watch("country");
-  const selectedStateId = form.watch("state");
 
     useEffect(() => {
     const fetchCountries = async () => {
@@ -166,7 +347,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
     fetchCountries();
   }, []);
 
-  // ------------------ Fetch States when country changes ------------------
   useEffect(() => {
     if (!selectedCountryId) {
       setStates([]);
@@ -195,7 +375,6 @@ const Form: React.FC<FormProps> = ({ id }) => {
     fetchStates();
   }, [selectedCountryId, setValue, form]);
 
-  // ------------------ Fetch Cities when state changes ------------------
   useEffect(() => {
     if (!selectedStateId) {
       setCities([]);
@@ -231,6 +410,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
     c.label.toLowerCase().includes(citySearch.toLowerCase())
   );
 
+
    useEffect(() => {
          if (!communityId) return
 
@@ -245,14 +425,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue('status', res.status_id?.toString() || '')
           setValue('startPrice', res.starting_price || '')
           setValue('propertyType', res.product_type_category_id?.toString() || '')
-          setValue('floorPlanOptions', res.plan_style || '')
-    
+          setValue('modelHomes', res.plan_style || '')
           setValue('description', res.description || '')
           setValue('phoneNumber', res.phone || '')
           setValue('address', res.address || '')
           setValue('region', res.region_id?.toString() || '')
-          setValue('latitude', res.latitude || '')
-          setValue('longitude', res.longitude || '')
+          setValue('latitude', res?.latitude ? Number(res.latitude) : null);
+          setValue('longitude', res?.latitude ? Number(res.longitude) : null);
+
           setValue('amenities', res.community_amenities || '')
           setValue('hoaCompany', res.hoa_company || '')
           setValue('hoaCoverage', res.hoa_coverage || '')
@@ -260,10 +440,17 @@ const Form: React.FC<FormProps> = ({ id }) => {
           setValue('supermarket', res.nearest_supermarket || '')
           setValue('hospital', res.hospitals || '')
           setValue('zip_code', res.zip_code || '')
+          setValue("country", res.country_id?.toString() || "");
+          setValue("state", "");
+          setValue("city", ""); 
+          setValue('communityWebsite', res.page_url || '')
+          setValue('hoaCompanyContact', res.hoa_contact || '')
+          setValue('nearbyLandmarks', res.nearby_landmarks)
+          setValue('hoaFees', res.hoa_fees)
+          setValue('availableLots', res?.available_lots ? Number(res.available_lots) : null)
+           setValue('parks', res.parks)
 
-            setValue("country", res.country_id?.toString() || "");
-        setValue("state", ""); // temporarily clear state
-        setValue("city", "");  // temporarily clear city
+
 
        if (res.country_id) {
         const statesRes = await getStatesByCountry(res.country_id);
@@ -286,7 +473,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
       
           if (Array.isArray(res.modelHomes) && res.modelHomes.length > 0) {
-            setValue('homesLinked', String(res.modelHomes[0].id))
+            setValue('homeDesign', String(res.modelHomes[0].id))
           }
     
            } catch {
@@ -302,11 +489,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
 
       const onSubmit = (data: any) => {
     
-        
-    
         const formData = new FormData()
-    
-        // Required
         formData.append('name', data.communityName)
         formData.append('status_id', data.status)
     
@@ -323,11 +506,12 @@ const Form: React.FC<FormProps> = ({ id }) => {
           formData.append('seo_keywords', data.pageUrl)
           formData.append('hoa_due', data.pageUrl) // reused pageUrl
         }
-    
+
+
         if (data.propertyType)
           formData.append('product_type_category_id', data.propertyType)
-        if (data.floorPlanOptions)
-          formData.append('plan_style', data.floorPlanOptions)
+        if (data.modelHomes)
+          formData.append('plan_style', data.modelHomes ==='null' ? null : data.modelHomes)
         if (data.communityCode) formData.append('code', data.communityCode)
         if (data.startPrice) formData.append('starting_price', data.startPrice)
         if (data.priceRangeId) formData.append('price_range_id', data.priceRangeId)
@@ -350,6 +534,14 @@ const Form: React.FC<FormProps> = ({ id }) => {
         if (data.amenities) formData.append('community_amenities', data.amenities)
         if (data.hoaCompany) formData.append('hoa_company', data.hoaCompany)
         if (data.hoaCoverage) formData.append('hoa_coverage', data.hoaCoverage)
+        if (data.hoaCompanyContact) formData.append('hoa_contact', data.hoaCompanyContact)
+        if (data.nearbyLandmarks) formData.append('nearby_landmarks', data.nearbyLandmarks)
+        if (data.hoaFees) formData.append('hoa_fees', data.hoaFees)
+        if (data.availableLots) formData.append('available_lots', data.availableLots)
+        if (data.parks) formData.append('parks', data.parks)
+        
+      
+   
         if (data.educationZone)
           formData.append('nearest_school', data.educationZone)
         if (data.supermarket)
@@ -368,6 +560,9 @@ const Form: React.FC<FormProps> = ({ id }) => {
             data.communityTermsDescription
           )
     
+           if (data.communityWebsite)
+          formData.append('page_url', data.communityWebsite)
+
         // File if you have a file for property_conditions_file
         if (data.propertyConditionsFile) {
           formData.append('property_conditions_file', data.propertyConditionsFile)
@@ -386,14 +581,17 @@ const Form: React.FC<FormProps> = ({ id }) => {
           })
         }
     
-        if (data.homesLinked) {
-          const modelHomesArray = data.homesLinked
+        if (data.homeDesign && data.homeDesign !='null') {
+          const modelHomesArray = data.homeDesign
             .split(',')
             .map((id: string) => id.trim())
     
           modelHomesArray.forEach((item: string, index: number) => {
             formData.append(`model_homes[${index}]`, item)
           })
+        } else {
+            formData.append("model_homes", "");
+
         }
     
     
@@ -402,36 +600,45 @@ const Form: React.FC<FormProps> = ({ id }) => {
             if(res){
                navigate({ to: `/${identifier}/community` })
             }
-          })
+          })  .catch((err: any) => {
+                const errorData = err?.response?.data;
+
+                if (errorData?.message) {
+                  toast.error(errorData.message);
+                } else {
+                  toast.error("Something went wrong");
+                }
+              });
+
         } else {
           saveCommunity(formData, 'form-data').then((res: any) => {
             if (res) {
               navigate({ to: `/${identifier}/community` })
-            }
-          })
+            } 
+          }).catch((err: any) => {
+              const errorData = err?.response?.data;
+
+              if (errorData?.message) {
+                toast.error(errorData.message);
+              } else {
+                toast.error("Something went wrong");
+              }
+            });
         }
     
        
       }
     
-      const handleCoordinatesChange = (value: string) => {
-        setGeoCoordinates(value)
-        const parts = value.split(',').map((p) => parseFloat(p.trim()))
-        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-          setValue('latitude', parts[0].toString())
-          setValue('longitude', parts[1].toString())
-        }
-        setValue('coordinates', value)
-      }
-      const [propertyTypeOptions, setPropertyTypeOptions] = useState([])
-      const [communityStatus, setCommunityStatus] = useState([])
-      const [communityModalHome, setCommunityModalHome] = useState([])
-      const [communityHomeDesign, setCommunityHomeDesign] = useState([])
-      const [communityRegion, setCommunityRegion] = useState([])
-    
+
       useEffect(() => {
         getAllPropertyTypeCategory().then((res: any) => {
-          setPropertyTypeOptions(res)
+        setPropertyTypeOptions(
+            res.map((item: any) => ({
+              value: String(item.id), // ensure consistent type
+              label: item.name,
+            }))
+          );
+
         })
     
         getAllCommunityStatus().then((res: any) => {
@@ -439,48 +646,56 @@ const Form: React.FC<FormProps> = ({ id }) => {
         })
     
         getAllCommunityModalHome().then((res: any) => {
-          setCommunityModalHome(res)
+        
+          setCommunityModalHome( res.map((item: any) => ({
+              value: String(item.id), // ensure consistent type
+              label: item.name,
+            })))
+
         })
         getAllCommunityHomeDesigns().then((res: any) => {
-          setCommunityHomeDesign(res)
+          setCommunityHomeDesign([
+              { id: null, name: "Select Home Designs" },
+              ...res
+            ])
         })
         getAllCommunityRegions().then((res: any) => {
           setCommunityRegion(res)
         })
       }, [])
     
-    
-     
-    
+
 
   return (
-
-     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-12 m-4'>
+   <div className="bg-white px-0 py-4">
+     <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
           {/* Basic Information */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3'>
               Basic Information
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <Separator className="mb-5" />
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
-                <Label>Community Name</Label>
+                <Label>Community Name<span className='text-destructive'>*</span></Label>
                 <Input
                   placeholder='Enter Community Name'
                   {...register('communityName')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
                 {errors.communityName && (
-                  <p className='text-sm text-red-500'>
-                    {errors.communityName.message}
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.communityName.message}
                   </p>
                 )}
+
               </div>
               <div className='space-y-2'>
                 <Label>Community Code</Label>
                 <Input
                   placeholder='Enter Community Code'
                   {...register('communityCode')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -488,63 +703,75 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Builder Name'
                   {...register('builderName')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-    
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
-                <Label>Property Type</Label>
-                <Select
-                  value={watch('propertyType')}
-                  onValueChange={(val) => setValue('propertyType', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                    <SelectValue placeholder='Select Property Type' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {propertyTypeOptions.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              
+               
+
+            <Controller
+                  control={form.control}
+                  name="propertyType"
+                  render={({ field }) => (
+                    <MultiSelectWithLabel
+                      label="Property Type"
+                      name="propertyType"
+                      options={propertyTypeOptions}
+                      value={field.value || []}
+                      setValue={setValue}
+                    />
+                  )}
+                />
+                
               </div>
-              <div className='space-y-2'>
-                <Label>Status</Label>
-                <Select
-                  value={watch('status')}
-                  onValueChange={(val) => setValue('status', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                    <SelectValue placeholder='Select Status' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {communityStatus.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
-                        {item.status}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+               <div className='space-y-2'>
+                <Label>Status <span className='text-destructive'>*</span></Label>
+            
+                <Controller
+                name="status"
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value || ''}
+                    onValueChange={(val) => field.onChange(val)}
+                  >
+                    <SelectTrigger className='font-funnel w-full mb-0'>
+                      <SelectValue placeholder='Select Status' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {communityStatus.map((item, index) => (
+                        <SelectItem key={index} value={String(item.id)}>
+                          {item.status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+
+              {form.formState.errors.status && (
+                <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                  <AlertCircle className="w-4 h-4" /> {form.formState.errors.status.message}
+                </p>
+              )}
+
               </div>
             </div>
           </div>
-    
           {/* Location Details */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-5'>
               Location Details
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <Separator/>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Address</Label>
-                <Input
+                <Textarea
                   placeholder='Enter Site Address'
                   {...register('address')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             
@@ -562,7 +789,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 field.onChange(val);
               }}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select Country" />
               </SelectTrigger>
               <SelectContent>
@@ -603,7 +830,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
             //  disabled={!selectedCountryId}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select State" />
               </SelectTrigger>
               <SelectContent>
@@ -644,7 +871,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
            //   disabled={!selectedStateId}
               onValueChange={(val) => field.onChange(val)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full mb-0">
                 <SelectValue placeholder="Select City" />
               </SelectTrigger>
               <SelectContent>
@@ -679,33 +906,43 @@ const Form: React.FC<FormProps> = ({ id }) => {
                 <Input
                   placeholder='Enter Zip Code'
                   {...register('zip_code')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
 
 
 
-
-
-               
-
                 <div className='space-y-2'>
-                <Label>Region</Label>
-                <Select
-                  value={watch('region')}
-                  onValueChange={(val) => setValue('region', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                    <SelectValue placeholder='Select Region' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {communityRegion.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.id)}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Region <span className='text-destructive'>*</span></Label>
+               <Controller
+  name="region"
+  control={form.control}
+  rules={{ required: 'Region is required' }} // optional if using zod resolver
+  render={({ field }) => (
+    <Select
+      value={field.value || ''}
+      onValueChange={(val) => field.onChange(val)}
+    >
+      <SelectTrigger className='font-funnel w-full mb-0'>
+        <SelectValue placeholder='Select Region' />
+      </SelectTrigger>
+      <SelectContent>
+        {communityRegion.map((item: any) => (
+          <SelectItem key={item.id} value={String(item.id)}>
+            {item.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )}
+/>
+
+{form.formState.errors.region && (
+  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+    <AlertCircle className="w-4 h-4" /> {form.formState.errors.region.message}
+  </p>
+)}
+
               </div>
 
              
@@ -713,63 +950,105 @@ const Form: React.FC<FormProps> = ({ id }) => {
           
             </div>
 
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               
-                  <div className='space-y-2'>
-                <Label>Phone number</Label>
-                <Input
-                  placeholder='Enter phoneNumber'
-                  {...register('phoneNumber')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+              <div className='space-y-2'>
+                 <Label>Phone Number</Label>
+                <PhoneInputField
+                  name="phoneNumber" // map to the same form field
+                  placeholder="Enter Primary Number"
+                  value={form.watch("phoneNumber") || ''} // get current value from RHF
+                  onChange={(val) => form.setValue("phoneNumber", val)} // update RHF
+                  onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                  required
                 />
               </div>
               
-
-              <div className='space-y-2'>
-                <Label>latitude, longitude</Label>
-                <Input
-                  placeholder='e.g. 40.7608, -111.8910'
-                  value={geoCoordinates}
-                  onChange={(e) => handleCoordinatesChange(e.target.value)}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                />
-              </div>
-              <div className='space-y-2'>
+                    <div className='space-y-2'>
                 <Label>Nearby Landmarks</Label>
                 <Input
                   placeholder='Enter Nearby Landmarks'
-                  {...register('nearbyLandmarks')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                   {...register("nearbyLandmarks", { required: false })}
+                  className='font-funnel w-full  '
                 />
               </div>
+
+                      
+                          <div className="space-y-2">
+              <Label>Latitude</Label>
+              <Input
+                placeholder="e.g. 40.7608"
+                {...register("latitude")}
+                value={watch("latitude") ?? ""} // show empty string if null
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setValue("latitude", val ? Number(val) : null); // convert empty to null
+                }}
+                className="font-funnel w-full"
+              />
             </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1'>
-              <Card className='w-full'>
-                <iframe
-                  width='100%'
-                  height='200'
-                  style={{ border: 0 }}
-                  src={`https://www.google.com/maps?q=${form.getValues('latitude')},${form.getValues('longitude')}&hl=es;z=14&output=embed`}
-                  allowFullScreen
+
+              <div className="space-y-2">
+                <Label>Longitude</Label>
+                <Input
+                  placeholder="e.g. 111.8910"
+                  {...register("longitude")}
+                  value={watch("longitude") ?? ""} // show empty string if null
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setValue("longitude", val ? Number(val) : null); // convert empty to null
+                  }}
+                  className="font-funnel w-full"
                 />
-              </Card>
+              </div>
+
+                        
+
+        
             </div>
-          </div>
+
+           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
+           <Card className="w-full p-4">
+               
+           {/* <GoogleMap
+              latitude={watch("latitude") || 20.5937}
+              longitude={watch("longitude") || 78.9629}
+              onChange={({ latitude, longitude }) => {
+                setValue("latitude", latitude, { shouldValidate: true, shouldDirty: true });
+                setValue("longitude", longitude, { shouldValidate: true, shouldDirty: true });
+              }}
+            />*/}
     
+
+            </Card>
+
+            </div>
+
+   
+          </div>
+
           {/* Pricing & Availability */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-7'>
               Pricing & Availability
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+              <Separator/>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
-                <Label>Start Price</Label>
+                <Label>Start Price <span className='text-destructive'>*</span></Label>
                 <Input
                   type='number'
                   placeholder='Enter price'
                   {...register('startPrice')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
+                 
+                 {errors.startPrice && (
+                  <p className='flex items-center gap-1 text-xs text-destructive mt-1'>
+                    <AlertCircle className="w-4 h-4" /> {errors.startPrice.message}
+                  </p>
+                )}
+
               </div>
               <div className='space-y-2'>
                 <Label>HOA Fees</Label>
@@ -777,40 +1056,41 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='number'
                   placeholder='Enter HOA Fees'
                   {...register('hoaFees')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
-                <Label>Available Plans</Label>
+            
+
+         
+
+         <Controller
+        control={form.control}
+        name="modelHomes"
+        render={({ field }) => (
+          <MultiSelectWithLabel
+            label="Model Homes"
+            name="modelHomes"
+            options={communityModalHome}
+            value={field.value || []}
+            setValue={setValue}
+          />
+        )}
+      />
+
+
+              </div>
+              <div className='space-y-2'>
+                <Label>Home Design</Label>
                 <Select
-                  value={watch('floorPlanOptions')}
-                  onValueChange={(val) => setValue('floorPlanOptions', val)}
+                  value={watch('homeDesign')}
+                  onValueChange={(val) => setValue('homeDesign', val)}
                 >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                    <SelectValue placeholder='Select Floor Plan Options' />
+                  <SelectTrigger className='font-funnel w-full mb-0 '>
+                    <SelectValue placeholder='Select Home Designs' />
                   </SelectTrigger>
                   <SelectContent>
                     {communityHomeDesign.map((item: any) => (
-                      <SelectItem key={item.id} value={String(item.name)}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-              <div className='space-y-2'>
-                <Label>Model Homes Linked</Label>
-                <Select
-                  value={watch('homesLinked')}
-                  onValueChange={(val) => setValue('homesLinked', val)}
-                >
-                  <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                    <SelectValue placeholder='Select homesLinked' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {communityModalHome.map((item: any) => (
                       <SelectItem key={item.id} value={String(item.id)}>
                         {item.name}
                       </SelectItem>
@@ -824,7 +1104,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter HOA Coverage'
                   {...register('hoaCoverage')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -833,45 +1113,43 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter HOA Company'
                   {...register('hoaCompany')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>HOA Company Contact</Label>
                 <Input
                   type='number'
                   placeholder='Enter HOA Company Contact'
                   {...register('hoaCompanyContact')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
-                <Label>Available Specs</Label>
+                <Label>Available Lots</Label>
                 <Input
                   type='number'
-                  placeholder='Enter Available Specs'
-                  {...register('availableSpecs')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  placeholder='Enter Available Lots'
+                  {...register('availableLots')}
+                  className='font-funnel w-full  '
                 />
               </div>
             </div>
           </div>
-    
           {/* Community Features */}
           <div className='space-y-6'>
-            <h3 className='text-md font-semibold text-[#111322]'>
+            <h3 className='text-md font-semibold text-[#111322] mb-3 mt-7'>
               Community Features
             </h3>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <Separator/>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>Amenities</Label>
                 <Input
                   type='text'
-                  placeholder='Enter Amenities'
+                  placeholder='Enter Amenities (separated by commas)'
                   {...register('amenities')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -880,7 +1158,7 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter Education Zone'
                   {...register('educationZone')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
@@ -889,38 +1167,36 @@ const Form: React.FC<FormProps> = ({ id }) => {
                   type='text'
                   placeholder='Enter Hospital'
                   {...register('hospital')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
-              <div className='space-y-2'>
+               <div className='space-y-2'>
                 <Label>Supermarket</Label>
                 <Input
                   type='text'
                   placeholder='Enter Supermarket'
                   {...register('supermarket')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
               <div className='space-y-2'>
                 <Label>Parks</Label>
                 <Input
                   type='number'
-                  placeholder='Enter Available Specs'
+                  placeholder='Enter Parks'
                   {...register('parks')}
-                  className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                  className='font-funnel w-full  '
                 />
               </div>
             </div>
           </div>
-    
           {/* Sales & Marketing */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
-            <div className='space-y-6'>
-              <h3 className='text-md font-semibold text-[#111322]'>
+          <h3 className='text-md font-semibold text-[#111322] mb-3 mt-5'>
                 Sales & Marketing
               </h3>
+              <Separator/>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 mt-5'>
+            <div className='space-y-6'>
               <div className='space-y-2'>
                 <Label>Community Website</Label>
                 <Input
@@ -931,31 +1207,31 @@ const Form: React.FC<FormProps> = ({ id }) => {
               </div>
             </div>
           </div>
-    
+     
           {/* Description */}
-          <div className='space-y-2'>
+          <div className='space-y-2 mt-4'>
             <Label>Description</Label>
             <Textarea
               placeholder='Description'
               {...register('description')}
-              className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+              className='font-funnel w-full  '
             />
           </div>
-    
+       
           {/* Actions */}
-          <div className='flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row'>
-            <Button type='reset' variant='outline' className='w-full sm:w-auto'>
-              Discard
+          <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
+            <Button type='reset' variant='outline' className='w-full sm:w-auto' onClick={() =>   navigate({ to: `/${identifier}/community` }) }>
+              Cancel
             </Button>
             <Button
               type='submit'
               className='w-full bg-blue-600 hover:bg-blue-700 sm:w-auto'
             >
-              Apply Changes
+              Submit
             </Button>
           </div>
         </form>
-
+ </div>
   );
 };
 

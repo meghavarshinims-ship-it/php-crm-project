@@ -1,4 +1,4 @@
-import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture } from '@/api/contact';
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
@@ -552,11 +552,17 @@ const FormSelect: React.FC<FormSelectProps> = ({ control, name, label, placehold
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        {options.map(option => (
-                            <SelectItem key={option.value} value={option.value}>
-                                {option.label}
-                            </SelectItem>
-                        ))}
+                        {options.length > 0 ? (
+                            options.map(option => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))
+                        ) : (
+                            <p className="p-2 text-sm text-muted-foreground text-center w-full">
+                                No data found
+                            </p>
+                        )}
                     </SelectContent>
                 </Select>
             </FormItem>
@@ -622,19 +628,25 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                     className="p-2 max-h-[200px] overflow-y-auto"
                                 >
                                     <div className="flex flex-col gap-2">
-                                        {options.map((option) => (
-                                            <label
-                                                key={option.value}
-                                                className="flex items-center space-x-2 cursor-pointer"
-                                            >
-                                                <Checkbox
-                                                    checked={selectedValues.includes(option.value)}
-                                                    onCheckedChange={() => toggleValue(option.value)}
-                                                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                                                />
-                                                <span>{option.label}</span>
-                                            </label>
-                                        ))}
+                                        {options.length > 0 ? (
+                                            options.map((option) => (
+                                                <label
+                                                    key={option.value}
+                                                    className="flex items-center space-x-2 cursor-pointer"
+                                                >
+                                                    <Checkbox
+                                                        checked={selectedValues.includes(option.value)}
+                                                        onCheckedChange={() => toggleValue(option.value)}
+                                                        className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                                                    />
+                                                    <span>{option.label}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="p-2 text-sm text-muted-foreground text-center w-full">
+                                                No data found
+                                            </p>
+                                        )}
                                     </div>
                                 </PopoverContent>
                             </Popover>
@@ -1186,9 +1198,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Client details updated successfully", { duration: 3000 });
+            toast.success("Contact details updated successfully", { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update client details: " + (error as any).message, {
+            toast.error("Failed to update contact details: " + (error as any).message, {
                 duration: 3000,
             });
         } finally {
@@ -1318,6 +1330,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                         onClick={() => {
                                             switch (Icon) {
                                                 case MessageSquareMore:
+                                                    useContactStore.getState().setShowWhatsAppChat(false);
                                                     setActiveTab("chat");
                                                     break;
                                                 case Folder:
@@ -1328,6 +1341,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                                     break;
                                                 case MessageCircle:
                                                     setActiveTab("chat");
+                                                    useContactStore.getState().setShowWhatsAppChat(true);
                                                     break;
                                                 case Mail:
                                                     setActiveTab("email");
@@ -1362,34 +1376,37 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
         )
     }
-    const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (reader.readyState === 2) {
-                const previewUrl = reader.result as string;
-                // setUploadedProfileFile(previewUrl);
+        // Optional: check file type before uploading
+        const allowedTypes = ["image/jpeg", "image/png"];
+        if (!allowedTypes.includes(file.type)) {
+            toast.success('Only JPG or PNG files are allowed', { duration: 3000 });
+            return;
+        }
 
-                const fullName = `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim();
-                setProfileData({ name: fullName, profileUrl: previewUrl });
+        try {
+            const response = await updateProfilePicture(contact.id, { file, type: "Update" });
+            toast.success('Profile profile updated successfully', { duration: 3000 });
 
-                setContact((prev: any) => ({
-                    ...prev,
-                    profile: previewUrl
-                }));
-            }
-        };
-        reader.readAsDataURL(file); // will generate base64 string
+            setContact((prev: any) => ({
+                ...prev,
+                profile: response.profile || prev.profile,
+            }));
+        } catch (error: any) {
+            console.error("Upload failed:", error.response?.data || error.message);
+        }
     };
+
 
     return (
         <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
                     <Avatar className='w-12 h-12'>
-                        <AvatarImage src={contact?.profile} alt={'User'} />
+                        <AvatarImage src={contact?.profile} alt={'User'} className="object-contain" />
                         <AvatarFallback>
                             {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
                         </AvatarFallback>
@@ -1399,6 +1416,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <Pencil className='w-5 h-5 bg-transparent' />
                         </label>
                     </div>
+
                     <input
                         type="file"
                         id="profile-upload"
@@ -1515,7 +1533,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             // onToggle={() => setCollapsed(!collapsed)}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <FormInput control={form.control} name="username" label="User Name" placeholder="Enter User Name" />
+                            <FormInput control={form.control} name="username" label="First Name and Last Name" placeholder="Enter User Name" />
                             {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
                             <FormMultiSelect
                                 control={form.control}
@@ -1535,13 +1553,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
-                            <PhoneInputField
-                                control={form.control}
-                                name="home_phone_no"
-                                label="Secondary No"
-                                placeholder="Enter Mobile No"
-                                onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                            />
+                            {permission && permission === "homeBuilder" && (
+
+                                <PhoneInputField
+                                    control={form.control}
+                                    name="home_phone_no"
+                                    label="Secondary No"
+                                    placeholder="Enter Mobile No"
+                                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                                />
+                            )}
 
                             <div className='relative'>
                                 <FormInput control={form.control} name="email" label="Primary Email" placeholder="Enter Primary Email" onChangeFn={() => setVerifiedPersonalEmail(false)} externalError={verifyingPersonalEmailError} />
@@ -1619,7 +1640,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 placeholder="Select Home Requirement"
                                 options={homeRequirementOptions}
                             />}
-                            <FormInput control={form.control} name="employerName" label="Employer Name" placeholder="Enter Employer Name" />
+
+                            {permission && permission === "homeBuilder" && (
+
+                                <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
+
+                            )}
+
                             <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
                             <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
@@ -1649,7 +1676,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
 
                         >
-                            <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" />
+                            {/* <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" /> */}
                             <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
                             <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
@@ -1813,7 +1840,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? 'Updating...' : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
                         </Button>
                     </div>
                 </Form>

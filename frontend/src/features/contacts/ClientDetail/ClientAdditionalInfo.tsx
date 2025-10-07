@@ -149,7 +149,7 @@ function CallCard({ number, type, date, time, duration, recording_url, onDelete 
     return (
         <div className="w-full max-w-full flex flex-col sm:flex-row justify-between items-start sm:items-center border rounded-xl p-4 gap-4 bg-white shadow-sm">
             <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-[#455DE4] cursor-pointer">
+                <div className="flex items-center gap-2 text-[#455DE4]">
                     <img src="/images/ClientInfoIcons/callIn.svg" alt="call-in" className="w-4 h-4" />
                     <p className="text-sm font-medium">{number}</p>
                 </div>
@@ -1511,6 +1511,7 @@ type TaskCardProps = {
     status: "Overdue" | "Completed" | "Upcoming"
     onDelete?: () => void
     avatar: string
+    description: string
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -1537,6 +1538,7 @@ function transformTasks(rawTasks: any[]) {
             startDate: task.formatted_start_date, // already "dd/mm/yyyy"
             dueDate: task.formatted_due_date,
             status: task.status || "Upcoming", // fallback if null
+            description: task.description,
         };
 
         if (!acc[monthYear]) {
@@ -1548,15 +1550,17 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps) {
+function TaskCard({ title, user, date, status, onDelete, avatar, description }: TaskCardProps) {
+    const [expanded, setExpanded] = useState(false)
+
     const statusColor = {
         Overdue: "bg-red-100 text-red-600",
         Completed: "bg-green-100 text-green-600",
         Upcoming: "bg-purple-100 text-purple-600",
-    }[status];
+    }[status]
 
     return (
-        <div className="border rounded-xl p-3 flex flex-col gap-2 shadow-sm mb-4">
+        <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
@@ -1564,9 +1568,9 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
                             <div className="flex items-center gap-2">
-                                <Avatar className='w-6 h-6'>
+                                <Avatar className="w-6 h-6">
                                     <AvatarImage src={avatar} />
-                                    <AvatarFallback className={`font-bold text-xs`}>
+                                    <AvatarFallback className="font-bold text-xs">
                                         {user?.charAt(0)}
                                     </AvatarFallback>
                                 </Avatar>
@@ -1579,8 +1583,8 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span className="font-semibold">Start Date:</span>
-                                <span className="text-black font-medium">{date.startDate}</span>
+                                <span className="font-semibold mt-[2px]">Start Date:</span>
+                                <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
                             </div>
                         </div>
 
@@ -1592,9 +1596,9 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                             </span>
 
                             <div className="items-center gap-2 hidden sm:invisible sm:flex">
-                                <Avatar className='w-6 h-6'>
+                                <Avatar className="w-6 h-6">
                                     <AvatarImage src={avatar} />
-                                    <AvatarFallback className={`font-bold text-xs`}>
+                                    <AvatarFallback className="font-bold text-xs">
                                         {user?.charAt(0)}
                                     </AvatarFallback>
                                 </Avatar>
@@ -1614,12 +1618,37 @@ function TaskCard({ title, user, date, status, onDelete, avatar }: TaskCardProps
                     </div>
                 </div>
 
-                <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
+                <button
+                    className="text-gray-400 hover:text-red-500 self-end sm:self-auto"
+                    onClick={onDelete}
+                >
                     <Trash2 className="w-4 h-4" />
                 </button>
             </div>
+
+            {/* Description */}
+            {description && (
+                <div
+                    className="text-sm text-[#535862] cursor-pointer"
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    <p
+                        className={`transition-all duration-300 ${expanded
+                                ? "line-clamp-none"
+                                : "overflow-hidden text-ellipsis whitespace-nowrap"
+                            }`}
+                        title={!expanded ? description : ""}
+                    >
+                        {/* <span className="font-semibold text-black">Description: </span> */}
+                        {description}
+                    </p>
+                    {!expanded && description.length > 50 && (
+                        <span className="text-blue-600 text-xs ml-1">Read more</span>
+                    )}
+                </div>
+            )}
         </div>
-    );
+    )
 }
 
 type DocumentCardProps = { file: any; onDelete?: () => void };
@@ -1819,10 +1848,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const setChatsLoading = useContactStore((state) => state.setChatsLoading)
+    const showWhatsAppChat = useContactStore((state) => state.showWhatsAppChat)
+    const setShowWhatsAppChat = useContactStore((state) => state.setShowWhatsAppChat)
     // const [activeTab, setActiveTab] = useState<TabKey>("call");
-    const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
+    // const [showWhatsAppChat, setShowWhatsAppChat] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
-    const [showTextChat, setShowTextChat] = useState(true)
+    // const [showTextChat, setShowTextChat] = useState(true)
     const [callLogsData, setCallLogsData] = useState<any>([])
     const [contactDataById, setContactDataById] = useState<any>([])
     const [emailLogsData, setEmailLogsData] = useState([])
@@ -1873,12 +1904,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     }
 
     const handleSelectText = () => {
-        setShowTextChat(true);
+        // setShowTextChat(true);
         setShowWhatsAppChat(false);
     };
 
     const handleSelectWhatsApp = () => {
-        setShowTextChat(false);
+        // setShowTextChat(false);
         setShowWhatsAppChat(true);
     };
 
@@ -2025,7 +2056,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         setLoading(true)
         try {
             fetchEmailLogs()
-            if (showTextChat) {
+            // if (showTextChat) {
+            if (!showWhatsAppChat) {
                 setChatsLoading(true)
                 fetchMessagesLogs("SMS", setChatsLoading)
             } else {
@@ -2045,7 +2077,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     useMemo(() => {
         try {
             fetchEmailLogs()
-            if (showTextChat) {
+            if (!showWhatsAppChat) {
                 fetchMessagesLogs("SMS", setChatsLoading)
                 setChatsLoading(true)
             } else {
@@ -2060,14 +2092,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (error) {
 
         }
-    }, [isAnyThingChangedInContactDetails, showTextChat, showWhatsAppChat])
+    }, [isAnyThingChangedInContactDetails, showWhatsAppChat, showWhatsAppChat])
 
     useEffect(() => {
         let intervalId: NodeJS.Timeout | null = null;
 
         const startPolling = () => {
             intervalId = setInterval(() => {
-                if (showTextChat) {
+                if (!showWhatsAppChat) {
                     setChatsLoading(true);
                     fetchMessagesLogs("SMS", setChatsLoading);
                 } else {
@@ -2083,7 +2115,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         return () => {
             if (intervalId) clearInterval(intervalId); // cleanup when unmounted
         };
-    }, [showTextChat, contactId]);
+    }, [showWhatsAppChat, contactId]);
 
     if (loading) {
         return <ClientAdditionalInfoSkeleton />
@@ -2131,7 +2163,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat" ? "justify-between" : "justify-end")}>
                     {activeTab === "chat" ? (
-                        <span className="text-black text-lg font-medium">{showTextChat ? "Text" : "WhatsApp"}</span>
+                        <span className="text-black text-lg font-medium">{!showWhatsAppChat ? "Text" : "WhatsApp"}</span>
                     ) : (
                         <div className="flex items-center justify-between w-full mb-[-60px]">
                             <Button
@@ -2162,7 +2194,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         <div className="flex items-center gap-2">
                             <Button
                                 size="sm"
-                                className={`flex items-center gap-2 ${showTextChat
+                                className={`flex items-center gap-2 ${!showWhatsAppChat
                                     ? "bg-[var(--crm-btn-color)] text-white"
                                     : "bg-[#D3D6FB] text-gray-700"
                                     }`}
@@ -2326,7 +2358,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     <div className="relative rounded-xl px-1 overflow-y-auto space-y-4 max-h-full h-full w-full flex flex-col" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                         {/* {showTextChat && ( */}
                         <ChatSection
-                            isWhatsApp={!showTextChat}
+                            isWhatsApp={showWhatsAppChat}
                             initialMessages={messageLogsData}
                             contactId={contactId}
                             canSendCustomMessage={canSendCustomMessage}
@@ -2476,6 +2508,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                                 setOpenConfirmDeleteTask(true);
                                                             }}
                                                             avatar={profileData?.profileUrl}
+                                                            description={task.description}
                                                         />
                                                     ))
                                                 )}

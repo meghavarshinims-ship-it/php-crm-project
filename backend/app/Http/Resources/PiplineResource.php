@@ -19,7 +19,7 @@ class PiplineResource extends JsonResource
             "name" => $this->name,
 
             "stages" => OpportunityStageResource::collection(
-                $this->stages
+                 $this->stages->sortBy('order')->values()
             )
         ];
     }

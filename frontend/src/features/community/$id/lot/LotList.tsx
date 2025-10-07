@@ -79,10 +79,6 @@ const LotList: React.FC = () => {
   });
 
 
-     const handleApplyFilter = (newFilters: { status: string; buyerName: string }) => {
-    setFilters(newFilters);
-    setPage(1); 
-  };
 
 
 const fetchLots = async () => {
@@ -93,8 +89,17 @@ const fetchLots = async () => {
       id: item.id,
       lotNo: item.lot_number,
       phaseType: item.phase,
-      buyerName: item.buyer_name || '', // fallback
-      price: item.base_price ? '$' + formatFloatValue(item.base_price) : '',
+      buyerName: item.buyer 
+        ? `${item.buyer.first_name ?? ''} ${item.buyer.last_name ?? ''}`.trim()
+        : '',
+        price: item.base_price !== null && item.base_price !== undefined
+      ? new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+        }).format(item.base_price)
+      : "",
+
       sqft: formatFloatValue(item.lot_size),
       lotStatus: item.lot_status?.name,
     }));
@@ -123,8 +128,8 @@ const fetchLots = async () => {
   if (loading) return <LotTableSkeleton />;
 
   return (
-    <> 
-     <LotTableToolbar setAddOption={setAddOption}  onApplyFilter={handleApplyFilter} />
+    <div className='bg-white py-4 px-0'> 
+     <LotTableToolbar setAddOption={setAddOption} filters={filters} setFilters={setFilters} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
       <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">
@@ -144,7 +149,7 @@ const fetchLots = async () => {
     onPageChange={setPage}
   />
       )}
-    </>
+    </div>
   );
 };
 

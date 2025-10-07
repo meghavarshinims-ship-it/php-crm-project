@@ -82,6 +82,7 @@ export default function ContactTable() {
     const selectedFilters = useContactStore((state) => state.selectedFilters)
     const selectedStatus = useContactStore((state) => state.selectedStatus)
     const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [isLoading, setIsLoading] = useState(true);
 
@@ -145,6 +146,10 @@ export default function ContactTable() {
         const selectedContacts = contactData.filter((contact) => selectedRows[contact.id]);
         setSelectedRowsState(selectedContacts);
     }, [selectedRows, contactData]);
+
+    useEffect(() => {
+        fetchContacts()
+    }, [isAnyThingChangedInContactDetails])
 
     useEffect(() => {
         fetchContacts()

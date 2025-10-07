@@ -14,156 +14,125 @@ class WhatsAppIntegrationController extends Controller
      * Save WhatsApp credentials from frontend Facebook login response
      */
     public function saveCredentials(Request $request)
-    {
-        try {
-            $request->validate([
-                'access_token' => 'required|string',
-                'user_id' => 'required|string'
-            ]);
+{
+    try {
+        $request->validate([
+            'access_token' => 'required|string',
+            'user_id' => 'required|string'
+        ]);
 
-            $shortLivedToken = $request->access_token;
-            $userId = $request->user_id;
-           
+        $shortLivedToken = $request->access_token;
+        $userId = $request->user_id;
 
-            // Get App details first to get app_id and app_secret
-            $appDetails = $this->getAppDetails($shortLivedToken);
-            
-            if (!$appDetails['success']) {
-                return apiResponse(400, $appDetails['message'], [
-                    'error' => $appDetails['error']
-                ]);
-            }
+        // ✅ Use config values directly instead of querying app details
+        $appId = config('services.meta.app_id');
+        $appSecret = config('services.meta.app_secret');
 
-            $appData = $appDetails['data'];
-            $appId = $appData['app_id'];
-            $appSecret = $appData['app_secret'];
+        if (!$appId || !$appSecret) {
+            return apiResponse(500, 'Meta App credentials not found in config.');
+        }
 
-            
-            $appSecret = config('services.meta.app_secret');
-           
-
-            // Exchange short-lived token for long-lived token
-            $longLivedTokenData = $this->exchangeForLongLivedToken($shortLivedToken, $appId, $appSecret);
-            if (!$longLivedTokenData['success']) {
-                return apiResponse(400, $longLivedTokenData['message'], [
-                    'error' => $longLivedTokenData['error']
-                ]);
-            }
-
-            $longLivedToken = $longLivedTokenData['data']['access_token'];
-            $expiresIn = $longLivedTokenData['data']['expires_in'] ?? 5184000; // Default 60 days
-
-            // Get WhatsApp Business details using long-lived token
-            $businessDetails = $this->getWhatsAppBusinessDetails($longLivedToken);
-            
-            if (!$businessDetails['success']) {
-                return apiResponse(400, $businessDetails['message'], [
-                    'error' => $businessDetails['error']
-                ]);
-            }
-
-            $data = $businessDetails['data'];
-
-            // Calculate expiration date
-            $expiresAt = Carbon::now()->addSeconds($expiresIn);
-
-            // Save all WhatsApp credentials using key-value pairs
-            $credentials = [
-                'access_token' => $longLivedToken,
-                'refresh_token' => $longLivedTokenData['data']['refresh_token'] ?? null,
-                'token_expires_at' => $expiresAt->toISOString(),
-                'token_expires_in' => $expiresIn,
-                'facebook_user_id' => $userId,
-                'app_id' => $appId,
-                'app_secret' => $appSecret,
-                'business_account_id' => $data['business_account_id'] ?? null,
-                'verified_name' => $data['verified_name'] ?? null,
-                'quality_rating' => $data['quality_rating'] ?? null,
-                'webhook_verify_token' => $this->generateWebhookVerifyToken(),
-                'status' => 'active',
-                'last_token_refresh' => Carbon::now()->toISOString()
-            ];
-
-            // Save each credential as key-value pair
-            foreach ($credentials as $key => $value) {
-                if ($value !== null) {
-                    Integration::setValue(Integration::PROVIDER_WHATSAPP, $key, $value);
-                }
-            }
-
-            // Update connected_at timestamp
-            Integration::where('provider', Integration::PROVIDER_WHATSAPP)
-                      ->where('key', 'access_token')
-                      ->update(['connected_at' => now()]);
-
-            Log::info('WhatsApp credentials saved successfully with long-lived token', [
-                'app_id' => $appId,
-                'business_account_id' => $data['business_account_id'] ?? null,
-                'phone_number_id' => $data['phone_number_id'] ?? null,
-                'token_expires_at' => $expiresAt->toISOString(),
-                'expires_in_days' => round($expiresIn / 86400, 2)
-            ]);
-
-            return apiResponse(200, 'WhatsApp credentials saved successfully with long-lived token', [
-                'credentials' => array_merge($credentials, [
-                    'expires_in_days' => round($expiresIn / 86400, 2),
-                    'token_type' => 'long_lived'
-                ])
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Error saving WhatsApp credentials', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            return apiResponse(500, 'An error occurred while saving credentials', [
-                'error' => $e->getMessage()
+        // ✅ Exchange short-lived token for long-lived token
+        $longLivedTokenData = $this->exchangeForLongLivedToken($shortLivedToken, $appId, $appSecret);
+        if (!$longLivedTokenData['success']) {
+            return apiResponse(400, $longLivedTokenData['message'], [
+                'error' => $longLivedTokenData['error']
             ]);
         }
+
+        $longLivedToken = $longLivedTokenData['data']['access_token'];
+        $expiresIn = $longLivedTokenData['data']['expires_in'] ?? 5184000;
+
+        // ✅ Get WhatsApp Business details using user token
+        $businessDetails = $this->getWhatsAppBusinessDetails($longLivedToken);
+        if (!$businessDetails['success']) {
+            return apiResponse(400, $businessDetails['message'], [
+                'error' => $businessDetails['error']
+            ]);
+        }
+
+        $data = $businessDetails['data'];
+        $expiresAt = Carbon::now()->addSeconds($expiresIn);
+
+        $credentials = [
+            'access_token' => $longLivedToken,
+            'token_expires_at' => $expiresAt->toISOString(),
+            'token_expires_in' => $expiresIn,
+            'facebook_user_id' => $userId,
+            'app_id' => $appId,
+            'app_secret' => $appSecret,
+            'business_account_id' => $data['business_account_id'] ?? null,
+            'verified_name' => $data['verified_name'] ?? null,
+            'quality_rating' => $data['quality_rating'] ?? null,
+            'webhook_verify_token' => $this->generateWebhookVerifyToken(),
+            'status' => 'active',
+            'last_token_refresh' => Carbon::now()->toISOString()
+        ];
+
+        foreach ($credentials as $key => $value) {
+            if ($value !== null) {
+                Integration::setValue(Integration::PROVIDER_WHATSAPP, $key, $value);
+            }
+        }
+
+        Integration::where('provider', Integration::PROVIDER_WHATSAPP)
+                  ->where('key', 'access_token')
+                  ->update(['connected_at' => now()]);
+
+        Log::info('WhatsApp credentials saved successfully', [
+            'business_account_id' => $data['business_account_id'] ?? null,
+            'expires_in_days' => round($expiresIn / 86400, 2)
+        ]);
+
+        return apiResponse(200, 'WhatsApp credentials saved successfully', [
+            'credentials' => array_merge($credentials, [
+                'expires_in_days' => round($expiresIn / 86400, 2),
+                'token_type' => 'long_lived'
+            ])
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error('Error saving WhatsApp credentials', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return apiResponse(500, 'An error occurred while saving credentials', [
+            'error' => $e->getMessage()
+        ]);
     }
+}
 
     /**
-     * Exchange short-lived token for long-lived token
-     */
-    private function exchangeForLongLivedToken(string $shortLivedToken, string $appId, string $appSecret): array
-    {
-        try {
-            $response = Http::get('https://graph.facebook.com/v23.0/oauth/access_token', [
-                'grant_type' => 'fb_exchange_token',
-                'client_id' => $appId,
-                'client_secret' => $appSecret,
-                'fb_exchange_token' => $shortLivedToken
-            ]);
+ * Exchange short-lived token for long-lived token
+ */
+private function exchangeForLongLivedToken(string $shortLivedToken, string $appId, string $appSecret): array
+{
+    try {
+        $response = Http::get('https://graph.facebook.com/v23.0/oauth/access_token', [
+            'grant_type' => 'fb_exchange_token',
+            'client_id' => $appId,
+            'client_secret' => $appSecret,
+            'fb_exchange_token' => $shortLivedToken
+        ]);
 
-            if ($response->successful()) {
-                $data = $response->json();
-                
-                Log::info('Successfully exchanged for long-lived token', [
-                    'expires_in' => $data['expires_in'] ?? null,
-                    'token_type' => $data['token_type'] ?? null
-                ]);
-
-                return [
-                    'success' => true,
-                    'data' => $data
-                ];
-            } else {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to exchange for long-lived token',
-                    'error' => $response->json()
-                ];
-            }
-
-        } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'message' => 'Error exchanging token',
-                'error' => $e->getMessage()
-            ];
+        if ($response->successful()) {
+            return ['success' => true, 'data' => $response->json()];
         }
+
+        return [
+            'success' => false,
+            'message' => 'Failed to exchange for long-lived token',
+            'error' => $response->json()
+        ];
+    } catch (\Exception $e) {
+        return [
+            'success' => false,
+            'message' => 'Error exchanging token',
+            'error' => $e->getMessage()
+        ];
     }
+}
 
     /**
      * Refresh existing long-lived token
@@ -381,105 +350,90 @@ class WhatsAppIntegrationController extends Controller
     }
 
     /**
-     * Get WhatsApp Business details from Facebook API
-     */
-    private function getWhatsAppBusinessDetails(string $accessToken): array
-    {
-        try {
-            // Get business accounts
-            $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
-                'access_token' => $accessToken
-            ]);
+ * Get WhatsApp Business details (works for public users)
+ */
+private function getWhatsAppBusinessDetails(string $accessToken): array
+{
+    try {
+        // ✅ 1. Get all business accounts
+        $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
+            'access_token' => $accessToken
+        ]);
 
-            if (!$businessResponse->successful()) {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to get business accounts',
-                    'error' => $businessResponse->json()
-                ];
-            }
-
-            $businesses = $businessResponse->json()['data'] ?? [];
-            
-            if (empty($businesses)) {
-                return [
-                    'success' => false,
-                    'message' => 'No business accounts found for this Facebook account',
-                    'error' => 'No businesses found'
-                ];
-            }
-
-            $businessId = $businesses[0]['id'];
-
-            // Get WhatsApp Business Accounts
-            $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
-                'access_token' => $accessToken
-            ]);
-
-            if (!$whatsappResponse->successful()) {
-                /*return [
-                    'success' => false,
-                    'message' => 'Failed to get WhatsApp business accounts',
-                    'error' => $whatsappResponse->json()
-                ];*/
-                //hack for test account
-                $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/me/businesses", [
-                    'access_token' => $accessToken
-                ]);
-            
-            }
-
-            $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];
-            
-            if (empty($whatsappAccounts)) {
-                return [
-                    'success' => false,
-                    'message' => 'No WhatsApp Business accounts found',
-                    'error' => 'No WhatsApp accounts found'
-                ];
-            }
-
-            $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
-
-            // Get phone numbers
-            $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
-                'access_token' => $accessToken
-            ]);
-
-            if (!$phoneResponse->successful()) {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to get phone numbers',
-                    'error' => $phoneResponse->json()
-                ];
-            }
-
-            $phoneNumbers = $phoneResponse->json()['data'] ?? [];
-            $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : null;
-
-            return [
-                'success' => true,
-                'data' => [
-                    'business_account_id' => $whatsappBusinessAccountId,
-                    'phone_number_id' => $phoneData['id'] ?? null,
-                    'display_phone_number' => $phoneData['display_phone_number'] ?? null,
-                    'verified_name' => $phoneData['verified_name'] ?? null,
-                    'quality_rating' => $phoneData['quality_rating'] ?? null
-                ]
-            ];
-
-        } catch (\Exception $e) {
-            Log::error('Error getting WhatsApp business details', [
-                'error' => $e->getMessage()
-            ]);
-
+        if (!$businessResponse->successful()) {
             return [
                 'success' => false,
-                'message' => 'Error occurred while fetching business details',
-                'error' => $e->getMessage()
+                'message' => 'Failed to get business accounts',
+                'error' => $businessResponse->json()
             ];
         }
+
+        $businesses = $businessResponse->json()['data'] ?? [];
+        if (empty($businesses)) {
+            return [
+                'success' => false,
+                'message' => 'No business accounts found for this user',
+                'error' => 'No businesses found'
+            ];
+        }
+
+        $businessId = $businesses[0]['id'];
+
+        // ✅ 2. Get WhatsApp Business Accounts
+        $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
+            'access_token' => $accessToken
+        ]);
+
+        if (!$whatsappResponse->successful()) {
+            return [
+                'success' => false,
+                'message' => 'Failed to get WhatsApp business accounts',
+                'error' => $whatsappResponse->json()
+            ];
+        }
+
+        $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];
+        if (empty($whatsappAccounts)) {
+            return [
+                'success' => false,
+                'message' => 'No WhatsApp Business accounts found',
+                'error' => 'No WhatsApp accounts found'
+            ];
+        }
+
+        $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
+
+        // ✅ 3. Get phone numbers
+        $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
+            'access_token' => $accessToken
+        ]);
+
+        $phoneNumbers = $phoneResponse->json()['data'] ?? [];
+        $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : [];
+
+        return [
+            'success' => true,
+            'data' => [
+                'business_account_id' => $whatsappBusinessAccountId,
+                'phone_number_id' => $phoneData['id'] ?? null,
+                'display_phone_number' => $phoneData['display_phone_number'] ?? null,
+                'verified_name' => $phoneData['verified_name'] ?? null,
+                'quality_rating' => $phoneData['quality_rating'] ?? null
+            ]
+        ];
+
+    } catch (\Exception $e) {
+        Log::error('Error getting WhatsApp business details', [
+            'error' => $e->getMessage()
+        ]);
+
+        return [
+            'success' => false,
+            'message' => 'Error occurred while fetching business details',
+            'error' => $e->getMessage()
+        ];
     }
+}
 
     /**
      * Get WhatsApp integration status and credentials

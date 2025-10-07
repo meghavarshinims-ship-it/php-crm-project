@@ -1,20 +1,19 @@
 'use client'
 
+import { useEffect } from 'react'
+import { format } from 'date-fns'
 import { CalendarDay } from './calendar-day'
-import { useListAppointments } from './hooks/useListAppointments'
 
 interface CalendarGridProps {
   currentDate: Date
   viewType: 'daily' | 'monthly'
-  selectedUsers: string[]
+  events: Record<string, any[]>
 }
 
-export function CalendarGrid({ currentDate }: CalendarGridProps) {
-  const { data: calendarEvents = {} } = useListAppointments({
-    calendar_id: '',
-    team_member: '',
-  })
-
+export function CalendarGrid({
+  currentDate,
+  events: calendarEvents,
+}: CalendarGridProps) {
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   // Get first day of month and calculate grid
@@ -27,7 +26,7 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
 
   // Generate 6 weeks (42 days) for the calendar grid
   for (let i = 0; i < 42; i++) {
-    const dayNumber = currentGridDate.getDate()
+    const dayNumber = format(currentGridDate, 'yyyy-MM-dd')
     const isCurrentMonth = currentGridDate.getMonth() === month
     const events = isCurrentMonth
       ? calendarEvents[dayNumber.toString()] || []
@@ -35,7 +34,7 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
 
     days.push({
       date: new Date(currentGridDate),
-      dayNumber,
+      dayNumber: currentGridDate.getDate(),
       isCurrentMonth,
       events,
     })
@@ -44,6 +43,10 @@ export function CalendarGrid({ currentDate }: CalendarGridProps) {
   }
 
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+  useEffect(() => {
+    console.log(calendarEvents)
+  }, [calendarEvents])
 
   return (
     <div className='border-border overflow-hidden rounded-lg border bg-white'>

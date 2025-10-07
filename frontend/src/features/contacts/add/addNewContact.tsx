@@ -5,6 +5,7 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { useForm, FieldError, useFormContext, Controller } from 'react-hook-form'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
+import { useAuth } from '@/context/AuthContext'
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -115,7 +116,7 @@ function AddContact(): React.ReactElement {
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
 
-  // const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
+   const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
   const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
@@ -203,7 +204,7 @@ function AddContact(): React.ReactElement {
     mode: 'onChange',
     reValidateMode: 'onChange',
   })
-
+    const { user } = useAuth()
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -260,7 +261,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           // statesRes,
-          // priceRangeRes,
+           priceRangeRes,
           // communitiesRes,
           // regionsRes,
           tagsRes,
@@ -280,7 +281,7 @@ function AddContact(): React.ReactElement {
         ]);
         setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        // setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
+         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
@@ -346,7 +347,7 @@ function AddContact(): React.ReactElement {
         setEmployees(data);
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
-          form.setValue('owner_id', data[0].id.toString(), {
+          form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : data[0].id.toString(), {
             shouldValidate: true,
             shouldDirty: true,
           });
@@ -360,7 +361,7 @@ function AddContact(): React.ReactElement {
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
-      form.setValue('owner_id', employees[0].id.toString(), {
+      form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : employees[0].id.toString(), {
         shouldValidate: true,
         shouldDirty: true,
       });
@@ -726,13 +727,14 @@ function AddContact(): React.ReactElement {
                   onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                   required={true}
                 />
-
-                <PhoneInputField
-                  name="homePhone"
-                  label="Secondary Phone"
-                  placeholder="Enter Secondary Phone"
-                  onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                />
+                {permission && permission === "homeBuilder"  && (
+                  <PhoneInputField
+                    name="homePhone"
+                    label="Secondary Number"
+                    placeholder="Enter Secondary Number"
+                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                  />
+                )}
 
 
                 {/* <InputField
@@ -865,14 +867,15 @@ function AddContact(): React.ReactElement {
                     // required: { value: true, message: "Address is required" }
                   }}
                 />
-
-                {/* <SelectField
+                 {permission && permission === "homeBuilder"  && (
+                <SelectField
                   name="priceRange"
                   label="Price Range"
                   placeholder="Select Price Range"
                   options={priceRanges}
                   form={form}
-                /> */}
+                />
+                 )}
 
                 {/* <MultiSelectField
                   name="preferredCommunities"
@@ -980,19 +983,19 @@ function AddContact(): React.ReactElement {
                   form={form}
                 /> */}
 
+                {permission && permission === "homeBuilder"  && (
                 <SelectField
                   name="owner_id"
                   label="Owner (Assign To)"
                   placeholder="Select Owner"
                   options={employeeOptions}
                   form={form}
-                // Optionally, handle side-effects on change:
-                // onValueChange={(val) => {
-                // Handle any logic on owner change
-                // }}
-                />
+                />)
+                }
 
-                <MultiSelectField
+                 {permission && permission === "homeBuilder"  && (
+
+                 <MultiSelectField
                   name="followers"
                   label="Followers"
                   placeholder="Select Followers"
@@ -1000,7 +1003,7 @@ function AddContact(): React.ReactElement {
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
-                />
+                /> )}
 
               </div >
             </section >
@@ -1259,7 +1262,7 @@ function AddContact(): React.ReactElement {
             </section> */}
 
             <div className="flex justify-end gap-2 pt-6">
-              <Button type="button" variant="outline" className='w-[155px] h-[48px]'>Cancel</Button>
+              <Button type="button" variant="outline" className='w-[155px] h-[48px]' onClick={() =>  navigate({ to: `/${identifier}/contacts/` }) }>Cancel</Button>
               {/* <Button type="submit">Submit</Button> */}
               <Button type="submit" disabled={isSubmitting} className='w-[155px] h-[48px] bg-[var(--crm-btn-color)]'>
                 {isSubmitting ? (

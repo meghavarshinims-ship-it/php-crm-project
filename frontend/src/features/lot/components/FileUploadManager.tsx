@@ -13,6 +13,7 @@ import {
 import { FileManager } from './FileManager'
 import { toast } from 'sonner'
 import {  useSearch } from "@tanstack/react-router";
+import { FileText } from 'lucide-react'
 
 
 
@@ -48,6 +49,7 @@ const FileUploadManager: React.FC = () => {
   const [listFiles, setListFiles] = useState<ApiFile[]>([])
   const [selectedImages, setSelectedImages] = useState<number[]>([])
   const [imgID, setImageID] = useState<number | null>(null)
+
 
 
   const { id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
@@ -149,10 +151,11 @@ const handleBulkDelete = async () => {
 
     try {
      const {data}= await uploadFile(id, formData)
-      setImageID(data.id)
+      setImageID(data[0].id)
       toast.success("File uploaded successfully!", { duration: 3000 })
       await fetchFiles()
-      setSelectedImages([]);
+    
+      
     } catch (error) {
       console.error('Error uploading file:', error)
       toast.error("Failed to upload file")
@@ -173,9 +176,10 @@ const handleBulkDelete = async () => {
 
   return (
     <div className='space-y-4'>
-      <h3 className='mt-0 mb-3 text-[16px] font-bold'>File Uploads</h3>
-      
-      <div className='mt-2 space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
+      <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">File Uploads</h2>
+        </div>
+      <div className='mt-6 space-y-2 sm:w-full md:w-1/2 lg:w-1/4'>
         <Label htmlFor='category'>Design Document</Label>
         <Select onValueChange={(value) => setCategory(value as FileCategory)} value={category}>
           <SelectTrigger id='category' className='w-full'>
@@ -209,7 +213,7 @@ const handleBulkDelete = async () => {
               className='flex items-center justify-center'
             >
               <Trash2 className='text-fff-500 h-5 w-5' />
-              <span className='ml-1'>({selectedImages.length})</span>
+              
             </Button>
           )}
         </div>
@@ -237,11 +241,12 @@ const handleBulkDelete = async () => {
               key={file.id}
               className='group relative w-[172px] overflow-hidden rounded-lg border shadow-sm'
             >
-              <img
+              {file.collection_name !=='design_documents' ? <img
                 src={file.url}
                 alt={file.name}
                 className='h-[130px] w-full object-cover'
-              />
+              /> : <FileText className='text-gray-500 h-[130px] w-full object-cover' /> }
+
               <div className='truncate bg-[#F9F9FF] p-2'>
                 <p className='text-black-800 text-[14px] font-bold'>
                   {file.name}
@@ -268,7 +273,7 @@ const handleBulkDelete = async () => {
         </div>
         
         {listFiles.length === 0 && (
-          <p className='text-center text-gray-500'>No files uploaded yet</p>
+          <p className='text-center text-gray-500 border rounded-md p-4 mt-2'>No files uploaded yet</p>
         )}
       </div>
     </div>

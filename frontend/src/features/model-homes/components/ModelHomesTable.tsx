@@ -1,21 +1,12 @@
-import { useState } from 'react'
-import {
-    ColumnDef,
-    ColumnFiltersState,
-    SortingState,
-    VisibilityState,
-    getCoreRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    useReactTable,
-} from '@tanstack/react-table'
-import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
+import { useState,useEffect } from 'react'
+
+import { CommonTable } from '@/components/common-table/CommonTable'
 import { Card, CardContent } from '@/components/ui/card'
 import TableToolbar from './ModelHomesTable/TableToolbar'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { getModelHomes } from '@/api/modelHomes'
+import { Skeleton } from "@/components/ui/skeleton"
+import Pagination from '@/components/pagination/pagination'
+import { ColumnDef } from '@tanstack/react-table'
 
 export interface HomeModel {
     id: string
@@ -26,48 +17,21 @@ export interface HomeModel {
 }
 
 export interface DataTableProps {
-    columns: ColumnDef<HomeModel, any>[]
+    columns: ColumnDef<HomeModel, any>[],
+    
     data: HomeModel[]
+     addOption: number | undefined
 }
 
-export const sampleHomes: HomeModel[] = [
-    {
-        id: "1",
-        modelName: "Aspen",
-        community: "Greenwood Estates",
-        homeDesign: "Modern",
-        status: "active",
-    },
-    {
-        id: "2",
-        modelName: "Cedar",
-        community: "Lakeside Villas",
-        homeDesign: "Traditional",
-        status: "inactive",
-    },
-    {
-        id: "3",
-        modelName: "Birch",
-        community: "Sunset Ridge",
-        homeDesign: "Contemporary",
-        status: "active",
-    },
-    {
-        id: "4",
-        modelName: "Maple",
-        community: "Hilltop Heights",
-        homeDesign: "Colonial",
-        status: "inactive",
-    },
-    {
-        id: "5",
-        modelName: "Oakwood",
-        community: "Riverbend",
-        homeDesign: "Ranch",
-        status: "active",
-    },
-]
-import { Skeleton } from "@/components/ui/skeleton"
+interface Meta {
+  current_page: number;
+  total: number | null;
+  per_page: number | null;
+  last_page: number;
+}
+
+
+
 
 export function HomesTableSkeleton() {
     return (
@@ -100,54 +64,74 @@ export function HomesTableSkeleton() {
 }
 
 
-export function ModelHomesTable({ columns, data }: DataTableProps) {
-    const [rowSelection, setRowSelection] = useState({})
-    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-    const [sorting, setSorting] = useState<SortingState>([])
-    // const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-    // const [isLoading, setIsLoading] = useState(false);
+export function ModelHomesTable({ columns,addOption  }: DataTableProps) {
 
-    const table = useReactTable({
-        data,
-        columns,
-        state: {
-            sorting,
-            columnVisibility,
-            rowSelection,
-            columnFilters,
-        },
-        enableRowSelection: true,
-        onRowSelectionChange: setRowSelection,
-        onSortingChange: setSorting,
-        onColumnFiltersChange: setColumnFilters,
-        onColumnVisibilityChange: setColumnVisibility,
-        getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
-    })
+    const [homeData, setHomeData] = useState<HomeModel[]>([]);
+    //const [loading, setLoading] = useState(true);
+    
+    const [meta, setMeta] = useState<Meta | null>(null);
+    const [page, setPage] = useState<number>(1);
 
-    // if (isLoading && !hasLoadedOnce) {
-    //     return <ModelHomesTableSkeleton />;
-    // }
+    const [filters, setFilters] = useState({
+        status: '',
+        search: '',
+        community_id:'',
+        design_id:'',
+      });
+
+    const fetchModelHomes = async () => {
+      try {
+        const {data,meta } = await getModelHomes(filters);
+ 
+        const formattedData: HomeModel[] = data.map((item: any) => ({
+          id: item.id,
+        modelName: item.name,
+        community: item.community?.name,
+        homeDesign: item.homeDesign?.name,
+        status: item.status == 1 ? "Active" :"Inactive",
+        }));
+    
+        setMeta(meta)
+        setHomeData(formattedData); 
+      //  setLoading(false);
+    
+      } catch (error) {
+        console.error('Failed to fetch lots', error);
+       // setLoading(false);
+      }
+    };
+    
+    
+      useEffect(() => {
+        fetchModelHomes()
+      }, [page,addOption,filters]);
+
 
     return (
         <>
             <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                 <CardContent className="p-0">
-                    <TableToolbar />
-                    {sampleHomes.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-4">
-                            <p className="text-sm mt-2">No data found.</p>
-                        </div>
+                    <TableToolbar setFilters={setFilters} filters={filters} />
+                    {homeData.length === 0 ? (
+                        <Card className="flex flex-col items-center justify-center py-4">
+                            <p className='py-6 text-center text-gray-500'>
+                                No data found.
+                            </p>
+                        </Card>
                     )
-                        : <CommonTable<HomeModel> columns={columns} data={sampleHomes} />}
+                        : <CommonTable<HomeModel> columns={columns} data={homeData} />}
                 </CardContent>
             </Card>
-            {sampleHomes.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} moduleName='modelHomes' />}
+
+             {meta && homeData.length > 0 && (
+                    <Pagination
+                page={page}
+                total={meta.total ?? 0}     
+                pageSize={meta.per_page ?? 10} 
+                onPageChange={setPage}
+              />
+            )}
+            
         </>
     )
 }

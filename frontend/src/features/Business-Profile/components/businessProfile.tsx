@@ -1,74 +1,83 @@
-import React, { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { Upload, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import {
-  getAllCountries,
-  getAllState,
-  getAllTime,
-  getAllBusinessType,
-  getSuperAdmindetils,
-  updateBusiness,
   getAllBusinessIndustry,
   getAllBusinessRegIdTypes,
   getAllBusinessRegions,
-  updateBusinessLogo,
+  getAllBusinessType,
   getAllCity,
-} from '@/api/businessProfile'
-import { Button } from '@/components/ui/button'
-import { CardContent, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+  getAllCountries,
+  getAllState,
+  getAllTime,
+  getSuperAdmindetils,
+  updateBusiness,
+  updateBusinessLogo,
+} from '@/api/businessProfile';
+import { Button } from '@/components/ui/button';
+import { CardContent, CardTitle } from '@/components/ui/card';
+import { DialogFooter, DialogHeader } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog';
+import { Trash2, Upload } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
+import { toast } from 'sonner';
+import 'react-image-crop/dist/ReactCrop.css';
 import { Separator } from '@/components/ui/separator'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { Input } from '@/components/ui/input';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 
 export const BusinessProfile = () => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const [business, setBusiness] = useState<any | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [countries, setCountries] = useState<any[]>([])
-  const [states, setStates] = useState<any[]>([])
-  const [cities, setCities] = useState<any[]>([])
-  const [timeZones, setTimeZones] = useState<any[]>([])
-  const [selectedCountry, setSelectedCountry] = useState<any>('')
-  const [selectedState, setSelectedState] = useState<any>('')
-  const [selectedCity, setSelectedCity] = useState<string>('')
-  const [selectedTimeZone, setSelectedTimeZone] = useState<string>('')
-  const [selectedBusinessType, setSelectedBusinessType] = useState<string>('')
-  const [selectedBusinessIndustry, setSelectedBusinessIndustry] =
-    useState<string>('')
-  const [selectedBusinessReg, setSelectedBusinessReg] = useState<string>('')
-  const [selectedFirstName, setSelectedFirstName] = useState<string>('')
-  const [selectedLastName, setSelectedLastName] = useState<string>('')
-  // const [friendlyNameError, setFriendlyNameError] = useState<string>('')
-  const [legalnameError, setLegalNameError] = useState<string>('')
-  const [selectedResEmail, setSelectedResEmail] = useState<string>('')
-  const [selectedJobPosition, setSelectedJobPosition] = useState<string>('')
-  const [selectedWorkPhone, setSelectedWorkPhone] = useState<string>('')
-  const [businessTypes, setBusinessTypes] = useState<any[]>([])
-  const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
-  const [businessReg, setBusinessReg] = useState<any[]>([])
-  const [regions, setRegions] = useState<any[]>([])
-  const [businessRegistrationNo, setBusinessRegistrationNo] = useState<any>('')
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([])
-  const [emailError, setEmailError] = useState('')
-  const [phoneError, setPhoneError] = useState('')
-  const [error, setError] = useState('')
-  const [websiteError, setWebsiteError] = useState<boolean>(false)
-  const [saveStatus, setSaveStatus] = useState<boolean>(false)
-  const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const imageReff = useRef<HTMLImageElement | null>(null);
+  const [business, setBusiness] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const [selectedImage, setSelectedImage] = useState<{
-    file: File | null
-    preview: string | null
-  }>({ file: null, preview: null })
+  // dropdown data
+  const [countries, setCountries] = useState<any[]>([]);
+  const [states, setStates] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
+  const [timeZones, setTimeZones] = useState<any[]>([]);
+  const [businessTypes, setBusinessTypes] = useState<any[]>([]);
+  const [businessIndustry, setBusinessIndustry] = useState<any[]>([]);
+  const [businessReg, setBusinessReg] = useState<any[]>([]);
+  const [regions, setRegions] = useState<any[]>([]);
+
+  // selected fields
+  const [selectedCountry, setSelectedCountry] = useState<any>('');
+  const [selectedState, setSelectedState] = useState<any>('');
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [selectedTimeZone, setSelectedTimeZone] = useState<string>('');
+  const [selectedBusinessType, setSelectedBusinessType] = useState<string>('');
+  const [selectedBusinessIndustry, setSelectedBusinessIndustry] = useState<string>('');
+  const [selectedBusinessReg, setSelectedBusinessReg] = useState<string>('');
+  const [selectedFirstName, setSelectedFirstName] = useState<string>('');
+  const [selectedLastName, setSelectedLastName] = useState<string>('');
+  const [selectedResEmail, setSelectedResEmail] = useState<string>('');
+  const [selectedJobPosition, setSelectedJobPosition] = useState<string>('');
+  const [selectedWorkPhone, setSelectedWorkPhone] = useState<string>('');
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [businessRegistrationNo, setBusinessRegistrationNo] = useState<string>('');
+  const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
+  const [websiteError, setWebsiteError] = useState<boolean>(false)
+
+
+  // errors
+  const [emailError, setEmailError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [error, setError] = useState('');
+  const [legalnameError, setLegalNameError] = useState('');
+
+  // save trigger
+  const [saveStatus, setSaveStatus] = useState<boolean>(false);
+
+  // image cropping
+  const [cropDialogOpen, setCropDialogOpen] = useState(false);
+  const [originalImage, setOriginalImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null }>({ file: null, preview: null });
+  const [crop, setCrop] = useState<Crop>({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
+
   const handleToggleRegion = (id: number) => {
     setSelectedRegions((prev) =>
       prev.includes(id.toString())
@@ -76,130 +85,138 @@ export const BusinessProfile = () => {
         : [...prev, id.toString()]
     )
   }
-  const handleButtonClick = () => fileInputRef.current?.click()
+
+  const handleButtonClick = () => fileInputRef.current?.click();
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (!file) return
-
-    // Check file size
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image size should be less than 2MB')
-      return
+      toast.error('Image size should be less than 2MB', { duration: 3000 });
+      return;
     }
 
-    // Check if it's an image file
     if (!file.type.startsWith('image/')) {
-      toast.error('Please upload a valid image file')
-      return
+      toast.error('Please upload a valid image file', { duration: 3000 });
+      return;
     }
 
-    // Create image element to check dimensions
-    const img = new Image()
-    const objectUrl = URL.createObjectURL(file)
+    const reader = new FileReader();
+    reader.onload = () => {
+      setOriginalImage(reader.result as string);
+      setCropDialogOpen(true);
+    };
+    reader.readAsDataURL(file);
+  };
 
-    img.onload = () => {
-      const width = img.width
-      const height = img.height
-      const aspectRatio = width / height
+  const getCroppedImg = (image: HTMLImageElement, crop: PixelCrop): Promise<Blob> => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No 2d context');
 
-      // Define landscape ratio tolerance (16:9 ≈ 1.78, we can allow some flexibility)
-      const minLandscapeRatio = 1.5 // 3:2 ratio
-      const maxLandscapeRatio = 2.5 // 5:2 ratio
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
 
-      URL.revokeObjectURL(objectUrl)
+    canvas.width = crop.width;
+    canvas.height = crop.height;
 
-      if (
-        aspectRatio >= minLandscapeRatio &&
-        aspectRatio <= maxLandscapeRatio
-      ) {
-        // Valid landscape image
-        setSelectedImage({ file, preview: URL.createObjectURL(file) })
-      } else {
-        // Invalid aspect ratio - show error
-        toast.error(
-          'Please upload a landscape image (16:9 ratio or similar landscape format)', {
-          duration: 2000,
-        }
+    ctx.drawImage(
+      image,
+      crop.x * scaleX,
+      crop.y * scaleY,
+      crop.width * scaleX,
+      crop.height * scaleY,
+      0,
+      0,
+      crop.width,
+      crop.height
+    );
 
-        )
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (!blob) throw new Error('Canvas is empty');
+        resolve(blob);
+      }, 'image/jpeg');
+    });
+  };
 
-        // Reset file input
-        if (fileInputRef.current) {
-          fileInputRef.current.value = ''
-        }
-      }
+  const handleCropComplete = async () => {
+    if (!imageReff.current) return;
+
+    // Use completedCrop if available, otherwise use default crop in pixels
+    const cropToUse: PixelCrop = completedCrop || {
+      unit: 'px',
+      x: 0,
+      y: 0,
+      width: imageReff.current.width,
+      height: imageReff.current.height,
+    };
+
+    try {
+      const croppedBlob = await getCroppedImg(imageReff.current, cropToUse);
+      const croppedFile = new File([croppedBlob], 'company-logo.jpg', { type: 'image/jpeg' });
+      const previewUrl = URL.createObjectURL(croppedBlob);
+
+      setSelectedImage({ file: croppedFile, preview: previewUrl });
+      setCropDialogOpen(false);
+      setOriginalImage(null);
+      setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
+      setCompletedCrop(null);
+
+      toast.success('Image cropped successfully', { duration: 2000 });
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to crop image', { duration: 3000 });
     }
+  };
 
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl)
-      toast.error('Failed to load image. Please try another image.')
-    }
 
-    img.src = objectUrl
-  }
+  const handleCropCancel = () => {
+    setCropDialogOpen(false);
+    setOriginalImage(null);
+    setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
+    setCompletedCrop(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleRemove = () => {
-    setSelectedImage({ file: null, preview: null })
-    setBusiness((prev: any) => ({
-      ...prev,
-      company: {
-        ...prev.company,
-        logo: null,
-      },
-    }))
-  }
+    setSelectedImage({ file: null, preview: null });
+    setBusiness((prev: any) => ({ ...prev, company: { ...prev.company, logo: null } }));
+  };
+
   useEffect(() => {
     getSuperAdmindetils().then((data) => {
-      setBusiness(data)
-      if (data?.company?.country?.id)
-        setSelectedCountry(data.company.country.id.toString())
-      if (data?.company?.state?.id)
-        setSelectedState(data.company.state.id.toString())
-      if (data?.company?.city?.id)
-        setSelectedCity(data.company.city.id.toString())
-      if (data?.company?.timezone?.id)
-        setSelectedTimeZone(data.company.timezone.id.toString())
-      if (data?.company?.businessType?.id)
-        setSelectedBusinessType(data.company.businessType.id.toString())
-      if (data?.company?.businessIndustry?.id)
-        setSelectedBusinessIndustry(data.company.businessIndustry.id.toString())
-      if (data?.company?.businessRegistrationType?.id)
-        setSelectedBusinessReg(
-          data.company.businessRegistrationType.id.toString()
-        )
-      if (data?.company?.businessRegions?.length)
-        setSelectedRegions(
-          data.company.businessRegions.map((r: any) => String(r.id))
-        )
-      if (data?.employee?.first_name)
-        setSelectedFirstName(data.employee.first_name)
-      if (data?.employee?.last_name)
-        setSelectedLastName(data.employee.last_name)
-      if (data?.employee?.work_email)
-        setSelectedResEmail(data.employee.work_email)
-      if (data?.employee?.job_title)
-        setSelectedJobPosition(data.employee.job_title)
-      if (data?.employee?.mobile_no)
-        setSelectedWorkPhone(data.employee.mobile_no)
-      if (data?.company?.business_registration_no)
-        setBusinessRegistrationNo(data.company.business_registration_no)
-      if (data?.company?.logo) setSelectedImage(data.company.logo)
-    })
-    getAllTime().then(setTimeZones)
-    getAllBusinessType().then(setBusinessTypes)
-    getAllBusinessIndustry().then(setBusinessIndustry)
-    getAllBusinessRegIdTypes().then(setBusinessReg)
-    getAllBusinessRegions().then(setRegions)
-  }, [saveStatus])
+      setBusiness(data);
+      if (data?.company?.logo) setSelectedImage(data.company.logo);
+      if (data?.company?.country?.id) setSelectedCountry(data.company.country.id.toString());
+      if (data?.company?.state?.id) setSelectedState(data.company.state.id.toString());
+      if (data?.company?.city?.id) setSelectedCity(data.company.city.id.toString());
+      if (data?.company?.timezone?.id) setSelectedTimeZone(data.company.timezone.id.toString());
+      if (data?.company?.businessType?.id) setSelectedBusinessType(data.company.businessType.id.toString());
+      if (data?.company?.businessIndustry?.id) setSelectedBusinessIndustry(data.company.businessIndustry.id.toString());
+      if (data?.company?.businessRegistrationType?.id) setSelectedBusinessReg(data.company.businessRegistrationType.id.toString());
+      if (data?.company?.businessRegions?.length) setSelectedRegions(data.company.businessRegions.map((r: any) => String(r.id)));
+      if (data?.employee?.first_name) setSelectedFirstName(data.employee.first_name);
+      if (data?.employee?.last_name) setSelectedLastName(data.employee.last_name);
+      if (data?.employee?.work_email) setSelectedResEmail(data.employee.work_email);
+      if (data?.employee?.job_title) setSelectedJobPosition(data.employee.job_title);
+      if (data?.employee?.mobile_no) setSelectedWorkPhone(data.employee.mobile_no);
+      if (data?.company?.business_registration_no) setBusinessRegistrationNo(data.company.business_registration_no);
+    });
+    getAllTime().then(setTimeZones);
+    getAllBusinessType().then(setBusinessTypes);
+    getAllBusinessIndustry().then(setBusinessIndustry);
+    getAllBusinessRegIdTypes().then(setBusinessReg);
+    getAllBusinessRegions().then(setRegions);
+    getAllCountries().then(setCountries);
+  }, [saveStatus]);
+
   useEffect(() => {
-    getAllCountries().then(setCountries)
-    if (selectedCountry) {
-      getAllState(selectedCountry).then(setStates)
-    }
-    if (selectedState) {
-      getAllCity(selectedState).then(setCities)
-    }
-  }, [selectedCountry, selectedState])
+    if (selectedCountry) getAllState(selectedCountry).then(setStates);
+    if (selectedState) getAllCity(selectedState).then(setCities);
+  }, [selectedCountry, selectedState]);
+
   const handleUpdateProfile = async () => {
     if (!business) return
     setLoading(true)
@@ -209,12 +226,6 @@ export const BusinessProfile = () => {
       return
     }
     let isValid = true
-    // if (!business.company.friendly_business_name?.trim()) {
-    //   setFriendlyNameError('Friendly Company name is required')
-    //   isValid = false
-    // } else {
-    //   setFriendlyNameError('')
-    // }
     if (!business.company.name?.trim()) {
       setLegalNameError('Legal Company Name is required')
       isValid = false
@@ -299,7 +310,9 @@ export const BusinessProfile = () => {
       if (selectedImage?.file) {
         logoFormData.append('logo', selectedImage.file)
         logoFormData.append('remove_logo', '0')
-      } else if (selectedImage === null) {
+      } else if (selectedImage?.file === null) {
+        localStorage.removeItem('businessLogo');
+
         logoFormData.append('remove_logo', '1')
       } else {
         logoFormData.append('remove_logo', '0')
@@ -324,20 +337,6 @@ export const BusinessProfile = () => {
     if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`
     return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`
   }
-
-  // const handleFriendlyNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const value = e.target.value
-  //   setBusiness((prev: any) => ({
-  //     ...prev,
-  //     company: {
-  //       ...prev.company,
-  //       friendly_business_name: value,
-  //     },
-  //   }))
-  //   if (value.trim()) {
-  //     setFriendlyNameError('')
-  //   }
-  // }
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -397,94 +396,143 @@ export const BusinessProfile = () => {
       setError('')
     }
   }
+
   return (
     <>
-      {/* Genral Information */}
-      <div className='mt-2 p-3'>
-        {/* Header */}
-        <div className='mb-6 flex flex-col md:flex-row md:items-center md:justify-between'>
-          <CardTitle className='text-md font-funnel text-[#111322]'>
-            Account Security
-          </CardTitle>
-          {/* <div className="flex rounded bg-background font-funnel border border-muted text-sm text-muted-foreground mt-2 md:mt-0">
-                        <span className="px-2 py-1 text-xs text-[#111322]">Location ID:</span>
-                        <code className=" px-2 py-1 text-[#444CE7] underline text-xs">
-                            {business?.company?.id}
-                        </code>
-                        <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-6"
-                            aria-label="Copy Location ID"
-                        >
-                            <Copy className="h-3 w-3" />
-                        </Button>
-                    </div> */}
+      <div className="mt-2 p-3">
+        <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
+          <CardTitle className="text-md font-funnel text-[#111322]">Account Security</CardTitle>
         </div>
 
-        <CardContent className='grid grid-cols-1 gap-8 lg:grid-cols-4'>
-          {/* Left Column - Logo Upload */}
-          {/* Left Column - Logo Upload */}
-          <div className='felx col-span-1 items-start justify-start'>
-            <img
-              className='bg-background text-muted-foreground flex h-48 items-center justify-center rounded-lg text-sm'
-              src={
-                selectedImage?.preview ||
-                business?.company.logo ||
-                '/default-avatar.png'
-              }
-              alt='Profile'
-            />
-            <div className='mt-3'>
-              <Label className='font-funnel text-sm font-bold text-[#111322]'>
-                Company Logo
-              </Label>
-              <p className='font-funnel text-muted-foreground mt-1 text-xs'>
-                We support PNGs, JPEGs and GIFs under 2MB - Landscape images
-                only (16:9 ratio)
-              </p>
-              <div className='mt-2 flex w-full flex-col gap-2 sm:w-auto sm:flex-row'>
-                <input
-                  type='file'
-                  accept='image/*'
-                  ref={fileInputRef}
-                  onChange={handleImageChange}
-                  className='hidden'
+        <CardContent className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+          <div className="flex col-span-1 items-start justify-start">
+            {/* Crop Dialog */}
+            <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
+              <DialogContent className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+                <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-auto p-6 shadow-lg">
+                  <DialogHeader className="mb-4">
+                    <DialogTitle className="text-xl font-semibold">Crop Company Logo</DialogTitle>
+                    <p className="text-sm text-gray-600 mt-2">
+                      Adjust the crop area to fit your company logo. Drag the corners or edges to resize, and drag inside to reposition.
+                    </p>
+                  </DialogHeader>
+
+                  <div className="space-y-6">
+                    {originalImage && (
+                      <div className="flex justify-center bg-gray-50 p-4 rounded-lg">
+                        <ReactCrop
+                          crop={crop}
+                          onChange={(_, percentCrop) => setCrop(percentCrop)}
+                          onComplete={(c) => setCompletedCrop(c)}
+                          className="max-h-[60vh]"
+                          keepSelection
+                          minWidth={50}
+                          minHeight={50}
+                        >
+                          <img
+                            ref={imageReff}
+                            src={originalImage}
+                            alt="Crop preview"
+                            style={{
+                              maxHeight: '60vh',
+                              maxWidth: '100%',
+                              display: 'block'
+                            }}
+                            onLoad={() => {
+                              // Reset crop to cover entire image when it loads
+                              if (imageReff.current) {
+                                const { width, height } = imageReff.current;
+                                const minDimension = Math.min(width, height);
+                                setCrop({
+                                  unit: 'px',
+                                  width: minDimension,
+                                  height: minDimension,
+                                  x: (width - minDimension) / 2,
+                                  y: (height - minDimension) / 2,
+                                });
+                              }
+                            }}
+                          />
+                        </ReactCrop>
+                      </div>
+                    )}
+                  </div>
+
+                  <DialogFooter className="mt-6 flex justify-end gap-3">
+                    <Button
+                      variant="outline"
+                      onClick={handleCropCancel}
+                      className="min-w-[100px]"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleCropComplete}
+                      className="min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90"
+                    >
+                      Apply Crop
+                    </Button>
+                  </DialogFooter>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Logo Display and Upload Section */}
+            <div className="flex flex-col items-center gap-4">
+              <div className="relative">
+                <img
+                  className={`bg-background text-muted-foreground flex ${selectedImage?.preview || business?.company?.logo ? '' : 'h-48 w-48'
+                    } object-cover items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm`}
+                  src={selectedImage?.preview || business?.company?.logo || null}
+                  alt=""
                 />
-                <Button
-                  variant='outline'
-                  onClick={handleRemove}
-                  className='font-funnel w-full text-xs sm:w-32 sm:text-xs md:text-xs'
-                >
-                  Remove <Trash2 className='h-4 w-4' />
-                </Button>
-                <Button
-                  onClick={handleButtonClick}
-                  className='font-funnel w-full bg-[var(--crm-btn-color)] text-xs sm:w-32 sm:text-xs md:text-xs'
-                >
-                  Upload <Upload className='h-4 w-4' />
-                </Button>
+                {!selectedImage?.preview && !business?.company?.logo && (
+                  <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+                    <Upload className="h-12 w-12" />
+                  </div>
+                )}
+              </div>
+
+              <div className="text-center">
+                <Label className="font-funnel text-sm font-bold text-[#111322] block mb-2">
+                  Company Logo
+                </Label>
+                <p className="font-funnel text-muted-foreground text-xs mb-4 max-w-xs">
+                  We support PNGs, JPEGs and GIFs under 2MB.
+                </p>
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+
+                  <Button
+                    variant="outline"
+                    onClick={handleRemove}
+                    disabled={!selectedImage?.preview && !business?.company?.logo}
+                    className="font-funnel text-xs gap-2 sm:w-32"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Remove
+                  </Button>
+
+                  <Button
+                    onClick={handleButtonClick}
+                    className="font-funnel text-xs gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90 sm:w-32"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Upload
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-2 grid grid-cols-1 gap-4 md:grid-cols-2 lg:border-l lg:border-gray-300 lg:pl-8'>
-            {/* <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
-                Friendly Company Name
-              </Label>
-              <Input
-                placeholder='Enter Friendly Company Name'
-                className={`font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                value={business?.company?.friendly_business_name ?? ''}
-                onChange={handleFriendlyNameChange}
-              />
-              {friendlyNameError && (
-                <p className='font-funnel text-xs text-red-500'>
-                  {friendlyNameError}
-                </p>
-              )}
-            </div> */}
+          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-3 lg:border-l lg:border-gray-300 lg:pl-8'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Company Name</Label>
               <Input
@@ -556,7 +604,7 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
-                onValueChange={(value) => setSelectedBusinessIndustry(value)}
+                onValueChange={(value: any) => setSelectedBusinessIndustry(value)}
               >
                 <SelectTrigger
                   className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
@@ -572,29 +620,6 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-            {/* <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Industry</Label>
-              <Select
-                value={business?.company?.business_niche || ''}
-                onValueChange={(value) =>
-                  setBusiness((prev: any) => ({
-                    ...prev,
-                    company: {
-                      ...prev.company,
-                      business_niche: value,
-                    },
-                  }))
-                }
-              >
-                <SelectTrigger className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'>
-                  <SelectValue placeholder='Select Company Niche' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='General'>General</SelectItem>
-                  <SelectItem value='Home Builder'>Home Builder</SelectItem>
-                </SelectContent>
-              </Select>
-            </div> */}
           </div>
         </CardContent>
       </div>
@@ -629,7 +654,7 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>City</Label>
               <Select
                 value={selectedCity}
-                onValueChange={(value) => setSelectedCity(value)}
+                onValueChange={(value: any) => setSelectedCity(value)}
               >
                 <SelectTrigger
                   className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
@@ -663,9 +688,6 @@ export const BusinessProfile = () => {
                 }
               />
             </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 State / Prov / Region
@@ -688,6 +710,10 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          {/* Row 2 */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Country</Label>
               <Select
@@ -708,9 +734,6 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          {/* Row 3 */}
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Time Zone</Label>
 
@@ -731,6 +754,10 @@ export const BusinessProfile = () => {
               </Select>
             </div>
           </div>
+          {/* Row 3 */}
+          {/* <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4'>
+            
+          </div> */}
         </div>
       </div>
       {/* Authorized Representative */}
@@ -761,9 +788,6 @@ export const BusinessProfile = () => {
                 onChange={(e) => setSelectedLastName(e.target.value)}
               />
             </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Representative Email
@@ -784,6 +808,10 @@ export const BusinessProfile = () => {
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
               />
             </div>
+          </div>
+          {/* Row 2 */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Phone Number (With Country Code)
@@ -846,28 +874,7 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-
-            {/* <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Industry</Label>
-              <Select
-                value={selectedBusinessIndustry}
-                onValueChange={(value) => setSelectedBusinessIndustry(value)}
-              >
-                <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                >
-                  <SelectValue placeholder='Select Company Industry' />
-                </SelectTrigger>
-                <SelectContent>
-                  {businessIndustry.map((ins) => (
-                    <SelectItem key={ins.id} value={ins.id.toString()}>
-                      {ins.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div> */}
-             <div className='space-y-2'>
+            <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Company Registration ID Type
               </Label>
@@ -889,10 +896,6 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
-           
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Company Registration Number
@@ -906,6 +909,11 @@ export const BusinessProfile = () => {
               />
             </div>
           </div>
+          {/* Row 2 */}
+          {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+
+            
+          </div> */}
         </div>
         {/* Business Regions of Operations */}
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -950,11 +958,13 @@ export const BusinessProfile = () => {
           )}
         </Button>
       </div>
-      {latestBusiness && (
-        <>
-          <AppSidebar business={latestBusiness} />
-        </>
-      )}
+      {
+        latestBusiness && (
+          <>
+            <AppSidebar business={latestBusiness} />
+          </>
+        )
+      }
     </>
-  )
-}
+  );
+};

@@ -21,6 +21,9 @@ class DashboardAuditResource extends JsonResource
             "date_time" => $this->created_at 
                 ? refactorDateTimezone($this->created_at, 'F d, Y') 
                 : null,
+            "time" => $this->created_at 
+            ? refactorDateTimezone($this->created_at, 'g:i A') // 12-hour format with AM/PM
+            : null
         ];
     }
 }

@@ -8,6 +8,7 @@ import { MoreVertical, Trash2 } from 'lucide-react'
 import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
+import { useContactStore } from '@/stores/contactStore'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -29,6 +30,19 @@ export const getSortIcon = (
   return <ArrowDownUpIcon className="ml-2 w-4 h-4" />
 }
 
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+];
+
 export const getContactColumns = ({
   selectedRows,
   toggleRow,
@@ -47,10 +61,10 @@ export const getContactColumns = ({
           <Checkbox
             checked={allSelected}
             onCheckedChange={toggleSelectAll}
-            className='scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
+            className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
           />
           <div
-            className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1"
+            className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
             onClick={column.getToggleSortingHandler()}
           >
             Name
@@ -60,6 +74,10 @@ export const getContactColumns = ({
       ),
       cell: ({ row }) => {
         const contact = row.original
+
+         const paletteIndex = contact.id % avatarPalette.length;
+const color = avatarPalette[paletteIndex];
+        
         return (
           <div className="flex items-center gap-3 ml-2 w-[250px]">
             <Checkbox
@@ -70,8 +88,8 @@ export const getContactColumns = ({
             />
             <div className="relative">
               <Avatar>
-                <AvatarImage src={contact.profile} />
-                <AvatarFallback className="font-bold">{contact.name[0]}</AvatarFallback>
+                <AvatarImage src={contact.profile} className="object-contain" />
+                <AvatarFallback style={{ color: color.text,backgroundColor:color.bg }}  className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
                 <img
@@ -220,7 +238,10 @@ export const getContactColumns = ({
                   </div>
                   <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
                     event.stopPropagation();
-                    setOpenDelete(true); toggleRow(contact);}}>
+                    setOpenDelete(true);
+                    toggleRow(contact);
+                    useContactStore.getState().setDeleteSingleRow(contact.id)
+                    }}>
                     <Trash2 className="w-5 h-5" />
                     <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
                   </div>

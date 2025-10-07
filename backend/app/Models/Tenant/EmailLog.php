@@ -34,6 +34,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         "sent_at" => "datetime",
         'is_favorite' => 'boolean',
         'is_read' => 'boolean',
+        'is_favorite' => 'boolean',
     ];
 
     public function resolveRouteBinding($value, $field = null)
@@ -43,7 +44,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
     }
-
+    public const STATUS_RECEIVED = 'RECEIVED';
     public const STATUS_SENT = 'SENT';
 
     public function newEloquentBuilder($builder)
@@ -105,7 +106,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         // Find current employee
         $user = $request->user();
-        
+
         if (!empty($user->email)) {
             $user = Employee::where('work_email', $user->email)->first();
         } elseif (!empty($user->work_email)) {
@@ -121,21 +122,47 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $providerUsed = 'system';
         $mailSent     = false;
 
-        // 1️⃣ Try Outlook integration
-        $result = self::sendViaOutlook($user, $emailLog, $request);
-        
-        if ($result['success']) {
-            $mailSent     = true;
-            $providerUsed = Integration::PROVIDER_OUTLOOK;
+        // 🔍 1️⃣ Check Outlook integration
+        $outlookIntegration = Integration::where('provider', 'outlook')
+            ->where('key', 'config')
+            ->where('master_id', $user?->id)
+            ->first();
 
-            // Update message_id & thread_id for reply matching
-            $emailLog->update([
-                'message_id' => $result['message_id'] ?? null,
-                'thread_id'  => $result['thread_id'] ?? null,
-            ]);
+
+        if ($outlookIntegration) {
+            $result = self::sendViaOutlook($user, $emailLog, $request, $outlookIntegration);
+            if ($result['success']) {
+                $mailSent     = true;
+                $providerUsed = Integration::PROVIDER_OUTLOOK;
+                $emailLog->update([
+                    'message_id' => $result['message_id'] ?? null,
+                    'thread_id'  => $result['thread_id'] ?? null,
+                ]);
+            }
         }
 
-        // 2️⃣ Fallback: Laravel Mail
+        if (!$mailSent) {
+            $gmailIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'access_token')
+                ->where('master_id', $user?->id)
+                ->first();
+                
+                
+
+            if ($gmailIntegration) {
+                $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
+                if ($result['success']) {
+                    $mailSent     = true;
+                    $providerUsed = Integration::PROVIDER_GMAIL;
+                    $emailLog->update([
+                        'message_id' => $result['message_id'] ?? null,
+                        'thread_id'  => $result['thread_id'] ?? null,
+                    ]);
+                }
+            }
+        }
+
+        // 3️⃣ Fallback: Laravel Mail
         if (!$mailSent) {
             Mail::to($emailLog->to_email)
                 ->cc($emailLog->cc ?? [])
@@ -150,7 +177,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $emailLog->update([
             'sent_at'    => now(),
             'status'     => self::STATUS_SENT,
-            'contact_id' => $request->contact_id, // ✅ store contact id
+            'contact_id' => $request->contact_id,
             'provider'   => $providerUsed,
         ]);
         self::enableAuditing();
@@ -169,6 +196,178 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         return $emailLog;
     }
 
+    /**
+     * Send mail via Gmail API
+     */
+    private static function sendViaGmail($user, $emailLog, $request, $integration)
+    {
+        try {
+            // $config      = json_decode($integration->value, true);
+            // dd($config);
+            $accessToken = $integration->access_token;
+
+            // Build raw RFC822 email
+            $boundary = uniqid(rand(), true);
+            $headers  = "From: {$user->work_email}\r\n";
+            $headers .= "To: {$emailLog->to_email}\r\n";
+            $headers .= "Subject: {$emailLog->subject}\r\n";
+            $headers .= "MIME-Version: 1.0\r\n";
+            $headers .= "Content-Type: multipart/mixed; boundary=\"$boundary\"\r\n\r\n";
+
+            $body  = "--$boundary\r\n";
+            $body .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+            $body .= $emailLog->body . "\r\n\r\n";
+
+            // Attachments
+            $mediaItems = $emailLog->getMedia('attachments');
+            foreach ($mediaItems as $attachment) {
+                $fileContent = base64_encode(file_get_contents($attachment->getPath()));
+                $body .= "--$boundary\r\n";
+                $body .= "Content-Type: {$attachment->mime_type}; name=\"{$attachment->file_name}\"\r\n";
+                $body .= "Content-Disposition: attachment; filename=\"{$attachment->file_name}\"\r\n";
+                $body .= "Content-Transfer-Encoding: base64\r\n\r\n";
+                $body .= chunk_split($fileContent) . "\r\n";
+            }
+
+            $body .= "--$boundary--";
+
+            $rawMessage = base64_encode($headers . $body);
+            $rawMessage = str_replace(['+', '/', '='], ['-', '_', ''], $rawMessage); // URL safe base64
+
+            $payload = ['raw' => $rawMessage];
+
+            $response = Http::withToken($accessToken)
+                ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+
+            if ($response->status() === 401) {
+                $accessToken = self::refreshGmailToken($user);
+                $response = Http::withToken($accessToken)
+                    ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+            }
+
+            if (!$response->successful()) {
+                logger()->error("Gmail sendMail failed", ['response' => $response->json()]);
+                return ['success' => false];
+            }
+
+            $data = $response->json();
+
+            return [
+                'success'    => true,
+                'message_id' => $data['id'] ?? null,
+                'thread_id'  => $data['threadId'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            logger()->error("Gmail sendViaGmail exception: " . $e->getMessage());
+            return ['success' => false];
+        }
+    }
+    /**
+     * Refresh Gmail Access Token
+     */
+    private static function refreshGmailToken($user)
+    {
+        try {
+            // Get refresh token integration
+            $refreshTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'refresh_token')
+                ->where('master_id', $user?->id)
+                ->first();
+    
+            // Fixed: Check if refresh token is missing or empty
+            if (!$refreshTokenIntegration || !$refreshTokenIntegration->value) {
+                throw new \Exception("No refresh token available for user");
+            }
+    
+            $refreshToken = $refreshTokenIntegration->value;
+    
+            $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+                'client_id'     => env("GOOGLE_EMAIL_CLIENT_ID"),
+                'client_secret' => env("GOOGLE_EMAIL_CLIENT_SECRET"),
+                'refresh_token' => $refreshToken,
+                'grant_type'    => 'refresh_token',
+            ]);
+    
+            if (!$response->successful()) {
+                logger()->error("Gmail token refresh HTTP error", [
+                    'status' => $response->status(),
+                    'response' => $response->json(),
+                    'user_id' => $user?->id
+                ]);
+                throw new \Exception("Failed to refresh Gmail token: HTTP " . $response->status());
+            }
+    
+            $tokenResponse = $response->json();
+    
+            if (!isset($tokenResponse['access_token'])) {
+                logger()->error("Gmail token refresh response missing access_token", [
+                    'response' => $tokenResponse,
+                    'user_id' => $user?->id
+                ]);
+                throw new \Exception("Failed to refresh Gmail token: No access token in response");
+            }
+    
+            // Update access token
+            $accessTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'access_token')
+                ->where('master_id', $user?->id)
+                ->first();
+    
+            if ($accessTokenIntegration) {
+                $accessTokenIntegration->update(['value' => $tokenResponse['access_token']]);
+            } else {
+                // Create new access token record if it doesn't exist
+                Integration::create([
+                    'provider' => 'gmail',
+                    'key' => 'access_token',
+                    'value' => $tokenResponse['access_token'],
+                    'master_id' => $user?->id
+                ]);
+            }
+    
+            // Update refresh token if a new one is provided
+            if (isset($tokenResponse['refresh_token'])) {
+                $refreshTokenIntegration->update(['value' => $tokenResponse['refresh_token']]);
+            }
+    
+            // Update expires_at if provided
+            if (isset($tokenResponse['expires_in'])) {
+                $expiresAtIntegration = Integration::where('provider', 'gmail')
+                    ->where('key', 'expires_at')
+                    ->where('master_id', $user?->id)
+                    ->first();
+    
+                $expiresAt = now()->addSeconds($tokenResponse['expires_in'])->toISOString();
+    
+                if ($expiresAtIntegration) {
+                    $expiresAtIntegration->update(['value' => $expiresAt]);
+                } else {
+                    Integration::create([
+                        'provider' => 'gmail',
+                        'key' => 'expires_at',
+                        'value' => $expiresAt,
+                        'master_id' => $user?->id
+                    ]);
+                }
+            }
+    
+            logger()->info("Gmail token refreshed successfully", [
+                'user_id' => $user?->id,
+                'expires_in' => $tokenResponse['expires_in'] ?? 'unknown'
+            ]);
+    
+            return $tokenResponse['access_token'];
+    
+        } catch (\Throwable $e) {
+            logger()->error("Gmail token refresh failed", [
+                'user_id' => $user?->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
+    }
+
     private static function sendViaOutlook($user, $emailLog, $request)
     {
         $integration = Integration::where('provider', 'outlook')
@@ -184,20 +383,74 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $config      = json_decode($integration->value, true);
             $accessToken = $config['access_token'];
 
-            // Prepare attachments
+            $mediaItems  = $emailLog->getMedia('attachments');
+
+            // Separate small vs big files
             $attachments = [];
-            if ($request->hasFile('attachments') && is_array($request->attachments)) {
-                foreach ($request->attachments as $attachment) {
+            $bigFiles    = [];
+
+            foreach ($mediaItems as $attachment) {
+                if ($attachment->size > 4194304) { // <= 4MB
+                    $bigFiles[] = $attachment;
+                } else {
                     $attachments[] = [
                         '@odata.type'  => '#microsoft.graph.fileAttachment',
-                        'name'         => $attachment->getClientOriginalName(),
-                        'contentBytes' => base64_encode(file_get_contents($attachment->getRealPath())),
+                        'name'         => $attachment->file_name,
+                        'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
                     ];
                 }
             }
+            
 
-            $payload = [
-                'message' => [
+            $messageId = null;
+            $threadId  = null;
+            $response  = null;
+
+            // --- Case 1: Small attachments only ---
+            if (empty($bigFiles)) {
+                $payload = [
+                    'message' => [
+                        'subject' => $emailLog->subject,
+                        'body' => [
+                            'contentType' => 'HTML',
+                            'content'     => $emailLog->body,
+                        ],
+                        'toRecipients' => [
+                            ['emailAddress' => ['address' => $emailLog->to_email]],
+                        ],
+                        'ccRecipients' => collect($emailLog->cc ?? [])->map(fn($cc) => [
+                            'emailAddress' => ['address' => $cc]
+                        ])->values()->toArray(),
+                        'bccRecipients' => collect($emailLog->bcc ?? [])->map(fn($bcc) => [
+                            'emailAddress' => ['address' => $bcc]
+                        ])->values()->toArray(),
+                        'attachments' => $attachments,
+                    ],
+                    'saveToSentItems' => true,
+                ];
+
+                $response = Http::withToken($accessToken)
+                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+
+                // Refresh token if expired
+                if ($response->status() === 401) {
+                    $accessToken = self::refreshAccessToken($integration);
+                    $response = Http::withToken($accessToken)
+                        ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                }
+
+                if ($response->successful()) {
+                    $sentMessage = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                        ->json();
+
+                    $msg = $sentMessage['value'][0] ?? null;
+                    $messageId = $msg['internetMessageId'] ?? null;
+                    $threadId  = $msg['conversationId'] ?? null;
+                }
+            } else {
+                // --- Case 2: Large attachments (use upload session) ---
+                $draftPayload = [
                     'subject' => $emailLog->subject,
                     'body' => [
                         'contentType' => 'HTML',
@@ -212,40 +465,86 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                     'bccRecipients' => collect($emailLog->bcc ?? [])->map(fn($bcc) => [
                         'emailAddress' => ['address' => $bcc]
                     ])->values()->toArray(),
-                    'attachments' => $attachments,
-                ],
-                'saveToSentItems' => true,
-            ];
+                ];
 
-            // Send mail
-            $response = Http::withToken($accessToken)
-                ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
-                
+                $draft = Http::withToken($accessToken)
+                    ->post("https://graph.microsoft.com/v1.0/me/messages", $draftPayload)
+                    ->json();
 
-            // 🔄 If token expired, refresh & retry once
-            if ($response->status() === 401) {
-                $accessToken = self::refreshAccessToken($integration);
+                $draftId = $draft['id'] ?? null;
+                if (!$draftId) {
+                    return ['success' => false];
+                }
+
+                foreach ($bigFiles as $file) {
+                    $uploadSession = Http::withToken($accessToken)
+                        ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/attachments/createUploadSession", [
+                            "AttachmentItem" => [
+                                "attachmentType" => "file",
+                                "name" => $file->file_name,
+                                "size" => $file->size
+                            ]
+                        ])->json();
+
+                    if (empty($uploadSession['uploadUrl'])) {
+                        return ['success' => false];
+                    }
+
+                    $uploadUrl = $uploadSession['uploadUrl'];
+
+                    $filePath = $file->getPath();
+                    $handle   = fopen($filePath, 'rb');
+                    $fileSize = filesize($filePath);
+                    $chunkSize = 3276800; // 3.2 MB
+                    $bytesRead = 0;
+
+                    while (!feof($handle)) {
+                        $chunk = fread($handle, $chunkSize);
+                        $start = $bytesRead;
+                        $end   = $bytesRead + strlen($chunk) - 1;
+                        $bytesRead += strlen($chunk);
+
+                        $chunkResponse = Http::withBody($chunk, 'application/octet-stream')
+                            ->withHeaders([
+                                'Content-Length' => strlen($chunk),
+                                'Content-Range'  => "bytes {$start}-{$end}/{$fileSize}",
+                            ])
+                            ->put($uploadUrl);
+
+                        if (!$chunkResponse->successful() && $chunkResponse->status() !== 201 && $chunkResponse->status() !== 202) {
+                            fclose($handle);
+                            logger()->error("Outlook upload chunk failed", ['response' => $chunkResponse->json()]);
+                            return ['success' => false];
+                        }
+                    }
+
+                    fclose($handle);
+                }
+
+                // Send Draft
                 $response = Http::withToken($accessToken)
-                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+
+                if ($response->successful()) {
+                    // You already have draftId, fetch full message
+                    $sentMessage = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages/{$draftId}")
+                        ->json();
+
+                    $messageId = $sentMessage['internetMessageId'] ?? null;
+                    $threadId  = $sentMessage['conversationId'] ?? null;
+                }
             }
 
-            if (!$response->successful()) {
-                logger()->error("Outlook sendMail failed", ['response' => $response->json()]);
+            if (!$response || !$response->successful()) {
+                logger()->error("Outlook sendMail failed", ['response' => $response?->json()]);
                 return ['success' => false];
             }
 
-            // Fetch last sent mail to get messageId + threadId
-            $sentMessage = Http::withToken($accessToken)
-                ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
-                ->json();
-                
-
-            $msg = $sentMessage['value'][0] ?? null;
-
             return [
                 'success'    => true,
-                'message_id' => $msg['internetMessageId'] ?? null,
-                'thread_id'  => $msg['conversationId'] ?? null,
+                'message_id' => $messageId,
+                'thread_id'  => $threadId,
             ];
         } catch (\Throwable $e) {
             logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage());

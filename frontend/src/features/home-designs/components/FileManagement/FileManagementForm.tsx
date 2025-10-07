@@ -279,7 +279,7 @@ export function FileManagementForm({
             value={formData.category}
             onValueChange={(value) => handleChange('category', value)}
           >
-            <SelectTrigger id='category'>
+            <SelectTrigger id='category' className='w-full'>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>
             <SelectContent>
@@ -340,7 +340,7 @@ export function FileManagementForm({
       </div>
 
       {mode === 'edit' && editData && (
-        <div className='rounded border bg-gray-50 p-3'>
+        <div className='rounded border bg-gray-50 p-3 w-fit'>
           <Label className='text-sm font-medium'>Current File:</Label>
           <div className='mt-2 flex items-center gap-3'>
             <img
@@ -361,9 +361,9 @@ export function FileManagementForm({
       <div className='flex gap-2'>
         <Button onClick={handleSave} disabled={loading}>
           {mode === 'edit' ? (
-            <Save className='mr-2 h-4 w-4' />
+            <Save className='h-4 w-4' />
           ) : (
-            <CirclePlus className='mr-2 h-4 w-4' />
+            <CirclePlus className='h-4 w-4' />
           )}
           {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Add File'}
         </Button>

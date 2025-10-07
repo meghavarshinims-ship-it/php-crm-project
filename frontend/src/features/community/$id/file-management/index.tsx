@@ -30,7 +30,7 @@ export default function FileManagement() {
     setSelectedFile({
       title: '',
       category: '',
-      is_online: false,
+      is_online: "0",
       file_name: '',
       file_url: '',
       sort_order: 0,
@@ -40,9 +40,9 @@ export default function FileManagement() {
   }
 
   return (
-    <div>
+    <div className='bg-white py-4 px-0 rounded-md'>
       <div>
-        <div className='flex justify-end pb-4'>
+        <div className='flex justify-end pb-5'>
           <Button onClick={addFile}>
             <Plus className='h-4 w-4' />
             Add New File

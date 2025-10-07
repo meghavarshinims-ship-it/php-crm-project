@@ -12,7 +12,7 @@ export default function ManageCommunity() {
       <PageHeader showBackButton hideSidebar backTo={`/${identifier}/community`} >
      <p className="text-lg font-semibold"> Manage Community</p>
       </PageHeader>
-      <Main>
+      <Main className="pt-6 px-4 py-4">
         <UpdateCommunity />
       </Main>
     </CommunityProvider>

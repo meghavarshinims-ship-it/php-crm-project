@@ -88,7 +88,7 @@ export function ProfileDropdown() {
 
         <DropdownMenuItem
           onClick={handleProfile}
-          className="text-dark-600 focus:text-dark-600 focus:bg-gray-50"
+          className="text-dark-600 focus:text-dark-600 focus:bg-gray-50 cursor-pointer"
         >
           My Profile
         </DropdownMenuItem>
@@ -97,7 +97,7 @@ export function ProfileDropdown() {
 
         <DropdownMenuItem
           onClick={handleLogout}
-          className="text-red-600 focus:text-red-600 focus:bg-red-50"
+          className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
         >
           <LogOut />
           Log out

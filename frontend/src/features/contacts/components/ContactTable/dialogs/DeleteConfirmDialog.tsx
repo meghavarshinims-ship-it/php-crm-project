@@ -22,11 +22,19 @@ type Props = {
 const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
     const [loading, setLoading] = useState(false)
     const selectedContacts = useContactStore((state) => state.selectedRows)
-
+    const deleteSingleRow = useContactStore((state) => state.deleteSingleRow)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    
     const handleDelete = async () => {
         setLoading(true)
         try {
-            const ids = selectedContacts.map(contact => contact.id)
+            let ids = [];
+            if (deleteSingleRow) {
+                ids = [deleteSingleRow]
+            } else {
+                ids = selectedContacts.map(contact => contact.id)
+            }
             await deleteContacts({ ids })
             // console.log("Deleted successfully")
 
@@ -35,11 +43,13 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
 
             toast.success('Contacts deleted successfully!', { duration: 3000 })
             setOpen(false)
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
         } catch (error) {
             console.error("Failed to delete contacts", error)
             toast.error("Failed to delete contacts. Please try again.", { duration: 3000 })
         } finally {
             setLoading(false)
+            useContactStore.getState().setDeleteSingleRow(null)
         }
     }
 
@@ -59,10 +69,21 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                     </Button>
                 </DialogClose>
                 <DialogHeader>
-                    <DialogTitle>Delete Contact{selectedContacts.length > 1 ? "s" : ""}</DialogTitle>
-                    <DialogDescription>
-                        Are you sure you want to delete {selectedContacts.length > 1 ? selectedContacts.length : "this"} contact{selectedContacts.length > 1 ? "s" : ""}?
-                    </DialogDescription>
+                    {deleteSingleRow ?
+                        <>
+                            <DialogTitle>Delete Contact</DialogTitle>
+                            <DialogDescription>
+                                Are you sure you want to delete this contact?
+                            </DialogDescription>
+                        </>
+                        :
+                        <>
+                            <DialogTitle>Delete Contact{selectedContacts.length > 1 ? "s" : ""}</DialogTitle>
+                            <DialogDescription>
+                                Are you sure you want to delete {selectedContacts.length > 1 ? selectedContacts.length : "this"} contact{selectedContacts.length > 1 ? "s" : ""}?
+                            </DialogDescription>
+                        </>
+                    }
                 </DialogHeader>
 
                 {loading ? (
@@ -73,7 +94,10 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                 ) : (
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
+                            <Button variant="outline" onClick={() => {
+                                useContactStore.getState().setDeleteSingleRow(null)
+                                setOpen(false)
+                            }}>Cancel</Button>
                         </DialogClose>
                         <Button onClick={handleDelete} variant="destructive">
                             Delete

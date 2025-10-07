@@ -96,23 +96,30 @@ export function CalendarSidebar({
                 <Loader2 className='h-6 w-6 animate-spin' />
               </div>
             )}
-            {appointments?.data?.map((appointment: any) => (
-              <div key={appointment.id} className='flex items-center space-x-3'>
-                <Checkbox
-                  id={appointment.id?.toString()}
-                  checked={selectedUsers.includes(appointment.id?.toString())}
-                  onCheckedChange={() =>
-                    handleUserToggle(appointment.id?.toString())
-                  }
-                />
-                <label
-                  htmlFor={appointment.id?.toString()}
-                  className='cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
+
+            {Object.values(appointments || {})
+              ?.flat()
+              ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
+              .map((appointment: any) => (
+                <div
+                  key={appointment.id}
+                  className='flex items-center space-x-3'
                 >
-                  {appointment?.calendar?.name}
-                </label>
-              </div>
-            ))}
+                  <Checkbox
+                    id={appointment.id?.toString()}
+                    checked={selectedUsers.includes(appointment.id?.toString())}
+                    onCheckedChange={() =>
+                      handleUserToggle(appointment.id?.toString())
+                    }
+                  />
+                  <label
+                    htmlFor={appointment.id?.toString()}
+                    className='cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
+                  >
+                    {appointment?.meta?.calendar?.name}
+                  </label>
+                </div>
+              ))}
           </div>
         )}
       </div>

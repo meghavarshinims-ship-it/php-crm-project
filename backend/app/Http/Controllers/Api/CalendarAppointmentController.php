@@ -9,13 +9,16 @@ use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Contact;
 use App\Mail\CalendarAppointmentScheduleMail;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use App\Models\Company;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Role;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+
 
 class CalendarAppointmentController extends Controller
 {
@@ -25,12 +28,27 @@ class CalendarAppointmentController extends Controller
     public function index(Request $request)
     {
         try {
+            $role = null;
+            if(!is_null(auth()->user()->role_id)){
+                $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
+            }
+
             $limit = $request->limit ?? config('crm.limit', 10);
 
-            $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
-                ->applyFilters($request->all())
-                ->latest()
-                ->paginate($limit);
+            if($role->slug == 'administrator'){
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                    ->applyFilters($request->all())
+                    ->latest()
+                    ->paginate($limit);
+
+            } else {
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                    ->where('team_member',auth()->user()->id)
+                    ->applyFilters($request->all())
+                    ->latest()
+                    ->paginate($limit);
+
+            }
 
             return apiResponse(
                 200,
@@ -171,72 +189,265 @@ class CalendarAppointmentController extends Controller
     /**
      * Check available slots for a given calendar & date.
      */
+    // public function availability(Request $request, $calendarId)
+    // {
+    //     try {
+    //         $request->validate(['date' => 'required|date']);
+
+    //         $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+    //         $timezone = $calendar->timezone->name ?? config('app.timezone');
+    //         $date = $request->date;
+
+    //         $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
+
+    //         // Use weekly availability from calendar, fallback to default hours
+    //         $weeklyAvailability = $calendar->weekly_availability ?? [
+    //             'Mon' => [['start_time' => '09:00', 'end_time' => '17:00']],
+    //             'Tue' => [['start_time' => '09:00', 'end_time' => '17:00']],
+    //             'Wed' => [['start_time' => '09:00', 'end_time' => '17:00']],
+    //             'Thu' => [['start_time' => '09:00', 'end_time' => '17:00']],
+    //             'Fri' => [['start_time' => '09:00', 'end_time' => '17:00']],
+    //         ];
+
+    //         $dayName = Carbon::parse($date)->format('D');
+    //         $workingHours = $weeklyAvailability[$dayName] ?? [['start_time' => '09:00', 'end_time' => '17:00']];
+
+    //         $slots = [];
+
+    //         foreach ($workingHours as $range) {
+    //             $start = Carbon::parse("{$date} {$range['start_time']}", $timezone);
+    //             $end   = Carbon::parse("{$date} {$range['end_time']}", $timezone);
+
+    //             while ($start->copy()->addMinutes($meetingDuration) <= $end) {
+    //                 $slotEnd = $start->copy()->addMinutes($meetingDuration);
+
+    //                 // Check if slot overlaps with existing appointments
+    //                 $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
+    //                     ->where('record_status', 1)
+    //                     ->where(function($q) use ($start, $slotEnd) {
+    //                         $q->where(function ($q2) use ($start, $slotEnd) {
+    //                             $q2->whereBetween('start_time', [$start, $slotEnd])
+    //                                ->orWhereBetween('end_time', [$start, $slotEnd]);
+    //                         })
+    //                         ->orWhere(function($q3) use ($start, $slotEnd) {
+    //                             $q3->where('start_time', '<', $start)
+    //                                ->where('end_time', '>', $slotEnd);
+    //                         });
+    //                     })->exists();
+
+    //                 if (!$isBooked) {
+    //                     $slots[] = [
+    //                         'start_time' => $start->format('Y-m-d H:i'),
+    //                         'end_time'   => $slotEnd->format('Y-m-d H:i'),
+    //                     ];
+    //                 }
+
+    //                 // Move to next slot (slot interval)
+    //                 $slotInterval = $this->timeToMinutes($calendar->slot_interval ?? '00:15:00');
+    //                 $start->addMinutes($slotInterval);
+    //             }
+    //         }
+
+    //         return apiResponse(200, "Available slots retrieved", $slots);
+
+    //     } catch (\Exception $e) {
+    //         return apiResponse(500, "Failed to retrieve availability: " . $e->getMessage());
+    //     }
+    // }
+
     public function availability(Request $request, $calendarId)
     {
         try {
             $request->validate(['date' => 'required|date']);
 
-            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
-            $timezone = $calendar->timezone->name ?? config('app.timezone');
-            $date = $request->date;
-
-            $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
-
-            // Use weekly availability from calendar, fallback to default hours
-            $weeklyAvailability = $calendar->weekly_availability ?? [
-                'Mon' => [['start_time' => '09:00', 'end_time' => '17:00']],
-                'Tue' => [['start_time' => '09:00', 'end_time' => '17:00']],
-                'Wed' => [['start_time' => '09:00', 'end_time' => '17:00']],
-                'Thu' => [['start_time' => '09:00', 'end_time' => '17:00']],
-                'Fri' => [['start_time' => '09:00', 'end_time' => '17:00']],
-            ];
-
-            $dayName = Carbon::parse($date)->format('D');
-            $workingHours = $weeklyAvailability[$dayName] ?? [['start_time' => '09:00', 'end_time' => '17:00']];
-
-            $slots = [];
-
-            foreach ($workingHours as $range) {
-                $start = Carbon::parse("{$date} {$range['start_time']}", $timezone);
-                $end   = Carbon::parse("{$date} {$range['end_time']}", $timezone);
-
-                while ($start->copy()->addMinutes($meetingDuration) <= $end) {
-                    $slotEnd = $start->copy()->addMinutes($meetingDuration);
-
-                    // Check if slot overlaps with existing appointments
-                    $isBooked = CalendarAppointment::where('calendar_id', $calendar->id)
-                        ->where('record_status', 1)
-                        ->where(function($q) use ($start, $slotEnd) {
-                            $q->where(function ($q2) use ($start, $slotEnd) {
-                                $q2->whereBetween('start_time', [$start, $slotEnd])
-                                   ->orWhereBetween('end_time', [$start, $slotEnd]);
-                            })
-                            ->orWhere(function($q3) use ($start, $slotEnd) {
-                                $q3->where('start_time', '<', $start)
-                                   ->where('end_time', '>', $slotEnd);
-                            });
-                        })->exists();
-
-                    if (!$isBooked) {
-                        $slots[] = [
-                            'start_time' => $start->format('Y-m-d H:i'),
-                            'end_time'   => $slotEnd->format('Y-m-d H:i'),
-                        ];
-                    }
-
-                    // Move to next slot (slot interval)
-                    $slotInterval = $this->timeToMinutes($calendar->slot_interval ?? '00:15:00');
-                    $start->addMinutes($slotInterval);
+            // Detect user timezone
+            $userTimezone = $request->header('X-Timezone');
+            if (!$userTimezone) {
+                $ip = $request->ip();
+                try {
+                    $response = Http::get("https://ipapi.co/{$ip}/json/");
+                    $userTimezone = ($response->ok() && isset($response['timezone'])) ? $response['timezone'] : 'UTC';
+                } catch (\Exception $e) {
+                    $userTimezone = 'UTC';
                 }
             }
 
-            return apiResponse(200, "Available slots retrieved", $slots);
+            $requestDate = $request->query('date');
+            $debug = $request->query('debug', true);
+
+            // Fetch calendar
+            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+            $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
+            $weeklyAvailability = $calendar->weekly_availability ?? [];
+
+            $slots = [];
+            $debugLog = [];
+
+            // Loop -1,0,+1 days for cross-day slots
+            foreach ([-1, 0, 1] as $dayOffset) {
+                $carbonDate = Carbon::parse($requestDate, $calendarTimezone)->addDays($dayOffset);
+                $dayNameCal = $carbonDate->format('D');
+                $dayAvailability = $weeklyAvailability[$dayNameCal] ?? [];
+
+                foreach ($dayAvailability as $range) {
+                    $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
+                    $slotInterval = $this->timeToMinutes($calendar->slot_interval ?: '30 minutes');
+
+                    $result = $this->generateSlots(
+                        $calendar->id,
+                        $carbonDate->toDateString(),
+                        $calendarTimezone,
+                        $range['start_time'],
+                        $range['end_time'],
+                        $userTimezone,
+                        $meetingDuration,
+                        $slotInterval,
+                        $requestDate,
+                        $debug
+                    );
+
+                    $slots = array_merge($slots, $result['slots']);
+                    $debugLog = array_merge($debugLog, $result['debug_log']);
+                }
+            }
+
+            return apiResponse(
+                200,
+                empty($slots) ? 'No available slots for the selected date' : 'Availability fetched successfully',
+                [
+                    'calendar' => [
+                        'id' => $calendar->id,
+                        'name' => $calendar->name,
+                        'description' => $calendar->description,
+                        'meeting_duration' => $this->formatDuration($calendar->meeting_duration),
+                        'slot_interval' => $this->formatDuration($calendar->slot_interval ?: '30 minutes'),
+                        'timezone_id' => $calendar->timezone_id,
+                        'timezone' => $calendarTimezone,
+                        'weekly_availability' => $calendar->weekly_availability,
+                    ],
+                    'date' => $requestDate,
+                    'slots' => $slots,
+                    'user_timezone' => $userTimezone,
+                ]
+            );
 
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to retrieve availability: " . $e->getMessage());
         }
     }
 
+    /**
+     * Generates available slots for a given date, respecting calendar and user timezones.
+     */
+    protected function generateSlots(
+        int $calendarId,
+        string $date,
+        string $calendarTimezone,
+        string $rangeStart,
+        string $rangeEnd,
+        string $userTimezone,
+        int $meetingDuration,
+        int $slotInterval,
+        string $requestedDate,
+        bool $debug = false
+    ) {
+        $slots = [];
+        $debugLog = [];
+
+        $start = Carbon::parse("{$date} {$rangeStart}", $calendarTimezone);
+        $end = Carbon::parse("{$date} {$rangeEnd}", $calendarTimezone);
+
+        while ($start->copy()->addMinutes($meetingDuration) <= $end) {
+            $slotEnd = $start->copy()->addMinutes($meetingDuration);
+
+            $isBooked = CalendarAppointment::where('calendar_id', $calendarId)
+                ->where('record_status', 1)
+                ->where(function($q) use ($start, $slotEnd) {
+                    $q->where(function ($q2) use ($start, $slotEnd) {
+                        $q2->whereBetween('start_time', [$start, $slotEnd])
+                           ->orWhereBetween('end_time', [$start, $slotEnd]);
+                    })
+                    ->orWhere(function($q3) use ($start, $slotEnd) {
+                        $q3->where('start_time', '<', $start)
+                           ->where('end_time', '>', $slotEnd);
+                    });
+                })->exists();
+
+            $slotUserStart = $start->copy()->setTimezone($userTimezone);
+            $slotUserEnd = $slotEnd->copy()->setTimezone($userTimezone);
+
+            $overlaps = ($slotUserStart->toDateString() === $requestedDate);
+
+            if ($debug) {
+                $debugLog[] = [
+                    'slotStartCal' => $start->toDateTimeString(),
+                    'slotEndCal' => $slotEnd->toDateTimeString(),
+                    'slotUserStart' => $slotUserStart->toDateTimeString(),
+                    'slotUserEnd' => $slotUserEnd->toDateTimeString(),
+                    'overlapsRequestedDate' => $overlaps,
+                    'isBooked' => $isBooked,
+                ];
+            }
+
+            if (!$isBooked && $overlaps) {
+                $slots[] = [
+                    'start_time' => $slotUserStart->format('Y-m-d h:i A'),
+                    'end_time' => $slotUserEnd->format('Y-m-d h:i A'),
+                    'calendar_timezone_time' => [
+                        'start' => $start->format('Y-m-d h:i A'),
+                        'end' => $slotEnd->format('Y-m-d h:i A'),
+                        'timezone' => $calendarTimezone,
+                    ],
+                    'user_timezone_time' => [
+                        'start' => $slotUserStart->format('Y-m-d h:i A'),
+                        'end' => $slotUserEnd->format('Y-m-d h:i A'),
+                        'timezone' => $userTimezone,
+                    ],
+                ];
+            }
+
+            $start->addMinutes($slotInterval);
+        }
+
+        return ['slots' => $slots, 'debug_log' => $debugLog];
+    }
+
+    /**
+     * Convert duration like "HH:MM:SS" or numeric to minutes.
+     */
+    private function timeToMinutes($duration)
+    {
+        try {
+            if (is_numeric($duration)) return (int)$duration;
+
+            // Handle HH:MM:SS or HH:MM
+            $parts = explode(':', $duration);
+            if (count($parts) === 3) {
+                return ((int)$parts[0] * 60) + (int)$parts[1];
+            } elseif (count($parts) === 2) {
+                return ((int)$parts[0] * 60) + (int)$parts[1];
+            }
+
+            return 30; // fallback
+        } catch (\Exception $e) {
+            return 30;
+        }
+    }
+    private function formatDuration($time)
+    {
+        $minutes = $this->timeToMinutes($time);
+
+        if ($minutes < 60) {
+            return $minutes . ' minutes';
+        }
+
+        $hours = floor($minutes / 60);
+        $remaining = $minutes % 60;
+
+        return $remaining > 0
+            ? "{$hours}h {$remaining}m"
+            : "{$hours} hours";
+    }
     /**
      * Cancel an appointment
      */
@@ -299,20 +510,5 @@ class CalendarAppointmentController extends Controller
     /**
      * Convert duration like "HH:MM:SS" or numeric to minutes.
      */
-    private function timeToMinutes($duration)
-    {
-        try {
-            if (is_numeric($duration)) return (int)$duration;
-
-            if (preg_match('/^(\d{2}):(\d{2}):(\d{2})$/', $duration, $matches)) {
-                $hours   = (int)$matches[1];
-                $minutes = (int)$matches[2];
-                return $hours * 60 + $minutes;
-            }
-
-            return 30;
-        } catch (\Exception $e) {
-            return 30; // fallback default
-        }
-    }
+    
 }

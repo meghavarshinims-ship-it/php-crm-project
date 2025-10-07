@@ -1,9 +1,21 @@
 'use client'
 
 //import { Link, Share, Video } from 'lucide-react'
-import { Link,Video } from 'lucide-react'
+import { format, formatDistanceToNow } from 'date-fns'
+import {
+  Bell,
+  Calendar,
+  Clock8,
+  Link,
+  PencilLine,
+  Trash2,
+  Users,
+  Video,
+  XCircle,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 //import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Popover,
@@ -74,12 +86,11 @@ export function CalendarDay({
         {events.length > 1 && (
           <Popover>
             <PopoverTrigger className='text-xs'>
-              {' '}
               +{events.length - 1} More
             </PopoverTrigger>
-            <PopoverContent className='w-auto'>
+            <PopoverContent className='w-auto p-0'>
               <div className='space-y-2'>
-                {events.slice(1).map((event) => (
+                {events.map((event) => (
                   <Event key={event.id} event={event} />
                 ))}
               </div>
@@ -92,73 +103,159 @@ export function CalendarDay({
 }
 
 const Event = ({ event }: { event: CalendarEvent }) => (
-  <div key={event.id} className='space-y-1 p-2'>
-    {event.type === 'blocked' ? (
-      <div className='text-sm font-medium text-pink-700'>{event.title}</div>
-    ) : (
-      <>
-        {event.title === 'New Lead' && (
-          <div className='text-muted-foreground mb-1 text-xs'>
-            {event.attendees?.map((user) => <div>{user}</div>)}
+  <Popover>
+    <div
+      key={event.id}
+      className='cursor-pointer space-y-1 p-2'
+      // onClick={(e) => {
+      //   e.stopPropagation()
+      //   e.preventDefault()
+      //   console.log('Event clicked', event)
+      // }}
+    >
+      {event.type === 'blocked' ? (
+        <div className='text-sm font-medium text-pink-700'>{event.title}</div>
+      ) : (
+        <>
+          {event.title === 'New Lead' && (
+            <div className='text-muted-foreground mb-1 text-xs'>
+              {event.attendees?.map((user) => <div>{user}</div>)}
+            </div>
+          )}
+
+          <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
+            <Video className='stroke-primary h-4 w-4' />
+            <PopoverTrigger className='text-primary truncate text-xs font-medium'>
+              {event.title}
+            </PopoverTrigger>
+            <span>
+              <Link
+                className='stroke-primary h-4 w-4 bg-[#FFFFFF] p-1'
+                onClick={() => {
+                  navigator.clipboard.writeText(
+                    `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
+                  )
+                  toast.success('Link copied to clipboard', { duration: 2000 })
+                }}
+              />
+            </span>
           </div>
-        )}
 
-        <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
-          <Video className='stroke-primary h-4 w-4' />
-          <span className='text-primary truncate text-xs font-medium'>
-            {event.title}
-          </span>
-          <span>
-            <Link
-              className='stroke-primary h-4 w-4 bg-[#FFFFFF] p-1'
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
-                )
-                toast.success('Link copied to clipboard', { duration: 2000 })
-              }}
-            />
-          </span>
-        </div>
+          {event.time && (
+            <div className='text-muted-foreground text-xs'>{event.time}</div>
+          )}
 
-        {event.time && (
-          <div className='text-muted-foreground text-xs'>{event.time}</div>
-        )}
+          {event.attendees && (
+            <div className='flex items-center gap-1'>
+              <div className='flex gap-1'>
+                {event.attendees.slice(0, 1).map((user, i) => (
+                  <span key={i} className='text-primary text-xs'>
+                    {user?.split(' ')[0] ?? ''}
+                  </span>
+                ))}
 
-        {event.attendees && (
-          <div className='flex items-center gap-1'>
-            <div className='flex gap-1'>
-              {event.attendees.slice(0, 1).map((user, i) => (
-                <span key={i} className='text-primary text-xs'>
-                  {user?.split(' ')[0] ?? ''}
+                {event.attendees.length > 1 && (
+                  <Popover>
+                    <PopoverTrigger className='text-muted-foreground cursor-pointer text-xs'>
+                      and more
+                    </PopoverTrigger>
+                    <PopoverContent className='w-auto'>
+                      <div className='space-y-2'>
+                        {event.attendees.slice(1).map((user, i) => (
+                          <div
+                            key={i}
+                            className='text-muted-foreground text-xs'
+                          >
+                            {user}
+                          </div>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                )}
+              </div>
+              {event.attendees.length > 2 && (
+                <span className='text-primary text-xs'>
+                  +{event.attendees.length - 2}
                 </span>
-              ))}
-
-              {event.attendees.length > 1 && (
-                <Popover>
-                  <PopoverTrigger className='text-muted-foreground cursor-pointer text-xs'>
-                    and more
-                  </PopoverTrigger>
-                  <PopoverContent className='w-auto'>
-                    <div className='space-y-2'>
-                      {event.attendees.slice(1).map((user, i) => (
-                        <div key={i} className='text-muted-foreground text-xs'>
-                          {user}
-                        </div>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
               )}
             </div>
-            {event.attendees.length > 2 && (
-              <span className='text-primary text-xs'>
-                +{event.attendees.length - 2}
-              </span>
-            )}
+          )}
+        </>
+      )}
+    </div>
+
+    <PopoverContent className='border-primary w-auto p-2'>
+      <div className='space-y-2 p-2'>
+        {/* Header */}
+        <div className='flex items-center gap-2'>
+          <div className='flex-1 text-xl font-bold'>{event.title}</div>
+          <div>
+            <Button variant={'ghost'} size={'icon'}>
+              <PencilLine color='#A4A7AE' />
+            </Button>
+          </div>
+          <div>
+            <Button variant={'ghost'} size={'icon'}>
+              <Trash2 color='#A4A7AE' />
+            </Button>
+          </div>
+          <div className='ml-2'>
+            <Button variant={'ghost'} size={'icon'}>
+              <XCircle color='#A4A7AE' />
+            </Button>
+          </div>
+        </div>
+        {/* Date */}
+        <div>
+          <span className='flex items-center gap-1 text-sm font-semibold'>
+            <Calendar className='h-4 w-4' color='#A4A7AE' />
+            {format(new Date(event.meta?.start_time), 'EEEE, MMMM d, yyyy')}
+          </span>
+        </div>
+        {/* Time */}
+        <div>
+          <span className='flex items-center gap-1 text-sm font-semibold'>
+            <Clock8 className='h-4 w-4' color='#A4A7AE' />
+            {format(new Date(event.meta?.start_time), 'h:mm a')} -{' '}
+            {format(new Date(event.meta?.end_time), 'h:mm a')}
+          </span>
+        </div>
+        {/* Meeting Link */}
+        {event.meta?.calendar?.custom_url && (
+          <div className='flex items-center gap-1'>
+            <Link className='h-4 w-4' color='#A4A7AE' />
+            <a
+              href={event.meta?.calendar?.custom_url.toString()}
+              target='_blank'
+              rel='noreferrer'
+              className='text-sm font-semibold'
+            >
+              {event.meta?.calendar?.custom_url.toString()}
+            </a>
           </div>
         )}
-      </>
-    )}
-  </div>
+        {/* Notification Time */}
+        <div className='flex items-center gap-1 text-sm font-semibold'>
+          <Bell className='h-4 w-4' color='#A4A7AE' />
+          {formatDistanceToNow(new Date(event.meta?.start_time), {
+            addSuffix: true,
+          })}
+        </div>
+        {/* Attendees */}
+        {event?.attendees && event?.attendees?.length > 0 && (
+          <div className='flex items-center gap-1 text-sm font-semibold'>
+            <Users className='h-4 w-4' color='#A4A7AE' />
+            <span>{event?.attendees?.join(', ')}</span>
+          </div>
+        )}
+        {/* Description */}
+        <div>
+          <p className='text-muted-foreground w-md text-sm text-wrap'>
+            {event.meta?.calendar?.description}
+          </p>
+        </div>
+      </div>
+    </PopoverContent>
+  </Popover>
 )

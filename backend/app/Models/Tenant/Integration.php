@@ -189,6 +189,7 @@ class Integration extends Model
         return self::where('provider', self::PROVIDER_EDIFICE)
             ->where('key', 'account_status')
             ->where('master_id', $userId)
+            ->whereIn('value', ['created', 'disconnected'])
             ->exists();
     }
 
@@ -256,6 +257,7 @@ class Integration extends Model
         return self::where('provider', self::PROVIDER_LINKHIVE)
             ->where('key', 'account_status')
             ->where('master_id', $userId)
+            ->whereIn('value', ['created', 'disconnected'])
             ->exists();
     }
 

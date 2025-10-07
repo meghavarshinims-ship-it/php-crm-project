@@ -50,6 +50,10 @@ class CommunityResource extends JsonResource
             "starting_price" => $this->starting_price,
             "page_url" => $this->page_url,
             "available_specs" => $this->available_specs,
+            'nearby_landmarks' => $this->nearby_landmarks,
+            'hoa_fees' => $this->hoa_fees,
+            'available_lots' => $this->available_lots,
+            'parks' => $this->parks,
             "logo" => $this->getImage("logo"),
             "city" => new CityResource(
                 $this->city
@@ -72,7 +76,7 @@ class CommunityResource extends JsonResource
             "productTypeCategory" => new ProductTypeCategoryResource(
                 $this->productTypeCategory
             ),
-            
+
             "homeDesigns" => HomeDesignResource::collection(
                 $this->homeDesigns
             ),

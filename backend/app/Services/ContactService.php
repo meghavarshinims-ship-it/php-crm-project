@@ -196,4 +196,48 @@ class ContactService
             $contact->notes()->createMany($request->notes);
         }
     }
+    /**
+     * Get contact emails for dropdown with search and pagination
+     */
+    public function getContactEmailsForDropdown(Request $request)
+    {
+        $limit = $request->get('limit', 20); // Default 20 contacts
+        $search = $request->get('search');
+        $page = $request->get('page', 1);
+        
+        $query = Contact::query()
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->orderBy('first_name', 'asc')
+            ->orderBy('last_name', 'asc');
+        
+        // Apply search filters if search query is provided
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('email', 'like', '%' . $search . '%')
+                ->orWhere('first_name', 'like', '%' . $search . '%')
+                ->orWhere('last_name', 'like', '%' . $search . '%')
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
+            });
+        }
+        
+        // Get paginated results
+        $contacts = $query->paginate($limit, ['id', 'first_name', 'last_name', 'email'], 'page', $page);
+        
+        // Transform the data for dropdown
+        $contacts->getCollection()->transform(function ($contact) {
+            $displayName = trim($contact->first_name . ' ' . $contact->last_name);
+            
+            return [
+                'id' => $contact->id,
+                'email' => $contact->email,
+                'name' => $displayName ?: 'Unknown',
+                'display_text' => $displayName ? "{$displayName} ({$contact->email})" : $contact->email,
+                'first_name' => $contact->first_name,
+                'last_name' => $contact->last_name,
+            ];
+        });
+        
+        return $contacts;
+    }
 }

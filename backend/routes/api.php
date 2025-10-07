@@ -77,6 +77,9 @@ use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\LeadSourceController;
 use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
+use App\Http\Controllers\Api\ModelHomeFileController;
+use App\Http\Controllers\Api\LocationController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -94,6 +97,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
         Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
     });
+
+    Route::get('/user/location', [LocationController::class, 'getUserLocation']);
 
     // Company registration
     Route::post('/companies/register', [CompanyController::class, 'register']);
@@ -114,9 +119,10 @@ Route::prefix('v1')->group(function () {
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
         Route::get('unread', [EmailLogController::class, 'unread']);
+        Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
 
         // Compose email via Gmail API
-        Route::post('compose', [EmailLogController::class, 'compose']);
+       // Route::post('compose', [EmailLogController::class, 'compose']);
 
         // Email actions
         Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
@@ -285,6 +291,17 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
+         Route::prefix('model-home-file-management/{modelhome}')->group(function () {
+            Route::get('files', [ModelHomeFileController::class, 'index']);
+            Route::post('files', [ModelHomeFileController::class, 'store']);
+            Route::get('files/{fileId}', [ModelHomeFileController::class, 'show']);
+            Route::put('files/{fileId}', [ModelHomeFileController::class, 'update']);
+            Route::delete('files/{fileId}', [ModelHomeFileController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [ModelHomeFileController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [ModelHomeFileController::class, 'updateSortOrder']);
+        });
+ 
+
         Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
 
         // Product Type Categories
@@ -392,6 +409,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
 
+        // contact list api
+        Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
+
         // Add Contact Documents
         //----------------------------------
         Route::post("contact-documents/{contact}", [ContactDocumentsController::class, "addDocuments"]);
@@ -434,11 +454,15 @@ Route::prefix('v1')->group(function () {
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
+        
 
         // opportunity Stages
         //----------------------------------
         Route::apiResource("opportunity-stages", OpportunityStageController::class)
             ->except(["store", "update"]);
+
+        //Update Opportunity Stage Reorder
+            Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
 
         // opportunity Statuses
         //----------------------------------
@@ -670,12 +694,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/gmail/disconnect', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmailForEmployee']);
         //Route::get('/email/getGmailAuthUrl', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getGmailAuthUrl']);
         // Route::post('/email/login-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithGmail']);
-        Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
-        Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
-        Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
+        // Route::post('/email/login-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'loginWithOutlook']);
+        // Route::get('/email/gmail-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listGmailEmails']);
+        // Route::get('/email/outlook-emails', [App\Http\Controllers\Api\EmailIntegrationController::class, 'listOutlookEmails']);
         // Route::get('/email/integration-status', [App\Http\Controllers\Api\EmailIntegrationController::class, 'getStatus']);
         // Route::post('/email/disconnect-gmail', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectGmail']);
-        Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
+        // Route::post('/email/disconnect-outlook', [App\Http\Controllers\Api\EmailIntegrationController::class, 'disconnectOutlook']);
 
         // Check Grammer endpoints
         //----------------------------------

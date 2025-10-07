@@ -271,7 +271,7 @@ const SelectWithLabel = ({
         setValue(name, val, { shouldValidate: true })
       }
     >
-      <SelectTrigger className='w-full'>
+      <SelectTrigger className='w-full mb-0'>
         <SelectValue placeholder={placeholder || `Select ${label}`} />
       </SelectTrigger>
       <SelectContent>
@@ -479,14 +479,14 @@ const FileUploadWithLabel = ({
 
         {/* Existing file info */}
         {existingFile && !selectedFile && (
-          <div className='flex items-center justify-between rounded border border-blue-200 bg-blue-50 p-2'>
+          <div className='flex items-center justify-between rounded border border-blue-200 bg-blue-50 p-2 w-fit gap-2'>
             <a
               href={existingFile}
               target='_blank'
               rel='noopener noreferrer'
               className='text-sm text-blue-600 hover:underline'
             >
-              View Existing Brochure
+            <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" height="20" viewBox="0 0 24 24" width="20" data-name="Layer 1"><path fill='#155dfc' d="m17 14a1 1 0 0 1 -1 1h-8a1 1 0 0 1 0-2h8a1 1 0 0 1 1 1zm-4 3h-5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2zm9-6.515v8.515a5.006 5.006 0 0 1 -5 5h-10a5.006 5.006 0 0 1 -5-5v-14a5.006 5.006 0 0 1 5-5h4.515a6.958 6.958 0 0 1 4.95 2.05l3.484 3.486a6.951 6.951 0 0 1 2.051 4.949zm-6.949-7.021a5.01 5.01 0 0 0 -1.051-.78v4.316a1 1 0 0 0 1 1h4.316a4.983 4.983 0 0 0 -.781-1.05zm4.949 7.021c0-.165-.032-.323-.047-.485h-4.953a3 3 0 0 1 -3-3v-4.953c-.162-.015-.321-.047-.485-.047h-4.515a3 3 0 0 0 -3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3z"/></svg>
             </a>
             <span className='text-xs text-blue-600'>✓ Already uploaded</span>
           </div>
@@ -800,10 +800,6 @@ export default function HomeDesignsForm({
           error={errors.status_id?.message}
           required
         />
-      </div>
-
-      {/* Dimensions & Specs */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
@@ -837,10 +833,6 @@ export default function HomeDesignsForm({
           error={errors.home_design_story_id?.message}
           required
         />
-      </div>
-
-      {/* Pricing */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Starting Price'
           name='starting_price'
@@ -853,11 +845,8 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.end_price?.message}
         />
-      </div>
 
-      {/* Media */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-        <div>
+         <div>
           <Label className='mb-2'>Plan Description</Label>
           <Textarea
             {...register('plan_description', {
@@ -881,17 +870,13 @@ export default function HomeDesignsForm({
             </p>
           )}
         </div>
-
-        <FileUploadWithLabel
+         <FileUploadWithLabel
           label='Brochure Upload (PDF only)'
           error={brochureError}
           existingFile={existingBrochure}
           onFileChange={handleBrochureChange}
           accept='.pdf'
         />
-      </div>
-
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         <InputWithLabel
           label='Video URL'
           name='video_url'
@@ -904,10 +889,7 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.virtual_walkthrough?.message}
         />
-      </div>
-
-      {/* Communities */}
-      <div>
+         <div>
         <MultiSelectWithLabel
           label='Communities Available In'
           name='communities'
@@ -918,7 +900,7 @@ export default function HomeDesignsForm({
           required
         />
       </div>
-
+      </div>
       {/* Actions */}
       <div className='flex justify-end gap-4'>
         <Button type='button' variant='outline' onClick={resetForm}>

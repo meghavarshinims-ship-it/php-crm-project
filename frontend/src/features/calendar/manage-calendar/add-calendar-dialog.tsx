@@ -103,9 +103,24 @@ const calendarFormSchema = z
     }
   )
 
+
+interface CompanyTimezone {
+  id: number
+  name: string
+  offset: string | null
+  abbreviation: string | null
+}
+
+interface AddCalendarModalProps {
+  timeZone: CompanyTimezone | null
+}
+
+
 type CalendarFormData = z.infer<typeof calendarFormSchema>
 
-export default function AddCalendarModal() {
+export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
+
+
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
   })
@@ -211,6 +226,7 @@ export default function AddCalendarModal() {
         description: data.description,
         team_member_id: Number.parseInt(data.teamMember, 10),
         weekly_availability: schedule,
+        timezone_id:timeZone?.id ?? null
       }
 
       await createCalendar(payload)
@@ -425,7 +441,7 @@ export default function AddCalendarModal() {
                     Booking Availability
                   </h3>
                   <p className='text-sm text-[#64748B]'>
-                    Asia/ Dubai (UTC +4:00)
+                    {timeZone?.name}
                   </p>
                 </div>
 

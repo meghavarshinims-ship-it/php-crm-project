@@ -1,16 +1,9 @@
 import { PlusCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { useListStatus } from '../hooks/useListStatus'
 import { useParams,useNavigate } from '@tanstack/react-router'
+import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 
 type CommunityListHeaderProps = {
   search?: string
@@ -21,11 +14,15 @@ type CommunityListHeaderProps = {
   onExport?: () => void
   setPage?: (page: number) => void
 }
+interface Option {
+  value: string;
+  label: string;
+}
+
 
 export default function CommunityListHeader({
   search,
   setSearch,
-  status,
   setStatus,
  // onAdd,
   onExport,
@@ -37,16 +34,24 @@ export default function CommunityListHeader({
     setPage?.(1)
   }
 
-  const handleStatusChange = (value: string) => {
-    setStatus?.(value)
-    setPage?.(1)
-  }
+
 
    const navigate = useNavigate()
    const { identifier } = useParams({ strict: false })
 
   const { data: statusData } = useListStatus()
+
+
+
+const transformedStatus: Option[] = statusData?.data?.map(item => ({
+  value: String(item.id),
+  label: item.status
+})) ?? [];
+
+
+
   return (
+    <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
     <div className='flex items-center gap-3'>
       {/* Left Controls */}
       <div className='flex flex-1 items-center gap-3'>
@@ -57,30 +62,25 @@ export default function CommunityListHeader({
             <Search className='h-4 w-4' />
           </span>
           <Input
-            className='rounded-lg border-gray-200 py-2 pr-4 pl-10'
-            placeholder='Search Homes'
+            className='pl-10 pr-4 h-10 border border-gray-300 rounded-sm w-full text-sm'
+            placeholder='Search Community'
             type='text'
            onChange={(e) => handleSearchChange(e.target.value)}
             value={search}
           />
         </div>
 
-        {/* Status Dropdown */}
-        <Select onValueChange={handleStatusChange} value={status}>
-          <SelectTrigger className='w-[180px]'>
-            <SelectValue placeholder='Select a status' />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-             
-              {statusData?.data?.map((status) => (
-                <SelectItem key={status.id} value={status.id?.toString()}>
-                  {status.status}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+         <SingleSelectDropdown
+          label="Status"
+          placeholder="Status"
+          options={transformedStatus}
+          onChange={(opt) => {
+            setStatus?.(opt?.value == null ? '' : String(opt?.value))
+            setPage?.(1)
+          } }
+          
+          clearTrigger={true}
+        />
       </div>
 
       {/* Right Controls */}
@@ -102,19 +102,10 @@ export default function CommunityListHeader({
           className='rounded-lg'
         >
           {/* Upload Icon */}
-          <svg
-            width='22'
-            height='22'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            viewBox='0 0 24 24'
-          >
-            <path d='M12 16V8M8 12l4-4 4 4' />
-            <rect x='4' y='16' width='16' height='4' rx='2' />
-          </svg>
+           <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
         </Button>
       </div>
     </div>
+  </div>
   )
 }

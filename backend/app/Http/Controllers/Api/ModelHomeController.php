@@ -14,19 +14,46 @@ class ModelHomeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-    {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+  public function index(Request $request)
+{
+    // 1. Get pagination limit
+    $limit = $request->get('limit', config('crm.limit'));
 
-        $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
+    // 2. Only keep relevant filter keys
+    $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
 
-        // $modelHomes = ModelHome::query()->filter($filters)->paginate($limit);
-        $modelHomes = ModelHome::applyFilters($request->all())->paginateData($limit);
+    // 3. Build query and apply filters
+    $modelHomesQuery = ModelHome::query();
 
-        $modelHomes = ModelHomeResource::collection($modelHomes);
+ $modelHomesQuery->when(isset($filters['status']) && $filters['status'] !== '' && isset($filters['status']), function ($q) use ($filters) {
+    $q->where('status', (int) $filters['status']);
+});
 
-        return apiResponse(200, "Model Homes retrieved successfully", $modelHomes);
+
+    if (!empty($filters['search'])) {
+        $modelHomesQuery->where('name', 'like', "%{$filters['search']}%");
     }
+
+    if (!empty($filters['community_id'])) {
+        $modelHomesQuery->where('community_id', (int)$filters['community_id']);
+    }
+
+    if (!empty($filters['design_id'])) {
+        $modelHomesQuery->where('design_id', (int)$filters['design_id']);
+    }
+
+    // 4. Load relations, order, and paginate
+    $modelHomes = $modelHomesQuery
+       // ->with(['homeDesignStory', 'communities']) // remove 'status' if not a relation
+        ->orderBy('id', 'desc')
+        ->paginate($limit);
+
+    // 5. Wrap in resource collection
+    $modelHomes = ModelHomeResource::collection($modelHomes);
+
+    // 6. Return response
+    return apiResponse(200, "Model Homes retrieved successfully", $modelHomes);
+}
 
     /**
      * Store a newly created resource in storage.
