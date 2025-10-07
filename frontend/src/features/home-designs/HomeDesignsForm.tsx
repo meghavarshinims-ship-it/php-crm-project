@@ -768,7 +768,7 @@ export default function HomeDesignsForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
       {/* Basic Info */}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
           label='Home Design Name'
           name='name'
