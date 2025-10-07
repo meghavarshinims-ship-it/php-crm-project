@@ -33,7 +33,6 @@ const MyProfile = () => {
     const [calendars, setCalendars] = useState<calender[]>([]);
     const [selectedCalendar, setSelectedCalendar] = useState<calender | null>(null);
     const [profileData, setProfileData] = useState<any | null>(null);
-    console.log("profie data----------->>>", profileData)
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
@@ -55,6 +54,7 @@ const MyProfile = () => {
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
+    const [showFallback, setShowFallback] = useState(true);
 
 
 
@@ -64,6 +64,9 @@ const MyProfile = () => {
             getLoginEmployee().then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
+                    if (selectedImage?.preview) {
+                        setShowFallback(false);
+                    }
                 }
             });
         }
@@ -254,7 +257,6 @@ const MyProfile = () => {
             }
 
         } catch (err: any) {
-            console.log("err---->>>", err)
             const message = err?.response?.data?.message;
 
             if (message?.toLowerCase().includes("email")) {
@@ -285,8 +287,8 @@ const MyProfile = () => {
     };
 
     const handleRemove = () => {
-        // setSelectedImage(null);
-        setSelectedImage({ file: null, preview: fallbackLogo });
+        setSelectedImage(null);
+        // setSelectedImage({ file: null, preview: fallbackLogo });
 
     };
 
@@ -363,11 +365,20 @@ const MyProfile = () => {
                             alt="Profile"
                             className="object-cover"
                         />
+                    ) : selectedImage === null && showFallback ? (
+                        <AvatarImage
+                            src={fallbackLogo}
+                            alt="Profile"
+                            className="object-cover"
+                        />
                     ) : null}
-                    <AvatarFallback>
-                        {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
-                        {profileData?.last_name?.[0]?.toUpperCase() || ''}
-                    </AvatarFallback>
+
+                    {showFallback && !selectedImage?.preview && (
+                        <AvatarFallback>
+                            {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
+                            {profileData?.last_name?.[0]?.toUpperCase() || ''}
+                        </AvatarFallback>
+                    )}
                 </Avatar>
 
                 <div className="flex flex-col space-y-3 ms-5 mt-3">
@@ -385,7 +396,7 @@ const MyProfile = () => {
             </div>
 
             {/* Name Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">                    {/* First Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">                    {/* First Name */}
                 <div className="w-full">
                     <label
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
@@ -452,7 +463,7 @@ const MyProfile = () => {
             {/* Accordion: Account Details */}
             <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
             <Separator className="my-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
                 {/* Email */}
 
                 <div className="mt-0">
@@ -536,10 +547,10 @@ const MyProfile = () => {
             </div>
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Language and Date */}
-            <h2 className='block text-md font-medium font-funnel text-[#030712] mt-8'>Language and Event Detail</h2>
+            <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
             <Separator className="my-4" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
-                <div className="mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">
+                <div>
                     <label
                         className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
                             }`}
@@ -547,7 +558,7 @@ const MyProfile = () => {
                         Calendar
                     </label>
                     <Select
-                        value={selectedCalendar?.id?.toString()}
+                        value={selectedCalendar?.id?.toString() || ""}
                         onValueChange={(idStr) => {
                             const cal = calendars.find(c => c.id === Number(idStr));
                             setSelectedCalendar(cal || null);
@@ -624,7 +635,9 @@ const MyProfile = () => {
                             onFocus={() => setIsFocusedTimezone(true)}>
                             <SelectValue placeholder="Select Timezone" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent
+                            className="z-[999] max-h-80 overflow-auto text-sm"
+                        >
                             {timeZones.map((time) => (
                                 <SelectItem key={time.id} value={time.id.toString()}>
                                     {time.name}
@@ -639,11 +652,11 @@ const MyProfile = () => {
             </div>
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Password */}
-            <h2 className='block text-base font-medium font-funnel text-[#030712] mt-8'>Account Security</h2>
+            <h2 className='block text-base font-medium font-funnel text-[#030712]'>Account Security</h2>
             <Separator className="my-4" />
             <div className="mt-4">
                 {/* Password fields in a grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 md:gap-12 lg:gap-6 mt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 md:gap-12 lg:gap-6 mb-8">
                     {/* Current Password */}
                     <div className="relative">
                         <label
@@ -669,9 +682,9 @@ const MyProfile = () => {
                                 onClick={() => setShowPassword(!showPassword)}
                             >
                                 {showPassword ? (
-                                    <EyeOff className="w-4 h-4 text-[#64748B]" />
-                                ) : (
                                     <Eye className="w-4 h-4 text-[#64748B]" />
+                                ) : (
+                                    <EyeOff className="w-4 h-4 text-[#64748B]" />
                                 )}
                             </button>
                         </div>
@@ -701,9 +714,9 @@ const MyProfile = () => {
                                 onClick={() => setShowNewPassword(!showNewPassword)}
                             >
                                 {showNewPassword ? (
-                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
-                                ) : (
                                     <Eye className='h-4 w-4 text-[#64748B]' />
+                                ) : (
+                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
                                 )}
                             </button>
                         </div>
@@ -745,9 +758,9 @@ const MyProfile = () => {
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             >
                                 {showConfirmPassword ? (
-                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
-                                ) : (
                                     <Eye className='h-4 w-4 text-[#64748B]' />
+                                ) : (
+                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
                                 )}
                             </button>
                         </div>
@@ -777,7 +790,7 @@ const MyProfile = () => {
             </div>
             <Separator className="my-6 bg-gray-300 h-[1px]" />
             {/* Accordion: Signature */}
-            <h2 className='block text-md font-medium font-funnel text-[#030712] mt-8'>Signature</h2>
+            <h2 className='block text-md font-medium font-funnel text-[#030712]'>Signature</h2>
             <Separator className="my-6" />
             <div className="mt-4 space-y-4">
                 <div className="flex items-center space-x-3">

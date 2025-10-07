@@ -156,28 +156,140 @@ class PermissionsSeeder extends Seeder
         // Clear existing pivot table and permissions
         DB::table('role_permissions')->delete();
         Permission::query()->delete();
+        Role::query()->delete();
 
         // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         // Define permissions (one per module)
-        $permissions = [
+         $permissions = [
+
+            //dashboard
             ['name' => 'dashboard.access', 'display_name' => 'Dashboard', 'module' => 'dashboard', 'action' => 'access'],
-            ['name' => 'calendar.access', 'display_name' => 'Calendar', 'module' => 'calendar', 'action' => 'access'],
-            ['name' => 'media_storage.access', 'display_name' => 'Media Storage', 'module' => 'media_storage', 'action' => 'access'],
+            ['name' => 'dashboard.add', 'display_name' => 'Create Dashboard', 'module' => 'dashboard', 'action' => 'add'],
+            ['name' => 'dashboard.edit', 'display_name' => 'Edit Dashboard', 'module' => 'dashboard', 'action' => 'edit'],
+            ['name' => 'dashboard.view', 'display_name' => 'View Dashboard', 'module' => 'dashboard', 'action' => 'view'],
+            ['name' => 'dashboard.delete', 'display_name' => 'Delete Dashboard', 'module' => 'dashboard', 'action' => 'delete'],
+
+            //contacts
             ['name' => 'contacts.access', 'display_name' => 'Contacts', 'module' => 'contacts', 'action' => 'access'],
-            ['name' => 'employees.access', 'display_name' => 'Employees', 'module' => 'employees', 'action' => 'access'],
-            ['name' => 'sites.access', 'display_name' => 'Sites/Communities', 'module' => 'sites', 'action' => 'access'],
+            ['name' => 'contacts.add', 'display_name' => 'Create Contacts', 'module' => 'contacts', 'action' => 'add'],
+            ['name' => 'contacts.edit', 'display_name' => 'Edit Contacts', 'module' => 'contacts', 'action' => 'edit'],
+            ['name' => 'contacts.view', 'display_name' => 'View Contacts', 'module' => 'contacts', 'action' => 'view'],
+            ['name' => 'contacts.delete', 'display_name' => 'Delete Contacts', 'module' => 'contacts', 'action' => 'delete'],
+            
+            //opportunities
             ['name' => 'opportunities.access', 'display_name' => 'Opportunities', 'module' => 'opportunities', 'action' => 'access'],
-            ['name' => 'model_homes.access', 'display_name' => 'Model Homes', 'module' => 'model_homes', 'action' => 'access'],
-            ['name' => 'settings.business_profile', 'display_name' => 'Business Profile Settings', 'module' => 'settings', 'action' => 'access'],
-            ['name' => 'settings.software_integration', 'display_name' => 'Software Integration Settings', 'module' => 'settings', 'action' => 'access'],
-            ['name' => 'settings.whatsapp_business', 'display_name' => 'WhatsApp Business Settings', 'module' => 'settings', 'action' => 'access'],
+            ['name' => 'opportunities.add', 'display_name' => 'Create Opportunities', 'module' => 'opportunities', 'action' => 'add'],
+            ['name' => 'opportunities.edit', 'display_name' => 'Edit Opportunities', 'module' => 'opportunities', 'action' => 'edit'],
+            ['name' => 'opportunities.view', 'display_name' => 'View Opportunities', 'module' => 'opportunities', 'action' => 'view'],
+            ['name' => 'opportunities.delete', 'display_name' => 'Delete Opportunities', 'module' => 'opportunities', 'action' => 'delete'],
+
+            //calendar
+            ['name' => 'calendar.access', 'display_name' => 'Calendar', 'module' => 'calendar', 'action' => 'access'],
+            ['name' => 'calendar.add', 'display_name' => 'Create Calendar', 'module' => 'calendar', 'action' => 'add'],
+            ['name' => 'calendar.edit', 'display_name' => 'Edit Calendar', 'module' => 'calendar', 'action' => 'edit'],
+            ['name' => 'calendar.delete', 'display_name' => 'Delete Calendar', 'module' => 'calendar', 'action' => 'delete'],
+            ['name' => 'calendar.view', 'display_name' => 'view Calendar', 'module' => 'calendar', 'action' => 'view'],
+            
+            //media storage
+            ['name' => 'media_storage.access', 'display_name' => 'Media Storage', 'module' => 'media_storage', 'action' => 'access'],
+            ['name' => 'media_storage.add', 'display_name' => 'Create Media Storage', 'module' => 'media_storage', 'action' => 'add'],
+            ['name' => 'media_storage.edit', 'display_name' => 'Edit Media Storage', 'module' => 'media_storage', 'action' => 'edit'],
+            ['name' => 'media_storage.view', 'display_name' => 'View Media Storage', 'module' => 'media_storage', 'action' => 'view'],
+            ['name' => 'media_storage.delete', 'display_name' => 'Delete Media Storage', 'module' => 'media_storage', 'action' => 'delete'],
+            
+            
+            //Employee
+            ['name' => 'employees.access', 'display_name' => 'Employees', 'module' => 'employees', 'action' => 'access'],
+            ['name' => 'employees.add', 'display_name' => 'Create Employees', 'module' => 'employees', 'action' => 'add'],
+            ['name' => 'employees.edit', 'display_name' => 'Edit Employees', 'module' => 'employees', 'action' => 'edit'],
+            ['name' => 'employees.view', 'display_name' => 'View Employees', 'module' => 'employees', 'action' => 'view'],
+            ['name' => 'employees.delete', 'display_name' => 'Delete Employees', 'module' => 'employees', 'action' => 'delete'],
+            
+            //Survey
+            ['name' => 'survey.access', 'display_name' => 'Create Survey', 'module' => 'survey', 'action' => 'access'],
+            ['name' => 'survey.add', 'display_name' => 'Create Survey', 'module' => 'survey', 'action' => 'add'],
+            ['name' => 'survey.edit', 'display_name' => 'Edit Survey', 'module' => 'survey', 'action' => 'edit'],
+            ['name' => 'survey.view', 'display_name' => 'View Survey', 'module' => 'survey', 'action' => 'view'],
+            ['name' => 'survey.delete', 'display_name' => 'Delete Survey', 'module' => 'survey', 'action' => 'delete'],
+            
+            //Email
+            ['name' => 'email.access', 'display_name' => 'Email', 'module' => 'email', 'action' => 'access'],
+            ['name' => 'email.add', 'display_name' => 'Create Email', 'module' => 'email', 'action' => 'add'],
+            ['name' => 'email.edit', 'display_name' => 'Edit Email', 'module' => 'email', 'action' => 'edit'],
+            ['name' => 'email.view', 'display_name' => 'View Email', 'module' => 'email', 'action' => 'view'],
+            ['name' => 'email.delete', 'display_name' => 'Delete Email', 'module' => 'email', 'action' => 'delete'],
+
+            //Home Builder
+
+            ['name' => 'home_builders.community.access', 'display_name' => 'Community', 'module' => 'home_builders.community', 'action' => 'access'],
+            ['name' => 'home_builders.community.add', 'display_name' => 'Create Community', 'module' => 'home_builders.community', 'action' => 'add'],
+            ['name' => 'home_builders.community.edit', 'display_name' => 'Edit Community', 'module' => 'home_builders.community', 'action' => 'edit'],
+            ['name' => 'home_builders.community.view', 'display_name' => 'View Community', 'module' => 'home_builders.community', 'action' => 'view'],
+            ['name' => 'home_builders.community.delete', 'display_name' => 'Delete Community', 'module' => 'home_builders.community', 'action' => 'delete'],
+
+            ['name' => 'home_builders.home_designs.access', 'display_name' => 'Home Designs', 'module' => 'home_builders.home_designs', 'action' => 'access'],
+            ['name' => 'home_builders.home_designs.add', 'display_name' => 'Create Home Designs', 'module' => 'home_builders.home_designs', 'action' => 'add'],
+            ['name' => 'home_builders.home_designs.edit', 'display_name' => 'Edit Home Designs', 'module' => 'home_builders.home_designs', 'action' => 'edit'],
+            ['name' => 'home_builders.home_designs.view', 'display_name' => 'View Home Designs', 'module' => 'home_builders.home_designs', 'action' => 'view'],
+            ['name' => 'home_builders.home_designs.delete', 'display_name' => 'Delete Home Designs', 'module' => 'home_builders.home_designs', 'action' => 'delete'],
+
+            ['name' => 'home_builders.model_homes.access', 'display_name' => 'Model Homes', 'module' => 'home_builders.model_homes', 'action' => 'access'],
+            ['name' => 'home_builders.model_homes.add', 'display_name' => 'Create Model Homes', 'module' => 'home_builders.model_homes', 'action' => 'add'],
+            ['name' => 'home_builders.model_homes.edit', 'display_name' => 'Edit Model Homes', 'module' => 'home_builders.model_homes', 'action' => 'edit'],
+            ['name' => 'home_builders.model_homes.view', 'display_name' => 'View Model Homes', 'module' => 'home_builders.model_homes', 'action' => 'view'],
+            ['name' => 'home_builders.model_homes.delete', 'display_name' => 'Delete Model Homes', 'module' => 'home_builders.model_homes', 'action' => 'delete'],
+
+            ['name' => 'home_builders.qmi_brochure.access', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'access'],
+            ['name' => 'home_builders.qmi_brochure.add', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'add'],
+            ['name' => 'home_builders.qmi_brochure.edit', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'edit'],
+            ['name' => 'home_builders.qmi_brochure.view', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'view'],
+            ['name' => 'home_builders.qmi_brochure.delete', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'delete'],
+            
+            //settings
+
+            ['name' => 'settings.business_profile.access', 'display_name' => 'Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'access'],
+            ['name' => 'settings.business_profile.add', 'display_name' => 'Create Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'add'],
+            ['name' => 'settings.business_profile.edit', 'display_name' => 'Edit Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'edit'],
+            ['name' => 'settings.business_profile.view', 'display_name' => 'View Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'view'],
+            ['name' => 'settings.business_profile.delete', 'display_name' => 'Delete Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'delete'],
+            
+            ['name' => 'settings.user_role.access', 'display_name' => 'User Role', 'module' => 'settings.user_role', 'action' => 'access'],
+            ['name' => 'settings.user_role.add', 'display_name' => 'Create User Role', 'module' => 'settings.user_role', 'action' => 'add'],
+            ['name' => 'settings.user_role.edit', 'display_name' => 'Edit User Role', 'module' => 'settings.user_role', 'action' => 'edit'],
+            ['name' => 'settings.user_role.view', 'display_name' => 'View User Role', 'module' => 'settings.user_role', 'action' => 'view'],
+            ['name' => 'settings.user_role.delete', 'display_name' => 'Delete User Role', 'module' => 'settings.user_role', 'action' => 'delete'],
+
+            ['name' => 'settings.software_integration.access', 'display_name' => 'Integration Settings', 'module' => 'settings.software_integration', 'action' => 'access'],
+            ['name' => 'settings.software_integration.add', 'display_name' => 'Add Integration Settings', 'module' => 'settings.software_integration', 'action' => 'add'],
+            ['name' => 'settings.software_integration.edit', 'display_name' => 'Edit Integration Settings', 'module' => 'settings.software_integration', 'action' => 'edit'],
+            ['name' => 'settings.software_integration.view', 'display_name' => 'View Integration Settings', 'module' => 'settings.software_integration', 'action' => 'view'],
+            ['name' => 'settings.software_integration.delete', 'display_name' => 'Delete Integration Settings', 'module' => 'settings.software_integration', 'action' => 'delete'],
+
+            ['name' => 'settings.sites.access', 'display_name' => 'Sites', 'module' => 'settings.sites', 'action' => 'access'],
+            ['name' => 'settings.sites.add', 'display_name' => 'Create Sites', 'module' => 'settings.sites', 'action' => 'add'],
+            ['name' => 'settings.sites.edit', 'display_name' => 'Edit Sites', 'module' => 'settings.sites', 'action' => 'edit'],
+            ['name' => 'settings.sites.view', 'display_name' => 'View Sites', 'module' => 'settings.sites', 'action' => 'view'],
+            ['name' => 'settings.sites.delete', 'display_name' => 'Delete Sites', 'module' => 'settings.sites', 'action' => 'delete'],
+            
+            ['name' => 'settings.whatsapp_setup.access', 'display_name' => 'WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'access'],
+            ['name' => 'settings.whatsapp_setup.add', 'display_name' => 'Create WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'add'],
+            ['name' => 'settings.whatsapp_setup.edit', 'display_name' => 'Edit WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'edit'],
+            ['name' => 'settings.whatsapp_setup.view', 'display_name' => 'View WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'view'],
+            ['name' => 'settings.whatsapp_setup.delete', 'display_name' => 'Delete WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'delete'],
+
+            ['name' => 'settings.calendar_master.access', 'display_name' => 'Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'access'],
+            ['name' => 'settings.calendar_master.add', 'display_name' => 'Create Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'add'],
+            ['name' => 'settings.calendar_master.edit', 'display_name' => 'Edit Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'edit'],
+            ['name' => 'settings.calendar_master.view', 'display_name' => 'View Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'view'],
+            ['name' => 'settings.calendar_master.delete', 'display_name' => 'Delete Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'delete'],
+
         ];
 
         // Insert permissions
         foreach ($permissions as $permission) {
-            Permission::create($permission);
+            Permission::firstOrCreate($permission);
         }
 
         $allPermissions = Permission::all();
@@ -187,6 +299,7 @@ class PermissionsSeeder extends Seeder
             'general_user'    => 'General User',
             'sales_agent' => 'Sales Agent',
             'supervisor'  => 'Supervisor',
+            'administrator' => 'Administrator',
         ];
 
         foreach ($roles as $slug => $name) {
@@ -203,6 +316,9 @@ class PermissionsSeeder extends Seeder
         // Assign all permissions to Super Admin
         $superAdminRole = Role::where('slug', 'super_admin')->first();
         $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
+
+        $adminRole = Role::where('slug', 'administrator')->first();
+        $adminRole->permissions()->sync($allPermissions->pluck('id'));
 
         // Employee-type permissions (exclude 'settings' and 'employees')
         $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees'])->pluck('id');

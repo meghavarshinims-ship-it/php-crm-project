@@ -75,4 +75,19 @@ class EmployeeProfileController extends Controller
 
         return apiResponse(200, "Profile retrived successfully", $employee);
     }
+
+    public function getEmployeeProfilePicture(Request $request)
+    {
+        $user = $request->user();
+
+        if ($request->employee_id) {
+            $user = Employee::find($request->employee_id);
+        }
+
+        $data = [
+            "profile_picture" => $user->profile_picture
+        ];
+
+        return apiResponse(200, "Profile picture retrived successfully", $data);
+    }
 }

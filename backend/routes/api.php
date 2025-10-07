@@ -286,7 +286,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-home-designs-stories', [HomeDesignStoryController::class, 'getHomeDesignStory']);
         Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
 
-
+        Route::apiResource("home-designs-status", HomeDesignStatusController::class);
+        
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
@@ -519,6 +520,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("employee-profile", [EmployeeProfileController::class, "getEmployeeProfile"]);
 
+        // Get Employee Profile Picture
+        //----------------------------------
+        Route::get("employee-profile-picture", [EmployeeProfileController::class, "getEmployeeProfilePicture"]);
+
         // Update Employee Profile
         //----------------------------------
         Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
@@ -558,6 +563,10 @@ Route::prefix('v1')->group(function () {
         // Update Business Logo
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
+
+        // Get Business favicon 
+        //----------------------------------
+        Route::get('/business-favicon', [BusinessProfileController::class, 'favicon']);
 
         // Home Requirements
         //----------------------------------
