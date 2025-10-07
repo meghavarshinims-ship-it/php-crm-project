@@ -25,6 +25,10 @@ class AuditsController extends Controller
             ->where("contact_id", $contact->id)
             ->where("user_id", $user->id)
             ->where("user_type", get_class($user))
+            ->where(function ($query) {
+                $query->whereRaw("JSON_LENGTH(old_values) > 0")
+                    ->orWhereRaw("JSON_LENGTH(new_values) > 0");
+            })
             ->latest("id")
             ->paginate($limit);
 
@@ -70,9 +74,23 @@ class AuditsController extends Controller
                     ->filter()
                     ->unique('id');
 
+        $allowedModels = [
+            Contact::class,
+            EmailLog::class,
+            Opportunity::class,
+            MessageLog::class,
+        ];
+
         // Now get the latest ANY but not already in the 4
         $latestAny = (clone $baseQuery)
             ->whereNotIn('id', $audits->pluck('id')) // exclude already picked
+            ->whereIn('auditable_type', $allowedModels)
+            ->where(function ($q) {
+                $q->whereNotNull('old_values')->where('old_values', '!=', '[]')
+                ->orWhere(function ($q2) {
+                    $q2->whereNotNull('new_values')->where('new_values', '!=', '[]');
+                });
+            })
             ->latest("id")
             ->first();
 

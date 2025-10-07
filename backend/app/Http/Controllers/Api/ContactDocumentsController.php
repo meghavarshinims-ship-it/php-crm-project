@@ -23,7 +23,10 @@ class ContactDocumentsController extends Controller
 
         $contact->updateContactUpdatedAt();
 
-        auditRelationChange($contact, 'updated', 'documents', null, 'Documents Uploaded', false);
+        $count = count($request->documents);
+        $message = $count > 1 ? 'Documents Uploaded' : 'Document Uploaded';
+
+        auditRelationChange($contact, 'updated', 'documents', null, $message, false);
 
         $contact = new ContactResource($contact);
 

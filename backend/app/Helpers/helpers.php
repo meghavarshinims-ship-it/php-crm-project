@@ -257,7 +257,7 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
     ]);
 }
 
-function getDashboardAuditTitle($audit)
+function getDashboardAuditTitle($audit, $isContact=false)
 {
     static $lookups = null;
     if (!$lookups) {
@@ -293,6 +293,11 @@ function getDashboardAuditTitle($audit)
 
         foreach ($newValues as $field => $new) {
             $old = $oldValues[$field] ?? null;
+
+            if (array_key_exists("message", $newValues)) {
+                $changes[] = $new;
+                continue;
+            }
 
             $oldFormatted = mapFieldValue($field, $old, $lookups);
             $newFormatted = mapFieldValue($field, $new, $lookups);
@@ -343,18 +348,36 @@ function getDashboardAuditTitle($audit)
 
     switch ($classBaseName) {
         case 'Contact':
-            if ($audit->event === "created") {
-                return "Contact {$newValues['first_name']} was created";
+
+            if ($isContact) {
+                if ($audit->event === "created") {
+                    return "Contact created";
+                }
+                if ($audit->event === "updated") {
+                    $changes = $formatChanges($oldValues, $newValues);
+                    return !empty($changes)
+                        ? "Contact was updated: " . implode(', ', $changes)
+                        : "Contact was updated";
+                }
+                if ($audit->event === "deleted") {
+                    return "Contact was deleted";
+                }
+            } else {
+                if ($audit->event === "created") {
+                    return "Contact {$newValues['first_name']} was created";
+                }
+                if ($audit->event === "updated") {
+                    $changes = $formatChanges($oldValues, $newValues);
+                    return !empty($changes)
+                        ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
+                        : "Contact {$contact?->first_name} was updated";
+                }
+                if ($audit->event === "deleted") {
+                    return "Contact {$oldValues['first_name']} was deleted";
+                }
             }
-            if ($audit->event === "updated") {
-                $changes = $formatChanges($oldValues, $newValues);
-                return !empty($changes)
-                    ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
-                    : "Contact {$contact?->first_name} was updated";
-            }
-            if ($audit->event === "deleted") {
-                return "Contact {$oldValues['first_name']} was deleted";
-            }
+
+            
             break;
 
         case 'Opportunity':

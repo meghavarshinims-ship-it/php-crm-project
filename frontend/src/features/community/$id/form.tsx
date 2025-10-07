@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Separator } from '@/components/ui/separator'
 import { AlertCircle } from 'lucide-react'
 import PhoneInput from "react-phone-input-2";

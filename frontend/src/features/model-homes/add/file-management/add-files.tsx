@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from '@tanstack/react-router'
 import { AlertCircle, CirclePlus, Save } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { FileUpload, UploadedFile } from '@/components/ui/FileUpload'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'

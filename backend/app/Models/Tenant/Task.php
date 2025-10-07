@@ -92,6 +92,18 @@ class Task extends Model implements AuditableContract, HasMedia
                     ->toMediaCollection('attachments');
             }
         }
+
+        if ($request->contact_id) {
+            $contact = Contact::find($request->contact_id);
+            auditRelationChange($contact, 'updated', 'tasks', null, 'Task Added', false);
+        }
+        
+        if ($request->opportunity_id) {
+            $opportunity = Opportunity::find($request->opportunity_id);
+            auditRelationChange($opportunity, 'updated', 'tasks', null, 'Task Added', false);
+        }
+
+        return $task;
     }
 
     public function updateFromRequest(TaskRequest $request)

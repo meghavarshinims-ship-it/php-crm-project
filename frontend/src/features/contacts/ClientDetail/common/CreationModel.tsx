@@ -13,7 +13,7 @@ import csvIcon from "@/assets/CSV.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Loader2, Trash2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

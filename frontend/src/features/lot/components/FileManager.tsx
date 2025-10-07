@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { XCircle,FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 
  interface UploadedFile extends File {
   preview: string // Object URL for image preview

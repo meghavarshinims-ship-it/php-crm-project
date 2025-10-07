@@ -7,7 +7,7 @@ import calendar from "@/assets/appointmentSelectCalendar.svg"
 import timer from "@/assets/timer.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

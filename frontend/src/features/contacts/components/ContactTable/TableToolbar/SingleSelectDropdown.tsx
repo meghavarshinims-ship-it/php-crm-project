@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react'
 import { FaChevronDown } from 'react-icons/fa'
 import { Check } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast-utils'
 
 interface Option {
   label: string

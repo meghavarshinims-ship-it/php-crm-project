@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { FileRecord } from '@/types/filemanagement'
 import {Trash2, Loader2 } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import {
   deleteFileManagement,
   updateFileSortOrder,

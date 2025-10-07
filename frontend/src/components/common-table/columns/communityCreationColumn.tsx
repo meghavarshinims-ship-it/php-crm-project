@@ -3,7 +3,7 @@ import { DialogClose } from '@radix-ui/react-dialog'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { ColumnDef } from '@tanstack/react-table'
 import { EllipsisVertical, Loader2, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { Button } from '@/components/ui/button'
 import {

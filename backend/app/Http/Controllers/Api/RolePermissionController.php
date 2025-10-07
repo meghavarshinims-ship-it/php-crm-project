@@ -141,10 +141,42 @@ class RolePermissionController extends Controller
     public function listPermissions()
     {
         try {
-            $allPermissions = Permission::on('tenant')
-                ->orderBy('display_name', 'asc')
+            $permissions = Permission::on('tenant')
+                ->select('id', 'name', 'display_name', 'module', 'action')
+                ->orderBy('module', 'asc')
+                ->orderBy('action', 'asc')
                 ->get();
-            return apiResponse(200, 'Permissions retrieved successfully', $allPermissions);
+
+            // Step 1: Group permissions by full module name (like "settings.software_integration")
+            $modules = $permissions->groupBy('module')->map(function ($moduleGroup) {
+                $accessPermission = $moduleGroup->firstWhere('action', 'access');
+
+                return [
+                    'module' => $moduleGroup->first()->module,
+                    'display_name' => $accessPermission ? $accessPermission->display_name : ucfirst($moduleGroup->first()->module),
+                    'permissions' => $moduleGroup->values(),
+                ];
+            });
+
+            // Step 2: Group modules by their parent (before the first dot)
+            $groupedByParent = [];
+
+            foreach ($modules as $module => $data) {
+                // Extract parent part (e.g., "settings" from "settings.software_integration")
+                $parts = explode('.', $data['module']);
+                $parentKey = ucfirst(str_replace('_', ' ', $parts[0])); // Settings, Home Builders, etc.
+
+                // Initialize parent if not exists
+                if (!isset($groupedByParent[$parentKey])) {
+                    $groupedByParent[$parentKey] = [];
+                }
+
+                // Add this module under parent
+                $groupedByParent[$parentKey][] = $data;
+            }
+
+            return apiResponse(200, 'Permissions retrieved successfully', $groupedByParent);
+
         } catch (\Exception $e) {
             return apiResponse(500, 'Something went wrong', [
                 'error' => $e->getMessage(),

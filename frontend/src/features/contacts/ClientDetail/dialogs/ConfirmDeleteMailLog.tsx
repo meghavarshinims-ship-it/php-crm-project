@@ -9,7 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { deleteMailLog } from "@/api/contact"
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import { useContactStore } from "@/stores/contactStore"

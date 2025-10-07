@@ -26,7 +26,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useAuth } from '@/context/AuthContext'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Badge } from '@/components/ui/badge'
 
 export function NavUser() {

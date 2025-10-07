@@ -84,7 +84,9 @@ class CallService
             $updateData['duration'] = $data['CallDuration'] ?? 0;
         }
     
+        Call::disableAuditing();
         $call->update($updateData);
+        Call::enableAuditing();
         return true;
     }
 
@@ -106,6 +108,7 @@ class CallService
             ]);
         }
 
+        Call::disableAuditing();
         $call->update([
             'recording_sid'     => $data['RecordingSid'] ?? null,
             'recording_url'     => $data['RecordingUrl'] ?? null,
@@ -113,6 +116,7 @@ class CallService
             'recording_status'  => $data['RecordingStatus'] ?? null,
             'is_recorded'       => true,
         ]);
+        Call::enableAuditing();
 
         return true;
     }
@@ -128,12 +132,14 @@ class CallService
             return false; // we only update existing call
         }
 
+        Call::disableAuditing();
         $call->update([
             'transcription_sid'  => $data['TranscriptionSid'] ?? null,
             'transcription_url'  => $data['TranscriptionUrl'] ?? null,
             'transcription_status' => $data['TranscriptionStatus'] ?? null,
             // if you wanted text: 'transcription_text' => $data['TranscriptionText'] ?? null,
         ]);
+        Call::enableAuditing();
 
         return true;
     }

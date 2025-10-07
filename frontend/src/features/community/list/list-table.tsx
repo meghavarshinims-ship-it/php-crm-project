@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import useDeleteCommunity from '../hooks/useDeleteCommunity'
 
 

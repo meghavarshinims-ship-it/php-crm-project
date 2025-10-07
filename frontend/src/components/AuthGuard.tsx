@@ -2,7 +2,7 @@ import { ReactNode, useEffect } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter, useLocation, useParams } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 
 interface AuthGuardProps {
   children: ReactNode

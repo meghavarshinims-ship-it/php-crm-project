@@ -171,21 +171,23 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     {
         $this->update($request->getOpportunityPayload());
 
-        $contact = Contact::find($request->contact_id);
-
-        // $contact->update([
-        //     "email" => $request->email ?? $contact->email,
-        //     "phone_no" => $request->phone_no ?? $contact->phone_no
-        // ]);
-
         if ($request->hasFile('attachments') && is_array($request->attachments)) {
             foreach ($request->attachments as $key => $attachment) {
                 $this->addMedia($attachment)
                     ->toMediaCollection('attachments');
             }
+
+            $count = count($request->attachments);
+            $message = $count > 1 ? 'Attachments Uploaded' : 'Attachment Uploaded';
+
+            auditRelationChange($this, 'updated', 'attachments', null, $message, false);
         }
 
-        $this->tags()->sync($request->tags);
+        if ($request->tags) {
+            $old = $this->tags()->pluck('tag_id')->toArray();
+            $this->tags()->sync($request->tags);
+            auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
+        }
 
         $this->followers()->sync($request->followers);
 

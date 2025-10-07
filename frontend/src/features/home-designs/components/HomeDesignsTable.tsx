@@ -11,7 +11,7 @@ import {
 } from '@tanstack/react-table'
 import { Filters } from '@/types/homedesign'
 import { HomeDesign } from '@/types/homedesign'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'

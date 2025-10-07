@@ -81,3 +81,10 @@ Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
 
 # Generate TanStack Router File using cli
 npx @tanstack/router-cli generate
+
+# How to stop service associated with port for frontend
+lsof -i :5173
+COMMAND   PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node    12345  you   ...  TCP *:5173 (LISTEN)
+kill -9 12345
+
