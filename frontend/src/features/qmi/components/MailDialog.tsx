@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { sendQmiEmail } from '@/api/QMI'
 import { Button } from '@/components/ui/button'
 import {

@@ -13,7 +13,7 @@ import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog from './dialogs/ExportImportDialog'
 import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { transformContactData } from './table'
 import { FormattedContact, RawContact } from '@/types/contact'

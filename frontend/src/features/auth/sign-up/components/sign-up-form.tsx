@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { CheckCircle, XCircle, Loader2, Globe, Building2, RefreshCw } from 'lucide-react'
 import { api, handleApiError } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
@@ -58,7 +58,8 @@ const formSchema = z
     address: z
       .string()
       .min(1, { message: 'Please enter address' })
-      .min(5, { message: 'Address must be at least 5 characters long' }),
+      .min(5, { message: 'Address must be at least 5 characters long' })
+      .max(300, { message: 'Address must be at most 300 characters long' }),
     identifier: z
       .string()
       .min(1, { message: 'Please enter identifier' })
@@ -94,8 +95,8 @@ function generateSubdomain(companyName: string): string {
     .replace(/-+/g, '-')
     // Remove leading/trailing hyphens
     .replace(/^-|-$/g, '')
-    // Limit to 63 characters (DNS limitation)
-    .substring(0, 63)
+    // Limit to 15 characters (DNS limitation)
+    .substring(0, 15)
 }
 
 // Helper function to format Indian phone number
@@ -268,16 +269,16 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       console.log(`Checking subdomain availability for: ${subdomain}`)
       const response = await api.company.checkIdentifier(subdomain)
 
-      console.log('Subdomain check response:', response.data)
+      console.log('Identifier check response:', response.data)
 
       if (response.data && typeof response.data.available === 'boolean') {
         setSubdomainAvailable(response.data.available)
 
         if (response.data.available) {
-          console.log(`✅ Subdomain "${subdomain}" is available`)
+          console.log(`✅ Identifier "${subdomain}" is available`)
         } else {
-          console.log(`❌ Subdomain "${subdomain}" is already taken`)
-          toast.warning('Subdomain Unavailable', {
+          console.log(`❌ Identifier "${subdomain}" is already taken`)
+          toast.warning('Identifier Unavailable', {
             description: `"${subdomain}" is already taken. Please try a different one.`,
             duration: 3000,
           })
@@ -285,13 +286,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       } else {
         console.warn('Invalid response format from subdomain check API')
         setSubdomainAvailable(null)
-        toast.error('Subdomain Check Failed', {
-          description: 'Unable to verify subdomain availability. Please try again.',
+        toast.error('Identifier Check Failed', {
+          description: 'Unable to verify Identifier availability. Please try again.',
           duration: 3000,
         })
       }
     } catch (error: any) {
-      console.error('Error checking subdomain:', error)
+      console.error('Error checking identifier:', error)
       setSubdomainAvailable(null)
 
       // More detailed error handling
@@ -301,15 +302,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           case 409:
             // Subdomain already exists
             setSubdomainAvailable(false)
-            toast.warning('Subdomain Taken', {
+            toast.warning('Identifier Taken', {
               description: `"${subdomain}" is already registered.`,
               duration: 3000,
             })
             break
           case 422:
-            // Invalid subdomain format
-            toast.error('Invalid Subdomain', {
-              description: 'Please check your subdomain format and try again.',
+            // Invalid identifier format
+            toast.error('Invalid Identifier', {
+              description: 'Please check your Identifier format and try again.',
               duration: 3000,
             })
             break
@@ -426,7 +427,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       const isSubdomainValid = await validateSubdomainBeforeSubmit()
 
       if (!isSubdomainValid) {
-        toast.error('Subdomain Unavailable', {
+        toast.error('Identifier Unavailable', {
           description: 'Please choose a different subdomain before proceeding.',
           duration: 4000,
         })
@@ -436,7 +437,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
       // Final check: ensure subdomain is available
       if (subdomainAvailable !== true) {
-        toast.error('Subdomain Not Verified', {
+        toast.error('Identifier Not Verified', {
           description: 'Please wait for subdomain verification to complete.',
           duration: 3000,
         })
@@ -507,7 +508,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           case 422:
             // Validation errors - could include subdomain issues
             if (data.errors && data.errors.subdomain) {
-              toast.error('Subdomain Error', {
+              toast.error('Identifier Error', {
                 description: data.errors.subdomain[0] || 'Invalid subdomain.',
                 duration: 5000,
               })
@@ -585,7 +586,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='name'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company Name *</FormLabel>
+                  <FormLabel>Company Name <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
                     <Input
                       placeholder='Arches Construction'
@@ -605,7 +606,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='email'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company Email *</FormLabel>
+                  <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
                     <Input placeholder='admin@company.com' type='email' className="h-11" {...field} />
                   </FormControl>
@@ -619,7 +620,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='phone'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number *</FormLabel>
+                  <FormLabel>Phone Number <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
                     <Input
                       placeholder='+91 98765 43210'
@@ -669,9 +670,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='address'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company Address *</FormLabel>
+                  <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
-                    <Input placeholder='123 Business Street, City, State' className="h-11" {...field} />
+                    <Input placeholder='123 Business Street, City, State' className="h-11" maxLength={300} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -693,7 +694,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center justify-between">
-                  <span>Choose Your Company Identifier *</span>
+                  <span>Choose Your Company Identifier <span className="text-destructive">*</span></span>
                   {isSubdomainManuallyEdited && watchCompanyName && (
                     <Button
                       type="button"
@@ -773,7 +774,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='password'
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <FormLabel>Password *</FormLabel>
+                  <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
                     <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
                   </FormControl>
@@ -790,7 +791,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               name='password_confirmation'
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <FormLabel>Confirm Password *</FormLabel>
+                  <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
                     <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
                   </FormControl>

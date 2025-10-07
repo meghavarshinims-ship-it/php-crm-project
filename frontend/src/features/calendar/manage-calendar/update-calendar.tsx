@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
 import clsx from 'clsx'
 import { CircleX, Loader2, UploadCloudIcon } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {

@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog';
 import { Trash2, Upload } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast-utils'
 import 'react-image-crop/dist/ReactCrop.css';
 import { Separator } from '@/components/ui/separator'
 import { AppSidebar } from '@/components/layout/app-sidebar'
