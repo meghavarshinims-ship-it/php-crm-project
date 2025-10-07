@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BusinessLogoRequest;
 use App\Http\Requests\BusinessProfileRequest;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 use App\Http\Resources\EmployeeResource;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Resources\TenantCompanyResource;
 use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Company;
@@ -122,5 +122,63 @@ class BusinessProfileController extends Controller
         ]);
 
         return apiResponse(200, "Logo updated successfully", new TenantCompanyResource($tenantCompany));
+    }
+
+    public function favicon(Request $request)
+    {
+        $company = Company::first();
+
+        if (!$company || !$company->logo) {
+            return apiResponse(404, "favicon Not found");
+        }
+
+        $logo = $company->logo;
+
+        // ✅ Handle if stored as full URL
+        if (filter_var($logo, FILTER_VALIDATE_URL)) {
+            $parsed = parse_url($logo);
+            if (isset($parsed['path'])) {
+                $logo = ltrim($parsed['path'], '/');
+            }
+        }
+
+        // ✅ Handle if path starts with "storage/"
+        $logo = preg_replace('#^storage/#', '', $logo);
+
+        if (!Storage::disk('public')->exists($logo)) {
+            return apiResponse(404, "favicon Not found");
+        }
+
+        $logoPath = Storage::disk('public')->path($logo);
+
+        $extension = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
+
+        if ($extension === 'png') {
+            $source = imagecreatefrompng($logoPath);
+        } elseif (in_array($extension, ['jpg', 'jpeg'])) {
+            $source = imagecreatefromjpeg($logoPath);
+        } else {
+            abort(415, 'Unsupported logo format');
+        }
+
+        $favicon = imagecreatetruecolor(32, 32);
+        imagealphablending($favicon, false);
+        imagesavealpha($favicon, true);
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+
+        imagecopyresampled($favicon, $source, 0, 0, 0, 0, 16, 16, $width, $height);
+
+        ob_start();
+        imagepng($favicon);
+        $imageData = ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($favicon);
+
+        return response($imageData)
+            ->header('Content-Type', 'image/png')
+            ->header('Cache-Control', 'public, max-age=86400');
     }
 }

@@ -1,0 +1,253 @@
+import { useState } from "react";
+import useListInfo from "../hooks/useList";
+import useCreateInfo from "../hooks/useCreateInfo";
+import useUpdateInfo from "../hooks/useUpdateInfo";
+import useDeleteInfo from "../hooks/useDeleteInfo";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import EditIcon from "@/assets/Employee/EditIcon.svg";
+import Pagination from "@/components/pagination/pagination";
+import { Trash2 } from "lucide-react";
+
+interface ListProps {
+  tab: string;
+  label: string;
+}
+
+interface UpdatePayload {
+  id: number;
+  name?: string;
+  status?: string;
+  title?: string;
+}
+
+// For create
+interface CreatePayload {
+  name?: string;
+  status?: string;
+  title?: string;
+}
+
+export default function List({ tab, label }: ListProps) {
+
+  const createMutation = useCreateInfo(tab, label);
+  const updateMutation = useUpdateInfo(tab, label);
+  const deleteMutation = useDeleteInfo(tab, label);
+
+  const [selected, setSelected] = useState<any>(null);
+  const [openEdit, setOpenEdit] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [openCreate, setOpenCreate] = useState(false);
+   const [page, setPage] = useState(1);
+  
+   const { data } = useListInfo(tab,page);
+
+
+  const handleEdit = (item: any) => {
+    setSelected(item);
+    setOpenEdit(true);
+  };
+
+  const handleDelete = (item: any) => {
+    setSelected(item);
+    setOpenDelete(true);
+  };
+
+  const handleDeleteConfirm = () => {
+  if (!selected) return;
+  deleteMutation.mutate(selected.id, {
+    onSuccess: () => {
+      setOpenDelete(false); 
+      setPage(1)
+    },
+  });
+};
+
+// --- Handle Edit Submit ---
+const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  if (!selected) return;
+
+  const form = new FormData(e.currentTarget);
+
+  // Create payload with dynamic key based on tab
+  const payload: UpdatePayload = { id: selected.id };
+
+  if (tab === "statuses") {
+    payload.status = form.get("name")?.toString() || selected.status;
+  } else if (tab === "home-design-stories") {
+    payload.title = form.get("name")?.toString() || selected.title;
+  } else {
+    payload.name = form.get("name")?.toString() || selected.name;
+  }
+
+  updateMutation.mutate(payload, {
+    onSuccess: () => setOpenEdit(false), // close dialog after success
+  });
+};
+
+// --- Handle Create Submit ---
+const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  const form = new FormData(e.currentTarget);
+
+  // Create payload without id
+  const payload: CreatePayload = {};
+
+  if (tab === "statuses") {
+    payload.status = form.get("name")?.toString() || "";
+  } else if (tab === "home-design-stories") {
+    payload.title = form.get("name")?.toString() || "";
+  } else {
+    payload.name = form.get("name")?.toString() || "";
+  }
+
+  createMutation.mutate(payload, {
+    onSuccess: () => setOpenCreate(false), // close create dialog
+  });
+};
+
+
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="font-semibold">{label} List</h2>
+        <Dialog open={openCreate} onOpenChange={setOpenCreate}>
+          <DialogTrigger asChild>
+            <Button>Create {label}</Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add {label}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleCreateSubmit} className="grid gap-4">
+              <div className="grid gap-3">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" name="name" required />
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Saving..." : "Save"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-gray-100">
+            <th className="px-6 py-4 text-left font-semibold">Name</th>
+            <th className="px-6 py-4 text-left font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data?.data?.map((c: any) => {
+            const name: string =
+              tab === "statuses" ? c.status : tab === "home-design-stories" ? c.title : c.name;
+
+            return (
+              <tr key={c.id || c.name} className="border-b last:border-b-0">
+                <td className="px-6 py-4">{name}</td>
+                <td className="flex items-center gap-3 px-6 py-4">
+                  <img
+                    src={EditIcon}
+                    alt="edit"
+                    className="h-5 w-5 cursor-pointer hover:scale-110 transition-transform"
+                    onClick={() => handleEdit(c)}
+                  />
+  
+                  <button title="Delete" className="" onClick={() => handleDelete(c)}>
+                    <Trash2 className="h-5 w-5 text-red-500" />
+                </button>
+
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+       {data?.meta && data?.data?.length > 0 && (
+              <Pagination
+          page={page}
+          total={data?.meta?.total ?? 0}     
+          pageSize={data?.meta?.per_page ?? 10} 
+          onPageChange={setPage}
+        />
+            )}
+
+      {/* Edit Dialog */}
+      <Dialog open={openEdit} onOpenChange={setOpenEdit}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit {label}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="grid gap-4">
+            <div className="grid gap-3">
+              <Label htmlFor="name">Name</Label>
+              <Input
+                id="name"
+                name="name"
+                defaultValue={
+                  tab === "statuses"
+                    ? selected?.status
+                    : tab === "home-design-stories"
+                    ? selected?.title
+                    : selected?.name
+                }
+                required
+              />
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? "Saving..." : "Save changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <Dialog open={openDelete} onOpenChange={setOpenDelete}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Delete {label}</DialogTitle>
+          </DialogHeader>
+          <p>Are you sure you want to delete “{selected?.name || selected?.status}”? This action cannot be undone.</p>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button
+                variant="destructive"
+                onClick={handleDeleteConfirm}
+                disabled={deleteMutation.isPending}
+                >
+                {deleteMutation.isPending ? "Deleting..." : "Confirm"}
+                </Button>
+
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
