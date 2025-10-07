@@ -33,7 +33,7 @@ class ProductTypeCategoryRequest extends FormRequest
             $rules['name'] = [
                 'required',
                 Rule::unique('tenant.product_type_categories')
-                    ->ignore($this->route('product_type_category')->id),
+                    ->ignore($this->route('product_type_category')->id)->whereNull("deleted_at"),
             ];
         }
 

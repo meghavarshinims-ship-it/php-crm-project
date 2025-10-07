@@ -286,7 +286,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-home-designs-stories', [HomeDesignStoryController::class, 'getHomeDesignStory']);
         Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
 
-
+        Route::apiResource("home-designs-status", HomeDesignStatusController::class);
+        
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
