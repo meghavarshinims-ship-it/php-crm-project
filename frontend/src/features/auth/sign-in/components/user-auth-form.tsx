@@ -17,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { handleApiError } from '@/lib/api'
 import { Checkbox } from '@/components/ui/checkbox'

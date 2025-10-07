@@ -11,7 +11,7 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { FileManager } from './FileManager'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import {  useSearch } from "@tanstack/react-router";
 import { FileText } from 'lucide-react'
 

@@ -6,7 +6,7 @@ import { getPipelineColumns } from '@/components/common-table/columns/opportunit
 import { useEffect, useState } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportunity'
-// import { toast } from 'sonner'
+// import { toast } from '@/lib/toast-utils'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'

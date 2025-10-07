@@ -6,7 +6,7 @@ import {
   useEffect,
 } from 'react'
 import { useRouter, useSearch } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
 import { useDownloadFile } from '../hooks/useDownload'

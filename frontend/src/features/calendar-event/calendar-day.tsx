@@ -13,7 +13,7 @@ import {
   Video,
   XCircle,
 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 //import { Avatar, AvatarFallback } from '@/components/ui/avatar'

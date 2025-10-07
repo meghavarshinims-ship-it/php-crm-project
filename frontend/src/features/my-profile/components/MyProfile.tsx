@@ -125,20 +125,20 @@ const MyProfile = () => {
             return '' // No error when empty
         }
         // Check requirements in specific order
-        if (!/(?=.*[A-Z])/.test(password)) {
-            return 'Include at least one uppercase letter.'
-        }
-        if (!/(?=.*[a-z])/.test(password)) {
-            return 'Include at least one lowercase letter.'
-        }
-        if (!/(?=.*\d)/.test(password)) {
-            return 'Include at least one number.'
-        }
-        if (!/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(password)) {
-            return 'Include at least one special character.'
-        }
         if (password.length < 8) {
             return 'Password must be at least 8 characters long.'
+        }
+        if (password.length > 15) {
+            return 'Password must be 8 to 15 characters long.'
+        }
+        if (!/(?=.*[A-Z])/.test(password)) {
+            return 'Password should contain upper case, lower case and a special character.'
+        }
+        if (!/(?=.*[a-z])/.test(password)) {
+            return 'Password should contain upper case, lower case and a special character.'
+        }
+        if (!/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(password)) {
+            return 'Password should contain upper case, lower case and a special character.'
         }
         return '' // No errors - all requirements met
     }
@@ -149,7 +149,7 @@ const MyProfile = () => {
         setPasswordError(error)
         // Also validate confirm password when password changes
         if (confirmPassword && password !== confirmPassword) {
-            setConfirmPasswordError('Passwords do not match.')
+            setConfirmPasswordError('Confirm password must match new password.')
         } else {
             setConfirmPasswordError('')
         }
@@ -158,7 +158,7 @@ const MyProfile = () => {
     const handleConfirmPasswordChange = (password: string) => {
         setConfirmPassword(password)
         if (newPassword !== password) {
-            setConfirmPasswordError('Passwords do not match.')
+            setConfirmPasswordError('Confirm password must match new password.')
         } else {
             setConfirmPasswordError('')
         }
@@ -260,7 +260,6 @@ const MyProfile = () => {
             const message = err?.response?.data?.message;
 
             if (message?.toLowerCase().includes("email")) {
-                // Highlight the email field if error mentions email
                 toast.error(message, { duration: 3000 });
                 setEmailError(message);
             }
@@ -276,14 +275,42 @@ const MyProfile = () => {
     };
 
 
+    // const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = event.target.files?.[0];
+    //     if (file && file.size <= 2 * 1024 * 1024) {
+    //         setSelectedImage({
+    //             file,
+    //             preview: URL.createObjectURL(file),
+    //         });
+    //     }
+    // };
+
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
-        if (file && file.size <= 2 * 1024 * 1024) {
-            setSelectedImage({
-                file,
-                preview: URL.createObjectURL(file),
-            });
+        if (!file) return;
+
+        // ✅ Allowed file types
+        const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+
+        // ✅ Validate file type
+        if (!allowedTypes.includes(file.type)) {
+            alert("Only JPG, PNG, or GIF files are allowed.");
+            event.target.value = ""; // reset the input
+            return;
         }
+
+        // ✅ Validate file size (<= 2MB)
+        if (file.size > 2 * 1024 * 1024) {
+            alert("File size must be under 2MB.");
+            event.target.value = "";
+            return;
+        }
+
+        // ✅ Set preview if valid
+        setSelectedImage({
+            file,
+            preview: URL.createObjectURL(file),
+        });
     };
 
     const handleRemove = () => {
@@ -354,486 +381,564 @@ const MyProfile = () => {
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
+    const validateFieldName = (fieldNameValidate: any, value: any) => {
+        const newErrors = { ...errors };
+
+        switch (fieldNameValidate) {
+            case "firstName":
+                if (!value.trim()) {
+                    newErrors.firstName = "First name is required";
+                } else if (!/^[A-Za-z\s]+$/.test(value)) {
+                    newErrors.firstName = "First name should contain only alphabetic characters";
+                } else if (value.length > 50) {
+                    newErrors.firstName = "First name cannot exceed 50 characters";
+                } else {
+                    delete newErrors.firstName;
+                }
+                break;
+
+            case "lastName":
+                if (!value.trim()) {
+                    newErrors.lastName = "Last name is required";
+                } else if (!/^[A-Za-z\s]+$/.test(value)) {
+                    newErrors.lastName = "Last name should contain only alphabetic characters";
+                } else if (value.length > 50) {
+                    newErrors.lastName = "Last name cannot exceed 50 characters";
+                } else {
+                    delete newErrors.lastName;
+                }
+                break;
+
+            // ... other validations
+        }
+
+        setErrors(newErrors);
+    };
+
     return (
-        <div className="p-4 sm:p-6">
-            {/* Image Upload */}
-            <div className="mb-5 flex flex-col sm:flex-row sm:items-start sm:space-x-6 space-y-4 sm:space-y-0">
-                <Avatar className="w-20 h-20 sm:w-[80px] sm:h-[80px]">
-                    {selectedImage?.preview ? (
-                        <AvatarImage
-                            src={selectedImage.preview}
-                            alt="Profile"
-                            className="object-cover"
-                        />
-                    ) : selectedImage === null && showFallback ? (
-                        <AvatarImage
-                            src={fallbackLogo}
-                            alt="Profile"
-                            className="object-cover"
-                        />
-                    ) : null}
+        <>
+            <div className="p-4 sm:p-6">
+                {/* Image Upload */}
+                <div className="mb-5 flex flex-col sm:flex-row sm:items-start sm:space-x-6 space-y-4 sm:space-y-0">
+                    <div className='flex justify-center sm:block'>
+                        <Avatar className="w-20 h-20 sm:w-[80px] sm:h-[80px]">
+                            {selectedImage?.preview ? (
+                                <AvatarImage
+                                    src={selectedImage.preview}
+                                    alt="Profile"
+                                    className="object-cover"
+                                />
+                            ) : selectedImage === null && showFallback ? (
+                                <AvatarImage
+                                    src={fallbackLogo}
+                                    alt="Profile"
+                                    className="object-cover"
+                                />
+                            ) : null}
 
-                    {showFallback && !selectedImage?.preview && (
-                        <AvatarFallback>
-                            {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
-                            {profileData?.last_name?.[0]?.toUpperCase() || ''}
-                        </AvatarFallback>
-                    )}
-                </Avatar>
-
-                <div className="flex flex-col space-y-3 ms-5 mt-3">
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
-                            Upload <Upload className="h-4 w-4" />
-                        </Button>
-                        <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                        <Button onClick={handleRemove} className="bg-[#CBD5E1] hover:bg-[#CBD5E1] font-funnel text-[#535862]">
-                            Remove <Trash2 className="h-4 w-4" />
-                        </Button>
+                            {showFallback && !selectedImage?.preview && (
+                                <AvatarFallback>
+                                    {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
+                                    {profileData?.last_name?.[0]?.toUpperCase() || ''}
+                                </AvatarFallback>
+                            )}
+                        </Avatar>
                     </div>
-                    <p className="text-xs text-[#64748B] font-funnel">We support PNGs, JPEGs and GIFs under 2MB</p>
-                </div>
-            </div>
 
-            {/* Name Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">                    {/* First Name */}
-                <div className="w-full">
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        First Name<span className='text-destructive'>*</span>
-                    </label>
-                    <Input
-                        placeholder="Enter First name"
-                        className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300
+                    <div className="flex flex-col space-y-3 ms-5 mt-3">
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
+                                Upload <Upload className="h-4 w-4" />
+                            </Button>
+                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
+                            <Button onClick={handleRemove} className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
+                                Remove <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <p className="text-xs text-[#64748B] font-funnel">We support PNGs, JPEGs and GIFs under 2MB</p>
+                    </div>
+                </div>
+
+                {/* Name Inputs */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">                    {/* First Name */}
+                    <div className="w-full">
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            First Name<span className='text-destructive'>*</span>
+                        </label>
+                        <Input
+                            placeholder="Enter First name"
+                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs font-funnel !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
-                        value={firstName}
-                        onChange={(e) => {
-                            setFirstName(e.target.value);
-                            validateField("firstName", e.target.value);
-                        }}
-                        onBlur={() => {
-                            validateField("firstName", firstName);
-                            setIsFocusedFname(false);
-                        }}
-                        onFocus={() => setIsFocusedFname(true)}
-                    />
+                            value={firstName}
+                            maxLength={50}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                // Allow only alphabetic characters and spaces
+                                if (value === '' || /^[A-Za-z\s]+$/.test(value)) {
+                                    setFirstName(value);
+                                    validateFieldName("firstName", value);
+                                }
+                            }}
+                            onBlur={() => {
+                                validateFieldName("firstName", firstName);
+                                setIsFocusedFname(false);
+                            }}
+                            onFocus={() => setIsFocusedFname(true)}
+                        />
 
-                    {errors.firstName && (
-                        <p className="text-red-500 text-xs mt-1 font-funnel">{errors.firstName}</p>
-                    )}
+                        {errors.firstName && (
+                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.firstName}</p>
+                        )}
+                    </div>
+
+                    {/* Last Name */}
+                    <div className="w-full">
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLname ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Last Name<span className='text-destructive'>*</span>
+                        </label>
+                        <Input
+                            placeholder="Enter Last name"
+                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 font-funnel
+                focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
+                            value={lastName}
+                            maxLength={50}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                // Allow only alphabetic characters and spaces
+                                if (value === '' || /^[A-Za-z\s]+$/.test(value)) {
+                                    setLastName(value);
+                                    validateFieldName("lastName", value);
+                                }
+                            }}
+                            onBlur={() => {
+                                validateFieldName("lastName", lastName);
+                                setIsFocusedLname(false);
+                            }}
+                            onFocus={() => setIsFocusedLname(true)}
+
+                        />
+                        {errors.lastName && (
+                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.lastName}</p>
+                        )}
+                    </div>
                 </div>
 
-                {/* Last Name */}
-                <div className="w-full">
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLname ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Last Name<span className='text-destructive'>*</span>
-                    </label>
-                    <Input
-                        placeholder="Enter Last name"
-                        className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 font-funnel
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
-                        value={lastName}
-                        onChange={(e) => {
-                            setLastName(e.target.value);
-                            validateField("lastName", e.target.value);
-                        }}
-                        onBlur={() => {
-                            validateField("lastName", lastName);
-                            setIsFocusedLname(false);
-                        }}
-                        onFocus={() => setIsFocusedLname(true)}
+                <Separator className="my-6 bg-gray-300 h-[1px]" />
 
-                    />
-                    {errors.lastName && (
-                        <p className="text-red-500 text-xs mt-1 font-funnel">{errors.lastName}</p>
-                    )}
-                </div>
-            </div>
+                {/* Accordion: Account Details */}
+                <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
+                <Separator className="my-4" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
+                    {/* Email */}
 
-            <Separator className="my-6 bg-gray-300 h-[1px]" />
-
-            {/* Accordion: Account Details */}
-            <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
-            <Separator className="my-4" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
-                {/* Email */}
-
-                <div className="mt-0">
-                    {/* <label className="block text-xs font-medium text-[#030712] mb-1">Email</label> */}
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedEmail ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Email<span className='text-destructive'>*</span>
-                    </label>
-                    <Input
-                        type="email"
-                        placeholder="Enter Email"
-                        value={email}
-                        onChange={handleEmailChange}
-                        className={`w-full text-xs sm:text-sm rounded-lg border font-funnel border-gray-300
+                    <div className="mt-0">
+                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Email</label> */}
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedEmail ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Email<span className='text-destructive'>*</span>
+                        </label>
+                        <Input
+                            type="email"
+                            placeholder="Enter Email"
+                            value={email}
+                            onChange={handleEmailChange}
+                            className={`w-full text-xs sm:text-sm rounded-lg border font-funnel border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : "border-[#CBD5E1]"}`}
-                        onBlur={() => {
-                            setIsFocusedEmail(false);
-                        }}
-                        onFocus={() => setIsFocusedEmail(true)}
+                            onBlur={() => {
+                                setIsFocusedEmail(false);
+                            }}
+                            onFocus={() => setIsFocusedEmail(true)}
 
-                    />
-                    {emailError && <p className="text-xs font-funnel text-red-500 mt-1">{emailError}</p>}
-                </div>
+                        />
+                        {emailError && <p className="text-xs font-funnel text-red-500 mt-1">{emailError}</p>}
+                    </div>
 
-                {/* Phone */}
-                <div>
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedMobile ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Mobile Number
-                    </label>
-                    <Input
-                        type="tel"
-                        placeholder="Enter Mobile Number"
-                        value={phone}
-                        onChange={handleChange}
-                        className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300
+                    {/* Phone */}
+                    <div>
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedMobile ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Mobile Number
+                        </label>
+                        <Input
+                            type="tel"
+                            placeholder="Enter Mobile Number"
+                            value={phone}
+                            onChange={handleChange}
+                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${phoneError ? "border-red-500" : "border-[#CBD5E1]"
-                            }`}
-                        onBlur={() => {
-                            setIsFocusedMobile(false);
-                        }}
-                        onFocus={() => setIsFocusedMobile(true)}
-                    />
-                    {phoneError && (
-                        <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
-                    )}
-                </div>
+                                }`}
+                            onBlur={() => {
+                                setIsFocusedMobile(false);
+                            }}
+                            onFocus={() => setIsFocusedMobile(true)}
+                        />
+                        {phoneError && (
+                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
+                        )}
+                    </div>
 
-                {/* Telephone */}
-                <div>
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedPhone ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Telephone Number
-                    </label>
-                    <Input
-                        type="tel"
-                        placeholder="Enter Telephone Number"
-                        value={telephone}
-                        onChange={handleTelephoneChange}
-                        className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300
+                    {/* Telephone */}
+                    <div>
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedPhone ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Telephone Number
+                        </label>
+                        <Input
+                            type="tel"
+                            placeholder="Enter Telephone Number"
+                            value={telephone}
+                            onChange={handleTelephoneChange}
+                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
-                            }`}
-                        onBlur={() => {
-                            setIsFocusedPhone(false);
-                        }}
-                        onFocus={() => setIsFocusedPhone(true)}
-                    />
-                    {telephoneError && (
-                        <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
-                    )}
+                                }`}
+                            onBlur={() => {
+                                setIsFocusedPhone(false);
+                            }}
+                            onFocus={() => setIsFocusedPhone(true)}
+                        />
+                        {telephoneError && (
+                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
+                        )}
+                    </div>
                 </div>
-            </div>
-            <Separator className="my-6 bg-gray-300 h-[1px]" />
-            {/* Accordion: Language and Date */}
-            <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
-            <Separator className="my-4" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">
-                <div>
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Calendar
-                    </label>
-                    <Select
-                        value={selectedCalendar?.id?.toString() || ""}
-                        onValueChange={(idStr) => {
-                            const cal = calendars.find(c => c.id === Number(idStr));
-                            setSelectedCalendar(cal || null);
-                        }}
-                    >
-                        <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                            onBlur={() => setIsFocusedCalendar(false)}
-                            onFocus={() => setIsFocusedCalendar(true)}>
-                            <SelectValue placeholder="Select calendar" />
-                            {/* <CalendarIcon className="h-4 w-4 text-gray-500" /> */}
-                        </SelectTrigger>
-                        <SelectContent>
-                            {calendars.map((cal) => (
-                                <SelectItem key={cal.id} value={cal.id.toString()}>
-                                    {cal.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-
-                <div>
-                    {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLanguage ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Platform Language
-                    </label>
-                    <Select
-                        value={selectedLanguage?.id?.toString() || ""}
-                        onValueChange={(idStr) => {
-                            const lan = languages.find((l) => l.id === Number(idStr));
-                            setSelectedLanguage(lan || null);
-                        }}
-                    >
-                        <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                            onBlur={() => setIsFocusedLanguage(false)}
-                            onFocus={() => setIsFocusedLanguage(true)}>
-                            <SelectValue placeholder="Select language" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {languages.map((lan) => (
-                                <SelectItem key={lan.id} value={lan.id.toString()}>
-                                    {lan.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-
-                    {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
-                </div>
-                {/* Time Zone */}
-
-                <div>
-                    {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
-                    <label
-                        className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
-                            }`}
-                    >
-                        Time Zone
-                    </label>
-                    <Select value={selectedTimeZone} onValueChange={setSelectedTimeZone}>
-                        <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                            onBlur={() => setIsFocusedTimezone(false)}
-                            onFocus={() => setIsFocusedTimezone(true)}>
-                            <SelectValue placeholder="Select Timezone" />
-                        </SelectTrigger>
-                        <SelectContent
-                            className="z-[999] max-h-80 overflow-auto text-sm"
-                        >
-                            {timeZones.map((time) => (
-                                <SelectItem key={time.id} value={time.id.toString()}>
-                                    {time.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-
-                    {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
-                </div>
-            </div>
-            <Separator className="my-6 bg-gray-300 h-[1px]" />
-            {/* Accordion: Password */}
-            <h2 className='block text-base font-medium font-funnel text-[#030712]'>Account Security</h2>
-            <Separator className="my-4" />
-            <div className="mt-4">
-                {/* Password fields in a grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 md:gap-12 lg:gap-6 mb-8">
-                    {/* Current Password */}
-                    <div className="relative">
+                <Separator className="my-6 bg-gray-300 h-[1px]" />
+                {/* Accordion: Language and Date */}
+                <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
+                <Separator className="my-4" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
+                    <div className="mb-3">
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCurrentPassword ? "text-blue-500" : "text-[#030712]"
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
-                            Current password
+                            Calendar
                         </label>
+                        <Select
+                            value={selectedCalendar?.id?.toString() || ""}
+                            onValueChange={(idStr) => {
+                                const cal = calendars.find(c => c.id === Number(idStr));
+                                setSelectedCalendar(cal || null);
+                            }}
+                        >
+                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                onBlur={() => setIsFocusedCalendar(false)}
+                                onFocus={() => setIsFocusedCalendar(true)}>
+                                <SelectValue placeholder="Select calendar" />
+                                {/* <CalendarIcon className="h-4 w-4 text-gray-500" /> */}
+                            </SelectTrigger>
+                            <SelectContent>
+                                {calendars.map((cal) => (
+                                    <SelectItem key={cal.id} value={cal.id.toString()}>
+                                        {cal.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+
+                    <div>
+                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLanguage ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Platform Language
+                        </label>
+                        <Select
+                            value={selectedLanguage?.id?.toString() || ""}
+                            onValueChange={(idStr) => {
+                                const lan = languages.find((l) => l.id === Number(idStr));
+                                setSelectedLanguage(lan || null);
+                            }}
+                        >
+                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                onBlur={() => setIsFocusedLanguage(false)}
+                                onFocus={() => setIsFocusedLanguage(true)}>
+                                <SelectValue placeholder="Select language" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {languages.map((lan) => (
+                                    <SelectItem key={lan.id} value={lan.id.toString()}>
+                                        {lan.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+
+                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                    </div>
+                    {/* Time Zone */}
+
+                    <div>
+                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                        <label
+                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
+                                }`}
+                        >
+                            Time Zone
+                        </label>
+                        <Select value={selectedTimeZone} onValueChange={setSelectedTimeZone}>
+                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                onBlur={() => setIsFocusedTimezone(false)}
+                                onFocus={() => setIsFocusedTimezone(true)}>
+                                <SelectValue placeholder="Select Timezone" />
+                            </SelectTrigger>
+                            <SelectContent
+                                className="z-[999] max-h-80 overflow-auto text-sm"
+                            >
+                                {timeZones.map((time) => (
+                                    <SelectItem key={time.id} value={time.id.toString()}>
+                                        {time.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+
+                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                    </div>
+                </div>
+                <Separator className="my-6 bg-gray-300 h-[1px]" />
+                {/* Accordion: Password */}
+                <h2 className='block text-base font-medium font-funnel text-[#030712]'>Account Security</h2>
+                <Separator className="my-4" />
+                <div className="mt-4">
+                    {/* Password fields in a grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 md:gap-12 lg:gap-6 mb-8">
+                        {/* Current Password */}
                         <div className="relative">
-                            <Input
-                                type={showPassword ? "text" : "password"}
-                                onChange={(e) => setIsChangingPassword(e.target.value)}
-                                placeholder="Enter current password"
-                                className="w-full text-xs sm:text-sm rounded-lg border border-gray-300
+                            <label
+                                className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCurrentPassword ? "text-blue-500" : "text-[#030712]"
+                                    }`}
+                            >
+                                Current password
+                            </label>
+                            <div className="relative overflow-visible">
+                                <Input
+                                    type={showPassword ? "text" : "password"}
+                                    onChange={(e) => setIsChangingPassword(e.target.value)}
+                                    placeholder="Enter current password"
+                                    className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 pr-10 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedCurrentPassword(false)}
-                                onFocus={() => setIsFocusedCurrentPassword(true)}
-                            />
-                            <button
-                                type="button"
-                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                                onClick={() => setShowPassword(!showPassword)}
-                            >
-                                {showPassword ? (
-                                    <Eye className="w-4 h-4 text-[#64748B]" />
-                                ) : (
-                                    <EyeOff className="w-4 h-4 text-[#64748B]" />
-                                )}
-                            </button>
+                                    onBlur={() => setIsFocusedCurrentPassword(false)}
+                                    onFocus={() => setIsFocusedCurrentPassword(true)}
+                                />
+                                <button
+                                    type="button"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center z-10"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="w-4 h-4 text-[#64748B]" />
+                                    ) : (
+                                        <Eye className="w-4 h-4 text-[#64748B]" />
+                                    )}
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    {/* New Password */}
-                    <div className='relative'>
-                        <label
-                            className={`font-funnel mb-1 block text-sm font-medium ${isFocusedPassword ? 'text-blue-500' : 'text-[#030712]'
-                                }`}
-                        >
-                            Password
-                        </label>
+                        {/* New Password */}
                         <div className='relative'>
-                            <Input
-                                type={showNewPassword ? 'text' : 'password'}
-                                placeholder='Enter new password'
-                                value={newPassword}
-                                onChange={(e) => handlePasswordChange(e.target.value)}
-                                className={`font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : 'border-gray-300'}`}
-                                onBlur={() => setIsFocusedPassword(false)}
-                                onFocus={() => setIsFocusedPassword(true)}
-                            />
-                            <button
-                                type='button'
-                                className='absolute inset-y-0 right-0 flex items-center pr-3'
-                                onClick={() => setShowNewPassword(!showNewPassword)}
+                            <label
+                                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedPassword ? 'text-blue-500' : 'text-[#030712]'
+                                    }`}
                             >
-                                {showNewPassword ? (
-                                    <Eye className='h-4 w-4 text-[#64748B]' />
-                                ) : (
-                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
+                                New Password
+                            </label>
+                            <div className='relative overflow-visible'>
+                                <Input
+                                    type={showNewPassword ? 'text' : 'password'}
+                                    placeholder='Enter new password'
+                                    value={newPassword}
+                                    onChange={(e) => handlePasswordChange(e.target.value)}
+                                    className={`pr-10 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    onBlur={() => setIsFocusedPassword(false)}
+                                    onFocus={() => setIsFocusedPassword(true)}
+                                />
+                                <button
+                                    type='button'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-3 z-10'
+                                    onClick={() => setShowNewPassword(!showNewPassword)}
+                                >
+                                    {showNewPassword ? (
+                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
+                                    ) : (
+                                        <Eye className='h-4 w-4 text-[#64748B]' />
+                                    )}
+                                </button>
+                                {/* Password strength indicator */}
+                                {newPassword.length > 0 && (
+                                    <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
+                                        <div
+                                            className={`h-1 rounded-full transition-all duration-300 ${passwordError ? 'bg-red-500' :
+                                                newPassword.length >= 8 && !passwordError ? 'bg-green-500' :
+                                                    'bg-yellow-500'
+                                                }`}
+                                            style={{
+                                                width: passwordError ? '100%' :
+                                                    `${Math.min((newPassword.length / 15) * 100, 100)}%`
+                                            }}
+                                        />
+                                    </div>
                                 )}
-                            </button>
+                            </div>
+
+                            {/* Password requirements checklist */}
+                            {newPassword.length > 0 && (
+                                <div className="mt-2 space-y-1">
+                                    <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
+                                        <span className="mr-1">•</span>
+                                        8-15 characters
+                                    </div>
+                                    <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
+                                        <span className="mr-1">•</span>
+                                        Upper, lower & special char
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Single Password Error Message */}
+                            {passwordError && (
+                                <p className='font-funnel mt-2 flex items-start text-xs text-red-500'>
+                                    <span className='mr-1'>•</span>
+                                    {passwordError}
+                                </p>
+                            )}
                         </div>
-                        {/* Single Password Error Message */}
-                        {passwordError && (
-                            <p className='font-funnel mt-2 flex items-start text-xs text-red-500'>
-                                <span className='mr-1'>•</span>
-                                {passwordError}
-                            </p>
-                        )}
-                        {/* Success Message when all validations pass */}
-                        {/* {newPassword.length > 0 && !passwordError && (
-              <p className='font-funnel mt-2 text-xs text-green-500'>
-                ✓ Password meets all requirements
-              </p>
-            )} */}
-                    </div>
-                    {/* Confirm Password */}
-                    <div className='relative'>
-                        <label
-                            className={`font-funnel mb-1 block text-sm font-medium ${isFocusedConfirmpassword ? 'text-blue-500' : 'text-[#030712]'
-                                }`}
-                        >
-                            Confirm password
-                        </label>
+
+                        {/* Confirm Password */}
                         <div className='relative'>
-                            <Input
-                                type={showConfirmPassword ? 'text' : 'password'}
-                                placeholder='Confirm new password'
-                                value={confirmPassword}
-                                onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                className={`font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : 'border-gray-300'}`}
-                                onBlur={() => setIsFocusedConfirmpassword(false)}
-                                onFocus={() => setIsFocusedConfirmpassword(true)}
-                            />
-                            <button
-                                type='button'
-                                className='absolute inset-y-0 right-0 flex items-center pr-3'
-                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            <label
+                                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedConfirmpassword ? 'text-blue-500' : 'text-[#030712]'
+                                    }`}
                             >
-                                {showConfirmPassword ? (
-                                    <Eye className='h-4 w-4 text-[#64748B]' />
-                                ) : (
-                                    <EyeOff className='h-4 w-4 text-[#64748B]' />
+                                Confirm password
+                            </label>
+                            <div className='relative overflow-visible'>
+                                <Input
+                                    type={showConfirmPassword ? 'text' : 'password'}
+                                    placeholder='Confirm new password'
+                                    value={confirmPassword}
+                                    onChange={(e) => handleConfirmPasswordChange(e.target.value)}
+                                    className={`pr-12 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    onBlur={() => setIsFocusedConfirmpassword(false)}
+                                    onFocus={() => setIsFocusedConfirmpassword(true)}
+                                />
+                                <button
+                                    type='button'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-4 z-10'
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                >
+                                    {showConfirmPassword ? (
+                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
+                                    ) : (
+                                        <Eye className='h-4 w-4 text-[#64748B]' />
+                                    )}
+                                </button>
+
+                                {/* Match indicator */}
+                                {confirmPassword.length > 0 && newPassword.length > 0 && (
+                                    <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
+                                        <div
+                                            className={`h-1 rounded-full transition-all duration-300 ${confirmPasswordError ? 'bg-red-500' : 'bg-green-500'
+                                                }`}
+                                            style={{ width: '100%' }}
+                                        />
+                                    </div>
                                 )}
-                            </button>
+                            </div>
+
+                            {/* Match status text */}
+                            {confirmPassword.length > 0 && newPassword.length > 0 && (
+                                <p className={`font-funnel mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
+                                    {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'}
+                                </p>
+                            )}
+
+                            {/* Confirm Password Error Message */}
+                            {confirmPasswordError && newPassword.length > 0 && (
+                                <p className='font-funnel mt-2 text-xs text-red-500'>
+                                    {confirmPasswordError}
+                                </p>
+                            )}
                         </div>
-                        {/* Confirm Password Error Message */}
-                        {confirmPasswordError && (
-                            <p className='font-funnel mt-2 text-xs text-red-500'>
-                                {confirmPasswordError}
-                            </p>
-                        )}
-                        {/* Success Message when passwords match */}
-                        {/* {confirmPassword.length > 0 &&
-              !confirmPasswordError &&
-              newPassword === confirmPassword && (
-                <p className='font-funnel mt-2 text-xs text-green-500'>
-                  ✓ Passwords match
-                </p>
-              )} */}
                     </div>
                 </div>
-
-                {/* Update button aligned left */}
-                {/* <div className="mt-4">
-                    <Button className="bg-white border text-xs font-funnel text-[#030712] font-medium hover:bg-gray-50">
-                        Update password
-                    </Button>
-                </div> */}
-            </div>
-            <Separator className="my-6 bg-gray-300 h-[1px]" />
-            {/* Accordion: Signature */}
-            <h2 className='block text-md font-medium font-funnel text-[#030712]'>Signature</h2>
-            <Separator className="my-6" />
-            <div className="mt-4 space-y-4">
-                <div className="flex items-center space-x-3">
-                    <button
-                        onClick={() => setToggleSignatureEnabled(!toggleSignatureEnabled)}
-                        className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
+                <Separator className="my-6 bg-gray-300 h-[1px]" />
+                {/* Accordion: Signature */}
+                <h2 className='block text-md font-medium font-funnel text-[#030712] '>Signature</h2>
+                <Separator className="my-6" />
+                <div className="mt-4 space-y-4 ">
+                    <div className="flex items-center space-x-3">
+                        <button
+                            onClick={() => setToggleSignatureEnabled(!toggleSignatureEnabled)}
+                            className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
+                        >
+                            <span
+                                className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
+                            />
+                        </button>
+                        <span className="text-xs font-funnel text-[#030712]">Enable signature in all outgoing messages</span>
+                    </div>
+                    <div
+                        className="border border-gray-300
+            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
+            focus-within:bg-blue-50 rounded-md p-2"
                     >
-                        <span
-                            className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
+                        <textarea
+                            value={signature}
+                            onChange={(e) => setSignature(e.target.value)}
+                            contentEditable
+                            suppressContentEditableWarning
+                            className="w-full min-h-[8rem] p-2 font-funnel outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
+                            data-placeholder="Enter Description"
                         />
-                    </button>
-                    <span className="text-xs font-funnel text-[#030712]">Enable signature in all outgoing messages</span>
-                </div>
-                <div
-                    className="border border-gray-300
-  focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
-  focus-within:bg-blue-50 rounded-md p-2"
-                >
-                    <textarea
-                        value={signature}
-                        onChange={(e) => setSignature(e.target.value)}
-                        contentEditable
-                        suppressContentEditableWarning
-                        className="w-full min-h-[8rem] p-2 font-funnel outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
-                        data-placeholder="Enter Description"
-                    />
 
-                    <TextEditorToolbar targetRef={textRef} />
-                </div>
+                        <TextEditorToolbar targetRef={textRef} />
+                    </div>
 
 
-                <div className="flex items-center space-x-3">
-                    <button
-                        onClick={() => setToggleIncludeSignatureEnabled(!toggleIncludeSignatureEnabled)}
-                        className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleIncludeSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
-                    >
-                        <span
-                            className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
-                        />
-                    </button>
-                    <span className="text-xs font-funnel text-[#030712]">Include this signature before quoted text in replies</span>
+                    <div className="flex items-center space-x-3">
+                        <button
+                            onClick={() => setToggleIncludeSignatureEnabled(!toggleIncludeSignatureEnabled)}
+                            className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleIncludeSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
+                        >
+                            <span
+                                className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
+                            />
+                        </button>
+                        <span className="text-xs font-funnel text-[#030712]">Include this signature before quoted text in replies</span>
+                    </div>
                 </div>
             </div>
+
             {/* Update button with call */}
             <div className="mt-6 flex justify-end">
                 <Button className="bg-[#5D5BD4] text-white font-funnel px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
@@ -847,9 +952,9 @@ const MyProfile = () => {
                     )}
                 </Button>
             </div>
-        </div >
-
+        </>
     );
 };
+
 
 export default MyProfile;

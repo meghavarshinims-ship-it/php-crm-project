@@ -35,7 +35,7 @@ class CalendarAppointmentController extends Controller
 
             $limit = $request->limit ?? config('crm.limit', 10);
 
-            if($role->slug == 'administrator'){
+            if($role->slug == 'administrator' || $role->slug == 'super_admin'){
                 $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
                     ->applyFilters($request->all())
                     ->latest()

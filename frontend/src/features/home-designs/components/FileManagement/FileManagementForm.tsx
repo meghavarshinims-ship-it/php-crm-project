@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react'
 import { AlertCircle, CirclePlus, Save } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { getHomedesignImagesCategory } from '@/api/Dropdown'
 import { uploadHomeDesignFiles, updateFileManagement } from '@/api/HomeDesign'
 import { FileUpload, UploadedFile } from '@/components/ui/FileUpload'

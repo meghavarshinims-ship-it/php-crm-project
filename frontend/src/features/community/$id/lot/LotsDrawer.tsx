@@ -5,7 +5,7 @@ import { Drawer } from '@/features/lot/components/Drawer'
 import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast-utils'
 import { useParams } from '@tanstack/react-router'
 
 interface LotsDrawerProps {

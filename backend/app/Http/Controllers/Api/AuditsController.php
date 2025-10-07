@@ -25,6 +25,10 @@ class AuditsController extends Controller
             ->where("contact_id", $contact->id)
             ->where("user_id", $user->id)
             ->where("user_type", get_class($user))
+            ->where(function ($query) {
+                $query->whereRaw("JSON_LENGTH(old_values) > 0")
+                    ->orWhereRaw("JSON_LENGTH(new_values) > 0");
+            })
             ->latest("id")
             ->paginate($limit);
 

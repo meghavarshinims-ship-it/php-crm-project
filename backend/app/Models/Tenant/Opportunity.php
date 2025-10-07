@@ -177,7 +177,10 @@ class Opportunity extends Model implements HasMedia, AuditableContract
                     ->toMediaCollection('attachments');
             }
 
-            auditRelationChange($this, 'updated', 'attachments', null, 'Attachments Uploaded', false);
+            $count = count($request->attachments);
+            $message = $count > 1 ? 'Attachments Uploaded' : 'Attachment Uploaded';
+
+            auditRelationChange($this, 'updated', 'attachments', null, $message, false);
         }
 
         if ($request->tags) {

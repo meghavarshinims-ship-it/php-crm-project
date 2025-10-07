@@ -18,7 +18,7 @@ class AuditResource extends JsonResource
         return [
             "id" => $this->id,
             // "title" => getAuditTitle($this),
-            "title" => getDashboardAuditTitle($this),
+            "title" => getDashboardAuditTitle($this, true),
             "by" => optional($this->user)->first_name ?? 'System',
             "date_time" => $this->created_at->format('M j, Y'),
             "time" => $this->created_at
