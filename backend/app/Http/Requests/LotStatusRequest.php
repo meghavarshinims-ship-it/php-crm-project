@@ -16,7 +16,7 @@ class LotStatusRequest extends FormRequest
     {
         $rules = [
             "name" => ["required", "max:255"],
-            "slug" => ["required", "alpha_dash", "max:255"],
+            "slug" => ["nullable", "alpha_dash", "max:255"],
             "color" => ["nullable", "regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/"],
             "sort_order" => ["nullable", "integer", "min:0"],
             "is_active" => ["nullable", "boolean"],
@@ -25,7 +25,7 @@ class LotStatusRequest extends FormRequest
 
         if ($this->isMethod('POST')) {
             $rules['name'][] = Rule::unique('tenant.lot_statuses', 'name')->whereNull('deleted_at');
-            $rules['slug'][] = Rule::unique('tenant.lot_statuses', 'slug')->whereNull('deleted_at');
+         //   $rules['slug'][] = Rule::unique('tenant.lot_statuses', 'slug')->whereNull('deleted_at');
         }
 
         if ($this->isMethod('PUT')) {
@@ -36,14 +36,14 @@ class LotStatusRequest extends FormRequest
                     ->whereNull('deleted_at')
                     ->ignore($this->route('lot_status')->id),
             ];
-            $rules['slug'] = [
+           /* $rules['slug'] = [
                 'required',
                 'alpha_dash',
                 'max:255',
                 Rule::unique('tenant.lot_statuses', 'slug')
                     ->whereNull('deleted_at')
                     ->ignore($this->route('lot_status')->id),
-            ];
+            ];*/
         }
 
         return $rules;
