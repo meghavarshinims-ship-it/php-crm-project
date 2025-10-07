@@ -22,11 +22,16 @@ class AddContactDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "documents.*" => [
-                "required",
+            'documents' => [
+                'required',
+                'array',
+                'max:5', // 👈 restrict to maximum 5 files
+            ],
+            'documents.*' => [
+                'required',
                 'file',
-                'max:40960'
-            ]
+                'max:40960', // max 40MB per file
+            ],
         ];
     }
 }
