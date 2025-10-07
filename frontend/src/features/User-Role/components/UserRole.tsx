@@ -73,11 +73,16 @@ interface PermissionActionMap {
   access: boolean
 }
 
-interface PermissionItem {
+interface PermissionModule {
   key: string
   label: string
   icon: React.ElementType
   actions: Record<string, number>
+}
+
+interface PermissionGroup {
+  groupName: string
+  modules: PermissionModule[]
 }
 
 interface CustomPaginationProps {
@@ -198,86 +203,8 @@ export default function UserRole() {
   const [itemsPerPage] = useState(15)
   const [openDialog, setOpenDialog] = useState(false)
   const [selectedRole, setSelectedRole] = useState("")
-  const [permissionList, setPermissionList] = useState<PermissionItem[]>([])
+  const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
   const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
-
-  // Fetch permissions
-  useEffect(() => {
-    addRolesPermission().then((data) => {
-      const transformedPermissions = Object.entries(data).flatMap(([_, moduleArray]: any) =>
-        moduleArray.map((mod: any) => {
-          const actions = mod.permissions.reduce((acc: any, perm: any) => {
-            acc[perm.action] = perm.id
-            return acc
-          }, {})
-
-          const iconMapping: Record<string, React.ElementType> = {
-            dashboard: DashboardIcon,
-            calendar: CalendarIcon,
-            media_storage: MediaStorageIcon,
-            contacts: ContactIcon,
-            employees: UserSettingIcon,
-            sites: SettingsIcon,
-            opportunities: OpportunityIcon,
-            "model-homes": HomeSvgIcon,
-            settings: SettingsIcon,
-            integrations: UserSettingIcon,
-            whatsapp: UserSettingIcon,
-          }
-
-          return {
-            key: mod.module,
-            label: mod.display_name,
-            icon: iconMapping[mod.module] || DashboardIcon,
-            actions,
-          }
-        })
-      )
-
-      setPermissionList(transformedPermissions)
-
-      const initialPermissions = Object.fromEntries(
-        transformedPermissions.map((p) => [
-          p.key,
-          { add: false, edit: false, view: false, delete: false, access: false },
-        ])
-      )
-      setPermissions(initialPermissions)
-    })
-  }, [])
-
-  // Toggle individual permission with "access" as master
-  const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
-    setPermissions((prev) => {
-      const newPerms = {
-        ...prev,
-        [key]: {
-          ...prev[key],
-          [action]: !prev[key]?.[action],
-        },
-      }
-
-      // If "access" is toggled, toggle all other permissions
-      if (action === "access") {
-        const newValue = newPerms[key][action]
-        newPerms[key] = {
-          add: newValue,
-          edit: newValue,
-          view: newValue,
-          delete: newValue,
-          access: newValue,
-        }
-      } else {
-        // If any individual action is unchecked, uncheck access
-        const allChecked = ["add", "edit", "view", "delete"].every(
-          (a) => newPerms[key][a as keyof PermissionActionMap]
-        )
-        newPerms[key].access = allChecked
-      }
-
-      return newPerms
-    })
-  }
 
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
@@ -306,6 +233,76 @@ export default function UserRole() {
     }
   }
 
+  // ✅ FIXED: Fetch grouped permissions with cleanup
+  useEffect(() => {
+    let isMounted = true
+
+    const loadPermissions = async () => {
+      try {
+        const data = await addRolesPermission()
+
+        if (!isMounted) return
+
+        const iconMapping: Record<string, React.ElementType> = {
+          dashboard: DashboardIcon,
+          calendar: CalendarIcon,
+          media_storage: MediaStorageIcon,
+          contacts: ContactIcon,
+          employees: UserSettingIcon,
+          sites: SettingsIcon,
+          opportunities: OpportunityIcon,
+          "model-homes": HomeSvgIcon,
+          settings: SettingsIcon,
+          integrations: UserSettingIcon,
+          whatsapp: UserSettingIcon,
+        }
+
+        const groups: Record<string, PermissionModule[]> = {}
+
+        Object.entries(data).forEach(([groupName, modules]: any) => {
+          groups[groupName] = modules.map((mod: any) => {
+            const actions = mod.permissions.reduce((acc: any, perm: any) => {
+              acc[perm.action] = perm.id
+              return acc
+            }, {})
+
+            return {
+              key: mod.module,
+              label: mod.display_name,
+              icon: iconMapping[mod.module] || DashboardIcon,
+              actions,
+            }
+          })
+        })
+
+        const groupedList = Object.entries(groups).map(([groupName, modules]) => ({
+          groupName,
+          modules,
+        }))
+
+        setPermissionList(groupedList)
+
+        const initialPermissions = Object.fromEntries(
+          groupedList.flatMap((g) =>
+            g.modules.map((p) => [
+              p.key,
+              { add: false, edit: false, view: false, delete: false, access: false },
+            ])
+          )
+        )
+        setPermissions(initialPermissions)
+      } catch (err) {
+        console.error("Error loading permissions", err)
+      }
+    }
+
+    loadPermissions()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
   useEffect(() => {
     const delay = setTimeout(() => {
       if (searchInput.trim()) handleSearch()
@@ -318,6 +315,36 @@ export default function UserRole() {
     fetchRolesData()
   }, [])
 
+  const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
+    setPermissions((prev) => {
+      const newPerms = {
+        ...prev,
+        [key]: {
+          ...prev[key],
+          [action]: !prev[key]?.[action],
+        },
+      }
+
+      if (action === "access") {
+        const newValue = newPerms[key][action]
+        newPerms[key] = {
+          add: newValue,
+          edit: newValue,
+          view: newValue,
+          delete: newValue,
+          access: newValue,
+        }
+      } else {
+        const allChecked = ["add", "edit", "view", "delete"].every(
+          (a) => newPerms[key][a as keyof PermissionActionMap]
+        )
+        newPerms[key].access = allChecked
+      }
+
+      return newPerms
+    })
+  }
+
   const handleSaveRole = async () => {
     if (!selectedRole) return toast.error("Please enter a role name")
 
@@ -325,7 +352,9 @@ export default function UserRole() {
       .flatMap(([key, actions]) =>
         Object.entries(actions)
           .filter(([_, value]) => value)
-          .map(([action]) => permissionList.find((p) => p.key === key)?.actions[action] || null)
+          .map(([action]) => permissionList
+            .flatMap((g) => g.modules)
+            .find((p) => p.key === key)?.actions[action] || null)
       )
       .filter((id) => id !== null)
 
@@ -355,16 +384,18 @@ export default function UserRole() {
     setSelectedRole(role.name)
 
     const rolePermissions = Object.fromEntries(
-      permissionList.map((p) => {
-        const modulePermissions = Object.keys(p.actions).reduce((acc, action) => {
-          const hasPermission = Array.isArray(role.permissions)
-            ? role.permissions.some((perm: any) => perm.id === p.actions[action])
-            : false
-          acc[action as keyof PermissionActionMap] = hasPermission
-          return acc
-        }, {} as PermissionActionMap)
-        return [p.key, modulePermissions]
-      })
+      permissionList.flatMap((group) =>
+        group.modules.map((p) => {
+          const modulePermissions = Object.keys(p.actions).reduce((acc, action) => {
+            const hasPermission = Array.isArray(role.permissions)
+              ? role.permissions.some((perm: any) => perm.id === p.actions[action])
+              : false
+            acc[action as keyof PermissionActionMap] = hasPermission
+            return acc
+          }, {} as PermissionActionMap)
+          return [p.key, modulePermissions]
+        })
+      )
     )
     setPermissions(rolePermissions)
     setOpenDialog(true)
@@ -509,46 +540,62 @@ export default function UserRole() {
                 <span className="text-center">All</span>
               </div>
 
-              {permissionList.map(({ key, label, icon: Icon }) => (
-                <div
-                  key={key}
-                  className="grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-gray-500" />
-                    <span className="font-medium">{label}</span>
-                  </div>
+              {permissionList.map(({ groupName, modules }) => (
+                <div key={groupName} className="space-y-2">
+                  {modules.length > 1 && (
+                    <div className="bg-gray-100 font-medium px-4 py-2 rounded flex items-center justify-between">
+                      <span>{groupName}</span>
+                    </div>
+                  )}
 
-                  {(["add", "edit", "view", "delete", "access"] as (keyof PermissionActionMap)[]).map(
-                    (action) => (
-                      <div key={action} className="flex justify-center">
-                        <Switch
-                          checked={permissions[key]?.[action] || false}
-                          onCheckedChange={() => handleTogglePermission(key, action)}
-                          disabled={
-                            action !== "access" &&
-                            !permissionList.find((p) => p.key === key)?.actions[action]
-                          }
-                        />
+                  {modules.map((module) => {
+                    const perms = permissions[module.key] || {}
+
+                    return (
+                      <div
+                        key={module.key}
+                        className={`grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
+                          modules.length > 1 ? "pl-6" : ""
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <module.icon className="w-5 h-5 text-gray-500" />
+                          <span className="font-medium">{module.label}</span>
+                        </div>
+
+                        {(["add", "edit", "view", "delete", "access"] as (
+                          keyof PermissionActionMap
+                        )[]).map((action) => (
+                          <div key={action} className="flex justify-center">
+                            <Switch
+                              checked={perms[action] || false}
+                              onCheckedChange={() => handleTogglePermission(module.key, action)}
+                              disabled={
+                                action !== "access" && !module.actions?.[action]
+                              }
+                            />
+                          </div>
+                        ))}
                       </div>
                     )
-                  )}
+                  })}
                 </div>
               ))}
             </div>
           </div>
 
-          <DialogFooter className="mt-6">
-            <Button variant="outline" onClick={() => setOpenDialog(false)}>
+          <DialogFooter className="flex justify-end space-x-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setOpenDialog(false)
+                setUpdate_id(null)
+                setSelectedRole("")
+              }}
+            >
               Cancel
             </Button>
-            <Button
-              onClick={handleSaveRole}
-              className="bg-blue-600 text-white hover:bg-blue-700"
-              disabled={!selectedRole.trim()}
-            >
-              {update_id ? "Update Role" : "Save Role"}
-            </Button>
+            <Button onClick={handleSaveRole}>{update_id ? "Update" : "Add"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
