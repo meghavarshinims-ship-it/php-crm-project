@@ -807,11 +807,11 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         }
 
         // Employee ID validation (only for add mode)
-        const alphanumericRegex = /^[a-zA-Z0-9]+$/;
-        if (!employeeId && formData.employee_id && !alphanumericRegex.test(formData.employee_id)) {
-            newErrors.employee_id = "Employee ID must be alphanumeric only";
-            isValid = false;
-        }
+        // const alphanumericRegex = /^[a-zA-Z0-9]+$/;
+        // if (!employeeId && formData.employee_id && !alphanumericRegex.test(formData.employee_id)) {
+        //     newErrors.employee_id = "Employee ID must be alphanumeric only";
+        //     isValid = false;
+        // }
 
         // Emergency email validation (optional)
         if (formData.emergency_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emergency_email)) {
@@ -832,7 +832,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
         console.log('Form validation result:', isValid);
         console.log('Validation errors:', newErrors);
-        console.log('Employee ID (edit mode):', employeeId);
+        // console.log('Employee ID (edit mode):', employeeId);
 
         return isValid;
     };
@@ -845,7 +845,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         }
         return null;
     };
-    const alphanumericRegex = /^[a-zA-Z0-9]+$/;
+    // const alphanumericRegex = /^[a-zA-Z0-9]+$/;
 
 
     const handleChange = (field: string, value: string) => {
@@ -908,16 +908,16 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         });
 
         // Employee ID validation
-        if (field === "employee_id") {
-            if (!alphanumericRegex.test(value) && value !== "") {
-                setErrors(prev => ({ ...prev, employee_id: "Employee ID must be alphanumeric only" }));
-            } else {
-                setErrors(prev => {
-                    const { employee_id, ...rest } = prev;
-                    return rest;
-                });
-            }
-        }
+        // if (field === "employee_id") {
+        //     if (!alphanumericRegex.test(value) && value !== "") {
+        //         setErrors(prev => ({ ...prev, employee_id: "Employee ID must be alphanumeric only" }));
+        //     } else {
+        //         setErrors(prev => {
+        //             const { employee_id, ...rest } = prev;
+        //             return rest;
+        //         });
+        //     }
+        // }
 
         // Name validation
         if (field === "first_name" || field === "last_name") {
@@ -1168,7 +1168,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
     const personalDetailsFields = [
         // Only include Employee ID field in add mode
-        ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
+        // ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
         { label: "First Name", field: "first_name", required: true },
         { label: "Last Name", field: "last_name", required: true },
         { label: "Secondary Email", field: "work_email", required: true },

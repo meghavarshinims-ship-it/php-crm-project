@@ -80,8 +80,8 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     >
       <SelectTrigger
         className={`${inputClass} ${value
-            ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-            : 'text-muted-foreground'
+          ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+          : 'text-muted-foreground'
           }`}
       >
         <SelectValue placeholder={placeholder} />
@@ -140,6 +140,45 @@ function createAppointmentPayload(formData: any) {
     meeting_location: formData.location,
     meeting_url: formData.meetingUrl
   };
+}
+
+function DatePicker({ isCalendarSelected, setDate, date }: { isCalendarSelected: boolean, setDate: any, date: any }) {
+  const [open, setOpen] = useState(false)
+
+  const handleSelect = (selectedDate?: Date) => {
+    setDate(selectedDate)
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          disabled={!isCalendarSelected}
+          variant="outline"
+          className={`mt-1 w-full justify-start text-left font-normal ${date
+              ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+              : 'text-muted-foreground border-gray-300'
+            }`}
+        >
+          <CalendarIcon className="mr-2 h-4 w-4" />
+          {date ? (
+            format(date, 'EEE, MMM do, yyyy')
+          ) : (
+            <span>Pick a date</span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="p-0">
+        <Calendar
+          mode="single"
+          selected={date}
+          onSelect={handleSelect} // ✅ handle selection + close
+          initialFocus
+        />
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 export function BookAppointmentDialog({
@@ -402,8 +441,8 @@ export function BookAppointmentDialog({
             >
               <SelectTrigger
                 className={`${inputClass} ${formData.calendar
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
+                  ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                  : 'text-muted-foreground'
                   }`}
               >
                 <SelectValue placeholder='Select Calendar' />
@@ -427,8 +466,8 @@ export function BookAppointmentDialog({
               disabled={!isCalendarSelected}
               placeholder='Enter Appointment Title'
               className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${formData.title
-                  ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                  : 'text-muted-foreground'
+                ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                : 'text-muted-foreground'
                 }`}
               value={formData.title}
               onChange={(e) =>
@@ -448,8 +487,8 @@ export function BookAppointmentDialog({
             disabled={!isCalendarSelected}
             placeholder='Enter Description'
             className={`mt-1 w-full resize-none rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${formData.description
-                ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                : 'text-muted-foreground'
+              ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+              : 'text-muted-foreground'
               }`}
             value={formData.description}
             onChange={(e) =>
@@ -474,8 +513,8 @@ export function BookAppointmentDialog({
             >
               <SelectTrigger
                 className={`${inputClass} ${formData.teamMember
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
+                  ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                  : 'text-muted-foreground'
                   }`}
               >
                 <SelectValue placeholder='Select Team Member' />
@@ -508,8 +547,8 @@ export function BookAppointmentDialog({
             >
               <SelectTrigger
                 className={`${inputClass} ${formData.contact
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
+                  ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                  : 'text-muted-foreground'
                   }`}
                 disabled={!!contactId}
               >
@@ -568,14 +607,14 @@ export function BookAppointmentDialog({
             {/* Date Picker with ShadCN Calendar */}
             <div>
               <Label>Date</Label>
-              <Popover>
+              {/* <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     disabled={!isCalendarSelected}
                     variant='outline'
                     className={`mt-1 w-full justify-start text-left font-normal ${date
-                        ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                        : 'text-muted-foreground border-gray-300'
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground border-gray-300'
                       }`}
                   >
                     <CalendarIcon className='mr-2 h-4 w-4' />
@@ -594,7 +633,8 @@ export function BookAppointmentDialog({
                     initialFocus
                   />
                 </PopoverContent>
-              </Popover>
+              </Popover> */}
+              <DatePicker isCalendarSelected={isCalendarSelected} setDate={setDate} date={date} />
               {errors.date && (
                 <p className='mt-1 text-sm text-red-500'>{errors.date}</p>
               )}
@@ -644,8 +684,8 @@ export function BookAppointmentDialog({
               >
                 <SelectTrigger
                   className={`${inputClass} ${formData.slot
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
+                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                    : 'text-muted-foreground'
                     }`}
                 >
                   <SelectValue
@@ -685,12 +725,12 @@ export function BookAppointmentDialog({
                 onValueChange={(v) => setFormData((p) => ({ ...p, location: v }))}
               >
                 <SelectTrigger
-                className={`${inputClass} ${formData.location
+                  className={`${inputClass} ${formData.location
                     ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
                     : 'text-muted-foreground'
-                  }`}
-                disabled={!!contactId}
-              >
+                    }`}
+                  disabled={!contactId}
+                >
                   <SelectValue placeholder='Select Location' />
                 </SelectTrigger>
                 <SelectContent>
@@ -712,10 +752,10 @@ export function BookAppointmentDialog({
                     setFormData((p) => ({ ...p, meetingUrl: e.target.value }))
                   }
                   className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${formData.meetingUrl
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
+                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                    : 'text-muted-foreground'
                     }`}
-                  disabled={!!contactId}
+                  disabled={!contactId}
                 />
                 {errors.meetingUrl && (
                   <p className='mt-1 text-sm text-red-500'>{errors.meetingUrl}</p>
