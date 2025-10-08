@@ -57,6 +57,7 @@ class CommunityRequest extends FormRequest
             "phone" => ["nullable"],
             "fax" => ["nullable"],
             "address" => ["nullable"],
+            "sales_agent_id" => ["nullable"],
             "city_id" => ["nullable", Rule::exists("cities", "id")],
             "country_id" => ["nullable", Rule::exists("countries", "id")],
             "state_id" => ["nullable", Rule::exists("states", "id")],
@@ -120,6 +121,13 @@ class CommunityRequest extends FormRequest
             ];
         }
 
+        if (!$this->has('sales_agent_id')) {
+            $this->merge(['sales_agent_id' => null]);
+        }
+        if (!$this->has('model_homes[0]')) {
+            $this->merge(['mode_home_id' => null]);
+        }
+
         return $rules;
     }
 
@@ -155,6 +163,7 @@ class CommunityRequest extends FormRequest
                 "home_designs",
                 "model_homes",
                 "community_types",
+                
             ])
             ->toArray();
     }

@@ -5,23 +5,34 @@ type Params = {
   page: number
   q?: string
   status?: string
+  statusAI?:string
 }
-
 export const listCommunity = async (params: Params) => {
+  const queryParams: Record<string, any> = {
+    page: params.page,
+    limit: 10,
+  };
+
+  if (params?.status && params.status.trim().toLowerCase() !== 'all') {
+    queryParams.status_id = params.status;
+  }
+
+
+  if (params?.statusAI !== undefined && params.statusAI !== null && params.statusAI !== '') {
+    queryParams.status_c = Number(params.statusAI);
+  }
+
+  if (params?.q?.trim().length) {
+    queryParams.name = params.q.trim();
+  }
+
   const { data } = await axios.get<CommunityResponse>('/communities', {
-    params: {
-     status_id: params?.status && params.status.trim().toLowerCase() !== 'all' 
-  ? params.status 
-  : undefined,
+    params: queryParams,
+  });
 
-      name: params?.q?.trim().length ? params.q : undefined,
-      page:params.page,
-      limit: 10,
-    },
-  })
+  return data;
+};
 
-  return data
-}
 
 
 export const deleteCommunity = async (id: number) => {

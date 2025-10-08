@@ -40,8 +40,15 @@ class CommunityBuilder extends Builder
     {
         return $this->whereHas('status', function ($query) use ($statusName) {
             $query->where('id', '=', $statusName);
-        });
+
+      });
     }
+
+    public function whereStatusAI($statusAI)
+    {
+        return $this->where('status_c', '=', $statusAI);
+    }
+
 
     public function whereRegion($regionName)
     {
@@ -60,6 +67,10 @@ class CommunityBuilder extends Builder
 
         if ($filters->has('price_range_id')) {
             $this->wherePriceRange($filters->get('price_range_id'));
+        }
+
+        if ($filters->has('status_c')) {
+           $this->whereStatusAI($filters->get('status_c'));
         }
 
         if ($filters->has('status_id')) {

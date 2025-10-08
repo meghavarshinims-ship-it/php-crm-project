@@ -14,6 +14,7 @@ export default function CommunityList() {
     setSearchQuery,
     status,
     setStatus,
+    setStatusAI
   } = useCommunity()
 
   if (loadingCommunities) {
@@ -30,6 +31,7 @@ export default function CommunityList() {
     </Card>
   )
 
+
   return (
     <>
       <Card className="w-full rounded-xl bg-white py-0 pt-1 shadow-sm'">
@@ -40,6 +42,7 @@ export default function CommunityList() {
             setStatus={setStatus}
             status={status}
             setPage={setPage}
+            setStatusAI={setStatusAI}
           />
 
           {!communities || communities?.data?.length === 0 ? (
@@ -50,10 +53,14 @@ export default function CommunityList() {
                 communities?.data?.map((el) => ({
                   id: el.id,
                   name: el.name ?? '',
-                  available_lots: el.available_lots ?? '0',
                   region: el.region ?? '',
                   price: el.starting_price ?? '',
                   status: el.status?.status ?? '',
+                  status_c: el.status_c ?? '',
+                  city: el.city?.name ?? '',
+                   salesAgent: el.salesAgent
+                  ? `${el.salesAgent.first_name ?? ''} ${el.salesAgent.last_name ?? ''}`.trim()
+                  : '',
                 })) ?? []
               }
                setPage={setPage}

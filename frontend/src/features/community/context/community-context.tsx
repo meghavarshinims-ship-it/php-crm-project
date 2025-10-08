@@ -19,6 +19,8 @@ type CommunityContextType = {
 
   status?: string
   setStatus?: (status: string) => void
+  statusAI?: string
+  setStatusAI?: (status: string) => void
 }
 
 // default value (optional)
@@ -30,6 +32,8 @@ export const CommunityProvider = ({ children }: { children: ReactNode }) => {
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
   const [status, setStatus] = useState('')
+  const [statusAI, setStatusAI] = useState('')
+
 
   const {
     data: communities,
@@ -39,11 +43,12 @@ export const CommunityProvider = ({ children }: { children: ReactNode }) => {
     page,
     q: searchQuery,
     status,
+    statusAI
   })
 
   useEffect(() => {
     refetchCommunities()
-  }, [searchQuery, page, status])
+  }, [searchQuery, page, status,statusAI])
 
   return (
     <CommunityContext.Provider
@@ -55,7 +60,9 @@ export const CommunityProvider = ({ children }: { children: ReactNode }) => {
         communities,
         loadingCommunities,
         status,
+        statusAI,
         setStatus,
+        setStatusAI
       }}
     >
       {children}
