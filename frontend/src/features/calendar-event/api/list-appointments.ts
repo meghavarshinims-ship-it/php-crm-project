@@ -26,10 +26,12 @@ function transformData(data: any[]) {
     const start = date.toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
+      hour12: true,
     })
     const end = new Date(item.end_time).toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
+      hour12: true,
     })
 
     const entry = {

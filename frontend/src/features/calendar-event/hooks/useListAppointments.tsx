@@ -4,6 +4,8 @@ import { listAppointments } from '../api/list-appointments'
 export const useListAppointments = (params: {
   calendar_id?: string
   team_member?: string
+  start_date?: string
+  end_date?: string
 }) => {
   return useQuery({
     queryKey: ['list-appointments', params],
