@@ -142,14 +142,14 @@ export default function WhatsAppConnect() {
 
             await saveWhatsAppCredentials(payload)
 
-            toast.success('WhatsApp connected successfully!')
+            toast.success('WhatsApp connected successfully!', { duration: 3000 })
             setIsConnected(true)
             // Refresh status to get credentials
             await checkConnectionStatus()
         } catch (error: any) {
             console.error('Failed to save credentials:', error)
             const errorMessage = error.response?.data?.message || 'Failed to connect WhatsApp. Please try again.'
-            toast.error(errorMessage)
+            toast.error(errorMessage, { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -162,13 +162,13 @@ export default function WhatsAppConnect() {
 
             await disconnectWhatsApp()
 
-            toast.success('WhatsApp disconnected successfully!')
+            toast.success('WhatsApp disconnected successfully!', { duration: 3000 })
             setIsConnected(false)
             setCredentials(null)
         } catch (error: any) {
             console.error('Failed to disconnect:', error)
             const errorMessage = error.response?.data?.message || 'Failed to disconnect WhatsApp. Please try again.'
-            toast.error(errorMessage)
+            toast.error(errorMessage, { duration: 3000 })
         } finally {
             setDisconnecting(false)
         }

@@ -533,7 +533,7 @@ fetchDataByID()
           <section className="space-y-6">
             <h2 className="text-md font-semibold text-[#111322] mb-0">Basic Information</h2>
             <Separator className="mb-5 mt-3" />
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-4">
 
               <FormField
                 control={form.control}
@@ -683,7 +683,7 @@ fetchDataByID()
           <section className="space-y-6">
             <h2 className="text-md font-semibold text-[#111322] mb-0">Location Details</h2>
               <Separator className="mb-5 mt-3" />
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-4">
               <FormField control={form.control} name="home_address" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Address</FormLabel>
@@ -912,78 +912,78 @@ fetchDataByID()
           <section className="space-y-6">
             <h2 className="text-md font-semibold text-[#111322] mb-0">Specifications</h2>
             <Separator className="mb-5 mt-3" />
-            <div className="grid md:grid-cols-2 gap-4">
-       <FormField
-  control={form.control}
-  name="area_sqft"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Square Footage</FormLabel>
-      <FormControl>
-        <Input
-          type="number"
-          value={field.value ?? ''}
-          onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-          placeholder='Enter Square Footage'
-        />
-      </FormControl>
-    </FormItem>
-  )}
-/>
+            <div className="grid md:grid-cols-3 gap-4">
+                <FormField
+            control={form.control}
+            name="area_sqft"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Square Footage</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    value={field.value ?? ''}
+                    onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                    placeholder='Enter Square Footage'
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
 
-<FormField
-  control={form.control}
-  name="bedrooms"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Bedrooms</FormLabel>
-      <FormControl>
-        <Input
-          type="number"
-          value={field.value ?? ''}
-          onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-          placeholder='Enter Bedrooms'
-        />
-      </FormControl>
-    </FormItem>
-  )}
-/>
+              <FormField
+                control={form.control}
+                name="bedrooms"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bedrooms</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        value={field.value ?? ''}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                        placeholder='Enter Bedrooms'
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
 
-<FormField
-  control={form.control}
-  name="bathrooms"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Bathrooms</FormLabel>
-      <FormControl>
-        <Input
-          type="number"
-          value={field.value ?? ''}
-          onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-          placeholder='Enter Bathrooms'
-        />
-      </FormControl>
-    </FormItem>
-  )}
-/>
+              <FormField
+                control={form.control}
+                name="bathrooms"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bathrooms</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        value={field.value ?? ''}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                        placeholder='Enter Bathrooms'
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
 
-<FormField
-  control={form.control}
-  name="garage_capacity"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>Garage Capacity</FormLabel>
-      <FormControl>
-        <Input
-          type="number"
-          value={field.value ?? ''}
-          onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-          placeholder='Enter Garage Capacity'
-        />
-      </FormControl>
-    </FormItem>
-  )}
-/>
+              <FormField
+                control={form.control}
+                name="garage_capacity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Garage Capacity</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        value={field.value ?? ''}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                        placeholder='Enter Garage Capacity'
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
 
              
                <FormItem>
@@ -1036,7 +1036,7 @@ fetchDataByID()
           <section className="space-y-6">
             <h2 className="text-md font-semibold text-[#111322] mb-0">Sales & Marketing</h2>
             <Separator className="mb-5 mt-3" />
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-4">
 
               <FormField control={form.control} name="visiting_hours" render={({ field }) => (
                 <FormItem><FormLabel>Visiting Hours</FormLabel><FormControl><Input placeholder="Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM" {...field} /></FormControl></FormItem>
@@ -1088,11 +1088,8 @@ fetchDataByID()
 
 
 
-            <FormField control={form.control} name="marketing_description" render={({ field }) => (
-              <FormItem><FormLabel>Marketing Description</FormLabel><FormControl><Textarea placeholder="Enter Description" {...field} /></FormControl></FormItem>
-            )} />
-
-            <div className="grid md:grid-cols-2 gap-4">
+          
+            <div className="grid md:grid-cols-3 gap-4">
               <FormField control={form.control} name="virtual_tour_url" render={({ field }) => (
                 <FormItem><FormLabel>Virtual Tour URL</FormLabel><FormControl>
                   <Input type="url" placeholder='Paste the Virtual Tour URL' {...field} /></FormControl></FormItem>
@@ -1103,6 +1100,11 @@ fetchDataByID()
                   </FormItem>
               )} />
             </div>
+
+              <FormField control={form.control} name="marketing_description" render={({ field }) => (
+              <FormItem><FormLabel>Marketing Description</FormLabel><FormControl><Textarea placeholder="Enter Description" {...field} /></FormControl></FormItem>
+            )} />
+
           </section>
         </>
 

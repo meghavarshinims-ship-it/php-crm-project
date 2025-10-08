@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateInfo } from "../api/api";
-import { toast } from "sonner";
+import { toast } from '@/lib/toast-utils'
 
 interface UpdatePayload {
   id: number;

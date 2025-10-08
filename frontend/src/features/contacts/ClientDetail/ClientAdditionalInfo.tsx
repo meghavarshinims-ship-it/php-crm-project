@@ -41,9 +41,9 @@ import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
 // import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 // import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
-import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
-// import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
-// import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
+// import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
+import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
+import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
 
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
@@ -472,6 +472,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
     const [attachments, setAttachments] = useState<File[]>([])
+    const [twilioStatus, setTwilioStatus] = useState(false);
+    const [twilioConfig, setTwilioConfig] = useState<any>({});
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
         "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
@@ -494,7 +496,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [whatsAppStatus, setWhatsAppStatus] = useState(false);
 
     // Phone numbers
-    const SMSfromNumbersArray = ["+12183046617"]
+    const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : [""]
     // const SMStoNumbersArray = ["+919019095749"]
     const WHATSAPPfromNumbersArray = ["+14155238886"]
     // const WHATSAPPtoNumbersArray = ["+918105231859"]
@@ -630,57 +632,6 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     };
 
-    // Regular message send (existing functionality)
-    // const handleSend = async (number: string) => {
-    //     if (!input.trim()) return;
-
-    //     const messageId = Date.now();
-    //     const request = {
-    //         type: isWhatsApp ? "WHATSAPP" : "SMS",
-    //         contact_id: contactId,
-    //         // phone_no: isWhatsApp ? '+918105231859' : '+919019095749',
-    //         phone_no: number,
-    //         message: input
-    //     };
-
-    //     if (isPayloadValid(request)) {
-    //         const newMessage: Message = {
-    //             id: messageId,
-    //             sender: 'me',
-    //             name: 'You',
-    //             text: input.trim(),
-    //             time: new Date().toLocaleTimeString([], {
-    //                 hour: '2-digit',
-    //                 minute: '2-digit',
-    //             }),
-    //             status: 'sending'
-    //         };
-
-    //         addMessageToChat(newMessage);
-    //         setIsLoading(true);
-
-    //         try {
-    //             await sendMessage(request);
-    //             updateMessageStatus(messageId, 'sent');
-
-    //             // Simulate delivery status
-    //             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
-
-    //             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
-    //             toast.success('Message sent successfully!', { duration: 3000 });
-    //         } catch (error) {
-    //             console.error('Error sending message:', error);
-    //             updateMessageStatus(messageId, 'failed');
-    //             toast.error('Failed to send message!', { duration: 3000 });
-    //         } finally {
-    //             setIsLoading(false);
-    //         }
-
-    //         setInput('');
-    //     } else {
-    //         toast.error('Please check your message details!', { duration: 3000 });
-    //     }
-    // };
 
     const handleSend = async (number: string, inputValue?: any) => {
         const text = inputValue || input;
@@ -801,10 +752,18 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         const checkWhatsAppStatus = async () => {
             try {
                 const response = await getWhatsAppStatus()
+                const twilioResponse = await getTwilioDetails()
                 if (response.connected) {
                     setWhatsAppStatus(true)
                 } else {
                     setWhatsAppStatus(false)
+                }
+                if (!twilioResponse) {
+                    setTwilioConfig({})
+                    setTwilioStatus(false)
+                } else {
+                    setTwilioConfig(JSON.parse(twilioResponse.value))
+                    setTwilioStatus(true)
                 }
             } catch (error) {
                 console.error('Error checking WhatsApp status:', error);
@@ -840,7 +799,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? '14155238886' : '12183046617'}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? '14155238886' : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
@@ -902,7 +861,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <>
                     {/* {!isWhatsApp || (true && isWhatsApp && contactData.dnd_whatsapp !== 1) ? ( */}
                     {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData.dnd_whatsapp !== 1) ? (
-                        contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : (
+                        contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) : 
+                        twilioStatus ? (
                             <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                 <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                                     <PopoverTrigger asChild>
@@ -921,7 +881,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                     variant="ghost"
                                                     onClick={() => {
                                                         handleEmojiClick(emoji);
-                                                        setShowEmojiPicker(false);
+                                                        // setShowEmojiPicker(false);
                                                     }}
                                                 >
                                                     {emoji}
@@ -950,7 +910,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     <PopoverContent className="w-auto p-0" side="top" align="end">
                                         <div className="flex flex-col gap-2">
                                             <div
-                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] hover:rounded-lg h-full py-4 px-4"
                                                 onClick={handleDeviceUploadClick}
                                             >
                                                 <img src={uploadFromDeviceIcon} alt="Upload From Device" />
@@ -965,7 +925,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                 accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
                                             />
 
-                                            <div
+                                            {/* <div
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                 onClick={() => {
                                                     console.log("Open media storage picker");
@@ -973,7 +933,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                             >
                                                 <img src={uploadFromMediaIcon} alt="Upload From Media" />
                                                 <span className="text-xs font-semibold">Upload from Media Storage</span>
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </PopoverContent>
                                 </Popover>}
@@ -991,6 +951,14 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         </>
                                     )}
                                 </button>
+                            </div>
+                        ) : (
+                            <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                    onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                >
+                                    Connect Twillio
+                                </Button>
                             </div>
                         )
                     ) : (
@@ -1053,6 +1021,39 @@ type EmailHistoryProps = {
     searchValues: any
     emails: any
 }
+export const downloadFile = async (fileUrl: string, fileName?: string) => {
+    try {
+        const finalUrl = normalizeFileUrl(fileUrl);
+
+        const response = await fetch(finalUrl, { method: "GET" });
+        if (!response.ok) {
+            throw new Error(`Failed to fetch file: ${response.statusText}`);
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName || finalUrl.split("/").pop() || "download";
+        document.body.appendChild(link);
+        link.click();
+
+        link.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (error) {
+        console.error("Download failed:", error);
+    }
+};
+
+const normalizeFileUrl = (url: string) => {
+    if (import.meta.env.DEV) {
+        // Strip local backend prefix and keep only the /storage part
+        return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/");
+    }
+    // In production, use the server-provided URL directly
+    return url;
+};
 
 function formatEmail(email: any) {
     return {
@@ -1067,8 +1068,8 @@ function formatEmail(email: any) {
         isImportant: email.is_important || false,
         emails: {
             to: email.to_email,
-            cc: email.cc,
-            bcc: email.bcc,
+            cc: Array.isArray(email.cc) ? email.cc.join(", ") : email.cc,
+            bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
         contactId: email?.contact?.id,
@@ -1142,40 +1143,6 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
             toast.error('Failed to star email!', { duration: 3000 })
         }
     }
-
-    const normalizeFileUrl = (url: string) => {
-        if (import.meta.env.DEV) {
-            // Strip local backend prefix and keep only the /storage part
-            return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/");
-        }
-        // In production, use the server-provided URL directly
-        return url;
-    };
-
-    const downloadFile = async (fileUrl: string, fileName?: string) => {
-        try {
-            const finalUrl = normalizeFileUrl(fileUrl);
-
-            const response = await fetch(finalUrl, { method: "GET" });
-            if (!response.ok) {
-                throw new Error(`Failed to fetch file: ${response.statusText}`);
-            }
-
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = fileName || finalUrl.split("/").pop() || "download";
-            document.body.appendChild(link);
-            link.click();
-
-            link.remove();
-            window.URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error("Download failed:", error);
-        }
-    };
 
 
 
@@ -1408,6 +1375,7 @@ type Note = {
     avatar: string;
     content: string;
     date: string;
+    attachments: any[];
 }
 
 function transformNotes(rawData: any[]) {
@@ -1433,6 +1401,7 @@ function transformNotes(rawData: any[]) {
             avatar: item.contact?.profile || "",
             content: item.note,
             date: formattedDate,
+            attachments: item.attachments,
         };
 
         // Push into grouped object
@@ -1450,7 +1419,7 @@ type NoteCardProps = Note & {
     onDelete?: () => void;
 }
 
-function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
+function NoteCard({ author, avatar, content, date, onDelete, attachments }: NoteCardProps) {
     const [expanded, setExpanded] = useState(false);
 
     const toggleExpanded = () => setExpanded((prev) => !prev);
@@ -1461,7 +1430,7 @@ function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
                 <div className="flex flex-col gap-2 w-full">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap min-w-0">
-                            {content.length > 100 && (
+                            {(content.length > 100 || attachments.length > 0) && (
                                 <button onClick={toggleExpanded} className="text-xs underline w-fit shrink-0">
                                     {expanded ? (
                                         <img
@@ -1493,6 +1462,40 @@ function NoteCard({ author, avatar, content, date, onDelete }: NoteCardProps) {
                     <p className={`text-sm text-gray-700 ${!expanded ? "line-clamp-2" : ""}`}>
                         {content}
                     </p>
+                    {(attachments.length > 0 && expanded) && (
+                        <div className="px-6 py-3">
+                            <hr className="border-gray-300 border-b-1 w-full mb-2" />
+                            <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
+                                <p className="text-sm font-semibold text-black">Attachments</p>
+                                <div className="flex gap-2 flex-wrap">
+                                    {attachments.map((attachment, index) => (
+                                        <div
+                                            key={index}
+                                            className="border border-gray-300 rounded-md p-2 bg-white flex flex-col justify-between"
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <img
+                                                    src={attachment.type === "image/jpeg" ? EmailAttachedFile1 : EmailAttachedFile}
+                                                    alt={attachment.name}
+                                                    className="w-4 h-4"
+                                                />
+                                                <span className="text-xs font-semibold">{attachment.file_name}</span>
+                                            </div>
+                                            <p
+                                                className="text-xs text-[var(--crm-btn-color)] text-end cursor-pointer hover:underline hover:text-[var(--crm-btnHover-color)]"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    downloadFile(attachment.url, attachment.file_name);
+                                                }}
+                                            >
+                                                Download
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
@@ -1512,6 +1515,7 @@ type TaskCardProps = {
     onDelete?: () => void
     avatar: string
     description: string
+    attachments: any[]
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -1539,6 +1543,7 @@ function transformTasks(rawTasks: any[]) {
             dueDate: task.formatted_due_date,
             status: task.status || "Upcoming", // fallback if null
             description: task.description,
+            attachments: task.attachments
         };
 
         if (!acc[monthYear]) {
@@ -1550,7 +1555,7 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, onDelete, avatar, description }: TaskCardProps) {
+function TaskCard({ title, user, date, status, onDelete, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
 
     const statusColor = {
@@ -1634,8 +1639,8 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description }: 
                 >
                     <p
                         className={`transition-all duration-300 ${expanded
-                                ? "line-clamp-none"
-                                : "overflow-hidden text-ellipsis whitespace-nowrap"
+                            ? "line-clamp-none"
+                            : "overflow-hidden text-ellipsis whitespace-nowrap"
                             }`}
                         title={!expanded ? description : ""}
                     >
@@ -1645,6 +1650,40 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description }: 
                     {!expanded && description.length > 50 && (
                         <span className="text-blue-600 text-xs ml-1">Read more</span>
                     )}
+                </div>
+            )}
+            {(attachments.length > 0 && expanded) && (
+                <div className="px-6 py-3">
+                    <hr className="border-gray-300 border-b-1 w-full mb-2" />
+                    <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
+                        <p className="text-sm font-semibold text-black">Attachments</p>
+                        <div className="flex gap-2 flex-wrap">
+                            {attachments.map((attachment, index) => (
+                                <div
+                                    key={index}
+                                    className="border border-gray-300 rounded-md p-2 bg-white flex flex-col justify-between"
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <img
+                                            src={attachment.type === "image/jpeg" ? EmailAttachedFile1 : EmailAttachedFile}
+                                            alt={attachment.name}
+                                            className="w-4 h-4"
+                                        />
+                                        <span className="text-xs font-semibold">{attachment.file_name}</span>
+                                    </div>
+                                    <p
+                                        className="text-xs text-[var(--crm-btn-color)] text-end cursor-pointer hover:underline hover:text-[var(--crm-btnHover-color)]"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            downloadFile(attachment.url, attachment.file_name);
+                                        }}
+                                    >
+                                        Download
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
@@ -1877,6 +1916,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
     const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
+    const [twilioStatus, setTwilioStatus] = useState(false);
     // const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
@@ -2042,6 +2082,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             if (twilioDetails !== null) {
                 const data = JSON.parse(twilioDetails.value)
                 setTwilioConfig(data)
+                setTwilioStatus(false)
+            } else {
+                setTwilioStatus(true)
             }
         } catch (error) {
             console.error('Error fetching Twilio details:', error)
@@ -2245,7 +2288,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         ) : (
                             <>
                                 <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
-                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all}>
+                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || twilioStatus}>
                                         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
                                             {rightButton.type === "image" ? (
                                                 <img
@@ -2256,13 +2299,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             ) : (
                                                 rightButton.icon
                                             )}
-                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : rightButton.text}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : twilioStatus ? 'Connect Twilio' : rightButton.text}
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0" side="bottom" align="end">
                                         <div className="flex flex-col gap-2">
                                             <div
-                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-4 px-4 justify-between"
                                                 onClick={() => {
                                                     setOpenDialPopover(true);
                                                     setOpenNumberListPopover(false);
@@ -2274,8 +2317,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
                                                 <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
                                             </div>
-                                            <hr className="mx-4 my-0" />
-                                            <div
+                                            {contactDataById.office_no && <hr className="mx-4 my-0" />}
+                                            {contactDataById.office_no && (<div
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 justify-between"
                                                 onClick={() => {
                                                     setOpenDialPopover(true);
@@ -2284,10 +2327,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     makeCall("+" + contactDataById.office_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
+
                                                 <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
                                                 <span className="text-xs font-semibold">{contactDataById.office_no}</span>
-                                            </div>
-
+                                            </div>)}
                                         </div>
                                     </PopoverContent>
                                 </Popover>
@@ -2509,6 +2552,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                             }}
                                                             avatar={profileData?.profileUrl}
                                                             description={task.description}
+                                                            attachments={task.attachments}
                                                         />
                                                     ))
                                                 )}
