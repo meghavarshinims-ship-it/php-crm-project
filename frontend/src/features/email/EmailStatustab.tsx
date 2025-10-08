@@ -47,14 +47,16 @@ export default function EmailStatustab({ emails, selectedEmail, setSelectedEmail
       </TabsList>
 
       <TabsContent value="all">
-        {emails.map((email) => (
-          <EmailCard
-            key={email.id}
-            email={email}
-            selectedEmail={selectedEmail}
-            setSelectedEmail={setSelectedEmail}
-          />
-        ))}
+        <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+          {emails.map((email) => (
+            <EmailCard
+              key={email.id}
+              email={email}
+              selectedEmail={selectedEmail}
+              setSelectedEmail={setSelectedEmail}
+            />
+          ))}
+        </div>
       </TabsContent>
 
       <TabsContent value="read">
