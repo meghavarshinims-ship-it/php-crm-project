@@ -2,7 +2,7 @@
 
 //import { Link, Share, Video } from 'lucide-react'
 import { useState } from 'react'
-import { format, formatDistanceToNow, set } from 'date-fns'
+import { format, formatDistanceToNow } from 'date-fns'
 import {
   Bell,
   Calendar,

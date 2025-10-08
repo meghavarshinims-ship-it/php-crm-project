@@ -91,7 +91,7 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Settings',
             icon: SettingsIcon,
             items: [
-              ...(user?.role === 'super_admin' ||
+              ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
                 user?.role?.name === 'Super Administrator'
                 ? [
                   {
