@@ -156,6 +156,8 @@ class CalendarAppointmentController extends Controller
                 'start_time'        => $startTime,
                 'end_time'          => $endTime,
                 'additional_info'   => $validated['additional_info'] ?? null,
+                'meeting_location'  => $validated['meeting_location'] ?? null,
+                'meeting_url'       => $validated['meeting_url'] ?? null,
             ]);
 
             try {
@@ -257,9 +259,11 @@ class CalendarAppointmentController extends Controller
                 'team_member'       => $teamMemberId,
                 'contact_id'        => $contactId,
                 'status'            => $validated['status'] ?? $appointment->status,
-                'start_time'        => $startTime,  // store exactly as sent
-                'end_time'          => $endTime,    // store exactly as sent
+                'start_time'        => $startTime,
+                'end_time'          => $endTime,
                 'additional_info'   => $validated['additional_info'] ?? $appointment->additional_info,
+                'meeting_location'  => $validated['meeting_location'] ?? $appointment->meeting_location,
+                'meeting_url'       => $validated['meeting_url'] ?? $appointment->meeting_url,
             ]);
 
             // Optional: Send email notification about update

@@ -33,7 +33,9 @@ class CalendarAppointmentRequest extends FormRequest
             'status'           => 'nullable|string|in:pending,confirmed,cancelled',
 
             'calendar_id'      => 'required|integer',
-            'additional_info'  => 'nullable|string'
+            'additional_info'  => 'nullable|string',
+            'meeting_location'  => 'nullable|string|max:255',
+            'meeting_url'       => 'nullable|url|max:255',
         ];
     }
 }
