@@ -104,7 +104,6 @@ const calendarFormSchema = z
     }
   )
 
-
 interface CompanyTimezone {
   id: number
   name: string
@@ -116,12 +115,9 @@ interface AddCalendarModalProps {
   timeZone: CompanyTimezone | null
 }
 
-
 type CalendarFormData = z.infer<typeof calendarFormSchema>
 
 export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
-
-
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
   })
@@ -227,7 +223,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
         description: data.description,
         team_member_id: Number.parseInt(data.teamMember, 10),
         weekly_availability: schedule,
-        timezone_id:timeZone?.id ?? null
+        timezone_id: timeZone?.id ?? null,
       }
 
       await createCalendar(payload)
@@ -443,9 +439,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   <h3 className='text-primary text-lg font-medium'>
                     Booking Availability
                   </h3>
-                  <p className='text-sm text-[#64748B]'>
-                    {timeZone?.name}
-                  </p>
+                  <p className='text-sm text-[#64748B]'>{timeZone?.name}</p>
                 </div>
 
                 <div className='space-y-4'>
@@ -482,6 +476,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                               <Input
                                 type='time'
                                 className='w-28 pr-8'
+                                onClick={(e) => {
+                                  e.currentTarget.showPicker?.()
+                                }}
                                 {...field}
                               />
                             </FormControl>
@@ -498,6 +495,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                               <Input
                                 type='time'
                                 className='w-28 pr-8'
+                                onClick={(e) => {
+                                  e.currentTarget.showPicker?.()
+                                }}
                                 {...field}
                               />
                             </FormControl>

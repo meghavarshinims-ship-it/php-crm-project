@@ -13,6 +13,7 @@ export interface Contact {
   privateProfile: boolean
   priority: string
   profile: string
+  lastContacted: string
 }
 
 export interface Employee {

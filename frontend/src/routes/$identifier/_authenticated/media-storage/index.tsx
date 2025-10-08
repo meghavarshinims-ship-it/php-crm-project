@@ -14,6 +14,7 @@ export const Route = createFileRoute(
     per_page: Number(search.per_page ?? 10),
     folder: search.folder ? String(search.folder) : undefined,
     search: search.search as string | undefined,
+    reset: search.reset as boolean | undefined,
     sort_by: search.sort_by as string | undefined,
     sort_direction: (search.sort_direction as 'asc' | 'desc') ?? 'asc',
     pageToken: search.pageToken as string | null | undefined,

@@ -34,62 +34,56 @@ export const getEmployeeColumns = ({
     selectedRows,
     toggleRow,
     onStatusChangeSuccess,
+    firstRecord
 }: any): ColumnDef<Employee, any>[] => [
         {
-            accessorKey: 'id',
+            accessorKey: 'name',
             header: () => (
-                <div className="pl-2 font-semibold w-[100px]">Employee ID</div>
+                <div className="pl-2 font-semibold w-[200px]">Name</div>
             ),
             cell: ({ row }) => {
                 const emp = row.original
+
+                function capitalize(str: string | undefined) {
+                    if (!str) return ''
+                    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
+                }
+
                 return (
                     <div className="flex items-center gap-4 pl-2">
+                        {/* ✅ Checkbox moved here */}
                         <Checkbox
                             checked={!!selectedRows[emp.id]}
-                            onClick={e => {
+                            onClick={(e) => {
                                 e.stopPropagation()
                                 toggleRow(e, emp)
                             }}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                         />
-                        {/* <span className="font-bold text-[#64748B]">{`ID ${emp.id}`}</span> */}
-                        <span className="font-bold text-[#64748B]">{emp.employeeId}</span>
-                    </div>
-                )
-            },
-            // size: 80,
-        },
-        {
-            accessorKey: 'Name',
-            header: () => (
-                <div className="font-semibold w-[150px]">Name</div>
-            ),
-            cell: ({ row }) => {
-                const emp = row.original
-                function capitalize(str: string | undefined) {
-                    if (!str) return '';
-                    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-                }
-                return (
-                    <div className="flex items-center gap-3">
-                        <Avatar>
-                            <AvatarImage src={emp?.profile_picture || ''} />
-                            <AvatarFallback className="font-bold">
-                                {emp?.first_name ? emp.first_name.charAt(0).toUpperCase() : "?"}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <div className="font-bold">
-                                {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
-                            </div>
-                            <div className="text-muted-foreground text-sm break-all">
-                                {emp.personal_email}
+
+                        {/* ✅ Name + Email section */}
+                        <div className="flex items-center gap-3">
+                            <Avatar>
+                                <AvatarImage src={emp?.profile_picture || ''} />
+                                <AvatarFallback className="font-bold">
+                                    {emp?.first_name
+                                        ? emp.first_name.charAt(0).toUpperCase()
+                                        : "?"}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <div className="font-bold text-[#64748B]">
+                                    {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
+                                </div>
+                                <div className="text-muted-foreground text-sm break-all">
+                                    {emp.personal_email}
+                                </div>
                             </div>
                         </div>
                     </div>
                 )
             },
-            size: 180,
+            size: 200,
         },
         {
             accessorKey: 'job_title',

@@ -75,9 +75,9 @@ export const getContactColumns = ({
       ),
       cell: ({ row }) => {
         const contact = row.original
- 
-         const paletteIndex = contact.id % avatarPalette.length;
-const color = avatarPalette[paletteIndex];
+
+        const paletteIndex = contact.id % avatarPalette.length;
+        const color = avatarPalette[paletteIndex];
 
         return (
           <div className="flex items-center gap-3 ml-2 w-[250px]">
@@ -90,7 +90,7 @@ const color = avatarPalette[paletteIndex];
             <div className="relative">
               <Avatar>
                 <AvatarImage src={contact.profile} className="object-contain" />
-                <AvatarFallback style={{ color: color.text,backgroundColor:color.bg }}  className="font-bold">{contact.name[0]}</AvatarFallback>
+                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
                 <img
@@ -197,6 +197,23 @@ const color = avatarPalette[paletteIndex];
     //   },
     // },
     {
+      accessorKey: 'lastContacted',
+      header: ({ column }) => (
+        <div
+          className="font-bold text-black cursor-pointer"
+          onClick={column.getToggleSortingHandler()}
+        >
+          <div className="flex items-center gap-1">
+            Last Contacted
+            {getSortIcon(column.getIsSorted())}
+          </div>
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="font-semibold text-[#64676E]">{row.original.lastContacted}</div>
+      ),
+    },
+    {
       accessorKey: 'date',
       header: ({ column }) => (
         <div
@@ -224,7 +241,7 @@ const color = avatarPalette[paletteIndex];
         return (
           <div className="relative flex items-center">
             <Popover>
-              <PopoverTrigger asChild onClick={(e)=> e.stopPropagation()}>
+              <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
                 <Button size="icon" variant="ghost">
                   <MoreVertical className="w-4 h-4" />
                 </Button>

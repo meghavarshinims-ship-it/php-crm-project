@@ -4,6 +4,7 @@ use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
+use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
@@ -205,6 +206,10 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
 
     if (class_basename($model) == class_basename(Contact::class)) {
         $contactId = $model->id;
+        if (!$user) {
+            $contact = Contact::find($contactId);
+            $user = $contact?->agent;
+        }
     } elseif (isset($model->contact_id)) {
         $contactId = $model->contact_id;
     } else {
@@ -388,6 +393,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Opportunity':
+            if (array_key_exists("message", $newValues)) {
+                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+            }
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
@@ -564,5 +572,11 @@ function getUserOrCompanyTimezoneDetails()
 function getUserCompanyDetails()
 {
     $company = Company::first();
+    return $company;
+}
+function getUserParentCompanyDetails()
+{
+    $childCompany = Company::first();
+    $company = parentCompany::where('id',$childCompany->company_id)->first();
     return $company;
 }

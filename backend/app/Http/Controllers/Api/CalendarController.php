@@ -609,16 +609,22 @@ class CalendarController extends Controller
     public function appointmentAvailability(Request $request, $calendarId)
     {
         try {
-            // ✅ Determine user timezone
             $userTimezone = $request->query('timezone');
 
             if (!$userTimezone) {
                 $ip = $request->ip();
 
                 try {
-                    $response = Http::get("https://ipapi.co/{$ip}/json/");
-                    if ($response->ok() && isset($response['timezone'])) {
-                        $userTimezone = $response['timezone'];
+                    $response = Http::get("http://ip-api.com/json/{$ip}");
+
+                    if ($response->ok()) {
+                        $data = $response->json();
+
+                        if (isset($data['timezone']) && $data['status'] === 'success') {
+                            $userTimezone = $data['timezone'];
+                        } else {
+                            $userTimezone = 'UTC';
+                        }
                     } else {
                         $userTimezone = 'UTC';
                     }
@@ -627,13 +633,11 @@ class CalendarController extends Controller
                 }
             }
 
-            // Requested date in user timezone
             $requestDate = $request->query('date');
             if (!$requestDate) return apiResponse(422, 'Date is required');
 
             $debug = $request->query('debug', true);
 
-            // Fetch calendar
             $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
             $weeklyAvailability = $calendar->weekly_availability ?? [];
@@ -641,9 +645,7 @@ class CalendarController extends Controller
             $slots = [];
             $debugLog = [];
 
-            // ✅ FIXED: Loop over calendar timezone to match availability correctly
             foreach ([-1, 0, 1] as $dayOffset) {
-                // Use calendar timezone here
                 $carbonDate = Carbon::parse($requestDate, $calendarTimezone)->addDays($dayOffset);
                 $dayNameCal = $carbonDate->format('D');
                 $dayAvailability = $weeklyAvailability[$dayNameCal] ?? [];

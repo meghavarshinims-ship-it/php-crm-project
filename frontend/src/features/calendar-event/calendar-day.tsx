@@ -2,7 +2,7 @@
 
 //import { Link, Share, Video } from 'lucide-react'
 import { useState } from 'react'
-import { format, formatDistanceToNow, set } from 'date-fns'
+import { format, formatDistanceToNow } from 'date-fns'
 import {
   Bell,
   Calendar,
@@ -110,7 +110,7 @@ const Event = ({ event }: { event: CalendarEvent }) => {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
-  const { mutateAsync } = useDeleteAppointment()
+  const { mutateAsync, isPending: isLoadingDelete } = useDeleteAppointment()
 
   const handleDelete = async () => {
     if (!selectedEvent) return
@@ -151,7 +151,7 @@ const Event = ({ event }: { event: CalendarEvent }) => {
                 <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
                   {/* <Video className='stroke-primary h-4 w-4' /> */}
                   <span className='w-[70%] flex-1 overflow-hidden text-ellipsis whitespace-nowrap'>
-                    {event.title}
+                    {event?.meta?.appointment_title}
                   </span>
 
                   <span>
@@ -219,12 +219,17 @@ const Event = ({ event }: { event: CalendarEvent }) => {
           <div className='space-y-2 p-2'>
             {/* Header */}
             <div className='flex items-center gap-2'>
-              <div className='flex-1 text-xl font-bold'>{event.title}</div>
+              <div className='flex-1 text-xl font-bold'>
+                {' '}
+                {event?.meta?.appointment_title}
+              </div>
               <div>
                 <Button
                   variant={'ghost'}
                   size={'icon'}
-                  onClick={() => setAppointmentModalOpen(true)}
+                  onClick={() => {
+                    console.log(event)
+                  }}
                 >
                   <PencilLine color='#A4A7AE' />
                 </Button>
@@ -233,7 +238,10 @@ const Event = ({ event }: { event: CalendarEvent }) => {
                 <Button
                   variant={'ghost'}
                   size={'icon'}
-                  onClick={() => setSelectedEvent(event)}
+                  onClick={() => {
+                    setSelectedEvent(event)
+                    setDeleteConfirmOpen(true)
+                  }}
                 >
                   <Trash2 color='#A4A7AE' />
                 </Button>
@@ -300,17 +308,17 @@ const Event = ({ event }: { event: CalendarEvent }) => {
           </div>
         </PopoverContent>
       </Popover>
-      {open && (
-        <BookAppointmentDialog
-          open={appointmentModalOpen}
-          onOpenChange={setAppointmentModalOpen}
-        />
-      )}
+      <BookAppointmentDialog
+        open={appointmentModalOpen}
+        onOpenChange={setAppointmentModalOpen}
+      />
 
       <DeleteConfirmDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
         onConfirm={handleDelete}
+        isLoading={isLoadingDelete}
+        title='Delete Appointment'
       />
     </>
   )

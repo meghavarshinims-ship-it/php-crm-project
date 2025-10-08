@@ -290,18 +290,18 @@ const MyProfile = () => {
         if (!file) return;
 
         // ✅ Allowed file types
-        const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+        const allowedTypes = ["image/jpeg", "image/png"];
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            alert("Only JPG, PNG, or GIF files are allowed.");
+            toast.error("Only JPG or PNGfiles are allowed.",{duration: 3000});
             event.target.value = ""; // reset the input
             return;
         }
 
         // ✅ Validate file size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            alert("File size must be under 2MB.");
+            toast.error("File size must be under 2MB.",{duration: 3000});
             event.target.value = "";
             return;
         }

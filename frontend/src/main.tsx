@@ -56,7 +56,7 @@ const queryClient = new QueryClient({
           // AuthGuard will handle the redirect
         }
         if (error.response?.status === 500) {
-          toast.error('Internal Server Error!')
+          toast.error(error.message || 'Internal Server Error!')
           //router.navigate({ to: `/${identifier}/500` })
           
         }

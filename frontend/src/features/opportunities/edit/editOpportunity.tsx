@@ -1380,25 +1380,25 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         </Button>
                                     </div>
                                 )
-                    ): (
-                    contactData.dnd_whatsapp === 1 ? (
-                    <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
-                    : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
-                            <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                            <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
-                        </div>
-                    </div>
                     ) : (
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                        <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
-                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
-                        >
-                            Connect WhatsApp
-                        </Button>
-                    </div>
-                    ))
+                        contactData.dnd_whatsapp === 1 ? (
+                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                    >
+                                        Connect WhatsApp
+                                    </Button>
+                                </div>
+                            ))
                     }
                 </>
             )}
@@ -3305,7 +3305,7 @@ const EditOpportunities = ({ }) => {
                                 <Label className="text-sm mb-2">Calendar</Label>
                                 <Select>
                                     <SelectTrigger className="w-full border-[#64748B] border-1">
-                                        <SelectValue placeholder="Select a fruit" />
+                                        <SelectValue placeholder="Select a calendar" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
@@ -3332,7 +3332,7 @@ const EditOpportunities = ({ }) => {
                                 <Label className="text-sm mb-2">Meeting Platform</Label>
                                 <Select>
                                     <SelectTrigger className="w-full border-[#64748B]  border-1">
-                                        <SelectValue placeholder="Select a fruit" />
+                                        <SelectValue placeholder="Select a platform" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
@@ -3392,7 +3392,12 @@ const EditOpportunities = ({ }) => {
                         <div className="flex-1  pr-1" >
                             <div className="flex flex-col gap-4">
 
-                                {showCreationModel && <CreationModel mode={activeTab} profileData={{ name: opportunityData?.contact?.first_name + " " + opportunityData?.contact?.last_name, profileUrl: opportunityData?.contact?.profile }} refreshData={refreshData} />}
+                                {showCreationModel && <CreationModel mode={activeTab} profileData={{
+                                    name: `${opportunityData?.contact?.first_name}${opportunityData?.contact?.last_name ? " " + opportunityData.contact.last_name : ""}`,
+                                    profileUrl: opportunityData?.contact?.profile
+                                }}
+                                 refreshData={refreshData} 
+                                 />}
 
                                 <div className="space-y-6">
                                     {Object.keys(taskData).length === 0 ? (

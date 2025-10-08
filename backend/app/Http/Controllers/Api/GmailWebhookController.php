@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Tenant\Contact;
 use App\Services\EmailReplyService;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
@@ -1030,6 +1031,12 @@ class GmailWebhookController extends Controller
                 'sent_at' => $replyData['received_at'], // For consistency
                 'is_read' => false
             ]);
+
+            // Contact::disableAuditing();
+            //     $emailLog?->contact?->update([
+            //         "last_contacted_at" => now()
+            //     ]);
+            // Contact::enableAuditing();
 
             // Store attachments using addMedia
             if (!empty($replyData['attachments'])) {

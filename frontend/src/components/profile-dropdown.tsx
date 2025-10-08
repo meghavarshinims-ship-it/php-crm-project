@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { getEmployeeProfile } from '@/api/profile'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
@@ -58,15 +60,30 @@ export function ProfileDropdown() {
     return null
   }
 
+  const [profile, setProfile] = useState<any | null>(null);
+  console.log("profieleeee=======>", profile);
+
+  useEffect(() => {
+    getEmployeeProfile().then((data) => {
+
+      console.log("dataaa----->", data);
+      setProfile(data.profile_picture)
+
+    })
+  })
+
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' className='flex items-center gap-2 px-3 py-2 h-auto'>
-          <Avatar className='h-8 w-8'>
-            <AvatarImage src='/avatars/01.png' alt={user.name || 'User'} />
-            <AvatarFallback>
-              {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
-            </AvatarFallback>
+          <Avatar className="h-8 w-8">
+            {profile ? (
+              <AvatarImage src={profile} alt={profile || 'User'} />
+            ) : (
+              <AvatarFallback>
+                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              </AvatarFallback>
+            )}
           </Avatar>
           <span className="text-sm font-medium">{user.name}</span>
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -88,7 +105,7 @@ export function ProfileDropdown() {
 
         <DropdownMenuItem
           onClick={handleProfile}
-          className="text-dark-600 focus:text-dark-600 focus:bg-gray-50 cursor-pointer"
+          className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
         >
           My Profile
         </DropdownMenuItem>
