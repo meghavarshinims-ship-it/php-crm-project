@@ -179,6 +179,8 @@ export function DailyCalendarView({
           timezone: selectedEvent?.meta?.calendar?.timezone_details?.name,
           title: selectedEvent?.meta?.appointment_title,
           timezoneSearch: selectedEvent?.meta?.calendar?.timezone_details?.name,
+          location: selectedEvent?.meta?.meeting_location,
+          meetingUrl: selectedEvent?.meta?.meeting_url,
           date: selectedEvent?.meta?.start_time?.split(' ')[0],
         }}
       />

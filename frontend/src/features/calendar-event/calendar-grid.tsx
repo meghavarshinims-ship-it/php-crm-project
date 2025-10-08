@@ -109,6 +109,8 @@ export function CalendarGrid({
           timezone: event?.meta?.calendar?.timezone_details?.name,
           title: event?.meta?.appointment_title,
           timezoneSearch: event?.meta?.calendar?.timezone_details?.name,
+          location: event?.meta?.meeting_location,
+          meetingUrl: event?.meta?.meeting_url,
           date: event?.meta?.start_time?.split(' ')[0],
         }}
       />

@@ -371,12 +371,14 @@ export function BookAppointmentDialog({
     if (!date) newErrors.date = 'Please select a date'
     if (!formData.slot) newErrors.slot = 'Please select a slot'
     if (!formData.location) newErrors.location = 'Location is required'
-    if (!formData.meetingUrl) newErrors.meetingUrl = 'Meeting URL is required'
+    if (formData?.location === 'Online' && !formData.meetingUrl)
+      newErrors.meetingUrl = 'Meeting URL is required'
 
     setErrors(newErrors)
 
     // stop if errors exist
     if (Object.keys(newErrors).length > 0) {
+      console.log('Validation errors:', newErrors)
       toast.error('Please fill all required fields', { duration: 3000 })
       return
     }
@@ -396,6 +398,8 @@ export function BookAppointmentDialog({
             additional_info: payload?.additional_info,
             start_time: payload?.start_time,
             end_time: payload?.end_time,
+            meeting_location: payload?.meeting_location,
+            meeting_url: payload?.meeting_url,
           },
         })
       } else {
@@ -757,9 +761,14 @@ export function BookAppointmentDialog({
               <Label>Location</Label>
               <Select
                 value={formData.location}
-                onValueChange={(v) =>
+                onValueChange={(v) => {
                   setFormData((p) => ({ ...p, location: v }))
-                }
+                  setErrors((prev: any) => ({
+                    ...prev,
+                    location: null,
+                    meetingUrl: null,
+                  }))
+                }}
               >
                 <SelectTrigger
                   className={`${inputClass} ${
@@ -767,7 +776,7 @@ export function BookAppointmentDialog({
                       ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
                       : 'text-muted-foreground'
                   }`}
-                  disabled={!contactId}
+                  disabled={!formData?.contact}
                 >
                   <SelectValue placeholder='Select Location' />
                 </SelectTrigger>
@@ -794,7 +803,7 @@ export function BookAppointmentDialog({
                       ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
                       : 'text-muted-foreground'
                   }`}
-                  disabled={!contactId}
+                  disabled={!formData?.contact}
                 />
                 {errors.meetingUrl && (
                   <p className='mt-1 text-sm text-red-500'>
