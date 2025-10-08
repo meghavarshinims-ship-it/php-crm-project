@@ -134,16 +134,14 @@ class BusinessProfileController extends Controller
 
         $logo = $company->logo;
 
-        // ✅ Handle if stored as full URL
         if (filter_var($logo, FILTER_VALIDATE_URL)) {
             $parsed = parse_url($logo);
-            if (isset($parsed['path'])) {
-                $logo = ltrim($parsed['path'], '/');
-            }
+            $logo = ltrim($parsed['path'] ?? '', '/');
         }
 
-        // ✅ Handle if path starts with "storage/"
+        $logo = preg_replace('#^.*?storage/#', '', $logo);
         $logo = preg_replace('#^storage/#', '', $logo);
+        $logo = preg_replace('#^public/#', '', $logo);
 
         if (!Storage::disk('public')->exists($logo)) {
             return apiResponse(404, "favicon Not found");
@@ -161,7 +159,7 @@ class BusinessProfileController extends Controller
             abort(415, 'Unsupported logo format');
         }
 
-        $favicon = imagecreatetruecolor(32, 32);
+        $favicon = imagecreatetruecolor(16, 16);
         imagealphablending($favicon, false);
         imagesavealpha($favicon, true);
 
