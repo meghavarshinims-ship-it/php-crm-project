@@ -25,7 +25,7 @@ class EmailLogResource extends JsonResource
             "sent_at" => $this->sent_at,
 
             "formatted_sent_at" => $this->sent_at 
-                ? refactorDateTimezone($this->sent_at, 'F d, Y h:i a') 
+                ? refactorDateTimezone($this->sent_at, 'M d, Y h:i a') 
                 : null,
 
             "inbox_formatted_received_at" => $this->received_at 
