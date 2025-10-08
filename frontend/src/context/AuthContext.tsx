@@ -27,7 +27,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [tenantIdentifier, setTenantIdentifier] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasInitialized, setHasInitialized] = useState(false)
-  const setPermission = usePermissionStore((state) => state.setIndustryType)
+  const setIndustryType = usePermissionStore((state) => state.setIndustryType)
+  const setPermissions = usePermissionStore((state) => state.setPermissions)
 
   const clearAuthData = () => {
     localStorage.removeItem('auth_token')
@@ -48,7 +49,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(userData)
     setCompany(companyData)
     setTenantIdentifier(identifier)
-    setPermission(companyData.crm_type)
+    setIndustryType(companyData.crm_type)
+    setPermissions(userData.permissions)
   }
 
   const checkAuth = async () => {

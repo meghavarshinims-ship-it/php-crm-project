@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\Contact;
 use App\Models\Tenant\Integration;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
@@ -193,6 +194,12 @@ class WhatsAppWebhookController extends Controller
                 'direction' => 'incoming',
                 'is_read' => false,
             ]);
+
+            // Contact::disableAuditing();
+            //     $contact?->update([
+            //         "last_contacted_at" => now()
+            //     ]);
+            // Contact::enableAuditing();
 
             Log::info('WhatsApp message saved to database', [
                 'tenant' => $tenantContact['company']->identifier,
