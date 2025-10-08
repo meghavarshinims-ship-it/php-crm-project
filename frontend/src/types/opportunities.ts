@@ -41,6 +41,8 @@ export interface Opportunity {
     }[]
     created_at: string
     updated_at: string
+    created_at_formatted_date: string
+    updated_at_formatted_date: string
 }
 export interface Pipeline {
     id: number

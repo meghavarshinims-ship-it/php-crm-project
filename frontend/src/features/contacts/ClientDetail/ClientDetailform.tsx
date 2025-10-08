@@ -1153,8 +1153,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             // Construct initial payload
             const payload = {
                 ...data,
-                first_name: data.username.split(' ')[0],
-                last_name:  data.username.split(' ')[1],
+                first_name: data.first_name,
+                last_name:  data.last_name,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
@@ -1456,7 +1456,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             // onToggle={() => setCollapsed(!collapsed)}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <FormInput control={form.control} name="username" label="First Name and Last Name" placeholder="Enter User Name" />
+                            <FormInput control={form.control} name="first_name" label="First Name" placeholder="Enter First Name" />
+                            <FormInput control={form.control} name="last_name" label="Last Name" placeholder="Enter Last Name" />
                             {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
                             <FormMultiSelect
                                 control={form.control}

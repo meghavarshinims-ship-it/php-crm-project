@@ -3305,7 +3305,7 @@ const EditOpportunities = ({ }) => {
                                 <Label className="text-sm mb-2">Calendar</Label>
                                 <Select>
                                     <SelectTrigger className="w-full border-[#64748B] border-1">
-                                        <SelectValue placeholder="Select a fruit" />
+                                        <SelectValue placeholder="Select a calendar" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
@@ -3332,7 +3332,7 @@ const EditOpportunities = ({ }) => {
                                 <Label className="text-sm mb-2">Meeting Platform</Label>
                                 <Select>
                                     <SelectTrigger className="w-full border-[#64748B]  border-1">
-                                        <SelectValue placeholder="Select a fruit" />
+                                        <SelectValue placeholder="Select a platform" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>

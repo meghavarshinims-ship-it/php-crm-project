@@ -33,9 +33,10 @@ export function transformContactData(rawData: RawContact[]): FormattedContact[] 
             // avatar: `https://i.pravatar.cc/40?u=${raw.id ?? index}`,
             avatar: raw?.agent?.profile_picture || '',
         },
-        date: raw.formatted_agent_assign_date || '',
+        date: raw.formatted_created_at || '',
         privateProfile: raw.status === "PROTECT" ? true : false,
         priority: raw.priority,
         profile: raw.profile || '',
+        lastContacted: raw.formatted_last_contacted_at || ''
     }));
 }
