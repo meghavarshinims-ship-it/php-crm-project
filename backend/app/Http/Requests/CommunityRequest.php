@@ -33,10 +33,12 @@ class CommunityRequest extends FormRequest
             "nearby_landmarks" => ["nullable", "string"],
             "hoa_fees" => ["nullable", "numeric", "min:0"],
             "available_lots" => ["nullable", "integer", "min:0"],
+             "status_c" => ["nullable", "integer"],
             "parks" => ["nullable", "string"],
             "plan_style" => [
                 "nullable",
-                Rule::in([
+                "string"
+               /* Rule::in([
                     CommunityPlanStyleEnum::PLAN_STYLE_ESTATE_HOME,
                     CommunityPlanStyleEnum::PLAN_STYLE_TOWNHOMES,
                     CommunityPlanStyleEnum::PLAN_STYLE_CONDOS,
@@ -46,7 +48,7 @@ class CommunityRequest extends FormRequest
                     CommunityPlanStyleEnum::PLAN_STYLE_COTTAGES,
                     CommunityPlanStyleEnum::PLAN_STYLE_COLLECTIONS,
                     CommunityPlanStyleEnum::PLAN_STYLE_GARDENS,
-                ])
+                ])*/
             ],
             // "home_price_range" => ["nullable"],
             "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")],

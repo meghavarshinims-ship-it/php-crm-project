@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { format } from 'date-fns'
+import { endOfMonth, format, startOfMonth } from 'date-fns'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import { CalendarGrid } from './calendar-grid'
@@ -20,6 +20,14 @@ export default function CalendarView() {
   const { data: calendarEvents = {} } = useListAppointments({
     calendar_id: '',
     team_member: selectedUsers?.length ? selectedUsers.join(',') : '',
+    start_date:
+      viewType === 'monthly'
+        ? format(startOfMonth(currentDate), 'MM-dd-yyyy')
+        : format(currentDate, 'MM-dd-yyyy'),
+    end_date:
+      viewType === 'monthly'
+        ? format(endOfMonth(currentDate), 'MM-dd-yyyy')
+        : format(currentDate, 'MM-dd-yyyy'),
   })
 
   const currentDay = format(currentDate, 'yyyy-MM-dd')
@@ -52,7 +60,7 @@ export default function CalendarView() {
         />
 
         <div className='flex gap-4'>
-          <div className={`mt-6 w-[${isSuperAdmin() ? '70%' : '100%'}]`}>
+          <div className={`mt-6 w-full`}>
             {currentView === 'calendar' ? (
               viewType === 'monthly' ? (
                 <CalendarGrid
