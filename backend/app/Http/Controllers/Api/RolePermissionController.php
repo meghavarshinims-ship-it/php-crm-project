@@ -45,6 +45,52 @@ class RolePermissionController extends Controller
         }
     }
 
+    public function getAuthUserRolesAndPermissions(Request $request)
+    {
+        try {
+            $user = auth()->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+
+            // ✅ Load role and permissions (already related in your login code)
+            $user->load(['role.permissions']);
+
+            // ✅ Build response
+            $data = [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->first_name . ' ' . $user->last_name,
+                    'email' => $user->work_email ?? $user->email,
+                ],
+                'role' => $user->role ? [
+                    'id' => $user->role->id,
+                    'name' => $user->role->name,
+                    'slug' => $user->role->slug,
+                ] : null,
+                'permissions' => $user->role
+                    ? $user->role->permissions->pluck('name')->toArray()
+                    : [],
+            ];
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Authenticated user role and permissions fetched successfully',
+                'data' => $data,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch role and permissions: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
     // Create a new role
     public function createRole(Request $request)
     {

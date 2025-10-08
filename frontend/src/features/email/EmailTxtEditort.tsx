@@ -128,12 +128,18 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
       <div className="border border-border-gray-custom p-4 rounded-lg">
         {/* Sender */}
         <div className="flex items-center mb-6 justify-between">
-          <div className="flex">
-            <img
-              src={selectedEmail.contact?.profile || "/default-avatar.png"}
-              alt={selectedEmail.contact?.first_name || "User"}
-              className="w-12 h-12 rounded-full mr-4"
-            />
+          <div className="flex items-center">
+            {selectedEmail.contact?.profile ? (
+              <img
+                src={selectedEmail.contact.profile}
+                alt={selectedEmail.contact.first_name || "User"}
+                className="w-12 h-12 rounded-full mr-4 object-cover"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-semibold mr-4">
+                {selectedEmail.contact?.first_name?.[0]?.toUpperCase() || "U"}
+              </div>
+            )}
 
             <div className="flex flex-col">
               <div className="text-sm font-semibold text-gray-900">
@@ -150,6 +156,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
               </div>
             </div>
           </div>
+
           <div className="ml-auto text-xs text-gray-400">
             {selectedEmail.inbox_formatted_received_at
               ? selectedEmail.inbox_formatted_received_at.split(" ")[1] // "01/10/2025"

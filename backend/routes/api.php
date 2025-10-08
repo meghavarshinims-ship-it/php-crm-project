@@ -152,6 +152,7 @@ Route::prefix('v1')->group(function () {
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
             Route::delete('roles/{role}', [RolePermissionController::class, 'deleteRole']);
+            Route::get('auth-user-roles-permissions', [RolePermissionController::class, 'getAuthUserRolesAndPermissions']);
 
         });
         // Employees Routes

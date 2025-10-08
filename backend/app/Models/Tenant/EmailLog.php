@@ -134,10 +134,12 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             if ($result['success']) {
                 $mailSent     = true;
                 $providerUsed = Integration::PROVIDER_OUTLOOK;
+                self::disableAuditing();
                 $emailLog->update([
                     'message_id' => $result['message_id'] ?? null,
                     'thread_id'  => $result['thread_id'] ?? null,
                 ]);
+                self::enableAuditing();
             }
         }
 
@@ -154,10 +156,12 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 if ($result['success']) {
                     $mailSent     = true;
                     $providerUsed = Integration::PROVIDER_GMAIL;
+                    self::disableAuditing();
                     $emailLog->update([
                         'message_id' => $result['message_id'] ?? null,
                         'thread_id'  => $result['thread_id'] ?? null,
                     ]);
+                    self::enableAuditing();
                 }
             }
         }
