@@ -68,6 +68,8 @@ class CallService
                 'call_type'       => 'webrtc',
                 'twilio_response'  => $data
             ]);
+
+            auditRelationChange($call?->contact, 'updated', 'calls', null, 'Call connected', false);
         }
 
         // Update status as usual
@@ -113,6 +115,8 @@ class CallService
                 'call_type'       => 'webrtc',
                 'twilio_response'  => $data
             ]);
+
+            auditRelationChange($call?->contact, 'updated', 'calls', null, 'Call connected', false);
         }
 
         Call::disableAuditing();
