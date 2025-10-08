@@ -512,6 +512,10 @@ Route::prefix('v1')->group(function () {
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
+        Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
+        Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+
+
         // Languages
         //----------------------------------
         Route::apiResource("languages", LanguageController::class);

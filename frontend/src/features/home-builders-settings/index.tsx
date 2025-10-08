@@ -11,7 +11,7 @@ export default function HomeBuildersSettings() {
      { label: "Regions", value: "regions"},
      { label: "Stories", value: "home-design-stories"},
     { label: "Lot Status", value: "lot-statuses"},
-    { label: "Community Staus", value: "statuses" },
+    { label: "Community Status", value: "statuses" },
     { label: "Home Design Status", value: "home-designs-status"},
     
     

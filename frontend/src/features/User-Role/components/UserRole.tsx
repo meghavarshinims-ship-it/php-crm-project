@@ -1,38 +1,14 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from 'react'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Search, MoreHorizontal, Plus, ChevronLeft, ChevronRight } from "lucide-react"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
+  Search,
+  MoreHorizontal,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import {
   addNewRoles,
   addRole,
@@ -40,8 +16,38 @@ import {
   addRolesPermission,
   deleteRole,
   getSearchRoleValues,
-} from "@/api/userRole"
-import { toast } from "sonner"
+} from '@/api/userRole'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import {
   CalendarIcon,
   ContactIcon,
@@ -51,7 +57,7 @@ import {
   OpportunityIcon,
   SettingsIcon,
   UserSettingIcon,
-} from "@/components/icons/custom-icons"
+} from '@/components/icons/custom-icons'
 
 interface Role {
   id: number
@@ -101,11 +107,11 @@ function CustomPagination({
       for (let i = 1; i <= totalPages; i++) pages.push(i)
     } else {
       if (currentPage <= 4) {
-        pages.push(1, 2, 3, 4, 5, "...", totalPages)
+        pages.push(1, 2, 3, 4, 5, '...', totalPages)
       } else if (currentPage >= totalPages - 3) {
         pages.push(
           1,
-          "...",
+          '...',
           totalPages - 4,
           totalPages - 3,
           totalPages - 2,
@@ -115,11 +121,11 @@ function CustomPagination({
       } else {
         pages.push(
           1,
-          "...",
+          '...',
           currentPage - 1,
           currentPage,
           currentPage + 1,
-          "...",
+          '...',
           totalPages
         )
       }
@@ -133,33 +139,33 @@ function CustomPagination({
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 text-sm gap-4">
-      <div className="flex items-center space-x-2">
+    <div className='flex flex-col items-center justify-between gap-4 px-4 py-3 text-sm sm:flex-row'>
+      <div className='flex items-center space-x-2'>
         <Button
-          variant="ghost"
-          size="sm"
+          variant='ghost'
+          size='sm'
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="hover:text-blue-600 disabled:text-gray-500 h-[40px]"
+          className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          <ChevronLeft className="text-blue-600" /> Go Back
+          <ChevronLeft className='text-blue-600' /> Go Back
         </Button>
 
-        <div className="flex items-center space-x-1">
+        <div className='flex items-center space-x-1'>
           {generatePages().map((p, idx) =>
-            p === "..." ? (
-              <span key={idx} className="px-2">
+            p === '...' ? (
+              <span key={idx} className='px-2'>
                 ...
               </span>
             ) : (
               <Button
                 key={p}
-                variant={p === currentPage ? "default" : "ghost"}
-                size="sm"
+                variant={p === currentPage ? 'default' : 'ghost'}
+                size='sm'
                 className={
                   p === currentPage
-                    ? "bg-blue-600 text-white rounded w-[48px] h-[40px] hover:bg-blue-700"
-                    : "text-gray-700 hover:text-blue-600"
+                    ? 'h-[40px] w-[48px] rounded bg-blue-600 text-white hover:bg-blue-700'
+                    : 'text-gray-700 hover:text-blue-600'
                 }
                 onClick={() => onPageChange(p as number)}
               >
@@ -170,18 +176,18 @@ function CustomPagination({
         </div>
 
         <Button
-          variant="ghost"
-          size="sm"
+          variant='ghost'
+          size='sm'
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="hover:text-blue-600 disabled:text-gray-500 h-[40px]"
+          className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          Next <ChevronRight className="text-blue-600" />
+          Next <ChevronRight className='text-blue-600' />
         </Button>
       </div>
 
-      <div className="flex items-center space-x-4">
-        <div className="text-gray-600 font-semibold">
+      <div className='flex items-center space-x-4'>
+        <div className='font-semibold text-gray-600'>
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
       </div>
@@ -190,48 +196,51 @@ function CustomPagination({
 }
 
 export default function UserRole() {
-  const [searchInput, setSearchInput] = useState("")
+  const [searchInput, setSearchInput] = useState('')
   const [roles, setRoles] = useState<Role[]>([])
   const [payload, setPayload] = useState<Role | undefined>(undefined)
   const [update_id, setUpdate_id] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage] = useState(15)
   const [openDialog, setOpenDialog] = useState(false)
-  const [selectedRole, setSelectedRole] = useState("")
+  const [selectedRole, setSelectedRole] = useState('')
   const [permissionList, setPermissionList] = useState<PermissionItem[]>([])
-  const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
+  const [permissions, setPermissions] = useState<
+    Record<string, PermissionActionMap>
+  >({})
 
   // Fetch permissions
   useEffect(() => {
     addRolesPermission().then((data) => {
-      const transformedPermissions = Object.entries(data).flatMap(([_, moduleArray]: any) =>
-        moduleArray.map((mod: any) => {
-          const actions = mod.permissions.reduce((acc: any, perm: any) => {
-            acc[perm.action] = perm.id
-            return acc
-          }, {})
+      const transformedPermissions = Object.entries(data).flatMap(
+        ([_, moduleArray]: any) =>
+          moduleArray.map((mod: any) => {
+            const actions = mod.permissions.reduce((acc: any, perm: any) => {
+              acc[perm.action] = perm.id
+              return acc
+            }, {})
 
-          const iconMapping: Record<string, React.ElementType> = {
-            dashboard: DashboardIcon,
-            calendar: CalendarIcon,
-            media_storage: MediaStorageIcon,
-            contacts: ContactIcon,
-            employees: UserSettingIcon,
-            sites: SettingsIcon,
-            opportunities: OpportunityIcon,
-            "model-homes": HomeSvgIcon,
-            settings: SettingsIcon,
-            integrations: UserSettingIcon,
-            whatsapp: UserSettingIcon,
-          }
+            const iconMapping: Record<string, React.ElementType> = {
+              dashboard: DashboardIcon,
+              calendar: CalendarIcon,
+              media_storage: MediaStorageIcon,
+              contacts: ContactIcon,
+              employees: UserSettingIcon,
+              sites: SettingsIcon,
+              opportunities: OpportunityIcon,
+              'model-homes': HomeSvgIcon,
+              settings: SettingsIcon,
+              integrations: UserSettingIcon,
+              whatsapp: UserSettingIcon,
+            }
 
-          return {
-            key: mod.module,
-            label: mod.display_name,
-            icon: iconMapping[mod.module] || DashboardIcon,
-            actions,
-          }
-        })
+            return {
+              key: mod.module,
+              label: mod.display_name,
+              icon: iconMapping[mod.module] || DashboardIcon,
+              actions,
+            }
+          })
       )
 
       setPermissionList(transformedPermissions)
@@ -239,7 +248,13 @@ export default function UserRole() {
       const initialPermissions = Object.fromEntries(
         transformedPermissions.map((p) => [
           p.key,
-          { add: false, edit: false, view: false, delete: false, access: false },
+          {
+            add: false,
+            edit: false,
+            view: false,
+            delete: false,
+            access: false,
+          },
         ])
       )
       setPermissions(initialPermissions)
@@ -247,7 +262,10 @@ export default function UserRole() {
   }, [])
 
   // Toggle individual permission with "access" as master
-  const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
+  const handleTogglePermission = (
+    key: string,
+    action: keyof PermissionActionMap
+  ) => {
     setPermissions((prev) => {
       const newPerms = {
         ...prev,
@@ -258,7 +276,7 @@ export default function UserRole() {
       }
 
       // If "access" is toggled, toggle all other permissions
-      if (action === "access") {
+      if (action === 'access') {
         const newValue = newPerms[key][action]
         newPerms[key] = {
           add: newValue,
@@ -269,7 +287,7 @@ export default function UserRole() {
         }
       } else {
         // If any individual action is unchecked, uncheck access
-        const allChecked = ["add", "edit", "view", "delete"].every(
+        const allChecked = ['add', 'edit', 'view', 'delete'].every(
           (a) => newPerms[key][a as keyof PermissionActionMap]
         )
         newPerms[key].access = allChecked
@@ -287,7 +305,7 @@ export default function UserRole() {
       const response = await addRoles()
       if (response && Array.isArray(response.data)) setRoles(response.data)
     } catch {
-      toast.error("Failed to load roles")
+      toast.error('Failed to load roles')
     }
   }
 
@@ -302,7 +320,7 @@ export default function UserRole() {
       const roles = await getSearchRoleValues(searchInput)
       setRoles(roles)
     } catch {
-      toast.error("Search failed")
+      toast.error('Search failed')
     }
   }
 
@@ -319,18 +337,21 @@ export default function UserRole() {
   }, [])
 
   const handleSaveRole = async () => {
-    if (!selectedRole) return toast.error("Please enter a role name")
+    if (!selectedRole) return toast.error('Please enter a role name')
 
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
         Object.entries(actions)
           .filter(([_, value]) => value)
-          .map(([action]) => permissionList.find((p) => p.key === key)?.actions[action] || null)
+          .map(
+            ([action]) =>
+              permissionList.find((p) => p.key === key)?.actions[action] || null
+          )
       )
       .filter((id) => id !== null)
 
     if (permissionsArray.length === 0)
-      return toast.error("Please select at least one permission")
+      return toast.error('Please select at least one permission')
 
     const obj = { name: selectedRole, permissions: permissionsArray }
     const editObj = { role_name: selectedRole, permissions: permissionsArray }
@@ -340,12 +361,12 @@ export default function UserRole() {
       else await addRole(obj)
 
       await fetchRolesData()
-      toast.success(update_id ? "Role updated" : "Role added")
+      toast.success(update_id ? 'Role updated' : 'Role added')
       setOpenDialog(false)
-      setSelectedRole("")
+      setSelectedRole('')
       setUpdate_id(null)
     } catch {
-      toast.error(update_id ? "Update failed" : "Add failed")
+      toast.error(update_id ? 'Update failed' : 'Add failed')
     }
   }
 
@@ -356,13 +377,18 @@ export default function UserRole() {
 
     const rolePermissions = Object.fromEntries(
       permissionList.map((p) => {
-        const modulePermissions = Object.keys(p.actions).reduce((acc, action) => {
-          const hasPermission = Array.isArray(role.permissions)
-            ? role.permissions.some((perm: any) => perm.id === p.actions[action])
-            : false
-          acc[action as keyof PermissionActionMap] = hasPermission
-          return acc
-        }, {} as PermissionActionMap)
+        const modulePermissions = Object.keys(p.actions).reduce(
+          (acc, action) => {
+            const hasPermission = Array.isArray(role.permissions)
+              ? role.permissions.some(
+                  (perm: any) => perm.id === p.actions[action]
+                )
+              : false
+            acc[action as keyof PermissionActionMap] = hasPermission
+            return acc
+          },
+          {} as PermissionActionMap
+        )
         return [p.key, modulePermissions]
       })
     )
@@ -374,24 +400,24 @@ export default function UserRole() {
     try {
       await deleteRole(role.id, payload)
       setRoles((prev) => prev.filter((r) => r.id !== role.id))
-      toast.success("Role deleted")
+      toast.success('Role deleted')
     } catch {
-      toast.error("Failed to delete")
+      toast.error('Failed to delete')
     }
   }
 
   return (
-    <div className="p-4 space-y-4">
+    <div className='space-y-4 p-4'>
       {/* Search and Add */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-[20rem] lg:w-[31rem]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+      <div className='flex flex-col items-center justify-between gap-3 sm:flex-row'>
+        <div className='relative w-full sm:w-[20rem] lg:w-[31rem]'>
+          <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
-            type="text"
-            placeholder="Search roles..."
+            type='text'
+            placeholder='Search roles...'
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-10"
+            className='pl-10'
           />
         </div>
 
@@ -400,13 +426,13 @@ export default function UserRole() {
             <TooltipTrigger asChild>
               <Button
                 onClick={() => {
-                  setSelectedRole("")
+                  setSelectedRole('')
                   setUpdate_id(null)
                   setOpenDialog(true)
                 }}
-                className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow"
+                className='rounded-lg bg-blue-600 p-2 text-white shadow hover:bg-blue-700'
               >
-                <Plus className="w-5 h-5" />
+                <Plus className='h-5 w-5' />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -417,32 +443,34 @@ export default function UserRole() {
       </div>
 
       {/* Roles Table */}
-      <div className="border rounded-lg overflow-hidden">
+      <div className='overflow-hidden rounded-lg border'>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>User Role</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className='text-right'>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {getPaginatedData().length ? (
               getPaginatedData().map((role) => (
                 <TableRow key={role.id}>
-                  <TableCell className="font-medium">{role.name}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className='font-medium'>{role.name}</TableCell>
+                  <TableCell className='text-right'>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <MoreHorizontal className="w-4 h-4" />
+                        <Button variant='ghost' size='sm'>
+                          <MoreHorizontal className='h-4 w-4' />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEdit(role)}>Edit</DropdownMenuItem>
+                      <DropdownMenuContent align='end'>
+                        <DropdownMenuItem onClick={() => handleEdit(role)}>
+                          Edit
+                        </DropdownMenuItem>
                         {role.is_protected !== 1 && (
                           <DropdownMenuItem
                             onClick={() => handleDelete(role)}
-                            className="text-red-600 hover:bg-red-500 hover:text-white"
+                            className='text-red-600 hover:bg-red-500 hover:text-white'
                           >
                             Delete
                           </DropdownMenuItem>
@@ -454,7 +482,10 @@ export default function UserRole() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={2} className="text-center py-8 text-muted-foreground">
+                <TableCell
+                  colSpan={2}
+                  className='text-muted-foreground py-8 text-center'
+                >
                   No roles found
                 </TableCell>
               </TableRow>
@@ -475,79 +506,91 @@ export default function UserRole() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="max-w-xl sm:max-w-6xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className='max-h-[80vh] max-w-xl overflow-y-auto sm:max-w-6xl'>
           <DialogHeader>
-            <DialogTitle>{update_id ? "Edit User Role" : "Add User Role"}</DialogTitle>
+            <DialogTitle>
+              {update_id ? 'Edit User Role' : 'Add User Role'}
+            </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className='space-y-4'>
             <div>
               <Label>Role Name</Label>
               <Input
-                type="text"
-                placeholder="Enter role name"
+                type='text'
+                placeholder='Enter role name'
                 readOnly={payload?.is_protected === 1}
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full mt-1 sm:w-[70%] md:w-[50%] lg:w-[40%]"
+                className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
               />
               {payload?.is_protected === 1 && (
-                <p className="text-sm text-gray-500 mt-1">
+                <p className='mt-1 text-sm text-gray-500'>
                   This is a protected role and cannot be renamed.
                 </p>
               )}
             </div>
 
             {/* Permissions Table */}
-            <div className="mt-6 space-y-3">
-              <div className="grid grid-cols-[auto_repeat(5,100px)] font-medium text-sm text-gray-600 pb-2 border-b">
+            <div className='mt-6 space-y-3'>
+              <div className='grid grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
                 <span>Module Permissions</span>
-                <span className="text-center">Add</span>
-                <span className="text-center">Edit</span>
-                <span className="text-center">View</span>
-                <span className="text-center">Delete</span>
-                <span className="text-center">All</span>
+                <span className='text-center'>Add</span>
+                <span className='text-center'>Edit</span>
+                <span className='text-center'>View</span>
+                <span className='text-center'>Delete</span>
+                <span className='text-center'>All</span>
               </div>
 
               {permissionList.map(({ key, label, icon: Icon }) => (
                 <div
                   key={key}
-                  className="grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm"
+                  className='grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm'
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-gray-500" />
-                    <span className="font-medium">{label}</span>
+                  <div className='flex items-center gap-3'>
+                    <Icon className='h-5 w-5 text-gray-500' />
+                    <span className='font-medium'>{label}</span>
                   </div>
 
-                  {(["add", "edit", "view", "delete", "access"] as (keyof PermissionActionMap)[]).map(
-                    (action) => (
-                      <div key={action} className="flex justify-center">
-                        <Switch
-                          checked={permissions[key]?.[action] || false}
-                          onCheckedChange={() => handleTogglePermission(key, action)}
-                          disabled={
-                            action !== "access" &&
-                            !permissionList.find((p) => p.key === key)?.actions[action]
-                          }
-                        />
-                      </div>
-                    )
-                  )}
+                  {(
+                    [
+                      'add',
+                      'edit',
+                      'view',
+                      'delete',
+                      'access',
+                    ] as (keyof PermissionActionMap)[]
+                  ).map((action) => (
+                    <div key={action} className='flex justify-center'>
+                      <Switch
+                        checked={permissions[key]?.[action] || false}
+                        onCheckedChange={() =>
+                          handleTogglePermission(key, action)
+                        }
+                        disabled={
+                          action !== 'access' &&
+                          !permissionList.find((p) => p.key === key)?.actions[
+                            action
+                          ]
+                        }
+                      />
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
           </div>
 
-          <DialogFooter className="mt-6">
-            <Button variant="outline" onClick={() => setOpenDialog(false)}>
+          <DialogFooter className='mt-6'>
+            <Button variant='outline' onClick={() => setOpenDialog(false)}>
               Cancel
             </Button>
             <Button
               onClick={handleSaveRole}
-              className="bg-blue-600 text-white hover:bg-blue-700"
+              className='bg-blue-600 text-white hover:bg-blue-700'
               disabled={!selectedRole.trim()}
             >
-              {update_id ? "Update Role" : "Save Role"}
+              {update_id ? 'Update Role' : 'Save Role'}
             </Button>
           </DialogFooter>
         </DialogContent>
