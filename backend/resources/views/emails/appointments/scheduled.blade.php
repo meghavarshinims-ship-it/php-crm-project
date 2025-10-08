@@ -24,7 +24,7 @@
                                         Ready to get more out of<br>Arches CRM?
                                     </td>
                                     <td align="right">
-                                        <img src="https://i.imgur.com/M4iBR3J.png" alt="Arches CRM" width="120" style="display:block;">
+                                        <img src="{{ asset('images/logo-img.png') }}" alt="Arches CRM" width="120" style="display:block;">
                                     </td>
                                 </tr>
                             </table>
@@ -34,7 +34,7 @@
                     <!-- Hero Image -->
                     <tr>
                         <td>
-                            <img src="https://i.imgur.com/YPexPSW.jpg" alt="Team Meeting" width="600" style="width:100%; height:auto; display:block;">
+                            <img src="{{ asset('images/meeting-people.jpg') }}" alt="Team Meeting" width="600" style="width:100%; height:auto; display:block;">
                         </td>
                     </tr>
 
@@ -81,7 +81,7 @@
                             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
                                 <tr>
                                     <td style="width:100%; text-align:center;">
-                                        <img src="https://i.imgur.com/0ydf0oB.jpg" alt="All-in-One Platform" width="100%" style="border-radius:8px; margin-bottom:10px;">
+                                        <img src="{{ asset('images/all-in-one.png') }}" alt="All-in-One Platform" width="100%" style="border-radius:8px; margin-bottom:10px;">
                                         <h3 style="margin:5px 0; font-size:18px; color:#ffffff;">All-in-One Platform</h3>
                                         <p style="margin:0; font-size:14px; color:#dfe4ff;">Manage leads, sales, support, and analytics seamlessly in one place.</p>
                                     </td>
@@ -92,7 +92,7 @@
                             <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                     <td style="width:100%; text-align:center;">
-                                        <img src="https://i.imgur.com/kXxDkhv.jpg" alt="Boosted Productivity" width="100%" style="border-radius:8px; margin-bottom:10px;">
+                                        <img src="{{ asset('images/productivity.png') }}" alt="Boosted Productivity" width="100%" style="border-radius:8px; margin-bottom:10px;">
                                         <h3 style="margin:5px 0; font-size:18px; color:#ffffff;">Boosted Productivity</h3>
                                         <p style="margin:0; font-size:14px; color:#dfe4ff;">Automate routine tasks and give your team more time to focus on customers.</p>
                                     </td>
