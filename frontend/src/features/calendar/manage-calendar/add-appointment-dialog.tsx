@@ -139,7 +139,53 @@ function createAppointmentPayload(formData: any) {
     additional_info: formData.description,
     start_time: removeMeridiem(formData.slot.calendar_timezone_time.start),
     end_time: removeMeridiem(formData.slot.calendar_timezone_time.end),
+    meeting_location: formData.location,
+    meeting_url: formData.meetingUrl,
   }
+}
+
+function DatePicker({
+  isCalendarSelected,
+  setDate,
+  date,
+}: {
+  isCalendarSelected: boolean
+  setDate: any
+  date: any
+}) {
+  const [open, setOpen] = useState(false)
+
+  const handleSelect = (selectedDate?: Date) => {
+    setDate(selectedDate)
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          disabled={!isCalendarSelected}
+          variant='outline'
+          className={`mt-1 w-full justify-start text-left font-normal ${
+            date
+              ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+              : 'text-muted-foreground border-gray-300'
+          }`}
+        >
+          <CalendarIcon className='mr-2 h-4 w-4' />
+          {date ? format(date, 'EEE, MMM do, yyyy') : <span>Pick a date</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className='p-0'>
+        <Calendar
+          mode='single'
+          selected={date}
+          onSelect={handleSelect} // ✅ handle selection + close
+          initialFocus
+        />
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 export function BookAppointmentDialog({
@@ -169,6 +215,8 @@ export function BookAppointmentDialog({
     }
     timezoneSearch: string
     date?: string
+    location: string
+    meetingUrl: string
   }
   contactId?: string
 }) {
@@ -201,6 +249,8 @@ export function BookAppointmentDialog({
       },
     },
     timezoneSearch: '',
+    location: '',
+    meetingUrl: '',
   })
 
   useEffect(() => {
@@ -320,6 +370,8 @@ export function BookAppointmentDialog({
     if (!formData.timezone) newErrors.timezone = 'Please select a timezone'
     if (!date) newErrors.date = 'Please select a date'
     if (!formData.slot) newErrors.slot = 'Please select a slot'
+    if (!formData.location) newErrors.location = 'Location is required'
+    if (!formData.meetingUrl) newErrors.meetingUrl = 'Meeting URL is required'
 
     setErrors(newErrors)
 
@@ -382,6 +434,8 @@ export function BookAppointmentDialog({
         },
       },
       timezoneSearch: '',
+      location: '',
+      meetingUrl: '',
     })
     setDate(undefined)
     setSlots([])
@@ -583,16 +637,15 @@ export function BookAppointmentDialog({
             {/* Date Picker with ShadCN Calendar */}
             <div>
               <Label>Date</Label>
-              <Popover>
+              {/* <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     disabled={!isCalendarSelected}
                     variant='outline'
-                    className={`mt-1 w-full justify-start text-left font-normal ${
-                      date
-                        ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                        : 'text-muted-foreground border-gray-300'
-                    }`}
+                    className={`mt-1 w-full justify-start text-left font-normal ${date
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground border-gray-300'
+                      }`}
                   >
                     <CalendarIcon className='mr-2 h-4 w-4' />
                     {date ? (
@@ -610,7 +663,12 @@ export function BookAppointmentDialog({
                     initialFocus
                   />
                 </PopoverContent>
-              </Popover>
+              </Popover> */}
+              <DatePicker
+                isCalendarSelected={isCalendarSelected}
+                setDate={setDate}
+                date={date}
+              />
               {errors.date && (
                 <p className='mt-1 text-sm text-red-500'>{errors.date}</p>
               )}
@@ -695,6 +753,56 @@ export function BookAppointmentDialog({
                 <p className='mt-1 text-sm text-red-500'>{errors.slot}</p>
               )}
             </div>
+            <div>
+              <Label>Location</Label>
+              <Select
+                value={formData.location}
+                onValueChange={(v) =>
+                  setFormData((p) => ({ ...p, location: v }))
+                }
+              >
+                <SelectTrigger
+                  className={`${inputClass} ${
+                    formData.location
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground'
+                  }`}
+                  disabled={!contactId}
+                >
+                  <SelectValue placeholder='Select Location' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='Online'>Online</SelectItem>
+                  <SelectItem value='In Person'>In Person</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.location && (
+                <p className='mt-1 text-sm text-red-500'>{errors.location}</p>
+              )}
+            </div>
+            {formData.location === 'Online' && (
+              <div>
+                <Label>Meeting Link</Label>
+                <Input
+                  placeholder='Enter Meeting Link'
+                  value={formData.meetingUrl}
+                  onChange={(e) =>
+                    setFormData((p) => ({ ...p, meetingUrl: e.target.value }))
+                  }
+                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
+                    formData.meetingUrl
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground'
+                  }`}
+                  disabled={!contactId}
+                />
+                {errors.meetingUrl && (
+                  <p className='mt-1 text-sm text-red-500'>
+                    {errors.meetingUrl}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

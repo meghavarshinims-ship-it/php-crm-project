@@ -237,14 +237,14 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Created On',
             header: () => (<div className="font-bold text-black">Created On</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.created_at}</div>
+                <div className="font-semibold text-[#64676E]">{row.original.created_at_formatted_date}</div>
             ),
         },
         {
             accessorKey: 'Updated On',
             header: () => (<div className="font-bold text-black">Updated On</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.updated_at}</div>
+                <div className="font-semibold text-[#64676E]">{row.original.updated_at_formatted_date}</div>
             ),
         },
 
