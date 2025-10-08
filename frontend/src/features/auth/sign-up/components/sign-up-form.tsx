@@ -20,6 +20,8 @@ import { CheckCircle, XCircle, Loader2, Globe, Building2, RefreshCw } from 'luci
 import { api, handleApiError } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import PhoneInput from "react-phone-input-2"
+import 'react-phone-input-2/lib/style.css'
 
 type SignUpFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -35,25 +37,16 @@ const formSchema = z
       .email({ message: 'Invalid email address' }),
     phone: z
       .string()
-      .min(1, { message: 'Please enter phone number' })
+      .optional()
       .refine((value) => {
-        // Remove all non-digit characters
+        // Allow empty string or valid phone number
+        if (!value || value === '') return true;
         const cleaned = value.replace(/\D/g, '')
-
-        // Check for 10-digit number starting with 6-9
-        if (cleaned.length === 10 && /^[6-9]\d{9}$/.test(cleaned)) {
-          return true
-        }
-
-        // Check for 12-digit number starting with 91 followed by valid mobile number
-        if (cleaned.length === 12 && /^91[6-9]\d{9}$/.test(cleaned)) {
-          return true
-        }
-
-        return false
+        return cleaned.length >= 10 && cleaned.length <= 15
       }, {
-        message: 'Please enter a valid Indian phone number (10 digits starting with 6-9)'
-      }),
+        message: 'Please enter a valid phone number'
+      })
+      .transform((value) => value || ''), // Convert undefined to empty string
     industry: z.string().min(1),
     address: z
       .string()
@@ -77,122 +70,29 @@ const formSchema = z
     message: "Passwords don't match",
     path: ['password_confirmation'],
   })
+  .refine((data) => {
+    // Custom validation for phone at form level
+    if (!data.phone || data.phone === '') {
+      return false; // Phone is required
+    }
+    const cleaned = data.phone.replace(/\D/g, '')
+    return cleaned.length >= 10 && cleaned.length <= 15
+  }, {
+    message: 'Please enter phone number',
+    path: ['phone'],
+  })
 
-// Helper function to generate subdomain from company name
 function generateSubdomain(companyName: string): string {
   if (!companyName) return ''
-
   return companyName
     .toLowerCase()
     .trim()
-    // Remove special characters except spaces and hyphens
     .replace(/[^a-z0-9\s-]/g, '')
-    // Replace multiple spaces with single space
     .replace(/\s+/g, ' ')
-    // Replace spaces with hyphens
     .replace(/\s/g, '-')
-    // Replace multiple hyphens with single hyphen
     .replace(/-+/g, '-')
-    // Remove leading/trailing hyphens
     .replace(/^-|-$/g, '')
-    // Limit to 15 characters (DNS limitation)
     .substring(0, 15)
-}
-
-// Helper function to format Indian phone number
-function formatIndianPhoneNumber(value: string): string {
-  // Remove all non-digit characters
-  const cleaned = value.replace(/\D/g, '')
-
-  // Handle different input scenarios
-  if (cleaned.length === 0) return ''
-
-  // Check if it starts with 91 (country code)
-  if (cleaned.startsWith('91')) {
-    const withoutCountryCode = cleaned.substring(2)
-
-    // If we have exactly 10 digits after 91 (complete number)
-    if (withoutCountryCode.length === 10) {
-      return `+91 ${withoutCountryCode.substring(0, 5)} ${withoutCountryCode.substring(5)}`
-    }
-    // If we have less than 10 digits after 91 (user still typing)
-    else if (withoutCountryCode.length < 10) {
-      if (withoutCountryCode.length <= 5) {
-        return `+91 ${withoutCountryCode}`
-      } else {
-        return `+91 ${withoutCountryCode.substring(0, 5)} ${withoutCountryCode.substring(5)}`
-      }
-    }
-    // If more than 10 digits after 91, truncate to 10
-    else {
-      const truncated = withoutCountryCode.substring(0, 10)
-      return `+91 ${truncated.substring(0, 5)} ${truncated.substring(5)}`
-    }
-  }
-
-  // Handle regular 10-digit number (without country code)
-  if (cleaned.length <= 10) {
-    // Check if first digit is valid for Indian mobile (6-9)
-    if (cleaned.length > 0 && !['6', '7', '8', '9'].includes(cleaned[0])) {
-      // If first digit is not 6-9, might be incomplete country code
-      // Let user continue typing
-      return cleaned
-    }
-
-    if (cleaned.length <= 5) {
-      return cleaned
-    } else if (cleaned.length === 10) {
-      return `${cleaned.substring(0, 5)} ${cleaned.substring(5)}`
-    } else {
-      return `${cleaned.substring(0, 5)} ${cleaned.substring(5)}`
-    }
-  }
-
-  // If more than 10 digits and doesn't start with 91
-  // Might be user typing country code + number
-  if (cleaned.length === 11 && cleaned.startsWith('9')) {
-    // Could be 91 + 9-digit number, treat as incomplete
-    return cleaned
-  }
-
-  if (cleaned.length === 12 && cleaned.startsWith('91')) {
-    const phoneNumber = cleaned.substring(2)
-    return `+91 ${phoneNumber.substring(0, 5)} ${phoneNumber.substring(5)}`
-  }
-
-  // Fallback for other cases
-  if (cleaned.length > 10) {
-    const truncated = cleaned.substring(0, 10)
-    if (truncated.length <= 5) {
-      return truncated
-    } else {
-      return `${truncated.substring(0, 5)} ${truncated.substring(5)}`
-    }
-  }
-
-  return cleaned
-}
-
-// Helper function to get clean phone number for API
-function getCleanPhoneNumber(formattedPhone: string): string {
-  const cleaned = formattedPhone.replace(/\D/g, '')
-
-  // If it's 12 digits starting with 91, return as is
-  if (cleaned.length === 12 && cleaned.startsWith('91')) {
-    return `+${cleaned}`
-  }
-
-  // If it's 10 digits, add country code
-  if (cleaned.length === 10) {
-    return `+91${cleaned}`
-  }
-
-  // Return as formatted if it already has country code
-  if (formattedPhone.startsWith('+91')) {
-    return formattedPhone.replace(/\s/g, '')
-  }
-
-  return formattedPhone
 }
 
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
@@ -204,12 +104,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [subdomainChecking, setSubdomainChecking] = useState(false)
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
+  const [phoneValue, setPhoneValue] = useState('')
+  
 
   const router = useRouter()
   const { isAuthenticated } = useAuth()
   const { identifier } = useParams({ strict: false })
 
-  // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
       router.navigate({ to: `/${identifier}/`, replace: true })
@@ -230,11 +131,19 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     },
   })
 
-  // Watch company name changes
+  // Keep phoneValue in sync with form
+  useEffect(() => {
+    setPhoneValue(form.getValues('phone') || '')
+  }, [])
+
+  useEffect(() => {
+    form.setValue('phone', phoneValue, { shouldValidate: true })
+  }, [phoneValue])
+
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
 
-  // Auto-generate subdomain when company name changes (only if not manually edited)
+
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
       const generatedSubdomain = generateSubdomain(watchCompanyName)
@@ -243,11 +152,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           shouldValidate: true,
           shouldDirty: true
         })
-
-        // Reset availability status when auto-generating
         setSubdomainAvailable(null)
-
-        // Auto-check availability for generated subdomain
         if (generatedSubdomain.length >= 3) {
           checkSubdomainAvailability(generatedSubdomain)
         }
@@ -255,36 +160,24 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }, [watchCompanyName, isSubdomainManuallyEdited, form, watchSubdomain])
 
-  // Function to check subdomain availability using api.ts
   const checkSubdomainAvailability = async (subdomain: string) => {
     if (subdomain.length < 3) {
       setSubdomainAvailable(null)
       return
     }
-
     setSubdomainChecking(true)
-    setSubdomainAvailable(null) // Reset status while checking
-
+    setSubdomainAvailable(null)
     try {
-      console.log(`Checking subdomain availability for: ${subdomain}`)
       const response = await api.company.checkIdentifier(subdomain)
-
-      console.log('Identifier check response:', response.data)
-
       if (response.data && typeof response.data.available === 'boolean') {
         setSubdomainAvailable(response.data.available)
-
-        if (response.data.available) {
-          console.log(`✅ Identifier "${subdomain}" is available`)
-        } else {
-          console.log(`❌ Identifier "${subdomain}" is already taken`)
+        if (!response.data.available) {
           toast.warning('Identifier Unavailable', {
             description: `"${subdomain}" is already taken. Please try a different one.`,
             duration: 3000,
           })
         }
       } else {
-        console.warn('Invalid response format from subdomain check API')
         setSubdomainAvailable(null)
         toast.error('Identifier Check Failed', {
           description: 'Unable to verify Identifier availability. Please try again.',
@@ -292,10 +185,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         })
       }
     } catch (error: any) {
-      console.error('Error checking identifier:', error)
       setSubdomainAvailable(null)
-
-      // More detailed error handling
       if (error.response) {
         const status = error.response.status
         switch (status) {
@@ -338,20 +228,16 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }
 
-  // Handle manual subdomain editing
   const handleSubdomainChange = (value: string) => {
     setIsSubdomainManuallyEdited(true)
     const formattedValue = generateSubdomain(value)
-
     return formattedValue
   }
 
-  // Reset manual editing flag when company name is focused
   const handleCompanyNameFocus = () => {
     setIsSubdomainManuallyEdited(false)
   }
 
-  // Regenerate subdomain from company name
   const regenerateSubdomain = () => {
     const companyName = form.getValues('name')
     if (companyName) {
@@ -361,24 +247,18 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         shouldDirty: true
       })
       setIsSubdomainManuallyEdited(false)
-
-      // Check availability of new subdomain
       if (newSubdomain.length >= 3) {
         checkSubdomainAvailability(newSubdomain)
       }
     }
   }
 
-  // Check subdomain availability when it changes
   useEffect(() => {
     if (watchSubdomain && watchSubdomain.length >= 3) {
-      // Clear previous status
       setSubdomainAvailable(null)
-
       const timeoutId = setTimeout(() => {
         checkSubdomainAvailability(watchSubdomain)
-      }, 800) // 800ms debounce to avoid too many API calls
-
+      }, 800)
       return () => clearTimeout(timeoutId)
     } else {
       setSubdomainAvailable(null)
@@ -386,10 +266,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }, [watchSubdomain])
 
-  // Additional validation before form submission
   const validateSubdomainBeforeSubmit = async () => {
     const currentSubdomain = form.getValues('identifier')
-
     if (!currentSubdomain || currentSubdomain.length < 3) {
       toast.error('Invalid Subdomain', {
         description: 'Please enter a valid subdomain.',
@@ -397,35 +275,26 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       })
       return false
     }
-
-    // If we don't have availability status, check it now
     if (subdomainAvailable === null) {
       toast.info('Checking Subdomain', {
         description: 'Verifying subdomain availability...',
         duration: 2000,
       })
-
       await checkSubdomainAvailability(currentSubdomain)
-
-      // Wait a bit for the API response
       return new Promise((resolve) => {
         setTimeout(() => {
           resolve(subdomainAvailable === true)
         }, 1000)
       })
     }
-
     return subdomainAvailable === true
   }
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
     setSubmitStatus({ type: null, message: '' })
-
     try {
-      // Pre-submission subdomain validation
       const isSubdomainValid = await validateSubdomainBeforeSubmit()
-
       if (!isSubdomainValid) {
         toast.error('Identifier Unavailable', {
           description: 'Please choose a different subdomain before proceeding.',
@@ -434,8 +303,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         setIsLoading(false)
         return
       }
-
-      // Final check: ensure subdomain is available
       if (subdomainAvailable !== true) {
         toast.error('Identifier Not Verified', {
           description: 'Please wait for subdomain verification to complete.',
@@ -444,62 +311,40 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         setIsLoading(false)
         return
       }
-
-      // Clean phone number for API submission
-      const cleanPhoneNumber = getCleanPhoneNumber(data.phone)
-
-      console.log('Submitting registration with data:', {
-        ...data,
-        phone: cleanPhoneNumber,
-        password: '[HIDDEN]',
-        password_confirmation: '[HIDDEN]'
-      })
-
-      // Use api.auth.register from api.ts
       const response = await api.auth.register({
         name: data.name,
         email: data.email,
-        phone: cleanPhoneNumber,
+        phone: data.phone,
         crm_type: data.industry,
         address: data.address,
         identifier: data.identifier,
         password: data.password,
         password_confirmation: data.password_confirmation
       })
-
       if (response.data.success) {
         setSubmitStatus({
           type: 'success',
           message: 'Company registered successfully! Please sign in with your credentials.'
         })
-
         toast.success('Registration Successful!', {
           description: `${data.name} has been created successfully! please check your email`,
           duration: 4000,
         })
-
-        // Reset form
         form.reset()
         setSubdomainAvailable(null)
         setIsSubdomainManuallyEdited(false)
-
-        // Redirect to company subdomain
         setTimeout(() => {
           //window.location.href = response.data.data.company.subdomain_url
         }, 6000)
-
       } else {
         throw new Error(response.data.message || 'Registration failed')
       }
     } catch (error: any) {
-      console.error('Registration error:', error)
-
       const errorMessage = handleApiError(error)
       setSubmitStatus({
         type: 'error',
         message: errorMessage
       })
-
       if (error.response) {
         const status = error.response.status
         const data = error.response.data
@@ -552,6 +397,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       setIsLoading(false)
     }
   }
+  // Get the current phone value
+  const watchPhone = form.watch('phone')
+
+  // Check if phone is valid
+  const isPhoneValid = () => {
+    if (!watchPhone || watchPhone === '') return false
+    const cleaned = watchPhone.replace(/\D/g, '')
+    return cleaned.length >= 10 && cleaned.length <= 15
+  }
 
   return (
     <Form {...form}>
@@ -560,7 +414,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         className={cn('space-y-6', className)}
         {...props}
       >
-        {/* Status Messages */}
         {submitStatus.type && (
           <div className={cn(
             'p-4 rounded-lg text-sm border',
@@ -572,7 +425,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           </div>
         )}
 
-        {/* Company Information Section */}
         <div className='max-h-[45vh]  2xl:max-h-[50vh] overflow-x-auto'>
         <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
@@ -596,7 +448,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     />
                   </FormControl>
                   <FormMessage />
-
                 </FormItem>
               )}
             />
@@ -617,24 +468,35 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
             <FormField
               control={form.control}
-              name='phone'
+              name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number <span className="text-destructive">*</span></FormLabel>
+                  <FormLabel>
+                    Phone Number <span className="text-destructive">*</span>
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder='+91 98765 43210'
-                      type='tel'
-                      className="h-11"
-                      {...field}
-                      onChange={(e) => {
-                        const formatted = formatIndianPhoneNumber(e.target.value)
-                        field.onChange(formatted)
+                    <PhoneInput
+                      country={"in"}
+                      value={phoneValue}
+                      onChange={(value) => {
+                        setPhoneValue(value)
+                        field.onChange(value)
                       }}
+                      inputProps={{
+                        name: "phone",
+                        required: true,
+                        autoFocus: false,
+                        className: "w-full h-11 px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      }}
+                      containerClass="w-full"
+                      inputClass="w-full h-11 px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      buttonClass="border-input bg-background border-r h-11 px-3"
+                      dropdownClass="border border-input bg-background text-foreground z-50"
+                      enableSearch
+                      searchPlaceholder="Search countries..."
                     />
                   </FormControl>
-
-                  <FormMessage />
+                  {/* <FormMessage /> */}
                 </FormItem>
               )}
             />
@@ -663,8 +525,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               )}
             />
 
-
-
             <FormField
               control={form.control}
               name='address'
@@ -681,7 +541,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           </div>
         </div>
 
-        {/* Domain Configuration Section */}
         <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5" />
@@ -721,8 +580,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     />
                   </div>
                 </FormControl>
-
-                {/* Status messages */}
                 <div className="space-y-2 min-h-[100px]">
                   <div className="h-6 flex items-center">
                     {field.value && field.value.length >= 3 && subdomainAvailable === true && (
@@ -754,7 +611,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
                     <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
                     <p className="text-sm text-blue-600 font-mono">
-                      {window.location.origin}/{field.value || 'your-company'}
+                      {typeof window !== "undefined" ? window.location.origin : ''}/{field.value || 'your-company'}
                     </p>
                   </div>
                 </div>
@@ -764,10 +621,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           />
         </div>
 
-        {/* Security Section */}
         <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4">Security Settings</h3>
-          
           <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
             <FormField
               control={form.control}
@@ -795,7 +650,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormControl>
                     <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
                   </FormControl>
-                  <div className="h-5"></div> {/* Spacer to match the height of the helper text */}
+                  <div className="h-5"></div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -803,8 +658,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           </div>
         </div>
       </div>
-        {/* Submit Button */}
         <div className="flex justify-center pt-0">
+
+          
           <Button 
             className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
             disabled={
@@ -813,7 +669,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               subdomainAvailable === false ||
               subdomainAvailable === null ||
               !watchSubdomain ||
-              watchSubdomain.length < 3
+              watchSubdomain.length < 3 ||
+              !isPhoneValid()
             }
             type='submit'
             size="lg"
@@ -823,13 +680,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Creating Your Account...
               </>
-
             ) : (
               'Create Company Account'
             )}
           </Button>
         </div>
-
       </form>
     </Form>
   )
