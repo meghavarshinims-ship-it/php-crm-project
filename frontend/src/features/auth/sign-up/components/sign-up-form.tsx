@@ -37,16 +37,7 @@ const formSchema = z
       .email({ message: 'Invalid email address' }),
     phone: z
       .string()
-      .optional()
-      .refine((value) => {
-        // Allow empty string or valid phone number
-        if (!value || value === '') return true;
-        const cleaned = value.replace(/\D/g, '')
-        return cleaned.length >= 10 && cleaned.length <= 15
-      }, {
-        message: 'Please enter a valid phone number'
-      })
-      .transform((value) => value || ''), // Convert undefined to empty string
+      .min(1, { message: 'Please enter phone number' }), // Make it required, not optional
     industry: z.string().min(1),
     address: z
       .string()
@@ -72,13 +63,10 @@ const formSchema = z
   })
   .refine((data) => {
     // Custom validation for phone at form level
-    if (!data.phone || data.phone === '') {
-      return false; // Phone is required
-    }
     const cleaned = data.phone.replace(/\D/g, '')
     return cleaned.length >= 10 && cleaned.length <= 15
   }, {
-    message: 'Please enter phone number',
+    message: 'Please enter a valid phone number',
     path: ['phone'],
   })
 
@@ -94,7 +82,7 @@ function generateSubdomain(companyName: string): string {
     .replace(/^-|-$/g, '')
     .substring(0, 15)
 }
-
+type FormData = z.infer<typeof formSchema>
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{
@@ -118,7 +106,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }, [isAuthenticated, router])
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
@@ -291,7 +279,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     return subdomainAvailable === true
   }
 
-  async function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: FormData) {
     setIsLoading(true)
     setSubmitStatus({ type: null, message: '' })
     try {
@@ -484,7 +472,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         setPhoneValue(value)
                         field.onChange(value)
                         // Extract and store country code
-                        if (data && typeof data.dialCode === 'string') {
+                        if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
                           setPhoneCountryCode(data.dialCode)
                         }
                       }}
