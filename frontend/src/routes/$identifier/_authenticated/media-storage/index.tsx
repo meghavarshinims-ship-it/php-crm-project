@@ -16,7 +16,7 @@ export const Route = createFileRoute(
     pageToken: search.pageToken as string | null | undefined,
     prevPageToken: search.prevPageToken as string | null | undefined,
     trashView: search.trashView as boolean | undefined,
-    storage: search.storage as STORAGE_PROVIDERS | undefined,
+    storage: search.storage as STORAGE_PROVIDERS | STORAGE_PROVIDERS.FILESENTRY,
   }),
   component: MediaStorage,
 })
