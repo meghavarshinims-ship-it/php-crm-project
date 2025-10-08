@@ -12,7 +12,7 @@ export default function BusinessProfilePage() {
                         <h2 className="text-sm font-funnel lg:text-xl tracking-tight mt-1">
                             Company Profile Settings
                         </h2>
-                        <p className="hidden md:block font-funnel lg:text-md text-muted-foreground text-xs pt-2">
+                        <p className="hidden md:block font-funnel lg:text-md text-muted-foreground text-xs pt-1">
                             Manage your Company profile information & settings
                         </p>
                     </div>
