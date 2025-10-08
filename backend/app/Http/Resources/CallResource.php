@@ -50,7 +50,7 @@ class CallResource extends JsonResource
             'twilio_response' => $this->twilio_response,
             'created_at' => $this->created_at?->toISOString(),
             'formatted_created_at' => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'F d, Y h:i A') 
+                ? refactorDateTimezone($this->created_at, 'M d, Y h:i A') 
                 : null,
             
             // Computed fields

@@ -111,6 +111,12 @@ class MessageLogsController extends Controller
             $contact->updateContactUpdatedAt();
             $statusCode = 200;
             $message = "Message sent successfully";
+
+            Contact::disableAuditing();
+                $contact?->update([
+                    "last_contacted_at" => now()
+                ]);
+            Contact::enableAuditing();
         }
         
         return apiResponse($statusCode, $message, $log);
@@ -191,6 +197,12 @@ class MessageLogsController extends Controller
             'is_read'   => false,
         ]);
         MessageLog::enableAuditing();
+
+        // Contact::disableAuditing();
+        //     $contact?->update([
+        //         "last_contacted_at" => now()
+        //     ]);
+        // Contact::enableAuditing();
 
         if ($numMedia > 0) {
             for ($i = 0; $i < $numMedia; $i++) {

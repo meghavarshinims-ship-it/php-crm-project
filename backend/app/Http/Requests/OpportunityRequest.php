@@ -37,6 +37,10 @@ class OpportunityRequest extends FormRequest
                 "nullable",
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ],
+            "country_code" => [
+                "nullable",
+                "max:30"
+            ],
             "opportunity_name" => [
                 "required"
             ],
@@ -97,7 +101,7 @@ class OpportunityRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ];
 
             $rules["attachments.*"] = [

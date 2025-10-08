@@ -556,7 +556,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
     }
 
-    private static function refreshAccessToken($integration)
+    public static function refreshAccessToken($integration)
     {
         $config = json_decode($integration->value, true);
 
