@@ -175,6 +175,8 @@ export interface RawContact {
   communities: any[]
   regions: any[]
   homeDesigns: any[]
+  formatted_created_at: string
+  formatted_last_contacted_at: string
 }
 
 export type PaginationMeta = {
