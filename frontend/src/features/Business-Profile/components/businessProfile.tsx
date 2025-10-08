@@ -26,6 +26,7 @@ import { Separator } from '@/components/ui/separator'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import fallbackLogo from '@/assets/user.png'
 
 export const BusinessProfile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -60,12 +61,17 @@ export const BusinessProfile = () => {
   const [businessRegistrationNo, setBusinessRegistrationNo] = useState<string>('');
   const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
   const [websiteError, setWebsiteError] = useState<boolean>(false)
+  const [showFallback, setShowFallback] = useState(true);
+
+
+
 
 
   // errors
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [error, setError] = useState('');
+  const [zipCodeError, setZipCodeError] = useState('');
   const [legalnameError, setLegalNameError] = useState('');
 
   // save trigger
@@ -88,20 +94,24 @@ export const BusinessProfile = () => {
 
   const handleButtonClick = () => fileInputRef.current?.click();
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
-
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Only JPG, PNG, or GIF files are allowed.");
+      event.target.value = "";
+      return;
+    }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image size should be less than 2MB', { duration: 3000 });
+      toast.error("File size must be under 2MB.");
+      event.target.value = "";
       return;
     }
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please upload a valid image file', { duration: 3000 });
-      return;
-    }
-
+    setSelectedImage({
+      file,
+      preview: URL.createObjectURL(file),
+    });
     const reader = new FileReader();
     reader.onload = () => {
       setOriginalImage(reader.result as string);
@@ -159,6 +169,7 @@ export const BusinessProfile = () => {
       const previewUrl = URL.createObjectURL(croppedBlob);
 
       setSelectedImage({ file: croppedFile, preview: previewUrl });
+      setShowFallback(false);
       setCropDialogOpen(false);
       setOriginalImage(null);
       setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
@@ -399,12 +410,12 @@ export const BusinessProfile = () => {
 
   return (
     <>
-      <div className="mt-2 p-3">
+      <div className="mt-2 p-2">
         <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
-          <CardTitle className="text-md font-funnel text-[#111322]">Account Security</CardTitle>
+          <CardTitle className="text-md font-funnel text-[#111322] ms-7">Account Security</CardTitle>
         </div>
 
-        <CardContent className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <CardContent className="grid grid-cols-1 gap-8 xl:grid-cols-4 lg:grid-cols-3">
           <div className="flex col-span-1 items-start justify-start">
             {/* Crop Dialog */}
             <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
@@ -479,15 +490,33 @@ export const BusinessProfile = () => {
 
             {/* Logo Display and Upload Section */}
             <div className="flex flex-col items-center gap-4">
-              <div className="relative">
-                <img
-                  className={`bg-background text-muted-foreground flex ${selectedImage?.preview || business?.company?.logo ? '' : 'h-48 w-48'
-                    } object-cover items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm`}
-                  src={selectedImage?.preview || business?.company?.logo || null}
-                  alt=""
-                />
-                {!selectedImage?.preview && !business?.company?.logo && (
-                  <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+              <div className="relative w-40 h-40 sm:w-70 sm:h-48">
+                {selectedImage?.preview ? (
+                  <img
+                    src={selectedImage.preview}
+                    alt="Business Logo"
+                    className="object-cover w-full h-full rounded-lg border border-gray-300"
+                  />
+                ) : business?.company?.logo ? (
+                  <img
+                    src={business.company.logo}
+                    alt="Business Logo"
+                    className="object-cover w-full h-full rounded-lg border border-gray-300"
+                  />
+                ) : showFallback ? (
+                  fallbackLogo ? (
+                    <img
+                      src={fallbackLogo}
+                      alt="Fallback Logo"
+                      className="object-cover w-full h-full rounded-lg border border-gray-300"
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center w-full h-full bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 text-3xl font-semibold text-gray-500">
+                      {(business?.company?.name?.[0] || '').toUpperCase()}
+                    </div>
+                  )
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
                     <Upload className="h-12 w-12" />
                   </div>
                 )}
@@ -532,40 +561,51 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-3 lg:border-l lg:border-gray-300 lg:pl-8'>
+          <div className='col-span-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 lg:grid-cols-2 gap-4 lg:border-l lg:border-gray-300 lg:pl-6'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Company Name</Label>
               <Input
                 placeholder='Legal Company Name'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.name ?? ''}
                 onChange={(e) => {
                   const value = e.target.value
+                  const regex = /^[A-Za-z\s]*$/
+
+                  if (!regex.test(value)) {
+                    setLegalNameError('Only alphabets are allowed.')
+                    return
+                  }
+
+                  if (value.length > 100) {
+                    setLegalNameError('Maximum 100 characters allowed.')
+                    return
+                  }
+
                   setBusiness((prev: any) => ({
                     ...prev,
                     company: {
                       ...prev.company,
-                      name: e.target.value,
+                      name: value,
                     },
                   }))
+
                   if (value.trim()) {
                     setLegalNameError('')
                   }
                 }}
               />
               {legalnameError && (
-                <p className='font-funnel text-xs text-red-500'>
-                  {legalnameError}
-                </p>
+                <p className='font-funnel text-xs text-red-500'>{legalnameError}</p>
               )}
             </div>
 
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Email</Label>
+              <Label className='font-funnel text-sm'>Company Email <span className='text-red-500'>*</span></Label>
               <Input
                 type='email'
                 placeholder='Enter Company Email'
-                className={`font-funnel ${emailError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                className={`font-funnel ${emailError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 value={business?.company?.email ?? ''}
                 onChange={handleEmailChange}
               />
@@ -574,11 +614,11 @@ export const BusinessProfile = () => {
               )}
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Phone</Label>
+              <Label className='font-funnel text-sm'>Company Phone <span className='text-red-500'>*</span></Label>
               <Input
                 placeholder='Enter Company Phone'
                 value={formatPhone(business?.company?.phone ?? '')}
-                className={`font-funnel ${phoneError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                className={`font-funnel ${phoneError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 onChange={handlePhoneChange}
               />
               {phoneError && (
@@ -586,11 +626,11 @@ export const BusinessProfile = () => {
               )}
             </div>
 
-            <div className='space-y-2'>
+            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
                 placeholder='Enter Company Website'
-                className={`font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                className={`font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
               />
@@ -600,14 +640,14 @@ export const BusinessProfile = () => {
                 </p>
               )}
             </div>
-            <div className='space-y-2'>
+            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
               <Label className='font-funnel text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
                 onValueChange={(value: any) => setSelectedBusinessIndustry(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select Industry' />
                 </SelectTrigger>
@@ -631,13 +671,13 @@ export const BusinessProfile = () => {
             Company Physical Address
           </h3>
           {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
               <Label className='font-funnel text-sm'>Street Address</Label>
               <Input
                 id='street'
                 placeholder='Enter Street Address'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -657,7 +697,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value: any) => setSelectedCity(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select City' />
                 </SelectTrigger>
@@ -675,18 +715,31 @@ export const BusinessProfile = () => {
               <Input
                 id='postal'
                 placeholder='Enter Postal/Zip code'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                value={business?.company?.zip_code}
-                onChange={(e) =>
+                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                value={business?.company?.zip_code ?? ''}
+                onChange={(e) => {
+                  const value = e.target.value
+                  const regex = /^[A-Za-z0-9-]*$/ // letters, numbers, hyphen
+
+                  if (!regex.test(value)) {
+                    setZipCodeError('Only letters, numbers, and hyphen (-) are allowed.')
+                    return
+                  } else {
+                    setZipCodeError('')
+                  }
+
                   setBusiness((prev: any) => ({
                     ...prev,
                     company: {
                       ...prev.company,
-                      zip_code: e.target.value,
+                      zip_code: value,
                     },
                   }))
-                }
+                }}
               />
+              {zipCodeError && (
+                <p className='font-funnel text-xs text-red-500'>{zipCodeError}</p>
+              )}
             </div>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
@@ -697,7 +750,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedState(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select State' />
                 </SelectTrigger>
@@ -712,16 +765,16 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 '>
 
-            <div className='space-y-2'>
+            <div className='space-y-2 translate-y-[-8px]'>
               <Label className='font-funnel text-sm'>Country</Label>
               <Select
                 value={selectedCountry}
                 onValueChange={(value) => setSelectedCountry(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select Country' />
                 </SelectTrigger>
@@ -734,14 +787,14 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className='space-y-2'>
+            <div className='space-y-2 translate-y-[-8px]'>
               <Label className='font-funnel text-sm'>Time Zone</Label>
 
               <Select
                 value={selectedTimeZone}
                 onValueChange={setSelectedTimeZone}
               >
-                <SelectTrigger className='w-full'>
+                <SelectTrigger className='w-full py-4.5'>
                   <SelectValue placeholder='Choose Timezone' />
                 </SelectTrigger>
                 <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
@@ -762,17 +815,19 @@ export const BusinessProfile = () => {
       </div>
       {/* Authorized Representative */}
       <div className='w-full p-6 pt-0'>
-        <Separator />
-        <div className='space-y-6 py-6'>
+        <div className='translate-y-[-25px]'>
+          <Separator />
+        </div>
+        <div className='space-y-6 py-6 translate-y-[-20px]'>
           <h3 className='text-md font-funnel text-[#111322]'>
             Authorized Representative
           </h3>
           {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>First Name</Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 placeholder='Enter First Name'
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
@@ -782,7 +837,7 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>Last Name</Label>
 
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 placeholder='Enter Last Name'
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
@@ -793,7 +848,7 @@ export const BusinessProfile = () => {
                 Representative Email
               </Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 placeholder='Representative Email'
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
@@ -802,7 +857,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Job Position</Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 placeholder='Job Position'
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
@@ -810,9 +865,9 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
 
-            <div className='space-y-2'>
+            <div className='space-y-2 translate-y-[-8px]'>
               <Label className='font-funnel text-sm'>
                 Phone Number (With Country Code)
               </Label>
@@ -846,14 +901,16 @@ export const BusinessProfile = () => {
       </div>
       {/* Business Information */}
       <div className='w-full p-6 pt-0'>
-        <Separator />
-        <div className='space-y-6 py-6'>
+        <div className='translate-y-[-45px]'>
+          <Separator />
+        </div>
+        <div className='space-y-6 py-6 translate-y-[-40px]'>
           <h3 className='text-md font-funnel text-[#111322]'>
             Company Information
           </h3>
 
           {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
               <Label className='font-funnel text-sm'>Company Type</Label>
               <Select
@@ -861,7 +918,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedBusinessType(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select Company Type' />
                 </SelectTrigger>
@@ -883,7 +940,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedBusinessReg(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
                 >
                   <SelectValue placeholder='Select Company Registration ID' />
                 </SelectTrigger>
@@ -903,7 +960,7 @@ export const BusinessProfile = () => {
               <Input
                 id='country'
                 placeholder='Company Registration Number'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
               />
@@ -916,7 +973,7 @@ export const BusinessProfile = () => {
           </div> */}
         </div>
         {/* Business Regions of Operations */}
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 translate-y-[-35px]'>
           <div>
             <label className='font-funnel text-sm font-medium text-gray-700'>
               Company Regions of Operations
@@ -943,7 +1000,7 @@ export const BusinessProfile = () => {
         </div>
       </div>
       {/* Update button with call */}
-      <div className='mt-6 flex justify-end'>
+      <div className='mt-6 flex justify-end me-2'>
         <Button
           className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
           onClick={handleUpdateProfile}

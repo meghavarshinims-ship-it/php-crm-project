@@ -206,6 +206,10 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
 
     if (class_basename($model) == class_basename(Contact::class)) {
         $contactId = $model->id;
+        if (!$user) {
+            $contact = Contact::find($contactId);
+            $user = $contact?->agent;
+        }
     } elseif (isset($model->contact_id)) {
         $contactId = $model->contact_id;
     } else {
@@ -389,6 +393,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Opportunity':
+            if (array_key_exists("message", $newValues)) {
+                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+            }
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
