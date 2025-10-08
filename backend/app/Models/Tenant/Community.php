@@ -205,9 +205,12 @@ class Community extends Model implements HasMedia, AuditableContract
     public function syncRelations($request)
     {
         // Home designs
-        if ($request->home_designs) {
-            $this->homeDesigns()->sync($request->home_designs);
-        }
+       $this->homeDesigns()->sync(
+        isset($request->home_designs)
+            ? array_filter($request->home_designs, fn($id) => is_numeric($id))
+            : []
+    );
+
 
         // Other communities
         if ($request->other_communities) {

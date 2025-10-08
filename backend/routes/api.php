@@ -152,6 +152,7 @@ Route::prefix('v1')->group(function () {
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
             Route::delete('roles/{role}', [RolePermissionController::class, 'deleteRole']);
+            Route::get('auth-user-roles-permissions', [RolePermissionController::class, 'getAuthUserRolesAndPermissions']);
 
         });
         // Employees Routes
@@ -511,6 +512,10 @@ Route::prefix('v1')->group(function () {
 
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
+
+        Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
+        Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+
 
         // Languages
         //----------------------------------

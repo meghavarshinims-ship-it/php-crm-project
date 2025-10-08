@@ -96,6 +96,7 @@ class CalendarController extends Controller
     public function destroy(Calendar $calendar)
     {
         try {
+            $calendar->appointments()->delete();
             $calendar->delete();
             return apiResponse(200, "Calendar deleted successfully");
         } catch (\Exception $e) {
@@ -609,7 +610,7 @@ class CalendarController extends Controller
     {
         try {
             // ✅ Determine user timezone
-            $userTimezone = $request->header('X-Timezone');
+            $userTimezone = $request->query('timezone');
 
             if (!$userTimezone) {
                 $ip = $request->ip();

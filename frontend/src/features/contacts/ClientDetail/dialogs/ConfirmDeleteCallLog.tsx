@@ -30,11 +30,11 @@ const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData }: P
         setLoading(true)
         try {
             await deleteCallLog(deleteCallLogId as number)
+            refreshData();
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('call log deleted successfully', {
                 duration: 3000
             })
-            refreshData();
         } catch (error) {
             toast.error('Failed to delete call log', {
                 duration: 3000

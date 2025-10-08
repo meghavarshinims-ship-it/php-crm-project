@@ -1,7 +1,7 @@
 // hooks/useCreateInfo.ts
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createInfo } from "../api/api"; // your API
-import { toast } from "sonner";
+import { toast } from '@/lib/toast-utils'
 
 export interface CreatePayload {
   name?: string;

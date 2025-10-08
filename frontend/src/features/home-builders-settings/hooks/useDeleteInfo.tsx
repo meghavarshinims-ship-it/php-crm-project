@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteInfo } from "../api/api";
-import { toast } from "sonner";
+import { toast } from '@/lib/toast-utils'
 
 export default function useDeleteInfo(tab: string, label: string) {
   const queryClient = useQueryClient();

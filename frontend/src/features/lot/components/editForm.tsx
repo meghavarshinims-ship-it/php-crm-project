@@ -494,7 +494,7 @@ useEffect(() => {
         </div>
 
     
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Lot No.</FormLabel>
             <FormControl>
@@ -509,7 +509,7 @@ useEffect(() => {
         </div>
 
  
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
@@ -523,7 +523,7 @@ useEffect(() => {
         </div>
 
         {/* Home Design */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Home Design Name</FormLabel>
             <FormControl>
@@ -551,7 +551,7 @@ useEffect(() => {
         </div>
 
         {/* Phase */}
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Phase</FormLabel>
             <FormControl>
@@ -565,7 +565,7 @@ useEffect(() => {
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
          <FormItem>
   <FormLabel>Status</FormLabel>
   <FormControl>
@@ -606,7 +606,7 @@ useEffect(() => {
         </div>
 
        
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Buyer Information</FormLabel>
             <FormControl>
@@ -649,7 +649,7 @@ useEffect(() => {
         </div>
 
 
-              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+              <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
@@ -694,7 +694,7 @@ useEffect(() => {
       
 
         
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="contract_date"
             label="Contract Date"
@@ -704,7 +704,7 @@ useEffect(() => {
           />
         </div>
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="closing_date"
             label="Closing Date"
@@ -719,7 +719,7 @@ useEffect(() => {
            <Separator />
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Street Address</FormLabel>
             <FormControl>
@@ -733,7 +733,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>City/ State/ Zip</FormLabel>
             <FormControl>
@@ -746,7 +746,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Lot Size</FormLabel>
             <FormControl>
@@ -759,7 +759,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Lot Facing</FormLabel>
             <FormControl>
@@ -792,7 +792,7 @@ useEffect(() => {
         </div>
 
 
-              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+              <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Bedrooms</FormLabel>
             <FormControl>
@@ -808,7 +808,7 @@ useEffect(() => {
         </div>
 
 
-            <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+            <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Bathrooms</FormLabel>
             <FormControl>
@@ -823,7 +823,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-            <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+            <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Garage Capacity</FormLabel>
             <FormControl>
@@ -838,7 +838,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Stories</FormLabel>
             <FormControl>
@@ -870,7 +870,7 @@ useEffect(() => {
         </div>
 
       
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Base Price</FormLabel>
             <FormControl>
@@ -886,7 +886,7 @@ useEffect(() => {
         </div>
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Lot Premium Price</FormLabel>
             <FormControl>
@@ -901,7 +901,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Total Price(Home + Lot)</FormLabel>
             <FormControl>
@@ -916,7 +916,7 @@ useEffect(() => {
           </FormItem>
         </div>
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Reservation Fee</FormLabel>
             <FormControl>
@@ -932,7 +932,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>HOA / Community Fees</FormLabel>
             <FormControl>
@@ -954,7 +954,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="construction_meeting_scheduled"
             label="Construction Metting Scheduled"
@@ -966,7 +966,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="construction_meeting_held"
             label="Construction Metting held"
@@ -977,7 +977,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="redesign_start_date"
             label="Redesign Start"
@@ -987,7 +987,7 @@ useEffect(() => {
         </div>
 
            
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="redesign_finish_date"
             label="Redesign Finish"
@@ -998,7 +998,7 @@ useEffect(() => {
 
 
 
-       <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+       <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
            <FormDatePicker
             name="projected_packet_prep_date"
             label="Projected Packet Prep"
@@ -1009,7 +1009,7 @@ useEffect(() => {
 
 
 
-    <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+    <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
             name="packet_prep_completed_date"
             label="Projected Prep Completed Date"
@@ -1027,7 +1027,7 @@ useEffect(() => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Permit Number(s)</FormLabel>
             <FormControl>
@@ -1043,7 +1043,7 @@ useEffect(() => {
         </div>
 
 
-<div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+<div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
             name="permit_issued_date"
             label="Permit Issued"
@@ -1053,7 +1053,7 @@ useEffect(() => {
         </div>
 
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
             name="construction_start_date"
             label="Start Date"
@@ -1063,7 +1063,7 @@ useEffect(() => {
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1106,7 +1106,7 @@ useEffect(() => {
         </div>
 
 
-         {/*  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         {/*  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
           <FormItem>
             <FormLabel>Supervisor</FormLabel>
             <FormControl>
@@ -1134,7 +1134,7 @@ useEffect(() => {
 
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
                   <FormDatePicker
             name="dig"
             label="Dig"
@@ -1144,7 +1144,7 @@ useEffect(() => {
         </div>
 
 
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="footing"
             label="Footing"
@@ -1155,7 +1155,7 @@ useEffect(() => {
 
 
             
-         <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="foundation"
             label="Foundation"
@@ -1165,7 +1165,7 @@ useEffect(() => {
         </div>
 
 
-        <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="roofing"
             label="Roofing"
@@ -1175,7 +1175,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="four_way"
             label="4 way"
@@ -1185,7 +1185,7 @@ useEffect(() => {
         </div>
 
 
-          <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="city_final"
             label="City Final"
@@ -1196,7 +1196,7 @@ useEffect(() => {
 
 
 
-  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
         <FormDatePicker
             name="finishing"
             label="Finishing"
@@ -1204,7 +1204,7 @@ useEffect(() => {
             control={form.control}
           />
         </div>
-<div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+<div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
   <FormItem>
     <FormLabel>Home Availability</FormLabel>
     <FormControl>
