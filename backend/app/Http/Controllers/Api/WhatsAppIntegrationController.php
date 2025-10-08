@@ -4,135 +4,438 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Integration;
+use App\Models\Tenant\WhatsAppPhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+
 class WhatsAppIntegrationController extends Controller
 {
     /**
      * Save WhatsApp credentials from frontend Facebook login response
      */
     public function saveCredentials(Request $request)
-{
-    try {
-        $request->validate([
-            'access_token' => 'required|string',
-            'user_id' => 'required|string'
-        ]);
+    {
+        try {
+            $request->validate([
+                'access_token' => 'required|string',
+                'user_id' => 'required|string'
+            ]);
 
-        $shortLivedToken = $request->access_token;
-        $userId = $request->user_id;
+            $shortLivedToken = $request->access_token;
+            $userId = $request->user_id;
 
-        // ✅ Use config values directly instead of querying app details
-        $appId = config('services.meta.app_id');
-        $appSecret = config('services.meta.app_secret');
+            // ✅ Use config values directly instead of querying app details
+            $appId = config('services.meta.app_id');
+            $appSecret = config('services.meta.app_secret');
 
-        if (!$appId || !$appSecret) {
-            return apiResponse(500, 'Meta App credentials not found in config.');
-        }
+            if (!$appId || !$appSecret) {
+                return apiResponse(500, 'Meta App credentials not found in config.');
+            }
 
-        // ✅ Exchange short-lived token for long-lived token
-        $longLivedTokenData = $this->exchangeForLongLivedToken($shortLivedToken, $appId, $appSecret);
-        if (!$longLivedTokenData['success']) {
-            return apiResponse(400, $longLivedTokenData['message'], [
-                'error' => $longLivedTokenData['error']
+            // ✅ Exchange short-lived token for long-lived token
+            $longLivedTokenData = $this->exchangeForLongLivedToken($shortLivedToken, $appId, $appSecret);
+            if (!$longLivedTokenData['success']) {
+                return apiResponse(400, $longLivedTokenData['message'], [
+                    'error' => $longLivedTokenData['error']
+                ]);
+            }
+
+            $longLivedToken = $longLivedTokenData['data']['access_token'];
+            $expiresIn = $longLivedTokenData['data']['expires_in'] ?? 5184000;
+
+            // ✅ Get WhatsApp Business details using user token
+            $businessDetails = $this->getWhatsAppBusinessDetails($longLivedToken);
+            if (!$businessDetails['success']) {
+                return apiResponse(400, $businessDetails['message'], [
+                    'error' => $businessDetails['error']
+                ]);
+            }
+
+            $data = $businessDetails['data'];
+            $expiresAt = Carbon::now()->addSeconds($expiresIn);
+
+            $credentials = [
+                'access_token' => $longLivedToken,
+                'token_expires_at' => $expiresAt->toISOString(),
+                'token_expires_in' => $expiresIn,
+                'facebook_user_id' => $userId,
+                'app_id' => $appId,
+                'app_secret' => $appSecret,
+                'business_account_id' => $data['business_account_id'] ?? null,
+                'verified_name' => $data['verified_name'] ?? null,
+                'quality_rating' => $data['quality_rating'] ?? null,
+                'webhook_verify_token' => $this->generateWebhookVerifyToken(),
+                'status' => 'active',
+                'last_token_refresh' => Carbon::now()->toISOString()
+            ];
+
+            foreach ($credentials as $key => $value) {
+                if ($value !== null) {
+                    Integration::setValue(Integration::PROVIDER_WHATSAPP, $key, $value);
+                }
+            }
+
+            Integration::where('provider', Integration::PROVIDER_WHATSAPP)
+                      ->where('key', 'access_token')
+                      ->update(['connected_at' => now()]);
+
+            // ✅ NEW: Automatically save phone numbers after successful credential save
+            $phoneNumberResults = $this->autoSavePhoneNumbers($longLivedToken, $data['business_account_id']);
+
+            Log::info('WhatsApp credentials saved successfully', [
+                'business_account_id' => $data['business_account_id'] ?? null,
+                'expires_in_days' => round($expiresIn / 86400, 2),
+                'phone_numbers_saved' => $phoneNumberResults['count'] ?? 0
+            ]);
+
+            return apiResponse(200, 'WhatsApp credentials saved successfully', [
+                'credentials' => array_merge($credentials, [
+                    'expires_in_days' => round($expiresIn / 86400, 2),
+                    'token_type' => 'long_lived'
+                ]),
+                'phone_numbers' => $phoneNumberResults
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error saving WhatsApp credentials', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return apiResponse(500, 'Not Connected', [
+                'error' => $e->getMessage()
             ]);
         }
+    }
 
-        $longLivedToken = $longLivedTokenData['data']['access_token'];
-        $expiresIn = $longLivedTokenData['data']['expires_in'] ?? 5184000;
+    /**
+     * Automatically save phone numbers from Facebook Business Account
+     */
+    private function autoSavePhoneNumbers(string $accessToken, ?string $businessAccountId): array
+    {
+        try {
+            if (!$businessAccountId) {
+                return [
+                    'success' => false,
+                    'message' => 'No business account ID available',
+                    'count' => 0,
+                    'phone_numbers' => []
+                ];
+            }
 
-        // ✅ Get WhatsApp Business details using user token
-        $businessDetails = $this->getWhatsAppBusinessDetails($longLivedToken);
-        if (!$businessDetails['success']) {
-            return apiResponse(400, $businessDetails['message'], [
-                'error' => $businessDetails['error']
+            // Get phone numbers from Facebook
+            $response = Http::withToken($accessToken)
+                ->get("https://graph.facebook.com/v23.0/{$businessAccountId}/phone_numbers");
+
+            if (!$response->successful()) {
+                Log::error('Failed to fetch phone numbers from Facebook', [
+                    'business_account_id' => $businessAccountId,
+                    'error' => $response->json()
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Failed to fetch phone numbers from Facebook',
+                    'count' => 0,
+                    'phone_numbers' => []
+                ];
+            }
+
+            $facebookPhoneNumbers = $response->json()['data'] ?? [];
+            
+            if (empty($facebookPhoneNumbers)) {
+                return [
+                    'success' => true,
+                    'message' => 'No phone numbers found in Facebook Business Account',
+                    'count' => 0,
+                    'phone_numbers' => []
+                ];
+            }
+
+            $savedPhoneNumbers = [];
+            $errorCount = 0;
+
+            foreach ($facebookPhoneNumbers as $fbPhoneNumber) {
+                try {
+                    $displayPhoneNumber = $fbPhoneNumber['display_phone_number'] ?? null;
+                    
+                    if (!$displayPhoneNumber) {
+                        $errorCount++;
+                        continue;
+                    }
+
+                    // Check if phone number already exists
+                    $existingPhoneNumber = WhatsAppPhoneNumber::where('phone_number_id', $fbPhoneNumber['id'])->first();
+                    
+                    if ($existingPhoneNumber) {
+                        // Update existing phone number with latest Facebook data
+                        $this->updateExistingPhoneNumber($existingPhoneNumber, $fbPhoneNumber);
+                        $savedPhoneNumbers[] = [
+                            'action' => 'updated',
+                            'phone_number' => $existingPhoneNumber->display_phone_number,
+                            'id' => $existingPhoneNumber->id
+                        ];
+                    } else {
+                        // Create new phone number
+                        $newPhoneNumber = $this->createPhoneNumberFromFacebookData($fbPhoneNumber);
+                        
+                        if ($newPhoneNumber) {
+                            $savedPhoneNumbers[] = [
+                                'action' => 'created',
+                                'phone_number' => $newPhoneNumber->display_phone_number,
+                                'id' => $newPhoneNumber->id
+                            ];
+                        } else {
+                            $errorCount++;
+                        }
+                    }
+
+                } catch (\Exception $e) {
+                    Log::error('Error processing individual phone number', [
+                        'phone_data' => $fbPhoneNumber,
+                        'error' => $e->getMessage()
+                    ]);
+                    $errorCount++;
+                }
+            }
+
+            // If this is the first phone number, make it active
+            if (count($savedPhoneNumbers) > 0) {
+                $activeCount = WhatsAppPhoneNumber::where('is_active', true)->count();
+                if ($activeCount === 0) {
+                    $firstPhoneNumber = WhatsAppPhoneNumber::latest()->first();
+                    if ($firstPhoneNumber) {
+                        $firstPhoneNumber->update(['is_active' => true]);
+                    }
+                }
+            }
+
+            return [
+                'success' => true,
+                'message' => count($savedPhoneNumbers) > 0 
+                    ? 'Phone numbers processed successfully' 
+                    : 'No new phone numbers to save',
+                'count' => count($savedPhoneNumbers),
+                'phone_numbers' => $savedPhoneNumbers,
+                'errors' => $errorCount
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error in autoSavePhoneNumbers', [
+                'business_account_id' => $businessAccountId,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Error occurred while saving phone numbers',
+                'count' => 0,
+                'phone_numbers' => [],
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Update existing phone number with latest Facebook data
+     */
+    private function updateExistingPhoneNumber(WhatsAppPhoneNumber $phoneNumber, array $fbPhoneNumber): void
+    {
+        try {
+            $countryInfo = $this->parsePhoneNumberCountry($fbPhoneNumber['display_phone_number']);
+            $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
+
+            $phoneNumber->update([
+                'verified_name' => $fbPhoneNumber['verified_name'] ?? $phoneNumber->verified_name,
+                'quality_rating' => $fbPhoneNumber['quality_rating'] ?? $phoneNumber->quality_rating,
+                'messaging_limit_per_24h' => $messagingLimit,
+                'throughput_level' => $fbPhoneNumber['throughput']['level'] ?? $phoneNumber->throughput_level,
+                'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? $phoneNumber->code_verification_status,
+                'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'facebook_data' => $fbPhoneNumber,
+                'last_verified_at' => now()
+            ]);
+
+            Log::info('Phone number updated from Facebook data', [
+                'phone_number_id' => $phoneNumber->phone_number_id,
+                'display_phone_number' => $phoneNumber->display_phone_number
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error updating existing phone number', [
+                'phone_number_id' => $phoneNumber->id,
+                'error' => $e->getMessage()
             ]);
         }
+    }
 
-        $data = $businessDetails['data'];
-        $expiresAt = Carbon::now()->addSeconds($expiresIn);
+    /**
+     * Create new phone number from Facebook data
+     */
+    private function createPhoneNumberFromFacebookData(array $fbPhoneNumber): ?WhatsAppPhoneNumber
+    {
+        try {
+            $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
+            $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
+            $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
-        $credentials = [
-            'access_token' => $longLivedToken,
-            'token_expires_at' => $expiresAt->toISOString(),
-            'token_expires_in' => $expiresIn,
-            'facebook_user_id' => $userId,
-            'app_id' => $appId,
-            'app_secret' => $appSecret,
-            'business_account_id' => $data['business_account_id'] ?? null,
-            'verified_name' => $data['verified_name'] ?? null,
-            'quality_rating' => $data['quality_rating'] ?? null,
-            'webhook_verify_token' => $this->generateWebhookVerifyToken(),
-            'status' => 'active',
-            'last_token_refresh' => Carbon::now()->toISOString()
+            $phoneNumber = WhatsAppPhoneNumber::create([
+                'phone_number_id' => $fbPhoneNumber['id'],
+                'display_phone_number' => $displayPhoneNumber,
+                'country_code' => $countryInfo['country_code'],
+                'country_name' => $countryInfo['country_name'],
+                'verified_name' => $fbPhoneNumber['verified_name'] ?? null,
+                'business_name' => $fbPhoneNumber['verified_name'] ?? null,
+                'quality_rating' => $fbPhoneNumber['quality_rating'] ?? 'UNKNOWN',
+                'messaging_limit_per_24h' => $messagingLimit,
+                'throughput_level' => $fbPhoneNumber['throughput']['level'] ?? 'STANDARD',
+                'platform_type' => $fbPhoneNumber['platform_type'] ?? 'CLOUD_API',
+                'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
+                'is_active' => false, // Will be set to true later if it's the first one
+                'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'facebook_data' => $fbPhoneNumber,
+                'last_verified_at' => now()
+            ]);
+
+            Log::info('New WhatsApp phone number created from Facebook data', [
+                'phone_number_id' => $phoneNumber->phone_number_id,
+                'display_phone_number' => $phoneNumber->display_phone_number,
+                'country' => $countryInfo['country_name']
+            ]);
+
+            return $phoneNumber;
+
+        } catch (\Exception $e) {
+            Log::error('Error creating phone number from Facebook data', [
+                'facebook_data' => $fbPhoneNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Parse country information from phone number
+     */
+    private function parsePhoneNumberCountry(string $phoneNumber): array
+    {
+        try {
+            // Check if libphonenumber is available
+            if (class_exists('\libphonenumber\PhoneNumberUtil')) {
+                $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                $numberProto = $phoneUtil->parse($phoneNumber, null);
+                
+                $countryCode = $phoneUtil->getRegionCodeForNumber($numberProto);
+                $countryName = $this->getCountryName($countryCode);
+
+                return [
+                    'country_code' => $countryCode,
+                    'country_name' => $countryName
+                ];
+            }
+        } catch (\Exception $e) {
+            // Continue to fallback if libphonenumber fails
+        }
+
+        // Fallback for common country codes
+        $fallbackCountries = [
+            '1' => ['code' => 'US', 'name' => 'United States'],
+            '44' => ['code' => 'GB', 'name' => 'United Kingdom'],
+            '91' => ['code' => 'IN', 'name' => 'India'],
+            '86' => ['code' => 'CN', 'name' => 'China'],
+            '49' => ['code' => 'DE', 'name' => 'Germany'],
+            '33' => ['code' => 'FR', 'name' => 'France'],
+            '81' => ['code' => 'JP', 'name' => 'Japan'],
+            '971' => ['code' => 'AE', 'name' => 'United Arab Emirates'],
+            '966' => ['code' => 'SA', 'name' => 'Saudi Arabia'],
+            '971' => ['code' => 'AE', 'name' => 'United Arab Emirates'],
+            '234' => ['code' => 'NG', 'name' => 'Nigeria'],
+            '27' => ['code' => 'ZA', 'name' => 'South Africa'],
         ];
 
-        foreach ($credentials as $key => $value) {
-            if ($value !== null) {
-                Integration::setValue(Integration::PROVIDER_WHATSAPP, $key, $value);
+        // Extract country code from phone number
+        $cleanPhone = ltrim($phoneNumber, '+');
+        foreach ($fallbackCountries as $prefix => $country) {
+            if (str_starts_with($cleanPhone, $prefix)) {
+                return [
+                    'country_code' => $country['code'],
+                    'country_name' => $country['name']
+                ];
             }
         }
 
-        Integration::where('provider', Integration::PROVIDER_WHATSAPP)
-                  ->where('key', 'access_token')
-                  ->update(['connected_at' => now()]);
-
-        Log::info('WhatsApp credentials saved successfully', [
-            'business_account_id' => $data['business_account_id'] ?? null,
-            'expires_in_days' => round($expiresIn / 86400, 2)
-        ]);
-
-        return apiResponse(200, 'WhatsApp credentials saved successfully', [
-            'credentials' => array_merge($credentials, [
-                'expires_in_days' => round($expiresIn / 86400, 2),
-                'token_type' => 'long_lived'
-            ])
-        ]);
-
-    } catch (\Exception $e) {
-        Log::error('Error saving WhatsApp credentials', [
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString()
-        ]);
-
-        return apiResponse(500, 'Not Connected', [
-            'error' => $e->getMessage()
-        ]);
+        return [
+            'country_code' => 'UNKNOWN',
+            'country_name' => 'Unknown Country'
+        ];
     }
-}
 
     /**
- * Exchange short-lived token for long-lived token
- */
-private function exchangeForLongLivedToken(string $shortLivedToken, string $appId, string $appSecret): array
-{
-    try {
-        $response = Http::get('https://graph.facebook.com/v23.0/oauth/access_token', [
-            'grant_type' => 'fb_exchange_token',
-            'client_id' => $appId,
-            'client_secret' => $appSecret,
-            'fb_exchange_token' => $shortLivedToken
-        ]);
-
-        if ($response->successful()) {
-            return ['success' => true, 'data' => $response->json()];
-        }
-
-        return [
-            'success' => false,
-            'message' => 'Failed to exchange for long-lived token',
-            'error' => $response->json()
+     * Get country name from country code
+     */
+    private function getCountryName(string $countryCode): string
+    {
+        $countries = [
+            'US' => 'United States', 'GB' => 'United Kingdom', 'CA' => 'Canada',
+            'AU' => 'Australia', 'DE' => 'Germany', 'FR' => 'France', 'ES' => 'Spain',
+            'IT' => 'Italy', 'BR' => 'Brazil', 'MX' => 'Mexico', 'AR' => 'Argentina',
+            'IN' => 'India', 'JP' => 'Japan', 'KR' => 'South Korea', 'CN' => 'China',
+            'SG' => 'Singapore', 'AE' => 'United Arab Emirates', 'SA' => 'Saudi Arabia',
+            'ZA' => 'South Africa', 'NG' => 'Nigeria', 'EG' => 'Egypt', 'KE' => 'Kenya',
+            'GH' => 'Ghana', 'ZM' => 'Zambia', 'ZW' => 'Zimbabwe', 'SD' => 'Sudan'
         ];
-    } catch (\Exception $e) {
-        return [
-            'success' => false,
-            'message' => 'Error exchanging token',
-            'error' => $e->getMessage()
-        ];
+
+        return $countries[$countryCode] ?? 'Unknown Country';
     }
-}
+
+    /**
+     * Get messaging limit based on throughput level
+     */
+    private function getMessagingLimit(array $throughput): int
+    {
+        $level = $throughput['level'] ?? 'STANDARD';
+
+        return match(strtoupper($level)) {
+            'HIGH' => 10000,
+            'VERY_HIGH' => 100000,
+            'STANDARD' => 1000,
+            default => 1000
+        };
+    }
+
+    /**
+     * Exchange short-lived token for long-lived token
+     */
+    private function exchangeForLongLivedToken(string $shortLivedToken, string $appId, string $appSecret): array
+    {
+        try {
+            $response = Http::get('https://graph.facebook.com/v23.0/oauth/access_token', [
+                'grant_type' => 'fb_exchange_token',
+                'client_id' => $appId,
+                'client_secret' => $appSecret,
+                'fb_exchange_token' => $shortLivedToken
+            ]);
+
+            if ($response->successful()) {
+                return ['success' => true, 'data' => $response->json()];
+            }
+
+            return [
+                'success' => false,
+                'message' => 'Failed to exchange for long-lived token',
+                'error' => $response->json()
+            ];
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error exchanging token',
+                'error' => $e->getMessage()
+            ];
+        }
+    }
 
     /**
      * Refresh existing long-lived token
@@ -235,205 +538,90 @@ private function exchangeForLongLivedToken(string $shortLivedToken, string $appI
     }
 
     /**
-     * Get Facebook App details including App Secret
+     * Get WhatsApp Business details (works for public users)
      */
-    private function getAppDetails(string $accessToken): array
+    private function getWhatsAppBusinessDetails(string $accessToken): array
     {
         try {
-            // First get the app ID from the access token
-            $tokenInfoResponse = Http::get('https://graph.facebook.com/v23.0/me', [
-                'access_token' => $accessToken,
-                'fields' => 'id'
-            ]);
-
-            if (!$tokenInfoResponse->successful()) {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to get token information',
-                    'error' => $tokenInfoResponse->json()
-                ];
-            }
-
-            // Get app ID by inspecting the access token
-            $debugTokenResponse = Http::get('https://graph.facebook.com/v23.0/debug_token', [
-                'input_token' => $accessToken,
+            // ✅ 1. Get all business accounts
+            $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
                 'access_token' => $accessToken
             ]);
 
-            if (!$debugTokenResponse->successful()) {
+            if (!$businessResponse->successful()) {
                 return [
                     'success' => false,
-                    'message' => 'Failed to debug access token',
-                    'error' => $debugTokenResponse->json()
+                    'message' => 'Failed to get business accounts',
+                    'error' => $businessResponse->json()
                 ];
             }
 
-            $debugData = $debugTokenResponse->json()['data'] ?? [];
-            $appId = $debugData['app_id'] ?? null;
-
-            if (!$appId) {
+            $businesses = $businessResponse->json()['data'] ?? [];
+            if (empty($businesses)) {
                 return [
                     'success' => false,
-                    'message' => 'Could not extract app ID from token',
-                    'error' => 'No app_id found in token debug'
+                    'message' => 'No business accounts found for this user',
+                    'error' => 'No businesses found'
                 ];
             }
 
-            // Get app details including secret (requires app access token or admin privileges)
-            $appResponse = Http::get("https://graph.facebook.com/v23.0/{$appId}", [
-                'access_token' => $accessToken,
-                'fields' => 'id,app_secret,name,namespace'
+            $businessId = $businesses[0]['id'];
+
+            // ✅ 2. Get WhatsApp Business Accounts
+            $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
+                'access_token' => $accessToken
             ]);
 
-            if ($appResponse->successful()) {
-                $appInfo = $appResponse->json();
+            if (!$whatsappResponse->successful()) {
                 return [
-                    'success' => true,
-                    'data' => [
-                        'app_id' => $appId,
-                        'app_secret' => $appInfo['app_secret'] ?? null,
-                        'app_name' => $appInfo['name'] ?? null
-                    ]
-                ];
-            } else {
-                // If we can't get app secret directly, we'll generate a derived one
-                // Note: This is not the real app secret, but a derived value for webhook verification
-                return [
-                    'success' => true,
-                    'data' => [
-                        'app_id' => $appId,
-                        'app_secret' => $this->generateDerivedAppSecret($appId, $accessToken),
-                        'app_name' => null
-                    ]
+                    'success' => false,
+                    'message' => 'Failed to get WhatsApp business accounts',
+                    'error' => $whatsappResponse->json()
                 ];
             }
+
+            $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];
+            if (empty($whatsappAccounts)) {
+                return [
+                    'success' => false,
+                    'message' => 'No WhatsApp Business accounts found',
+                    'error' => 'No WhatsApp accounts found'
+                ];
+            }
+
+            $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
+
+            // ✅ 3. Get phone numbers
+            $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
+                'access_token' => $accessToken
+            ]);
+
+            $phoneNumbers = $phoneResponse->json()['data'] ?? [];
+            $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : [];
+
+            return [
+                'success' => true,
+                'data' => [
+                    'business_account_id' => $whatsappBusinessAccountId,
+                    'phone_number_id' => $phoneData['id'] ?? null,
+                    'display_phone_number' => $phoneData['display_phone_number'] ?? null,
+                    'verified_name' => $phoneData['verified_name'] ?? null,
+                    'quality_rating' => $phoneData['quality_rating'] ?? null
+                ]
+            ];
 
         } catch (\Exception $e) {
-            Log::error('Error getting app details', [
+            Log::error('Error getting WhatsApp business details', [
                 'error' => $e->getMessage()
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Error occurred while getting app details',
+                'message' => 'Error occurred while fetching business details',
                 'error' => $e->getMessage()
             ];
         }
     }
-
-    /**
-     * Generate a derived app secret when the real one is not accessible
-     * This is for webhook verification purposes
-     */
-    private function generateDerivedAppSecret(string $appId, string $accessToken): string
-    {
-        // Create a derived secret based on app ID and access token
-        // This is not the real Facebook app secret, but can be used for internal purposes
-        return hash('sha256', $appId . '|' . substr($accessToken, 0, 20));
-    }
-
-    /**
-     * Alternative method: Get App Secret from System Configuration
-     * If you have the app secret stored in your system configuration
-     */
-    private function getAppSecretFromConfig(string $appId): ?string
-    {
-        // You could store app secrets in a configuration table
-        // This would require manual entry or initial setup
-        
-        $appConfigs = [
-            // You can add known app IDs and their secrets here
-            // 'your_app_id_here' => 'your_app_secret_here'
-        ];
-
-        return $appConfigs[$appId] ?? null;
-    }
-
-    /**
- * Get WhatsApp Business details (works for public users)
- */
-private function getWhatsAppBusinessDetails(string $accessToken): array
-{
-    try {
-        // ✅ 1. Get all business accounts
-        $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
-            'access_token' => $accessToken
-        ]);
-
-        if (!$businessResponse->successful()) {
-            return [
-                'success' => false,
-                'message' => 'Failed to get business accounts',
-                'error' => $businessResponse->json()
-            ];
-        }
-
-        $businesses = $businessResponse->json()['data'] ?? [];
-        if (empty($businesses)) {
-            return [
-                'success' => false,
-                'message' => 'No business accounts found for this user',
-                'error' => 'No businesses found'
-            ];
-        }
-
-        $businessId = $businesses[0]['id'];
-
-        // ✅ 2. Get WhatsApp Business Accounts
-        $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
-            'access_token' => $accessToken
-        ]);
-
-        if (!$whatsappResponse->successful()) {
-            return [
-                'success' => false,
-                'message' => 'Failed to get WhatsApp business accounts',
-                'error' => $whatsappResponse->json()
-            ];
-        }
-
-        $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];
-        if (empty($whatsappAccounts)) {
-            return [
-                'success' => false,
-                'message' => 'No WhatsApp Business accounts found',
-                'error' => 'No WhatsApp accounts found'
-            ];
-        }
-
-        $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
-
-        // ✅ 3. Get phone numbers
-        $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
-            'access_token' => $accessToken
-        ]);
-
-        $phoneNumbers = $phoneResponse->json()['data'] ?? [];
-        $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : [];
-
-        return [
-            'success' => true,
-            'data' => [
-                'business_account_id' => $whatsappBusinessAccountId,
-                'phone_number_id' => $phoneData['id'] ?? null,
-                'display_phone_number' => $phoneData['display_phone_number'] ?? null,
-                'verified_name' => $phoneData['verified_name'] ?? null,
-                'quality_rating' => $phoneData['quality_rating'] ?? null
-            ]
-        ];
-
-    } catch (\Exception $e) {
-        Log::error('Error getting WhatsApp business details', [
-            'error' => $e->getMessage()
-        ]);
-
-        return [
-            'success' => false,
-            'message' => 'Error occurred while fetching business details',
-            'error' => $e->getMessage()
-        ];
-    }
-}
 
     /**
      * Get WhatsApp integration status and credentials
@@ -480,6 +668,7 @@ private function getWhatsAppBusinessDetails(string $accessToken): array
             ]);
         }
     }
+
     /**
      * Get Meta Business Status including account and verification status
      */
@@ -487,26 +676,26 @@ private function getWhatsAppBusinessDetails(string $accessToken): array
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-    
+
             if (!$accessToken) {
                 return apiResponse(404, 'WhatsApp access token not found', [
                     'account_status' => null,
                     'business_verification_status' => null
                 ]);
             }
-    
+
             // First, get the Business Manager ID from the user's businesses
             $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
                 'access_token' => $accessToken,
                 'fields' => 'id,name,verification_status'
             ]);
-    
+
             if (!$businessResponse->successful()) {
                 return apiResponse(400, 'Failed to get business information', [
                     'error' => $businessResponse->json()
                 ]);
             }
-    
+
             $businesses = $businessResponse->json()['data'] ?? [];
             
             if (empty($businesses)) {
@@ -515,37 +704,37 @@ private function getWhatsAppBusinessDetails(string $accessToken): array
                     'business_verification_status' => 'NOT_FOUND'
                 ]);
             }
-    
+
             // Get the first business (you can modify this logic if you have multiple businesses)
             $business = $businesses[0];
             $businessManagerId = $business['id'];
             $businessVerification = $business['verification_status'] ?? null;
-    
+
             // Now get the account status using the Business Manager ID
             $accountResponse = Http::get("https://graph.facebook.com/v23.0/{$businessManagerId}", [
                 'fields' => 'block_offline_analytics,country,created_by,created_time,extended_updated_time,id,link,name,payment_account_id,primary_page,profile_picture_uri,timezone_id,two_factor_type,updated_by,updated_time,verification_status',
                 'access_token' => $accessToken
             ]);
-    
+
             $accountData = $accountResponse->json();
-    
+
             // For WhatsApp Business Account status, we need to check a different way
             $whatsappBusinessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
             $whatsappAccountStatus = 'UNKNOWN';
-    
+
             if ($whatsappBusinessAccountId) {
                 $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}", [
                     'fields' => 'id,name,currency,timezone_id',
                     'access_token' => $accessToken
                 ]);
-    
+
                 if ($whatsappResponse->successful()) {
                     $whatsappAccountStatus = 'APPROVED'; // If we can query it successfully, it's approved
                 } else {
                     $whatsappAccountStatus = 'PENDING'; // If we can't query it, it might be pending
                 }
             }
-    
+
             return apiResponse(200, 'Meta business status fetched', [
                 'account_status' => $whatsappAccountStatus,
                 'business_verification_status' => $businessVerification,
@@ -555,7 +744,7 @@ private function getWhatsAppBusinessDetails(string $accessToken): array
                     'whatsapp_business_account_id' => $whatsappBusinessAccountId
                 ]
             ]);
-    
+
         } catch (\Exception $e) {
             return apiResponse(500, 'Error fetching meta business status', [
                 'error' => $e->getMessage()
