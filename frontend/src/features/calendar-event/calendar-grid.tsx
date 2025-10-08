@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
+import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
 import { CalendarDay } from './calendar-day'
 
 interface CalendarGridProps {
@@ -14,6 +15,8 @@ export function CalendarGrid({
   currentDate,
   events: calendarEvents,
 }: CalendarGridProps) {
+  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
+  const [event, setEvent] = useState<any>(null)
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   // Get first day of month and calculate grid
@@ -77,9 +80,38 @@ export function CalendarGrid({
             isCurrentMonth={day.isCurrentMonth}
             events={day.events}
             isToday={day.date.toDateString() === new Date().toDateString()}
+            onEditEvent={(event) => {
+              setEvent(event)
+              setAppointmentModalOpen(true)
+            }}
           />
         ))}
       </div>
+
+      <BookAppointmentDialog
+        open={appointmentModalOpen}
+        onOpenChange={setAppointmentModalOpen}
+        data={{
+          id: event?.meta?.id,
+          calendar: event?.meta?.id,
+          calendarId: event?.meta?.calendar?.id,
+          contact: event?.meta?.contact?.id,
+          description: event?.meta?.additional_info,
+          slot: {
+            start_time: event?.meta?.start_time?.split(' ')[1],
+            end_time: event?.meta?.end_time?.split(' ')[1],
+            calendar_timezone_time: {
+              end: event?.meta?.end_time,
+              start: event?.meta?.start_time,
+            },
+          },
+          teamMember: event?.meta?.team_member?.id,
+          timezone: event?.meta?.calendar?.timezone_details?.name,
+          title: event?.meta?.appointment_title,
+          timezoneSearch: event?.meta?.calendar?.timezone_details?.name,
+          date: event?.meta?.start_time?.split(' ')[0],
+        }}
+      />
     </div>
   )
 }

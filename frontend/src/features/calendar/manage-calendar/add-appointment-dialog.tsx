@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
 import { transformContactData } from '@/features/contacts/components/ContactTable/table'
 import { createAppointment } from '../api/create-appointment'
 import { getAllCalendarsList } from '../api/get-calendar'
@@ -150,6 +151,7 @@ export function BookAppointmentDialog({
   open: boolean
   onOpenChange: (val: boolean) => void
   data?: {
+    id: string
     calendar: string
     calendarId: string
     title: string
@@ -166,6 +168,7 @@ export function BookAppointmentDialog({
       }
     }
     timezoneSearch: string
+    date?: string
   }
   contactId?: string
 }) {
@@ -179,6 +182,7 @@ export function BookAppointmentDialog({
   const queryClient = useQueryClient()
 
   const [date, setDate] = useState<Date | undefined>()
+  const { mutateAsync: updateAppointment } = useUpdateAppointment()
 
   const [formData, setFormData] = useState({
     calendar: '',
@@ -204,6 +208,10 @@ export function BookAppointmentDialog({
       setFormData({
         ...data,
       })
+
+      if (data.date) {
+        setDate(new Date(data.date))
+      }
     }
   }, [data])
 
@@ -326,19 +334,31 @@ export function BookAppointmentDialog({
 
     try {
       if (data) {
-        console.log('Edit functionality not implemented yet', payload)
+        await updateAppointment({
+          id: data.id,
+          payload: {
+            calendar_id: payload?.calendar_id,
+            appointment_title: payload?.appointment_title,
+            team_member: payload?.team_member,
+            contact_id: payload?.contact_id,
+            additional_info: payload?.additional_info,
+            start_time: payload?.start_time,
+            end_time: payload?.end_time,
+          },
+        })
       } else {
-        await createAppointment(payload)
+        await createAppointment(payload).catch(() =>
+          toast.error('Failed to create appointment', { duration: 3000 })
+        )
+        toast.success('Appointment created successfully', { duration: 3000 })
       }
 
       clearForm()
       onOpenChange(false)
       setSlots([])
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
-      toast.success('Appointment created successfully', { duration: 3000 })
     } catch (err) {
       console.error(err)
-      toast.error('Failed to create appointment', { duration: 3000 })
     } finally {
       setLoading(false)
     }

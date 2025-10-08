@@ -5,9 +5,15 @@ import type { EventWithPosition } from './daily-calendar-view'
 
 interface TimeGridProps {
   events: EventWithPosition[]
+  onEditEvent?: (event: any) => void
+  onDeleteEvent?: (event: any) => void
 }
 
-export function TimeGrid({ events }: TimeGridProps) {
+export function TimeGrid({
+  events,
+  onDeleteEvent,
+  onEditEvent,
+}: TimeGridProps) {
   // Generate hours from 12 AM to 11 PM
   const hours = Array.from({ length: 24 }, (_, i) => i)
 
@@ -75,7 +81,11 @@ export function TimeGrid({ events }: TimeGridProps) {
               className='absolute px-1'
               style={getEventStyle(event)}
             >
-              <CalendarEvent event={event} />
+              <CalendarEvent
+                event={event}
+                onEditEvent={onEditEvent}
+                onDeleteEvent={onDeleteEvent}
+              />
             </div>
           ))}
         </div>

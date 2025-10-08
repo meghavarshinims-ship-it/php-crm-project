@@ -1,5 +1,9 @@
 'use client'
 
+import { useState } from 'react'
+import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog'
+import { DeleteConfirmDialog } from '@/features/media-storage/components/delete-confirm-dialog'
+import { useDeleteAppointment } from '../hooks/useDeleteAppointment'
 import { CalendarHeader } from './calendar-header'
 import { TimeGrid } from './time-grid'
 
@@ -101,6 +105,10 @@ export function DailyCalendarView({
   currentDate,
   setCurrentDate,
 }: DailyCalendarViewProps) {
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
+  const [selectedEvent, setSelectedEvent] = useState<any>(null)
+
   const eventsWithPosition = calculateEventPositions(events)
 
   const handlePreviousDay = () => {
@@ -119,6 +127,15 @@ export function DailyCalendarView({
     setCurrentDate?.(new Date())
   }
 
+  const { mutateAsync, isPending: isLoadingDelete } = useDeleteAppointment()
+
+  const handleDelete = async () => {
+    if (!selectedEvent) return
+    await mutateAsync(selectedEvent?.meta?.id)
+    setDeleteConfirmOpen(false)
+    setSelectedEvent(null)
+  }
+
   return (
     <div className='flex h-screen flex-col'>
       <CalendarHeader
@@ -128,8 +145,51 @@ export function DailyCalendarView({
         onToday={handleToday}
       />
       <div className='flex-1 overflow-auto pt-5'>
-        <TimeGrid events={eventsWithPosition} />
+        <TimeGrid
+          events={eventsWithPosition}
+          onEditEvent={(event) => {
+            setSelectedEvent(event)
+            setAppointmentModalOpen(true)
+          }}
+          onDeleteEvent={(event) => {
+            setSelectedEvent(event)
+            setDeleteConfirmOpen(true)
+          }}
+        />
       </div>
+
+      <BookAppointmentDialog
+        open={appointmentModalOpen}
+        onOpenChange={setAppointmentModalOpen}
+        data={{
+          id: selectedEvent?.meta?.id,
+          calendar: selectedEvent?.meta?.id,
+          calendarId: selectedEvent?.meta?.calendar?.id,
+          contact: selectedEvent?.meta?.contact?.id,
+          description: selectedEvent?.meta?.additional_info,
+          slot: {
+            start_time: selectedEvent?.meta?.start_time?.split(' ')[1],
+            end_time: selectedEvent?.meta?.end_time?.split(' ')[1],
+            calendar_timezone_time: {
+              end: selectedEvent?.meta?.end_time,
+              start: selectedEvent?.meta?.start_time,
+            },
+          },
+          teamMember: selectedEvent?.meta?.team_member?.id,
+          timezone: selectedEvent?.meta?.calendar?.timezone_details?.name,
+          title: selectedEvent?.meta?.appointment_title,
+          timezoneSearch: selectedEvent?.meta?.calendar?.timezone_details?.name,
+          date: selectedEvent?.meta?.start_time?.split(' ')[0],
+        }}
+      />
+
+      <DeleteConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        onConfirm={handleDelete}
+        isLoading={isLoadingDelete}
+        title='Delete Appointment'
+      />
     </div>
   )
 }
