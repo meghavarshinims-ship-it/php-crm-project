@@ -4,6 +4,7 @@ use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
+use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
@@ -205,6 +206,10 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
 
     if (class_basename($model) == class_basename(Contact::class)) {
         $contactId = $model->id;
+        if (!$user) {
+            $contact = Contact::find($contactId);
+            $user = $contact?->agent;
+        }
     } elseif (isset($model->contact_id)) {
         $contactId = $model->contact_id;
     } else {
@@ -319,7 +324,14 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     continue;
                 }
 
-                $label = Str::of($field)->snake()->replace('_', ' ')->title();
+                // ✅ Custom label handling
+                if ($field === 'opportunity_status_id') {
+                    $label = 'Opportunity Status';
+                } elseif ($field === 'opportunity_stage_id') {
+                    $label = 'Opportunity Stage';
+                } else {
+                    $label = Str::of($field)->snake()->replace('_', ' ')->title();
+                }
 
                 // Handle many-to-many type fields
                 if (in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
@@ -381,6 +393,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Opportunity':
+            if (array_key_exists("message", $newValues)) {
+                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+            }
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
@@ -457,6 +472,7 @@ function preloadAuditLookups()
         'cities'    => City::pluck('name', 'id')->toArray(),
         'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
+        'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
     ];
 }
@@ -486,6 +502,8 @@ function mapFieldValue($field, $value, $lookups)
             return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
         case 'opportunity_stage_id':
             return collect($value)->map(fn($id) => $lookups['stages'][$id] ?? $id)->implode(', ');
+        case 'opportunity_status_id': // ✅ added
+            return collect($value)->map(fn($id) => $lookups['statuses'][$id] ?? $id)->implode(', ');
         case 'homeRequirements':
             return collect($value)->map(fn($id) => $lookups['homeRequirements'][$id] ?? $id)->implode(', ');
         default:
@@ -554,5 +572,11 @@ function getUserOrCompanyTimezoneDetails()
 function getUserCompanyDetails()
 {
     $company = Company::first();
+    return $company;
+}
+function getUserParentCompanyDetails()
+{
+    $childCompany = Company::first();
+    $company = parentCompany::where('id',$childCompany->company_id)->first();
     return $company;
 }

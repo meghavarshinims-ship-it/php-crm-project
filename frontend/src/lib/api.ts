@@ -45,7 +45,8 @@ export interface RegisterData {
   address: string
   identifier: string
   password: string
-  password_confirmation: string
+  password_confirmation: string,
+  country_code: string
 }
 
 export interface ApiErrorResponse {

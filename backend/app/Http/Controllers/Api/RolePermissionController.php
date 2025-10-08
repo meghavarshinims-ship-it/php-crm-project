@@ -19,12 +19,12 @@ class RolePermissionController extends Controller
         try {
             // Get search keyword from request
             $search = $request->get('q', null);
-            $companyDetails = getUserCompanyDetails();
+            $companyDetails = getUserParentCompanyDetails();
             $rolesQuery = Role::on('tenant')
                 ->with('permissions')
                 ->where('slug', '!=', 'super_admin')
                 ->orderBy('name', 'asc');
-            if (!is_null($companyDetails->crm_type) && $companyDetails->crm_type != 1) {
+            if ($companyDetails->crm_type !== 'homeBuilder') {
                 $rolesQuery->whereNotIn('slug', ['supervisor', 'sales_agent']);
             }
             // Apply search if provided
@@ -42,6 +42,52 @@ class RolePermissionController extends Controller
             return apiResponse(500, 'Something went wrong', [
                 'error' => $e->getMessage(),
             ]);
+        }
+    }
+
+    public function getAuthUserRolesAndPermissions(Request $request)
+    {
+        try {
+            $user = auth()->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+
+            // ✅ Load role and permissions (already related in your login code)
+            $user->load(['role.permissions']);
+
+            // ✅ Build response
+            $data = [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->first_name . ' ' . $user->last_name,
+                    'email' => $user->work_email ?? $user->email,
+                ],
+                'role' => $user->role ? [
+                    'id' => $user->role->id,
+                    'name' => $user->role->name,
+                    'slug' => $user->role->slug,
+                ] : null,
+                'permissions' => $user->role
+                    ? $user->role->permissions->pluck('name')->toArray()
+                    : [],
+            ];
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Authenticated user role and permissions fetched successfully',
+                'data' => $data,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch role and permissions: ' . $e->getMessage(),
+            ], 500);
         }
     }
 
@@ -147,10 +193,9 @@ class RolePermissionController extends Controller
                 ->orderBy('action', 'asc')
                 ->get();
 
-            // Step 1: Group permissions by full module name (like "settings.software_integration")
+            // Group permissions by full module name
             $modules = $permissions->groupBy('module')->map(function ($moduleGroup) {
                 $accessPermission = $moduleGroup->firstWhere('action', 'access');
-
                 return [
                     'module' => $moduleGroup->first()->module,
                     'display_name' => $accessPermission ? $accessPermission->display_name : ucfirst($moduleGroup->first()->module),
@@ -158,21 +203,25 @@ class RolePermissionController extends Controller
                 ];
             });
 
-            // Step 2: Group modules by their parent (before the first dot)
             $groupedByParent = [];
-
             foreach ($modules as $module => $data) {
-                // Extract parent part (e.g., "settings" from "settings.software_integration")
                 $parts = explode('.', $data['module']);
-                $parentKey = ucfirst(str_replace('_', ' ', $parts[0])); // Settings, Home Builders, etc.
-
-                // Initialize parent if not exists
+                $parentKey = ucfirst(str_replace('_', ' ', $parts[0]));
                 if (!isset($groupedByParent[$parentKey])) {
                     $groupedByParent[$parentKey] = [];
                 }
-
-                // Add this module under parent
                 $groupedByParent[$parentKey][] = $data;
+            }
+
+            $parentCompanyDetails = getUserParentCompanyDetails();
+            
+            if ($parentCompanyDetails->crm_type !== 'homeBuilder') {
+            
+                foreach ($groupedByParent as $parent => $modulesArr) {
+                    if (strtolower($parent) === 'homebuilder' || strtolower($parent) === 'home builders') {
+                        unset($groupedByParent[$parent]);
+                    }
+                }
             }
 
             return apiResponse(200, 'Permissions retrieved successfully', $groupedByParent);

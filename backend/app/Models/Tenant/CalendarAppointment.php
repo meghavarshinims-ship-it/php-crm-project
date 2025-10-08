@@ -39,6 +39,8 @@ class CalendarAppointment extends Model implements AuditableContract
         'end_time',
         'additional_info',
         'record_status',
+        'meeting_location',
+        'meeting_url',
     ];
 
     // protected $casts = [

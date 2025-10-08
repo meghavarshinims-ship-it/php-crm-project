@@ -20,7 +20,7 @@ class NoteResource extends JsonResource
             "opportunity_id" => $this->opportunity_id,
             "note" => $this->note,
             "date" => $this->updated_at || $this->created_at
-                ? refactorDateTimezone($this->updated_at ?? $this->created_at, 'F d, Y h:i A')
+                ? refactorDateTimezone($this->updated_at ?? $this->created_at, 'M d, Y h:i A')
                 : null,
             'attachments' => $this->attachments,
             "agent" => new EmployeeResource(

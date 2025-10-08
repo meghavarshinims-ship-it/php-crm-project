@@ -19,7 +19,7 @@ class DashboardAuditResource extends JsonResource
             "model" => class_basename($this->auditable_type),
             "title" => getDashboardAuditTitle($this),
             "date_time" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'F d, Y') 
+                ? refactorDateTimezone($this->created_at, 'M d, Y') 
                 : null,
             "time" => $this->created_at 
             ? refactorDateTimezone($this->created_at, 'g:i A') // 12-hour format with AM/PM

@@ -68,6 +68,8 @@ class CallService
                 'call_type'       => 'webrtc',
                 'twilio_response'  => $data
             ]);
+
+            auditRelationChange($call?->contact, 'updated', 'calls', null, 'Call connected', false);
         }
 
         // Update status as usual
@@ -87,6 +89,13 @@ class CallService
         Call::disableAuditing();
         $call->update($updateData);
         Call::enableAuditing();
+
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
+        
         return true;
     }
 
@@ -106,6 +115,8 @@ class CallService
                 'call_type'       => 'webrtc',
                 'twilio_response'  => $data
             ]);
+
+            auditRelationChange($call?->contact, 'updated', 'calls', null, 'Call connected', false);
         }
 
         Call::disableAuditing();
@@ -117,6 +128,12 @@ class CallService
             'is_recorded'       => true,
         ]);
         Call::enableAuditing();
+
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
 
         return true;
     }
@@ -140,6 +157,12 @@ class CallService
             // if you wanted text: 'transcription_text' => $data['TranscriptionText'] ?? null,
         ]);
         Call::enableAuditing();
+
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
 
         return true;
     }

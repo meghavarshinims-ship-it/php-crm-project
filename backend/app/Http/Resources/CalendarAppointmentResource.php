@@ -30,7 +30,8 @@ class CalendarAppointmentResource extends JsonResource
             'start_time'        => $start?->format('Y-m-d H:i'),
             'end_time'          => $end?->format('Y-m-d H:i'),
             'additional_info'   => $this->additional_info,
-
+            'meeting_location'  => $this->meeting_location,
+            'meeting_url'       => $this->meeting_url,
             // Relations
             'calendar'    => new CalendarResource($this->whenLoaded('calendar')),
             'team_member' => new EmployeeResource($this->whenLoaded('teamMember')),
