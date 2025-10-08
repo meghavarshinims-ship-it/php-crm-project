@@ -97,7 +97,7 @@ class WhatsAppIntegrationController extends Controller
             'trace' => $e->getTraceAsString()
         ]);
 
-        return apiResponse(500, 'An error occurred while saving credentials', [
+        return apiResponse(500, 'Not Connected', [
             'error' => $e->getMessage()
         ]);
     }
