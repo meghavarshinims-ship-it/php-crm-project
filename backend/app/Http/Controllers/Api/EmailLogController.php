@@ -255,6 +255,12 @@ class EmailLogController extends Controller
 
         $emailLog = new EmailLogResource($emailLog);
 
+        Contact::disableAuditing();
+            $emailLog?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
+
         return apiResponse(200, "Email sent successfully", $emailLog);
     }
 

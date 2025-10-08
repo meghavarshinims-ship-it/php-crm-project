@@ -72,6 +72,10 @@ class ContactResource extends JsonResource
             "special_instruction" => $this->special_instruction,
             "created_at" => $this->created_at,
             "updated_at" => $this->updated_at,
+            "last_contacted_at" => $this->last_contacted_at,
+            "formatted_last_contacted_at" => $this->last_contacted_at 
+                ? refactorDateTimezone($this->last_contacted_at, 'F d, Y h:i a') 
+                : null,
             "formatted_agent_assign_date" => $this->agent_assign_date 
                 ? refactorDateTimezone($this->agent_assign_date, 'F d, Y') 
                 : null,
