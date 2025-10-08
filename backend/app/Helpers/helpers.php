@@ -206,6 +206,10 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
 
     if (class_basename($model) == class_basename(Contact::class)) {
         $contactId = $model->id;
+        if (!$user) {
+            $contact = Contact::find($contactId);
+            $user = $contact?->agent;
+        }
     } elseif (isset($model->contact_id)) {
         $contactId = $model->contact_id;
     } else {
