@@ -19,7 +19,12 @@ export function CalendarGrid({
   // Get first day of month and calculate grid
   const firstDay = new Date(year, month, 1)
   const startDate = new Date(firstDay)
-  startDate.setDate(startDate.getDate() - firstDay.getDay() + 1) // Start from Monday
+
+  // Calculate days to go back to get to Sunday
+  // getDay() returns 0 (Sun) to 6 (Sat)
+  // We want to start from Sunday, so just go back by the day of week value
+  const dayOfWeek = firstDay.getDay()
+  startDate.setDate(startDate.getDate() - dayOfWeek)
 
   const days = []
   const currentGridDate = new Date(startDate)
@@ -42,7 +47,7 @@ export function CalendarGrid({
     currentGridDate.setDate(currentGridDate.getDate() + 1)
   }
 
-  const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   useEffect(() => {
     console.log(calendarEvents)

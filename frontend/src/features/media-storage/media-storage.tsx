@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useSearch } from '@tanstack/react-router'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,9 +35,15 @@ export default function MediaStorage() {
   } = useMediaStorage()
   const [createFolderOpen, setCreateFolderOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>()
-  const { prevPageToken } = useSearch({
+  const { prevPageToken, reset } = useSearch({
     from: '/$identifier/_authenticated/media-storage/',
   })
+
+  useEffect(() => {
+    if (storage?.provider === STORAGE_PROVIDERS.NONE && !reset) {
+      handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)
+    }
+  }, [storage, reset])
 
   if (isLoading || files.isLoading) {
     return (
