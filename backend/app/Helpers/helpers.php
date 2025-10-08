@@ -389,6 +389,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Opportunity':
+            if (array_key_exists("message", $newValues)) {
+                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+            }
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
