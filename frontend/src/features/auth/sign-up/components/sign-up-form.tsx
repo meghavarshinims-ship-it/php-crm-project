@@ -93,12 +93,41 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   const [phoneValue, setPhoneValue] = useState('')
-  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91') // Default to India (91)
-  
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91') // Add this line
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const router = useRouter()
   const { isAuthenticated } = useAuth()
   const { identifier } = useParams({ strict: false })
+
+  // Add this useEffect to detect user's country
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        // Method 1: Use a free IP geolocation service
+        const response = await fetch('https://ipapi.co/json/')
+        const data = await response.json()
+        
+        if (data.country_code) {
+          const detectedCountry = data.country_code.toLowerCase()
+          //alert(detectedCountry);
+          setDefaultCountry(detectedCountry)
+          
+          // Also set the country code for phone
+          if (data.country_calling_code) {
+            setPhoneCountryCode(data.country_calling_code.replace('+', ''))
+          }
+        }
+      } catch (error) {
+        console.log('Could not detect country, using default')
+         setDefaultCountry('in')
+         setPhoneCountryCode('91')
+        // Keep default values if detection fails
+      }
+    }
+
+    detectUserCountry()
+  }, [])
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -466,7 +495,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   </FormLabel>
                   <FormControl>
                     <PhoneInput
-                      country={"in"}
+                      country={defaultCountry}
                       value={phoneValue}
                       onChange={(value, data) => {
                         setPhoneValue(value)
