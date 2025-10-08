@@ -1,12 +1,18 @@
 import { FC, useState, useEffect } from "react";
-import EmployeesProvider from "../employees/context/employees-context";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailSearch from "./EmailSearch";
 import EmailStatustab from "./EmailStatustab";
 import ComposeEmail from "./ComposeEmail";
 import EmailViewer from "./EmailTxtEditort";
 import SentEmailViewer from "./sentemailcard";
-import { getInboxEmail, sentEmail, markAsReadEmail, markAsUnReadEmail } from "@/api/emailApi";
+import {
+  getInboxEmail,
+  sentEmail,
+  markAsReadEmail,
+  markAsUnReadEmail,
+} from "@/api/emailApi";
+import { PageHeader } from "@/components/ui/page-header";
+import { Main } from "@/components/layout/main";
 
 type Email = {
   id: number;
@@ -30,13 +36,15 @@ const Email: FC = () => {
   const [isComposing, setIsComposing] = useState(false);
   const [activeTab, setActiveTab] = useState<"inbox" | "sent">("inbox");
 
-  // Fetch inbox and sent emails
   useEffect(() => {
     let isMounted = true;
 
     const fetchEmails = async () => {
       try {
-        const [inboxData, sentData] = await Promise.all([getInboxEmail(), sentEmail()]);
+        const [inboxData, sentData] = await Promise.all([
+          getInboxEmail(),
+          sentEmail(),
+        ]);
         if (isMounted) {
           setInboxEmails(inboxData);
           setSentEmails(sentData);
@@ -46,19 +54,14 @@ const Email: FC = () => {
       }
     };
 
-    // Initial fetch
     fetchEmails();
-
-    // Poll every 3 seconds
     const intervalId = setInterval(fetchEmails, 3000);
-
     return () => {
       isMounted = false;
-      clearInterval(intervalId); // cleanup
+      clearInterval(intervalId);
     };
   }, []);
 
-  // Filter emails based on search term
   const filterEmails = (emails: Email[]) =>
     emails.filter(
       (e) =>
@@ -69,20 +72,16 @@ const Email: FC = () => {
   const filteredInbox = filterEmails(inboxEmails);
   const filteredSent = filterEmails(sentEmails);
 
-  // ✅ Toggle read/unread on email click
   const handleSelectEmail = async (email: any) => {
     setSelectedEmail(email);
     setIsComposing(false);
-
     try {
       if (!email.is_read) {
-        // mark as read
         await markAsReadEmail(email.id);
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
         );
       } else {
-        // mark as unread
         await markAsUnReadEmail(email.id);
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
@@ -94,95 +93,107 @@ const Email: FC = () => {
   };
 
   return (
-    <div>
-      <EmployeesProvider>
-        <div className="text-lg border-b px-3 py-3 bg-white border-l">
-          <p className="font-semibold">Email</p>
-        </div>
-      </EmployeesProvider>
-
-      <div className="flex h-screen bg-gray-100">
-        {/* Sidebar */}
-        <div className="w-[400px] bg-white flex flex-col">
-          <Tabs
-            defaultValue="inbox"
-            value={activeTab}
-            onValueChange={(val) => {
-              setActiveTab(val as "inbox" | "sent");
-              setSelectedEmail(null);
-              setIsComposing(false);
-            }}
-            className="w-[400px]"
-          >
-            <TabsList className="w-full bg-white border border-gray-100 rounded-lg p-2 grid grid-cols-2 gap-2">
-              <TabsTrigger
-                className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
-                data-[state=active]:text-white 
-                data-[state=active]:border-b-[3px] 
-                data-[state=active]:border-blue-600 
-                data-[state=active]:bg-[var(--crm-btn-color)]"
-                value="inbox"
+    <>
+      <PageHeader>Email</PageHeader>
+      <Main>
+        <div className="flex flex-col h-screen bg-gray-50">
+          {/* Main Layout */}
+          <div className="flex flex-1 overflow-hidden">
+            {/* Sidebar */}
+            <div className="w-[428px] bg-white border-r border-gray-200 flex flex-col">
+              <Tabs
+                defaultValue="inbox"
+                value={activeTab}
+                onValueChange={(val) => {
+                  setActiveTab(val as "inbox" | "sent");
+                  setSelectedEmail(null);
+                  setIsComposing(false);
+                }}
+                className="flex flex-col h-full"
               >
-                Inbox
-              </TabsTrigger>
-              <TabsTrigger
-                className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
-                data-[state=active]:text-white 
-                data-[state=active]:border-b-[3px] 
-                data-[state=active]:border-blue-600 
-                data-[state=active]:bg-[var(--crm-btn-color)]"
-                value="sent"
-              >
-                Sent
-              </TabsTrigger>
-            </TabsList>
+                {/* Tabs Header */}
+                <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 pt-4 pb-2">
+                  <TabsList className="w-full flex justify-between bg-gray-100 rounded-lg p-1">
+                    <TabsTrigger
+                      value="inbox"
+                      className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                    >
+                      Inbox
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="sent"
+                      className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                    >
+                      Sent
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
 
-            {/* Inbox */}
-            <TabsContent value="inbox">
-              <EmailSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-              <div className="p-4">
-                <button
-                  onClick={() => { setIsComposing(true); setSelectedEmail(null); }}
-                  className="w-full bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)]"
-                >
-                  <img alt="AddIcon" src="/images/Employee/AddIcon.svg" className="inline-block mr-2" />
-                  Compose
-                </button>
-              </div>
-              <EmailStatustab
-                emails={filteredInbox}
-                selectedEmail={selectedEmail}
-                setSelectedEmail={handleSelectEmail}  // 👈 pass click handler
-              />
-            </TabsContent>
+                {/* Search + Compose */}
+                <div className="px-4 pt-3">
+                  <EmailSearch
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                  />
+                  <button
+                    onClick={() => {
+                      setIsComposing(true);
+                      setSelectedEmail(null);
+                    }}
+                    className="w-full mt-4 bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)] flex items-center justify-center"
+                  >
+                    <img
+                      alt="AddIcon"
+                      src="/images/Employee/AddIcon.svg"
+                      className="w-5 h-5 mr-2"
+                    />
+                    Compose
+                  </button>
+                </div>
 
-            {/* Sent */}
-            <TabsContent value="sent">
-              <EmailSearch searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-              <SentEmailViewer
-                sentEmails={filteredSent}
-                setSentEmails={setSentEmails}
-                setSelectedEmail={(email: Email) => { setSelectedEmail(email); setIsComposing(false); }}
-                searchTerm={searchTerm}
-              />
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Right Content */}
-        <div className="w-full m-[20px]">
-          {isComposing ? (
-            <ComposeEmail />
-          ) : selectedEmail ? (
-            <EmailViewer selectedEmail={selectedEmail} />
-          ) : (
-            <div className="max-w-3xl mx-auto text-gray-500 p-6">
-              Select an email to view content
+                {/* Email List */}
+                <div className="flex-1 mt-3">
+                  {activeTab === "inbox" ? (
+                    <EmailStatustab
+                      emails={filteredInbox}
+                      selectedEmail={selectedEmail}
+                      setSelectedEmail={handleSelectEmail}
+                    />
+                  ) : (
+                    <SentEmailViewer
+                      sentEmails={filteredSent}
+                      setSentEmails={setSentEmails}
+                      setSelectedEmail={(email: Email) => {
+                        setSelectedEmail(email);
+                        setIsComposing(false);
+                      }}
+                      searchTerm={searchTerm}
+                    />
+                  )}
+                </div>
+              </Tabs>
             </div>
-          )}
+
+            {/* Right Section */}
+            <div className="flex-1 bg-gray-50 p-6 overflow-y-auto">
+              {isComposing ? (
+                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
+                  <ComposeEmail onClose={() => setIsComposing(false)} />
+                </div>
+              ) : selectedEmail ? (
+                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
+                  <EmailViewer selectedEmail={selectedEmail} />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full text-gray-400 text-base">
+                  Select an email to view its content
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </Main>
+    </>
   );
 };
 

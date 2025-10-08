@@ -51,6 +51,8 @@ export type Email = {
   agent: Agent;
   contact?: Contact;
   inbox_formatted_sent_at?: string | null;
+  profile:any;
+  inbox_formatted_received_at:any;
 };
 
 // ---------------- COMPONENT ----------------
@@ -108,38 +110,44 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
   if (loading) return <p className="p-4 text-gray-500">Loading emails...</p>;
 
   return (
-    <div className="divide-y border border-gray-100 rounded-lg overflow-hidden">
+    <div className="divide-y rounded-lg overflow-y-auto mr-[10px] ml-[10px]" style={{ maxHeight: 'calc(100vh - 280px)' }}>
       {filteredEmails.length > 0 ? (
         filteredEmails.map((email) => (
           <div
             key={email.id}
             onClick={() => setSelectedEmail(email)}
-            className="p-2 cursor-pointer border border-gray-200 rounded-lg flex flex-col gap-1 hover:bg-gray-50 mb-[2px] last:mb-0"
+            className="p-2 cursor-pointer border border-gray-200 rounded-lg flex flex-col gap-1 hover:bg-gray-50 mb-[8px] last:mb-0"
           >
             <div className="flex items-center">
               {/* Avatar */}
-              <span className="w-[22px] h-[22px] rounded-full border-[0.75px] border-gray-500 overflow-hidden mr-2 inline-block">
-                <img
-                  src={email.contact?.profile || email.senderAvatar}
-                  alt={email.contact?.first_name || email.senderEmail}
-                  className="w-full h-full object-cover"
-                />
+               <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+                {email.profile ? (
+                  <img
+                    src={email.profile}
+                    alt={email.senderEmail || "avatar"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-sm">
+                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
+                  </span>
+                )}
               </span>
 
               {/* Sender */}
-              <span className="font-semibold">{email.to_email || email.senderEmail}</span>
+              <span className="font-semibold ml-[5px]">{email.to_email || email.senderEmail}</span>
                  <span className={`ml-1 cursor-pointer text-yellow-500`}>{email.is_favorite ? "★" : "☆"}</span>
 
               {/* Date */}
               <div className="text-xs text-gray-400 ml-auto">
-                {email.inbox_formatted_sent_at
-                  ? email.inbox_formatted_sent_at.split(" ")[1]
-                  : "-"}
+                {email.inbox_formatted_received_at
+                  ? email.inbox_formatted_received_at?.split(" ")[1] || ""
+                  : email.inbox_formatted_sent_at?.split(" ")[1] || ""}
               </div>
             </div>
 
             {/* Subject and body */}
-            <div className="gap-2 items-center mt-1 px-[35px] overflow-hidden whitespace-nowrap">
+            <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
               <h3 className="font-semibold text-gray-900 truncate">{email.subject}</h3>
               <ul className="list-none list-inside text-sm text-gray-600">
                 {getTextFromHtml(email.body)

@@ -96,12 +96,18 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
           >
             <div className="flex items-center">
               {/* Avatar */}
-              <span className="w-[22px] h-[22px] rounded-full border-[0.75px] border-gray-500 overflow-hidden mr-2 inline-block">
-                <img
-                  src={email.contact?.profile || email.senderAvatar}
-                  alt={email.contact?.first_name || email.senderEmail}
-                  className="w-full h-full object-cover"
-                />
+               <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+                {email.profile ? (
+                  <img
+                    src={email.profile}
+                    alt={email.senderEmail || "avatar"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-sm">
+                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
+                  </span>
+                )}
               </span>
 
               {/* Sender name and starred */}
