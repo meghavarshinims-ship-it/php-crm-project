@@ -105,6 +105,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   const [phoneValue, setPhoneValue] = useState('')
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91') // Default to India (91)
   
 
   const router = useRouter()
@@ -319,7 +320,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         address: data.address,
         identifier: data.identifier,
         password: data.password,
-        password_confirmation: data.password_confirmation
+        password_confirmation: data.password_confirmation,
+        country_code: phoneCountryCode
       })
       if (response.data.success) {
         setSubmitStatus({
@@ -478,9 +480,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <PhoneInput
                       country={"in"}
                       value={phoneValue}
-                      onChange={(value) => {
+                      onChange={(value, data) => {
                         setPhoneValue(value)
                         field.onChange(value)
+                        // Extract and store country code
+                        if (data && typeof data.dialCode === 'string') {
+                          setPhoneCountryCode(data.dialCode)
+                        }
                       }}
                       inputProps={{
                         name: "phone",
