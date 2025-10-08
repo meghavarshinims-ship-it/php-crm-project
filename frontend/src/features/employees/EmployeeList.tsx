@@ -189,7 +189,8 @@ const EmployeeListView = () => {
     //     setEmployeeData(filtered);
     // }, [searchedValue, statusFilter]);
     // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess }) as ColumnDef<Employee, any>[];
+    const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1] 
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess, firstRecord }) as ColumnDef<Employee, any>[];
 
 
     const table = useReactTable({
