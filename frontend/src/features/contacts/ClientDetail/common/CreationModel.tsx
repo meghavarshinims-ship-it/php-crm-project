@@ -38,8 +38,8 @@ function resetObj(prev: any) {
 type RequestMailPayload = {
     contact_id: number,
     to_email: string,
-    cc: any[],
-    bcc: any[],
+    cc: any[] | string,
+    bcc: any[] | string,
     subject: string,
     body: string,
     attachments: string[]
@@ -149,6 +149,10 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
         let cleanedEmailObj = {
             ...requestEmailObj,
+            cc: Array.isArray(requestEmailObj.cc)
+                && requestEmailObj.cc[0].split(','),
+            bcc: Array.isArray(requestEmailObj.bcc)
+                && requestEmailObj.bcc[0].split(','),
             contact_id,
             body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
             attachments: [...attachedFileData], // this is an array of File objects
@@ -162,16 +166,42 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
         // Append normal fields
         formData.append("to_email", cleanedEmailObj.to_email);
+        // if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
+        //     cleanedEmailObj?.cc.forEach((item: any) => {
+        //         formData.append("cc[]", item);
+        //     });
+        // }
+        // if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
+        //     cleanedEmailObj?.bcc.forEach((item: any) => {
+        //         formData.append("bcc[]", item);
+        //     });
+        // }
         if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
-            cleanedEmailObj?.cc.forEach((item: any) => {
-                formData.append("cc[]", item);
-            });
+            const ccList = Array.isArray(cleanedEmailObj.cc)
+                ? cleanedEmailObj.cc
+                : cleanedEmailObj.cc?.split(',')
+
+            ccList
+                .map((item: any) => item.trim()) // remove spaces
+                .filter((item: any) => item) // remove empty items
+                .forEach((item: any) => {
+                    formData.append("cc[]", item)
+                })
         }
+
         if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
-            cleanedEmailObj?.bcc.forEach((item: any) => {
-                formData.append("bcc[]", item);
-            });
+            const bccList = Array.isArray(cleanedEmailObj.bcc)
+                ? cleanedEmailObj.bcc
+                : cleanedEmailObj.bcc?.split(',')
+
+            bccList
+                .map((item: any) => item.trim())
+                .filter((item: any) => item)
+                .forEach((item: any) => {
+                    formData.append("bcc[]", item)
+                })
         }
+
         // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
         // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
         formData.append("subject", cleanedEmailObj.subject);
@@ -231,8 +261,8 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 <div
                     ref={textRef}
                     contentEditable
-                   onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                    setBodyText(e.currentTarget.innerHTML) // ✅ use innerHTML instead of textContent
+                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        setBodyText(e.currentTarget.innerHTML) // ✅ use innerHTML instead of textContent
                     }
                     //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
@@ -293,15 +323,25 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const [bodyText, setBodyText] = useState("")
+    const [attachedFileData, setAttachedFileData] = useState([])
     const handleAddNote = async () => {
         const note = textRef.current?.textContent || ''
         setLoading(true)
         try {
-            await addNotes({ contact_id, note })
+            const formData = new FormData()
+            formData.append('note', note)
+            formData.append('contact_id', contact_id.toString())
+            if (attachedFileData?.length) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                });
+            }
+            await addNotes(formData)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.textContent = "";
+                setAttachedFileData([])
             }
         } catch (error) {
             toast.error('Failed to add note', { duration: 3000 })
@@ -325,12 +365,33 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                     data-placeholder="Enter your note here..."
                 >
                 </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
+                </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddNote}>
+                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -359,6 +420,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
+    const [attachedFileData, setAttachedFileData] = useState([])
 
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -389,13 +451,19 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             return
         }
         try {
-            await addTask({
-                title: taskReq.title,
-                contact_id,
-                description: note,
-                start_date: taskReq.start_date,
-                due_date: taskReq.due_date
-            })
+            const formData = new FormData()
+            formData.append('description', note)
+            formData.append('contact_id', contact_id.toString())
+            formData.append('title', taskReq.title)
+            formData.append('start_date', taskReq.start_date)
+            formData.append('due_date', taskReq.due_date)
+            if (attachedFileData?.length) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                });
+            }
+
+            await addTask(formData)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
@@ -404,6 +472,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 taskReq.description = ''
                 taskReq.start_date = ''
                 taskReq.due_date = ''
+                setAttachedFileData([])
             }
         } catch (error) {
             toast.error('Failed to add task', { duration: 3000 })
@@ -517,7 +586,29 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 >
                 </div>
 
-                <TextEditorToolbar targetRef={textRef} />
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {attachedFileData.map((file: any, index: any) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                        >
+                            <span className="truncate max-w-[150px]">{file.name}</span>
+                            <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    ))}
+                </div>
+
+                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
             {/* Here add the toolbar section for editing text. */}
@@ -555,328 +646,6 @@ export const getFileIcons = (file: string) => {
         return csvIcon
     }
 }
-// const DocumentModel = ({ contact_id }: { contact_id: number }) => {
-//     const fileRef = useRef<HTMLInputElement | null>(null)
-//     const [file, setFile] = useState<File | null>(null)
-//     const [isDragging, setIsDragging] = useState(false)
-//     const [loading, setLoading] = useState(false)
-//     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-//     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-
-//     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//         const selected = e.target.files?.[0]
-//         if (selected) {
-//             setFile(selected)
-//         }
-//     }
-
-//     const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-//         e.preventDefault()
-//         setIsDragging(false)
-//         const droppedFile = e.dataTransfer.files?.[0]
-//         if (droppedFile) {
-//             setFile(droppedFile)
-//         }
-//     }
-
-//     const handleAddDocument = async () => {
-//         const formData = new FormData();
-//         if (!file) {
-//             return toast.error('Please select a file', { duration: 3000 })
-//         }
-//         setLoading(true)
-//         try {
-//             formData.append("documents[]", file);
-//             await addDocument(formData, contact_id)
-//             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-//             toast.success('Document added successfully', { duration: 3000 })
-//             if (fileRef.current) {
-//                 fileRef.current.value = ''
-//             }
-//             setFile(null)
-//         } catch (error) {
-//             toast.error('Failed to add document', { duration: 3000 })
-//             console.log(error)
-//         } finally {
-//             setLoading(false)
-//         }
-//     }
-//     return (
-//         <div className="p-4 flex flex-col gap-4">
-//             <p className="font-semibold text-sm rounded-lg">Add Attachment</p>
-//             <div className="rounded-md p-2">
-//                 {/* Upload Box with Drag-and-Drop */}
-//                 <label
-//                     htmlFor="fileInput"
-//                     onDragOver={(e) => {
-//                         e.preventDefault()
-//                         setIsDragging(true)
-//                     }}
-//                     onDragLeave={() => setIsDragging(false)}
-//                     onDrop={handleDrop}
-//                     className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer bg-[#f7f7fd] text-center text-sm space-y-1 transition ${isDragging ? 'border-indego-500 bg-blue-200' : 'border-black'
-//                         }`}
-//                 >
-//                     <div className="p-1.5 bg-white rounded-lg border-[1.5px] border-[#5D5BD4] mb-2">
-//                         {/* <UploadCloud className="w-6 h-6 text-[#5D5BD4]" /> */}
-//                         <img src={uploadIcon} alt="upload" className="w-4 h-4" />
-//                     </div>
-//                     <div className="flex items-center gap-1">
-//                         <p className="font-medium">Click to upload</p>
-//                         <p className="text-gray-500">or drag and drop</p>
-//                     </div>
-//                     <p className="text-gray-400 text-xs">PNG, JPG (max. 800x400px) Or PDF</p>
-//                     <input
-//                         id="fileInput"
-//                         type="file"
-//                         accept=".csv,.pdf,.png,.jpg"
-//                         className="hidden"
-//                         onChange={handleFileChange}
-//                         ref={fileRef}
-//                     />
-//                 </label>
-
-//                 {/* File Preview */}
-//                 {file && (
-//                     <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded-lg shadow-sm">
-//                         <div className="flex items-center gap-3">
-//                             <div className="text-sm flex items-center gap-2">
-//                                 {/* <FileIcon className="w-6 h-6 text-gray-400" /> */}
-//                                 <img src={getFileIcons(file.name)} alt="" />
-//                                 <div className="">
-//                                     <p className="font-medium">{file.name}</p>
-//                                     <p className="text-xs text-gray-500">
-//                                         {(file.size / 1024).toFixed(0)} KB – 100% uploaded
-//                                     </p>
-//                                 </div>
-//                             </div>
-//                         </div>
-//                         <button onClick={() => {
-//                             if (fileRef.current) {
-//                                 fileRef.current.value = ''
-//                             }
-//                             setFile(null)
-//                         }} className="text-sm text-gray-400 hover:underline">
-//                             <Trash2 className="w-4 h-4 hover:text-red-500" />
-//                         </button>
-//                     </div>
-//                 )}
-//             </div>
-//             <div className="flex justify-end">
-//                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddDocument}>
-//                     {loading ? (
-//                         <>
-//                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-//                             Adding...
-//                         </>
-//                     ) : (
-//                         'Add Document'
-//                     )}
-//                 </Button>
-//             </div>
-//         </div>
-//     )
-// }
-
-
-
-// const DocumentModel = ({ contact_id }: { contact_id: number }) => {
-//     const fileRef = useRef<HTMLInputElement | null>(null)
-//     const [file, setFile] = useState<File | null>(null)
-//     const [isDragging, setIsDragging] = useState(false)
-//     const [loading, setLoading] = useState(false)
-
-//     // local progress simulation
-//     const [progress, setProgress] = useState<number>(0)
-//     const [timeRemaining, setTimeRemaining] = useState<string>("")
-//     const [isSimulating, setIsSimulating] = useState(false)
-
-//     const setIsAnyThingChangedInContactDetails = useContactStore(
-//         (state) => state.setIsAnyThingChangedInContactDetails
-//     )
-//     const isAnyThingChangedInContactDetails = useContactStore(
-//         (state) => state.isAnyThingChangedInContactDetails
-//     )
-
-//     const simulateProgress = () => {
-//         setProgress(0)
-//         setIsSimulating(true)
-//         let current = 0
-//         const totalTime = 3000 // 3 seconds simulation
-//         const interval = 200
-//         const steps = totalTime / interval
-//         const increment = 100 / steps
-//         let elapsed = 0
-
-//         const timer = setInterval(() => {
-//             current += increment
-//             elapsed += interval
-//             setProgress(Math.min(100, Math.round(current)))
-//             const remaining = Math.max(0, Math.ceil((totalTime - elapsed) / 1000))
-//             setTimeRemaining(`${remaining} seconds remaining`)
-
-//             if (current >= 100) {
-//                 clearInterval(timer)
-//                 setIsSimulating(false)
-//                 setTimeRemaining("")
-//             }
-//         }, interval)
-//     }
-
-//     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//         const selected = e.target.files?.[0]
-//         if (selected) {
-//             setFile(selected)
-//             simulateProgress()
-//         }
-//     }
-
-//     const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-//         e.preventDefault()
-//         setIsDragging(false)
-//         const droppedFile = e.dataTransfer.files?.[0]
-//         if (droppedFile) {
-//             setFile(droppedFile)
-//             simulateProgress()
-//         }
-//     }
-
-//     const handleAddDocument = async () => {
-//         if (!file) {
-//             return toast.error("Please select a file", { duration: 3000 })
-//         }
-//         setLoading(true)
-
-//         try {
-//             const formData = new FormData()
-//             formData.append("documents[]", file)
-//             await addDocument(formData, contact_id)
-
-//             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-//             toast.success("Document added successfully", { duration: 3000 })
-
-//             if (fileRef.current) fileRef.current.value = ""
-//             setFile(null)
-//             setProgress(0)
-//         } catch (error) {
-//             toast.error("Failed to add document", { duration: 3000 })
-//             console.log(error)
-//         } finally {
-//             setLoading(false)
-//         }
-//     }
-
-//     return (
-//         <div className="p-4 flex flex-col gap-4">
-//             <p className="font-semibold text-sm">Media Upload</p>
-
-//             {/* Upload Box */}
-//             <div className="rounded-md p-2">
-//                 <label
-//                     htmlFor="fileInput"
-//                     onDragOver={(e) => {
-//                         e.preventDefault()
-//                         setIsDragging(true)
-//                     }}
-//                     onDragLeave={() => setIsDragging(false)}
-//                     onDrop={handleDrop}
-//                     className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${isDragging
-//                         ? "border-indigo-500 bg-blue-100"
-//                         : "border-[var(--crm-btn-color)] bg-white"
-//                         }`}
-//                 >
-//                     <div className="p-2 bg-white rounded-lg mb-2">
-//                         <img src={uploadIcon} alt="upload" className="w-16 h-16" />
-//                     </div>
-//                     <p className="text-black font-semibold">Drag your file(s) to start uploading</p>
-//                     <div className="flex items-center gap-2">
-//                         <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
-//                         <p className="text-gray-500 text-sm">OR</p>
-//                         <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
-//                     </div>
-
-//                     <Button
-//                         type="button"
-//                         variant="outline"
-//                         className="border border-gray-300"
-//                         onClick={() => fileRef.current?.click()}
-//                     >
-//                         Browse files
-//                     </Button>
-//                     <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-//                         Only support .jpg, .png, .svg and .zip files
-//                     </p>
-//                     <input
-//                         id="fileInput"
-//                         type="file"
-//                         accept=".jpg,.png,.svg,.zip"
-//                         className="hidden"
-//                         onChange={handleFileChange}
-//                         ref={fileRef}
-//                     />
-//                 </label>
-
-//                 {/* File Upload Progress or Preview */}
-//                 {file && (
-//                     <div className="mt-4 space-y-2">
-//                         {isSimulating ? (
-//                             <div className="p-3 border rounded-lg bg-white shadow-sm">
-//                                 <p className="text-sm text-gray-600 mb-1">
-//                                     Uploading... {progress}% • {timeRemaining}
-//                                 </p>
-//                                 <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
-//                                     <div
-//                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] h-2 rounded-full transition-all"
-//                                         style={{ width: `${progress}%` }}
-//                                     />
-//                                 </div>
-//                             </div>
-//                         ) : (
-//                             <div className="flex items-center justify-between p-3 border rounded-lg bg-white shadow-sm">
-//                                 <div className="flex items-center gap-3">
-//                                     <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
-//                                     <div>
-//                                         <p className="font-medium text-sm">{file.name}</p>
-//                                         <p className="text-xs text-gray-500">
-//                                             {(file.size / 1024 / 1024).toFixed(2)} MB
-//                                         </p>
-//                                     </div>
-//                                 </div>
-//                                 <button
-//                                     onClick={() => {
-//                                         if (fileRef.current) fileRef.current.value = ""
-//                                         setFile(null)
-//                                         setProgress(0)
-//                                     }}
-//                                     className="text-gray-400 hover:text-red-500"
-//                                 >
-//                                     <Trash2 className="w-4 h-4" />
-//                                 </button>
-//                             </div>
-//                         )}
-//                     </div>
-//                 )}
-//             </div>
-
-//             <div className="flex justify-end">
-//                 <Button
-//                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-//                     disabled={loading}
-//                     onClick={handleAddDocument}
-//                 >
-//                     {loading ? (
-//                         <>
-//                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-//                             Uploading...
-//                         </>
-//                     ) : (
-//                         "Add Document"
-//                     )}
-//                 </Button>
-//             </div>
-//         </div>
-//     )
-// }
 const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     const fileRef = useRef<HTMLInputElement | null>(null)
     const [files, setFiles] = useState<File[]>([])
@@ -922,11 +691,22 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = e.target.files ? Array.from(e.target.files) : []
-        if (selectedFiles.length) {
-            setFiles((prev) => [...prev, ...selectedFiles])
-            simulateProgress()
-        }
+        if (!selectedFiles.length) return
+        if (selectedFiles.length >= 5) toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+        setFiles((prev) => {
+            if (prev.length >= 5) {
+                toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+                return prev
+            }
+
+            const remainingSlots = 5 - prev.length
+            const allowedFiles = selectedFiles.slice(0, remainingSlots)
+            return [...prev, ...allowedFiles]
+        })
+
+        simulateProgress()
     }
+
 
     const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
         e.preventDefault()

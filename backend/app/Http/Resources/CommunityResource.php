@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\Tenant\ProductTypeCategory;
 
 class CommunityResource extends JsonResource
 {
@@ -14,11 +15,15 @@ class CommunityResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+
+    
         return [
             "id" => $this->id,
             "name" => $this->name,
             "marketing_name" => $this->marketing_name,
-            "product_type_category_id" => $this->product_type_category_id,
+            "product_type_category" => $this->product_type_category_id
+                ? explode(',', $this->product_type_category_id)
+                : [],
             "video_url" => $this->video_url,
             "home_price_range" => $this->home_price_range,
             "status_id" => $this->status_id,
@@ -27,6 +32,7 @@ class CommunityResource extends JsonResource
             "description" => $this->description,
             "phone" => $this->phone,
             "fax" => $this->fax,
+            "status_c" => $this->status_c,
             "address" => $this->address,
             "country_id" => $this->country_id,
             "state_id" => $this->state_id,
@@ -54,6 +60,9 @@ class CommunityResource extends JsonResource
             'hoa_fees' => $this->hoa_fees,
             'available_lots' => $this->available_lots,
             'parks' => $this->parks,
+            'plan_style' => $this->plan_style
+                ? explode(',', $this->plan_style)
+                : [],
             "logo" => $this->getImage("logo"),
             "city" => new CityResource(
                 $this->city

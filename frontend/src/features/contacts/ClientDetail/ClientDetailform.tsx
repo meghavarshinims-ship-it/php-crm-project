@@ -43,7 +43,7 @@ interface ContactFormValues {
     home_phone_number_country_code: string;
     email: string;
     business_email: string;
-    homeBudget: string;
+    home_budget: string;
     preferredArea: string;
     homeType: string;
     intendToBuy: string;
@@ -863,6 +863,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     //api data fetching
     const [countryOptions, setCountryOptions] = useState<SelectOption[]>([]);
     const [stateOptions, setStateOptions] = useState<SelectOption[]>([]);
+    const [cityOptions, setCityOptions] = useState<SelectOption[]>([]);
     const [contact, setContact] = useState<any>(null);
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
@@ -891,7 +892,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const form = useForm<ContactFormValues>({
         defaultValues: {
             username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
-            homeBudget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
+            home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
@@ -952,7 +953,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                 form.setValue('email', contact.email || '');
                 form.setValue('business_email', contact.business_email || '');
-                form.setValue('homeBudget', contact.home_budget ? String(contact.home_budget) : '');
+                form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
                 form.setValue('homeType', contact.home_type || '');
                 form.setValue('intendToBuy', contact.intend_to_buy || '');
                 form.setValue('employerName', contact.employer_name || '');
@@ -1001,8 +1002,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 }
 
                 if (contact.city) {
-                    // const cityOption = { value: String(contact.city.id), label: contact.city.name };
-                    // setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
+                    const cityOption = { value: String(contact.city.id), label: contact.city.name };
+                    setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
                     form.setValue('city', contact.city?.name || '');
                 }
 
@@ -1145,30 +1146,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         form.setValue("dnd_all", next);
     };
 
-    // Handle form submission
-    // const onSubmit = async (data: ContactFormValues) => {
-    //     setIsSubmitting(true);
-
-    //     try {
-    //         const payload = {
-    //             ...data,
-    //             phone_no: data.phone_no,
-    //             phone_number_country_code: data.phone_number_country_code,
-    //             home_phone_no: data.home_phone_no,
-    //             home_phone_number_country_code: data.home_phone_number_country_code,
-    //         };
-
-    //         await updateContactsBId(payload, contactId);
-
-    //         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
-
-    //         toast.success("Client details updated successfully", { duration: 3000 });
-    //     } catch (error) {
-    //         toast.error("Failed to update client details: " + (error as any).message, { duration: 3000 });
-    //     } finally {
-    //         setIsSubmitting(false);
-    //     }
-    // };
     const onSubmit = async (data: ContactFormValues) => {
         setIsSubmitting(true);
 
@@ -1176,6 +1153,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             // Construct initial payload
             const payload = {
                 ...data,
+                first_name: data.username.split(' ')[0],
+                last_name:  data.username.split(' ')[1],
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
@@ -1233,62 +1212,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
     }
 
-    // const IconsRow: React.FC<IconsRowProps> = ({ setActiveTab, setOpenShowAllTags }) => {
-    //     return (
-    //         <>
-    //             {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => {
-    //                 const iconMap: Record<any, any> = {
-    //                     MessageSquareMore: MessageSquareMoreIcon,
-    //                     Folder: FolderIcon,
-    //                     Tag: TagIcon,
-    //                     MessageCircle: "/images/clientdetail/whatsapp.svg"
-    //                 }
-
-    //                 const isCustomImg =
-    //                     Icon === MessageSquareMore || Icon === Folder || Icon === Tag || Icon === MessageCircle
-
-    //                 return (
-    //                     <div key={i} className="bg-[#F9F9FF] p-3 rounded-md cursor-pointer"
-    //                         onClick={() => {
-    //                             switch (Icon) {
-    //                                 case MessageSquareMore:
-    //                                     setActiveTab("chat")
-    //                                     break
-    //                                 case Folder:
-    //                                     setActiveTab("document")
-    //                                     break
-    //                                 case Tag:
-    //                                     setOpenShowAllTags(true)
-    //                                     break
-    //                                 case MessageCircle:
-    //                                     setActiveTab("chat")
-    //                                     break
-    //                                 case Mail:
-    //                                     setActiveTab("email")
-    //                                     break
-    //                                 case Phone:
-    //                                     setActiveTab("call")
-    //                                     break
-    //                             }
-    //                         }}
-    //                     >
-    //                         {isCustomImg ? (
-    //                             <img
-    //                                 src={iconMap[Icon.displayName || Icon.name]}
-    //                                 // alt={Icon.name.toLowerCase()}
-    //                                 className="w-4 h-4 cursor-pointer"
-    //                             />
-    //                         ) : (
-    //                             <Icon
-    //                                 className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]"
-    //                             />
-    //                         )}
-    //                     </div>
-    //                 )
-    //             })}
-    //         </>
-    //     );
-    // };
     const IconsRow: React.FC<IconsRowProps> = ({
         setActiveTab,
         setOpenShowAllTags,
@@ -1618,7 +1541,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     )}
 
                             </div>
-                            <FormInput control={form.control} name="homeBudget" label="Project Budget" placeholder="Enter Project Budget" />
+                            <FormInput control={form.control} name="home_budget" label="Project Budget" placeholder="Enter Project Budget" />
                             {permission === "homeBuilder" && <FormSelect control={form.control} name="preferredArea" label="Preferred Area" placeholder="Select Preferred Area" options={areaOptions} />}
                             {permission === "homeBuilder" && <FormSelect
                                 control={form.control}
@@ -1681,8 +1604,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
                             <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
-                            <FormSelect control={form.control} name="state" label="State" placeholder="Enter State" options={stateOptions} />
-                            <FormInput control={form.control} name="city" label="City" placeholder="Enter City" />
+                            <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
+                            <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
                             <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
                             {/* <Controller

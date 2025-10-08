@@ -338,7 +338,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         exec("insertText", emoji);
-                                        setShowEmojiPicker(false);
+                                        // setShowEmojiPicker(false);
                                     }}
                                 >
                                     {emoji}
