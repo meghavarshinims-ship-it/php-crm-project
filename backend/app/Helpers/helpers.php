@@ -4,6 +4,7 @@ use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
+use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
@@ -564,5 +565,11 @@ function getUserOrCompanyTimezoneDetails()
 function getUserCompanyDetails()
 {
     $company = Company::first();
+    return $company;
+}
+function getUserParentCompanyDetails()
+{
+    $childCompany = Company::first();
+    $company = parentCompany::where('id',$childCompany->company_id)->first();
     return $company;
 }
