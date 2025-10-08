@@ -8,6 +8,7 @@ import DeletePipline from '@/features/opportunities/components/OpportunitiesTabl
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+import { usePermissionStore } from '@/stores/permissionStore'
 // import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 
 const fallBackColorClasses = [
@@ -324,7 +325,7 @@ export const getPipelineColumns = ({
                 const navigate = useNavigate();
                 const { identifier } = useParams({ strict: false })
                 const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
-
+                const permission = usePermissionStore((state) => state.permissions);
                 return (
                     <div className='flex items-center gap-4'>
                         {/* <AddPipelineDialog
@@ -335,14 +336,19 @@ export const getPipelineColumns = ({
                             }
                             refreshData={refreshData}
                         /> */}
+
+                        {permission.includes('opportunities.edit') && 
                         <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
                             setSelectedPipeline(pipeline)
                             navigate({to: `/${identifier}/opportunities/edit/pipeline`});
                         }} />
+                    }    
+                        {permission.includes('opportunities.delete') && 
                         <Trash2
                             className='cursor-pointer w-5 h-5 text-black hover:text-red-600 transition-colors'
                             onClick={openDeleteDialog}
                         />
+                        }
                         <DeletePipline
                             isOpen={isDeleteDialogOpen}
                             onOpenChange={setIsDeleteDialogOpen}
@@ -352,6 +358,7 @@ export const getPipelineColumns = ({
                                 refreshData();
                             }}
                         />
+                       
                     </div>
                 )
             },

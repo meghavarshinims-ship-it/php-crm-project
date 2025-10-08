@@ -39,6 +39,7 @@ import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { useCreateCalendar } from '../hooks/useCreateCalendar'
 import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { CALENDAR_TYPE } from '../types'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -246,14 +247,16 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   }
 
   const calendarName = form.watch('calendarName')
-
+  const permission = usePermissionStore((state) => state.permissions);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
+      {permission.includes('settings.calendar_master.add') &&
         <Button>
           <CirclePlus className='h-4 w-4' />
           Add Calendar
         </Button>
+      }
       </DialogTrigger>
       <DialogContent className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'>
         <DialogHeader>

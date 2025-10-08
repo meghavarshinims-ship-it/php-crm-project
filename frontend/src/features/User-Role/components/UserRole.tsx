@@ -58,6 +58,8 @@ import {
   SettingsIcon,
   UserSettingIcon,
 } from '@/components/icons/custom-icons'
+import { getPermissionsList } from '@/api/permissionsList'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface Role {
   id: number
@@ -211,7 +213,7 @@ export default function UserRole() {
   const [selectedRole, setSelectedRole] = useState("")
   const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
   const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
-
+  const setModulePermissions = usePermissionStore((state) => state.setPermissions);
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
 
@@ -353,7 +355,7 @@ export default function UserRole() {
 
   const handleSaveRole = async () => {
     if (!selectedRole) return toast.error('Please enter a role name')
-
+   
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
         Object.entries(actions)
@@ -374,6 +376,9 @@ export default function UserRole() {
       if (update_id) await addNewRoles(update_id, editObj)
       else await addRole(obj)
 
+     const resp = await getPermissionsList()
+    setModulePermissions(resp)
+ 
       await fetchRolesData()
       toast.success(update_id ? 'Role updated' : 'Role added')
       setOpenDialog(false)

@@ -9,6 +9,7 @@ import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -74,10 +75,10 @@ export const getContactColumns = ({
       ),
       cell: ({ row }) => {
         const contact = row.original
-
+ 
          const paletteIndex = contact.id % avatarPalette.length;
 const color = avatarPalette[paletteIndex];
-        
+
         return (
           <div className="flex items-center gap-3 ml-2 w-[250px]">
             <Checkbox
@@ -219,6 +220,7 @@ const color = avatarPalette[paletteIndex];
       enableHiding: false,
       cell: ({ row }) => {
         const contact = row.original
+        const permission = usePermissionStore((state) => state.permissions);
         return (
           <div className="relative flex items-center">
             <Popover>
@@ -227,24 +229,30 @@ const color = avatarPalette[paletteIndex];
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto h-auto p-0 right-0 absolute">
+              <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
-                    toggleRow(contact);
-                    navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
-                    }}>
-                    <img src={EditIcon} alt="" className='w-6 h-6' />
-                    <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
-                  </div>
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
-                    event.stopPropagation();
-                    setOpenDelete(true);
-                    toggleRow(contact);
-                    useContactStore.getState().setDeleteSingleRow(contact.id)
-                    }}>
-                    <Trash2 className="w-5 h-5" />
-                    <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
-                  </div>
+                  {permission.includes('contacts.edit') && 
+                    <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+                      toggleRow(contact);
+                      navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
+                      }}>
+                      <img src={EditIcon} alt="" className='w-6 h-6' />
+                      <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+                    </div>
+                  }
+
+                  
+                  {permission.includes('contacts.delete') && 
+                    <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenDelete(true);
+                      toggleRow(contact);
+                      useContactStore.getState().setDeleteSingleRow(contact.id)
+                      }}>
+                      <Trash2 className="w-5 h-5" />
+                      <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+                    </div>
+                  }
                 </div>
               </PopoverContent>
             </Popover>

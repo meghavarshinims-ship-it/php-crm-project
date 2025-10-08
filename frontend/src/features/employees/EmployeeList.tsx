@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { searchEmployees } from "@/api/Employee";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 type EmployeeApiResponse = {
     id: number;
@@ -110,6 +111,8 @@ const EmployeeListView = () => {
     const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([]);
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
     const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const permission = usePermissionStore((state) => state.permissions);
+    console.log(permission);
 
     useEffect(() => {
         // Update selected list when selectedRows or employeeData change

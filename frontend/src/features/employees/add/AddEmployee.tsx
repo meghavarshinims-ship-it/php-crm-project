@@ -1169,12 +1169,12 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const personalDetailsFields = [
         // Only include Employee ID field in add mode
         ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
-        { label: "First Name", field: "first_name", required: true },
-        { label: "Last Name", field: "last_name", required: true },
+        { label: "First Name", field: "first_name", required: false },
+        { label: "Last Name", field: "last_name", required: false },
         { label: "Primary Email", field: "work_email", required: true },
-        { label: "Secondary Email", field: "personal_email", required: true },
+        { label: "Secondary Email", field: "personal_email", required: false },
         { label: "Primary Number", field: "mobile_no", required: true },
-        { label: "Secondary Number", field: "work_phone_no", required: true },
+        { label: "Secondary Number", field: "work_phone_no", required: false },
     ];
 
     if (loadingStatic) return <AddEmployeeSkeleton />;
@@ -1349,7 +1349,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                     <div className="space-y-2">
                         <Label>
-                            Country<span className="text-destructive">*</span>
+                            Country<span className="text-destructive"></span>
                         </Label>
                         <Select
                             value={formData.country}
@@ -1412,7 +1412,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                     <div className="space-y-2">
                         <Label>
-                            State<span className="text-destructive">*</span>
+                            State<span className="text-destructive"></span>
                         </Label>
                         <Select
                             value={formData.state}
@@ -1475,7 +1475,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
                     <div className="space-y-2">
                         <Label>
-                            City<span className="text-destructive">*</span>
+                            City<span className="text-destructive"></span>
                         </Label>
                         <Select
                             value={formData.city}
@@ -1605,7 +1605,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                         <Label>
-                            Job Title<span className="text-destructive">*</span>
+                            Job Title<span className="text-destructive"></span>
                         </Label>
                         <Input
                             placeholder="Enter Job Title"

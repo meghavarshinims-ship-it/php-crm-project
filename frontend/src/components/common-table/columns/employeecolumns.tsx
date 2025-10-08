@@ -13,6 +13,7 @@ import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
 import { toast } from '@/lib/toast-utils'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { usePermissionStore } from '@/stores/permissionStore';
 
 
 
@@ -161,7 +162,8 @@ export const getEmployeeColumns = ({
                 const [dialogOpen, setDialogOpen] = useState(false);
                 const [loading, setLoading] = useState(false);
                 const status = emp.status?.toLowerCase() ?? "";
-
+                const permission = usePermissionStore((state) => state.permissions);
+                console.log(permission);
                 const onEdit = () => {
                     setPopoverOpen(true);
                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
@@ -212,6 +214,7 @@ export const getEmployeeColumns = ({
                             </PopoverTrigger>
                             <PopoverContent className="w-[155px] p-0 right-0 absolute" align='end'>
                                 <div className="flex flex-col gap-2 w-full">
+                                    {permission.includes('employees.edit') && 
                                     <button
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
                                         onClick={onEdit}
@@ -219,6 +222,8 @@ export const getEmployeeColumns = ({
                                         <img src={EditIcon} alt="editIcon" />
                                         Edit
                                     </button>
+                                     }
+                                     {permission.includes('employees.delete') && 
                                     <button
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
                                         onClick={() => {
@@ -230,6 +235,7 @@ export const getEmployeeColumns = ({
                                         {/* <img src={cancelicon} alt="cancelIcon" /> */}
                                         {status === "active" ? "Terminate" : "Activate"}
                                     </button>
+                                    }
                                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                                         <DialogContent className="sm:max-w-[425px]">
                                             <DialogHeader>

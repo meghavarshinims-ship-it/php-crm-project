@@ -7,6 +7,7 @@ import { createLinqhiveAccount, disconnectLinqhiveAccount, getLinqhiveStatus, sy
 import { toast } from "sonner";
 import { Loader2, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 const LinqhiveCard = () => {
     const [loading, setLoading] = useState(false);
@@ -87,7 +88,7 @@ const LinqhiveCard = () => {
             console.error(error);
         }
     };
-
+const permission = usePermissionStore((state) => state.permissions);
     return (
         <>
             <Card className="flex-1 flex flex-col bg-white rounded-lg px-4">
@@ -102,7 +103,9 @@ const LinqhiveCard = () => {
                             Build stunning, responsive websites in minutes no coding required. Customize layouts, choose from modern templates, and showcase your brand effortlessly.
                         </CardDescription>
                     </CardHeader>
+
                     <CardContent className="mt-4 flex flex-col gap-3">
+                        {permission.includes('settings.software_integration.add') && 
                         <Button
                             className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"
                             onClick={handleCreateClick}
@@ -110,6 +113,7 @@ const LinqhiveCard = () => {
                         >
                             {status === null ? "Loading..." : !status.exists || status.status === "disconnected" ? "Create Your Website" : "Login with Linqhive"}
                         </Button>
+                        }
 
                         {status?.exists && status?.status === "created" && (
                             <>
@@ -130,6 +134,8 @@ const LinqhiveCard = () => {
                             </a>
                         )}
                     </CardContent>
+
+
                 </div>
             </Card>
 

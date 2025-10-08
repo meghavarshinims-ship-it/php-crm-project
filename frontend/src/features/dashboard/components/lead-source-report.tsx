@@ -19,6 +19,7 @@ import {
 
 import { getPipelines } from "@/api/Opportunity";
 import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
+import { usePermissionStore } from '@/stores/permissionStore';
 
 
 
@@ -79,14 +80,16 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
 
   }, [])
-
+ const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
       <div className='mb-5 flex items-start justify-between'>
         <div className='flex flex-col'>
           <div className='flex items-center gap-4'>
             <p className='text-[#111322]'>Lead Source Report</p>
+            {permission.includes('dashboard.add') && 
             <AddSourceDialog setLeadData={setLeadData} />
+            }     
           </div>
           <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
         </div>
