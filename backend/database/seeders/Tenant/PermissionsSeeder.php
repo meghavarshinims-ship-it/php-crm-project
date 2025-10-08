@@ -208,7 +208,7 @@ class PermissionsSeeder extends Seeder
             ['name' => 'employees.delete', 'display_name' => 'Delete Employees', 'module' => 'employees', 'action' => 'delete'],
             
             //Survey
-            ['name' => 'survey.access', 'display_name' => 'Create Survey', 'module' => 'survey', 'action' => 'access'],
+            ['name' => 'survey.access', 'display_name' => 'Survey', 'module' => 'survey', 'action' => 'access'],
             ['name' => 'survey.add', 'display_name' => 'Create Survey', 'module' => 'survey', 'action' => 'add'],
             ['name' => 'survey.edit', 'display_name' => 'Edit Survey', 'module' => 'survey', 'action' => 'edit'],
             ['name' => 'survey.view', 'display_name' => 'View Survey', 'module' => 'survey', 'action' => 'view'],
@@ -316,17 +316,38 @@ class PermissionsSeeder extends Seeder
         // Assign all permissions to Super Admin
         $superAdminRole = Role::where('slug', 'super_admin')->first();
         $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
-
+        // Define the Home Builder modules
+        $homeBuilderModules = [
+            'home_builders.community',
+            'home_builders.home_designs',
+            'home_builders.model_homes',
+            'home_builders.qmi_brochure',
+        ];
+        $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
+        $adminPermissions = $allPermissions
+            ->whereNotIn('module', $homeBuilderModules)
+            ->pluck('id')
+            ->toArray();
         $adminRole = Role::where('slug', 'administrator')->first();
-        $adminRole->permissions()->sync($allPermissions->pluck('id'));
+        $adminRole->permissions()->sync($adminPermissions);
 
-        // Employee-type permissions (exclude 'settings' and 'employees')
-        $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees'])->pluck('id');
-
-        // Assign employee permissions to Employee, Sales Agent, and Supervisor
-        foreach (['general_user', 'sales_agent', 'supervisor'] as $slug) {
+        $employeePermissions = $allPermissions
+            ->whereNotIn('module', array_merge(['employees'], $homeBuilderModules))
+            ->pluck('id')
+            ->toArray();
+        foreach (['general_user'] as $slug) {
             $role = Role::where('slug', $slug)->first();
             $role->permissions()->sync($employeePermissions);
+        }
+
+        // 🔹 Sales Agent and Supervisor: employee + home_builder permissions
+        $employeePlusHomeBuilder = $allPermissions
+            ->whereNotIn('module', ['employees'])
+            ->pluck('id')
+            ->toArray();
+        foreach (['sales_agent', 'supervisor'] as $slug) {
+            $role = Role::where('slug', $slug)->first();
+            $role->permissions()->sync($employeePlusHomeBuilder);
         }
 
         $this->command->info('Permissions and roles seeded successfully.');

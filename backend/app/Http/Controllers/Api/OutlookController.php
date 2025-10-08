@@ -218,7 +218,8 @@ class OutlookController extends Controller
             //     'status'      => 'received',
             // ]);
             
-            EmailLog::updateOrCreate(
+            
+            $emailLog = EmailLog::updateOrCreate(
                 [
                     'message_id' => $message['internetMessageId'] ?? null,
                     'status'     => 'received',
@@ -239,6 +240,12 @@ class OutlookController extends Controller
                         : now(),
                 ]
             );
+
+            // Contact::disableAuditing();
+            // $emailLog?->contact?->update([
+            //     "last_contacted_at" => now()
+            // ]);
+            // Contact::enableAuditing();
         }
 
         return response()->json(['message' => 'Webhook processed']);

@@ -87,6 +87,13 @@ class CallService
         Call::disableAuditing();
         $call->update($updateData);
         Call::enableAuditing();
+
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
+        
         return true;
     }
 
@@ -118,6 +125,12 @@ class CallService
         ]);
         Call::enableAuditing();
 
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
+
         return true;
     }
 
@@ -140,6 +153,12 @@ class CallService
             // if you wanted text: 'transcription_text' => $data['TranscriptionText'] ?? null,
         ]);
         Call::enableAuditing();
+
+        Contact::disableAuditing();
+            $call?->contact?->update([
+                "last_contacted_at" => now()
+            ]);
+        Contact::enableAuditing();
 
         return true;
     }
