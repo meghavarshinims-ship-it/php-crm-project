@@ -2,11 +2,10 @@ import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateP
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from '@/context/AuthContext';
 import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
@@ -17,8 +16,6 @@ const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
 
     const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null } | null>(null);
-
-
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
@@ -55,21 +52,134 @@ const MyProfile = () => {
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
     const [showFallback, setShowFallback] = useState(true);
+    const [selectedTimeZoneName, setSelectedTimeZoneName] = useState('');
+    const [isTimezoneDropdownOpen, setIsTimezoneDropdownOpen] = useState(false);
+    const [filteredTimeZones, setFilteredTimeZones] = useState(timeZones);
+    const [selectedLanguageName, setSelectedLanguageName] = useState('');
+    const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
+    const [filteredLanguages, setFilteredLanguages] = useState(languages);
+    const languageDropdownRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [selectedCalendarName, setSelectedCalendarName] = useState('');
+    const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
+    const [filteredCalendars, setFilteredCalendars] = useState(calendars);
+    const calendarDropdownRef = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as Node;
+
+            if (isTimezoneDropdownOpen &&
+                dropdownRef.current &&
+                !dropdownRef.current.contains(target)) {
+                setIsTimezoneDropdownOpen(false);
+            }
+
+            if (isLanguageDropdownOpen &&
+                languageDropdownRef.current &&
+                !languageDropdownRef.current.contains(target)) {
+                setIsLanguageDropdownOpen(false);
+            }
+
+            if (isCalendarDropdownOpen &&
+                calendarDropdownRef.current &&
+                !calendarDropdownRef.current.contains(target)) {
+                setIsCalendarDropdownOpen(false)
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isTimezoneDropdownOpen, isLanguageDropdownOpen, isCalendarDropdownOpen]);
+
+    const handleTimezoneSearch = (value: any) => {
+        setSelectedTimeZoneName(value);
+        setFilteredTimeZones(
+            timeZones.filter((tz) =>
+                tz.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectTimezone = (tz: any) => {
+        setSelectedTimeZone(tz.id);
+        setSelectedTimeZoneName(tz.name);
+        setIsTimezoneDropdownOpen(false);
+    };
+
+    const toggleTimezoneDropdown = () => {
+        setIsTimezoneDropdownOpen((prev) => !prev);
+    };
+
+    const handleTimezoneFocus = () => {
+        setIsFocusedTimezone(true);
+        setIsTimezoneDropdownOpen(true);
+        setFilteredTimeZones(timeZones);
+    };
+
+    useEffect(() => {
+        if (selectedTimeZone && timeZones.length > 0) {
+            const tz = timeZones.find(t => t.id.toString() === selectedTimeZone);
+            setSelectedTimeZoneName(tz?.name);
+        }
+    }, [selectedTimeZone, timeZones]);
+
+    const handleLanguageSearch = (value: string) => {
+        setSelectedLanguageName(value);
+        setFilteredLanguages(
+            languages.filter((l) =>
+                l.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectLanguage = (lan: any) => {
+        setSelectedLanguage(lan);
+        setSelectedLanguageName(lan.name);
+        setIsLanguageDropdownOpen(false);
+    };
+
+    const toggleLanguageDropdown = () => {
+        setIsLanguageDropdownOpen((prev) => !prev);
+    };
+
+    const handleLanguageFocus = () => {
+        setIsFocusedLanguage(true);
+        setIsLanguageDropdownOpen(true);
+        setFilteredLanguages(languages);
+    };
+
+    const handleCalendarSearch = (value: string) => {
+        setSelectedCalendarName(value);
+        setFilteredCalendars(
+            calendars.filter((c) =>
+                c.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectCalendar = (cal: any) => {
+        setSelectedCalendar(cal);
+        setSelectedCalendarName(cal.name);
+        setIsCalendarDropdownOpen(false);
+    };
+
+    const toggleCalendarDropdown = () => {
+        setIsCalendarDropdownOpen((prev) => !prev);
+    };
+
+    const handleCalendarFocus = () => {
+        setIsFocusedCalendar(true);
+        setIsCalendarDropdownOpen(true);
+        setFilteredCalendars(calendars);
+    };
 
 
     useEffect(() => {
-        const user_role = user?.role;
-        if (user_role) {
-            getLoginEmployee().then((res) => {
-                if (res && res.id) {
-                    onUserDetails(res);
-                    if (selectedImage?.preview) {
-                        setShowFallback(false);
-                    }
-                }
-            });
-        }
+        getLoginApi();
     }, []);
 
     const onUserDetails = (user_details: any) => {
@@ -86,7 +196,7 @@ const MyProfile = () => {
         } else {
             setSelectedImage(null);
         }
-        setSelectedTimeZone(user_details?.timezone_id ? String(user_details?.timezone_id) : "");
+        setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
         setSelectedCalendar({
@@ -97,6 +207,20 @@ const MyProfile = () => {
             id: user_details?.language_id ? Number(user_details?.language_id) : 0,
             name: user_details?.language_id,
         })
+    }
+
+    const getLoginApi = async () => {
+        const user_role = user?.role;
+        if (user_role) {
+            getLoginEmployee().then((res) => {
+                if (res && res.id) {
+                    onUserDetails(res);
+                    if (selectedImage?.preview) {
+                        setShowFallback(false);
+                    }
+                }
+            });
+        }
     }
 
     const getAllApis = async () => {
@@ -250,10 +374,11 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
-
                 toast.success("User Profile Updated", {
                     duration: 3000,
                 });
+                getLoginApi();
+
             }
 
         } catch (err: any) {
@@ -294,14 +419,14 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNGfiles are allowed.",{duration: 3000});
+            toast.error("Only JPG or PNGfiles are allowed.", { duration: 3000 });
             event.target.value = ""; // reset the input
             return;
         }
 
         // ✅ Validate file size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            toast.error("File size must be under 2MB.",{duration: 3000});
+            toast.error("File size must be under 2MB.", { duration: 3000 });
             event.target.value = "";
             return;
         }
@@ -624,104 +749,191 @@ const MyProfile = () => {
                 <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
-                    <div className="mb-3">
+                    <div className="relative mb-3" ref={calendarDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Calendar
                         </label>
-                        <Select
-                            value={selectedCalendar?.id?.toString() || ""}
-                            onValueChange={(idStr) => {
-                                const cal = calendars.find(c => c.id === Number(idStr));
-                                setSelectedCalendar(cal || null);
-                            }}
-                        >
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedCalendar(false)}
-                                onFocus={() => setIsFocusedCalendar(true)}>
-                                <SelectValue placeholder="Select calendar" />
-                                {/* <CalendarIcon className="h-4 w-4 text-gray-500" /> */}
-                            </SelectTrigger>
-                            <SelectContent>
-                                {calendars.map((cal) => (
-                                    <SelectItem key={cal.id} value={cal.id.toString()}>
-                                        {cal.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Calendar"
+                                value={selectedCalendarName}
+                                onChange={(e) => handleCalendarSearch(e.target.value)}
+                                onFocus={handleCalendarFocus}
+                                onBlur={() => {
+                                    setIsFocusedCalendar(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
+
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleCalendarDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isCalendarDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isCalendarDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredCalendars.length > 0 ? (
+                                        filteredCalendars.map((cal) => (
+                                            <div
+                                                key={cal.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${selectedCalendar?.id === cal.id ? "bg-blue-50" : ""
+                                                    }`}
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    handleSelectCalendar(cal);
+                                                }}
+                                            >
+                                                <span>{cal.name}</span>
+                                                {selectedCalendar?.id === cal.id && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
 
-                    <div>
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                    <div className="relative" ref={languageDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLanguage ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Platform Language
                         </label>
-                        <Select
-                            value={selectedLanguage?.id?.toString() || ""}
-                            onValueChange={(idStr) => {
-                                const lan = languages.find((l) => l.id === Number(idStr));
-                                setSelectedLanguage(lan || null);
-                            }}
-                        >
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedLanguage(false)}
-                                onFocus={() => setIsFocusedLanguage(true)}>
-                                <SelectValue placeholder="Select language" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {languages.map((lan) => (
-                                    <SelectItem key={lan.id} value={lan.id.toString()}>
-                                        {lan.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
 
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Language"
+                                value={selectedLanguageName}
+                                onChange={(e) => handleLanguageSearch(e.target.value)}
+                                onFocus={handleLanguageFocus}
+                                onBlur={() => {
+                                    setIsFocusedLanguage(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
 
-                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleLanguageDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isLanguageDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isLanguageDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredLanguages.length > 0 ? (
+                                        filteredLanguages.map((lan) => (
+                                            <div
+                                                key={lan.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${selectedLanguage?.id === lan.id ? "bg-blue-50" : ""
+                                                    }`}
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault(); // prevents blur before selection
+                                                    handleSelectLanguage(lan);
+                                                }}
+                                            >
+                                                <span>{lan.name}</span>
+                                                {selectedLanguage?.id === lan.id && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                     {/* Time Zone */}
 
-                    <div>
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                    <div className="relative" ref={dropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Time Zone
                         </label>
-                        <Select value={selectedTimeZone} onValueChange={setSelectedTimeZone}>
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedTimezone(false)}
-                                onFocus={() => setIsFocusedTimezone(true)}>
-                                <SelectValue placeholder="Select Timezone" />
-                            </SelectTrigger>
-                            <SelectContent
-                                className="z-[999] max-h-80 overflow-auto text-sm"
-                            >
-                                {timeZones.map((time) => (
-                                    <SelectItem key={time.id} value={time.id.toString()}>
-                                        {time.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
 
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Time Zone"
+                                value={selectedTimeZoneName}
+                                onChange={(e) => handleTimezoneSearch(e.target.value)}
+                                onFocus={handleTimezoneFocus}
+                                onBlur={() => {
+                                    setIsFocusedTimezone(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                            focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
 
-                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleTimezoneDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isTimezoneDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isTimezoneDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredTimeZones.length > 0 ? (
+                                        filteredTimeZones.map((tz) => (
+                                            <div
+                                                key={tz.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${tz.id.toString() === selectedTimeZone ? "bg-blue-50" : ""}`}
+                                                onClick={() => handleSelectTimezone(tz)}
+                                            >
+                                                <span>{tz.name}</span>
+                                                {tz.id.toString() === selectedTimeZone && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
@@ -744,9 +956,11 @@ const MyProfile = () => {
                                     type={showPassword ? "text" : "password"}
                                     onChange={(e) => setIsChangingPassword(e.target.value)}
                                     placeholder="Enter current password"
+                                    name="current-password"
+                                    autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 pr-10 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
                                     onBlur={() => setIsFocusedCurrentPassword(false)}
                                     onFocus={() => setIsFocusedCurrentPassword(true)}
                                 />

@@ -27,6 +27,7 @@ import { AppSidebar } from '@/components/layout/app-sidebar'
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import fallbackLogo from '@/assets/user.png'
+import { Textarea } from '@/components/ui/textarea';
 
 export const BusinessProfile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -674,10 +675,10 @@ export const BusinessProfile = () => {
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
               <Label className='font-funnel text-sm'>Street Address</Label>
-              <Input
+              <Textarea
                 id='street'
                 placeholder='Enter Street Address'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-2 max-h-16'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -691,6 +692,49 @@ export const BusinessProfile = () => {
               />
             </div>
             <div className='space-y-2'>
+              <Label className='font-funnel text-sm'>Country</Label>
+              <Select
+                value={selectedCountry}
+                onValueChange={(value) => setSelectedCountry(value)}
+              >
+                <SelectTrigger
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                >
+                  <SelectValue placeholder='Select Country' />
+                </SelectTrigger>
+                <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+                  {countries.map((country) => (
+                    <SelectItem key={country.id} value={country.id.toString()}>
+                      {country.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className='space-y-2'>
+              <Label className='font-funnel text-sm'>
+                State / Prov / Region
+              </Label>
+              <Select
+                value={selectedState}
+                onValueChange={(value) => setSelectedState(value)}
+              >
+                <SelectTrigger
+                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                >
+                  <SelectValue placeholder='Select State' />
+                </SelectTrigger>
+                <SelectContent>
+                  {states.map((state) => (
+                    <SelectItem key={state.id} value={state.id.toString()}>
+                      {state.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className='space-y-2 '>
               <Label className='font-funnel text-sm'>City</Label>
               <Select
                 value={selectedCity}
@@ -710,7 +754,10 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className='space-y-2'>
+          </div>
+          {/* Row 2 */}
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 '>
+            <div className='space-y-2 translate-y-[-8px]'>
               <Label className='font-funnel text-sm'>Postal/Zip code</Label>
               <Input
                 id='postal'
@@ -740,52 +787,6 @@ export const BusinessProfile = () => {
               {zipCodeError && (
                 <p className='font-funnel text-xs text-red-500'>{zipCodeError}</p>
               )}
-            </div>
-            <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
-                State / Prov / Region
-              </Label>
-              <Select
-                value={selectedState}
-                onValueChange={(value) => setSelectedState(value)}
-              >
-                <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
-                >
-                  <SelectValue placeholder='Select State' />
-                </SelectTrigger>
-                <SelectContent>
-                  {states.map((state) => (
-                    <SelectItem key={state.id} value={state.id.toString()}>
-                      {state.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 '>
-
-            <div className='space-y-2 translate-y-[-8px]'>
-              <Label className='font-funnel text-sm'>Country</Label>
-              <Select
-                value={selectedCountry}
-                onValueChange={(value) => setSelectedCountry(value)}
-              >
-                <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
-                >
-                  <SelectValue placeholder='Select Country' />
-                </SelectTrigger>
-                <SelectContent>
-                  {countries.map((country) => (
-                    <SelectItem key={country.id} value={country.id.toString()}>
-                      {country.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
             <div className='space-y-2 translate-y-[-8px]'>
               <Label className='font-funnel text-sm'>Time Zone</Label>
