@@ -9,6 +9,7 @@ use App\Services\TenantService;
 use App\Jobs\SendCompanyRegistrationWelcomeJob;
 use Illuminate\Http\JsonResponse;
 use Exception;
+use App\Models\Timezone;
 
 class CompanyController extends Controller
 {
@@ -31,6 +32,22 @@ class CompanyController extends Controller
             // }
 
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'crm_type']);
+            $ip = $request->ip();
+
+            // Handle localhost or LAN IPs
+            if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                // Get your public IP for accurate location
+                $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    // fallback to machine’s LAN IP
+                    $ip = getHostByName(getHostName());
+                }
+            }
+
+            $locationDetails = getLocationDetailsBasesOnIP($ip);
+
             $userData = $request->only(['name', 'email', 'password']);
             $employeeData = [
                 "password" => Hash::make($request->password),
@@ -40,6 +57,11 @@ class CompanyController extends Controller
                 "mobile_no" => $request->phone,
                 "job_title" => "CEO"
             ];
+            if ($locationDetails) {
+                $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                $companyData['timezone_id'] = $timezone->id  ?? NULL;
+                $employeeData['timezone_id'] = $timezone->id  ?? NULL;
+            }
 
             $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
 
