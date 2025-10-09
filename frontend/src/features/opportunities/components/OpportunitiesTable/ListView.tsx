@@ -64,6 +64,16 @@ export function ListViewSkeleton() {
     );
 }
 
+function filterFields(data: any) {
+  const excludeKeys = [
+    "last_stage_change_date",
+    "last_status_change_date",
+    "created_on",
+    "updated_on",
+  ];
+
+  return data.filter((item: any) => !excludeKeys.includes(item.field));
+}
 
 export const ListView = ({ tabsValue }: any) => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
@@ -134,7 +144,8 @@ export const ListView = ({ tabsValue }: any) => {
             const rawUserData = localStorage.getItem('user_data');
             const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
             const response = await getCurrentEmployee(userData.id);
-            setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
+            const formattedArray = filterFields(response?.opportunity_listing_settings?.listing)
+            setReorderedOpportunitiesTableHeaders(formattedArray)
         } catch (error) {
 
         } finally {

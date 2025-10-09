@@ -15,7 +15,7 @@ import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import { toast } from '@/lib/toast-utils'
 import { Loader2, Trash2 } from "lucide-react";
-import { useSearch } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -150,9 +150,9 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         let cleanedEmailObj = {
             ...requestEmailObj,
             cc: Array.isArray(requestEmailObj.cc)
-                && requestEmailObj.cc[0].split(','),
+                && requestEmailObj.cc[0]?.split(','),
             bcc: Array.isArray(requestEmailObj.bcc)
-                && requestEmailObj.bcc[0].split(','),
+                && requestEmailObj.bcc[0]?.split(','),
             contact_id,
             body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
             attachments: [...attachedFileData], // this is an array of File objects
@@ -862,7 +862,8 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 }
 
 const CreationModel = ({ mode, profileData }: any) => {
-    const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     return (
         <Card>
             {mode === "email" && <EmailModel contact_id={id} profileData={profileData} />}

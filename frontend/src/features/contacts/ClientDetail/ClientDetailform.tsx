@@ -912,207 +912,212 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
     });
 
-    useEffect(() => {
-        const fetchContact = async () => {
-            setIsLoading(true);
-            try {
-                const [contact, homeReqList] = await Promise.all([
-                    getContactById(contactId),
-                    getHomeRequirements()
-                ]);
-                setContact(contact);
-                if (contact?.first_name || contact?.last_name) {
-                    const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
-                    const profileUrl = contact?.profile || "";
-                    setProfileData({ name: fullName, profileUrl });
-                }
-
-                const homeRequirementOptions = homeReqList.map((req: any) => ({
-                    value: String(req.id),
-                    label: req.name
-                }));
-                setHomeRequirementOptions(homeRequirementOptions);
-
-                // Preselect saved homeRequirements
-                if (contact.homeRequirements?.length) {
-                    const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
-                    form.setValue('homeRequirement', selectedHomeReqs);
-                }
-
-                // Prefill form fields
-                form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
-                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
-                form.setValue('phone_no', contact.phone_no || '');
-
-                form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
-
-                form.setValue('home_phone_no', contact.home_phone_no || '');
-                form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
-
-
-                form.setValue('email', contact.email || '');
-                form.setValue('business_email', contact.business_email || '');
-                form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
-                form.setValue('homeType', contact.home_type || '');
-                form.setValue('intendToBuy', contact.intend_to_buy || '');
-                form.setValue('employerName', contact.employer_name || '');
-
-                form.setValue('knowAboutUs', contact?.socialReference?.name || '');
-                form.setValue('jobTitle', contact.job_title || '');
-                form.setValue('gender', contact.gender || '');
-                form.setValue('linkedinUrl', contact.linkedin_url || '');
-                form.setValue('facebookUrl', contact.facebook_url || '');
-                form.setValue('instagramUrl', contact.instagram_url || '');
-                form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
-                form.setValue('aboutClient', contact.description || '');
-                form.setValue('specialInstruction', contact.special_instruction || '');
-                form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
-                form.setValue('businessName', contact.business_name || '');
-                form.setValue('firstContactDate', contact.first_contact_date || '');
-                form.setValue('secondContactDate', contact.second_contact_date || '');
-                form.setValue('country', contact.country_id ? String(contact.country_id) : '');
-                form.setValue('state', contact.state_id ? String(contact.state_id) : '');
-                form.setValue('city', contact.city_id ? String(contact.city_id) : '');
-                form.setValue('zipCode', contact.zip_code || '');
-                form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
-                form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
-                form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
-                form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
-
-                // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
-                form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
-                form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
-                form.setValue('comment', contact.additional_information || '');
-
-
-
-                // Example: mapping tags if your form expects comma-separated
-                // if (contact.tags?.length) {
-                //     form.setValue('tags', contact.tags.map(t => t.name).join(', '));
-                // }
-                if (contact.country) {
-                    setCountryOptions([{ value: String(contact.country.id), label: contact.country.name }]);
-                }
-
-                if (contact.state) {
-                    const stateOption = { value: String(contact.state.id), label: contact.state.name };
-                    setStateOptions([stateOption]);
-                    form.setValue('state', String(contact.state.id));
-                }
-
-                if (contact.city) {
-                    const cityOption = { value: String(contact.city.id), label: contact.city.name };
-                    setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
-                    form.setValue('city', contact.city?.name || '');
-                }
-
-                if (contact.priceRange) {
-                    // const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
-                    // setPriceRangeOptions([priceRangeOption]);  //Shaheer: Razak i commented because creating build issues
-                }
-                if (contact.homeRequirements?.length) {
-                    setHomeRequirementOptions(
-                        contact.homeRequirements.map((r: any) => ({ value: String(r.id), label: r.name }))
-                    );
-                }
-                // if (contact.tags?.length) {
-                //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
-                // } //Shaheer: Razak i commented because creating build issues
-                if (contact.tags?.length) {
-                    setContactTags(contact.tags);
-                    const tagOpts = (contact.tags as Tag[]).map((t) => ({
-                        value: String(t.id),
-                        label: t.name,
-                    }));
-
-                    setTagOptions(tagOpts);
-                    form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
-                }
-                // if (contact.tags?.length) {
-                //     const tagOpts = contact.tags.map((t: any) => ({
-                //         value: String(t.id),
-                //         label: t.name
-                //     }));
-                //     setTagOptions(tagOpts);
-                //     form.setValue('tags', tagOpts.map(t => t.value));
-                // }
-
-                if (contact.homeType) {
-                    setHomeTypeOptions([{ value: String(contact.homeType.id), label: contact.homeType.name }]);
-                    form.setValue('homeType', contact.home_type || '');
-                }
-
-                if (contact.socialReference) {
-                    const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
-                    setHearAboutOptions([socialRefOption]);
-                    form.setValue('knowAboutUs', String(contact.socialReference.id));
-
-                }
-
-                if (contact.gender) {
-                    const genderValue = contact.gender.toUpperCase(); // Ensure value matches option format
-
-                    const options = [
-                        { value: 'MALE', label: 'Male' },
-                        { value: 'FEMALE', label: 'Female' },
-                        { value: 'OTHER', label: 'Other' }
-                    ];
-
-                    setGenderOptions(options);
-
-                    const matchedOption = options.find(option => option.value === genderValue);
-
-                    if (matchedOption) {
-                        form.setValue('gender', matchedOption.value); // Set the actual value
-                    }
-                }
-
-
-                if (contact.priceRange) {
-                    // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
-                }
-
-                if (contact.secondaryContact) {
-                    const sc = contact.secondaryContact;
-                    form.setValue('secondaryName', `${sc.first_name || ''} ${sc.last_name || ''}`.trim());
-                    form.setValue('secondaryContactNo', sc.mobile_no || '');
-                    form.setValue('secondaryEmail', sc.email || '');
-                    form.setValue('relationship', sc.relationship || '');
-                }
-
-                if (contact.realtorInfo) {
-                    const r = contact.realtorInfo;
-                    form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
-                    form.setValue('realtorEmail', r.email || '');
-                    form.setValue('realtorPhoneNo', r.phone_no || '');
-                    form.setValue('brokerage', r.brokerage || '');
-                    form.setValue('comment', r.comment || '');
-                }
-                form.setValue('first_name', contact.first_name || '');
-                form.setValue('last_name', contact.last_name || '');
-                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                form.setValue('office_no', formatPhoneNumber(contact.office_no || '') || '');
-                form.setValue('home_phone_no', contact.home_phone_no || '');
-                form.setValue('status', contact.status || '');
-                if (contact.is_email_verified === 1 || verifiedPersonalEmail) {
-                    form.setValue('is_email_verified', 1);
-                    setVerifiedPersonalEmail(true);
-                }
-                if (contact.is_business_email_verified === 1 || verifiedWorkEmail) {
-                    form.setValue('is_business_email_verified', 1);
-                    setVerifiedWorkEmail(true);
-                }
-
-            } catch (error) {
-                console.error('Error fetching contact:', error);
-            } finally {
-                setIsLoading(false);
+    const fetchContact = async () => {
+        setIsLoading(true);
+        try {
+            const [contact, homeReqList] = await Promise.all([
+                getContactById(contactId),
+                getHomeRequirements()
+            ]);
+            setContact(contact);
+            if (contact?.first_name || contact?.last_name) {
+                const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
+                const profileUrl = contact?.profile || "";
+                setProfileData({ name: fullName, profileUrl });
             }
-        };
 
+            const homeRequirementOptions = homeReqList.map((req: any) => ({
+                value: String(req.id),
+                label: req.name
+            }));
+            setHomeRequirementOptions(homeRequirementOptions);
+
+            // Preselect saved homeRequirements
+            if (contact.homeRequirements?.length) {
+                const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
+                form.setValue('homeRequirement', selectedHomeReqs);
+            }
+
+            // Prefill form fields
+            form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
+            // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+            // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
+            form.setValue('phone_no', contact.phone_no || '');
+
+            form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
+
+            form.setValue('home_phone_no', contact.home_phone_no || '');
+            form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
+
+
+            form.setValue('email', contact.email || '');
+            form.setValue('business_email', contact.business_email || '');
+            form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
+            form.setValue('homeType', contact.home_type || '');
+            form.setValue('intendToBuy', contact.intend_to_buy || '');
+            form.setValue('employerName', contact.employer_name || '');
+
+            form.setValue('knowAboutUs', contact?.socialReference?.name || '');
+            form.setValue('jobTitle', contact.job_title || '');
+            form.setValue('gender', contact.gender || '');
+            form.setValue('linkedinUrl', contact.linkedin_url || '');
+            form.setValue('facebookUrl', contact.facebook_url || '');
+            form.setValue('instagramUrl', contact.instagram_url || '');
+            form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
+            form.setValue('aboutClient', contact.description || '');
+            form.setValue('specialInstruction', contact.special_instruction || '');
+            form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
+            form.setValue('businessName', contact.business_name || '');
+            form.setValue('firstContactDate', contact.first_contact_date || '');
+            form.setValue('secondContactDate', contact.second_contact_date || '');
+            form.setValue('country', contact.country_id ? String(contact.country_id) : '');
+            form.setValue('state', contact.state_id ? String(contact.state_id) : '');
+            form.setValue('city', contact.city_id ? String(contact.city_id) : '');
+            form.setValue('zipCode', contact.zip_code || '');
+            form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
+            form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
+            form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
+            form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
+
+            // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
+            form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
+            form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
+            form.setValue('comment', contact.additional_information || '');
+
+
+
+            // Example: mapping tags if your form expects comma-separated
+            // if (contact.tags?.length) {
+            //     form.setValue('tags', contact.tags.map(t => t.name).join(', '));
+            // }
+            if (contact.country) {
+                setCountryOptions([{ value: String(contact.country.id), label: contact.country.name }]);
+            }
+
+            if (contact.state) {
+                const stateOption = { value: String(contact.state.id), label: contact.state.name };
+                setStateOptions([stateOption]);
+                form.setValue('state', String(contact.state.id));
+            }
+
+            if (contact.city) {
+                const cityOption = { value: String(contact.city.id), label: contact.city.name };
+                setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
+                form.setValue('city', contact.city?.name || '');
+            }
+
+            if (contact.priceRange) {
+                // const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
+                // setPriceRangeOptions([priceRangeOption]);  //Shaheer: Razak i commented because creating build issues
+            }
+            if (contact.homeRequirements?.length) {
+                setHomeRequirementOptions(
+                    contact.homeRequirements.map((r: any) => ({ value: String(r.id), label: r.name }))
+                );
+            }
+            // if (contact.tags?.length) {
+            //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
+            // } //Shaheer: Razak i commented because creating build issues
+            if (contact.tags?.length) {
+                setContactTags(contact.tags);
+                const tagOpts = (contact.tags as Tag[]).map((t) => ({
+                    value: String(t.id),
+                    label: t.name,
+                }));
+
+                setTagOptions(tagOpts);
+                form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
+            }
+            // if (contact.tags?.length) {
+            //     const tagOpts = contact.tags.map((t: any) => ({
+            //         value: String(t.id),
+            //         label: t.name
+            //     }));
+            //     setTagOptions(tagOpts);
+            //     form.setValue('tags', tagOpts.map(t => t.value));
+            // }
+
+            if (contact.homeType) {
+                setHomeTypeOptions([{ value: String(contact.homeType.id), label: contact.homeType.name }]);
+                form.setValue('homeType', contact.home_type || '');
+            }
+
+            if (contact.socialReference) {
+                const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
+                setHearAboutOptions([socialRefOption]);
+                form.setValue('knowAboutUs', String(contact.socialReference.id));
+
+            }
+
+            if (contact.gender) {
+                const genderValue = contact.gender.toUpperCase(); // Ensure value matches option format
+
+                const options = [
+                    { value: 'MALE', label: 'Male' },
+                    { value: 'FEMALE', label: 'Female' },
+                    { value: 'OTHER', label: 'Other' }
+                ];
+
+                setGenderOptions(options);
+
+                const matchedOption = options.find(option => option.value === genderValue);
+
+                if (matchedOption) {
+                    form.setValue('gender', matchedOption.value); // Set the actual value
+                }
+            }
+
+
+            if (contact.priceRange) {
+                // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
+            }
+
+            if (contact.secondaryContact) {
+                const sc = contact.secondaryContact;
+                form.setValue('secondaryName', `${sc.first_name || ''} ${sc.last_name || ''}`.trim());
+                form.setValue('secondaryContactNo', sc.mobile_no || '');
+                form.setValue('secondaryEmail', sc.email || '');
+                form.setValue('relationship', sc.relationship || '');
+            }
+
+            if (contact.realtorInfo) {
+                const r = contact.realtorInfo;
+                form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
+                form.setValue('realtorEmail', r.email || '');
+                form.setValue('realtorPhoneNo', r.phone_no || '');
+                form.setValue('brokerage', r.brokerage || '');
+                form.setValue('comment', r.comment || '');
+            }
+            form.setValue('first_name', contact.first_name || '');
+            form.setValue('last_name', contact.last_name || '');
+            // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+            form.setValue('office_no', formatPhoneNumber(contact.office_no || '') || '');
+            form.setValue('home_phone_no', contact.home_phone_no || '');
+            form.setValue('status', contact.status || '');
+            if (contact.is_email_verified === 1 || verifiedPersonalEmail) {
+                form.setValue('is_email_verified', 1);
+                setVerifiedPersonalEmail(true);
+            }
+            if (contact.is_business_email_verified === 1 || verifiedWorkEmail) {
+                form.setValue('is_business_email_verified', 1);
+                setVerifiedWorkEmail(true);
+            }
+
+        } catch (error) {
+            console.error('Error fetching contact:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    useEffect(() => {
         fetchContact();
     }, [form]);
+
+    useEffect(() => {
+        fetchContact();
+    }, [isAnyThingChangedInContactDetails]);
+
+
 
     const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
         "dnd_call",

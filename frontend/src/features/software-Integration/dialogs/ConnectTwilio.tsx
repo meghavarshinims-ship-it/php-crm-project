@@ -25,6 +25,7 @@ import {
 import { createTwilioDetails, deleteTwilioDetails } from "@/api/twilio";
 import { DeleteTwilioDetails } from "./DeleteTwilioDetails";
 import { DialogClose } from "@radix-ui/react-dialog";
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -73,6 +74,8 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             toast.success("Twilio config saved!", { duration: 3000 });
             setOpen(false);
             setViewOpen(true);
+            useConnectionStatusStore.getState().setTwilioConfig(values)
+            useConnectionStatusStore.getState().setTwilioConnectionStatus(true)
         } catch (error) {
             toast.error("Failed to save Twilio config", { duration: 3000 });
         } finally {
@@ -86,6 +89,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             const response = await deleteTwilioDetails();
             console.log(response)
             setSavedConfig(null);
+            useConnectionStatusStore.getState().setTwilioConfig({})
             setViewOpen(false);
             toast.error("Twilio config deleted!", { duration: 3000 });
         } catch (error) {

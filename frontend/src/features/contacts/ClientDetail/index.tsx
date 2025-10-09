@@ -3,7 +3,7 @@ import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { AlignJustify, X } from 'lucide-react';
-import { useSearch,useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 // import { Header } from '@/components/layout/header';
 // import { ProfileDropdown } from '@/components/profile-dropdown';
@@ -16,10 +16,10 @@ import { PageHeader } from '@/components/ui/page-header';
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
 function ClientDetail() {
-  const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
-   const { identifier } = useParams({ strict: false })
- 
-  
+  // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+  const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
+  const { identifier } = useParams({ strict: false })
+
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
   const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
@@ -31,7 +31,6 @@ function ClientDetail() {
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
-
 
   useEffect(() => {
     const fetchContactById = async () => {
@@ -45,14 +44,14 @@ function ClientDetail() {
   return (
     <>
       {/* <Header fixed> */}
-        {/* <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2> */}
-        {/* <div className='ml-auto flex items-center space-x-4'>
+      {/* <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2> */}
+      {/* <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
         </div> */}
       {/* </Header> */}
-        <PageHeader showBackButton hideSidebar backTo={`/${identifier}/contacts/`}>
-          <p className="text-lg font-semibold">Contact Details</p>
-        </PageHeader>
+      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
+        <p className="text-lg font-semibold">Contact Details</p>
+      </PageHeader>
       <Main className='pt-0 pb-0'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
