@@ -60,12 +60,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { getWhatsAppStatus } from "@/api/whatsapp";
-import { getTwilioDetails } from "@/api/twilio";
+// import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "./dialogs/AudioPlayerPopup";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "./common/ReplyEditor";
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
 
 
@@ -472,8 +472,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
     const [attachments, setAttachments] = useState<File[]>([])
-    const [twilioStatus, setTwilioStatus] = useState(false);
-    const [twilioConfig, setTwilioConfig] = useState<any>({});
+    // const [twilioStatus, setTwilioStatus] = useState(false);
+    // const [twilioConfig, setTwilioConfig] = useState<any>({});
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
         "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
@@ -493,7 +493,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
-    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
+    // const [whatsAppStatus, setWhatsAppStatus] = useState(false);
+    const whatsAppStatus = useConnectionStatusStore((state) => state.whatsAppConnectionStatus)
+    const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus)
+    const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
 
     // Phone numbers
     const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : [""]
@@ -748,29 +751,6 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
-    useEffect(() => {
-        const checkWhatsAppStatus = async () => {
-            try {
-                const response = await getWhatsAppStatus()
-                const twilioResponse = await getTwilioDetails()
-                if (response.connected) {
-                    setWhatsAppStatus(true)
-                } else {
-                    setWhatsAppStatus(false)
-                }
-                if (!twilioResponse) {
-                    setTwilioConfig({})
-                    setTwilioStatus(false)
-                } else {
-                    setTwilioConfig(JSON.parse(twilioResponse.value))
-                    setTwilioStatus(true)
-                }
-            } catch (error) {
-                console.error('Error checking WhatsApp status:', error);
-            }
-        }
-        checkWhatsAppStatus()
-    }, []);
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -1916,7 +1896,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
     const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
-    const [twilioStatus, setTwilioStatus] = useState(false);
+    // const [twilioStatus, setTwilioStatus] = useState(false);
+    const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig);
+    const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus);
     // const [initiatedCallId, setInitiatedCallId] = useState(0)
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
@@ -1926,14 +1908,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
-    const [twilioConfig, setTwilioConfig] = useState({
-        TWILIO_SID: "",
-        TWILIO_TOKEN: "",
-        TWILIO_FROM: "",
-        TWILIO_API_KEY: "",
-        TWILIO_API_SECRET: "",
-        TWILIO_APP_SID: "",
-    })
+    // const [twilioConfig, setTwilioConfig] = useState({
+    //     TWILIO_SID: "",
+    //     TWILIO_TOKEN: "",
+    //     TWILIO_FROM: "",
+    //     TWILIO_API_KEY: "",
+    //     TWILIO_API_SECRET: "",
+    //     TWILIO_APP_SID: "",
+    // })
 
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
     const handleSearchChange = (value: string) => {
@@ -2076,20 +2058,20 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
     }
 
-    const fetchTwilioDetails = async () => {
-        try {
-            const twilioDetails = await getTwilioDetails()
-            if (twilioDetails !== null) {
-                const data = JSON.parse(twilioDetails.value)
-                setTwilioConfig(data)
-                setTwilioStatus(false)
-            } else {
-                setTwilioStatus(true)
-            }
-        } catch (error) {
-            console.error('Error fetching Twilio details:', error)
-        }
-    }
+    // const fetchTwilioDetails = async () => {
+    //     try {
+    //         const twilioDetails = await getTwilioDetails()
+    //         if (twilioDetails !== null) {
+    //             const data = JSON.parse(twilioDetails.value)
+    //             setTwilioConfig(data)
+    //             setTwilioStatus(false)
+    //         } else {
+    //             setTwilioStatus(true)
+    //         }
+    //     } catch (error) {
+    //         console.error('Error fetching Twilio details:', error)
+    //     }
+    // }
 
     const refreshData = () => {
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
@@ -2112,7 +2094,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             fetchAllTasks()
             fetchContactById()
             fetchCallLogs()
-            fetchTwilioDetails()
+            // fetchTwilioDetails()
         } catch (error) {
 
         }
@@ -2288,7 +2270,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         ) : (
                             <>
                                 <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
-                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || twilioStatus}>
+                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || !twilioStatus}>
                                         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
                                             {rightButton.type === "image" ? (
                                                 <img
@@ -2299,7 +2281,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             ) : (
                                                 rightButton.icon
                                             )}
-                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : twilioStatus ? 'Connect Twilio' : rightButton.text}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : !twilioStatus ? 'Connect Twilio' : rightButton.text}
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0" side="bottom" align="end">

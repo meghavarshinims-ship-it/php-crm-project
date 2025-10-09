@@ -9,6 +9,7 @@ import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
+import { useState } from 'react'
 import { usePermissionStore } from '@/stores/permissionStore'
 
 interface ContactColumnOptions {
@@ -43,6 +44,17 @@ const avatarPalette = [
   { bg: "#CCFBF1", text: "#0F766E" },
   { bg: "#E0E7FF", text: "#3730A3" },
 ];
+
+const handleSort = (field: any, setSorting: any) => {
+  setSorting((prev: any) => {
+    const newOrder =
+      prev.sortBy === field && prev.sortOrder === 'asc' ? 'desc' : 'asc';
+    const newSorting = { sortBy: field, sortOrder: newOrder };
+
+    // fetchSortedData(newSorting); // call your API
+    return newSorting;
+  });
+};
 
 export const getContactColumns = ({
   selectedRows,
@@ -215,17 +227,25 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'date',
-      header: ({ column }) => (
-        <div
-          className="font-bold text-black cursor-pointer"
-          onClick={column.getToggleSortingHandler()}
-        >
-          <div className="flex items-center gap-1">
-            Date
-            {getSortIcon(column.getIsSorted())}
+      header: () => {
+        const [sorting, setSorting] = useState<{ sortBy: any; sortOrder: any }>({
+          sortBy: null, // e.g. "date"
+          sortOrder: 'asc', // "asc" or "desc"
+        });
+
+        return (
+          <div
+            className="font-bold text-black cursor-pointer"
+            onClick={() => handleSort('date', setSorting)}
+          >
+            <div className="flex items-center gap-1">
+              Date
+              {getSortIcon(sorting.sortOrder)}
+              {/* {getSortIcon(column.getIsSorted())} */}
+            </div>
           </div>
-        </div>
-      ),
+        )
+      },
       cell: ({ row }) => (
         <div className="font-semibold text-[#64676E]">{row.original.date}</div>
       ),
@@ -307,7 +327,7 @@ export const getContactColumns = ({
                     className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                     onClick={() => {
                       toggleRow(contact);
-                      navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
+                      navigate(`/${identifier}/contacts/edit/${contact.id}`);
                     }}
                   >
                     <img src={EditIcon} alt="" className="w-6 h-6" />

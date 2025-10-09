@@ -29,7 +29,24 @@ class CalendarController extends Controller
                 ->paginateData($limit);
             $calendarResources = CalendarResource::collection($calendars);
 
-            $timezone = getUserOrCompanyTimezoneDetails();
+            $ip = $request->ip();
+
+            // Handle localhost or LAN IPs
+            if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                // Get your public IP for accurate location
+                $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    // fallback to machine’s LAN IP
+                    $ip = getHostByName(getHostName());
+                }
+            }
+
+            $locationDetails = getLocationDetailsBasesOnIP($ip);
+            // dd($locationDetails);
+            $timezoneName = $locationDetails['timezone'] ?? config('app.timezone');
+            $timezone = Timezone::where('name', $timezoneName)->first();
 
             $customMeta = [
                 'company_timezone' => $timezone ? [
@@ -611,66 +628,63 @@ class CalendarController extends Controller
         try {
             $userTimezone = $request->query('timezone');
 
-            if (!$userTimezone) {
-                $ip = $request->ip();
+                if (!$userTimezone) {
+                    $ip = $request->ip();
 
-                try {
-                    $response = Http::get("http://ip-api.com/json/{$ip}");
-
-                    if ($response->ok()) {
-                        $data = $response->json();
-
-                        if (isset($data['timezone']) && $data['status'] === 'success') {
-                            $userTimezone = $data['timezone'];
+                    // Handle localhost or LAN IPs
+                    if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                        // Get your public IP for accurate location
+                        $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                        if ($ipResponse->ok()) {
+                            $ip = $ipResponse->json()['ip'] ?? $ip;
                         } else {
-                            $userTimezone = 'UTC';
+                            // fallback to machine’s LAN IP
+                            $ip = getHostByName(getHostName());
                         }
-                    } else {
-                        $userTimezone = 'UTC';
                     }
-                } catch (\Exception $e) {
-                    $userTimezone = 'UTC';
+
+                    $locationDetails = getLocationDetailsBasesOnIP($ip);
+                    $userTimezone = $locationDetails['timezone'] ?? config('app.timezone');
                 }
-            }
 
-            $requestDate = $request->query('date');
-            if (!$requestDate) return apiResponse(422, 'Date is required');
+                $requestDate = $request->query('date');
+                if (!$requestDate) return apiResponse(422, 'Date is required');
 
-            $debug = $request->query('debug', true);
+                $debug = $request->query('debug', true);
 
-            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
-            $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
-            $weeklyAvailability = $calendar->weekly_availability ?? [];
+                $calendar = Calendar::with('timezone')->findOrFail($calendarId);
+                $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
+                $weeklyAvailability = $calendar->weekly_availability ?? [];
 
-            $slots = [];
-            $debugLog = [];
+                $slots = [];
+                $debugLog = [];
 
-            foreach ([-1, 0, 1] as $dayOffset) {
-                $carbonDate = Carbon::parse($requestDate, $calendarTimezone)->addDays($dayOffset);
-                $dayNameCal = $carbonDate->format('D');
-                $dayAvailability = $weeklyAvailability[$dayNameCal] ?? [];
+                foreach ([-1, 0, 1] as $dayOffset) {
+                    $carbonDate = Carbon::parse($requestDate, $calendarTimezone)->addDays($dayOffset);
+                    $dayNameCal = $carbonDate->format('D');
+                    $dayAvailability = $weeklyAvailability[$dayNameCal] ?? [];
 
-                foreach ($dayAvailability as $range) {
-                    $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
-                    $slotInterval = $this->timeToMinutes($calendar->slot_interval ?: '30 minutes');
+                    foreach ($dayAvailability as $range) {
+                        $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
+                        $slotInterval = $this->timeToMinutes($calendar->slot_interval ?: '30 minutes');
 
-                    $result = $this->generateSlots(
-                        $calendar->id,                   // Pass calendar ID here
-                        $carbonDate->toDateString(),
-                        $calendarTimezone,
-                        $range['start_time'],
-                        $range['end_time'],
-                        $userTimezone,
-                        $meetingDuration,
-                        $slotInterval,
-                        $requestDate,
-                        $debug
-                    );
+                        $result = $this->generateSlots(
+                            $calendar->id,                   // Pass calendar ID here
+                            $carbonDate->toDateString(),
+                            $calendarTimezone,
+                            $range['start_time'],
+                            $range['end_time'],
+                            $userTimezone,
+                            $meetingDuration,
+                            $slotInterval,
+                            $requestDate,
+                            $debug
+                        );
 
-                    $slots = array_merge($slots, $result['slots']);
-                    $debugLog = array_merge($debugLog, $result['debug_log']);
+                        $slots = array_merge($slots, $result['slots']);
+                        $debugLog = array_merge($debugLog, $result['debug_log']);
+                    }
                 }
-            }
 
             return response()->json([
                 'code' => 200,

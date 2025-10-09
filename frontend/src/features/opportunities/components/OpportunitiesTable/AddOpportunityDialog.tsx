@@ -1020,7 +1020,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                className="w-full justify-between"
+                                                className="w-full justify-between overflow-x-auto overflow-y-hidden"
                                             >
                                                 {!formData.followers || formData.followers.length === 0 ? (
                                                     <span className="text-slate-500">Select Followers</span>

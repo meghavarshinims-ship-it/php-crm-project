@@ -38,7 +38,7 @@ import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import 'react-phone-input-2/lib/style.css';
 import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
-
+import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
 
 
 
@@ -95,14 +95,16 @@ import StartWithTemplateModal from "@/features/contacts/ClientDetail/dialogs/Sta
 import { WhatsAppTemplatePopup } from "@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup";
 import PhoneInput from "react-phone-input-2";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
-import { getWhatsAppStatus } from "@/api/whatsapp";
+// import { getWhatsAppStatus } from "@/api/whatsapp";
 import MediaPreview from "@/features/contacts/ClientDetail/dialogs/MediaPreview";
-import { getTwilioDetails } from "@/api/twilio";
+// import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup";
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "@/features/contacts/ClientDetail/common/ReplyEditor";
 import { SourceSelect } from "../components/OpportunitiesTable/SourceSelect";
 import { downloadFile } from "@/features/contacts/ClientDetail/ClientAdditionalInfo";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -915,8 +917,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
     const [attachments, setAttachments] = useState<File[]>([])
-    const [twilioStatus, setTwilioStatus] = useState(false);
-    const [twilioConfig, setTwilioConfig] = useState<any>({});
+    // const [twilioStatus, setTwilioStatus] = useState(false);
+    const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus)
+    // const [twilioConfig, setTwilioConfig] = useState<any>({});
+    const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
     // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
@@ -937,7 +941,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
     const [templateList, setTemplateList] = useState([])
     const [templateSend, setTemplateSend] = useState(false)
-    const [whatsAppStatus, setWhatsAppStatus] = useState(false);
+    // const [whatsAppStatus, setWhatsAppStatus] = useState(false);
+    const whatsAppStatus = useConnectionStatusStore((state) => state.whatsAppConnectionStatus)
 
     // Phone numbers
     const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : [""]
@@ -1181,29 +1186,6 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
-    useEffect(() => {
-        const checkWhatsAppStatus = async () => {
-            try {
-                const response = await getWhatsAppStatus()
-                const twilioResponse = await getTwilioDetails()
-                if (response.connected) {
-                    setWhatsAppStatus(true)
-                } else {
-                    setWhatsAppStatus(false)
-                }
-                if (!twilioResponse) {
-                    setTwilioStatus(false)
-                    setTwilioConfig({})
-                } else {
-                    setTwilioStatus(true)
-                    setTwilioConfig(JSON.parse(twilioResponse.value))
-                }
-            } catch (error) {
-                console.error('Error checking WhatsApp status:', error);
-            }
-        }
-        checkWhatsAppStatus()
-    }, []);
     return (
         <>
             <div className="h-full flex flex-col justify-between">
@@ -1266,12 +1248,19 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-4 bg-white">
-                    <MessagesList
+                    {messages.length === 0 ?
+                    (
+                        <img src={EmptyMsgState} alt="" className="mx-auto" />
+                    ) :
+                    (
+                       <MessagesList
                         messages={messages}
                         initialMessages={initialMessages}
                         isWhatsApp={isWhatsApp}
                         MessageStatusIcon={MessageStatusIcon}
                     />
+                    )}
+                    
                 </div>
             </div>
 
@@ -2141,6 +2130,46 @@ const DocumentModel = ({ field }: { field: any }) => {
     )
 }
 
+function FormSkeleton() {
+    return (
+        <div className="space-y-8 p-4">
+            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
+                Contact Details
+            </h3>
+
+            {/* Contact fields */}
+            <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-40" /> {/* Label */}
+                    <Skeleton className="h-10 w-full" /> {/* Input */}
+                </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+            </div>
+
+            <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
+                Opportunity Details
+            </h3>
+
+            <div className="grid grid-cols-2 gap-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                        <Skeleton className="h-4 w-40" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                ))}
+            </div>
+
+            {/* Footer buttons */}
+            <div className="flex justify-end gap-4 mt-8">
+                <Skeleton className="h-10 w-[155px]" />
+                <Skeleton className="h-10 w-[155px]" />
+            </div>
+        </div>
+    )
+}
 
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [loading, setLoading] = useState(false);
@@ -2355,6 +2384,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             setLoading(false);
         }
     };
+    if (loading || !data) {
+        return <FormSkeleton />
+    }
 
     return (
         <FormProvider {...form}>
@@ -2362,12 +2394,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
                     Contact Details
                 </h3>
-                {loading && (
+                {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                         <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
-                )}
+                )} */}
                 <div className="grid grid-cols-2 gap-4 p-2">
                     <div>
                         <Controller
@@ -3075,17 +3107,19 @@ const EditOpportunities = ({ }) => {
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("")
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false)
     const [canSendCustomMessage, setCanSendCustomMessage] = useState<any>(false)
-    const [twilioConfig, setTwilioConfig] = useState({
-        TWILIO_SID: "",
-        TWILIO_TOKEN: "",
-        TWILIO_FROM: "",
-        TWILIO_API_KEY: "",
-        TWILIO_API_SECRET: "",
-        TWILIO_APP_SID: "",
-    })
+    // const [twilioConfig, setTwilioConfig] = useState({
+    //     TWILIO_SID: "",
+    //     TWILIO_TOKEN: "",
+    //     TWILIO_FROM: "",
+    //     TWILIO_API_KEY: "",
+    //     TWILIO_API_SECRET: "",
+    //     TWILIO_APP_SID: "",
+    // })
+    const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
     const [emails, setEmails] = useState<any[]>([]);
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
-    const [twilioStatus, setTwilioStatus] = useState(false);
+    // const [twilioStatus, setTwilioStatus] = useState(false);
+    const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus)
 
     const refreshData = () => setReloadFlag((prev) => prev + 1);
 
@@ -3171,6 +3205,8 @@ const EditOpportunities = ({ }) => {
             setCallLogsData(data)
         } catch (error) {
             console.log(error)
+        } finally {
+            setLoading(false)
         }
     }
     const fetchEmailLogs = async () => {
@@ -3204,20 +3240,20 @@ const EditOpportunities = ({ }) => {
         }
     }
 
-    const fetchTwilioDetails = async () => {
-        try {
-            const twilioDetails = await getTwilioDetails()
-            if (twilioDetails !== null) {
-                const data = JSON.parse(twilioDetails.value)
-                setTwilioConfig(data)
-                setTwilioStatus(false)
-            } else {
-                setTwilioStatus(true)
-            }
-        } catch (error) {
-            console.error('Error fetching Twilio details:', error)
-        }
-    }
+    // const fetchTwilioDetails = async () => {
+    //     try {
+    //         const twilioDetails = await getTwilioDetails()
+    //         if (twilioDetails !== null) {
+    //             const data = JSON.parse(twilioDetails.value)
+    //             setTwilioConfig(data)
+    //             setTwilioStatus(false)
+    //         } else {
+    //             setTwilioStatus(true)
+    //         }
+    //     } catch (error) {
+    //         console.error('Error fetching Twilio details:', error)
+    //     }
+    // }
 
     const handleSelectText = () => {
         setShowTextChat(true);
@@ -3251,6 +3287,7 @@ const EditOpportunities = ({ }) => {
     // }, [])
     useEffect(() => {
         if (id) {
+            setLoading(true);
             getOpportunityById(id)
                 .then((response) => setOpportunityData(response))
                 .catch(console.error);
@@ -3260,7 +3297,7 @@ const EditOpportunities = ({ }) => {
             fetchContactById();
             fetchCallLogs();
             fetchEmailLogs();
-            fetchTwilioDetails();
+            // fetchTwilioDetails();
             if (showTextChat) {
                 fetchMessagesLogs("SMS");
             } else {
@@ -3286,6 +3323,7 @@ const EditOpportunities = ({ }) => {
                  data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white 
                  data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
                  rounded-md p-2 transition-all data-[state=active]:col-span-4 border-1 border-gray-300 col-span-4"
+                        disabled={loading}
                         >
 
                             <span className="text-[10px]">{label}</span>
@@ -3396,8 +3434,8 @@ const EditOpportunities = ({ }) => {
                                     name: `${opportunityData?.contact?.first_name}${opportunityData?.contact?.last_name ? " " + opportunityData.contact.last_name : ""}`,
                                     profileUrl: opportunityData?.contact?.profile
                                 }}
-                                 refreshData={refreshData} 
-                                 />}
+                                    refreshData={refreshData}
+                                />}
 
                                 <div className="space-y-6">
                                     {Object.keys(taskData).length === 0 ? (
@@ -3501,7 +3539,7 @@ const EditOpportunities = ({ }) => {
                                 {searchCallLogs.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                             </div>
                             <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
-                                <PopoverTrigger asChild disabled={twilioStatus}>
+                                <PopoverTrigger asChild disabled={!twilioStatus}>
                                     <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2">
                                         <PhoneIcon className="w-5 h-5" />
                                         {twilioStatus ? "Dial Now" : "Connect Twilio"}

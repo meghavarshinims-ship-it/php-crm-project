@@ -145,6 +145,7 @@ class TenantService
                 'status' => 'active',
                 "country_code" => $companyData['country_code'] ?? null,
                 "crm_type" => $companyData['crm_type'] ?? null,
+                "timezone_id" => $companyData['timezone_id'] ?? null,
             ]);
 
             // Call Gotincite API
@@ -283,7 +284,8 @@ class TenantService
                     'updated_at' => now(),
                     "gotincite_company_id" => $company->gotincite_company_id,
                     "gotincite_apikey" => $company->gotincite_apikey,
-                    "crm_type" => $company->crm_type
+                    "crm_type" => $company->crm_type,
+                    "timezone_id" => $company->timezone_id ?? null
                 ]);
 
                 $roleService = app(\App\Services\RoleService::class);

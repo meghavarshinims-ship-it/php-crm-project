@@ -139,19 +139,26 @@ export function CommonTable<TData extends RowData>({
                                     }`}
                                 onClick={() => {
                                     let value = row.getVisibleCells()[0].column.id;
-                                    if (table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id === "tags") {
-                                        value = table.getRowModel().rows[0]?.getVisibleCells()[2]?.column?.id
+                                    const hasEmployeeId = table?.options?.data?.some(obj => obj.hasOwnProperty('employeeId')) ?? false;
+                                    const hasPrivateProfile = table?.options?.data?.some(obj => obj.hasOwnProperty('privateProfile')) ?? false;
+                                    if (hasPrivateProfile) {
+                                        value = "contacts"
+                                    } else if (hasEmployeeId) {
+                                        value = "employee"
                                     }
 
                                     switch (value) {
                                         case "Opportunity Name":
                                             handleOpenEditDialog(row.original.id, row.original.contact_id)
                                             break;
-                                        case "tags":
+                                        case "contacts":
                                             const contact = row.original;
                                             toggleRow(contact);
-                                            navigate({to: `/${identifier}/contacts/clientDetail?id=${contact.id}`});
-
+                                            navigate({ to: `/${identifier}/contacts/edit/${contact.id}` });
+                                            break;
+                                        case "employee":
+                                            const employee = row.original;
+                                            navigate({ to: `/${identifier}/employees/edit/${employee.id}` });
                                             break;
 
                                         default:

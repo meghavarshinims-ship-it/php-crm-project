@@ -29,11 +29,11 @@ const FIELD_MAPPING: any = {
     'Status': 'status',
     'Opportunity Owner': 'opportunity_owner',
     'Tags': 'tags',
-    'Created On ': 'created_on',
-    'Updated On ': 'updated_on',
+    'Created On ': 'created_at_formatted_date',
+    'Updated On ': 'updated_at_formatted_date',
     'Industry Type': 'industry_type',
-    'Last Status Change Date ': 'last_status_change_date',
-    'Last Stage Change Date ': 'last_stage_change_date',
+    'Last Status Change Date ': 'last_status_changed_at_formatted_date',
+    'Last Stage Change Date ': 'last_stage_changed_at_formatted_date',
     'Days Since Last Stage Change Date ': 'days_since_last_stage_change_date',
     'Days Since Last Status Change Date ': 'days_since_last_status_change_date',
     'Days Since Last Update ': 'days_since_last_update',
@@ -476,7 +476,7 @@ export function getOpportunitiesColumnsFromConfig(
 
     // Map configuration to actual columns
     return activeFields.map(fieldConfig => {
-        const displayName = REVERSE_FIELD_MAPPING[fieldConfig.field] || fieldConfig.field
+        const displayName = REVERSE_FIELD_MAPPING[fieldConfig.field]
 
         // Find the matching base column
         const baseColumn = baseColumns.find((col: any) =>

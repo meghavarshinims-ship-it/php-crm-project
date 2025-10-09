@@ -16,6 +16,8 @@ use App\Models\Tenant\Tag;
 use App\Models\Timezone;
 use Carbon\Carbon;
 use OwenIt\Auditing\Models\Audit;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 function apiResponse($code, $message, $data = [], $customMeta = [])
 {
@@ -590,4 +592,43 @@ function getUserParentCompanyDetails()
     $childCompany = Company::first();
     $company = parentCompany::where('id',$childCompany->company_id)->first();
     return $company;
+}
+function getLocationDetailsBasesOnIP($ip)
+{
+    $defaultLocation = [
+        'city' => 'Unknown',
+        'region' => 'Unknown',
+        'timezone' => 'UTC',
+        'country' => 'Unknown',
+        'latitude' => null,
+        'longitude' => null,
+    ];
+
+    try {
+        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,regionName,city,lat,lon,timezone");
+
+        if ($response->successful()) {
+            $data = $response->json();
+
+            if (isset($data['status']) && $data['status'] === 'success') {
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'region' => $data['regionName'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                    'latitude' => $data['lat'] ?? null,
+                    'longitude' => $data['lon'] ?? null,
+                    'timezone' => $data['timezone'] ?? 'UTC',
+                ];
+            } else {
+                // Log the error message from the API
+                Log::warning('IP Geolocation failed: ' . ($data['message'] ?? 'Unknown error'));
+            }
+        } else {
+            Log::warning('IP Geolocation HTTP request failed with status: ' . $response->status());
+        }
+    } catch (\Exception $e) {
+        Log::error('IP Geolocation exception: ' . $e->getMessage());
+    }
+
+    return $defaultLocation;
 }

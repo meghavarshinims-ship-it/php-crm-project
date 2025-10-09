@@ -14,7 +14,7 @@ import { useContactStore } from "@/stores/contactStore"
 import { FormattedContact, RawContact } from "@/types/contact"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { useSearch } from "@tanstack/react-router"
+import { useParams } from "@tanstack/react-router"
 import { transformContactData } from "../../components/ContactTable/table"
 
 type Props = {
@@ -36,7 +36,8 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const tag = useContactStore((state) => state.tag)
-    const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     const [tags, setTags] = useState<{ id: number, name: string }[]>([])
 
     const fetchAllTags = async () => {
