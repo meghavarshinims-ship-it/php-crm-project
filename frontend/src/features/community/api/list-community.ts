@@ -6,6 +6,8 @@ type Params = {
   q?: string
   status?: string
   statusAI?:string
+  region?:string,
+  agent?:string
 }
 export const listCommunity = async (params: Params) => {
   const queryParams: Record<string, any> = {
@@ -20,6 +22,14 @@ export const listCommunity = async (params: Params) => {
 
   if (params?.statusAI !== undefined && params.statusAI !== null && params.statusAI !== '') {
     queryParams.status_c = Number(params.statusAI);
+  }
+
+  if (params?.region !== undefined && params.region !== null && params.region !== '') {
+    queryParams.region_id = Number(params.region);
+  }
+
+  if (params?.agent !== undefined && params.agent !== null && params.agent !== '') {
+    queryParams.sales_agent_id = Number(params.agent);
   }
 
   if (params?.q?.trim().length) {

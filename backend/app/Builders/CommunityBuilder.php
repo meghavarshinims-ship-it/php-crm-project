@@ -49,13 +49,19 @@ class CommunityBuilder extends Builder
         return $this->where('status_c', '=', $statusAI);
     }
 
-
-    public function whereRegion($regionName)
+     public function whereRegion($region_id)
     {
-        return $this->whereHas('region', function ($query) use ($regionName) {
-            $query->where('id', '=', $regionName);
-        });
+        return $this->where('region_id', '=', $region_id);
     }
+
+
+    public function whereAgent($sales_agent_id)
+    {
+        return $this->where('sales_agent_id', '=', $sales_agent_id);
+    }
+
+
+ 
 
     public function applyFilters(array $filters)
     {
@@ -69,6 +75,14 @@ class CommunityBuilder extends Builder
             $this->wherePriceRange($filters->get('price_range_id'));
         }
 
+         if ($filters->has('region_id')) {
+            $this->whereRegion($filters->get('region_id'));
+        }
+
+         if ($filters->has('sales_agent_id')) {
+            $this->whereAgent($filters->get('sales_agent_id'));
+        }
+
         if ($filters->has('status_c')) {
            $this->whereStatusAI($filters->get('status_c'));
         }
@@ -77,9 +91,7 @@ class CommunityBuilder extends Builder
             $this->whereStatus($filters->get('status_id'));
         }
 
-        if ($filters->has('region_id')) {
-            $this->whereRegion($filters->get('region_id'));
-        }
+    
 
         if ($filters->get('order_by_field')) {
             $orderBy = $filters->get('order_by') ?? 'desc';

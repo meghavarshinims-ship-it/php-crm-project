@@ -20,9 +20,13 @@ type CommunityListHeaderProps = {
   setSearch?: (search: string) => void
   status?: string
   setStatus?: (status: string) => void
-  setStatusAI?: (status: string) => void
+  setStatusAI?: (AI: string) => void
   onExport?: () => void
   setPage?: (page: number) => void
+  region?: string
+  setRegion?: (region: string) => void
+  agent?: string
+  setAgent?: (agent: string) => void
 }
 interface Option {
   value: string
@@ -41,6 +45,9 @@ export default function CommunityListHeader({
   setStatusAI,
   onExport,
   setPage,
+  agent,
+  setAgent,
+  setRegion
 }: CommunityListHeaderProps) {
   const handleSearchChange = (value: string) => {
     setSearch?.(value)
@@ -111,7 +118,14 @@ export default function CommunityListHeader({
           </div>
 
           <div className='space-y-2'>
-            <Select value={''} onValueChange={(val) => console.log(val)}>
+            <Select 
+             value={agent}
+              onValueChange={(val) => {
+                
+                setAgent?.(val === '0' ? '' : String(val));
+                setPage?.(1);
+              }}
+              >
               <SelectTrigger    className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal'
           style={{ borderRadius: '5px',height: '40px' }}>
                 <SelectValue placeholder='Select Sales Agent' />
@@ -140,7 +154,8 @@ export default function CommunityListHeader({
             placeholder='Region'
             options={communityRegion}
             onChange={(opt) => {
-              console.log(opt)
+              setRegion?.(opt?.value == null ? '' : String(opt.value));
+              setPage?.(1);
             }}
             clearTrigger={true}
           />

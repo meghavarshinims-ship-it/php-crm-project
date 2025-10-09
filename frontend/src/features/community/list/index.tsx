@@ -5,6 +5,7 @@ import CommunityListTable from './list-table'
 import Pagination from '@/components/pagination/pagination'
 import { Card, CardContent } from '@/components/ui/card'
 
+
 export default function CommunityList() {
   const {
     communities,
@@ -14,7 +15,9 @@ export default function CommunityList() {
     setSearchQuery,
     status,
     setStatus,
-    setStatusAI
+    setStatusAI,
+    setAgent,
+    setRegion
   } = useCommunity()
 
   if (loadingCommunities) {
@@ -43,6 +46,8 @@ export default function CommunityList() {
             status={status}
             setPage={setPage}
             setStatusAI={setStatusAI}
+            setAgent={setAgent}
+            setRegion={setRegion}
           />
 
           {!communities || communities?.data?.length === 0 ? (
