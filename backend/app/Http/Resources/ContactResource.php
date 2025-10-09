@@ -81,7 +81,7 @@ class ContactResource extends JsonResource
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'M d, Y') 
+                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
                 : null,
 
             "formatted_updated_at" => $this->updated_at 
