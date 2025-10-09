@@ -201,7 +201,7 @@ class Community extends Model implements HasMedia, AuditableContract
     public function updateFromRequest(CommunityRequest $request)
     {
         $this->update($request->getCommunityPayload());
-
+        $this->uploadFiles($request);
         $this->syncRelations($request);
 
         return $this;
