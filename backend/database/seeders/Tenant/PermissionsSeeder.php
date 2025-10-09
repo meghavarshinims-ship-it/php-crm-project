@@ -297,8 +297,6 @@ class PermissionsSeeder extends Seeder
         $roles = [
             'super_admin' => 'Super Admin',
             'general_user'    => 'General User',
-            'sales_agent' => 'Sales Agent',
-            'supervisor'  => 'Supervisor',
             'administrator' => 'Administrator',
         ];
 
@@ -323,7 +321,7 @@ class PermissionsSeeder extends Seeder
             'home_builders.model_homes',
             'home_builders.qmi_brochure',
         ];
-        $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
+        // $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
         $adminPermissions = $allPermissions
             ->whereNotIn('module', $homeBuilderModules)
             ->pluck('id')
@@ -340,15 +338,7 @@ class PermissionsSeeder extends Seeder
             $role->permissions()->sync($employeePermissions);
         }
 
-        // 🔹 Sales Agent and Supervisor: employee + home_builder permissions
-        $employeePlusHomeBuilder = $allPermissions
-            ->whereNotIn('module', ['employees'])
-            ->pluck('id')
-            ->toArray();
-        foreach (['sales_agent', 'supervisor'] as $slug) {
-            $role = Role::where('slug', $slug)->first();
-            $role->permissions()->sync($employeePlusHomeBuilder);
-        }
+        
 
         $this->command->info('Permissions and roles seeded successfully.');
     }
