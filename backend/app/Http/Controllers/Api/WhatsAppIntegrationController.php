@@ -218,7 +218,7 @@ private function autoCreateWebhook(string $accessToken, string $appId, ?string $
         $createData = [
             'object' => 'whatsapp_business_account',
             'callback_url' => $webhookUrl,
-            'fields' => 'account_update,messages,message_template_status_update',
+            'fields' => 'messages,message_template_status_update',
             'verify_token' => $verifyToken
         ];
 
@@ -382,7 +382,7 @@ private function generateAppAccessToken(string $appId): array
         try {
             $subscribeResponse = Http::withToken($accessToken)
                 ->post("https://graph.facebook.com/v23.0/{$businessAccountId}/subscribed_apps", [
-                    'subscribed_fields' => 'account_update,messages,message_template_status_update'
+                    'subscribed_fields' => 'messages,message_template_status_update'
                 ]);
 
             if (!$subscribeResponse->successful()) {
@@ -572,10 +572,15 @@ private function generateAppAccessToken(string $appId): array
     private function updateExistingPhoneNumber(WhatsAppPhoneNumber $phoneNumber, array $fbPhoneNumber): void
     {
         try {
-            $countryInfo = $this->parsePhoneNumberCountry($fbPhoneNumber['display_phone_number']);
+            // ✅ Clean the phone number from Facebook data
+            $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
+            $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
+            
+            $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
             $phoneNumber->update([
+                'display_phone_number' => $cleanPhoneNumber,
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? $phoneNumber->verified_name,
                 'quality_rating' => $fbPhoneNumber['quality_rating'] ?? $phoneNumber->quality_rating,
                 'messaging_limit_per_24h' => $messagingLimit,
@@ -588,7 +593,8 @@ private function generateAppAccessToken(string $appId): array
 
             Log::info('Phone number updated from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
-                'display_phone_number' => $phoneNumber->display_phone_number
+                'display_phone_number' => $phoneNumber->display_phone_number,
+                'original_facebook_number' => $displayPhoneNumber
             ]);
 
         } catch (\Exception $e) {
@@ -606,12 +612,15 @@ private function generateAppAccessToken(string $appId): array
     {
         try {
             $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
+            
+            $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
+            
             $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
             $phoneNumber = WhatsAppPhoneNumber::create([
                 'phone_number_id' => $fbPhoneNumber['id'],
-                'display_phone_number' => $displayPhoneNumber,
+                'display_phone_number' => $cleanPhoneNumber,
                 'country_code' => $countryInfo['country_code'],
                 'country_name' => $countryInfo['country_name'],
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? null,
@@ -621,7 +630,7 @@ private function generateAppAccessToken(string $appId): array
                 'throughput_level' => $fbPhoneNumber['throughput']['level'] ?? 'STANDARD',
                 'platform_type' => $fbPhoneNumber['platform_type'] ?? 'CLOUD_API',
                 'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
-                'is_active' => false, // Will be set to true later if it's the first one
+                'is_active' => false,
                 'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
                 'facebook_data' => $fbPhoneNumber,
                 'last_verified_at' => now()
@@ -630,6 +639,7 @@ private function generateAppAccessToken(string $appId): array
             Log::info('New WhatsApp phone number created from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
                 'display_phone_number' => $phoneNumber->display_phone_number,
+                'original_facebook_number' => $displayPhoneNumber,
                 'country' => $countryInfo['country_name']
             ]);
 

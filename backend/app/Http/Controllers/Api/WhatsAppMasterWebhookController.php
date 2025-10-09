@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 class WhatsAppMasterWebhookController extends Controller
 {
@@ -25,7 +27,6 @@ class WhatsAppMasterWebhookController extends Controller
      */
     public function verifyMaster(Request $request)
     {
-       
         // Use a global verify token from config
         $verifyToken = config('services.meta.webhook_verify_token', 'GHJSHUECCN13534FHCLDCfhsy');
         $mode = $request->get('hub_mode');
@@ -191,20 +192,35 @@ class WhatsAppMasterWebhookController extends Controller
         $phoneNumber = $message['from'] ?? '';
         $messageText = '';
         $messageType = $message['type'] ?? 'unknown';
+        $attachments = [];
 
-        // Extract message text based on type
+        // Extract message content and attachments based on type
         switch ($messageType) {
             case 'text':
                 $messageText = $message['text']['body'] ?? '';
                 break;
             case 'image':
+                $messageText = $message['image']['caption'] ?? '[Image]';
+                $attachments = $this->processWhatsAppMedia($message['image'], 'image', $company);
+                break;
             case 'video':
+                $messageText = $message['video']['caption'] ?? '[Video]';
+                $attachments = $this->processWhatsAppMedia($message['video'], 'video', $company);
+                break;
             case 'audio':
+                $messageText = '[Audio message]';
+                $attachments = $this->processWhatsAppMedia($message['audio'], 'audio', $company);
+                break;
             case 'document':
-                $messageText = $message[$messageType]['caption'] ?? '[Media file]';
+                $messageText = $message['document']['caption'] ?? '[Document]';
+                $attachments = $this->processWhatsAppMedia($message['document'], 'document', $company);
+                break;
+            case 'sticker':
+                $messageText = '[Sticker]';
+                $attachments = $this->processWhatsAppMedia($message['sticker'], 'sticker', $company);
                 break;
             default:
-                $messageText = '[Unsupported message type]';
+                $messageText = '[Unsupported message type: ' . $messageType . ']';
         }
 
         Log::info('Processing incoming WhatsApp message for tenant', [
@@ -212,7 +228,8 @@ class WhatsAppMasterWebhookController extends Controller
             'from' => $phoneNumber,
             'type' => $messageType,
             'text' => $messageText,
-            'message_id' => $message['id'] ?? 'unknown'
+            'message_id' => $message['id'] ?? 'unknown',
+            'has_attachments' => !empty($attachments)
         ]);
 
         // Find contact in tenant database
@@ -223,8 +240,8 @@ class WhatsAppMasterWebhookController extends Controller
                 'tenant' => $company->identifier,
                 'phone' => $phoneNumber
             ]);
-        }else{
-            // Create message log entry
+        } else {
+            // ✅ Create message log entry with safe attachment mapping
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
                 'to' => $value['metadata']['phone_number_id'] ?? '',
@@ -237,11 +254,25 @@ class WhatsAppMasterWebhookController extends Controller
                     'timestamp' => $message['timestamp'] ?? now()->timestamp,
                     'processed_at' => now()->toISOString(),
                     'processed_by' => 'webhook',
-                    'business_account_id' => $company->whatsapp_business_id
+                    'business_account_id' => $company->whatsapp_business_id,
+                    'attachments' => array_map(function($att) {
+                        return [
+                            'type' => $att['type'] ?? 'unknown',
+                            'mime_type' => $att['mime_type'] ?? 'unknown',
+                            'filename' => $att['original_filename'] ?? $att['stored_filename'] ?? 'unknown_file',
+                            'size' => $att['size'] ?? 0,
+                            'media_id' => $att['media_id'] ?? null
+                        ];
+                    }, $attachments)
                 ]),
                 'direction' => 'incoming',
                 'is_read' => false,
             ]);
+
+            // Store attachments using addMedia
+            if (!empty($attachments)) {
+                $this->storeWhatsAppAttachments($messageLog, $attachments);
+            }
 
             // Update contact last contacted
             $contact->update([
@@ -252,12 +283,307 @@ class WhatsAppMasterWebhookController extends Controller
                 'tenant' => $company->identifier,
                 'contact_id' => $contact->id,
                 'message_log_id' => $messageLog->id,
-                'whatsapp_message_id' => $message['id'] ?? ''
+                'whatsapp_message_id' => $message['id'] ?? '',
+                'attachment_count' => count($attachments)
+            ]);
+        }
+    }
+
+    /**
+     * Process WhatsApp media attachment
+     */
+    private function processWhatsAppMedia(array $mediaData, string $mediaType, Company $company): array
+    {
+        try {
+            $mediaId = $mediaData['id'] ?? null;
+            $mimeType = $mediaData['mime_type'] ?? null;
+            $sha256 = $mediaData['sha256'] ?? null;
+            $filename = $mediaData['filename'] ?? null;
+
+            if (!$mediaId) {
+                Log::warning('No media ID found in WhatsApp media data', [
+                    'media_type' => $mediaType,
+                    'media_data' => $mediaData
+                ]);
+                return [];
+            }
+
+            // Get access token for this tenant
+            $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            if (!$accessToken) {
+                Log::error('No WhatsApp access token found for tenant', [
+                    'tenant' => $company->identifier,
+                    'media_id' => $mediaId
+                ]);
+                return [];
+            }
+
+            Log::info('Processing WhatsApp media attachment', [
+                'tenant' => $company->identifier,
+                'media_id' => $mediaId,
+                'media_type' => $mediaType,
+                'mime_type' => $mimeType,
+                'filename' => $filename
             ]);
 
-        }
+            // Download media from WhatsApp API
+            $mediaContent = $this->downloadWhatsAppMedia($mediaId, $accessToken);
+            if (!$mediaContent) {
+                Log::error('Failed to download WhatsApp media', [
+                    'media_id' => $mediaId,
+                    'tenant' => $company->identifier
+                ]);
+                return [];
+            }
 
-        
+            // Generate filename if not provided
+            if (!$filename) {
+                $extension = $this->getExtensionFromMimeType($mimeType);
+                $filename = $mediaType . '_' . $mediaId . '.' . $extension;
+            }
+
+            // Generate unique filename to avoid conflicts
+            $uniqueFilename = pathinfo($filename, PATHINFO_FILENAME) . '_' . uniqid() . '.' . pathinfo($filename, PATHINFO_EXTENSION);
+
+            Log::info('WhatsApp media processed successfully', [
+                'tenant' => $company->identifier,
+                'media_id' => $mediaId,
+                'original_filename' => $filename,
+                'unique_filename' => $uniqueFilename,
+                'size' => strlen($mediaContent),
+                'mime_type' => $mimeType
+            ]);
+
+            return [[
+                'media_id' => $mediaId,
+                'type' => $mediaType,
+                'original_filename' => $filename,
+                'stored_filename' => $uniqueFilename,
+                'mime_type' => $mimeType,
+                'size' => strlen($mediaContent),
+                'sha256' => $sha256,
+                'content' => $mediaContent
+            ]];
+
+        } catch (\Exception $e) {
+            Log::error('Error processing WhatsApp media', [
+                'tenant' => $company->identifier,
+                'media_type' => $mediaType,
+                'media_data' => $mediaData,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
+    }
+
+    /**
+     * Download media content from WhatsApp API
+     */
+    private function downloadWhatsAppMedia(string $mediaId, string $accessToken): ?string
+    {
+        try {
+            // Step 1: Get media URL
+            $mediaUrlResponse = Http::withToken($accessToken)
+                ->get("https://graph.facebook.com/v23.0/{$mediaId}");
+
+            if (!$mediaUrlResponse->successful()) {
+                Log::error('Failed to get WhatsApp media URL', [
+                    'media_id' => $mediaId,
+                    'status' => $mediaUrlResponse->status(),
+                    'response' => $mediaUrlResponse->json()
+                ]);
+                return null;
+            }
+
+            $mediaUrlData = $mediaUrlResponse->json();
+            $mediaUrl = $mediaUrlData['url'] ?? null;
+
+            if (!$mediaUrl) {
+                Log::error('No URL found in WhatsApp media response', [
+                    'media_id' => $mediaId,
+                    'response' => $mediaUrlData
+                ]);
+                return null;
+            }
+
+            Log::info('Got WhatsApp media URL', [
+                'media_id' => $mediaId,
+                'media_url' => $mediaUrl
+            ]);
+
+            // Step 2: Download media content
+            $mediaContentResponse = Http::withToken($accessToken)
+                ->get($mediaUrl);
+
+            if (!$mediaContentResponse->successful()) {
+                Log::error('Failed to download WhatsApp media content', [
+                    'media_id' => $mediaId,
+                    'media_url' => $mediaUrl,
+                    'status' => $mediaContentResponse->status()
+                ]);
+                return null;
+            }
+
+            $mediaContent = $mediaContentResponse->body();
+
+            Log::info('Successfully downloaded WhatsApp media', [
+                'media_id' => $mediaId,
+                'size' => strlen($mediaContent)
+            ]);
+
+            return $mediaContent;
+
+        } catch (\Exception $e) {
+            Log::error('Error downloading WhatsApp media', [
+                'media_id' => $mediaId,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Store WhatsApp attachments using addMedia
+     */
+    private function storeWhatsAppAttachments(\App\Models\Tenant\MessageLog $messageLog, array $attachments): void
+    {
+        try {
+            Log::info('Starting to store WhatsApp attachments', [
+                'message_log_id' => $messageLog->id,
+                'attachment_count' => count($attachments)
+            ]);
+
+            foreach ($attachments as $index => $attachment) {
+                Log::info('Processing WhatsApp attachment for storage', [
+                    'message_log_id' => $messageLog->id,
+                    'attachment_index' => $index,
+                    'filename' => $attachment['original_filename'],
+                    'media_id' => $attachment['media_id']
+                ]);
+
+                // Create temporary file from media content
+                $tempFilePath = $this->createTempFileFromWhatsAppData($attachment);
+                
+                if ($tempFilePath) {
+                    // Use addMedia to store the attachment
+                    $messageLog->addMedia($tempFilePath)
+                        ->usingName(pathinfo($attachment['original_filename'], PATHINFO_FILENAME))
+                        ->usingFileName($attachment['stored_filename'])
+                        ->withCustomProperties([
+                            'whatsapp_media_id' => $attachment['media_id'],
+                            'original_filename' => $attachment['original_filename'],
+                            'whatsapp_message_id' => $messageLog->response ? json_decode($messageLog->response, true)['whatsapp_message_id'] ?? null : null,
+                            'sha256' => $attachment['sha256'] ?? null,
+                            'media_type' => $attachment['type']
+                        ])
+                        ->toMediaCollection('whatsapp_attachments');
+
+                    // Clean up temp file
+                    if (file_exists($tempFilePath)) {
+                        unlink($tempFilePath);
+                    }
+
+                    Log::info('WhatsApp attachment stored successfully', [
+                        'message_log_id' => $messageLog->id,
+                        'filename' => $attachment['original_filename'],
+                        'media_id' => $attachment['media_id'],
+                        'size' => $attachment['size']
+                    ]);
+                } else {
+                    Log::error('Failed to create temp file for WhatsApp attachment', [
+                        'message_log_id' => $messageLog->id,
+                        'filename' => $attachment['original_filename'],
+                        'media_id' => $attachment['media_id']
+                    ]);
+                }
+            }
+
+            Log::info('All WhatsApp attachments stored successfully', [
+                'message_log_id' => $messageLog->id,
+                'attachment_count' => count($attachments)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error storing WhatsApp attachments', [
+                'message_log_id' => $messageLog->id,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Create temporary file from WhatsApp media content
+     */
+    private function createTempFileFromWhatsAppData(array $attachment): ?string
+    {
+        try {
+            if (!isset($attachment['content'])) {
+                Log::error('No content in WhatsApp attachment array', [
+                    'filename' => $attachment['original_filename'],
+                    'available_keys' => array_keys($attachment)
+                ]);
+                return null;
+            }
+
+            // Create temporary file
+            $tempDir = sys_get_temp_dir();
+            $tempFilePath = $tempDir . '/' . uniqid('whatsapp_media_') . '_' . $attachment['stored_filename'];
+            
+            if (file_put_contents($tempFilePath, $attachment['content']) === false) {
+                Log::error('Failed to create temporary file for WhatsApp media', [
+                    'temp_path' => $tempFilePath,
+                    'filename' => $attachment['original_filename']
+                ]);
+                return null;
+            }
+
+            Log::info('Created temporary file for WhatsApp media', [
+                'temp_path' => $tempFilePath,
+                'filename' => $attachment['original_filename'],
+                'size' => strlen($attachment['content'])
+            ]);
+
+            return $tempFilePath;
+
+        } catch (\Exception $e) {
+            Log::error('Error creating temporary file from WhatsApp data', [
+                'filename' => $attachment['original_filename'] ?? 'unknown',
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Get file extension from MIME type
+     */
+    private function getExtensionFromMimeType(?string $mimeType): string
+    {
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/jpg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'video/mp4' => 'mp4',
+            'video/avi' => 'avi',
+            'video/mov' => 'mov',
+            'video/quicktime' => 'mov',
+            'audio/mp3' => 'mp3',
+            'audio/mpeg' => 'mp3',
+            'audio/wav' => 'wav',
+            'audio/ogg' => 'ogg',
+            'audio/aac' => 'aac',
+            'application/pdf' => 'pdf',
+            'application/msword' => 'doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'application/vnd.ms-excel' => 'xls',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            'text/plain' => 'txt',
+            'text/csv' => 'csv'
+        ];
+
+        return $extensions[$mimeType] ?? 'bin';
     }
 
     /**

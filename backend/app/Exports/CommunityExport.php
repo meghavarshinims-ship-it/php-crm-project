@@ -26,8 +26,9 @@ class CommunityExport implements FromCollection, WithHeadings
 
             $data[] = [
                 "name" => $community->name ?? '-',
-                "price_range" => $community?->priceRange?->range ?? '-',
-                "model_home" => $modelHomes ?: '-',
+                "property_type" =>  $community?->productTypeCategory->name ?? '-',
+                "starting_price" => $community->starting_price ?? '-',
+                "model_home" => $community?->modelHomes->pluck('name')->implode(', ') ?? '-',
                 "region" => $community?->region?->name ?? '-',
                 "status" => $community?->status?->status ?? '-',
             ];
@@ -40,7 +41,8 @@ class CommunityExport implements FromCollection, WithHeadings
     {
         return [
             "Community Name",
-            "price Range",
+            "Property Type",
+            "Starting Price",
             "Model Home",
             "Region",
             "Status"

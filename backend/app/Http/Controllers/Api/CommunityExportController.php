@@ -17,7 +17,10 @@ class CommunityExportController extends Controller
     {
         $fileName = 'community-' . now()->format('d-m-y-h_i_s');
 
-        $communities = Community::latest()->get();
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $communities = Community::applyFilters($request->all())
+            ->paginateData($limit);
 
         return Excel::download(new CommunityExport(
             $communities
