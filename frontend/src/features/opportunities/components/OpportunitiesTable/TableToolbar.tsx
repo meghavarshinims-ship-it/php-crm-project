@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { CirclePlus, Download, Search } from "lucide-react"
+import { CirclePlus, Search, Upload } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -219,7 +219,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             <CirclePlus className="h-4 w-4" />
                         </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleImportExport() }}>
-                            <Download className="w-[24px] h-[24px] text-black" />
+                            <Upload className="w-[24px] h-[24px] text-black" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />
                         <ManageFieldsPanel
@@ -296,7 +296,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             onOpenChange={setIsAddDialogOpen}
                         />
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1' onClick={handleDirectExport}>
-                            <Download className="w-[24px] h-[24px] text-black" />
+                            <Upload className="w-[24px] h-[24px] text-black" />
                             <span>Export</span>
                         </Button>
                         {/* <ManageFieldsPanel type={type} /> */}

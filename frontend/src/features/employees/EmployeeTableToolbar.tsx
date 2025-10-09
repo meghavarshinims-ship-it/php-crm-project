@@ -121,8 +121,8 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                     title="Export employees"
                 >
                     {/* <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" /> */}
-                    <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </button>
             </div>
