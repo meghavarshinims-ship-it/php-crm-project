@@ -48,7 +48,6 @@ import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './rout
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedModelHomesIndexImport } from './routes/$identifier/_authenticated/model-homes/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
-import { Route as IdentifierAuthenticatedLotIndexImport } from './routes/$identifier/_authenticated/lot/index'
 import { Route as IdentifierAuthenticatedIntegrationsIndexImport } from './routes/$identifier/_authenticated/integrations/index'
 import { Route as IdentifierAuthenticatedHomeDesignsIndexImport } from './routes/$identifier/_authenticated/home-designs/index'
 import { Route as IdentifierAuthenticatedHomeBuildersSettingsIndexImport } from './routes/$identifier/_authenticated/home-builders-settings/index'
@@ -72,7 +71,6 @@ import { Route as IdentifierAuthenticatedSettingsNotificationsImport } from './r
 import { Route as IdentifierAuthenticatedSettingsDisplayImport } from './routes/$identifier/_authenticated/settings/display'
 import { Route as IdentifierAuthenticatedSettingsAppearanceImport } from './routes/$identifier/_authenticated/settings/appearance'
 import { Route as IdentifierAuthenticatedSettingsAccountImport } from './routes/$identifier/_authenticated/settings/account'
-import { Route as IdentifierAuthenticatedLotEditLotImport } from './routes/$identifier/_authenticated/lot/editLot'
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierWidgetBookingCalendarNameIndexImport } from './routes/$identifier/widget/booking/$calendarName/index'
@@ -329,13 +327,6 @@ const IdentifierAuthenticatedMediaStorageIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedLotIndexRoute =
-  IdentifierAuthenticatedLotIndexImport.update({
-    id: '/lot/',
-    path: '/lot/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedIntegrationsIndexRoute =
   IdentifierAuthenticatedIntegrationsIndexImport.update({
     id: '/integrations/',
@@ -493,13 +484,6 @@ const IdentifierAuthenticatedSettingsAccountRoute =
     id: '/account',
     path: '/account',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedLotEditLotRoute =
-  IdentifierAuthenticatedLotEditLotImport.update({
-    id: '/lot/editLot',
-    path: '/lot/editLot',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
 const IdentifierAuthenticatedContactsClientDetailRoute =
@@ -821,13 +805,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedContactsClientDetailImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/lot/editLot': {
-      id: '/$identifier/_authenticated/lot/editLot'
-      path: '/lot/editLot'
-      fullPath: '/$identifier/lot/editLot'
-      preLoaderRoute: typeof IdentifierAuthenticatedLotEditLotImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/settings/account': {
       id: '/$identifier/_authenticated/settings/account'
       path: '/account'
@@ -987,13 +964,6 @@ declare module '@tanstack/react-router' {
       path: '/integrations'
       fullPath: '/$identifier/integrations'
       preLoaderRoute: typeof IdentifierAuthenticatedIntegrationsIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/lot/': {
-      id: '/$identifier/_authenticated/lot/'
-      path: '/lot'
-      fullPath: '/$identifier/lot'
-      preLoaderRoute: typeof IdentifierAuthenticatedLotIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/media-storage/': {
@@ -1236,7 +1206,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
-  IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
@@ -1253,7 +1222,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedHomeBuildersSettingsIndexRoute: typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   IdentifierAuthenticatedHomeDesignsIndexRoute: typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   IdentifierAuthenticatedIntegrationsIndexRoute: typeof IdentifierAuthenticatedIntegrationsIndexRoute
-  IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedModelHomesIndexRoute: typeof IdentifierAuthenticatedModelHomesIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
@@ -1292,8 +1260,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsAddContactRoute,
     IdentifierAuthenticatedContactsClientDetailRoute:
       IdentifierAuthenticatedContactsClientDetailRoute,
-    IdentifierAuthenticatedLotEditLotRoute:
-      IdentifierAuthenticatedLotEditLotRoute,
     IdentifierAuthenticatedUserRoleIndexRoute:
       IdentifierAuthenticatedUserRoleIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
@@ -1326,7 +1292,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedHomeDesignsIndexRoute,
     IdentifierAuthenticatedIntegrationsIndexRoute:
       IdentifierAuthenticatedIntegrationsIndexRoute,
-    IdentifierAuthenticatedLotIndexRoute: IdentifierAuthenticatedLotIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
     IdentifierAuthenticatedModelHomesIndexRoute:
@@ -1495,7 +1460,6 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -1519,7 +1483,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
-  '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
@@ -1573,7 +1536,6 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -1597,7 +1559,6 @@ export interface FileRoutesByTo {
   '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
-  '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
@@ -1657,7 +1618,6 @@ export interface FileRoutesById {
   '/(auth)/privacy-policy/': typeof authPrivacyPolicyIndexRoute
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
-  '/$identifier/_authenticated/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/_authenticated/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
@@ -1681,7 +1641,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/home-builders-settings/': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/_authenticated/home-designs/': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/_authenticated/integrations/': typeof IdentifierAuthenticatedIntegrationsIndexRoute
-  '/$identifier/_authenticated/lot/': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
@@ -1740,7 +1699,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
-    | '/$identifier/lot/editLot'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
@@ -1764,7 +1722,6 @@ export interface FileRouteTypes {
     | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
-    | '/$identifier/lot'
     | '/$identifier/media-storage'
     | '/$identifier/model-homes'
     | '/$identifier/my-profile'
@@ -1817,7 +1774,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
-    | '/$identifier/lot/editLot'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
@@ -1841,7 +1797,6 @@ export interface FileRouteTypes {
     | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
-    | '/$identifier/lot'
     | '/$identifier/media-storage'
     | '/$identifier/model-homes'
     | '/$identifier/my-profile'
@@ -1899,7 +1854,6 @@ export interface FileRouteTypes {
     | '/(auth)/privacy-policy/'
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
-    | '/$identifier/_authenticated/lot/editLot'
     | '/$identifier/_authenticated/settings/account'
     | '/$identifier/_authenticated/settings/appearance'
     | '/$identifier/_authenticated/settings/display'
@@ -1923,7 +1877,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/home-builders-settings/'
     | '/$identifier/_authenticated/home-designs/'
     | '/$identifier/_authenticated/integrations/'
-    | '/$identifier/_authenticated/lot/'
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/model-homes/'
     | '/$identifier/_authenticated/my-profile/'
@@ -2027,7 +1980,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/",
         "/$identifier/_authenticated/contacts/addContact",
         "/$identifier/_authenticated/contacts/clientDetail",
-        "/$identifier/_authenticated/lot/editLot",
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/calendar-view/",
@@ -2044,7 +1996,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/home-builders-settings/",
         "/$identifier/_authenticated/home-designs/",
         "/$identifier/_authenticated/integrations/",
-        "/$identifier/_authenticated/lot/",
         "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/model-homes/",
         "/$identifier/_authenticated/my-profile/",
@@ -2178,10 +2129,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/contacts/clientDetail.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/lot/editLot": {
-      "filePath": "$identifier/_authenticated/lot/editLot.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/settings/account": {
       "filePath": "$identifier/_authenticated/settings/account.tsx",
       "parent": "/$identifier/_authenticated/settings"
@@ -2272,10 +2219,6 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/integrations/": {
       "filePath": "$identifier/_authenticated/integrations/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/lot/": {
-      "filePath": "$identifier/_authenticated/lot/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/media-storage/": {

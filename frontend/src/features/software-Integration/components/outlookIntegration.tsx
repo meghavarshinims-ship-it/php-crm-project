@@ -8,6 +8,7 @@ import {
     getOutlookStatus,
     disconnectOutlook
 } from "@/api/gmailoutlook";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 export default function OutlookIntegration() {
   const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
@@ -133,6 +134,7 @@ export default function OutlookIntegration() {
         disconnecting: boolean;
         description: string;
     }) => {
+        const permission = usePermissionStore((state) => state.permissions);
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto h-full shadow-lg rounded-2xl">
                 <CardContent className="flex flex-col items-center p-6 space-y-6">
@@ -192,7 +194,7 @@ export default function OutlookIntegration() {
                             : description
                         }
                     </p>
-
+                    {permission.includes('settings.software_integration.add') && 
                     <Button
                         className={`w-full font-medium font-funnel py-2 rounded-xl ${
                             outlookStatus?.id
@@ -207,6 +209,7 @@ export default function OutlookIntegration() {
                                 disconnecting ? 'Disconnecting...' :
                                     outlookStatus?.id ? 'Disconnect' : 'Connect'}
                     </Button>
+                    }
                 </CardContent>
             </Card>
         );

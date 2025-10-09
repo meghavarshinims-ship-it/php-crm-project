@@ -7,6 +7,7 @@ import { createEdificeAccount, disconnectEdificeAccount, getEdificeStatus } from
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 const EdificeCard = () => {
     const [loading, setLoading] = useState(false);
@@ -61,7 +62,7 @@ const EdificeCard = () => {
             setDisconnectLoading(false);
         }
     };
-
+const permission = usePermissionStore((state) => state.permissions);
     return (
         <>
             <Card className="flex-1 flex flex-col bg-white rounded-lg px-4">
@@ -76,6 +77,7 @@ const EdificeCard = () => {
                             Build stunning, responsive websites in minutes no coding required. Customize layouts, choose from modern templates, and showcase your brand effortlessly.
                         </CardDescription>
                     </CardHeader>
+                    {permission.includes('settings.sites.add') && 
                     <CardContent className="mt-4">
                         <Button
                             className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"
@@ -100,6 +102,7 @@ const EdificeCard = () => {
                             </Button>
                         )}
                     </CardContent>
+                }
                 </div>
             </Card>
 

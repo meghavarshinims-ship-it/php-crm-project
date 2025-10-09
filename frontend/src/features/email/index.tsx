@@ -13,6 +13,7 @@ import {
 } from "@/api/emailApi";
 import { PageHeader } from "@/components/ui/page-header";
 import { Main } from "@/components/layout/main";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 type Email = {
   id: number;
@@ -91,7 +92,7 @@ const Email: FC = () => {
       console.error("Failed to update read/unread state:", err);
     }
   };
-
+const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
       <PageHeader>Email</PageHeader>
@@ -130,6 +131,8 @@ const Email: FC = () => {
                 </div>
 
                 {/* Search + Compose */}
+
+              {permission.includes('email.add') && 
                 <div className="px-4 pt-3">
                   <EmailSearch
                     searchTerm={searchTerm}
@@ -150,6 +153,10 @@ const Email: FC = () => {
                     Compose
                   </button>
                 </div>
+}
+
+
+
 
                 {/* Email List */}
                 <div className="flex-1 mt-3">

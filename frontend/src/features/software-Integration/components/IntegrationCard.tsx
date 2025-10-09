@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ReactNode } from "react";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 type IntegrationCardProps = {
     name: string;
@@ -41,7 +42,7 @@ export default function IntegrationCard({
         if (isLoading) return "text-gray-500";
         return isConnected ? "text-green-600" : "text-gray-600";
     };
-
+ const permission = usePermissionStore((state) => state.permissions);
     return (
         <div className="flex items-left justify-left bg-gray-50 p-4">
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto shadow-lg rounded-2xl">
@@ -98,6 +99,7 @@ export default function IntegrationCard({
                     </p>
 
                     {/* Action Button */}
+                    {permission.includes('settings.software_integration.add') && 
                     <Button
                         className={`w-full font-medium font-funnel py-2 rounded-xl ${name === "Twilio"
                                 ? "bg-blue-600 hover:bg-blue-700 text-white"
@@ -110,6 +112,7 @@ export default function IntegrationCard({
                     >
                         {getButtonText(name)}
                     </Button>
+                    }
 
                     {isConnected && expiryDate && (
                         <div className="w-full text-center">

@@ -23,8 +23,11 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
+    const permission = usePermissionStore((state) => state.permissions);
+    console.log(permission)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -223,16 +226,18 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     <TooltipProvider>
                         <div className="flex gap-2">
                             {/* Add Contact */}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Add Contact</p>
-                                </TooltipContent>
-                            </Tooltip>
+                             {permission.includes('contacts.add') && 
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Add Contact</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            }
 
                             {/* Add Tags */}
                             <Tooltip>
@@ -271,6 +276,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                             </Tooltip>
 
                             {/* Delete Contact */}
+                            {permission.includes('contacts.delete') && 
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleDeleteContact} disabled={!selectedRows}>
@@ -284,6 +290,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                                     <p>Delete Contact</p>
                                 </TooltipContent>
                             </Tooltip>
+                            }
 
                             {/* Import */}
                             <Tooltip>
