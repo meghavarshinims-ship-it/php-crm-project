@@ -140,7 +140,7 @@ export default function ContactTable() {
 
     const columns = useMemo(
         () =>
-            getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier, handleSort, sorting, setSorting }), [sorting])
+            getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier, handleSort, sorting, setSorting }), [sorting, selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate, identifier])
 
     const table = useReactTable({
         data: contactData,

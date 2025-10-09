@@ -65,9 +65,10 @@ export const getContactColumns = ({
     {
       accessorKey: 'name',
       header: () => (
-        <div className="flex items-center mt-1 ml-2 w-[250px]">
+        <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
           <Checkbox
             checked={allSelected}
+            onClick={(e) => e.stopPropagation()}
             onCheckedChange={toggleSelectAll}
             className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
           />
