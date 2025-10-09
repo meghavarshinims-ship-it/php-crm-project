@@ -33,14 +33,9 @@ return new class extends Migration
                 return;
             }
 
-            $excludedRoles = Role::on('tenant')
-                ->whereIn('slug', ['sales_agent', 'supervisor'])
-                ->pluck('id')
-                ->toArray();
+            
 
-            $affectedRoles = Role::on('tenant')
-                ->whereNotIn('id', $excludedRoles)
-                ->get();
+            $affectedRoles = Role::on('tenant')->get();
 
             foreach ($affectedRoles as $role) {
                 $role->permissions()->detach($permissionIds);
