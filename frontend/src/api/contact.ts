@@ -160,7 +160,7 @@ export const addAppointment = async (body: any) => {
 }
 
 export const getAppointments = async (id: number) => {
-  const { data } = await axios.get(`/appointments?contact_id=${id}`)
+  const { data } = await axios.get(`/calendar-appointment?contact=${id}`)
   return data.data
 }
 
