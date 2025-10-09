@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
 import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
@@ -85,7 +85,11 @@ export default function ContactTable() {
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [isLoading, setIsLoading] = useState(true);
-
+    const setPage = useContactStore((state) => state.setPage);
+    const [sorting, setSorting] = useState({
+        sortBy: 'created_at',
+        sortOrder: 'asc',
+    });
 
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -103,7 +107,40 @@ export default function ContactTable() {
         })
     }
 
-    const columns = getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier })
+    const handleSort = async (
+        field: string,
+        currentOrder: 'asc' | 'desc',
+        setSorting: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
+    ) => {
+        setIsLoading(true);
+
+        try {
+            const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+            setSorting({ sortBy: field, sortOrder: newOrder });
+
+            const response = await getContacts({
+                order_by_field: field,
+                order_by: newOrder,
+            });
+
+            const data: FormattedContact[] = transformContactData(
+                response as unknown as RawContact[]
+            );
+
+            useContactStore.setState({ contacts: data });
+            setPage(1);
+        } catch (error) {
+            console.error('Error fetching sorted contacts:', error);
+        } finally {
+            // Always stop loading, even if API fails
+            setIsLoading(false);
+        }
+    };
+
+
+    const columns = useMemo(
+        () =>
+            getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier, handleSort, sorting, setSorting }), [sorting])
 
     const table = useReactTable({
         data: contactData,
