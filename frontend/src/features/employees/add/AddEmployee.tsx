@@ -1168,7 +1168,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
     const personalDetailsFields = [
         // Only include Employee ID field in add mode
-        ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
+        // ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
         { label: "First Name", field: "first_name", required: false },
         { label: "Last Name", field: "last_name", required: false },
         { label: "Primary Email", field: "work_email", required: true },
@@ -1207,7 +1207,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             </p>
                         )}
                     </div>
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                         <div className="flex items-center gap-1">
                             <Label>Password</Label><span className="text-destructive">*</span>
                         </div>
@@ -1240,7 +1240,52 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 {errors.password}
                             </p>
                         )}
-                    </div>
+                    </div> */}
+
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-1">
+                            <Label>Password</Label>
+                            {type != "edit" && <span className="text-destructive">*</span>}
+                        </div>
+
+                        <div className="relative">
+                            <Input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Enter Password"
+                            value={formData.password}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                handleChange("password", val);
+                                if (type != "edit") {
+                                validateField("password", val);
+                                }
+                            }}
+                            aria-invalid={type != "edit" && !!errors.password}
+                            aria-describedby="password-error"
+                            required={type != "edit"}
+                            />
+
+                            <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                            </button>
+                        </div>
+
+                        {type != "edit" && errors.password && (
+                            <p
+                            id="password-error"
+                            className="flex items-center gap-1 text-xs text-destructive mt-1"
+                            >
+                            <AlertCircle className="w-4 h-4" />
+                            {errors.password}
+                            </p>
+                        )}
+                        </div>
+
                 </div>
             </section>
 
@@ -1249,7 +1294,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     Personal Details
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start col-start-2 col-span-1">
+                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start">
                         <div className="relative w-16 h-16">
                             <Avatar className="w-16 h-16 rounded-full border bg-[#FFCC8A]">
                                 <AvatarImage
@@ -1302,7 +1347,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
 
                     {personalDetailsFields.map(({ label, field, required }, index) => (
-                        <div key={field} className={`space-y-2 ${index === 0 ? "row-start-1 row-span-1" : ""}`}>
+                        <div key={field} className={`space-y-2 ${index === 0 ? "col-start-1 col-end-2" : ""}`}>
                             <Label>
                                 {label}
                                 {required && <span className="text-destructive">*</span>}
