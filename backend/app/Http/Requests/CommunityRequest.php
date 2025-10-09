@@ -16,6 +16,18 @@ class CommunityRequest extends FormRequest
         return true;
     }
 
+       protected function prepareForValidation()
+    {
+        $optionalFields = ['sales_agent_id', 'country_id', 'state_id', 'city_id'];
+        foreach ($optionalFields as $field) {
+            if (!$this->has($field) || $this->input($field) === '') {
+                $this->merge([$field => null]);
+            }
+        }
+
+
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,7 +37,8 @@ class CommunityRequest extends FormRequest
     {
         $rules = [
             "name" => ["required", Rule::unique("tenant.communities", "name")->whereNull("deleted_at")],
-            "status_id" => ["required", Rule::exists("tenant.statuses", "id")],
+            //"status_id" => ["required", Rule::exists("tenant.statuses", "id")],
+            "status_id" => ["nullable"],
             "marketing_name" => ["nullable", "max:255"],
             "seo_keywords" => ["nullable"],
             "product_type_category_id" => ["nullable", Rule::exists("tenant.product_type_categories", "id")],
@@ -35,6 +48,7 @@ class CommunityRequest extends FormRequest
             "available_lots" => ["nullable", "integer", "min:0"],
              "status_c" => ["nullable", "integer"],
             "parks" => ["nullable", "string"],
+            'video_url' => 'nullable|file|mimes:mp4,mov,avi,wmv|max:51200',
             "plan_style" => [
                 "nullable",
                 "string"
@@ -87,7 +101,7 @@ class CommunityRequest extends FormRequest
             'home_designs.*' => ["nullable", Rule::exists("tenant.home_designs", "id")],
 
             'model_homes' => ["nullable", "array"],
-            'model_homes.*' => ["nullable", Rule::exists("tenant.model_homes", "id")],
+            'model_homes.*' => ["integer", Rule::exists("tenant.model_homes", "id")],
 
             'community_types' => ["nullable", "array"],
             'community_types.*' => ["nullable", Rule::exists("tenant.community_types", "id")],
@@ -121,12 +135,9 @@ class CommunityRequest extends FormRequest
             ];
         }
 
-        if (!$this->has('sales_agent_id')) {
-            $this->merge(['sales_agent_id' => null]);
-        }
-        if (!$this->has('model_homes[0]')) {
-            $this->merge(['mode_home_id' => null]);
-        }
+  
+
+ 
 
         return $rules;
     }
