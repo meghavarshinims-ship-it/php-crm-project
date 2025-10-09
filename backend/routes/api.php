@@ -317,6 +317,7 @@ Route::prefix('v1')->group(function () {
         // Communities
         //----------------------------------
         Route::apiResource("communities", CommunityController::class);
+        Route::delete("file-delete/{fileId}", [CommunityController::class, "videoDelete"]);
 
         // Update Communities files
         //----------------------------------
