@@ -594,13 +594,25 @@ export default function UserRole() {
                           keyof PermissionActionMap
                         )[]).map((action) => (
                           <div key={action} className="flex justify-center">
-                            <Switch
+                            {/* <Switch
                               checked={perms[action] || false}
                               onCheckedChange={() => handleTogglePermission(module.key, action)}
                               disabled={
                                 action !== "access" && !module.actions?.[action]
                               }
-                            />
+                            /> */}
+
+                            <Switch
+                                checked={
+                                  action === "access"
+                                    ? isAllChecked(module.key)
+                                    : perms[action] || false
+                                }
+                                onCheckedChange={() => handleTogglePermission(module.key, action)}
+                                disabled={
+                                  action !== "access" && !module.actions?.[action]
+                                }
+                              />
                           </div>
                         ))}
                       </div>

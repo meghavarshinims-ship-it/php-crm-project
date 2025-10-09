@@ -9,6 +9,6 @@ export const Route = createFileRoute('/$identifier/_authenticated/email/')({
   component: Protected,
 })
 
-function RouteComponent() {
-  return <Email />
-}
+// function RouteComponent() {
+//   return <Email />
+// }

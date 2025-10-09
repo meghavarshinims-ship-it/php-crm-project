@@ -9,6 +9,6 @@ export const Route = createFileRoute('/$identifier/_authenticated/employees/edit
     component: Protected,
 })
 
-function RouteComponent() {
-    return <AddEditEmployee type="edit" />
-}
+// function RouteComponent() {
+//     return <AddEditEmployee type="edit" />
+// }
