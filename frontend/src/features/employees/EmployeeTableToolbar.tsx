@@ -3,6 +3,7 @@ import { ChevronDown, Search } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 const statusList = ["All", "Active", "Inactive"];
 
@@ -11,6 +12,9 @@ type Props = {
 };
 
 const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
+    const permission = usePermissionStore((state) => state.permissions);
+    console.log(permission)
+   
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
     const [searchInput, setSearchInput] = useState(searchedValue);
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
@@ -96,26 +100,30 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
 
 
             {/* Buttons Section */}
-            <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
-                <Button
-                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
-                    onClick={handleAddemployee}
-                    variant={"default"}
-                >
-                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                </Button>
-
-                <button
-                    onClick={() => {
-                        onExportClick && onExportClick();
-                    }}
-                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                    aria-label="Export employees"
-                    title="Export employees"
-                >
-                    <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
-                </button>
-            </div>
+           
+                <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
+                 {permission.includes('employees.add') && 
+                        <Button
+                            className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                            onClick={handleAddemployee}
+                            variant={"default"}
+                        >
+                            
+                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                        </Button>
+                    }
+                    <button
+                        onClick={() => {
+                            onExportClick && onExportClick();
+                        }}
+                        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                        aria-label="Export employees"
+                        title="Export employees"
+                    >
+                        <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+                    </button>
+                </div>
+           
         </div>
     );
 });
