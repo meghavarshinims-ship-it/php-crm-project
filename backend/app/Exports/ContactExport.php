@@ -30,7 +30,7 @@ class ContactExport implements FromCollection, WithHeadings
                 "phone_no" => $contact->phone_no ?? '-',
                 "tags" => $tags ?: '-',
                 "created_at" => $contact->created_at 
-                    ? refactorDateTimezone($contact->created_at, 'M d, Y') 
+                    ? refactorDateTimezone($contact->created_at, 'M d, Y h:i a') 
                     : '-',
                 "last_contacted_at" => $contact->last_contacted_at 
                     ? refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a') 

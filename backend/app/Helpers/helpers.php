@@ -366,6 +366,12 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     return "Contact created";
                 }
                 if ($audit->event === "updated") {
+                    if (array_key_exists("message", $newValues)) {
+                        if ($newValues["message"] == "Call connected") {
+                            return $newValues["message"];
+                        }
+                    }
+
                     $changes = $formatChanges($oldValues, $newValues);
                     return !empty($changes)
                         ? "Contact was updated: " . implode(', ', $changes)
@@ -380,6 +386,11 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
+                    if (array_key_exists("message", $newValues)) {
+                        if ($newValues["message"] == "Call connected") {
+                            return $newValues["message"] . " for contact " . $contact?->first_name;
+                        }
+                    }
                     return !empty($changes)
                         ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
                         : "Contact {$contact?->first_name} was updated";
