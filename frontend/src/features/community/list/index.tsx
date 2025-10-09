@@ -13,11 +13,8 @@ export default function CommunityList() {
     setPage,
     searchQuery,
     setSearchQuery,
-    status,
-    setStatus,
     setStatusAI,
     setAgent,
-    setRegion
   } = useCommunity()
 
   if (loadingCommunities) {
@@ -42,12 +39,11 @@ export default function CommunityList() {
           <CommunityListHeader
             search={searchQuery}
             setSearch={setSearchQuery}
-            setStatus={setStatus}
-            status={status}
+      
             setPage={setPage}
             setStatusAI={setStatusAI}
             setAgent={setAgent}
-            setRegion={setRegion}
+
           />
 
           {!communities || communities?.data?.length === 0 ? (
@@ -58,9 +54,8 @@ export default function CommunityList() {
                 communities?.data?.map((el) => ({
                   id: el.id,
                   name: el.name ?? '',
-                  region: el.region ?? '',
+                  phone: el.phone ?? '',
                   price: el.starting_price ?? '',
-                  status: el.status?.status ?? '',
                   status_c: el.status_c ?? '',
                   city: el.city?.name ?? '',
                    salesAgent: el.salesAgent

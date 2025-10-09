@@ -219,8 +219,10 @@ class Community extends Model implements HasMedia, AuditableContract
 
         // model Homes
         if ($request->model_homes) {
-            $this->modelHomes()->sync($request->model_homes);
-        }
+    $modelHomes = array_filter($request->model_homes, fn($id) => $id !== '' && is_numeric($id));
+    $this->modelHomes()->sync($modelHomes);
+}
+
 
         // Community Types
         if ($request->community_types) {

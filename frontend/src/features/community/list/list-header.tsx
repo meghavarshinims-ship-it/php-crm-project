@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from '@tanstack/react-router'
 import { PlusCircle, Search } from 'lucide-react'
 import { getSalesAgent } from '@/api/Community'
-import { getAllCommunityRegions } from '@/api/Community'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -13,24 +12,15 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
-import { useListStatus } from '../hooks/useListStatus'
 
 type CommunityListHeaderProps = {
   search?: string
   setSearch?: (search: string) => void
-  status?: string
-  setStatus?: (status: string) => void
   setStatusAI?: (AI: string) => void
   onExport?: () => void
   setPage?: (page: number) => void
-  region?: string
-  setRegion?: (region: string) => void
   agent?: string
   setAgent?: (agent: string) => void
-}
-interface Option {
-  value: string
-  label: string
 }
 
 type OptionStatus = {
@@ -41,13 +31,11 @@ type OptionStatus = {
 export default function CommunityListHeader({
   search,
   setSearch,
-  setStatus,
   setStatusAI,
   onExport,
   setPage,
   agent,
   setAgent,
-  setRegion
 }: CommunityListHeaderProps) {
   const handleSearchChange = (value: string) => {
     setSearch?.(value)
@@ -56,10 +44,9 @@ export default function CommunityListHeader({
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
-  const { data: statusData } = useListStatus()
+
   const [agents, setAgents] = useState<OptionStatus[]>([])
   const [searchAgent, setAgentSearch] = useState('')
-  const [communityRegion, setCommunityRegion] = useState([])
 
   const fetchAgents = async () => {
     try {
@@ -80,22 +67,8 @@ export default function CommunityListHeader({
     fetchAgents()
   }, [searchAgent])
 
-  useEffect(() => {
-    getAllCommunityRegions().then((res: any) => {
-      
-      const formattedRegions = res.map((region: any) => ({
-        value: region.id,
-        label: region.name,
-      }))
-      setCommunityRegion(formattedRegions)
-    })
-  }, [])
 
-  const transformedStatus: Option[] =
-    statusData?.data?.map((item) => ({
-      value: String(item.id),
-      label: item.status,
-    })) ?? []
+
 
   return (
     <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
@@ -140,37 +113,20 @@ export default function CommunityListHeader({
                   />
                 </div>
 
-                {agents.map((option) => (
-                  <SelectItem key={option.value} value={String(option.value)}>
-                    {option.label}
-                  </SelectItem>
-                ))}
+                {agents.length > 1 ? ( agents.map((option) => (
+                    <SelectItem key={option.value} value={String(option.value)}>
+                      {option.label}
+                    </SelectItem>
+                  )) ): (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                          No data found
+                        </div>
+                  )}
               </SelectContent>
             </Select>
           </div>
 
-          <SingleSelectDropdown
-            label='Region'
-            placeholder='Region'
-            options={communityRegion}
-            onChange={(opt) => {
-              setRegion?.(opt?.value == null ? '' : String(opt.value));
-              setPage?.(1);
-            }}
-            clearTrigger={true}
-          />
-
-          <SingleSelectDropdown
-            label='Community Status'
-            placeholder='Community Status'
-            options={transformedStatus}
-            onChange={(opt) => {
-              setStatus?.(opt?.value == null ? '' : String(opt?.value))
-              setPage?.(1)
-            }}
-            clearTrigger={true}
-          />
-
+   
           <SingleSelectDropdown
             label='Status'
             placeholder='Status'
