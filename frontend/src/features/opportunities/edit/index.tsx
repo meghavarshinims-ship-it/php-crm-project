@@ -9,7 +9,7 @@ function Index({ component, title }: { component: React.ReactElement, title: str
 
     return (
         <EmployeesProvider>
-            <PageHeader showBackButton hideSidebar backTo={`/${identifier}/opportunities/`}>
+            <PageHeader showBackButton backTo={`/${identifier}/opportunities/`}>
                 <p className="text-lg font-semibold">{title}</p>
             </PageHeader>
 

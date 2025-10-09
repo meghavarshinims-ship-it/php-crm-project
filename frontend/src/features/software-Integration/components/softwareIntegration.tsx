@@ -20,6 +20,7 @@ import { getGrammarProvider } from "@/api/openai"
 
 import { ConnectGemini } from "../dialogs/ConnectGemini"
 import { getGeminiProvider } from "@/api/gemini"
+import { useConnectionStatusStore } from "@/stores/connectionStatus"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -143,6 +144,7 @@ export default function WhatsAppConnect() {
             await saveWhatsAppCredentials(payload)
 
             toast.success('WhatsApp connected successfully!', { duration: 3000 })
+            useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
             setIsConnected(true)
             // Refresh status to get credentials
             await checkConnectionStatus()
@@ -165,6 +167,7 @@ export default function WhatsAppConnect() {
             toast.success('WhatsApp disconnected successfully!', { duration: 3000 })
             setIsConnected(false)
             setCredentials(null)
+            useConnectionStatusStore.getState().setWhatsAppConnectionStatus(false)
         } catch (error: any) {
             console.error('Failed to disconnect:', error)
             const errorMessage = error.response?.data?.message || 'Failed to disconnect WhatsApp. Please try again.'
@@ -231,7 +234,11 @@ export function TwilioConnect() {
                 setIsConnected(true)
                 const data = JSON.parse(twilioDetails.value)
                 setConfig(data)
+                useConnectionStatusStore.getState().setTwilioConfig(data)
+                useConnectionStatusStore.getState().setTwilioConnectionStatus(true)
             } else {
+                useConnectionStatusStore.getState().setTwilioConfig({})
+                useConnectionStatusStore.getState().setTwilioConnectionStatus(false)
                 setIsConnected(false)
             }
         } catch (error) {
