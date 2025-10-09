@@ -79,6 +79,7 @@ class Community extends Model implements HasMedia, AuditableContract
         $this->addMediaCollection('community_terms_file');
         $this->addMediaCollection('ccnr');
         $this->addMediaCollection('hoa_budget');
+        $this->addMediaCollection('video');
     }
 
     public function getImage($media)
@@ -170,6 +171,10 @@ class Community extends Model implements HasMedia, AuditableContract
 
     public function uploadFiles($request)
     {
+        if ($request->video) {
+            $this->addMediaFromRequest('video')->toMediaCollection("video");
+        }
+
         if ($request->logo) {
             $this->addMediaFromRequest('logo')->toMediaCollection("logo");
         }
