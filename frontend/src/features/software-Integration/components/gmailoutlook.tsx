@@ -9,6 +9,7 @@ import {
     disconnectGmail,
     type GmailStatusResponse
 } from "@/api/gmailoutlook"
+import { usePermissionStore } from "@/stores/permissionStore"
 
 export default function EmailIntegration() {
     const [gmailStatus, setGmailStatus] = useState<GmailStatusResponse | null>(null)
@@ -203,7 +204,7 @@ export default function EmailIntegration() {
     }) => {
             //const tokenExpired = isTokenExpired(expiresAt);
     //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
-
+ const permission = usePermissionStore((state) => state.permissions);
     return (
        <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto h-full shadow-lg rounded-2xl">
         <CardContent className="flex flex-col items-center p-6 space-y-6">
@@ -269,6 +270,7 @@ export default function EmailIntegration() {
                 </p>
 
                 {/* Action Button - FIXED: Only check connected status */}
+                {permission.includes('settings.software_integration.add') && 
                 <Button
                     className={`w-full font-medium font-funnel py-2 rounded-xl ${
                         connected
@@ -283,6 +285,7 @@ export default function EmailIntegration() {
                             disconnecting ? 'Disconnecting...' :
                                 connected ? 'Disconnect' : 'Connect'}
                 </Button>
+                }
 
                 {/* Token Expiry Info - Show for all connected accounts */}
                 {/* {connected && expiresAt && (

@@ -30,6 +30,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css';
 import { SourceSelect } from "./SourceSelect"
+import { usePermissionStore } from "@/stores/permissionStore"
 
 
 type Pipeline = {
@@ -597,7 +598,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
             }
         })()
     }, [stageId, pipeline, open])
-
+ const permission = usePermissionStore((state) => state.permissions);
     return (
         <Dialog
             open={open}
@@ -608,6 +609,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
                 }
             }}
         >
+            {permission.includes('opportunities.add') && 
             <DialogTrigger asChild>
                 {type === "column" ? (
                     <CirclePlus className="h-5 w-5 cursor-pointer hover:scale-110" />
@@ -623,6 +625,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
                     </Button>
                 )}
             </DialogTrigger>
+}
 
             <DialogContent className="w-[95vw] sm:w-[600px] md:w-[720px] lg:w-[960px] xl:w-[1040px] p-0 overflow-hidden rounded-2xl">
                 <div className="grid h-[95vh] grid-rows-[auto,1fr,auto]">

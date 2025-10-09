@@ -11,6 +11,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -56,7 +57,7 @@ export function CalendarHeader({
     }
     onDateChange(newDate)
   }
-
+ const permission = usePermissionStore((state) => state.permissions);
   return (
     <div className='space-y-4'>
       {/* Top Navigation */}
@@ -153,7 +154,9 @@ export function CalendarHeader({
         </div>
 
         {/* Right Controls */}
+
         <div className='flex items-center gap-3'>
+        {permission.includes('calendar.add') && 
           <Button
             className='bg-blue-600 hover:bg-blue-700'
             onClick={() => {
@@ -163,7 +166,9 @@ export function CalendarHeader({
             <Plus className='mr-2 h-4 w-4' />
             Add
           </Button>
+        }
         </div>
+
       </div>
       <BookAppointmentDialog
         open={openBookingDialog}

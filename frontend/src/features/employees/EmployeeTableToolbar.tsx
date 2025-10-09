@@ -3,6 +3,7 @@ import { ChevronDown, Search } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { usePermissionStore } from "@/stores/permissionStore";
 
 const statusList = ["All", "Active", "Inactive"];
 
@@ -11,6 +12,9 @@ type Props = {
 };
 
 const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
+    const permission = usePermissionStore((state) => state.permissions);
+    console.log(permission)
+
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
     const [searchInput, setSearchInput] = useState(searchedValue);
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
@@ -96,15 +100,18 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
 
 
             {/* Buttons Section */}
-            <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
-                <Button
-                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
-                    onClick={handleAddemployee}
-                    variant={"default"}
-                >
-                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                </Button>
 
+            <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
+                {permission.includes('employees.add') &&
+                    <Button
+                        className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                        onClick={handleAddemployee}
+                        variant={"default"}
+                    >
+
+                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                    </Button>
+                }
                 <button
                     onClick={() => {
                         onExportClick && onExportClick();
@@ -113,9 +120,13 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                     aria-label="Export employees"
                     title="Export employees"
                 >
-                    <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+                    {/* <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" /> */}
+                    <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </button>
             </div>
+
         </div>
     );
 });

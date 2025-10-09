@@ -22,7 +22,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
 import { DeleteConfirmDialog } from '../media-storage/components/delete-confirm-dialog'
 import { useDeleteAppointment } from './hooks/useDeleteAppointment'
 
@@ -42,6 +41,7 @@ interface CalendarDayProps {
   isCurrentMonth: boolean
   events: CalendarEvent[]
   isToday: boolean
+  onEditEvent: (event: CalendarEvent) => void
 }
 
 export function CalendarDay({
@@ -49,6 +49,7 @@ export function CalendarDay({
   isCurrentMonth,
   events,
   isToday,
+  onEditEvent,
 }: CalendarDayProps) {
   const hasEvents = events.length > 0
   const blockedEvent = events.find((e) => e.type === 'blocked')
@@ -82,7 +83,7 @@ export function CalendarDay({
         )}
 
         {events.slice(0, 1).map((event) => (
-          <Event key={event.id} event={event} />
+          <Event key={event.id} event={event} onEditEvent={onEditEvent} />
         ))}
 
         {events.length > 1 && (
@@ -93,7 +94,11 @@ export function CalendarDay({
             <PopoverContent className='border-primary w-[300px] p-2'>
               <div className='space-y-2'>
                 {events.map((event) => (
-                  <Event key={event.id} event={event} />
+                  <Event
+                    key={event.id}
+                    event={event}
+                    onEditEvent={onEditEvent}
+                  />
                 ))}
               </div>
             </PopoverContent>
@@ -104,9 +109,14 @@ export function CalendarDay({
   )
 }
 
-const Event = ({ event }: { event: CalendarEvent }) => {
+const Event = ({
+  event,
+  onEditEvent,
+}: {
+  event: CalendarEvent
+  onEditEvent: (event: CalendarEvent) => void
+}) => {
   const [open, setOpen] = useState(false)
-  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
@@ -228,7 +238,7 @@ const Event = ({ event }: { event: CalendarEvent }) => {
                   variant={'ghost'}
                   size={'icon'}
                   onClick={() => {
-                    console.log(event)
+                    onEditEvent(event)
                   }}
                 >
                   <PencilLine color='#A4A7AE' />
@@ -302,16 +312,12 @@ const Event = ({ event }: { event: CalendarEvent }) => {
             {/* Description */}
             <div>
               <p className='text-muted-foreground w-md text-sm text-wrap'>
-                {event.meta?.calendar?.description}
+                {event.meta?.additional_info}
               </p>
             </div>
           </div>
         </PopoverContent>
       </Popover>
-      <BookAppointmentDialog
-        open={appointmentModalOpen}
-        onOpenChange={setAppointmentModalOpen}
-      />
 
       <DeleteConfirmDialog
         open={deleteConfirmOpen}

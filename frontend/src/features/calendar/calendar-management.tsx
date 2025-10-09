@@ -28,6 +28,7 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function CalendarManagement() {
   const router = useRouter()
@@ -326,7 +327,7 @@ const TableRow = ({
 }: any) => {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
-
+const permission = usePermissionStore((state) => state.permissions);
   return (
     <tr
       key={calendar.id}
@@ -450,6 +451,8 @@ const TableRow = ({
                 ? 'Deactivate'
                 : 'Activate'}
             </Button>
+
+            {permission.includes('settings.calendar_master.delete') && 
             <Button
               variant='ghost'
               className='w-full justify-start text-red-600'
@@ -466,6 +469,8 @@ const TableRow = ({
               ) : null}
               Delete
             </Button>
+            }
+
           </PopoverContent>
         </Popover>
 

@@ -7,9 +7,18 @@ interface Permission {
     setIndustryType: (industryType: string) => void
 }
 
-export const usePermissionStore = create<Permission>((set) => ({
-  industryType: '',
-  permissions: [],
-  setPermissions: (permissions) => set(() => ({ permissions })),
-  setIndustryType: (industryType) => set(() => ({ industryType }))
-}))
+
+import { persist } from 'zustand/middleware'
+export const usePermissionStore = create<Permission>()(
+  persist(
+    (set) => ({
+      industryType: '',
+      permissions: [],
+      setPermissions: (permissions) => set({ permissions }),
+      setIndustryType: (industryType) => set({ industryType }),
+    }),
+    {
+      name: 'permission-store', // 🗝 storage key name in localStorage
+    }
+  )
+)

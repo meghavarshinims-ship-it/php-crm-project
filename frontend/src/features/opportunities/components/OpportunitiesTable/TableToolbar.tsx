@@ -20,6 +20,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { downloadOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
+import { usePermissionStore } from "@/stores/permissionStore"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
 
 type TableToolbarProps = {
@@ -101,6 +102,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     if (type === 'pipeline') {
+         const permission = usePermissionStore((state) => state.permissions);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
@@ -124,11 +126,13 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                     </div>
                     <div className="flex gap-2 items-center">
                         {/* <AddPipelineDialog /> */}
+                        {permission.includes('opportunities.add') && 
                         <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'
                             onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
                         >
                             <CirclePlus className="h-4 w-4" />
                         </Button>
+                        }
                     </div>
                 </div>
             </div>

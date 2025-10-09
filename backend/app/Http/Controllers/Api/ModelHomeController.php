@@ -16,37 +16,44 @@ class ModelHomeController extends Controller
      */
   public function index(Request $request)
 {
-    // 1. Get pagination limit
-    $limit = $request->get('limit', config('crm.limit'));
+            // 1. Get pagination limit
+            $limit = $request->get('limit', config('crm.limit'));
 
-    // 2. Only keep relevant filter keys
-    $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
+            // 2. Only keep relevant filter keys
+            $filters = $request->only(['search', 'community_id', 'design_id', 'status']);
 
-    // 3. Build query and apply filters
-    $modelHomesQuery = ModelHome::query();
+            // 3. Build query and apply filters
+            $modelHomesQuery = ModelHome::query();
 
- $modelHomesQuery->when(isset($filters['status']) && $filters['status'] !== '' && isset($filters['status']), function ($q) use ($filters) {
-    $q->where('status', (int) $filters['status']);
-});
+        $modelHomesQuery->when(isset($filters['status']) && $filters['status'] !== '' && isset($filters['status']), function ($q) use ($filters) {
+            $q->where('status', (int) $filters['status']);
+        });
 
 
-    if (!empty($filters['search'])) {
-        $modelHomesQuery->where('name', 'like', "%{$filters['search']}%");
-    }
+            if (!empty($filters['search'])) {
+                $modelHomesQuery->where('name', 'like', "%{$filters['search']}%");
+            }
 
-    if (!empty($filters['community_id'])) {
-        $modelHomesQuery->where('community_id', (int)$filters['community_id']);
-    }
+            if (!empty($filters['community_id'])) {
+                $modelHomesQuery->where('community_id', (int)$filters['community_id']);
+            }
 
-    if (!empty($filters['design_id'])) {
-        $modelHomesQuery->where('design_id', (int)$filters['design_id']);
-    }
+            if (!empty($filters['design_id'])) {
+                $modelHomesQuery->where('design_id', (int)$filters['design_id']);
+            }
 
-    // 4. Load relations, order, and paginate
-    $modelHomes = $modelHomesQuery
-       // ->with(['homeDesignStory', 'communities']) // remove 'status' if not a relation
-        ->orderBy('id', 'desc')
-        ->paginate($limit);
+
+            $modelHomes = $modelHomesQuery
+        
+                ->orderBy('id', 'desc');
+
+            $modelHomesQuery->orderBy('id', 'desc');
+
+        if ($limit === 'all') {
+            $modelHomes = $modelHomesQuery->get();
+        } else {
+            $modelHomes = $modelHomesQuery->paginate($limit);
+        }
 
     // 5. Wrap in resource collection
     $modelHomes = ModelHomeResource::collection($modelHomes);

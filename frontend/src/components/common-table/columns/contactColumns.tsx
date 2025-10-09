@@ -10,6 +10,7 @@ import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
 import { useState } from 'react'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -249,44 +250,112 @@ export const getContactColumns = ({
         <div className="font-semibold text-[#64676E]">{row.original.date}</div>
       ),
     },
+    // {
+    //   accessorKey: 'actions',
+    //   header: () => (<div className="font-bold text-black">Action</div>),
+    //   enableSorting: false,
+    //   enableHiding: false,
+    //   cell: ({ row }) => {
+    //     const contact = row.original
+    //     const permission = usePermissionStore((state) => state.permissions);
+    //     return (
+    //       <div className="relative flex items-center">
+    //         <Popover>
+    //           <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+    //             <Button size="icon" variant="ghost">
+    //               <MoreVertical className="w-4 h-4" />
+    //             </Button>
+    //           </PopoverTrigger>
+    //           <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+    //             <div className="flex flex-col gap-2">
+    //               {permission.includes('contacts.edit') && 
+    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+    //                   toggleRow(contact);
+    //                   navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
+    //                   }}>
+    //                   <img src={EditIcon} alt="" className='w-6 h-6' />
+    //                   <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+    //                 </div>
+    //               }
+
+                  
+    //               {permission.includes('contacts.delete') && 
+    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
+    //                   event.stopPropagation();
+    //                   setOpenDelete(true);
+    //                   toggleRow(contact);
+    //                   useContactStore.getState().setDeleteSingleRow(contact.id)
+    //                   }}>
+    //                   <Trash2 className="w-5 h-5" />
+    //                   <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+    //                 </div>
+    //               }
+    //             </div>
+    //           </PopoverContent>
+    //         </Popover>
+    //       </div>
+    //     )
+    //   }
+    // }
     {
-      accessorKey: 'actions',
-      header: () => (<div className="font-bold text-black">Action</div>),
-      enableSorting: false,
-      enableHiding: false,
-      cell: ({ row }) => {
-        const contact = row.original
-        return (
-          <div className="relative flex items-center">
-            <Popover>
-              <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-                <Button size="icon" variant="ghost">
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto h-auto p-0 right-0 absolute">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
-                    toggleRow(contact);
-                    navigate(`/${identifier}/contacts/edit/${contact.id}`);
-                  }}>
-                    <img src={EditIcon} alt="" className='w-6 h-6' />
+  accessorKey: 'actions',
+  header: () => (<div className="font-bold text-black">Action</div>),
+  enableSorting: false,
+  enableHiding: false,
+  cell: ({ row }) => {
+    const contact = row.original;
+    const permission = usePermissionStore((state) => state.permissions);
+
+    // Check permissions
+    const canEdit = permission.includes('contacts.edit');
+    const canDelete = permission.includes('contacts.delete');
+    const hasAnyAction = canEdit || canDelete;
+
+    return (
+      <div className="relative flex items-center">
+        {hasAnyAction && (
+          <Popover>
+            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+              <Button size="icon" variant="ghost">
+                <MoreVertical className="w-4 h-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+              <div className="flex flex-col gap-2">
+                {canEdit && (
+                  <div
+                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                    onClick={() => {
+                      toggleRow(contact);
+                      navigate(`/${identifier}/contacts/edit/${contact.id}`);
+                    }}
+                  >
+                    <img src={EditIcon} alt="" className="w-6 h-6" />
                     <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
                   </div>
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
-                    event.stopPropagation();
-                    setOpenDelete(true);
-                    toggleRow(contact);
-                    useContactStore.getState().setDeleteSingleRow(contact.id)
-                  }}>
+                )}
+
+                {canDelete && (
+                  <div
+                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpenDelete(true);
+                      toggleRow(contact);
+                      useContactStore.getState().setDeleteSingleRow(contact.id);
+                    }}
+                  >
                     <Trash2 className="w-5 h-5" />
                     <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
                   </div>
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        )
-      }
-    }
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+      </div>
+    );
+  },
+}
+
   ]
