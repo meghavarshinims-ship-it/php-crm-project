@@ -205,9 +205,25 @@ class WhatsAppIntegrationController extends Controller
             if (count($savedPhoneNumbers) > 0) {
                 $activeCount = WhatsAppPhoneNumber::where('is_active', true)->count();
                 if ($activeCount === 0) {
-                    $firstPhoneNumber = WhatsAppPhoneNumber::latest()->first();
+                    // Priority: 1) VERIFIED phone numbers first, 2) Latest created
+                    $firstPhoneNumber = WhatsAppPhoneNumber::where('code_verification_status', 'VERIFIED')
+                        ->latest()
+                        ->first();
+                    
+                    // If no VERIFIED phone number found, get the latest one
+                    if (!$firstPhoneNumber) {
+                        $firstPhoneNumber = WhatsAppPhoneNumber::latest()->first();
+                    }
+                    
                     if ($firstPhoneNumber) {
                         $firstPhoneNumber->update(['is_active' => true]);
+                        
+                        Log::info('Auto-activated WhatsApp phone number', [
+                            'phone_number_id' => $firstPhoneNumber->phone_number_id,
+                            'display_phone_number' => $firstPhoneNumber->display_phone_number,
+                            'verification_status' => $firstPhoneNumber->code_verification_status,
+                            'reason' => $firstPhoneNumber->code_verification_status === 'VERIFIED' ? 'verified_status' : 'latest_created'
+                        ]);
                     }
                 }
             }
@@ -541,87 +557,106 @@ class WhatsAppIntegrationController extends Controller
      * Get WhatsApp Business details (works for public users)
      */
     private function getWhatsAppBusinessDetails(string $accessToken): array
-    {
-        try {
-            // ✅ 1. Get all business accounts
-            $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
-                'access_token' => $accessToken
-            ]);
+{
+    try {
+        // ✅ 1. Get all business accounts
+        $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
+            'access_token' => $accessToken
+        ]);
 
-            if (!$businessResponse->successful()) {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to get business accounts',
-                    'error' => $businessResponse->json()
-                ];
-            }
-
-            $businesses = $businessResponse->json()['data'] ?? [];
-            if (empty($businesses)) {
-                return [
-                    'success' => false,
-                    'message' => 'No business accounts found for this user',
-                    'error' => 'No businesses found'
-                ];
-            }
-
-            $businessId = $businesses[0]['id'];
-
-            // ✅ 2. Get WhatsApp Business Accounts
-            $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
-                'access_token' => $accessToken
-            ]);
-
-            if (!$whatsappResponse->successful()) {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to get WhatsApp business accounts',
-                    'error' => $whatsappResponse->json()
-                ];
-            }
-
-            $whatsappAccounts = $whatsappResponse->json()['data'] ?? [];
-            if (empty($whatsappAccounts)) {
-                return [
-                    'success' => false,
-                    'message' => 'No WhatsApp Business accounts found',
-                    'error' => 'No WhatsApp accounts found'
-                ];
-            }
-
-            $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
-
-            // ✅ 3. Get phone numbers
-            $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
-                'access_token' => $accessToken
-            ]);
-
-            $phoneNumbers = $phoneResponse->json()['data'] ?? [];
-            $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : [];
-
-            return [
-                'success' => true,
-                'data' => [
-                    'business_account_id' => $whatsappBusinessAccountId,
-                    'phone_number_id' => $phoneData['id'] ?? null,
-                    'display_phone_number' => $phoneData['display_phone_number'] ?? null,
-                    'verified_name' => $phoneData['verified_name'] ?? null,
-                    'quality_rating' => $phoneData['quality_rating'] ?? null
-                ]
-            ];
-
-        } catch (\Exception $e) {
-            Log::error('Error getting WhatsApp business details', [
-                'error' => $e->getMessage()
-            ]);
-
+        if (!$businessResponse->successful()) {
             return [
                 'success' => false,
-                'message' => 'Error occurred while fetching business details',
-                'error' => $e->getMessage()
+                'message' => 'Failed to get business accounts',
+                'error' => $businessResponse->json()
             ];
         }
+
+        $businesses = $businessResponse->json()['data'] ?? [];
+        if (empty($businesses)) {
+            return [
+                'success' => false,
+                'message' => 'No business accounts found for this user',
+                'error' => 'No businesses found'
+            ];
+        }
+
+        // ✅ 2. Try fetching WhatsApp Business Accounts (owned + client)
+        $whatsappAccounts = [];
+
+        foreach ($businesses as $business) {
+            $businessId = $business['id'];
+
+            // Owned WABAs
+            $ownedResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
+                'access_token' => $accessToken
+            ]);
+            if ($ownedResponse->successful()) {
+                $ownedData = $ownedResponse->json()['data'] ?? [];
+                $whatsappAccounts = array_merge($whatsappAccounts, $ownedData);
+            }
+
+            // Client WABAs
+            $clientResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/client_whatsapp_business_accounts", [
+                'access_token' => $accessToken
+            ]);
+            if ($clientResponse->successful()) {
+                $clientData = $clientResponse->json()['data'] ?? [];
+                $whatsappAccounts = array_merge($whatsappAccounts, $clientData);
+            }
+        }
+
+        if (empty($whatsappAccounts)) {
+            return [
+                'success' => false,
+                'message' => 'No WhatsApp Business accounts found for this user',
+                'error' => 'No WABAs found under accessible businesses'
+            ];
+        }
+
+        // ✅ 3. Use the first WABA (or modify to pick a specific one)
+        $whatsappBusinessAccountId = $whatsappAccounts[0]['id'];
+
+        // ✅ 4. Get phone numbers for that WABA
+        $phoneResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}/phone_numbers", [
+            'access_token' => $accessToken
+        ]);
+
+        if (!$phoneResponse->successful()) {
+            return [
+                'success' => false,
+                'message' => 'Failed to fetch phone numbers for WABA',
+                'error' => $phoneResponse->json()
+            ];
+        }
+
+        $phoneNumbers = $phoneResponse->json()['data'] ?? [];
+        $phoneData = !empty($phoneNumbers) ? $phoneNumbers[0] : [];
+
+        // ✅ 5. Return structured data
+        return [
+            'success' => true,
+            'data' => [
+                'business_account_id' => $whatsappBusinessAccountId,
+                'phone_number_id' => $phoneData['id'] ?? null,
+                'display_phone_number' => $phoneData['display_phone_number'] ?? null,
+                'verified_name' => $phoneData['verified_name'] ?? null,
+                'quality_rating' => $phoneData['quality_rating'] ?? null
+            ]
+        ];
+
+    } catch (\Exception $e) {
+        Log::error('Error getting WhatsApp business details', [
+            'error' => $e->getMessage()
+        ]);
+
+        return [
+            'success' => false,
+            'message' => 'Error occurred while fetching business details',
+            'error' => $e->getMessage()
+        ];
     }
+}
 
     /**
      * Get WhatsApp integration status and credentials
