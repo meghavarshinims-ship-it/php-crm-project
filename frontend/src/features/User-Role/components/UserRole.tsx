@@ -380,12 +380,12 @@ export default function UserRole() {
     setModulePermissions(resp)
  
       await fetchRolesData()
-      toast.success(update_id ? 'Role updated' : 'Role added')
+      toast.success(update_id ? 'Role updated' : 'Role added', {duration: 3000})
       setOpenDialog(false)
       setSelectedRole('')
       setUpdate_id(null)
     } catch {
-      toast.error(update_id ? 'Update failed' : 'Add failed')
+      toast.error(update_id ? 'Update failed' : 'Add failed', {duration: 3000})
     }
   }
 
