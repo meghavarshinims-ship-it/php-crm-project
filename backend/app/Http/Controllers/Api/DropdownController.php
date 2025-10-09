@@ -92,7 +92,7 @@ class DropdownController extends Controller
                     return collect(); // empty collection if type invalid
             }
 
-            return $query->select('id', 'name', 'image_size')->get();
+            return $query->select('id', 'name', 'image_size')->orderBy('name','asc')->get();
         });
 
         if ($categories->isEmpty()) {
