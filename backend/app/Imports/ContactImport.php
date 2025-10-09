@@ -38,6 +38,7 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
             $contact = Contact::create([
                 'first_name' => $first_name,
                 'last_name' => $last_name,
+                "email" => $row["email"],
                 'phone_no' => $row['phone_no'] !== '-' ? $row['phone_no'] : null,
                 'agent_id' => $agent_id,
                 'agent_assign_date' => $row['date'] !== '-' ? Carbon::parse($row['date']) : null,
@@ -60,7 +61,8 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
     {
         return [
             '*.name' => ['required', 'string', 'max:255'],
-            '*.phone_no' => ['required', 'string', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
+            '*.phone_no' => ['required', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
+            '*.email' => ['required', Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")],
             '*.tags' => ['nullable', 'string'],
             '*.agent' => ['required', 'email'],
             '*.date' => ['required', 'date'],

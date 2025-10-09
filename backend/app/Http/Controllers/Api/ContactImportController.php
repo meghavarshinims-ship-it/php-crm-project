@@ -57,11 +57,15 @@ class ContactImportController extends Controller
             $user->notify(new ImportFailedNotification($filename));
         }
 
+        $failureCount = count($failures);
+
+        $checkSuccess = $failureCount > 0;
+
         return response()->json([
-            'success' => true,
+            'success' => $checkSuccess ? false : true,
             'message' => 'Import completed.',
             'failures' => $failures,
-        ]);
+        ], $checkSuccess ? 422 : 200);
     }
 
     private function arrayToCsv($array)
