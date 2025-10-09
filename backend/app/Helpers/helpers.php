@@ -285,7 +285,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'created_by', 'created_ip', 'created_at',
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
-        'record_status'
+        'record_status', 'last_stage_changed_at'
     ];
 
     // Filter out ignored fields BEFORE formatting
