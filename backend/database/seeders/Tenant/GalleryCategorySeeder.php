@@ -85,36 +85,16 @@ class GalleryCategorySeeder extends Seeder
             ],
 
             // Community photo category
+
             [
-                'name' => 'Fact Sheet(900x1150)',
-                'image_size' => '900x1150',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Subdivision Map(1100x900)',
-                'image_size' => '1100x900',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Photos (900X900)',
+                'name' => 'Photos',
                 'image_size' => '900X900',
                 'type' => 'community',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Full View(1100x900)',
-                'image_size' => '1100x900',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Banner (900X900)',
+                'name' => 'Main image',
                 'image_size' => '900X900',
                 'type' => 'community',
                 'created_at' => now(),
@@ -123,6 +103,8 @@ class GalleryCategorySeeder extends Seeder
         ];
 
         foreach ($data as $item) {
+            GalleryCategory::whereIn('name',['Fact Sheet(900x1150)','Subdivision Map(1100x900)','Photos (900X900)',
+            'Full View(1100x900)', 'Banner (900X900)'])->where('type', 'community')->delete();
             GalleryCategory::updateOrCreate(
                 ['name' => $item['name'], 'type' => $item['type']],
                 ['image_size' => $item['image_size'], 'updated_at' => $item['updated_at']]
