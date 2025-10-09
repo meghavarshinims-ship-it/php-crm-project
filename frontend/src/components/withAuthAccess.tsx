@@ -7,6 +7,8 @@ export function withAuth<T extends object>(Component: React.ComponentType<T>,req
   return function AuthenticatedComponent(props: T) {
     const { user, company } = useAuth();
 
+   //console.log(user)
+
     const isHomeBuilderRestricted = company?.crm_type !== "homeBuilder" && requiredPermission?.startsWith("home_builders.");
     const isPermissionMissing = requiredPermission && !user?.permissions?.includes(requiredPermission);
 

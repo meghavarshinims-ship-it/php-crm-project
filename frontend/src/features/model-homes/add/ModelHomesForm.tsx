@@ -35,8 +35,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { getCountries,getStatesByCountry,getCitiesByState } from '@/api/contact'
 import { toast } from '@/lib/toast-utils'
-import { getHomeDesignStories } from '@/api/lot';
-import { getSalesAgent } from '@/api/lot';
+import { getHomeDesignStories } from '@/api/Community';
+import { getSalesAgent } from '@/api/Community';
 import { getAllCommunityRegions } from '@/api/Community';
 import { Separator } from '@/components/ui/separator';
 

@@ -15,11 +15,20 @@ class RegionController extends Controller
      */
     public function index(Request $request)
     {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+  
 
-        $regions = Region::paginate($limit);
+        if ($request->has('limit') && $request->limit === 'all') {
+            $regionsQuery = Region::query();
+            $regions = $regionsQuery->get();
+            $data = RegionResource::collection($regions);
+            return apiResponse(200, "Regions retrieved successfully", $data);
+        } else {
 
-        $regions = RegionResource::collection($regions);
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $regions = Region::paginate($limit);
+            $regions = RegionResource::collection($regions);
+        }
+
 
         return apiResponse(200, "Regions retrived successfully", $regions);
     }

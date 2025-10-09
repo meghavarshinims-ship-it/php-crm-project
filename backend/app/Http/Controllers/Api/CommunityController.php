@@ -53,6 +53,8 @@ class CommunityController extends Controller
      */
     public function update(CommunityRequest $request, Community $community)
     {
+
+
         $community = $community->updateFromRequest($request);
 
         $community = new CommunityResource($community);
