@@ -49,11 +49,11 @@ interface ContactFormValues {
     intendToBuy: string;
     homeRequirement: string;
     employerName: string;
-    jobTitle: string;
+    job_title: string;
     gender: string;
-    linkedinUrl: string;
-    facebookUrl: string;
-    instagramUrl: string;
+    linkedin_url: string;
+    facebook_url: string;
+    instagram_url: string;
     secondaryName: string;
     secondaryContactNo: string;
     secondaryEmail: string;
@@ -893,7 +893,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         defaultValues: {
             username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
             home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
-            employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
+            employerName: '', job_title: '', gender: '', linkedin_url: '', facebook_url: '', instagram_url: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
             knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
@@ -958,11 +958,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('employerName', contact.employer_name || '');
 
             form.setValue('knowAboutUs', contact?.socialReference?.name || '');
-            form.setValue('jobTitle', contact.job_title || '');
+            form.setValue('job_title', contact.job_title || '');
             form.setValue('gender', contact.gender || '');
-            form.setValue('linkedinUrl', contact.linkedin_url || '');
-            form.setValue('facebookUrl', contact.facebook_url || '');
-            form.setValue('instagramUrl', contact.instagram_url || '');
+            form.setValue('linkedin_url', contact.linkedin_url || '');
+            form.setValue('facebook_url', contact.facebook_url || '');
+            form.setValue('instagram_url', contact.instagram_url || '');           
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
             form.setValue('aboutClient', contact.description || '');
             form.setValue('specialInstruction', contact.special_instruction || '');
@@ -1576,11 +1576,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                             )}
 
-                            <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
+                            <FormInput control={form.control} name="job_title" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
-                            <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
-                            <FormInput control={form.control} name="facebookUrl" label="Facebook URL" placeholder="Enter Facebook URL" />
-                            <FormInput control={form.control} name="instagramUrl" label="Instagram URL" placeholder="Enter Instagram URL" />
+                            <FormInput control={form.control} name="linkedin_url" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
+                            <FormInput control={form.control} name="facebook_url" label="Facebook URL" placeholder="Enter Facebook URL" />
+                            <FormInput control={form.control} name="instagram_url" label="Instagram URL" placeholder="Enter Instagram URL" />
                             {permission === "homeBuilder" && (
                                 <>
                                     <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
