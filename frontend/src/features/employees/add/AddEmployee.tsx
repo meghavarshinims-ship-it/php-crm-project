@@ -229,7 +229,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
     const [stateSelectOpen, setStateSelectOpen] = useState(false);
     const [citySelectOpen, setCitySelectOpen] = useState(false);
     const [selectedTimeZone, setSelectedTimeZone] = useState<Array<any>>([] as any);
-      const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
+    const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
 
 
     // Filtered arrays for options
@@ -724,7 +724,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
         // Add employee_id to required fields ONLY in add mode
         if (employeeId) {
             requiredFields.push("employee_id");
-              requiredFields = requiredFields.filter(field => field !== "password");
+            requiredFields = requiredFields.filter(field => field !== "password");
 
         }
 
@@ -1168,7 +1168,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
 
     const personalDetailsFields = [
         // Only include Employee ID field in add mode
-        ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
+        // ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
         { label: "First Name", field: "first_name", required: false },
         { label: "Last Name", field: "last_name", required: false },
         { label: "Primary Email", field: "work_email", required: true },
@@ -1209,7 +1209,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     </div>
                     <div className="space-y-2">
                         <div className="flex items-center gap-1">
-                            <Label>Password</Label><span className="text-destructive">*</span>
+                            <Label>Password<span className="text-destructive">*</span></Label>
                         </div>
                         <div className="relative">
                             <Input
@@ -1249,7 +1249,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                     Personal Details
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start col-start-2 col-span-1">
+                    <div className="flex flex-col md:flex-row gap-4 items-center md:items-start col-start-1 col-span-2">
                         <div className="relative w-16 h-16">
                             <Avatar className="w-16 h-16 rounded-full border bg-[#FFCC8A]">
                                 <AvatarImage
@@ -1300,9 +1300,8 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             className="hidden"
                         />
                     </div>
-
-                    {personalDetailsFields.map(({ label, field, required }, index) => (
-                        <div key={field} className={`space-y-2 ${index === 0 ? "row-start-1 row-span-1" : ""}`}>
+                    {personalDetailsFields.map(({ label, field, required }) => (
+                        <div key={field} className={`space-y-2`}>
                             <Label>
                                 {label}
                                 {required && <span className="text-destructive">*</span>}
@@ -1346,7 +1345,6 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             )}
                         </div>
                     ))}
-
                     <div className="space-y-2">
                         <Label>
                             Country<span className="text-destructive"></span>

@@ -9,7 +9,6 @@ import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
-import { useState } from 'react'
 import { usePermissionStore } from '@/stores/permissionStore'
 
 interface ContactColumnOptions {
@@ -22,6 +21,9 @@ interface ContactColumnOptions {
   setOpenDelete: (open: boolean) => void
   navigate: (path: string) => void,
   identifier: string | undefined
+  setSorting: (fn: (prev: any) => any) => void
+  sorting: any
+  handleSort: (field: string, currentOrder: 'asc' | 'desc', setSorting: any) => void
 }
 
 export const getSortIcon = (
@@ -45,16 +47,6 @@ const avatarPalette = [
   { bg: "#E0E7FF", text: "#3730A3" },
 ];
 
-const handleSort = (field: any, setSorting: any) => {
-  setSorting((prev: any) => {
-    const newOrder =
-      prev.sortBy === field && prev.sortOrder === 'asc' ? 'desc' : 'asc';
-    const newSorting = { sortBy: field, sortOrder: newOrder };
-
-    // fetchSortedData(newSorting); // call your API
-    return newSorting;
-  });
-};
 
 export const getContactColumns = ({
   selectedRows,
@@ -65,23 +57,29 @@ export const getContactColumns = ({
   setTagsData,
   setOpenDelete,
   navigate,
-  identifier
+  identifier,
+  handleSort,
+  sorting,
+  setSorting,
 }: ContactColumnOptions): ColumnDef<Contact>[] => [
     {
       accessorKey: 'name',
-      header: ({ column }) => (
-        <div className="flex items-center mt-1 ml-2 w-[250px]">
+      header: () => (
+        <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
           <Checkbox
             checked={allSelected}
+            onClick={(e) => e.stopPropagation()}
             onCheckedChange={toggleSelectAll}
             className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
           />
           <div
             className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
-            onClick={column.getToggleSortingHandler()}
+            onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
           >
             Name
-            {getSortIcon(column.getIsSorted())}
+            {getSortIcon(
+              sorting.sortBy === 'first_name' ? sorting.sortOrder : undefined
+            )}
           </div>
         </div>
       ),
@@ -210,14 +208,16 @@ export const getContactColumns = ({
     // },
     {
       accessorKey: 'lastContacted',
-      header: ({ column }) => (
+      header: () => (
         <div
           className="font-bold text-black cursor-pointer"
-          onClick={column.getToggleSortingHandler()}
+          onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
         >
           <div className="flex items-center gap-1">
             Last Contacted
-            {getSortIcon(column.getIsSorted())}
+            {getSortIcon(
+            sorting.sortBy === 'last_contacted_at' ? sorting.sortOrder : undefined
+          )}
           </div>
         </div>
       ),
@@ -227,26 +227,18 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'date',
-      header: () => {
-        const [sorting, setSorting] = useState<{ sortBy: any; sortOrder: any }>({
-          sortBy: null, // e.g. "date"
-          sortOrder: 'asc', // "asc" or "desc"
-        });
-
-        return (
-          <div
-            className="font-bold text-black cursor-pointer"
-            onClick={() => handleSort('date', setSorting)}
-          >
-            <div className="flex items-center gap-1">
-              Date
-              {getSortIcon(sorting.sortOrder)}
-              {/* {getSortIcon(column.getIsSorted())} */}
-            </div>
-          </div>
-        )
-      },
-      cell: ({ row }) => (
+      header: () => (
+        <div
+          className="font-bold text-black cursor-pointer flex items-center gap-1"
+          onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
+        >
+          Date
+          {getSortIcon(
+            sorting.sortBy === 'created_at' ? sorting.sortOrder : undefined
+          )}
+        </div>
+      ),
+      cell: ({ row }: any) => (
         <div className="font-semibold text-[#64676E]">{row.original.date}</div>
       ),
     },
@@ -278,7 +270,7 @@ export const getContactColumns = ({
     //                 </div>
     //               }
 
-                  
+
     //               {permission.includes('contacts.delete') && 
     //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
     //                   event.stopPropagation();
@@ -298,64 +290,64 @@ export const getContactColumns = ({
     //   }
     // }
     {
-  accessorKey: 'actions',
-  header: () => (<div className="font-bold text-black">Action</div>),
-  enableSorting: false,
-  enableHiding: false,
-  cell: ({ row }) => {
-    const contact = row.original;
-    const permission = usePermissionStore((state) => state.permissions);
+      accessorKey: 'actions',
+      header: () => (<div className="font-bold text-black">Action</div>),
+      enableSorting: false,
+      enableHiding: false,
+      cell: ({ row }) => {
+        const contact = row.original;
+        const permission = usePermissionStore((state) => state.permissions);
 
-    // Check permissions
-    const canEdit = permission.includes('contacts.edit');
-    const canDelete = permission.includes('contacts.delete');
-    const hasAnyAction = canEdit || canDelete;
+        // Check permissions
+        const canEdit = permission.includes('contacts.edit');
+        const canDelete = permission.includes('contacts.delete');
+        const hasAnyAction = canEdit || canDelete;
 
-    return (
-      <div className="relative flex items-center">
-        {hasAnyAction && (
-          <Popover>
-            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <Button size="icon" variant="ghost">
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-              <div className="flex flex-col gap-2">
-                {canEdit && (
-                  <div
-                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                    onClick={() => {
-                      toggleRow(contact);
-                      navigate(`/${identifier}/contacts/edit/${contact.id}`);
-                    }}
-                  >
-                    <img src={EditIcon} alt="" className="w-6 h-6" />
-                    <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+        return (
+          <div className="relative flex items-center">
+            {hasAnyAction && (
+              <Popover>
+                <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button size="icon" variant="ghost">
+                    <MoreVertical className="w-4 h-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                  <div className="flex flex-col gap-2">
+                    {canEdit && (
+                      <div
+                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        onClick={() => {
+                          toggleRow(contact);
+                          navigate(`/${identifier}/contacts/edit/${contact.id}`);
+                        }}
+                      >
+                        <img src={EditIcon} alt="" className="w-6 h-6" />
+                        <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+                      </div>
+                    )}
+
+                    {canDelete && (
+                      <div
+                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setOpenDelete(true);
+                          toggleRow(contact);
+                          useContactStore.getState().setDeleteSingleRow(contact.id);
+                        }}
+                      >
+                        <Trash2 className="w-5 h-5" />
+                        <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+                      </div>
+                    )}
                   </div>
-                )}
-
-                {canDelete && (
-                  <div
-                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setOpenDelete(true);
-                      toggleRow(contact);
-                      useContactStore.getState().setDeleteSingleRow(contact.id);
-                    }}
-                  >
-                    <Trash2 className="w-5 h-5" />
-                    <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
-                  </div>
-                )}
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
-    );
-  },
-}
+                </PopoverContent>
+              </Popover>
+            )}
+          </div>
+        );
+      },
+    }
 
   ]

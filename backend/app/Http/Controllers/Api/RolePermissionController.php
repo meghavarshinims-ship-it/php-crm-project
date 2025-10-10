@@ -24,9 +24,9 @@ class RolePermissionController extends Controller
                 ->with('permissions')
                 ->where('slug', '!=', 'super_admin')
                 ->orderBy('name', 'asc');
-            if ($companyDetails->crm_type !== 'homeBuilder') {
-                $rolesQuery->whereNotIn('slug', ['supervisor', 'sales_agent']);
-            }
+            // if ($companyDetails->crm_type !== 'homeBuilder') {
+            //     $rolesQuery->whereNotIn('slug', ['supervisor', 'sales_agent']);
+            // }
             // Apply search if provided
             if ($search) {
                 $rolesQuery->where(function($query) use ($search) {

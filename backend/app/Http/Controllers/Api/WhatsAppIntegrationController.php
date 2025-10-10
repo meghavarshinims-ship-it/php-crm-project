@@ -78,16 +78,45 @@ class WhatsAppIntegrationController extends Controller
             }
 
             Integration::where('provider', Integration::PROVIDER_WHATSAPP)
-                      ->where('key', 'access_token')
-                      ->update(['connected_at' => now()]);
+                    ->where('key', 'access_token')
+                    ->update(['connected_at' => now()]);
 
             // ✅ NEW: Automatically save phone numbers after successful credential save
             $phoneNumberResults = $this->autoSavePhoneNumbers($longLivedToken, $data['business_account_id']);
 
+            // ✅ NEW: Automatically create webhook after successful credential save
+            $webhookResults = $this->autoCreateWebhook($longLivedToken, $appId, $data['business_account_id']);
+
+            //save whatsapp_business_id to master DB - companies table
+            $currentUser = auth()->user();
+            $identifier = $request->attributes->get('requestIdentifier');
+    
+            if ($currentUser && $data['business_account_id']) {
+                // Query master database directly using specific connection
+                $company = \App\Models\Company::where('identifier', $identifier)->first();
+                
+                if ($company) {
+                    $company->update([
+                        'whatsapp_business_id' => $data['business_account_id']
+                    ]);
+                    
+                    Log::info('WhatsApp business ID saved to master database', [
+                        'company_id' => $company->id,
+                        'whatsapp_business_id' => $data['business_account_id']
+                    ]);
+                } else {
+                    Log::warning('Company not found in master database', [
+                        'user_id' => $currentUser->id,
+                        'company_id' => $company->id ?? 'null'
+                    ]);
+                }
+            }
+
             Log::info('WhatsApp credentials saved successfully', [
                 'business_account_id' => $data['business_account_id'] ?? null,
                 'expires_in_days' => round($expiresIn / 86400, 2),
-                'phone_numbers_saved' => $phoneNumberResults['count'] ?? 0
+                'phone_numbers_saved' => $phoneNumberResults['count'] ?? 0,
+                'webhook_created' => $webhookResults['success'] ?? false
             ]);
 
             return apiResponse(200, 'WhatsApp credentials saved successfully', [
@@ -95,7 +124,8 @@ class WhatsAppIntegrationController extends Controller
                     'expires_in_days' => round($expiresIn / 86400, 2),
                     'token_type' => 'long_lived'
                 ]),
-                'phone_numbers' => $phoneNumberResults
+                'phone_numbers' => $phoneNumberResults,
+                'webhook' => $webhookResults
             ]);
 
         } catch (\Exception $e) {
@@ -107,6 +137,288 @@ class WhatsAppIntegrationController extends Controller
             return apiResponse(500, 'Not Connected', [
                 'error' => $e->getMessage()
             ]);
+        }
+    }
+
+    /**
+ * Automatically create webhook for WhatsApp Business Account
+ */
+private function autoCreateWebhook(string $accessToken, string $appId, ?string $businessAccountId): array
+{
+    try {
+        if (!$businessAccountId) {
+            return [
+                'success' => false,
+                'message' => 'No business account ID available for webhook creation',
+                'webhook_url' => null
+            ];
+        }
+
+        // ✅ Generate App Access Token for webhook creation
+        $appAccessTokenResult = $this->generateAppAccessToken($appId);
+        if (!$appAccessTokenResult['success']) {
+            return [
+                'success' => false,
+                'message' => 'Failed to generate app access token',
+                'webhook_url' => null,
+                'error' => $appAccessTokenResult['error']
+            ];
+        }
+
+        $appAccessToken = $appAccessTokenResult['token'];
+
+        // ✅ Use ONE master webhook URL for all tenants
+        $webhookUrl = url('/api/whatsapp/webhook/master');
+        
+        // ✅ Use global verify token from config instead of tenant-specific
+        $verifyToken = config('services.meta.webhook_verify_token', 'GHJSHUECCN13534FHCLDCfhsy');
+
+        // ✅ First, check if webhook already exists for this app
+        $existingWebhookResponse = Http::withToken($appAccessToken)
+            ->get("https://graph.facebook.com/v23.0/{$appId}/subscriptions");
+
+        $existingWebhooks = [];
+        if ($existingWebhookResponse->successful()) {
+            $existingWebhooks = $existingWebhookResponse->json()['data'] ?? [];
+        }
+
+        $webhookExists = false;
+        $existingWebhookId = null;
+
+        // Check if our webhook URL already exists
+        foreach ($existingWebhooks as $webhook) {
+            if (($webhook['callback_url'] ?? '') === $webhookUrl) {
+                $webhookExists = true;
+                $existingWebhookId = $webhook['id'] ?? null;
+                break;
+            }
+        }
+
+        if ($webhookExists) {
+            Log::info('Webhook already exists, skipping creation', [
+                'webhook_url' => $webhookUrl,
+                'webhook_id' => $existingWebhookId,
+                'business_account_id' => $businessAccountId
+            ]);
+            
+            // Just subscribe this business account to the existing webhook
+            $subscribeResult = $this->subscribeBusinessAccountToWebhook($accessToken, $businessAccountId);
+            
+            return [
+                'success' => true,
+                'message' => 'Using existing webhook',
+                'webhook_url' => $webhookUrl,
+                'webhook_id' => $existingWebhookId,
+                'subscription_result' => $subscribeResult,
+                'action' => 'existing'
+            ];
+        }
+
+        // ✅ Create new webhook using App Access Token
+        $createData = [
+            'object' => 'whatsapp_business_account',
+            'callback_url' => $webhookUrl,
+            'fields' => 'messages,message_template_status_update',
+            'verify_token' => $verifyToken
+        ];
+
+        Log::info('Creating webhook with data', [
+            'url' => "https://graph.facebook.com/v23.0/{$appId}/subscriptions",
+            'data' => $createData
+        ]);
+
+        $response = Http::withToken($appAccessToken)
+            ->post("https://graph.facebook.com/v23.0/{$appId}/subscriptions", $createData);
+
+        if (!$response->successful()) {
+            $error = $response->json();
+
+            Log::error('Failed to create webhook', [
+                'business_account_id' => $businessAccountId,
+                'webhook_url' => $webhookUrl,
+                'error' => $error,
+                'status_code' => $response->status()
+            ]);
+            
+            // Check if this is actually a verification failure (webhook might exist)
+            if (isset($error['error']['code']) && $error['error']['code'] == 2200) {
+                // Webhook verification failed - might be route/method issue
+                return [
+                    'success' => false,
+                    'message' => 'Webhook verification failed. Please check webhook endpoint configuration.',
+                    'webhook_url' => $webhookUrl,
+                    'error' => $error,
+                    'debug_info' => [
+                        'suggestion' => 'Ensure GET route exists for webhook verification',
+                        'verify_token' => $verifyToken
+                    ]
+                ];
+            }
+            
+            return [
+                'success' => false,
+                'message' => 'Failed to create webhook subscription',
+                'webhook_url' => $webhookUrl,
+                'error' => $error
+            ];
+        }
+
+        $webhookData = $response->json();
+        $newWebhookId = $webhookData['id'] ?? null;
+
+        Log::info('Webhook creation response', [
+            'webhook_data' => $webhookData,
+            'webhook_id' => $newWebhookId
+        ]);
+
+        // ✅ Subscribe this specific business account to the webhook
+        $subscribeResult = $this->subscribeBusinessAccountToWebhook($accessToken, $businessAccountId);
+
+        // ✅ Store webhook information (only if not null)
+        Integration::setValue(Integration::PROVIDER_WHATSAPP, 'webhook_url', $webhookUrl);
+        Integration::setValue(Integration::PROVIDER_WHATSAPP, 'webhook_verify_token', $verifyToken);
+        Integration::setValue(Integration::PROVIDER_WHATSAPP, 'webhook_created_at', now()->toISOString());
+        
+        // ✅ Only save webhook_id if it's not null
+        if ($newWebhookId !== null) {
+            Integration::setValue(Integration::PROVIDER_WHATSAPP, 'webhook_id', $newWebhookId);
+        }
+
+        Log::info('New WhatsApp webhook created successfully', [
+            'business_account_id' => $businessAccountId,
+            'webhook_url' => $webhookUrl,
+            'webhook_id' => $newWebhookId
+        ]);
+
+        return [
+            'success' => true,
+            'message' => 'New webhook created successfully',
+            'webhook_url' => $webhookUrl,
+            'webhook_id' => $newWebhookId,
+            'subscription_result' => $subscribeResult,
+            'action' => 'created',
+            'subscribed_fields' => ['messages', 'message_template_status_update']
+        ];
+
+    } catch (\Exception $e) {
+        Log::error('Error creating WhatsApp webhook', [
+            'business_account_id' => $businessAccountId,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+
+        return [
+            'success' => false,
+            'message' => 'Error occurred while creating webhook',
+            'webhook_url' => null,
+            'error' => $e->getMessage()
+        ];
+    }
+}
+
+/**
+ * Generate App Access Token for webhook operations
+ */
+private function generateAppAccessToken(string $appId): array
+{
+    try {
+        $appSecret = config('services.meta.app_secret');
+        
+        if (!$appSecret) {
+            return [
+                'success' => false,
+                'error' => 'App secret not found in config'
+            ];
+        }
+
+        // Generate App Access Token using the format: {app-id}|{app-secret}
+        $appAccessToken = $appId . '|' . $appSecret;
+
+        // Verify the token by making a test request
+        $verifyResponse = Http::withToken($appAccessToken)
+            ->get("https://graph.facebook.com/v23.0/{$appId}", [
+                'fields' => 'id,name'
+            ]);
+
+        if (!$verifyResponse->successful()) {
+            Log::error('App Access Token verification failed', [
+                'app_id' => $appId,
+                'error' => $verifyResponse->json()
+            ]);
+            
+            return [
+                'success' => false,
+                'error' => 'Invalid app access token'
+            ];
+        }
+
+        Log::info('App Access Token generated and verified successfully', [
+            'app_id' => $appId
+        ]);
+
+        return [
+            'success' => true,
+            'token' => $appAccessToken
+        ];
+
+    } catch (\Exception $e) {
+        Log::error('Error generating app access token', [
+            'app_id' => $appId,
+            'error' => $e->getMessage()
+        ]);
+
+        return [
+            'success' => false,
+            'error' => $e->getMessage()
+        ];
+    }
+}
+
+    /**
+     * Subscribe business account to webhook
+     */
+    private function subscribeBusinessAccountToWebhook(string $accessToken, string $businessAccountId): array
+    {
+        try {
+            $subscribeResponse = Http::withToken($accessToken)
+                ->post("https://graph.facebook.com/v23.0/{$businessAccountId}/subscribed_apps", [
+                    'subscribed_fields' => 'messages,message_template_status_update'
+                ]);
+
+            if (!$subscribeResponse->successful()) {
+                $error = $subscribeResponse->json();
+                Log::warning('Failed to subscribe business account to webhook', [
+                    'business_account_id' => $businessAccountId,
+                    'error' => $error
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Failed to subscribe business account',
+                    'error' => $error
+                ];
+            }
+
+            Log::info('Business account subscribed to webhook successfully', [
+                'business_account_id' => $businessAccountId
+            ]);
+
+            return [
+                'success' => true,
+                'message' => 'Business account subscribed successfully'
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error subscribing business account to webhook', [
+                'business_account_id' => $businessAccountId,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Error subscribing business account',
+                'error' => $e->getMessage()
+            ];
         }
     }
 
@@ -260,10 +572,15 @@ class WhatsAppIntegrationController extends Controller
     private function updateExistingPhoneNumber(WhatsAppPhoneNumber $phoneNumber, array $fbPhoneNumber): void
     {
         try {
-            $countryInfo = $this->parsePhoneNumberCountry($fbPhoneNumber['display_phone_number']);
+            // ✅ Clean the phone number from Facebook data
+            $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
+            $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
+            
+            $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
             $phoneNumber->update([
+                'display_phone_number' => $cleanPhoneNumber,
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? $phoneNumber->verified_name,
                 'quality_rating' => $fbPhoneNumber['quality_rating'] ?? $phoneNumber->quality_rating,
                 'messaging_limit_per_24h' => $messagingLimit,
@@ -276,7 +593,8 @@ class WhatsAppIntegrationController extends Controller
 
             Log::info('Phone number updated from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
-                'display_phone_number' => $phoneNumber->display_phone_number
+                'display_phone_number' => $phoneNumber->display_phone_number,
+                'original_facebook_number' => $displayPhoneNumber
             ]);
 
         } catch (\Exception $e) {
@@ -294,12 +612,15 @@ class WhatsAppIntegrationController extends Controller
     {
         try {
             $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
+            
+            $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
+            
             $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
             $phoneNumber = WhatsAppPhoneNumber::create([
                 'phone_number_id' => $fbPhoneNumber['id'],
-                'display_phone_number' => $displayPhoneNumber,
+                'display_phone_number' => $cleanPhoneNumber,
                 'country_code' => $countryInfo['country_code'],
                 'country_name' => $countryInfo['country_name'],
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? null,
@@ -309,7 +630,7 @@ class WhatsAppIntegrationController extends Controller
                 'throughput_level' => $fbPhoneNumber['throughput']['level'] ?? 'STANDARD',
                 'platform_type' => $fbPhoneNumber['platform_type'] ?? 'CLOUD_API',
                 'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
-                'is_active' => false, // Will be set to true later if it's the first one
+                'is_active' => false,
                 'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
                 'facebook_data' => $fbPhoneNumber,
                 'last_verified_at' => now()
@@ -318,6 +639,7 @@ class WhatsAppIntegrationController extends Controller
             Log::info('New WhatsApp phone number created from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
                 'display_phone_number' => $phoneNumber->display_phone_number,
+                'original_facebook_number' => $displayPhoneNumber,
                 'country' => $countryInfo['country_name']
             ]);
 

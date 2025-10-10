@@ -196,10 +196,10 @@ function AppointmentsCards({ contactId }: any) {
             appointmentData.map((item: any) => (
               <div className='border-b-[1px] border-[#E2E4E9] py-3'>
                 <div className='mb-3'>
-                  <p className='font-semibold'>{item.title}</p>
+                  <p className='font-semibold'>{item.appointment_title}</p>
                   <p className='text-xs'>
                     <span className='text-[#8E8E8E]'>Description: </span>
-                    {item.description}
+                    {item.additional_info}
                   </p>
                 </div>
                 <div className='mb-3 flex flex-col gap-2'>
@@ -217,24 +217,31 @@ function AppointmentsCards({ contactId }: any) {
                     </Avatar>
                     <p>{item?.contact?.first_name}</p>
                   </div>
-                  <div className='flex items-center gap-2'>
-                    <img src={GMeet} alt='' className='h-6 w-6' />
-                    <p className='text-xs text-blue-600'>{item.meeting_link}</p>
-                  </div>
+                  {item.meeting_url &&
+                    <div className='flex items-center gap-2'>
+                      <img src={GMeet} alt='' className='h-6 w-6' />
+                      <p className='text-xs text-blue-600'>{item.meeting_url}</p>
+                    </div>
+                  }
                 </div>
                 <div className='flex items-center justify-start'>
-                  <div className='flex flex-wrap items-center justify-start gap-3 md:flex-nowrap'>
-                    <div className='flex items-center gap-1'>
-                      <img src={selectCalendar} alt='' className='h-4 w-4' />
-                      <p>{item.formatted_date}</p>
-                    </div>
-                    <div className='flex items-center gap-1'>
-                      <img src={timerIcon} alt='' className='h-4 w-4' />
-                      <p className='whitespace-nowrap'>{item.formatted_time}</p>
-                    </div>
+                  <div className='flex flex-wrap items-center justify-start gap-3'>
+                    {item.date_updated &&
+                      <div className='flex items-center gap-1'>
+                        <img src={selectCalendar} alt='' className='h-4 w-4' />
+                        <p>{item.date_updated}</p>
+                      </div>
+                    }
+                    {item.start_time &&
+                      <div className='flex items-center gap-1'>
+                        <img src={timerIcon} alt='' className='h-4 w-4' />
+                        <p className='whitespace-nowrap'>{item.start_time} - {item.end_time}</p>
+                      </div>
+                    }
+
                     <div className='flex items-center gap-1'>
                       <img src={locationIcon} alt='' className='h-4 w-4' />
-                      <p>{item.location}</p>
+                      <p>{item.meeting_location}</p>
                     </div>
                   </div>
                 </div>
@@ -245,6 +252,7 @@ function AppointmentsCards({ contactId }: any) {
         <BookAppointmentDialog
           open={openAddAppointment}
           onOpenChange={setOpenAddAppointment}
+          data={undefined}
           contactId={contactId}
         />
         {/* <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} contactId={contactId} /> */}

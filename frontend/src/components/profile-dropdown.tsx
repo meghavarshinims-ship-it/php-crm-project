@@ -61,14 +61,9 @@ export function ProfileDropdown() {
   }
 
   const [profile, setProfile] = useState<any | null>(null);
-  console.log("profieleeee=======>", profile);
-
   useEffect(() => {
     getEmployeeProfile().then((data) => {
-
-      console.log("dataaa----->", data);
       setProfile(data.profile_picture)
-
     })
   })
 

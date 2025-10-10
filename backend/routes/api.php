@@ -317,6 +317,7 @@ Route::prefix('v1')->group(function () {
         // Communities
         //----------------------------------
         Route::apiResource("communities", CommunityController::class);
+        Route::delete("file-delete/{fileId}", [CommunityController::class, "videoDelete"]);
 
         // Update Communities files
         //----------------------------------
@@ -775,6 +776,8 @@ Route::get('/gmail-callback', [App\Http\Controllers\Api\EmailIntegrationControll
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
+Route::get('/whatsapp/webhook/master', [App\Http\Controllers\Api\WhatsAppMasterWebhookController::class, 'verifyMaster']);
+Route::post('/whatsapp/webhook/master', [App\Http\Controllers\Api\WhatsAppMasterWebhookController::class, 'handleMasterWebhook']);
 
 Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
 

@@ -14,7 +14,7 @@ function AddEditEmployee({ type = 'add' }: AddEditEmployeeProps): React.ReactEle
 
   return (
     <EmployeesProvider>
-      <PageHeader showBackButton hideSidebar backTo={`/${identifier}/employees/`}>
+      <PageHeader showBackButton backTo={`/${identifier}/employees/`}>
         <p className="text-lg font-semibold">
           {/* {isEditMode ? 'Edit Employee' : 'Add Employee'} */}
           {type === 'edit' ? 'Edit Employee' : 'Add Employee'}
