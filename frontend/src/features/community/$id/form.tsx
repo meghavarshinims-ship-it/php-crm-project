@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState,useRef } from 'react'
 import * as z from 'zod'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -9,7 +9,6 @@ import 'react-phone-input-2/lib/style.css'
 import {
   getAllCommunityHomeDesigns,
   getAllCommunityModalHome,
-  getAllCommunityRegions,
   getIndividualCommunity,
   saveCommunity,
   updateCommunity,
@@ -22,6 +21,7 @@ import {
 } from '@/api/contact'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 //import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -34,22 +34,15 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Card, CardContent } from '@/components/ui/card'
-import { Command, CommandGroup, CommandItem } from "@/components/ui/command"
-import { X } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
-
-
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover"
+import { Textarea } from '@/components/ui/textarea'
+import { X } from 'lucide-react'
+import MultiSelect from '@/components/multi-select'
 
 interface FormProps {
   id: string
+    initialFile?: File
+
 }
 
 type Option = {
@@ -72,108 +65,6 @@ interface PhoneInputFieldProps {
   required?: boolean
 }
 
-
-interface MultiSelectProps {
-  label: string
-  options: Option[]
-  value: string[]             // <-- controlled value from parent
-  onChange: (value: string[]) => void // <-- like setValue(fieldName, newValue)
-  required?: boolean
-}
-
-
-
-
-const MultiSelect = ({
-  label,
-  options,
-  value = [],
-  onChange,
-  required = false,
-}: MultiSelectProps) => {
-  const toggleOption = (id: string) => {
-    const next = value.includes(id)
-      ? value.filter((v) => v !== id)
-      : [...value, id]
-    onChange(next)
-  }
-
-  const removeItem = (id: string, e?: React.MouseEvent) => {
-    e?.stopPropagation()
-    e?.preventDefault()
-    onChange(value.filter((v) => v !== id))
-  }
-
-  return (
-    <div className="space-y-2">
-      <Label>
-        {label}
-        {required && <span className="ml-1 text-red-500">*</span>}
-      </Label>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            className="w-full justify-start flex-wrap gap-2 h-auto min-h-[2.5rem]"
-          >
-            {value.length > 0 ? (
-              value.map((id) => {
-                const opt = options.find((o) => String(o.id) === id)
-                return (
-                  <span
-                    key={id}
-                    className="flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800"
-                  >
-                    {opt?.name}
-                    <button
-                      type="button"
-                      onClick={(e) => removeItem(id, e)}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      className="ml-1 text-blue-600 hover:text-blue-800"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                )
-              })
-            ) : (
-              <span className="text-muted-foreground/70">
-                Select {label}
-              </span>
-            )}
-          </Button>
-        </PopoverTrigger>
-
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-          <Command>
-            <CommandGroup>
-              {options.map((opt) => {
-                const id = String(opt.id)
-                const selected = value.includes(id)
-                return (
-                  <CommandItem
-                    key={id}
-                    onSelect={() => toggleOption(id)}
-                    className="flex items-center gap-2"
-                  >
-                    <Checkbox
-                      checked={selected}
-                      onCheckedChange={() => toggleOption(id)}
-                      className="h-4 w-4"
-                    />
-                    <span>{opt.name}</span>
-                  </CommandItem>
-                )
-              })}
-            </CommandGroup>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </div>
-  )
-}
 
 const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   name,
@@ -208,41 +99,41 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }
 
 const FormSkeleton = () => {
-    return (
-        <Card className="w-full rounded-xl shadow-sm bg-white">
-            <CardContent className="p-6 space-y-6">
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+  return (
+    <Card className='w-full rounded-xl bg-white shadow-sm'>
+      <CardContent className='space-y-6 p-6'>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
 
-                <div>
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
 
-                <div className="flex justify-end mt-4">
-                    <Skeleton className="h-10 w-24 rounded-md" />
-                    <Skeleton className="h-10 w-24 rounded-md ml-4" />
-                </div>
-            </CardContent>
-        </Card>
-    );
+        <div className='mt-4 flex justify-end'>
+          <Skeleton className='h-10 w-24 rounded-md' />
+          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+        </div>
+      </CardContent>
+    </Card>
+  )
 }
 
 const generateSeoUrl = (name: string) => {
@@ -262,20 +153,35 @@ const preventLeadingSpace = (e: React.ChangeEvent<HTMLInputElement>) => {
   }
 }
 
+
+
 const schema = z.object({
   communityName: z.string().trim().min(1, 'Community Name is required'),
   slugCode: z.string().optional(),
   modelHomes: z.string().optional(),
   homeDesign: z.array(z.string()).optional(),
 
-   video: z
+  video: z
     .any()
-    .optional() // makes it optional
+    .optional()
     .refine(
-      (files) =>
-        !files || (files[0] && files[0].type.startsWith("video/")),
-      "Only video files are allowed"
+      (file) => {
+        if (!file) return true // optional
+        if (!(file instanceof File)) return true // existing URL
+        return file.type.startsWith("video/")
+      },
+      { message: "Only video files are allowed" }
+    )
+    .refine(
+      (file) => {
+        if (!file) return true
+        if (!(file instanceof File)) return true
+        return file.size <= 40 * 1024 * 1024 // 40 MB in bytes
+      },
+      { message: "Video must be 40 MB or less" }
     ),
+    
+    video_url: z.string().optional(),
 
   startPrice: z
     .string()
@@ -308,11 +214,11 @@ const schema = z.object({
   zip_code: z.string().nullable().optional(),
   phone_number_country_code: z.string().optional(),
   sales_agent_id: z.string().optional(),
-
 })
 
 type FormValues = z.infer<typeof schema>
-const Form: React.FC<FormProps> = ({ id }) => {
+const Form: React.FC<FormProps> = ({ id, initialFile }) => {
+
   let communityId: any
   if (id !== 'add') {
     communityId = id
@@ -339,7 +245,8 @@ const Form: React.FC<FormProps> = ({ id }) => {
       zip_code: null,
       phone_number_country_code: '91',
       sales_agent_id: '',
-        video: null,
+      video: initialFile || null,
+      video_url:''
     },
   })
   const {
@@ -367,10 +274,18 @@ const Form: React.FC<FormProps> = ({ id }) => {
   const selectedCountryId = form.watch('country')
   const selectedStateId = form.watch('state')
   const watchedName = watch('communityName')
+  const VideoUrl = watch('video_url')
   const [isPopulating, setIsPopulating] = useState(false)
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [initialCityId, setInitialCityId] = useState<string | null>(null)
-  const [loadingStatic, setLoadingStatic] = useState(true);
+  const [loadingStatic, setLoadingStatic] = useState(true)
+  const [searchAgentChanged, setSearchAgentChanged] = useState(false)
+  const videoInputRef = useRef<HTMLInputElement | null>(null)
+
+
+  const [prefilledFile, setPrefilledFile] = useState<{ name: string; size: number } | null>(
+  initialFile ? { name: initialFile.name, size: initialFile.size } : null
+)
 
 
   useEffect(() => {
@@ -380,218 +295,233 @@ const Form: React.FC<FormProps> = ({ id }) => {
     }
   }, [watchedName, setValue])
 
-
-
-// ---------- FETCH AGENTS ----------
-const fetchAgents = async (search: string = '') => {
-  try {
-    const data = await getSalesAgent(search)
-    const formattedOptions = [
-      { label: 'Select Sales Agent', value: '0' },
-      ...data.map((item: any) => ({
-        label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-        value: String(item.id),
-      })),
-    ]
-    setAgents(formattedOptions)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-// ---------- INITIAL LOAD ----------
-useEffect(() => {
-  const fetchInitialData = async () => {
+  // ---------- FETCH AGENTS ----------
+  const fetchAgents = async (search: string = '') => {
     try {
-      const [
-
-        modalHomeRes,
-        homeDesignRes,
-        countriesRes
-      ] = await Promise.all([
-     
-        getAllCommunityModalHome(),
-        getAllCommunityHomeDesigns(),
-        getAllCommunityRegions(),
-        getCountries()
-      ])
-
-    
-      setCommunityModalHome([{ id: '0', name: 'Select Model Homes' }, ...modalHomeRes])
-      setCommunityHomeDesign(homeDesignRes)
-   
-      setCountries(countriesRes.map((c: any) => ({ label: c.name, value: String(c.id) })))
-
-      await fetchAgents(searchAgent || '')
-
-      if (communityId) {
-        await loadCommunityData()
-      } else {
-        setLoadingStatic(false);
-      }
+      const data = await getSalesAgent(search)
+      const formattedOptions = [
+        { label: 'Select Sales Agent', value: '0' },
+        ...data.map((item: any) => ({
+          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+          value: String(item.id),
+        })),
+      ]
+      setAgents(formattedOptions)
     } catch (error) {
-      console.error('Error loading initial data:', error)
-      toast.error('Failed to load initial data.')
+      console.error(error)
     }
   }
 
-  fetchInitialData()
-}, [communityId])
+  // ---------- INITIAL LOAD ----------
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        const [modalHomeRes, homeDesignRes, countriesRes] = await Promise.all([
+          getAllCommunityModalHome(),
+          getAllCommunityHomeDesigns(),
+          getCountries(),
+        ])
 
-// ---------- SEARCH AGENTS ----------
+        setCommunityModalHome([
+          { id: '0', name: 'Select Model Homes' },
+          ...modalHomeRes,
+        ])
+        setCommunityHomeDesign(homeDesignRes)
 
+        setCountries(
+          countriesRes.map((c: any) => ({ label: c.name, value: String(c.id) }))
+        )
 
-// ---------- LOAD COMMUNITY DATA ----------
-const loadCommunityData = async () => {
-  setIsPopulating(true)
-  try {
-    const res = await getIndividualCommunity(communityId)
+        await fetchAgents(searchAgent || '')
 
-    // Populate basic fields
-    setValue('communityName', res.name || '')
-    setValue('startPrice', res.starting_price || '')
-    setValue('modelHomes', res.modelHomes?.[0]?.id ? String(res.modelHomes[0].id) : '')
-    setValue('description', res.description || '')
-    setValue('phoneNumber', res.phone || '')
-    setValue('address', res.address || '')
-    setValue('latitude', res.latitude?.toString() || '')
-    setValue('longitude', res.longitude?.toString() || '')
-    setValue('zip_code', res.zip_code || '')
-    setValue('communityWebsite', res.page_url || '')
-    setValue('nearbyLandmarks', res.nearby_landmarks || '')
-    setValue('sales_agent_id', res.sales_agent_id ? String(res.sales_agent_id) : '')
-    setValue("country", res.country_id?.toString())
-    if (res.state_id) setInitialStateId(String(res.state_id))
-    if (res.city_id) setInitialCityId(String(res.city_id))
+        if (communityId) {
+          await loadCommunityData()
+        } else {
+          setLoadingStatic(false)
+        }
+      } catch (error) {
+        console.error('Error loading initial data:', error)
+        toast.error('Failed to load initial data.')
+      }
+    }
 
-    
-    if (res.country_id) {
-      const statesRes = await getStatesByCountry(res.country_id)
-      const statesData = statesRes.map((s:any) => ({
-        label: s.name,
-        value: String(s.id),
-      }))
-      setStates(statesData)
+    fetchInitialData()
+  }, [communityId])
 
-      // Only load cities if a valid state exists
-      if (res.state_id && statesData.some((s:any) => s.value === String(res.state_id))) {
-        const citiesRes = await getCitiesByState(res.state_id)
-        const citiesData = citiesRes.map((c:any) => ({
+  // ---------- SEARCH AGENTS ----------
+
+  // ---------- LOAD COMMUNITY DATA ----------
+  const loadCommunityData = async () => {
+    setIsPopulating(true)
+    try {
+      const res = await getIndividualCommunity(communityId)
+
+      // Populate basic fields
+      setValue('communityName', res.name || '')
+      setValue('startPrice', res.starting_price || '')
+      setValue(
+        'modelHomes',
+        res.modelHomes?.[0]?.id ? String(res.modelHomes[0].id) : ''
+      )
+      setValue('description', res.description || '')
+      setValue('phoneNumber', res.phone || '')
+      setValue('address', res.address || '')
+      setValue('latitude', res.latitude?.toString() || '')
+      setValue('longitude', res.longitude?.toString() || '')
+      setValue('zip_code', res.zip_code || '')
+      setValue('communityWebsite', res.page_url || '')
+      setValue('nearbyLandmarks', res.nearby_landmarks || '')
+      setValue('video_url', res.video_url || '')
+      setValue(
+        'sales_agent_id',
+        res.sales_agent_id ? String(res.sales_agent_id) : ''
+      )
+      setValue('country', res.country_id?.toString())
+      if (res.state_id) setInitialStateId(String(res.state_id))
+      if (res.city_id) setInitialCityId(String(res.city_id))
+
+      if (res.country_id) {
+        const statesRes = await getStatesByCountry(res.country_id)
+        const statesData = statesRes.map((s: any) => ({
+          label: s.name,
+          value: String(s.id),
+        }))
+        setStates(statesData)
+
+        // Only load cities if a valid state exists
+        if (
+          res.state_id &&
+          statesData.some((s: any) => s.value === String(res.state_id))
+        ) {
+          const citiesRes = await getCitiesByState(res.state_id)
+          const citiesData = citiesRes.map((c: any) => ({
+            label: c.name,
+            value: String(c.id),
+          }))
+          setCities(citiesData)
+        } else {
+          setCities([])
+        }
+      } else {
+        setStates([])
+        setCities([])
+      }
+
+      // Populate home designs
+      if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
+        setValue(
+          'homeDesign',
+          res.homeDesigns.map((d: any) => String(d.id))
+        )
+      }
+    } catch (error) {
+      toast.error('Failed to load community data.')
+    } finally {
+      setIsPopulating(false)
+      setLoadingStatic(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isPopulating || !searchAgentChanged) return
+    fetchAgents(searchAgent)
+  }, [searchAgent, isPopulating])
+
+  useEffect(() => {
+    if (states.length && initialStateId) {
+      const validState = states.find((s) => s.value === initialStateId)
+      if (validState) setValue('state', initialStateId)
+    }
+  }, [states, initialStateId, setValue])
+
+  useEffect(() => {
+    if (cities.length && initialCityId) {
+      const validCity = cities.find((c) => c.value === initialCityId)
+      if (validCity) setValue('city', initialCityId)
+    }
+  }, [cities, initialCityId, setValue])
+
+  // ---------- CASCADING EFFECTS ----------
+  useEffect(() => {
+    if (isPopulating) return
+
+    if (!selectedCountryId) {
+      setStates([])
+      setCities([])
+      setValue('state', '')
+      setValue('city', '')
+      return
+    }
+
+    const fetchStates = async () => {
+      try {
+        const res = await getStatesByCountry(Number(selectedCountryId))
+        const statesData = res.map((s: any) => ({
+          label: s.name,
+          value: String(s.id),
+        }))
+        setStates(statesData)
+
+        const currentState = form.getValues('state')
+        if (
+          currentState &&
+          !statesData.some((s: any) => s.value === currentState)
+        ) {
+          setValue('state', '')
+          setValue('city', '')
+          setCities([])
+        }
+      } catch {
+        toast.error('Failed to load states.')
+      }
+    }
+
+    fetchStates()
+  }, [selectedCountryId, form, setValue, isPopulating])
+
+  useEffect(() => {
+    if (isPopulating) return
+
+    if (!selectedStateId) {
+      setCities([])
+      setValue('city', '')
+      return
+    }
+
+    const fetchCities = async () => {
+      try {
+        const res = await getCitiesByState(Number(selectedStateId))
+        const citiesData = res.map((c: any) => ({
           label: c.name,
           value: String(c.id),
         }))
         setCities(citiesData)
-      } else {
-        setCities([])
+
+        const currentCity = form.getValues('city')
+        if (
+          currentCity &&
+          !citiesData.some((c: any) => c.value === currentCity)
+        ) {
+          setValue('city', '')
+        }
+      } catch {
+        toast.error('Failed to load cities.')
       }
-    } else {
-      setStates([])
-      setCities([])
     }
 
-    // Populate home designs
-    if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
-      setValue('homeDesign', res.homeDesigns.map((d: any) => String(d.id)))
-    }
-  } catch (error) {
-    toast.error('Failed to load community data.')
-  } finally {
-    setIsPopulating(false)
-     setLoadingStatic(false);
-  }
-}
+    fetchCities()
+  }, [selectedStateId, form, setValue, isPopulating])
 
-
-useEffect(() => {
-  if (isPopulating) return
-  fetchAgents(searchAgent || '')
-}, [searchAgent])
-
-useEffect(() => {
-  if (states.length && initialStateId) {
-    const validState = states.find((s) => s.value === initialStateId)
-    if (validState) setValue("state", initialStateId)
-  }
-}, [states, initialStateId, setValue])
-
-useEffect(() => {
-  if (cities.length && initialCityId) {
-    const validCity = cities.find((c) => c.value === initialCityId)
-    if (validCity) setValue("city", initialCityId)
-  }
-}, [cities, initialCityId, setValue])
-
-// ---------- CASCADING EFFECTS ----------
-useEffect(() => {
-  if (isPopulating) return
-
-  if (!selectedCountryId) {
-    setStates([])
-    setCities([])
-    setValue('state', '')
-    setValue('city', '')
-    return
-  }
-
-  const fetchStates = async () => {
-    try {
-      const res = await getStatesByCountry(Number(selectedCountryId))
-      const statesData = res.map((s: any) => ({ label: s.name, value: String(s.id) }))
-      setStates(statesData)
-
-      const currentState = form.getValues('state')
-      if (currentState && !statesData.some((s: any) => s.value === currentState)) {
-        setValue('state', '')
-        setValue('city', '')
-        setCities([])
-      }
-    } catch {
-      toast.error('Failed to load states.')
-    }
-  }
-
-  fetchStates()
-}, [selectedCountryId, form, setValue, isPopulating])
-
-useEffect(() => {
-  if (isPopulating) return
-
-  if (!selectedStateId) {
-    setCities([])
-    setValue('city', '')
-    return
-  }
-
-  const fetchCities = async () => {
-    try {
-      const res = await getCitiesByState(Number(selectedStateId))
-      const citiesData = res.map((c: any) => ({ label: c.name, value: String(c.id) }))
-      setCities(citiesData)
-
-      const currentCity = form.getValues('city')
-      if (currentCity && !citiesData.some((c:any) => c.value === currentCity)) {
-        setValue('city', '')
-      }
-    } catch {
-      toast.error('Failed to load cities.')
-    }
-  }
-
-  fetchCities()
-}, [selectedStateId, form, setValue, isPopulating])
-
-// ---------- FILTERED LISTS ----------
-const filteredCountries = countries.filter(c =>
-  c.label.toLowerCase().includes(countrySearch.toLowerCase())
-)
-const filteredStates = states.filter(s =>
-  s.label.toLowerCase().includes(stateSearch.toLowerCase())
-)
-const filteredCities = cities.filter(c =>
-  c.label.toLowerCase().includes(citySearch.toLowerCase())
-)
-
-
+  // ---------- FILTERED LISTS ----------
+  const filteredCountries = countries.filter((c) =>
+    c.label.toLowerCase().includes(countrySearch.toLowerCase())
+  )
+  const filteredStates = states.filter((s) =>
+    s.label.toLowerCase().includes(stateSearch.toLowerCase())
+  )
+  const filteredCities = cities.filter((c) =>
+    c.label.toLowerCase().includes(citySearch.toLowerCase())
+  )
 
   const onSubmit = (data: any) => {
     const formData = new FormData()
@@ -623,12 +553,14 @@ const filteredCities = cities.filter(c =>
     }
 
     if (data.modelHomes) {
-      formData.append('model_homes[0]', data.modelHomes )
+      formData.append('model_homes[0]', data.modelHomes)
     } else {
       formData.append('model_homes[]', '')
     }
 
-    if(data.video) formData.append('video_url',data.video?.[0])
+      if (data.video instanceof File) {
+    formData.append('video', data.video)
+  }
 
     if (communityId) formData.append('_method', 'PUT')
 
@@ -636,7 +568,7 @@ const filteredCities = cities.filter(c =>
       updateCommunity(communityId, formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Updated Successfully',{ duration: 3000 })
+            toast.success('Community Updated Successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })
@@ -652,7 +584,7 @@ const filteredCities = cities.filter(c =>
       saveCommunity(formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Added Successfully',{ duration: 3000 })
+            toast.success('Community Added Successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })
@@ -667,10 +599,7 @@ const filteredCities = cities.filter(c =>
     }
   }
 
-
-
-
- if (loadingStatic) return <FormSkeleton/>;
+  if (loadingStatic) return <FormSkeleton />
 
   return (
     <div className='bg-white px-0 py-4'>
@@ -724,9 +653,10 @@ const filteredCities = cities.filter(c =>
 
               <Select
                 value={watch('sales_agent_id')}
-                onValueChange={(val) =>
+                onValueChange={(val) => {
                   setValue('sales_agent_id', val === '0' ? '' : val)
-                }
+                  setSearchAgentChanged(true)
+                }}
               >
                 <SelectTrigger className='font-funnel mb-0 w-full'>
                   <SelectValue placeholder='Select Sales Agent' />
@@ -740,14 +670,19 @@ const filteredCities = cities.filter(c =>
                       className='mb-2 w-full'
                     />
                   </div>
-                  {agents.length > 1 ? ( agents.map((option) => (
-                    <SelectItem key={option.value} value={String(option.value)}>
-                      {option.label}
-                    </SelectItem>
-                  )) ): (
+                  {agents.length > 1 ? (
+                    agents.map((option) => (
+                      <SelectItem
+                        key={option.value}
+                        value={String(option.value)}
+                      >
+                        {option.label}
+                      </SelectItem>
+                    ))
+                  ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
+                      No data found
+                    </div>
                   )}
                 </SelectContent>
               </Select>
@@ -774,34 +709,20 @@ const filteredCities = cities.filter(c =>
               </Select>
             </div>
             <div className='space-y-2'>
-              {/*<Controller
+        
+              <Controller
                 control={form.control}
                 name='homeDesign'
                 render={({ field }) => (
-                  <MultiSelectWithLabel
+                  <MultiSelect
                     label='Home Designs'
-                    name='homeDesign'
                     options={communityHomeDesign}
-                    value={field.value || []}
-                    setValue={setValue}
+                    // normalize to strings so includes() works as expected:
+                    value={(field.value || []).map(String)}
+                    onChange={(v) => field.onChange(v)}
                   />
-                )
-              />*/ }
-        <Controller
-  control={form.control}
-  name="homeDesign"
-  render={({ field }) => (
-    <MultiSelect
-      label="Home Designs"
-      options={communityHomeDesign}
-      // normalize to strings so includes() works as expected:
-      value={(field.value || []).map(String)}
-      onChange={(v) => field.onChange(v)}
-    />
-  )}
-/>
-
-
+                )}
+              />
             </div>
 
             <div className='space-y-2'>
@@ -814,7 +735,7 @@ const filteredCities = cities.filter(c =>
               />
             </div>
 
-             <div className='space-y-2'>
+            <div className='space-y-2'>
               <Label>Contact Number</Label>
               <PhoneInputField
                 name='phoneNumber' // map to the same form field
@@ -827,8 +748,6 @@ const filteredCities = cities.filter(c =>
                 required
               />
             </div>
-
-           
 
             <Controller
               control={form.control}
@@ -1014,15 +933,9 @@ const filteredCities = cities.filter(c =>
                 className='font-funnel w-full'
               />
             </div>
-
-           
           </div>
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-           
-
-            
-
             <div className='space-y-2'>
               <Label>Latitude</Label>
               <Input
@@ -1093,30 +1006,67 @@ const filteredCities = cities.filter(c =>
           <div className='space-y-6'>
             <div className='space-y-2'>
               <Label>Upload Video</Label>
-             
-                 <Controller
-              name="video"
-              control={form.control}
-              render={({ field }) => (
-                <>
-                  <Input
-                    id="video"
-                    type="file"
-                    accept="video/*"
-                    onChange={(e) => field.onChange(e.target.files)}
-                  />
-                </>
-              )}
-            />
 
-           {form.formState.errors.video?.message && (
-            <p className="text-destructive mt-1 flex items-center gap-1 text-xs">
-              <AlertCircle className="h-4 w-4" />
-              {String(form.formState.errors.video?.message || '')}
-            </p>
-          )}
+<Controller
+  name="video"
+  control={form.control}
+  render={({ field, fieldState }) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (!e.target.files || e.target.files.length === 0) return
+      const selectedFile = e.target.files[0]
+
+      field.onChange(selectedFile)
+      setPrefilledFile(null) // remove prefilled
+    }
+
+    const handleRemove = () => {
+      field.onChange(null)
+      setPrefilledFile(null)
+      if (videoInputRef.current) videoInputRef.current.value = ""
+    }
+
+    const displayFile = field.value || prefilledFile
+
+    return (
+      <div>
+        <Input type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
+
+        {displayFile && (
+          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
+            <span className="text-sm">
+              {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
+            </span>
+            <X
+                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+                  onClick={handleRemove}
+                />
+          </div>
+        )}
 
 
+        { VideoUrl &&  <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
+            <span className="text-sm">
+              <a href={VideoUrl} target="_balnk">Preview Video</a>
+            </span>
+         
+              <X
+                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+                  //onClick={handleRemove}
+                />
+         
+          </div>
+         }
+
+        {fieldState.error && (
+          <p className="text-sm text-red-500">{fieldState.error.message}</p>
+        )}
+      </div>
+    )
+  }}
+/>
+              
+
+          
             </div>
           </div>
         </div>

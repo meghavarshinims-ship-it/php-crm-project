@@ -85,7 +85,7 @@ const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 
   if (tab === "statuses") {
     payload.status = form.get("name")?.toString() || selected.status;
-  } else if (tab === "home-design-stories") {
+  } else if (tab === "home-design-stories" || tab === 'home-design-series') {
     payload.title = form.get("name")?.toString() || selected.title;
   } else {
     payload.name = form.get("name")?.toString() || selected.name;
@@ -107,7 +107,7 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 
   if (tab === "statuses") {
     payload.status = form.get("name")?.toString() || "";
-  } else if (tab === "home-design-stories") {
+  } else if (tab === "home-design-stories" || tab === 'home-design-series') {
     payload.title = form.get("name")?.toString() || "";
   } else {
     payload.name = form.get("name")?.toString() || "";
@@ -157,9 +157,10 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
           </tr>
         </thead>
         <tbody>
-          {data?.data?.map((c: any) => {
+           {data?.data && data.data.length > 0 ? (
+          data?.data?.map((c: any) => {
             const name: string =
-              tab === "statuses" ? c.status : tab === "home-design-stories" ? c.title : c.name;
+              tab === "statuses" ? c.status : tab === "home-design-stories" || tab==='home-design-series' ? c.title : c.name;
 
             return (
               <tr key={c.id || c.name} className="border-b last:border-b-0">
@@ -179,7 +180,15 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
                 </td>
               </tr>
             );
-          })}
+          })
+
+         ) : (
+            <tr>
+              <td colSpan={2} className="text-center py-4 text-gray-500">
+                No Data Found
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 
@@ -207,7 +216,7 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
                 defaultValue={
                   tab === "statuses"
                     ? selected?.status
-                    : tab === "home-design-stories"
+                    : tab === "home-design-stories" || tab === "home-design-series"
                     ? selected?.title
                     : selected?.name
                 }
