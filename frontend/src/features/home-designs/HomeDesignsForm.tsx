@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import * as z from 'zod'
-import { useForm } from 'react-hook-form'
+import { useForm,Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import {
   getHomeDesignStatus,
-  getPropertyCategory,
   getCommunities,
   getHomeDesignStories,
+  getHomeDesignSeries
 } from '@/api/Dropdown'
 import {
   createHomeDesign,
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import MultiSelect from '@/components/multi-select'
 
 /* ------------------- Validation Schema ------------------- */
 const schema = z
@@ -51,48 +52,49 @@ const schema = z
       .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
       .optional()
       .or(z.literal('')),
-    product_type: z
-      .string()
-      .min(1, 'Property Type is required')
-      .refine((val) => val.trim().length > 0, 'Property Type is required'),
+
     status_id: z
       .string()
       .min(1, 'Status is required')
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Invalid square footage')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Enter the valid square footage')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Invalid bedrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter the valid bedrooms')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Invalid bathrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter the valid bathrooms')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Invalid garage capacity')
+      .regex(/^(?:\d{1,2})?$/, 'Enter the valid garage capacity')
       .optional()
       .or(z.literal('')),
+
+       no_of_exteriors: z
+      .string()
+      .regex(/^(?:\d{1,2})?$/, 'Enter the valid No of Exteriors')
+      .optional()
+      .or(z.literal('')),
+
+      
     home_design_story_id: z
       .string()
       .min(1, 'Stories is required')
       .refine((val) => val.trim().length > 0, 'Stories is required'),
-    starting_price: z
+
+      home_design_series_id: z
       .string()
-      .regex(/^(?:\d{1,7}(?:\.\d{1,2})?)?$/, 'Invalid starting price')
-      .optional()
-      .or(z.literal('')),
-    end_price: z
-      .string()
-      .regex(/^(?:\d{1,7}(?:\.\d{1,2})?)?$/, 'Invalid end price')
-      .optional()
-      .or(z.literal('')),
+      .min(1, 'Series is required')
+      .refine((val) => val.trim().length > 0, 'Stories is required'),
+
     plan_description: z
       .string()
       .optional()
@@ -166,26 +168,7 @@ const schema = z
         message: 'Garage capacity must be between 0 and 99',
       })
 
-    const start = parseFloat(trimmedData.starting_price || '0')
-    const end = parseFloat(trimmedData.end_price || '0')
-    if (trimmedData.starting_price && (start < 0 || start > 9999999))
-      ctx.addIssue({
-        path: ['starting_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'Starting price must be between 0 and 9,999,999',
-      })
-    if (trimmedData.end_price && (end < 0 || end > 9999999))
-      ctx.addIssue({
-        path: ['end_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'End price must be between 0 and 9,999,999',
-      })
-    if (trimmedData.starting_price && trimmedData.end_price && end < start)
-      ctx.addIssue({
-        path: ['end_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'End price must be greater than or equal to starting price',
-      })
+
   })
 
 type FormValues = z.infer<typeof schema>
@@ -200,6 +183,17 @@ interface InputWithLabelProps {
   register: any
   readOnly?: boolean
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void
+}
+
+const generateSeoUrl = (name: string) => {
+  if (!name) return ''
+
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
 }
 
 const InputWithLabel = ({
@@ -217,7 +211,7 @@ const InputWithLabel = ({
     <Input
       id={name}
       type={type}
-      placeholder={placeholder || label}
+      placeholder={placeholder || "Enter "+label}
       readOnly={readOnly}
       {...register(name, {
         onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
@@ -286,90 +280,7 @@ const SelectWithLabel = ({
   </div>
 )
 
-interface MultiSelectWithLabelProps {
-  label: string
-  name: string
-  options: Array<{ label: string; value: string }>
-  value: string[]
-  setValue: any
-  error?: string
-  required?: boolean
-}
 
-const MultiSelectWithLabel = ({
-  label,
-  name,
-  options,
-  value,
-  setValue,
-  error,
-  required = false,
-}: MultiSelectWithLabelProps) => {
-  const handleSelectChange = (selectedValue: string) => {
-    const newValue = value.includes(selectedValue)
-      ? value.filter((v: string) => v !== selectedValue)
-      : [...value, selectedValue]
-    setValue(name, newValue, { shouldValidate: true })
-  }
-
-  const removeCommunity = (val: string) => {
-    setValue(
-      name,
-      value.filter((v: string) => v !== val),
-      { shouldValidate: true }
-    )
-  }
-
-  return (
-    <div className='space-y-2'>
-      <Label>
-        {label}
-        {required && <span className='ml-1 text-red-500'>*</span>}
-      </Label>
-
-      {value.length > 0 && (
-        <div className='mb-2 flex flex-wrap gap-2'>
-          {value.map((val: string) => {
-            const opt = options.find((o) => o.value === val)
-            return (
-              <div
-                key={val}
-                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800'
-              >
-                {opt?.label}
-                <button
-                  type='button'
-                  onClick={() => removeCommunity(val)}
-                  className='ml-1 text-blue-600 hover:text-blue-800'
-                >
-                  ×
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      <Select onValueChange={handleSelectChange}>
-        <SelectTrigger className='w-full'>
-          <SelectValue placeholder={`Select ${label}`} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((opt) => (
-            <SelectItem
-              key={opt.value}
-              value={opt.value}
-              disabled={value.includes(opt.value)}
-            >
-              {opt.label} {value.includes(opt.value) && '✓'}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {error && <p className='text-sm text-red-500'>{error}</p>}
-    </div>
-  )
-}
 
 interface FileUploadWithLabelProps {
   label: string
@@ -500,18 +411,6 @@ const FileUploadWithLabel = ({
   )
 }
 
-const generateDesignCode = (name: string) => {
-  if (!name) return ''
-
-  const cleanName = name.replace(/\s+/g, '') // remove spaces
-  if (cleanName.length < 3) return '' // must be at least 3 chars
-
-  const year = new Date().getFullYear().toString().slice(-2) // e.g. "25"
-  const prefix = cleanName.slice(0, 2).toUpperCase() // first 2 chars
-  const lastChar = cleanName.slice(-1).toUpperCase() // last char
-
-  return `${prefix}${lastChar}${year}` // e.g. HOY254839
-}
 
 /* ------------------- Skeleton Loader ------------------- */
 const AddHomeDesignSkeleton = () => (
@@ -550,43 +449,46 @@ export default function HomeDesignsForm({
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    watch,
-    trigger,
-    formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+ const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: '',
       design_code: '',
-      product_type: '',
       status_id: '',
       square_footage: '',
       number_of_bedrooms: '',
       number_of_bathrooms: '',
       garage_capacity: '',
       home_design_story_id: '',
-      starting_price: '',
-      end_price: '',
+      home_design_series_id:'',
       plan_description: '',
       virtual_walkthrough: '',
       video_url: '',
       communities: [],
+      no_of_exteriors:''
     },
   })
 
-  const watchedCommunities = watch('communities') || []
+   const  {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    trigger,
+    formState: { errors, isSubmitting },
+  } = form
+
+ // const watchedCommunities = watch('communities') || []
   const watchedStatus = watch('status_id')
-  const watchedProduct = watch('product_type')
   const watchedStory = watch('home_design_story_id')
   const watchedName = watch('name')
+  const watchedSeries = watch('home_design_series_id')
+
+  
 
   useEffect(() => {
     if (watchedName) {
-      const newCode = generateDesignCode(watchedName.trim())
+      const newCode = generateSeoUrl(watchedName.trim())
       setValue('design_code', newCode, { shouldValidate: true })
     }
   }, [watchedName, setValue])
@@ -594,12 +496,15 @@ export default function HomeDesignsForm({
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [isLoadingData, setIsLoadingData] = useState(isEditMode)
   const [status, setStatus] = useState<DropdownOption[]>([])
-  const [propertycategory, setPropertycategory] = useState<DropdownOption[]>([])
+
   const [communities, setCommunities] = useState<DropdownOption[]>([])
+  const [series, setSeries] = useState<DropdownOption[]>([])
   const [story, setStory] = useState<DropdownOption[]>([])
   const [brochureFile, setBrochureFile] = useState<File | null>(null)
   const [existingBrochure, setExistingBrochure] = useState('')
   const [brochureError, setBrochureError] = useState('')
+
+
 
   const resetForm = () => navigate({ to: `/${identifier}/home-designs` })
 
@@ -607,17 +512,17 @@ export default function HomeDesignsForm({
   useEffect(() => {
     async function fetchData() {
       try {
-        const [statusData, propertyData, communityData, storyData] =
+        const [statusData, communityData, storyData,seriesData] =
           await Promise.all([
             getHomeDesignStatus(),
-            getPropertyCategory(),
             getCommunities(),
             getHomeDesignStories(),
+            getHomeDesignSeries()
           ])
         setStatus(statusData as DropdownOption[])
-        setPropertycategory(propertyData as DropdownOption[])
         setCommunities(communityData as DropdownOption[])
         setStory(storyData as DropdownOption[])
+        setSeries(seriesData as DropdownOption[])
       } catch {
         toast.error('Failed to load static data', { duration: 3000 })
       } finally {
@@ -643,7 +548,7 @@ export default function HomeDesignsForm({
         // Trim values when setting with proper null checks
         setValue('name', (data.name || '').trim())
         setValue('design_code', (data.design_code || '').trim())
-        setValue('product_type', data.product_type?.toString() || '')
+      
         setValue('status_id', data.status?.id?.toString() || '')
         setValue('square_footage', formatFloatValue(data.square_footage))
         setValue(
@@ -654,13 +559,23 @@ export default function HomeDesignsForm({
           'number_of_bathrooms',
           formatFloatValue(data.number_of_bathrooms)
         )
+         setValue(
+          'no_of_exteriors',
+          formatFloatValue(data.no_of_exteriors)
+        )
+
+        
         setValue('garage_capacity', formatFloatValue(data.garage_capacity))
         setValue(
           'home_design_story_id',
           data.homeDesignStory?.id?.toString() || ''
         )
-        setValue('starting_price', data.starting_price?.toString() || '')
-        setValue('end_price', data.end_price?.toString() || '')
+
+         setValue(
+          'home_design_series_id',
+          data.homeDesignSeries?.id?.toString() || ''
+        )
+ 
         setValue('plan_description', (data.plan_description || '').trim())
         setValue('virtual_walkthrough', (data.virtual_walkthrough || '').trim())
         setValue('video_url', (data.video_url || '').trim())
@@ -751,15 +666,15 @@ export default function HomeDesignsForm({
     label: s.name,
     value: s.id.toString(),
   }))
-  const propertyOptions = propertycategory.map((p) => ({
-    label: p.name,
-    value: p.id.toString(),
-  }))
-  const communityOptions = communities.map((c) => ({
-    label: c.name,
-    value: c.id.toString(),
-  }))
+
+
   const storyOptions = story.map((s) => ({
+    label: s.title || s.name,
+    value: s.id.toString(),
+  }))
+
+
+    const seriesOptions = series.map((s) => ({
     label: s.title || s.name,
     value: s.id.toString(),
   }))
@@ -776,21 +691,13 @@ export default function HomeDesignsForm({
           error={errors.name?.message}
         />
         <InputWithLabel
-          label='Design Code / ID'
+          label='Slug'
           name='design_code'
           register={register}
           error={errors.design_code?.message}
           readOnly={true}
         />
-        <SelectWithLabel
-          label='Property Type'
-          name='product_type'
-          value={watchedProduct}
-          options={propertyOptions}
-          setValue={setValue}
-          error={errors.product_type?.message}
-          required
-        />
+       
         <SelectWithLabel
           label='Status'
           name='status_id'
@@ -824,6 +731,24 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.garage_capacity?.message}
         />
+
+         <InputWithLabel
+          label='No of Exteriors'
+          name='no_of_exteriors'
+          register={register}
+          error={errors.no_of_exteriors?.message}
+        />
+
+         <SelectWithLabel
+          label='Series'
+          name='home_design_series_id'
+          options={seriesOptions}
+          setValue={setValue}
+          value={watchedSeries}
+          error={errors.home_design_series_id?.message}
+          required
+        />
+
         <SelectWithLabel
           label='Stories'
           name='home_design_story_id'
@@ -833,18 +758,7 @@ export default function HomeDesignsForm({
           error={errors.home_design_story_id?.message}
           required
         />
-        <InputWithLabel
-          label='Starting Price'
-          name='starting_price'
-          register={register}
-          error={errors.starting_price?.message}
-        />
-        <InputWithLabel
-          label='End Price'
-          name='end_price'
-          register={register}
-          error={errors.end_price?.message}
-        />
+     
 
          <div>
           <Label className='mb-2'>Plan Description</Label>
@@ -890,7 +804,7 @@ export default function HomeDesignsForm({
           error={errors.virtual_walkthrough?.message}
         />
          <div>
-        <MultiSelectWithLabel
+       {/* <MultiSelectWithLabel
           label='Communities Available In'
           name='communities'
           options={communityOptions}
@@ -898,6 +812,22 @@ export default function HomeDesignsForm({
           setValue={setValue}
           error={errors.communities?.message}
           required
+        />*/ }
+
+         <Controller
+          control={form.control}
+          name='communities'
+          render={({ field }) => (
+            <MultiSelect
+              label='Communities Available In'
+              options={communities}
+              // normalize to strings so includes() works as expected:
+              value={(field.value || []).map(String)}
+              onChange={(v) => field.onChange(v)}
+              required
+              error={errors.communities?.message}
+            />
+          )}
         />
       </div>
       </div>

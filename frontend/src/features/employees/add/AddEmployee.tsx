@@ -1207,7 +1207,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             </p>
                         )}
                     </div>
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                         <div className="flex items-center gap-1">
                             <Label>Password<span className="text-destructive">*</span></Label>
                         </div>
@@ -1240,7 +1240,53 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                 {errors.password}
                             </p>
                         )}
-                    </div>
+                    </div> */}
+
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-1">
+                            <Label>Password</Label>
+                            {type != "edit" && <span className="text-destructive">*</span>}
+                        </div>
+
+                        <div className="relative">
+                            <Input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Enter Password"
+                            value={formData.password}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                handleChange("password", val);
+                                if (type != "edit") {
+                                validateField("password", val);
+                                }
+                            }}
+                            aria-invalid={type != "edit" && !!errors.password}
+                            aria-describedby="password-error"
+                            required={type != "edit"}
+                            autoComplete={type != "edit" ? "off" : "new-password"}
+                            />
+
+                            <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                            </button>
+                        </div>
+
+                        {type != "edit" && errors.password && (
+                            <p
+                            id="password-error"
+                            className="flex items-center gap-1 text-xs text-destructive mt-1"
+                            >
+                            <AlertCircle className="w-4 h-4" />
+                            {errors.password}
+                            </p>
+                        )}
+                        </div>
+
                 </div>
             </section>
 
@@ -1300,6 +1346,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                             className="hidden"
                         />
                     </div>
+
                     {personalDetailsFields.map(({ label, field, required }) => (
                         <div key={field} className={`space-y-2`}>
                             <Label>
@@ -1332,6 +1379,7 @@ export default function EmployeeForm({ type = "add" }: { type: string }) {
                                     aria-describedby={`${field}-error`}
                                     maxLength={50}
                                     minLength={5}
+
                                 />
                             )}
                             {errors[field] && (

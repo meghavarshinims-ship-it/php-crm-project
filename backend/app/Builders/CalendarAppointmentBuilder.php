@@ -45,6 +45,13 @@ class CalendarAppointmentBuilder extends Builder
         return $this;
     }
 
+    public function whereOpportunityId($opportunityIds): static
+    {
+        $ids = $this->parseIds($opportunityIds);
+        $this->query->whereIn('opportunity_id', $ids);
+        return $this;
+    }
+
     public function whereDate($date): static
     {
         $this->query->whereDate('start_time', $date);
@@ -99,6 +106,9 @@ class CalendarAppointmentBuilder extends Builder
 
         if (!empty($filters['team_member'])) {
             $this->whereTeamMemberId($filters['team_member']);
+        }
+        if (!empty($filters['opportunity_id'])) {
+            $this->whereOpportunityId($filters['opportunity_id']);
         }
 
         if (!empty($filters['contact'])) {

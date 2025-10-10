@@ -42,6 +42,11 @@ class LotResource extends JsonResource
             "pre_construction_schedule" => new PreConstructionScheduleResource($this->whenLoaded('preConstructionSchedule')),
             "lot_status" => new LotStatusResource($this->whenLoaded('lotStatus')),
             "lot_images" => $this->lot_images(),
+            "visiting_hours" => $this->visiting_hours,
+            "marketing_description" => $this->marketing_description,
+            "virtual_tour_url" => $this->virtual_tour_url,
+            "video_url" => $this->video_url,
+            "is_model_home" => $this->is_model_home,
         ];
     }
 }

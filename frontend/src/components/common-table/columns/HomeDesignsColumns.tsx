@@ -37,18 +37,7 @@ export const getHomeColumns = ({
       <div className='ml-2 pl-4 font-medium'>{row.original.name}</div>
     ),
   },
-  {
-    accessorKey: 'bedroom',
-    header: () => (
-      <div className='ml-2 w-[160px] pl-4 font-semibold'>Bed/Bath</div>
-    ),
-    cell: ({ row }) => (
-      <div className='ml-2 pl-4 font-medium'>
-        {`${formatFloatValue(row.original.number_of_bedrooms) || ' - '}/${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
-      </div>
-    ),
-  },
-
+  
   {
     accessorKey: 'Sq feet',
     header: () => (
@@ -57,6 +46,41 @@ export const getHomeColumns = ({
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
         {formatFloatValue(row.original.square_footage) || ' - '}
+      </div>
+    ),
+  },
+
+  {
+    accessorKey: 'bedroom',
+    header: () => (
+      <div className='ml-2 w-[160px] pl-4 font-semibold'>Beds</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bedrooms) || ' - '}`}
+      </div>
+    ),
+  },
+  {
+    accessorKey: 'bathroom',
+    header: () => (
+      <div className='ml-2 w-[160px] pl-4 font-semibold'>Baths</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
+      </div>
+    ),
+  },
+
+    {
+    accessorKey: 'garages',
+    header: () => (
+      <div className='ml-2 w-[160px] pl-4 font-semibold'>Garages</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
       </div>
     ),
   },
@@ -73,6 +97,13 @@ export const getHomeColumns = ({
       return <div>{communityText}</div>
     },
   }, */
+   {
+    accessorKey: 'series',
+    header: () => <div className='w-[160px] font-semibold'>Series</div>,
+    cell: ({ row }) => (
+      <div>{row.original.homeDesignSeries?.title || 'N/A'}</div>
+    ),
+  },
   {
     accessorKey: 'story',
     header: () => <div className='w-[160px] font-semibold'>Story</div>,

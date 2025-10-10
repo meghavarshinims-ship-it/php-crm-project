@@ -37,7 +37,6 @@ class ContactRequest extends FormRequest
                 "email:rfc,dns",
                 Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
-            "is_email_verified" => ["nullable", "boolean"],
             "phone_no" => [
                 "required",
                 "min:5",
@@ -87,7 +86,6 @@ class ContactRequest extends FormRequest
                 "nullable",
                 "email:rfc,dns"
             ],
-            "is_business_email_verified" => ["nullable", "boolean"],
             "is_email_subscribed" => ["nullable", "boolean"],
             "is_message_subscribed" => ["nullable", "boolean"],
             "first_contact_date" => ["nullable", 'date'],
@@ -210,6 +208,9 @@ class ContactRequest extends FormRequest
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
+
+            $rules["is_email_verified"] = ["nullable", "boolean"];
+            $rules["is_business_email_verified"] = ["nullable", "boolean"];
         }
 
         return $rules;

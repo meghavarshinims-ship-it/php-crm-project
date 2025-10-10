@@ -17,7 +17,6 @@ class CalendarAppointmentResource extends JsonResource
         $calendarTimezone = $this->calendar->timezone->name ?? config('app.timezone');
         $start = convertToUserTimezone($this->start_time, $calendarTimezone);
         $end   = convertToUserTimezone($this->end_time, $calendarTimezone);
-        
         return [
             'id'                => $this->id,
             'calendar_id'       => $this->calendar_id,
@@ -27,12 +26,14 @@ class CalendarAppointmentResource extends JsonResource
             'phone'             => $this->phone,
             'appointment_title' => $this->appointment_title,
             'status'            => $this->status,
-            'start_time'        => $start?->format('Y-m-d H:i'),
-            'end_time'          => $end?->format('Y-m-d H:i'),
+            'start_time'        => $start?->format('m-d-Y H:i'),
+            'end_time'          => $end?->format('m-d-Y H:i'),
             'additional_info'   => $this->additional_info,
             'meeting_location'  => $this->meeting_location,
             'meeting_url'       => $this->meeting_url,
-            // Relations
+            'appointment_source' => $this->appointment_source,
+            'opportunity_id' => $this->opportunity_id,
+            'opportunity' => $this->opportunity,
             'calendar'    => new CalendarResource($this->whenLoaded('calendar')),
             'team_member' => new EmployeeResource($this->whenLoaded('teamMember')),
             'contact'     => new ContactResource($this->whenLoaded('contact')),

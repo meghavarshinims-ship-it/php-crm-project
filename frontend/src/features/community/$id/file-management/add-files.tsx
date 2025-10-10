@@ -53,7 +53,6 @@ export function AddFileForm({
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
 
-  console.log(editData)
 
   useEffect(() => {
     if (mode === 'edit' && editData) {
