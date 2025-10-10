@@ -579,20 +579,25 @@ private function generateAppAccessToken(string $appId): array
             $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
+            // ✅ Get business account ID from Integration table
+            $businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+
             $phoneNumber->update([
+                'business_account_id' => $businessAccountId,
                 'display_phone_number' => $cleanPhoneNumber,
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? $phoneNumber->verified_name,
                 'quality_rating' => $fbPhoneNumber['quality_rating'] ?? $phoneNumber->quality_rating,
                 'messaging_limit_per_24h' => $messagingLimit,
                 'throughput_level' => $fbPhoneNumber['throughput']['level'] ?? $phoneNumber->throughput_level,
                 'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? $phoneNumber->code_verification_status,
-                'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'is_business_verified' => in_array(($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED'), ['VERIFIED', 'EXPIRED']),
                 'facebook_data' => $fbPhoneNumber,
                 'last_verified_at' => now()
             ]);
 
             Log::info('Phone number updated from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
+                'business_account_id' => $phoneNumber->business_account_id,
                 'display_phone_number' => $phoneNumber->display_phone_number,
                 'original_facebook_number' => $displayPhoneNumber
             ]);
@@ -613,14 +618,19 @@ private function generateAppAccessToken(string $appId): array
         try {
             $displayPhoneNumber = $fbPhoneNumber['display_phone_number'];
             
+            // Clean phone number before saving
             $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
             
             $countryInfo = $this->parsePhoneNumberCountry($displayPhoneNumber);
             $messagingLimit = $this->getMessagingLimit($fbPhoneNumber['throughput'] ?? []);
 
+            // Get business account ID from Integration table
+            $businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+
             $phoneNumber = WhatsAppPhoneNumber::create([
                 'phone_number_id' => $fbPhoneNumber['id'],
-                'display_phone_number' => $cleanPhoneNumber,
+                'business_account_id' => $businessAccountId, // ✅ Add business account ID
+                'display_phone_number' => $cleanPhoneNumber, // ✅ Save cleaned number
                 'country_code' => $countryInfo['country_code'],
                 'country_name' => $countryInfo['country_name'],
                 'verified_name' => $fbPhoneNumber['verified_name'] ?? null,
@@ -631,13 +641,14 @@ private function generateAppAccessToken(string $appId): array
                 'platform_type' => $fbPhoneNumber['platform_type'] ?? 'CLOUD_API',
                 'code_verification_status' => $fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
                 'is_active' => false,
-                'is_business_verified' => ($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'is_business_verified' => in_array(($fbPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED'), ['VERIFIED', 'EXPIRED']),
                 'facebook_data' => $fbPhoneNumber,
                 'last_verified_at' => now()
             ]);
 
             Log::info('New WhatsApp phone number created from Facebook data', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
+                'business_account_id' => $phoneNumber->business_account_id,
                 'display_phone_number' => $phoneNumber->display_phone_number,
                 'original_facebook_number' => $displayPhoneNumber,
                 'country' => $countryInfo['country_name']
