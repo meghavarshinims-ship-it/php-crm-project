@@ -51,6 +51,11 @@ public function rules(): array
                 'lots.*.contract_date' => ['nullable', 'date'],
                 'lots.*.closing_date' => ['nullable', 'date', 'after_or_equal:lots.*.contract_date'],
                 'lots.*.is_qmi' => ['nullable'],
+                'lots.*.visiting_hours' => ['nullable'],
+                'lots.*.marketing_description' => ['nullable'],
+                'lots.*.virtual_tour_url' => ['nullable'],
+                'lots.*.video_url' => ['nullable'],
+                'lots.*.is_model_home' => ['nullable'],
             ];
         }
 
@@ -79,6 +84,11 @@ public function rules(): array
             "contract_date" => ["nullable", "date"],
             "closing_date" => ["nullable", "date", "after_or_equal:contract_date"],
             "is_qmi" => ["nullable"],
+            "visiting_hours" => ['nullable'],
+            "marketing_description" => ['nullable'],
+            "virtual_tour_url" => ['nullable'],
+            "video_url" => ['nullable'],
+            "is_model_home" => ['nullable'],
         ];
 
         if ($this->isMethod('POST')) {

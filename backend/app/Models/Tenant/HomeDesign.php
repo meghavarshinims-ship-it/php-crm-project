@@ -55,6 +55,11 @@ class HomeDesign extends Model implements HasMedia, AuditableContract
     {
         return $this->belongsTo(HomeDesignStory::class);
     }
+
+    public function homeDesignSeries()
+    {
+        return $this->belongsTo(HomeDesignSeries::class);
+    }
     // Pivot table relation
     public function communities()
     {

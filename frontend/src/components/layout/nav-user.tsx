@@ -50,7 +50,7 @@ export function NavUser() {
       await logout()
       
       // Navigate to sign-in page
-      router.navigate({ to: `/${identifier}/sign-in` })
+      router.navigate({ to: `/sign-in` })
       
     } catch (error) {
       console.error('Logout error:', error)

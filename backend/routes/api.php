@@ -79,6 +79,7 @@ use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 use App\Http\Controllers\Api\ModelHomeFileController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\HomeDesignSeriesController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -371,6 +372,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
 
         Route::apiResource('home-design-stories', HomeDesignStoryController::class);
+
+        //Home Design Series
+        Route::apiResource('home-design-series', HomeDesignSeriesController::class);
 
         // Import contacts
         //----------------------------------

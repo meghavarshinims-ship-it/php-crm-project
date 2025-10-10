@@ -22,15 +22,26 @@ class CommunityExport implements FromCollection, WithHeadings
         $data = [];
 
         foreach ($this->communities as $community) {
-            $modelHomes = $community->modelHomes->pluck('name')->implode(', ');
 
             $data[] = [
                 "name" => $community->name ?? '-',
-                "property_type" =>  $community?->productTypeCategory->name ?? '-',
-                "starting_price" => $community->starting_price ?? '-',
-                "model_home" => $community?->modelHomes->pluck('name')->implode(', ') ?? '-',
-                "region" => $community?->region?->name ?? '-',
-                "status" => $community?->status?->status ?? '-',
+                "price" => $community->starting_price ? '$' . number_format($community->starting_price, 2) : '-',
+                "sales_agent" => $community?->salesAgent?->pluck('first_name')->implode(', ') ?? '-',               
+                "model_home" => $community?->modelHomes?->pluck('name')->implode(', ') ?? '-',
+                "home_designs" => $community?->homeDesigns?->pluck('name')->implode(', ') ?? '-',
+                "contact_number" => $community->phone,
+                "status" => ($community->record_status==1)? "Active" : "Inactive",
+                "address" => $community->address,
+                "city" => $community?->city?->name,
+                "state" => $community?->state?->name,
+                "country" => $community?->country?->name,
+                "zip_code" => $community->zip_code,
+                "nearby_landmarks" => $community->nearby_landmarks,
+                "latitude" => $community->latitude,
+                "longitude" => $community->longitude,
+                "page_url" => $community->page_url,
+                "description" => $community->description,
+
             ];
         }
 
@@ -41,11 +52,22 @@ class CommunityExport implements FromCollection, WithHeadings
     {
         return [
             "Community Name",
-            "Property Type",
-            "Starting Price",
-            "Model Home",
-            "Region",
-            "Status"
+            "Price",
+            "Sales Agent",
+            "Model Homes",
+            "Home Designs",
+            "Contact Number",
+            "Status",
+            "Address",
+            "City",
+            "State",
+            "Country",
+            "Zip Code",
+            "Nearby Landmarks",
+            "Latitude",
+            "Longitude",
+            "Website Url",
+            "Description",
         ];
     }
 }
