@@ -15,30 +15,75 @@ class GalleryCategory extends Model
         'name',
         'image_size',
         'type',
+        'is_default',
+    ];
+    protected $casts = [
+        'type' => 'array',
+        'is_default' => 'boolean',
     ];
 
-    /**
-     * Scope: Get only community gallery categories
-     */
+    public static function rules($id = null)
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'image_size' => 'nullable|string|max:255',
+            'type' => 'required|array',
+            'type.*' => 'in:community,home_design,model_home',
+            'is_default' => 'sometimes|boolean',
+        ];
+    }
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($category) {
+            if ($category->is_default) {
+                throw new \Exception('Default categories cannot be deleted.');
+            }
+        });
+    }
+
+    public function scopeDefault($query)
+    {
+        return $query->where('is_default', true);
+    }
+
+    public function scopeNotDefault($query)
+    {
+        return $query->where('is_default', false);
+    }
+
     public function scopeCommunity($query)
     {
-        return $query->where('type', 'community');
+        return $query->whereJsonContains('type', 'community');
     }
 
-    /**
-     * Scope: Get only home design gallery categories
-     */
     public function scopeHomeDesign($query)
     {
-        return $query->where('type', 'home_design');
+        return $query->whereJsonContains('type', 'home_design');
     }
 
-    /**
-     * Scope: Get only model home gallery categories
-     */
     public function scopeModelHome($query)
     {
-        return $query->where('type', 'model_home');
+        return $query->whereJsonContains('type', 'model_home');
+    }
+
+    public function hasType($type)
+    {
+        return in_array($type, $this->type ?? []);
+    }
+
+    public function getTypesStringAttribute()
+    {
+        $typeLabels = [
+            'community' => 'Community',
+            'home_design' => 'Home Design',
+            'model_home' => 'Model Home',
+        ];
+
+        return collect($this->type)->map(function ($type) use ($typeLabels) {
+            return $typeLabels[$type] ?? $type;
+        })->implode(', ');
     }
 
     /**

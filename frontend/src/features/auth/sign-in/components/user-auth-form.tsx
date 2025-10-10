@@ -32,7 +32,7 @@ const formSchema = z.object({
     .string()
     .min(1, { message: 'Please enter your password' })
     .min(8, { message: 'Password must be at least 8 characters long' })
-    .regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' }),
+    //.regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' }),
 })
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
