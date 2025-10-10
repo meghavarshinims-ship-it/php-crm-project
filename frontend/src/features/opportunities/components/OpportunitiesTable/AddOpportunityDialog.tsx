@@ -374,7 +374,9 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
         if (field === "opportunity_stage_id") {
             if (!value.trim()) error = "Stage name is required."
         }
-
+        if (field === "pipline_id") {
+            if (!value.trim()) error = "Pipeline name is required."
+        }
         if (field === "owner_id") {
             if (!value.trim()) error = "Owner name is required."
         }
@@ -822,7 +824,7 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Pipeline</Label>
+                                    <Label>Pipeline<span className="text-red-500">*</span></Label>
                                     <Select
                                         onValueChange={(val) => {
                                             handleChange("pipline_id", val);
@@ -854,6 +856,12 @@ export function AddOpportunityDialog({ type, pipeline, stageId, open, onOpenChan
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
+                                    {errors.pipline_id && (
+                                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                                <AlertCircle className="w-4 h-4" />
+                                                {errors.pipline_id}
+                                            </p>
+                                        )}
                                 </div>
                                 {/* <div className="space-y-2">
                                     <Label>contact <span className="text-red-500">*</span></Label>
