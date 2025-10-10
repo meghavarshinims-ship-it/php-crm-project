@@ -53,7 +53,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   const { control } = useFormContext();
 
   return (
-    <div className="mb-4 w-full">
+    <div className="mb-4 w-full relative">
       <div className='flex items-center'>
         <label className="block font-medium mb-1">{label}</label>
         {required && <span className="text-red-500"> *</span>}
@@ -61,33 +61,49 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
       <Controller
         control={control}
         name={name}
-        render={({ field }) => (
-          <PhoneInput
-            country={"in"}
-            value={field.value}
-            onChange={(value, data) => {
-              field.onChange(value);
-              if (onCountryCodeChange) {
-                onCountryCodeChange((data as any)?.dialCode || "");
-              }
-            }}
-            inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
-            buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
-            dropdownClass="overflow-auto top-8"
-            // inputClass="text-sm px-3 py-2 border-none outline-none"
-            inputStyle={{ width: '100% !important' }}
-            containerClass="w-full"
-            containerStyle={{ width: '100%' }}
-            inputProps={{
-              name,
-              required: true,
-              placeholder,
-              autoFocus: false,
-            }}
-            enableSearch
-          />
+        rules={{
+          required: required ? "Phone number is required" : false,
+          validate: (value) => {
+            if (!value) return true; // skip if optional
+            const phoneRegex = /^[0-9]{7,15}$/; // allows 7 to 15 digits
+            return phoneRegex.test(value.replace(/\D/g, '')) || "Invalid phone number";
+          },
+        }}
+        render={({ field, fieldState }) => (
+          <><div>
+            <PhoneInput
+              country={"in"}
+              value={field.value}
+              onChange={(value, data) => {
+                field.onChange(value);
+                if (onCountryCodeChange) {
+                  onCountryCodeChange((data as any)?.dialCode || "");
+                }
+              }}
+              inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
+              buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
+              dropdownClass="overflow-auto top-8"
+              inputStyle={{ width: '100% !important' }}
+              containerClass="w-full"
+              containerStyle={{ width: '100%' }}
+              inputProps={{
+                name,
+                placeholder,
+                autoFocus: false,
+              }}
+              enableSearch
+            />
+          </div>
+          {fieldState.error && (
+            <div className="flex items-center gap-1 text-destructive text-[12px] absolute bottom-[-35px]">
+                <AlertCircle className="w-4 h-4" />
+                <span>{fieldState.error.message}</span>
+              </div>
+            )}
+            
+          </>
         )}
-      />
+          />
     </div>
   );
 };
