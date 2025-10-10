@@ -52,7 +52,8 @@ const formSchema = z
     password: z
       .string()
       .min(1, { message: 'Please enter your password' })
-      .min(8, { message: 'Password must be at least 8 characters long' }),
+      .min(8, { message: 'Password must be at least 8 characters long' })
+      .regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' }),
     password_confirmation: z
       .string()
       .min(1, { message: 'Please confirm your password' }),
@@ -353,8 +354,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         setSubdomainAvailable(null)
         setIsSubdomainManuallyEdited(false)
         setTimeout(() => {
-          //window.location.href = response.data.data.company.subdomain_url
-        }, 6000)
+          router.navigate({ 
+            to: `/sign-in`, 
+            replace: true 
+          })
+        }, 4000)
       } else {
         throw new Error(response.data.message || 'Registration failed')
       }
@@ -657,7 +661,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
                   </FormControl>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Must be at least 8 characters long
+                    Must be at least 8 characters long and contain at least one uppercase letter
                   </p>
                   <FormMessage />
                 </FormItem>

@@ -13,7 +13,13 @@ class HomeDesignSeriesController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-        $stories = HomeDesignSeries::paginate($limit);
+       if ($limit === 'all') {
+            // Return all records
+            $stories = HomeDesignSeries::all();
+        } else {
+            // Paginate normally
+            $stories = HomeDesignSeries::paginate($limit);
+        }
         $stories = HomeDesignSeriesResource::collection($stories);
 
         return apiResponse(200, "Home Design Stories retrieved successfully", $stories);

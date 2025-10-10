@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { SignUpForm } from './components/sign-up-form'
-import { isSubdomain } from "@/utils/isSubdomain"
 
 export default function SignUp() {
   const { identifier } = useParams({ strict: false })
@@ -26,8 +25,8 @@ export default function SignUp() {
             <CardDescription className="mt-1 text-[16px] lg:text-[16px] text-[#000000] mb-2">
               Get started with your personalized CRM platform in minutes
               <br />
-               {isSubdomain() && (
-              <span className="mt-2 inline-block">
+               
+              <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
                 Already have an account?{' '}
                 <Link
                   to={signInLink as any}
@@ -35,8 +34,8 @@ export default function SignUp() {
                 >
                   Sign In
                 </Link>
-              </span>
-              )}
+              </p>
+              
             </CardDescription>
           </CardHeader>
           <CardContent className="px-0 pb-6 ">
