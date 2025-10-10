@@ -144,6 +144,8 @@ export const getEmployeeColumns = ({
         //         )
         //     },
         // }
+
+        
 //         {
 //             id: "action",
 //             header: () => <div className="font-semibold">Action</div>,
@@ -306,8 +308,8 @@ export const getEmployeeColumns = ({
             const hasAnyAction = canEdit || canDelete;
 
             const onEdit = () => {
-            setPopoverOpen(true);
             navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
+            setPopoverOpen(false);
             };
 
             const handleToggleStatus = async () => {
@@ -347,7 +349,10 @@ export const getEmployeeColumns = ({
                 {hasAnyAction && (
                 <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                     <PopoverTrigger asChild>
-                    <Button size="icon" variant="ghost" aria-label="Open action menu">
+                    <Button size="icon" variant="ghost" aria-label="Open action menu" onClick={(e) => {
+                            e.stopPropagation(); // prevents row click events
+                            setPopoverOpen(!popoverOpen);
+                        }}>
                         <EllipsisVertical className="w-4 h-4" />
                     </Button>
                     </PopoverTrigger>
