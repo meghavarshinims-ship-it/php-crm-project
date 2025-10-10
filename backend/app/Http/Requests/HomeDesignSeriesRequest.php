@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+class HomeDesignSeriesRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $rules = [
+            "title" => [
+                "required",
+                Rule::unique("tenant.home_design_series", "title")->whereNull("deleted_at"),
+            ],
+            "content" => ["nullable", "string"],
+        ];
+
+        if ($this->isMethod('PUT')) {
+            $rules['title'] = [
+                "required",
+                Rule::unique("tenant.home_design_series", "title")
+                    ->ignore($this->route('home_design_series')->id)
+                    ->whereNull("deleted_at"),
+            ];
+        }
+
+        return $rules;
+    }
+}
