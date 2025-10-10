@@ -157,6 +157,11 @@ class Community extends Model implements HasMedia, AuditableContract
     {
         return $this->hasMany(Lot::class);
     }
+
+    public function salesAgent()
+    {
+        return $this->belongsTo(Employee::class, 'sales_agent_id');
+    }
     
     public static function createFromRequest(CommunityRequest $request)
     {
