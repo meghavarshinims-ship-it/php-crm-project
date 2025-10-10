@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/context/AuthContext'
-import { Link, useRouter, useParams } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,25 +31,22 @@ const formSchema = z.object({
   password: z
     .string()
     .min(1, { message: 'Please enter your password' })
-    .min(7, { message: 'Password must be at least 8 characters long' }),
+    .min(8, { message: 'Password must be at least 8 characters long' })
+    .regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' }),
 })
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const [loginError, setLoginError] = useState<string | null>(null)
-  const { login, isAuthenticated } = useAuth()
+  const { login, isAuthenticated, company } = useAuth()
   const router = useRouter()
-  const { identifier } = useParams({ strict: false })
 
-  // Only redirect if NOT on the sign-in page to prevent infinite loop
+  // Redirect after successful authentication using company identifier from API
   useEffect(() => {
-    if (
-      isAuthenticated &&
-      !window.location.pathname.endsWith('/sign-in') &&
-      !loginError // Only redirect if there is no login error
-    ) {
-      router.navigate({ to: `/${identifier}/`, replace: true })
+    if (isAuthenticated && company?.identifier && !loginError) {
+      // Use the identifier from the company data received from API
+      router.navigate({ to: `/${company.identifier}/`, replace: true })
     }
-  }, [isAuthenticated, router, identifier])
+  }, [isAuthenticated, company, router, loginError])
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -74,10 +71,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
       form.reset()
 
-      // Force immediate redirect
-      setTimeout(() => {
-        router.navigate({ to: `/${identifier}/`, replace: true })
-      }, 100)
+      // Note: Redirect will happen automatically via useEffect when company data is available
 
     } catch (error: any) {
       const errorMessage = handleApiError(error)
@@ -92,6 +86,11 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             if (data.message === 'Account is inactive') {
               toast.error('Account Inactive', {
                 description: 'Your account has been deactivated. Please contact support.',
+                duration: 5000,
+              })
+            } else if (data.message === 'No account found with this email address') {
+              toast.error('Account Not Found', {
+                description: 'No account found with this email address. Please check your email or contact support.',
                 duration: 5000,
               })
             } else {
@@ -186,7 +185,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               </FormControl>
               <FormMessage />
               <Link
-                to={`/${identifier}/forgot-password` as any}
+                to={`/forgot-password` as any}
                 className='text-[#444CE7] text-right text-sm font-medium hover:text-black transition-colors underline'
               >
                 <span>Forgot password?</span>
@@ -194,14 +193,16 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             </FormItem>
           )}
         />
-          <div className="flex items-center space-x-2">
-            <Checkbox
-                className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-            />
-            <FormLabel htmlFor="remember" className="text-sm text-[#000000]">
-              Remember me
-            </FormLabel>
-          </div>
+        
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+          />
+          <FormLabel htmlFor="remember" className="text-sm text-[#000000]">
+            Remember me
+          </FormLabel>
+        </div>
+        
         <Button 
           className='mt-4 h-11 w-full bg-[#444CE7]' 
           disabled={isLoading}
