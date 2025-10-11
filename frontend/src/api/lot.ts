@@ -21,6 +21,7 @@ export const getLotStatus = async () => {
 export interface LotFilters {
   status?: string;
   buyerName?: string;
+  agent?: string;
 }
 
 export const getLots = async (filters: LotFilters = {},page:number,id:number) => {
@@ -28,9 +29,10 @@ export const getLots = async (filters: LotFilters = {},page:number,id:number) =>
     const params: Record<string, any> = {};
 
   if (filters.status) params.lot_status_id = filters.status;
-  if (filters.buyerName) params.buyerName = filters.buyerName;
+  if (filters.buyerName) params.lot_number = filters.buyerName;
   if (page) params.page = page;
   if (id) params.community_id = id;
+  if (filters.agent) params.agent = filters.agent;
   
   const { data } = await axios.get(`/lots`,{params});
   return data;

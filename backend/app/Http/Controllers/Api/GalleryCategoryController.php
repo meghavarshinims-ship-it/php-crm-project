@@ -28,7 +28,9 @@ class GalleryCategoryController extends Controller
                 $query->where('is_default', $request->boolean('is_default'));
             }
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-            $categories = $query->paginateData($limit);
+            $categories = $query->paginate($limit);
+
+
             return apiResponse(200, "Gallery categories retrieved successfully.", $categories);
         } catch (Exception $e) {
             return response()->json([

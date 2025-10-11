@@ -77,9 +77,11 @@ const LotList: React.FC = () => {
   const [filters, setFilters] = useState({
     status: '',
     buyerName: '',
+    agent:''
   });
 
-    const [homeDesigns, setHomeDesigns] = useState<OptionHomeDesign[]>([])
+
+  const [homeDesigns, setHomeDesigns] = useState<OptionHomeDesign[]>([])
 
     const fetchHomeDesign = async () => {
             try {

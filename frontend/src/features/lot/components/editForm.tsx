@@ -398,7 +398,7 @@ const EditForm: React.FC = () => {
         {/* Home Design */}
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
-            <FormLabel>Home Design Name</FormLabel>
+            <FormLabel>Home Design</FormLabel>
             <FormControl>
               <Controller
                 name='home_design_id'
