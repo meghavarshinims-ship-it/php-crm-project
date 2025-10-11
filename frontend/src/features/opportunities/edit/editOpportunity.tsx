@@ -1249,18 +1249,18 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-4 bg-white">
                     {messages.length === 0 ?
-                    (
-                        <img src={EmptyMsgState} alt="" className="mx-auto" />
-                    ) :
-                    (
-                       <MessagesList
-                        messages={messages}
-                        initialMessages={initialMessages}
-                        isWhatsApp={isWhatsApp}
-                        MessageStatusIcon={MessageStatusIcon}
-                    />
-                    )}
-                    
+                        (
+                            <img src={EmptyMsgState} alt="" className="mx-auto" />
+                        ) :
+                        (
+                            <MessagesList
+                                messages={messages}
+                                initialMessages={initialMessages}
+                                isWhatsApp={isWhatsApp}
+                                MessageStatusIcon={MessageStatusIcon}
+                            />
+                        )}
+
                 </div>
             </div>
 
@@ -3323,7 +3323,7 @@ const EditOpportunities = ({ }) => {
                  data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white 
                  data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
                  rounded-md p-2 transition-all data-[state=active]:col-span-4 border-1 border-gray-300 col-span-4"
-                        disabled={loading}
+                            disabled={loading}
                         >
 
                             <span className="text-[10px]">{label}</span>
@@ -3590,8 +3590,8 @@ const EditOpportunities = ({ }) => {
                             <div className="flex flex-col gap-4">
                                 <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
                                     {Object.keys(callLogsData).length === 0 ? (
-                                        <div className="text-center text-sm text-gray-500 font-semibold">
-                                            No call history found.
+                                        <div className="text-center text-sm text-gray-500 py-6">
+                                            No call history found
                                         </div>
                                     ) : (
                                         Object.entries(callLogsData).map(([month, logs]: any) => {

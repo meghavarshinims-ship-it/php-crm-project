@@ -138,11 +138,18 @@ export function SourceSelect({
 }) {
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
+  const [error, setError] = useState('')
+
   const [localSources, setLocalSources] = useState(sources)
 
   const handleAddSource = async () => {
-    if (!newSource.trim()) return
+    if (!newSource.trim()) {
+      setError('Source is required')
+      return
+    }
+
     try {
+      setError('')
       const response = await createSource({ name: newSource, status: 'active' })
       const updated = [...localSources, response.name]
       setLocalSources(updated)
@@ -213,13 +220,24 @@ export function SourceSelect({
           </DialogHeader>
 
           <div className='grid gap-4 py-4'>
-            <Label htmlFor='newSource'>Source</Label>
+            <Label htmlFor='newSource' className='translate-y-2'>Source <span className='text-red-500'>*</span></Label>
             <Input
               id='newSource'
               placeholder='Enter new source'
               value={newSource}
-              onChange={(e) => setNewSource(e.target.value)}
+              onChange={(e) => {
+                setNewSource(e.target.value)
+                setError('') // Clear error when typing
+              }}
+              className={`${error
+                ? 'border-red-500 focus-visible:ring-red-500'
+                : 'focus-visible:border-blue-500 focus-visible:ring-blue-500'
+                }`}
             />
+
+            {error && (
+              <p className='text-red-500 text-sm font-funnel -mt-2'>{error}</p>
+            )}
           </div>
 
           <DialogFooter>
