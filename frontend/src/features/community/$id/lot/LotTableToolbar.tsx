@@ -4,28 +4,30 @@ import { getLotStatus } from '@/api/lot'
 import { Input } from '@/components/ui/input';
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown';
 import { Search } from 'lucide-react'
+import { OptionHomeDesign} from '../../types';
 
 type Props = {
      filters: Filters;
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
     setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+    homeDesigns: OptionHomeDesign[];
 }
 interface Filters {
   status: string;
   buyerName: string;
 }
 
-interface Option {
+interface OptionLot {
   label: string;
   value: string;
 }
 
 
-const LotTableToolbar = React.memo(({ filters ,setFilters, setAddOption }: Props) => {
+const LotTableToolbar = React.memo(({ filters ,setFilters, setAddOption,homeDesigns }: Props) => {
 
 
 
-  const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
+  const [lotStatusOptions, setLotStatusOptions] = useState<OptionLot[]>([]);
 
   useEffect(() => {
     fetchLotStatus();
@@ -101,7 +103,7 @@ const LotTableToolbar = React.memo(({ filters ,setFilters, setAddOption }: Props
 
         
         <div className='flex-shrink-0'>
-        <LotsDrawer setAddOption={setAddOption}/>
+        <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption}/>
       </div>
       </div>
     </div>

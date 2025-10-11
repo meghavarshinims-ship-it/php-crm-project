@@ -16,7 +16,7 @@ function Index(): React.ReactElement {
    <>
    
    <PageHeader showBackButton hideSidebar backTo={`/${identifier}/community/${community_id}?tab=lot`}>
-           <p className="text-lg font-semibold">Update Lot</p>
+           <p className="text-lg font-semibold">Update Homes</p>
          </PageHeader>
 
     <Main className="pt-6 px-4 py-4">

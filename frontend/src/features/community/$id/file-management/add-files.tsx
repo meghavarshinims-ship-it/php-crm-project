@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useParams } from '@tanstack/react-router'
 import { AlertCircle, CirclePlus, Save } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { FileUpload, UploadedFile } from '@/components/ui/FileUpload'
@@ -31,6 +30,8 @@ type FileManagementFormProps = {
   editData?: FileItem | null
   onCancelEdit?: () => void
   mode: 'add' | 'edit'
+  type:string
+  formID: string
 }
 
 export function AddFileForm({
@@ -38,10 +39,10 @@ export function AddFileForm({
   onCancelEdit,
   mode,
   onSuccess,
+  type,
+  formID
 }: FileManagementFormProps) {
-  const { id } = useParams({
-    from: '/$identifier/_authenticated/community/$id/',
-  })
+ 
   const [formData, setFormData] = useState({
     id: null as number | null,
     title: '',
@@ -62,13 +63,14 @@ export function AddFileForm({
         ...editData,
         sort_order: editData.sort_order ? String(editData.sort_order) : '',
         is_online: editData.is_online ==='1'?  true :false,
+         category: String(editData.category_id),
       })
     }
   }, [mode, editData])
 
-  const { mutateAsync: addFile } = useAddFile()
+  const { mutateAsync: addFile } = useAddFile(type)
 
-  const { data: categories } = useListCategories()
+  const { data: categories } = useListCategories(type)
 
   const handleChange = <K extends keyof typeof formData>(
     key: K,
@@ -146,7 +148,7 @@ export function AddFileForm({
       }
 
       await addFile({
-        id: id,
+        id: formID,
         data: payload,
         fileId: mode === 'edit' && editData ? String(editData.id) : undefined,
       })

@@ -1,8 +1,13 @@
 import axios from 'axios'
 
-export const deleteFile = async (community_id: string, file_id: string) => {
+export const deleteFile = async (type:string,community_id: string, file_id: string) => {
+
+   const link = type === 'community'
+    ? `community-file-management` : `lot-file-management`;
+
+
   const { data } = await axios.delete(
-    `/community-file-management/${community_id}/files/${file_id}`
+    `/${link}/${community_id}/files/${file_id}`
   )
   return data
 }

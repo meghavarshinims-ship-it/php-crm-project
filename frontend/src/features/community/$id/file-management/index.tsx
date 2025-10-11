@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useParams } from '@tanstack/react-router'
 import { Loader2, Plus } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
@@ -14,15 +13,13 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { AddFileForm } from './add-files'
 import CommunityListFiles from './list-files'
 
-export default function FileManagement() {
-  const { id } = useParams({
-    from: '/$identifier/_authenticated/community/$id/',
-  })
+export default function FileManagement({ type, id }: { type:string; id: string }) {
+ 
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
 
-  const { mutateAsync: deleteFile, isPending } = useDeleteFile()
+  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type)
 
   const [deleteItem, setDeleteItem] = useState<string | null>(null)
 
@@ -56,6 +53,8 @@ export default function FileManagement() {
             editData={selectedFile}
             onCancelEdit={() => setSelectedFile(null)}
             onSuccess={() => setSelectedFile(null)}
+            type={type}
+            formID={id}
           />
         ) : (
           <CommunityListFiles
@@ -64,6 +63,8 @@ export default function FileManagement() {
             onStatusChange={(row, status) =>
               console.log('Status Change', row, status)
             }
+            type={type}
+            formID={id}
           />
         )}
       </div>

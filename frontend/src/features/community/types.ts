@@ -13,11 +13,16 @@ interface City {
   name: string
 }
 
-interface salesAgent {
+export interface salesAgent {
   first_name: string
   last_name: string
 }
 
+
+export interface OptionHomeDesign {
+  id: string
+  name: string
+}
 
 export interface Community {
   id: number
@@ -108,6 +113,7 @@ export interface FileItem {
   id: number
   title: string
   category: string
+  category_id: number | null
   category_name: string | undefined
   sort_order: number
   is_online: string | boolean
