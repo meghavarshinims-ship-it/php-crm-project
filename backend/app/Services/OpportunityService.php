@@ -102,7 +102,7 @@ class OpportunityService
         $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
 
         // Exclude statuses
-        $excludedStatuses = ['abandoned', 'lost'];
+        $excludedStatuses = ['abandon', 'lost'];
 
         // Total revenue (excluding abandoned/lost)
         $totalRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {

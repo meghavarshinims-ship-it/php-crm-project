@@ -179,6 +179,12 @@ export function getSidebarData(identifier: any): SidebarData {
           icon: ManageHomeDesignIcon, 
           permission: 'home_builders.qmi_brochure.view',             
         },
+         {
+          title: 'Settings',
+          url: `/${identifier}/home-builders-settings`,
+          icon: SettingsIcon, 
+          permission: 'home_builders.settings.view',             
+        },
       ],
     })
   }

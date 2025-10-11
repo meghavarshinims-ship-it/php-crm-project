@@ -11,6 +11,7 @@ use OwenIt\Auditing\Auditable;
 use Illuminate\Support\Str;
 use App\Models\Timezone;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Contact;
 
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -41,6 +42,9 @@ class CalendarAppointment extends Model implements AuditableContract
         'record_status',
         'meeting_location',
         'meeting_url',
+        'appointment_source',
+        'opportunity_id',
+
     ];
 
     // protected $casts = [
@@ -61,6 +65,10 @@ class CalendarAppointment extends Model implements AuditableContract
     public function contact()
     {
         return $this->belongsTo(Contact::class, 'contact_id');
+    }
+    public function opportunity()
+    {
+        return $this->belongsTo(Opportunity::class, 'opportunity_id');
     }
 
     public function newEloquentBuilder($query)

@@ -26,16 +26,14 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
         return [
             //  'ID',
             'Name',
-            'Design Code',
-            'Product Type',
             'Square Footage',
             'Bedrooms',
             'Bathrooms',
             'Garage Capacity',
-            'Starting Price',
-            'End Price',
+            'No of Exteriors',
             'Status',
             'Design Story',
+            'Design Stories',
             'Plan Description'
         ];
     }
@@ -45,16 +43,15 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
         return [
             // $homeDesign->id,
             $homeDesign->name,
-            $homeDesign->design_code,
-            $homeDesign->product_type,
+
             $homeDesign->square_footage,
             $homeDesign->number_of_bedrooms,
             $homeDesign->number_of_bathrooms,
             $homeDesign->garage_capacity,
-            $homeDesign->starting_price ? '$' . number_format($homeDesign->starting_price, 2) : 'N/A',
-            $homeDesign->end_price ? '$' . number_format($homeDesign->end_price, 2) : 'N/A',
+             $homeDesign->no_of_exteriors,
             $homeDesign->status->name ?? 'N/A',
             $homeDesign->homeDesignStory->title ?? 'N/A',
+             $homeDesign->homeDesignSeries->title ?? 'N/A',
             $homeDesign->plan_description ?? 'N/A'
         ];
     }
