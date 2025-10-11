@@ -1044,15 +1044,23 @@ private function generateAppAccessToken(string $appId): array
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+            $wabaId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
 
-            if (!$accessToken) {
-                return apiResponse(404, 'WhatsApp access token not found', [
+            if (!$accessToken || !$wabaId) {
+                return apiResponse(404, 'WhatsApp access token or business_account_id not found', [
                     'account_status' => null,
                     'business_verification_status' => null
                 ]);
             }
 
-            // First, get the Business Manager ID from the user's businesses
+            // ✅ Add debugging for the WABA ID we're looking for
+            Log::info('Looking for WABA ID', [
+                'waba_id' => $wabaId,
+                'waba_id_type' => gettype($wabaId),
+                'waba_id_length' => strlen($wabaId)
+            ]);
+
+            // 1. Get all businesses for the user
             $businessResponse = Http::get('https://graph.facebook.com/v23.0/me/businesses', [
                 'access_token' => $accessToken,
                 'fields' => 'id,name,verification_status'
@@ -1065,7 +1073,6 @@ private function generateAppAccessToken(string $appId): array
             }
 
             $businesses = $businessResponse->json()['data'] ?? [];
-            
             if (empty($businesses)) {
                 return apiResponse(404, 'No business found', [
                     'account_status' => 'NOT_FOUND',
@@ -1073,33 +1080,144 @@ private function generateAppAccessToken(string $appId): array
                 ]);
             }
 
-            // Get the first business (you can modify this logic if you have multiple businesses)
-            $business = $businesses[0];
-            $businessManagerId = $business['id'];
-            $businessVerification = $business['verification_status'] ?? null;
-
-            // Now get the account status using the Business Manager ID
-            $accountResponse = Http::get("https://graph.facebook.com/v23.0/{$businessManagerId}", [
-                'fields' => 'block_offline_analytics,country,created_by,created_time,extended_updated_time,id,link,name,payment_account_id,primary_page,profile_picture_uri,timezone_id,two_factor_type,updated_by,updated_time,verification_status',
-                'access_token' => $accessToken
+            // ✅ Add debugging for businesses found
+            Log::info('Found businesses', [
+                'business_count' => count($businesses),
+                'businesses' => $businesses
             ]);
 
+            // 2. Find the business that owns the WABA
+            $matchedBusiness = null;
+            $debugWabaMap = [];
+
+            foreach ($businesses as $business) {
+                $businessId = $business['id'];
+                $businessName = $business['name'];
+
+                // ✅ Add debugging for each business check
+                Log::info("Checking business: {$businessName} (ID: {$businessId})");
+
+                // Owned WABAs
+                $ownedResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/owned_whatsapp_business_accounts", [
+                    'access_token' => $accessToken
+                ]);
+                
+                if ($ownedResponse->successful()) {
+                    $ownedWabas = $ownedResponse->json()['data'] ?? [];
+                    $debugWabaMap[$businessId]['owned'] = $ownedWabas;
+                    
+                    // ✅ Add detailed debugging for each WABA comparison
+                    Log::info("Owned WABAs for {$businessName}", [
+                        'business_id' => $businessId,
+                        'owned_wabas' => $ownedWabas
+                    ]);
+
+                    foreach ($ownedWabas as $waba) {
+                        $wabaApiId = $waba['id'];
+                        Log::info('Comparing WABAs', [
+                            'looking_for' => $wabaId,
+                            'looking_for_type' => gettype($wabaId),
+                            'found_in_api' => $wabaApiId,
+                            'found_in_api_type' => gettype($wabaApiId),
+                            'strict_match' => $waba['id'] === $wabaId,
+                            'loose_match' => $waba['id'] == $wabaId,
+                            'string_comparison' => (string)$waba['id'] === (string)$wabaId
+                        ]);
+
+                        // ✅ Try different comparison methods
+                        if ((string)$waba['id'] === (string)$wabaId) {
+                            $matchedBusiness = $business;
+                            Log::info('MATCH FOUND in owned WABAs!', [
+                                'business' => $business,
+                                'matched_waba' => $waba
+                            ]);
+                            break 2;
+                        }
+                    }
+                } else {
+                    Log::warning("Failed to get owned WABAs for {$businessName}", [
+                        'business_id' => $businessId,
+                        'error' => $ownedResponse->json()
+                    ]);
+                }
+
+                // Client WABAs
+                $clientResponse = Http::get("https://graph.facebook.com/v23.0/{$businessId}/client_whatsapp_business_accounts", [
+                    'access_token' => $accessToken
+                ]);
+                
+                if ($clientResponse->successful()) {
+                    $clientWabas = $clientResponse->json()['data'] ?? [];
+                    $debugWabaMap[$businessId]['client'] = $clientWabas;
+                    
+                    Log::info("Client WABAs for {$businessName}", [
+                        'business_id' => $businessId,
+                        'client_wabas' => $clientWabas
+                    ]);
+
+                    foreach ($clientWabas as $waba) {
+                        $wabaApiId = $waba['id'];
+                        Log::info('Comparing Client WABAs', [
+                            'looking_for' => $wabaId,
+                            'found_in_api' => $wabaApiId,
+                            'strict_match' => $waba['id'] === $wabaId,
+                            'loose_match' => $waba['id'] == $wabaId,
+                            'string_comparison' => (string)$waba['id'] === (string)$wabaId
+                        ]);
+
+                        if ((string)$waba['id'] === (string)$wabaId) {
+                            $matchedBusiness = $business;
+                            Log::info('MATCH FOUND in client WABAs!', [
+                                'business' => $business,
+                                'matched_waba' => $waba
+                            ]);
+                            break 2;
+                        }
+                    }
+                } else {
+                    Log::warning("Failed to get client WABAs for {$businessName}", [
+                        'business_id' => $businessId,
+                        'error' => $clientResponse->json()
+                    ]);
+                }
+            }
+
+            if (!$matchedBusiness) {
+                // ✅ Enhanced debug info when no match is found
+                return apiResponse(404, 'No business found for this WABA', [
+                    'account_status' => 'NOT_FOUND',
+                    'business_verification_status' => 'NOT_FOUND',
+                    'debug_info' => [
+                        'searched_waba_id' => $wabaId,
+                        'searched_waba_type' => gettype($wabaId),
+                        'businesses_checked' => count($businesses),
+                        'waba_map' => $debugWabaMap,
+                        'businesses' => $businesses
+                    ]
+                ]);
+            }
+
+            $businessManagerId = $matchedBusiness['id'];
+            $businessVerification = $matchedBusiness['verification_status'] ?? null;
+
+            // 3. Get business manager details
+            $accountResponse = Http::get("https://graph.facebook.com/v23.0/{$businessManagerId}", [
+                'fields' => 'id,name,verification_status',
+                'access_token' => $accessToken
+            ]);
             $accountData = $accountResponse->json();
 
-            // For WhatsApp Business Account status, we need to check a different way
-            $whatsappBusinessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            // 4. WhatsApp Business Account status
             $whatsappAccountStatus = 'UNKNOWN';
-
-            if ($whatsappBusinessAccountId) {
-                $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$whatsappBusinessAccountId}", [
+            if ($wabaId) {
+                $whatsappResponse = Http::get("https://graph.facebook.com/v23.0/{$wabaId}", [
                     'fields' => 'id,name,currency,timezone_id',
                     'access_token' => $accessToken
                 ]);
-
                 if ($whatsappResponse->successful()) {
-                    $whatsappAccountStatus = 'APPROVED'; // If we can query it successfully, it's approved
+                    $whatsappAccountStatus = 'APPROVED';
                 } else {
-                    $whatsappAccountStatus = 'PENDING'; // If we can't query it, it might be pending
+                    $whatsappAccountStatus = 'PENDING';
                 }
             }
 
@@ -1109,17 +1227,22 @@ private function generateAppAccessToken(string $appId): array
                 'business_manager_data' => $accountData,
                 'debug_info' => [
                     'business_manager_id' => $businessManagerId,
-                    'whatsapp_business_account_id' => $whatsappBusinessAccountId
+                    'whatsapp_business_account_id' => $wabaId,
+                    'matched_business' => $matchedBusiness
                 ]
             ]);
 
         } catch (\Exception $e) {
+            Log::error('Error in getMetaBusinessStatus', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             return apiResponse(500, 'Error fetching meta business status', [
                 'error' => $e->getMessage()
             ]);
         }
     }
-
     /**
      * Generate webhook verify token
      */
