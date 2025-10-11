@@ -137,4 +137,9 @@ class Lot extends Model implements HasMedia,AuditableContract
                 ];
             });
     }
+
+    public function files()
+    {
+        return $this->media()->where('collection_name', 'lot_image');
+    }
 }

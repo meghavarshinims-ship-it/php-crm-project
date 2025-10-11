@@ -36,7 +36,7 @@ class GalleryCategorySeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-            
+
             // Community specific categories
             [
                 'name' => 'Photos',
@@ -46,9 +46,8 @@ class GalleryCategorySeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-            
             // Additional categories that might be needed
-            [
+            /* [
                 'name' => 'Floor Plan',
                 'image_size' => '900X900',
                 'type' => ['model_home', 'home_design'],
@@ -79,7 +78,7 @@ class GalleryCategorySeeder extends Seeder
                 'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ],
+            ], */
         ];
 
         // Delete old categories that are no longer needed
@@ -87,10 +86,18 @@ class GalleryCategorySeeder extends Seeder
             'Fact Sheet(900x1150)',
             'Subdivision Map(1100x900)',
             'Photos (900X900)',
-            'Full View(1100x900)', 
-            'Banner (900X900)'
+            'Full View(1100x900)',
+            'Banner (900X900)',
+            'Interior Photos (900X900)',
+            'Floor Plans (900X900)',
+            'Elevation (900X900)',
+            // Add the additional categories you want to remove
+            'Floor Plan',
+            'Site Plan',
+            'Amenities',
+            'Location Map',
         ];
-        
+
         GalleryCategory::whereIn('name', $oldCategories)->delete();
 
         // Create or update categories
@@ -112,10 +119,9 @@ class GalleryCategorySeeder extends Seeder
         // Display summary
         $this->command->info('Gallery categories seeded successfully!');
         $this->command->info('Total categories: ' . GalleryCategory::count());
-        
+
         // Show breakdown by type
         $this->command->info('Categories by type:');
-        $this->command->info('- All types: ' . GalleryCategory::whereJsonLength('type', 3)->count());
         $this->command->info('- Model Home: ' . GalleryCategory::modelHome()->count());
         $this->command->info('- Home Design: ' . GalleryCategory::homeDesign()->count());
         $this->command->info('- Community: ' . GalleryCategory::community()->count());
