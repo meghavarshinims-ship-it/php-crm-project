@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use App\Models\Tenant\Integration;
 use App\Models\Tenant\WhatsAppPhoneNumber;
 use Illuminate\Support\Facades\Http;
+use App\Models\Tenant\WhatsAppWabaAccount;
 
 class WhatsAppTemplateStoreService
 {
@@ -26,27 +27,39 @@ class WhatsAppTemplateStoreService
     public function createTemplate(array $data): array
     {
         try {
+            // Get selected WABA
+            $selectedWaba = WhatsAppWabaAccount::getSelected();
+            
+            if (!$selectedWaba) {
+                return [
+                    'success' => false,
+                    'message' => 'No WABA account selected. Please select a WABA account first.',
+                    'error' => 'No WABA selected'
+                ];
+            }
+
             // Process components and handle file uploads
             $processedComponents = $this->processComponents($data['components'] ?? []);
 
-            // Log processed components to see what's being sent to WhatsApp
             Log::info('Processed components for WhatsApp', [
                 'components' => $processedComponents
             ]);
 
-            // Create template in database with media URLs
+            // Create template in database with media URLs and business_account_id
             $template = WhatsAppTemplate::create([
                 'name' => $data['name'],
                 'language' => $data['language'] ?? 'en_US',
                 'category' => $data['category'],
                 'components' => $processedComponents,
-                'media_urls' => $this->currentMediaUrls, // Save media URLs
+                'media_urls' => $this->currentMediaUrls,
+                'business_account_id' => $selectedWaba->waba_id, // ✅ Add this
                 'status' => WhatsAppTemplate::STATUS_PENDING
             ]);
 
             Log::info('WhatsApp template created in database', [
                 'template_id' => $template->id,
                 'name' => $template->name,
+                'business_account_id' => $template->business_account_id,
                 'media_urls' => $this->currentMediaUrls
             ]);
 
@@ -59,7 +72,8 @@ class WhatsAppTemplateStoreService
                     'message' => 'Template created and submitted for approval',
                     'data' => [
                         'template' => $template->fresh(),
-                        'media_urls' => $this->currentMediaUrls
+                        'media_urls' => $this->currentMediaUrls,
+                        'selected_waba' => $selectedWaba
                     ]
                 ];
             }

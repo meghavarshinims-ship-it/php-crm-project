@@ -29,7 +29,7 @@ function Index(): React.ReactElement {
         backTo={`/${identifier}/home-designs/`}
       >
         <p className='text-lg font-semibold'>
-          {isEditMode ? 'Edit Home Design' : 'Add New Home Designs'}
+          {isEditMode ? 'Edit Home Design' : 'Add Home Design'}
         </p>
       </PageHeader>
       <Main className='px-4 py-4'>

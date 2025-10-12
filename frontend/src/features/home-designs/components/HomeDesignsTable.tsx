@@ -147,7 +147,7 @@ export function HomeDesignsTable({
 
   return (
     <>
-      <Card className="w-full rounded-xl bg-white shadow-sm">
+      <Card className="w-full rounded-xl bg-white shadow-sm py-0">
         <CardContent className="p-0">
           {/* Pass stable props to prevent toolbar refresh */}
           <TableToolbar
