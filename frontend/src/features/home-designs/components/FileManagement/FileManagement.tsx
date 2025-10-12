@@ -159,7 +159,7 @@ if (isLoading) {
         <div className='flex justify-end'>
           <Button onClick={handleAddNew} className='flex items-center gap-2'>
             <Plus className='h-4 w-4' />
-            Add New File
+            Add File
           </Button>
         </div>
       )}
@@ -193,11 +193,11 @@ if (isLoading) {
           <CardContent className='p-0'>
             {fileData.length === 0 && !isLoading ? (
               <div className='flex flex-col items-center justify-center py-12'>
-                <p className='mt-2 text-sm text-gray-500'>No files found.</p>
-                <Button onClick={handleAddNew} className='mt-4'>
+                <p className='mt-2 text-sm text-gray-500'>No files yet. Click to add a file.</p>
+                {/* <Button onClick={handleAddNew} className='mt-4'>
                   <Plus className='h-4 w-4' />
-                  Add First File
-                </Button>
+                  Add File
+                </Button> */}
               </div>
             ) : (
               <div

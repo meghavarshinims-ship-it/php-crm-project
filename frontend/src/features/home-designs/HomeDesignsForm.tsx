@@ -32,7 +32,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import MultiSelect from '@/components/multi-select'
-
+import { ReactNode } from "react";
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
@@ -69,7 +69,7 @@ const schema = z
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter the valid bathrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter a valid number of bathrooms')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
@@ -175,7 +175,7 @@ type FormValues = z.infer<typeof schema>
 
 /* ------------------- Input Components ------------------- */
 interface InputWithLabelProps {
-  label: string
+  label: ReactNode,
   name: string
   type?: string
   placeholder?: string
@@ -255,9 +255,9 @@ const SelectWithLabel = ({
   required = false,
 }: SelectWithLabelProps) => (
   <div className='space-y-2'>
-    <Label>
+    <Label className='gap-1'>
       {label}
-      {required && <span className='ml-1 text-red-500'>*</span>}
+      {required && <span className='text-red-500'>*</span>}
     </Label>
     <Select
       value={value}
@@ -685,7 +685,11 @@ export default function HomeDesignsForm({
       {/* Basic Info */}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
-          label='Home Design Name'
+          label={
+            <>
+              Home Design Name<span className="text-red-500">*</span>
+            </>
+          }
           name='name'
           register={register}
           error={errors.name?.message}

@@ -94,9 +94,10 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
 
   /** Render */
   return (
-    <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-top lg:justify-between">
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
-        <div className="relative w-full sm:w-72">
+        <div className="flex flex-wrap gap-4">
+          <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="text"
@@ -108,8 +109,6 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             className="h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm"
           />
         </div>
-
-        <div className="flex flex-wrap gap-4">
           <MultiSelect
             label=""
             options={seriesOptions}
@@ -168,7 +167,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
         </div>
       </div>
 
-      <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+      <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
         <Button
           className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
           onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
@@ -176,13 +175,13 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
           <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
         </Button>
 
-        <button
+        <Button
           onClick={() => onExportClick?.()}
-          className="rounded-lg border border-gray-300 p-2 hover:bg-gray-50"
+          className="hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
           title="Export home designs"
         >
           <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
-        </button>
+        </Button>
       </div>
     </div>
   )

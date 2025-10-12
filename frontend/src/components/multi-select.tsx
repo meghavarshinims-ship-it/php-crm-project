@@ -50,9 +50,9 @@ const MultiSelect = ({
 
   return (
     <div className='space-y-2'>
-      {label && <Label>
+      {label && <Label className='gap-1'>
         {label}
-        {required && <span className='ml-1 text-red-500'>*</span>}
+        {required && <span className='text-red-500'>*</span>}
       </Label> }
 
       <Popover>
@@ -60,7 +60,9 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className='h-auto min-h-[2.5rem] w-full flex-wrap justify-start gap-2'
+            className={`h-auto min-h-[2.5rem] w-full flex-wrap justify-start gap-2 ${
+              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[250px] max-h-[80px] overflow-auto' : ''
+            }`}
           >
             {value.length > 0 ? (
               value.map((id) => {
@@ -83,7 +85,7 @@ const MultiSelect = ({
                 )
               })
             ) : (
-              <span className='text-muted-foreground/70'>Select {placeholder ? placeholder: label}</span>
+              <span className={label ? ' text-muted-foreground/70' : ' text-[#0a1d2e] font-normal'}>Select {placeholder ? placeholder: label}</span>
             )}
           </Button>
         </PopoverTrigger>
@@ -103,9 +105,10 @@ const MultiSelect = ({
                     <Checkbox
                       checked={selected}
                       onCheckedChange={() => toggleOption(id)}
-                      className='h-4 w-4'
+                      className="peer border-input dark:bg-input/30 dark:data-[state=checked]:bg-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                      
                     />
-                    <span>{opt.name}</span>
+                    <span className='cursor-pointer'>{opt.name}</span>
                   </CommandItem>
                 )
               })}
