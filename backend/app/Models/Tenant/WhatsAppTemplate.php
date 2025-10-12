@@ -13,6 +13,7 @@ class WhatsAppTemplate extends Model
         'components',
         'status',
         'template_id',
+        'business_account_id',
         'rejection_reason',
         'media_urls'
     ];
