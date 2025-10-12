@@ -1,4 +1,12 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
 import { Loader2 } from 'lucide-react'
+import { Trash2, Upload } from 'lucide-react'
+import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
+import fallbackLogo from '@/assets/user.png'
 import {
   getAllBusinessIndustry,
   getAllBusinessRegIdTypes,
@@ -11,79 +19,86 @@ import {
   getSuperAdmindetils,
   updateBusiness,
   updateBusinessLogo,
-} from '@/api/businessProfile';
-import { Button } from '@/components/ui/button';
-import { CardContent, CardTitle } from '@/components/ui/card';
-import { DialogFooter, DialogHeader } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog';
-import { Trash2, Upload } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
-import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
+} from '@/api/businessProfile'
 import { toast } from '@/lib/toast-utils'
-import 'react-image-crop/dist/ReactCrop.css';
+import { Button } from '@/components/ui/button'
+import { CardContent, CardTitle } from '@/components/ui/card'
+import { DialogFooter, DialogHeader } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
-import { Input } from '@/components/ui/input';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
-import fallbackLogo from '@/assets/user.png'
-import { Textarea } from '@/components/ui/textarea';
 
 export const BusinessProfile = () => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const imageReff = useRef<HTMLImageElement | null>(null);
-  const [business, setBusiness] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const imageReff = useRef<HTMLImageElement | null>(null)
+  const [business, setBusiness] = useState<any | null>(null)
+  const [loading, setLoading] = useState(false)
 
   // dropdown data
-  const [countries, setCountries] = useState<any[]>([]);
-  const [states, setStates] = useState<any[]>([]);
-  const [cities, setCities] = useState<any[]>([]);
-  const [timeZones, setTimeZones] = useState<any[]>([]);
-  const [businessTypes, setBusinessTypes] = useState<any[]>([]);
-  const [businessIndustry, setBusinessIndustry] = useState<any[]>([]);
-  const [businessReg, setBusinessReg] = useState<any[]>([]);
-  const [regions, setRegions] = useState<any[]>([]);
+  const [countries, setCountries] = useState<any[]>([])
+  const [states, setStates] = useState<any[]>([])
+  const [cities, setCities] = useState<any[]>([])
+  const [timeZones, setTimeZones] = useState<any[]>([])
+  const [businessTypes, setBusinessTypes] = useState<any[]>([])
+  const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
+  const [businessReg, setBusinessReg] = useState<any[]>([])
+  const [regions, setRegions] = useState<any[]>([])
 
   // selected fields
-  const [selectedCountry, setSelectedCountry] = useState<any>('');
-  const [selectedState, setSelectedState] = useState<any>('');
-  const [selectedCity, setSelectedCity] = useState<string>('');
-  const [selectedTimeZone, setSelectedTimeZone] = useState<string>('');
-  const [selectedBusinessType, setSelectedBusinessType] = useState<string>('');
-  const [selectedBusinessIndustry, setSelectedBusinessIndustry] = useState<string>('');
-  const [selectedBusinessReg, setSelectedBusinessReg] = useState<string>('');
-  const [selectedFirstName, setSelectedFirstName] = useState<string>('');
-  const [selectedLastName, setSelectedLastName] = useState<string>('');
-  const [selectedResEmail, setSelectedResEmail] = useState<string>('');
-  const [selectedJobPosition, setSelectedJobPosition] = useState<string>('');
-  const [selectedWorkPhone, setSelectedWorkPhone] = useState<string>('');
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
-  const [businessRegistrationNo, setBusinessRegistrationNo] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<any>('')
+  const [selectedState, setSelectedState] = useState<any>('')
+  const [selectedCity, setSelectedCity] = useState<string>('')
+  const [selectedTimeZone, setSelectedTimeZone] = useState<string>('')
+  const [selectedBusinessType, setSelectedBusinessType] = useState<string>('')
+  const [selectedBusinessIndustry, setSelectedBusinessIndustry] =
+    useState<string>('')
+  const [selectedBusinessReg, setSelectedBusinessReg] = useState<string>('')
+  const [selectedFirstName, setSelectedFirstName] = useState<string>('')
+  const [selectedLastName, setSelectedLastName] = useState<string>('')
+  const [selectedResEmail, setSelectedResEmail] = useState<string>('')
+  const [selectedJobPosition, setSelectedJobPosition] = useState<string>('')
+  const [selectedWorkPhone, setSelectedWorkPhone] = useState<string>('')
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([])
+  const [businessRegistrationNo, setBusinessRegistrationNo] =
+    useState<string>('')
   const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
   const [websiteError, setWebsiteError] = useState<boolean>(false)
-  const [showFallback, setShowFallback] = useState(true);
-
-
-
-
+  const [showFallback, setShowFallback] = useState(true)
 
   // errors
-  const [emailError, setEmailError] = useState('');
-  const [phoneError, setPhoneError] = useState('');
-  const [error, setError] = useState('');
-  const [zipCodeError, setZipCodeError] = useState('');
-  const [legalnameError, setLegalNameError] = useState('');
+  const [emailError, setEmailError] = useState('')
+  const [phoneError, setPhoneError] = useState('')
+  const [error, setError] = useState('')
+  const [zipCodeError, setZipCodeError] = useState('')
+  const [legalnameError, setLegalNameError] = useState('')
 
   // save trigger
-  const [saveStatus, setSaveStatus] = useState<boolean>(false);
+  const [saveStatus, setSaveStatus] = useState<boolean>(false)
 
   // image cropping
-  const [cropDialogOpen, setCropDialogOpen] = useState(false);
-  const [originalImage, setOriginalImage] = useState<string | null>(null);
-  const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null }>({ file: null, preview: null });
-  const [crop, setCrop] = useState<Crop>({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
-  const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
+  const [cropDialogOpen, setCropDialogOpen] = useState(false)
+  const [originalImage, setOriginalImage] = useState<string | null>(null)
+  const [selectedImage, setSelectedImage] = useState<{
+    file: File | null
+    preview: string | null
+  }>({ file: null, preview: null })
+  const [crop, setCrop] = useState<Crop>({
+    unit: '%',
+    width: 50,
+    height: 50,
+    x: 25,
+    y: 25,
+  })
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null)
 
   const handleToggleRegion = (id: number) => {
     setSelectedRegions((prev) =>
@@ -93,44 +108,47 @@ export const BusinessProfile = () => {
     )
   }
 
-  const handleButtonClick = () => fileInputRef.current?.click();
+  const handleButtonClick = () => fileInputRef.current?.click()
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+    const file = event.target.files?.[0]
+    if (!file) return
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error("Only JPG, PNG, or GIF files are allowed.");
-      event.target.value = "";
-      return;
+      toast.error('Only JPG, PNG, or GIF files are allowed.')
+      event.target.value = ''
+      return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("File size must be under 2MB.");
-      event.target.value = "";
-      return;
+      toast.error('File size must be under 2MB.')
+      event.target.value = ''
+      return
     }
     setSelectedImage({
       file,
       preview: URL.createObjectURL(file),
-    });
-    const reader = new FileReader();
+    })
+    const reader = new FileReader()
     reader.onload = () => {
-      setOriginalImage(reader.result as string);
-      setCropDialogOpen(true);
-    };
-    reader.readAsDataURL(file);
-  };
+      setOriginalImage(reader.result as string)
+      setCropDialogOpen(true)
+    }
+    reader.readAsDataURL(file)
+  }
 
-  const getCroppedImg = (image: HTMLImageElement, crop: PixelCrop): Promise<Blob> => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('No 2d context');
+  const getCroppedImg = (
+    image: HTMLImageElement,
+    crop: PixelCrop
+  ): Promise<Blob> => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('No 2d context')
 
-    const scaleX = image.naturalWidth / image.width;
-    const scaleY = image.naturalHeight / image.height;
+    const scaleX = image.naturalWidth / image.width
+    const scaleY = image.naturalHeight / image.height
 
-    canvas.width = crop.width;
-    canvas.height = crop.height;
+    canvas.width = crop.width
+    canvas.height = crop.height
 
     ctx.drawImage(
       image,
@@ -142,18 +160,18 @@ export const BusinessProfile = () => {
       0,
       crop.width,
       crop.height
-    );
+    )
 
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
-        if (!blob) throw new Error('Canvas is empty');
-        resolve(blob);
-      }, 'image/jpeg');
-    });
-  };
+        if (!blob) throw new Error('Canvas is empty')
+        resolve(blob)
+      }, 'image/jpeg')
+    })
+  }
 
   const handleCropComplete = async () => {
-    if (!imageReff.current) return;
+    if (!imageReff.current) return
 
     // Use completedCrop if available, otherwise use default crop in pixels
     const cropToUse: PixelCrop = completedCrop || {
@@ -162,72 +180,94 @@ export const BusinessProfile = () => {
       y: 0,
       width: imageReff.current.width,
       height: imageReff.current.height,
-    };
+    }
 
     try {
-      const croppedBlob = await getCroppedImg(imageReff.current, cropToUse);
-      const croppedFile = new File([croppedBlob], 'company-logo.jpg', { type: 'image/jpeg' });
-      const previewUrl = URL.createObjectURL(croppedBlob);
+      const croppedBlob = await getCroppedImg(imageReff.current, cropToUse)
+      const croppedFile = new File([croppedBlob], 'company-logo.jpg', {
+        type: 'image/jpeg',
+      })
+      const previewUrl = URL.createObjectURL(croppedBlob)
 
-      setSelectedImage({ file: croppedFile, preview: previewUrl });
-      setShowFallback(false);
-      setCropDialogOpen(false);
-      setOriginalImage(null);
-      setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
-      setCompletedCrop(null);
+      setSelectedImage({ file: croppedFile, preview: previewUrl })
+      setShowFallback(false)
+      setCropDialogOpen(false)
+      setOriginalImage(null)
+      setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
+      setCompletedCrop(null)
 
-      toast.success('Image cropped successfully', { duration: 2000 });
+      toast.success('Image cropped successfully', { duration: 2000 })
     } catch (err) {
-      console.error(err);
-      toast.error('Failed to crop image', { duration: 3000 });
+      console.error(err)
+      toast.error('Failed to crop image', { duration: 3000 })
     }
-  };
-
+  }
 
   const handleCropCancel = () => {
-    setCropDialogOpen(false);
-    setOriginalImage(null);
-    setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 });
-    setCompletedCrop(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
+    setCropDialogOpen(false)
+    setOriginalImage(null)
+    setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
+    setCompletedCrop(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
 
   const handleRemove = () => {
-    setSelectedImage({ file: null, preview: null });
-    setBusiness((prev: any) => ({ ...prev, company: { ...prev.company, logo: null } }));
-  };
+    setSelectedImage({ file: null, preview: null })
+    setBusiness((prev: any) => ({
+      ...prev,
+      company: { ...prev.company, logo: null },
+    }))
+  }
 
   useEffect(() => {
     getSuperAdmindetils().then((data) => {
-      setBusiness(data);
-      if (data?.company?.logo) setSelectedImage(data.company.logo);
-      if (data?.company?.country?.id) setSelectedCountry(data.company.country.id.toString());
-      if (data?.company?.state?.id) setSelectedState(data.company.state.id.toString());
-      if (data?.company?.city?.id) setSelectedCity(data.company.city.id.toString());
-      if (data?.company?.timezone?.id) setSelectedTimeZone(data.company.timezone.id.toString());
-      if (data?.company?.businessType?.id) setSelectedBusinessType(data.company.businessType.id.toString());
-      if (data?.company?.businessIndustry?.id) setSelectedBusinessIndustry(data.company.businessIndustry.id.toString());
-      if (data?.company?.businessRegistrationType?.id) setSelectedBusinessReg(data.company.businessRegistrationType.id.toString());
-      if (data?.company?.businessRegions?.length) setSelectedRegions(data.company.businessRegions.map((r: any) => String(r.id)));
-      if (data?.employee?.first_name) setSelectedFirstName(data.employee.first_name);
-      if (data?.employee?.last_name) setSelectedLastName(data.employee.last_name);
-      if (data?.employee?.work_email) setSelectedResEmail(data.employee.work_email);
-      if (data?.employee?.job_title) setSelectedJobPosition(data.employee.job_title);
-      if (data?.employee?.mobile_no) setSelectedWorkPhone(data.employee.mobile_no);
-      if (data?.company?.business_registration_no) setBusinessRegistrationNo(data.company.business_registration_no);
-    });
-    getAllTime().then(setTimeZones);
-    getAllBusinessType().then(setBusinessTypes);
-    getAllBusinessIndustry().then(setBusinessIndustry);
-    getAllBusinessRegIdTypes().then(setBusinessReg);
-    getAllBusinessRegions().then(setRegions);
-    getAllCountries().then(setCountries);
-  }, [saveStatus]);
+      setBusiness(data)
+      if (data?.company?.logo) setSelectedImage(data.company.logo)
+      if (data?.company?.country?.id)
+        setSelectedCountry(data.company.country.id.toString())
+      if (data?.company?.state?.id)
+        setSelectedState(data.company.state.id.toString())
+      if (data?.company?.city?.id)
+        setSelectedCity(data.company.city.id.toString())
+      if (data?.company?.timezone?.id)
+        setSelectedTimeZone(data.company.timezone.id.toString())
+      if (data?.company?.businessType?.id)
+        setSelectedBusinessType(data.company.businessType.id.toString())
+      if (data?.company?.businessIndustry?.id)
+        setSelectedBusinessIndustry(data.company.businessIndustry.id.toString())
+      if (data?.company?.businessRegistrationType?.id)
+        setSelectedBusinessReg(
+          data.company.businessRegistrationType.id.toString()
+        )
+      if (data?.company?.businessRegions?.length)
+        setSelectedRegions(
+          data.company.businessRegions.map((r: any) => String(r.id))
+        )
+      if (data?.employee?.first_name)
+        setSelectedFirstName(data.employee.first_name)
+      if (data?.employee?.last_name)
+        setSelectedLastName(data.employee.last_name)
+      if (data?.employee?.work_email)
+        setSelectedResEmail(data.employee.work_email)
+      if (data?.employee?.job_title)
+        setSelectedJobPosition(data.employee.job_title)
+      if (data?.employee?.mobile_no)
+        setSelectedWorkPhone(data.employee.mobile_no)
+      if (data?.company?.business_registration_no)
+        setBusinessRegistrationNo(data.company.business_registration_no)
+    })
+    getAllTime().then(setTimeZones)
+    getAllBusinessType().then(setBusinessTypes)
+    getAllBusinessIndustry().then(setBusinessIndustry)
+    getAllBusinessRegIdTypes().then(setBusinessReg)
+    getAllBusinessRegions().then(setRegions)
+    getAllCountries().then(setCountries)
+  }, [saveStatus])
 
   useEffect(() => {
-    if (selectedCountry) getAllState(selectedCountry).then(setStates);
-    if (selectedState) getAllCity(selectedState).then(setCities);
-  }, [selectedCountry, selectedState]);
+    if (selectedCountry) getAllState(selectedCountry).then(setStates)
+    if (selectedState) getAllCity(selectedState).then(setCities)
+  }, [selectedCountry, selectedState])
 
   const handleUpdateProfile = async () => {
     if (!business) return
@@ -255,7 +295,13 @@ export const BusinessProfile = () => {
     } else {
       setEmailError('')
     }
-    const phoneRegex = /^\(\d{3}\) \d{3}-\d{4}$/
+    const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
+
+    console.log(
+      !phoneRegex.test(business.company.phone),
+      phoneRegex,
+      business.company.phone
+    )
     if (!business.company.phone?.trim()) {
       setPhoneError('Phone is required')
       isValid = false
@@ -264,7 +310,7 @@ export const BusinessProfile = () => {
     } else {
       setPhoneError('')
     }
-    const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/
+    const phoneCoRegex = /^\+?[0-9\s\-()]{7,15}$/
     if (!selectedWorkPhone?.trim()) {
       setError('Phone is required')
       isValid = false
@@ -323,7 +369,7 @@ export const BusinessProfile = () => {
         logoFormData.append('logo', selectedImage.file)
         logoFormData.append('remove_logo', '0')
       } else if (selectedImage?.file === null) {
-        localStorage.removeItem('businessLogo');
+        localStorage.removeItem('businessLogo')
 
         logoFormData.append('remove_logo', '1')
       } else {
@@ -396,47 +442,52 @@ export const BusinessProfile = () => {
 
     setWebsiteError(value.length > 0 && !websiteRegex.test(value))
   }
-  const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/
-  const handlePhoneCoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
+  // const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/
+  // const handlePhoneCoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const value = e.target.value
 
-    setSelectedWorkPhone(value)
+  //   setSelectedWorkPhone(value)
 
-    if (!phoneCoRegex.test(value)) {
-      setError('Enter a valid phone number with country code')
-    } else {
-      setError('')
-    }
-  }
+  //   if (!phoneCoRegex.test(value)) {
+  //     setError('Enter a valid phone number with country code')
+  //   } else {
+  //     setError('')
+  //   }
+  // }
 
   return (
     <>
-      <div className="mt-2 p-2">
-        <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
-          <CardTitle className="text-md font-funnel text-[#111322] ms-7">Account Security</CardTitle>
+      <div className='mt-2 p-2'>
+        <div className='mb-6 flex flex-col md:flex-row md:items-center md:justify-between'>
+          <CardTitle className='text-md font-funnel ms-7 text-[#111322]'>
+            Account Security
+          </CardTitle>
         </div>
 
-        <CardContent className="grid grid-cols-1 gap-8 xl:grid-cols-4 lg:grid-cols-3">
-          <div className="flex col-span-1 items-start justify-start">
+        <CardContent className='grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4'>
+          <div className='col-span-1 flex items-start justify-start'>
             {/* Crop Dialog */}
             <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
-              <DialogContent className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-                <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-auto p-6 shadow-lg">
-                  <DialogHeader className="mb-4">
-                    <DialogTitle className="text-xl font-semibold">Crop Company Logo</DialogTitle>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Adjust the crop area to fit your company logo. Drag the corners or edges to resize, and drag inside to reposition.
+              <DialogContent className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'>
+                <div className='max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white p-6 shadow-lg'>
+                  <DialogHeader className='mb-4'>
+                    <DialogTitle className='text-xl font-semibold'>
+                      Crop Company Logo
+                    </DialogTitle>
+                    <p className='mt-2 text-sm text-gray-600'>
+                      Adjust the crop area to fit your company logo. Drag the
+                      corners or edges to resize, and drag inside to reposition.
                     </p>
                   </DialogHeader>
 
-                  <div className="space-y-6">
+                  <div className='space-y-6'>
                     {originalImage && (
-                      <div className="flex justify-center bg-gray-50 p-4 rounded-lg">
+                      <div className='flex justify-center rounded-lg bg-gray-50 p-4'>
                         <ReactCrop
                           crop={crop}
                           onChange={(_, percentCrop) => setCrop(percentCrop)}
                           onComplete={(c) => setCompletedCrop(c)}
-                          className="max-h-[60vh]"
+                          className='max-h-[60vh]'
                           keepSelection
                           minWidth={50}
                           minHeight={50}
@@ -444,24 +495,24 @@ export const BusinessProfile = () => {
                           <img
                             ref={imageReff}
                             src={originalImage}
-                            alt="Crop preview"
+                            alt='Crop preview'
                             style={{
                               maxHeight: '60vh',
                               maxWidth: '100%',
-                              display: 'block'
+                              display: 'block',
                             }}
                             onLoad={() => {
                               // Reset crop to cover entire image when it loads
                               if (imageReff.current) {
-                                const { width, height } = imageReff.current;
-                                const minDimension = Math.min(width, height);
+                                const { width, height } = imageReff.current
+                                const minDimension = Math.min(width, height)
                                 setCrop({
                                   unit: 'px',
                                   width: minDimension,
                                   height: minDimension,
                                   x: (width - minDimension) / 2,
                                   y: (height - minDimension) / 2,
-                                });
+                                })
                               }
                             }}
                           />
@@ -470,17 +521,17 @@ export const BusinessProfile = () => {
                     )}
                   </div>
 
-                  <DialogFooter className="mt-6 flex justify-end gap-3">
+                  <DialogFooter className='mt-6 flex justify-end gap-3'>
                     <Button
-                      variant="outline"
+                      variant='outline'
                       onClick={handleCropCancel}
-                      className="min-w-[100px]"
+                      className='min-w-[100px]'
                     >
                       Cancel
                     </Button>
                     <Button
                       onClick={handleCropComplete}
-                      className="min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90"
+                      className='min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90'
                     >
                       Apply Crop
                     </Button>
@@ -490,71 +541,73 @@ export const BusinessProfile = () => {
             </Dialog>
 
             {/* Logo Display and Upload Section */}
-            <div className="flex flex-col items-center gap-4">
-              <div className="relative w-40 h-40 sm:w-70 sm:h-48">
+            <div className='flex flex-col items-center gap-4'>
+              <div className='relative h-40 w-40 sm:h-48 sm:w-70'>
                 {selectedImage?.preview ? (
                   <img
                     src={selectedImage.preview}
-                    alt="Business Logo"
-                    className="object-cover w-full h-full rounded-lg border border-gray-300"
+                    alt='Business Logo'
+                    className='h-full w-full rounded-lg border border-gray-300 object-cover'
                   />
                 ) : business?.company?.logo ? (
                   <img
                     src={business.company.logo}
-                    alt="Business Logo"
-                    className="object-cover w-full h-full rounded-lg border border-gray-300"
+                    alt='Business Logo'
+                    className='h-full w-full rounded-lg border border-gray-300 object-cover'
                   />
                 ) : showFallback ? (
                   fallbackLogo ? (
                     <img
                       src={fallbackLogo}
-                      alt="Fallback Logo"
-                      className="object-cover w-full h-full rounded-lg border border-gray-300"
+                      alt='Fallback Logo'
+                      className='h-full w-full rounded-lg border border-gray-300 object-cover'
                     />
                   ) : (
-                    <div className="flex items-center justify-center w-full h-full bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 text-3xl font-semibold text-gray-500">
+                    <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
                       {(business?.company?.name?.[0] || '').toUpperCase()}
                     </div>
                   )
                 ) : (
-                  <div className="absolute inset-0 flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
-                    <Upload className="h-12 w-12" />
+                  <div className='absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400'>
+                    <Upload className='h-12 w-12' />
                   </div>
                 )}
               </div>
 
-              <div className="text-center">
-                <Label className="font-funnel text-sm font-bold text-[#111322] block mb-2">
+              <div className='text-center'>
+                <Label className='font-funnel mb-2 block text-sm font-bold text-[#111322]'>
                   Company Logo
                 </Label>
-                <p className="font-funnel text-muted-foreground text-xs mb-4 max-w-xs">
+                <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
+                <div className='flex flex-col gap-2 sm:flex-row'>
                   <input
-                    type="file"
-                    accept="image/*"
+                    type='file'
+                    accept='image/*'
                     ref={fileInputRef}
                     onChange={handleImageChange}
-                    className="hidden"
+                    className='hidden'
                   />
 
                   <Button
-                    variant="outline"
+                    variant='outline'
                     onClick={handleRemove}
-                    disabled={!selectedImage?.preview && !business?.company?.logo}
-                    className="font-funnel text-xs gap-2 sm:w-32"
+                    disabled={
+                      !selectedImage?.preview && !business?.company?.logo
+                    }
+                    className='font-funnel gap-2 text-xs sm:w-32'
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className='h-4 w-4' />
                     Remove
                   </Button>
 
                   <Button
                     onClick={handleButtonClick}
-                    className="font-funnel text-xs gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90 sm:w-32"
+                    className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
                   >
-                    <Upload className="h-4 w-4" />
+                    <Upload className='h-4 w-4' />
                     Upload
                   </Button>
                 </div>
@@ -562,7 +615,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 lg:grid-cols-2 gap-4 lg:border-l lg:border-gray-300 lg:pl-6'>
+          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-l lg:border-gray-300 lg:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Company Name</Label>
               <Input
@@ -597,16 +650,20 @@ export const BusinessProfile = () => {
                 }}
               />
               {legalnameError && (
-                <p className='font-funnel text-xs text-red-500'>{legalnameError}</p>
+                <p className='font-funnel text-xs text-red-500'>
+                  {legalnameError}
+                </p>
               )}
             </div>
 
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Email <span className='text-red-500'>*</span></Label>
+              <Label className='font-funnel text-sm'>
+                Company Email <span className='text-red-500'>*</span>
+              </Label>
               <Input
                 type='email'
                 placeholder='Enter Company Email'
-                className={`font-funnel ${emailError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                className={`font-funnel ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.email ?? ''}
                 onChange={handleEmailChange}
               />
@@ -615,11 +672,13 @@ export const BusinessProfile = () => {
               )}
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Phone <span className='text-red-500'>*</span></Label>
+              <Label className='font-funnel text-sm'>
+                Company Phone <span className='text-red-500'>*</span>
+              </Label>
               <Input
                 placeholder='Enter Company Phone'
                 value={formatPhone(business?.company?.phone ?? '')}
-                className={`font-funnel ${phoneError ? 'border-red-500' : ''} focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                className={`font-funnel ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 onChange={handlePhoneChange}
               />
               {phoneError && (
@@ -631,7 +690,7 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
                 placeholder='Enter Company Website'
-                className={`font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
               />
@@ -645,10 +704,12 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
-                onValueChange={(value: any) => setSelectedBusinessIndustry(value)}
+                onValueChange={(value: any) =>
+                  setSelectedBusinessIndustry(value)
+                }
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Industry' />
                 </SelectTrigger>
@@ -678,7 +739,7 @@ export const BusinessProfile = () => {
               <Textarea
                 id='street'
                 placeholder='Enter Street Address'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-2 max-h-16'
+                className='font-funnel max-h-16 py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -698,7 +759,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedCountry(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Country' />
                 </SelectTrigger>
@@ -721,7 +782,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedState(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select State' />
                 </SelectTrigger>
@@ -734,14 +795,14 @@ export const BusinessProfile = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className='space-y-2 '>
+            <div className='space-y-2'>
               <Label className='font-funnel text-sm'>City</Label>
               <Select
                 value={selectedCity}
                 onValueChange={(value: any) => setSelectedCity(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select City' />
                 </SelectTrigger>
@@ -756,20 +817,22 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 '>
-            <div className='space-y-2 translate-y-[-8px]'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+            <div className='translate-y-[-8px] space-y-2'>
               <Label className='font-funnel text-sm'>Postal/Zip code</Label>
               <Input
                 id='postal'
                 placeholder='Enter Postal/Zip code'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.zip_code ?? ''}
                 onChange={(e) => {
                   const value = e.target.value
                   const regex = /^[A-Za-z0-9-]*$/ // letters, numbers, hyphen
 
                   if (!regex.test(value)) {
-                    setZipCodeError('Only letters, numbers, and hyphen (-) are allowed.')
+                    setZipCodeError(
+                      'Only letters, numbers, and hyphen (-) are allowed.'
+                    )
                     return
                   } else {
                     setZipCodeError('')
@@ -785,10 +848,12 @@ export const BusinessProfile = () => {
                 }}
               />
               {zipCodeError && (
-                <p className='font-funnel text-xs text-red-500'>{zipCodeError}</p>
+                <p className='font-funnel text-xs text-red-500'>
+                  {zipCodeError}
+                </p>
               )}
             </div>
-            <div className='space-y-2 translate-y-[-8px]'>
+            <div className='translate-y-[-8px] space-y-2'>
               <Label className='font-funnel text-sm'>Time Zone</Label>
 
               <Select
@@ -819,7 +884,7 @@ export const BusinessProfile = () => {
         <div className='translate-y-[-25px]'>
           <Separator />
         </div>
-        <div className='space-y-6 py-6 translate-y-[-20px]'>
+        <div className='translate-y-[-20px] space-y-6 py-6'>
           <h3 className='text-md font-funnel text-[#111322]'>
             Authorized Representative
           </h3>
@@ -828,7 +893,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>First Name</Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Enter First Name'
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
@@ -838,7 +903,7 @@ export const BusinessProfile = () => {
               <Label className='font-funnel text-sm'>Last Name</Label>
 
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Enter Last Name'
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
@@ -849,7 +914,7 @@ export const BusinessProfile = () => {
                 Representative Email
               </Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Representative Email'
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
@@ -858,7 +923,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Job Position</Label>
               <Input
-                className='font-funnel w-full focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Job Position'
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
@@ -867,24 +932,47 @@ export const BusinessProfile = () => {
           </div>
           {/* Row 2 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-
-            <div className='space-y-2 translate-y-[-8px]'>
+            <div className='translate-y-[-8px] space-y-2'>
               <Label className='font-funnel text-sm'>
                 Phone Number (With Country Code)
               </Label>
-              <div
+              <div>
+                <PhoneInput
+                  country={'in'}
+                  value={selectedWorkPhone}
+                  onChange={(_, __, ___, formattedValue) => {
+                    setSelectedWorkPhone(formattedValue)
+                    // if (onCountryCodeChange) {
+                    //   onCountryCodeChange((data as any)?.dialCode || "");
+                    // }
+                  }}
+                  inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                  dropdownClass='overflow-auto top-8'
+                  inputStyle={{ width: '100% !important' }}
+                  containerClass='w-full'
+                  containerStyle={{ width: '100%' }}
+                  inputProps={{
+                    name: 'work_phone',
+                    placeholder: 'Enter Phone Number',
+                    autoFocus: false,
+                  }}
+                  enableSearch
+                />
+              </div>
+              {/* <div
                 className={`flex items-center overflow-hidden rounded-md border bg-white ${error ? 'border-red-500' : 'border-[#D1D5DB]'} focus-within:ring-2 focus-within:ring-blue-500`}
-              >
-                {/* Country code selector */}
-                <div className='flex min-w-[60px] items-center gap-1 border-r border-[#e2e8f0] bg-[#f8fafc] px-3 py-2'>
+              > */}
+              {/* Country code selector */}
+              {/* <div className='flex min-w-[60px] items-center gap-1 border-r border-[#e2e8f0] bg-[#f8fafc] px-3 py-2'>
                   <span className='text-sm'>
                     <span>+</span>
                     {business?.company?.country_code}
                   </span>
-                </div>
+                </div> */}
 
-                {/* Phone input */}
-                <input
+              {/* Phone input */}
+              {/* <input
                   type='tel'
                   inputMode='numeric'
                   placeholder='Enter Primary Phone No'
@@ -892,7 +980,7 @@ export const BusinessProfile = () => {
                   value={formatPhone(selectedWorkPhone)}
                   onChange={handlePhoneCoChange}
                 />
-              </div>
+              </div> */}
               {error && (
                 <p className='font-funnel text-xs text-red-500'>{error}</p>
               )}
@@ -902,10 +990,10 @@ export const BusinessProfile = () => {
       </div>
       {/* Business Information */}
       <div className='w-full p-6 pt-0'>
-        <div className='translate-y-[-45px]'>
+        <div>
           <Separator />
         </div>
-        <div className='space-y-6 py-6 translate-y-[-40px]'>
+        <div className='space-y-6 py-6'>
           <h3 className='text-md font-funnel text-[#111322]'>
             Company Information
           </h3>
@@ -919,7 +1007,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedBusinessType(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Type' />
                 </SelectTrigger>
@@ -941,7 +1029,7 @@ export const BusinessProfile = () => {
                 onValueChange={(value) => setSelectedBusinessReg(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5`}
+                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Registration ID' />
                 </SelectTrigger>
@@ -961,7 +1049,7 @@ export const BusinessProfile = () => {
               <Input
                 id='country'
                 placeholder='Company Registration Number'
-                className='font-funnel focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 py-4.5'
+                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
               />
@@ -974,7 +1062,7 @@ export const BusinessProfile = () => {
           </div> */}
         </div>
         {/* Business Regions of Operations */}
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 translate-y-[-35px]'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <div>
             <label className='font-funnel text-sm font-medium text-gray-700'>
               Company Regions of Operations
@@ -1001,7 +1089,7 @@ export const BusinessProfile = () => {
         </div>
       </div>
       {/* Update button with call */}
-      <div className='mt-6 flex justify-end me-2'>
+      <div className='me-2 mt-6 flex justify-end'>
         <Button
           className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
           onClick={handleUpdateProfile}
@@ -1016,13 +1104,11 @@ export const BusinessProfile = () => {
           )}
         </Button>
       </div>
-      {
-        latestBusiness && (
-          <>
-            <AppSidebar business={latestBusiness} />
-          </>
-        )
-      }
+      {latestBusiness && (
+        <>
+          <AppSidebar business={latestBusiness} />
+        </>
+      )}
     </>
-  );
-};
+  )
+}
