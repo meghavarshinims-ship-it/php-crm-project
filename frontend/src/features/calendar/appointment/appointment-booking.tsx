@@ -96,6 +96,7 @@ export function AppointmentBooking() {
       ),
       end_time: combineDateAndTime(formData.start_time, endTime as string),
       additional_info: bookingData.additionalInfo,
+      appointment_source: 'Calendar',
     })
       .then(() => {
         toast.success('Appointment scheduled successfully!', { duration: 3000 })

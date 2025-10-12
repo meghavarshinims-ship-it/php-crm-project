@@ -390,6 +390,7 @@ export default function UpdateCalendar() {
                 slot_interval={calendarData?.slot_interval}
                 slot_interval_type='minutes'
                 meeting_duration={calendarData?.meeting_duration}
+                timezone={calendarData?.timezone_details?.name}
               />
             </TabsContent>
           </Tabs>
