@@ -160,7 +160,7 @@ class LotFileManagmentController extends Controller
             // Add media from each uploaded file
             $media = $lot
                 ->addMedia($file)
-                ->toMediaCollection('home_design_files');
+                ->toMediaCollection('lot_image');
 
             $media->setCustomProperty('title', $request->title);
             $media->setCustomProperty('category', $request->category);
@@ -214,7 +214,7 @@ class LotFileManagmentController extends Controller
         if ($request->hasFile('files') && count($request->file('files')) > 0) {
             $file = $request->file('files')[0];
             $media->delete();
-            $media = $lot->addMedia($file)->toMediaCollection('home_design_files');
+            $media = $lot->addMedia($file)->toMediaCollection('lot_image');
         }
 
         // Update custom properties

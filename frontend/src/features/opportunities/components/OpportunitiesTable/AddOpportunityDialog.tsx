@@ -617,7 +617,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
     }
-    ;(async function () {
+    ; (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
@@ -735,11 +735,10 @@ export function AddOpportunityDialog({
                               <div
                                 key={contactItem.id}
                                 onClick={() => handleSelectContact(contactItem)}
-                                className={`cursor-pointer border-l-2 px-3 py-2 text-sm hover:bg-gray-100 ${
-                                  isSelected
+                                className={`cursor-pointer border-l-2 px-3 py-2 text-sm hover:bg-gray-100 ${isSelected
                                     ? 'border-blue-500 bg-blue-50 text-blue-700'
                                     : 'border-transparent'
-                                }`}
+                                  }`}
                               >
                                 {fullName}
                               </div>
@@ -1100,7 +1099,7 @@ export function AddOpportunityDialog({
                         className='w-full justify-between overflow-x-auto overflow-y-hidden'
                       >
                         {!formData.followers ||
-                        formData.followers.length === 0 ? (
+                          formData.followers.length === 0 ? (
                           <span className='text-slate-500'>
                             Select Followers
                           </span>

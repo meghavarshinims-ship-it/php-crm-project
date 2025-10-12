@@ -20,8 +20,8 @@ import { toast } from '@/lib/toast-utils'
 interface LotRecord {
   id: number;
   lotNo: string;
-  phaseType: string | null;
-  buyerName: string;
+  homeDesign: string | null;
+  salesAgent: string;
   price: string;
   sqft: string;
   lotStatus?: string | number;
@@ -103,14 +103,14 @@ export const getLotColumns = ({
       ),
     },
     {
-      accessorKey: 'phaseType',
-      header: () => <div className="w-[100px] font-semibold">Phase Type</div>,
-      cell: ({ row }) => <div>{row.original.phaseType}</div>,
+      accessorKey: 'Home Design',
+      header: () => <div className="w-[100px] font-semibold">Home Design</div>,
+      cell: ({ row }) => <div>{row.original.homeDesign}</div>,
     },
     {
-      accessorKey: 'buyerName',
-      header: () => <div className="w-[150px] font-semibold">Buyer Name</div>,
-      cell: ({ row }) => <div>{row.original.buyerName}</div>,
+      accessorKey: 'Sales Agent',
+      header: () => <div className="w-[150px] font-semibold">Sales Agent</div>,
+      cell: ({ row }) => <div>{row.original.salesAgent}</div>,
     },
     {
       accessorKey: 'price',

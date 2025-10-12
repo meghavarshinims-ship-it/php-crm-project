@@ -9,7 +9,7 @@ import {
   MediaStorageIcon,
   SitesIcon,
   CommunityIcon,
-  HomeSvgIcon,
+  //HomeSvgIcon,
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
@@ -167,12 +167,12 @@ export function getSidebarData(identifier: any): SidebarData {
           icon: ManageHomeDesignIcon,  
           permission: 'home_builders.home_designs.view',           
         },
-        {
+       /* {
           title: 'Model Homes',
           url: `/${identifier}/model-homes`,
           icon: HomeSvgIcon,     
           permission: 'home_builders.model_homes.view',      
-        },
+        },*/
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,

@@ -1,15 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useParams } from '@tanstack/react-router'
 import { listFiles } from '../../api/list-files'
 
-export default function useListFiles(page:number) {
-  const { id } = useParams({
-    from: '/$identifier/_authenticated/community/$id/',
-  })
+export default function useListFiles(page:number,type:string,formID:string) {
+ 
 
   return useQuery({
-    queryKey: ['list-community-files',id,page],
-    queryFn: () => listFiles({ community_id: id || '',page }),
+    queryKey: ['list-community-files',type,formID,page],
+    queryFn: () => listFiles({ type:type, community_id: formID || '',page }),
   })
 }
 

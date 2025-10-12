@@ -13,6 +13,7 @@ import {
   saveCommunity,
   updateCommunity,
   getSalesAgent,
+  deleteVideo
 } from '@/api/Community'
 import {
   getCountries,
@@ -37,6 +38,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { X } from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import MultiSelect from '@/components/multi-select'
 
 interface FormProps {
@@ -281,6 +283,10 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
   const videoInputRef = useRef<HTMLInputElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+
 
 
   const [prefilledFile, setPrefilledFile] = useState<{ name: string; size: number } | null>(
@@ -522,6 +528,22 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const filteredCities = cities.filter((c) =>
     c.label.toLowerCase().includes(citySearch.toLowerCase())
   )
+
+
+    const handleDeleteConfirm = async () => {
+    try {
+      setLoading(true)
+      await deleteVideo(communityId) 
+       toast.success('Video deleted Successfully', { duration: 3000 })
+      setOpen(false)
+    } catch (error) {
+      console.error("Error deleting video:", error)
+      toast.success('Video delete failed', { duration: 3000 })
+    } finally {
+      setLoading(false)
+    }
+  }
+
 
   const onSubmit = (data: any) => {
     const formData = new FormData()
@@ -1044,18 +1066,43 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         )}
 
 
-        { VideoUrl &&  <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
-            <span className="text-sm">
-              <a href={VideoUrl} target="_balnk">Preview Video</a>
-            </span>
-         
-              <X
-                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
-                  //onClick={handleRemove}
-                />
-         
-          </div>
-         }
+       {VideoUrl && (
+        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
+          <span className="text-sm">
+            <a href={VideoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+              Preview Video
+            </a>
+          </span>
+
+          {/* Delete icon */}
+          <X
+            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+            onClick={() => setOpen(true)}
+          />
+        </div>
+      )}
+
+      {/* ShadCN confirmation dialog */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Video?</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">
+            Are you sure you want to delete this video? This action cannot be undone.
+          </p>
+
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
+              {loading ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
         {fieldState.error && (
           <p className="text-sm text-red-500">{fieldState.error.message}</p>

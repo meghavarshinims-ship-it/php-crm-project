@@ -53,20 +53,29 @@ class GalleryCategory extends Model
         return $query->where('is_default', false);
     }
 
-    public function scopeCommunity($query)
-    {
-        return $query->whereJsonContains('type', 'community');
-    }
-
-    public function scopeHomeDesign($query)
-    {
-        return $query->whereJsonContains('type', 'home_design');
-    }
-
-    public function scopeModelHome($query)
-    {
-        return $query->whereJsonContains('type', 'model_home');
-    }
+   public function scopeCommunity($query)
+{
+    return $query->whereJsonContains('type', 'community')
+                ->orderByRaw('CASE WHEN is_default = 1 THEN id ELSE NULL END ASC')
+                ->orderBy('name', 'asc')
+                ->orderBy('created_at', 'asc');
+}
+ 
+public function scopeHomeDesign($query)
+{
+    return $query->whereJsonContains('type', 'home_design')
+                ->orderByRaw('CASE WHEN is_default = 1 THEN id ELSE NULL END ASC')
+                ->orderBy('name', 'asc')
+                ->orderBy('created_at', 'asc');
+}
+ 
+public function scopeModelHome($query)
+{
+    return $query->whereJsonContains('type', 'model_home')
+                ->orderByRaw('CASE WHEN is_default = 1 THEN id ELSE NULL END ASC')
+                ->orderBy('name', 'asc')
+                ->orderBy('created_at', 'asc');
+}
 
     public function hasType($type)
     {
