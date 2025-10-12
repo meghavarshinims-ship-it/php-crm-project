@@ -71,36 +71,38 @@ class DropdownController extends Controller
     }
 
     public function gellaryCategories(Request $request, $type)
-    {
-        $categories = Cache::remember("gallery_categories_{$type}", 3600, function() use ($type) {
-            $query = GalleryCategory::query();
+{
+    $query = GalleryCategory::query();
 
-            switch ($type) {
-                case 'community':
-                    $query->community();
-                    break;
+    switch ($type) {
+        case 'community':
+            $query->community();
+            break;
 
-                case 'home_design':
-                    $query->homeDesign();
-                    break;
+        case 'home_design':
+            $query->homeDesign();
+            break;
 
-                case 'model_home':
-                    $query->modelHome();
-                    break;
+        case 'model_home':
+            $query->modelHome();
+            break;
 
-                default:
-                    return collect(); // empty collection if type invalid
-            }
-
-            return $query->select('id', 'name', 'image_size')->orderBy('name','asc')->get();
-        });
-
-        if ($categories->isEmpty()) {
-            return apiResponse(404, "No categories found for type '{$type}'", []);
-        }
-
-        return apiResponse(200, "Gallery categories retrieved successfully", $categories);
+        default:
+            return apiResponse(404, "Invalid type '{$type}'", []);
     }
+
+    $categories = $query
+        ->select('id', 'name') // removed image_size if not needed
+        ->orderBy('name', 'asc')
+        ->get();
+
+    if ($categories->isEmpty()) {
+        return apiResponse(404, "No categories found for type '{$type}'", []);
+    }
+
+    return apiResponse(200, "Gallery categories retrieved successfully", $categories);
+}
+
 
 
 }

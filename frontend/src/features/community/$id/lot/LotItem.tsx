@@ -1,12 +1,21 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+} from "@/components/ui/select"
+import { OptionHomeDesign } from '../../types'
 
-export interface Lot {
+ interface Lot {
   id: number
   number: string
   phase: string
   sqft: string
   price: string
+  home_design_id:string | null
 }
 
 interface LotItemProps {
@@ -14,9 +23,12 @@ interface LotItemProps {
   id:number
   updateLot: (id: number, field: keyof Lot, value: string) => void
   removeLot: (id: number) => void
+   homeDesigns: OptionHomeDesign[];
 }
 
-export default function LotItem({ lot, updateLot, removeLot,id }: LotItemProps) {
+export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: LotItemProps) {
+  
+
   return (
     <div className='rounded-lg border p-4 shadow-sm'>
       <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
@@ -28,13 +40,24 @@ export default function LotItem({ lot, updateLot, removeLot,id }: LotItemProps) 
           className='min-w-[60px] flex-1'
         />
 
-        <Input
-         type="number"
-          placeholder='Phase'
-          value={lot.phase}
-          onChange={(e) => updateLot(lot.id, 'phase', e.target.value)}
-          className='min-w-[80px] flex-1'
-        />
+        <Select
+          value={lot.home_design_id ? String(lot.home_design_id) : ''}
+          onValueChange={(value) =>
+            updateLot(lot.id, "home_design_id", value === "null" ? '' : value)
+          }
+        >
+          <SelectTrigger className="min-w-[160px] flex-1">
+            <SelectValue placeholder="Select Home Design" />
+          </SelectTrigger>
+          <SelectContent className="z-[9999]">
+            {homeDesigns.map((design:any) => (
+              <SelectItem key={design.id} value={String(design.id)}>
+                {design.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
 
         <Input
          type="number"

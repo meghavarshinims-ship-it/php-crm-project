@@ -2,16 +2,29 @@ import { useState } from 'react'
 import { PlusCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Drawer } from '@/features/lot/components/Drawer'
-import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
 import { toast } from '@/lib/toast-utils'
 import { useParams } from '@tanstack/react-router'
+import { OptionHomeDesign } from '../../types'
 
 interface LotsDrawerProps {
    setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+    homeDesigns: OptionHomeDesign[];
 }
-export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
+
+ interface Lot {
+  id: number
+  number: string
+  phase: string
+  sqft: string
+  price: string
+  home_design_id:string | null
+}
+
+
+
+export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
 
    const { id } = useParams({
         from: '/$identifier/_authenticated/community/$id/',
@@ -19,13 +32,16 @@ export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
 
   const [open, setOpen] = useState(false)
   const [lots, setLots] = useState<Lot[]>([
-    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+    { id: Date.now(), number: '', phase: '', sqft: '', price: '',home_design_id:'' },
   ])
+
+
+
 
   const addLot = () =>
     setLots([
       ...lots,
-      { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+      { id: Date.now(), number: '', phase: '', sqft: '', price: '',home_design_id:'' },
     ])
   const removeLot = (id: number) =>
     setLots((prev) => prev.filter((lot) => lot.id !== id))
@@ -57,6 +73,9 @@ const missingLots: string[] = [];
       }
 
 
+   
+
+
 
         try {
     const payload = {
@@ -67,14 +86,14 @@ const missingLots: string[] = [];
         phase: lotInfo.phase,
         base_price: lotInfo.price === '' ? 0 : lotInfo.price ,
         lot_size: lotInfo.sqft ==='' ? 0 : lotInfo.sqft,
-        
+        home_design_id:lotInfo.home_design_id ? lotInfo.home_design_id : null
       }))
     };
     const {data} = await createLot(payload)
       setAddOption(data[0]?.id)
     setOpen(false)
     setLots([
-    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+    { id: Date.now(), number: '', phase: '', sqft: '', price: '',home_design_id:'' },
   ])
     toast.success("Lot created successfully!", { duration: 3000 });
 
@@ -123,7 +142,7 @@ const missingLots: string[] = [];
 
         {/* Scrollable lots */}
         <div className='flex-1 space-y-4 overflow-y-auto'>
-          <LotsList lots={lots} updateLot={updateLot} removeLot={removeLot} />
+          <LotsList homeDesigns={homeDesigns} lots={lots} updateLot={updateLot} removeLot={removeLot} />
         </div>
 
         {/* Buttons right after list */}

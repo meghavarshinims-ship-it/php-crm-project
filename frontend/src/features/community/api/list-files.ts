@@ -3,6 +3,7 @@ import { FileItem,Meta } from '../types'
 
 type Params = {
   community_id: string
+  type:string
 }
 /*
 export const listFiles = async (params: Params) => {
@@ -15,6 +16,11 @@ export const listFiles = async (params: Params) => {
   */
 
 export const listFiles = async (params: Params & { page?: number }) => {
+
+
+  const url = params.type === 'community'
+    ? `/community-file-management/${params.community_id}/files` : `/lot-file-management/${params.community_id}/files`;
+
   const response = await axios.get<{
     code: number;
     message: string;
@@ -22,7 +28,7 @@ export const listFiles = async (params: Params & { page?: number }) => {
       data: FileItem[];
       meta: Meta;
     };
-  }>(`/community-file-management/${params.community_id}/files`, {
+  }>(url, {
     params: {
       page: params.page ?? 1, // default to page 1 if not provided
     },

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
-import { Loader2 } from 'lucide-react'
 import { Trash2, Upload } from 'lucide-react'
+import { ChevronDown, Loader2 } from 'lucide-react'
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 import PhoneInput from 'react-phone-input-2'
@@ -52,6 +52,7 @@ export const BusinessProfile = () => {
   const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
   const [businessReg, setBusinessReg] = useState<any[]>([])
   const [regions, setRegions] = useState<any[]>([])
+  console.log('regions-------->', regions)
 
   // selected fields
   const [selectedCountry, setSelectedCountry] = useState<any>('')
@@ -73,6 +74,26 @@ export const BusinessProfile = () => {
   const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
   const [websiteError, setWebsiteError] = useState<boolean>(false)
   const [showFallback, setShowFallback] = useState(true)
+
+  const [selectedCountryName, setSelectedCountryName] = useState('')
+  const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false)
+  const [filteredCountries, setFilteredCountries] = useState(countries)
+  const [isFocusedCountry, setIsFocusedCountry] = useState(false)
+  const countryDropdownRef = useRef<HTMLDivElement>(null)
+
+  // const [selectedState, setSelectedState] = useState('');
+  const [selectedStateName, setSelectedStateName] = useState('')
+  const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false)
+  const [filteredStates, setFilteredStates] = useState(states)
+  const [isFocusedState, setIsFocusedState] = useState(false)
+  const stateDropdownRef = useRef<HTMLDivElement>(null)
+
+  // const [selectedCity, setSelectedCity] = useState('');
+  const [selectedCityName, setSelectedCityName] = useState('')
+  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false)
+  const [filteredCities, setFilteredCities] = useState(cities)
+  const [isFocusedCity, setIsFocusedCity] = useState(false)
+  const cityDropdownRef = useRef<HTMLDivElement>(null)
 
   // errors
   const [emailError, setEmailError] = useState('')
@@ -99,6 +120,135 @@ export const BusinessProfile = () => {
     y: 25,
   })
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null)
+
+  const handleCountrySearch = (value: string) => {
+    setSelectedCountryName(value)
+    setFilteredCountries(
+      countries.filter((c) =>
+        c.name.toLowerCase().includes(value.toLowerCase())
+      )
+    )
+  }
+
+  const handleSelectCountry = (c: any) => {
+    setSelectedCountry(c.id.toString())
+    setSelectedCountryName(c.name)
+    setIsCountryDropdownOpen(false)
+  }
+
+  const toggleCountryDropdown = () => {
+    setIsCountryDropdownOpen((prev) => !prev)
+  }
+
+  const handleCountryFocus = () => {
+    setIsFocusedCountry(true)
+    setIsCountryDropdownOpen(true)
+    setFilteredCountries(countries)
+  }
+
+  // Optional: Update name if selectedCountry changes externally
+  useEffect(() => {
+    if (selectedCountry && countries.length > 0) {
+      const c = countries.find((c) => c.id.toString() === selectedCountry)
+      setSelectedCountryName(c?.name || '')
+    }
+  }, [selectedCountry, countries])
+
+  const handleStateSearch = (value: string) => {
+    setSelectedStateName(value)
+    setFilteredStates(
+      states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
+    )
+  }
+
+  const handleSelectState = (s: any) => {
+    setSelectedState(s.id.toString())
+    setSelectedStateName(s.name)
+    setIsStateDropdownOpen(false)
+  }
+
+  const toggleStateDropdown = () => {
+    setIsStateDropdownOpen((prev) => !prev)
+  }
+
+  const handleStateFocus = () => {
+    setIsFocusedState(true)
+    setIsStateDropdownOpen(true)
+    setFilteredStates(states)
+  }
+
+  // Update selectedStateName if selectedState changes externally
+  useEffect(() => {
+    if (selectedState && states.length > 0) {
+      const s = states.find((s) => s.id.toString() === selectedState)
+      setSelectedStateName(s?.name || '')
+    }
+  }, [selectedState, states])
+
+  const handleCitySearch = (value: string) => {
+    setSelectedCityName(value)
+    setFilteredCities(
+      cities.filter((c) => c.name.toLowerCase().includes(value.toLowerCase()))
+    )
+  }
+
+  const handleSelectCity = (c: any) => {
+    setSelectedCity(c.id.toString())
+    setSelectedCityName(c.name)
+    setIsCityDropdownOpen(false)
+  }
+
+  const toggleCityDropdown = () => {
+    setIsCityDropdownOpen((prev) => !prev)
+  }
+
+  const handleCityFocus = () => {
+    setIsFocusedCity(true)
+    setIsCityDropdownOpen(true)
+    setFilteredCities(cities)
+  }
+
+  // Update selectedCityName if selectedCity changes externally
+  useEffect(() => {
+    if (selectedCity && cities.length > 0) {
+      const c = cities.find((c) => c.id.toString() === selectedCity)
+      setSelectedCityName(c?.name || '')
+    }
+  }, [selectedCity, cities])
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        countryDropdownRef.current &&
+        !countryDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsCountryDropdownOpen(false)
+        setIsFocusedCountry(false)
+      }
+
+      if (
+        stateDropdownRef.current &&
+        !stateDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsStateDropdownOpen(false)
+        setIsFocusedState(false)
+      }
+
+      if (
+        cityDropdownRef.current &&
+        !cityDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsCityDropdownOpen(false)
+        setIsFocusedCity(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
   const handleToggleRegion = (id: number) => {
     setSelectedRegions((prev) =>
@@ -206,6 +356,7 @@ export const BusinessProfile = () => {
   const handleCropCancel = () => {
     setCropDialogOpen(false)
     setOriginalImage(null)
+    setSelectedImage({ file: null, preview: null })
     setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
     setCompletedCrop(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -458,7 +609,7 @@ export const BusinessProfile = () => {
   return (
     <>
       <div className='mt-2 p-2'>
-        <div className='mb-6 flex flex-col md:flex-row md:items-center md:justify-between'>
+        <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
           <CardTitle className='text-md font-funnel ms-7 text-[#111322]'>
             Account Security
           </CardTitle>
@@ -547,20 +698,20 @@ export const BusinessProfile = () => {
                   <img
                     src={selectedImage.preview}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300 object-cover'
+                    className='h-full w-full rounded-lg border border-gray-300'
                   />
                 ) : business?.company?.logo ? (
                   <img
                     src={business.company.logo}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300 object-cover'
+                    className='h-full w-full rounded-lg border border-gray-300'
                   />
                 ) : showFallback ? (
                   fallbackLogo ? (
                     <img
                       src={fallbackLogo}
                       alt='Fallback Logo'
-                      className='h-full w-full rounded-lg border border-gray-300 object-cover'
+                      className='h-full w-full rounded-lg border border-gray-300'
                     />
                   ) : (
                     <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
@@ -739,7 +890,7 @@ export const BusinessProfile = () => {
               <Textarea
                 id='street'
                 placeholder='Enter Street Address'
-                className='font-funnel max-h-16 py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className='font-funnel min-h-9 rounded-lg py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -752,7 +903,7 @@ export const BusinessProfile = () => {
                 }
               />
             </div>
-            <div className='space-y-2'>
+            {/* <div className='space-y-2'>
               <Label className='font-funnel text-sm'>Country</Label>
               <Select
                 value={selectedCountry}
@@ -771,49 +922,170 @@ export const BusinessProfile = () => {
                   ))}
                 </SelectContent>
               </Select>
+            </div> */}
+
+            <div className='relative mt-1' ref={countryDropdownRef}>
+              <label
+                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
+              >
+                Country
+              </label>
+
+              <div className='relative'>
+                <Input
+                  placeholder='Search or select Country'
+                  value={selectedCountryName}
+                  onChange={(e) => handleCountrySearch(e.target.value)}
+                  onFocus={handleCountryFocus}
+                  onBlur={() => setIsFocusedCountry(false)}
+                  autoComplete='off'
+                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                />
+
+                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                  <button
+                    type='button'
+                    onClick={toggleCountryDropdown}
+                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCountryDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+
+                {isCountryDropdownOpen && (
+                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                    {filteredCountries.length > 0 ? (
+                      filteredCountries.map((c) => (
+                        <div
+                          key={c.id}
+                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${c.id.toString() === selectedCountry ? 'bg-blue-50' : ''}`}
+                          onClick={() => handleSelectCountry(c)}
+                        >
+                          <span>{c.name}</span>
+                          {c.id.toString() === selectedCountry && (
+                            <span className='font-bold text-blue-500'>✔</span>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className='px-3 py-2 text-gray-400'>
+                        No results found
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+            <div className='relative m-1' ref={stateDropdownRef}>
+              <label
+                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
+              >
                 State / Prov / Region
-              </Label>
-              <Select
-                value={selectedState}
-                onValueChange={(value) => setSelectedState(value)}
-              >
-                <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                >
-                  <SelectValue placeholder='Select State' />
-                </SelectTrigger>
-                <SelectContent>
-                  {states.map((state) => (
-                    <SelectItem key={state.id} value={state.id.toString()}>
-                      {state.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              </label>
+
+              <div className='relative'>
+                <Input
+                  placeholder='Search or select State'
+                  value={selectedStateName}
+                  onChange={(e) => handleStateSearch(e.target.value)}
+                  onFocus={handleStateFocus}
+                  onBlur={() => setIsFocusedState(false)}
+                  autoComplete='off'
+                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                />
+
+                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                  <button
+                    type='button'
+                    onClick={toggleStateDropdown}
+                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isStateDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+
+                {isStateDropdownOpen && (
+                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                    {filteredStates.length > 0 ? (
+                      filteredStates.map((s) => (
+                        <div
+                          key={s.id}
+                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${s.id.toString() === selectedState ? 'bg-blue-50' : ''}`}
+                          onClick={() => handleSelectState(s)}
+                        >
+                          <span>{s.name}</span>
+                          {s.id.toString() === selectedState && (
+                            <span className='font-bold text-blue-500'>✔</span>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className='px-3 py-2 text-gray-400'>
+                        No results found
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-            <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>City</Label>
-              <Select
-                value={selectedCity}
-                onValueChange={(value: any) => setSelectedCity(value)}
+            <div className='relative mt-1' ref={cityDropdownRef}>
+              <label
+                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-                <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                >
-                  <SelectValue placeholder='Select City' />
-                </SelectTrigger>
-                <SelectContent>
-                  {cities.map((city) => (
-                    <SelectItem key={city.id} value={city.id.toString()}>
-                      {city.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                City
+              </label>
+
+              <div className='relative'>
+                <Input
+                  placeholder='Search or select City'
+                  value={selectedCityName}
+                  onChange={(e) => handleCitySearch(e.target.value)}
+                  onFocus={handleCityFocus}
+                  onBlur={() => setIsFocusedCity(false)}
+                  autoComplete='off'
+                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                />
+
+                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                  <button
+                    type='button'
+                    onClick={toggleCityDropdown}
+                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+
+                {isCityDropdownOpen && (
+                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                    {filteredCities.length > 0 ? (
+                      filteredCities.map((city) => (
+                        <div
+                          key={city.id}
+                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${city.id.toString() === selectedCity ? 'bg-blue-50' : ''}`}
+                          onClick={() => handleSelectCity(city)}
+                        >
+                          <span>{city.name}</span>
+                          {city.id.toString() === selectedCity && (
+                            <span className='font-bold text-blue-500'>✔</span>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className='px-3 py-2 text-gray-400'>
+                        No results found
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           {/* Row 2 */}
