@@ -260,6 +260,14 @@ class WhatsAppPhoneNumberService
     {
         try {
             $oldStatus = $phoneNumber->is_active;
+
+            if ($isActive) {
+                // Deactivate all other phone numbers for this business account
+                WhatsAppPhoneNumber::where('business_account_id', $phoneNumber->business_account_id)
+                    ->where('id', '!=', $phoneNumber->id)
+                    ->update(['is_active' => false]);
+            }
+
             $phoneNumber->update(['is_active' => $isActive]);
 
             Log::info('Phone number status updated', [

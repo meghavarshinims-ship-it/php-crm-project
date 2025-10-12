@@ -1,5 +1,5 @@
 import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getSearchTemplateValues, getWhatsappOpen } from "@/api/whatsAppBusiness";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers } from "@/api/whatsappphone";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
 import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
@@ -69,7 +69,6 @@ function PhoneNumberListSkeleton() {
     );
 }
 
-// ✅ Add template loading skeleton
 function TemplateListSkeleton() {
     return (
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -112,7 +111,42 @@ export const PhoneNumberListView = () => {
         }
     };
 
-    const phoneColumns = getNumberColumns({ onDelete: handleDeletePhone });
+    // Add activate phone number handler
+    const handleActivatePhone = async (id: number, currentStatus: string) => {
+    try {
+        const newStatus = currentStatus === 'Active' ? 0 : 1;
+        await updatePhoneNumberStatus(id, newStatus);
+
+        // If activating, set only this row as Active, others as Inactive
+        if (newStatus === 1) {
+            setData((prev) =>
+                prev.map((row) =>
+                    row.id === id
+                        ? { ...row, status: 'Active' }
+                        : { ...row, status: 'Inactive' }
+                )
+            );
+        } else {
+            // If deactivating, just set this row as Inactive
+            setData((prev) =>
+                prev.map((row) =>
+                    row.id === id
+                        ? { ...row, status: 'Inactive' }
+                        : row
+                )
+            );
+        }
+
+        toast.success(`Phone number ${newStatus === 1 ? 'activated' : 'deactivated'} successfully`);
+    } catch (err) {
+        toast.error("Failed to update phone number status");
+    }
+};
+
+    const phoneColumns = getNumberColumns({ 
+        onDelete: handleDeletePhone,
+        onActivate: handleActivatePhone
+    });
 
     const mapApiToRows = (apiData: any[]): PhoneRow[] =>
         apiData.map((item) => ({
@@ -227,8 +261,11 @@ export const WhatsAppBusiness = () => {
     const [accountName, setAccountName] = useState("Loading...")
     const [templatesLoading, setTemplatesLoading] = useState(true) 
     const [searchValue, setSearchValue] = useState("") 
+    // Add state for message analytics
+    const [messagesSent, setMessagesSent] = useState<number>(0)
+    const [messagesDelivered, setMessagesDelivered] = useState<number>(0)
+    const [analyticsLoading, setAnalyticsLoading] = useState(true)
 
-    //  Fix WhatsApp status check with proper error handling
     useEffect(() => {
         const checkWhatsAppStatus = async () => {
             try {
@@ -242,7 +279,6 @@ export const WhatsAppBusiness = () => {
                 }
             } catch (error: any) {
                 console.error('Error checking WhatsApp status:', error);
-                // Handle API errors gracefully
                 if (error.response?.status === 500 || error.response?.status === 404) {
                     setTokenDialogOpen(true);
                     setTokenMessage("WhatsApp connection not found. Please connect your WhatsApp account first.");
@@ -256,11 +292,13 @@ export const WhatsAppBusiness = () => {
         checkWhatsAppStatus();
     }, [])
 
-    // Fix Meta Business Status check with proper error handling
+    // Fix Meta Business Status check with message analytics
     useEffect(() => {
         const checkMetaStatus = async () => {
             try {
+                setAnalyticsLoading(true);
                 const data = await getMetaBusinessStatus();
+                
                 if (data?.account_status) {
                     setMetaStatus(data.account_status);
                 }
@@ -270,29 +308,55 @@ export const WhatsAppBusiness = () => {
                 if (data?.selected_waba) {
                     setAccountName(data.selected_waba.business_name || "N/A");
                 }
+
+                // Set message analytics data
+                if (data?.messages_sent_last_7_days !== undefined) {
+                    setMessagesSent(data.messages_sent_last_7_days);
+                }
+                
+                if (data?.messages_delivered_last_7_days !== undefined) {
+                    setMessagesDelivered(data.messages_delivered_last_7_days);
+                }
+                
+                // Handle different status scenarios
+                if (data?.account_status === 'NOT_CONNECTED') {
+                    setTokenDialogOpen(true);
+                    setTokenMessage('WhatsApp not connected. Please connect your WhatsApp account first.');
+                } else if (data?.account_status === 'NO_WABA_SELECTED') {
+                    setTokenDialogOpen(true);
+                    setTokenMessage('No WhatsApp Business Account selected. Please select a WABA account.');
+                } else if (data?.account_status === 'TOKEN_EXPIRED') {
+                    setTokenDialogOpen(true);
+                    setTokenMessage('WhatsApp access token has expired. Please reconnect your account.');
+                } else if (data?.account_status === 'RESTRICTED') {
+                    setTokenDialogOpen(true);
+                    setTokenMessage('Your WhatsApp Business Account has restrictions. Please check your Meta Business Manager.');
+                }
+                
             } catch (error: any) {
                 console.error('Error checking Meta Business status:', error);
-                // Set default values if API fails
-                setMetaStatus("Unknown");
-                setVerificationStatus("unverified");
+                setMetaStatus("Error");
+                setVerificationStatus("Error");
+                setMessagesSent(0);
+                setMessagesDelivered(0);
+            } finally {
+                setAnalyticsLoading(false);
             }
         };
 
         checkMetaStatus();
-    }, []) // Add empty dependency array to prevent infinite calls
+    }, [])
 
-    // Fix templates loading with proper error handling
     useEffect(() => {
         const loadTemplates = async () => {
             try {
                 setTemplatesLoading(true);
                 const data = await getAllWhatsappTemplates();
-                // Ensure data is always an array
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
                 toast.error("Failed to load templates. Please refresh the page.");
-                setTemplates([]); // Set empty array on error
+                setTemplates([]);
             } finally {
                 setTemplatesLoading(false);
             }
@@ -309,7 +373,6 @@ export const WhatsAppBusiness = () => {
         }
     };
 
-    // Fix delete template with proper error handling
     const handleDelete = async (id: number, e: any) => {
         e.stopPropagation();
         try {
@@ -338,7 +401,6 @@ export const WhatsAppBusiness = () => {
         }
     }
 
-    //  Fix search functionality
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchValue(e.target.value);
     };
@@ -353,7 +415,6 @@ export const WhatsAppBusiness = () => {
         try {
             setTemplatesLoading(true);
             const data = await getSearchTemplateValues(query);
-            //  Ensure data is always an array
             setTemplates(Array.isArray(data) ? data : []);
         } catch (error: any) {
             console.error('Error searching templates:', error);
@@ -366,7 +427,6 @@ export const WhatsAppBusiness = () => {
 
     return (
         <main className="-translate-y-5">
-            {/*  Token Expiry Popup */}
             <Dialog
                 open={tokenDialogOpen}
                 onOpenChange={(isOpen) => {
@@ -393,21 +453,31 @@ export const WhatsAppBusiness = () => {
                 </DialogContent>
             </Dialog>
 
-            {/* Header */}
+            {/* Header with Updated Message Analytics */}
             <div className="border-b bg-white p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="">
                         <h1 className="text-md font-funnel font-semibold">{accountName}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
                             <span className="font-medium text-sm font-funnel">Account Status</span>
-                            <Badge variant="secondary" className="text-blue-700">
+                            <Badge 
+                                variant="secondary" 
+                                className={`${
+                                    metaStatus === 'ACTIVE' ? 'text-green-700 bg-green-100' :
+                                    metaStatus === 'WARNING' || metaStatus === 'UNDER_REVIEW' ? 'text-yellow-700 bg-yellow-100' :
+                                    metaStatus === 'CRITICAL' || metaStatus === 'ERROR' ? 'text-red-700 bg-red-100' :
+                                    'text-blue-700 bg-blue-100'
+                                }`}
+                            >
                                 ✓ {metaStatus}
                             </Badge>
                             <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
                             <Badge
                                 variant="secondary"
-                                className={`${verificationStatus === "verified"
+                                className={`${verificationStatus === "verified" || verificationStatus === "approved"
                                     ? "bg-green-100 text-green-700 border border-green-300"
+                                    : verificationStatus === "pending"
+                                    ? "bg-yellow-100 text-yellow-700 border border-yellow-300"
                                     : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
@@ -415,18 +485,31 @@ export const WhatsAppBusiness = () => {
                             </Badge>
                         </div>
                     </div>
+                    {/* Updated message analytics display */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full md:w-auto">
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
                             <p className="text-xs text-muted-foreground font-funnel">
-                                Total Messages sent (in last 7 days)
+                                Total Messages Sent (last 7 days)
                             </p>
-                            <p className="text-md ms-2 font-bold text-indigo-600">1</p>
+                            {analyticsLoading ? (
+                                <Skeleton className="h-6 w-8" />
+                            ) : (
+                                <p className="text-md ms-2 font-bold text-indigo-600">
+                                    {messagesSent.toLocaleString()}
+                                </p>
+                            )}
                         </div>
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
                             <p className="text-xs text-muted-foreground font-funnel">
-                                Total Messages sent (in last 7 days)
+                                Total Messages Delivered (last 7 days)
                             </p>
-                            <p className="text-md ms-2 font-bold text-indigo-600">1</p>
+                            {analyticsLoading ? (
+                                <Skeleton className="h-6 w-8" />
+                            ) : (
+                                <p className="text-md ms-2 font-bold text-indigo-600">
+                                    {messagesDelivered.toLocaleString()}
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -465,7 +548,6 @@ export const WhatsAppBusiness = () => {
                         <PhoneNumberListView />
                     </TabsContent>
 
-                    {/* Templates Tab */}
                     <TabsContent value="templates" className="p-4">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
                             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
@@ -489,7 +571,6 @@ export const WhatsAppBusiness = () => {
                             </div>
                         </div>
 
-                        {/*  Add loading state and proper error handling for templates */}
                         {templatesLoading ? (
                             <TemplateListSkeleton />
                         ) : templates.length === 0 ? (
@@ -505,7 +586,6 @@ export const WhatsAppBusiness = () => {
                                         key={idx}
                                         className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
                                     >
-                                        {/* Header */}
                                         <CardHeader className="relative">
                                             <div className="flex justify-between items-start">
                                                 <div className="flex-1 min-w-0">
@@ -534,7 +614,6 @@ export const WhatsAppBusiness = () => {
                                                         {tpl.category}
                                                     </div>
                                                 </div>
-                                                {/* Three dot menu */}
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <button className="p-1 rounded-full hover:bg-gray-100">
@@ -550,7 +629,6 @@ export const WhatsAppBusiness = () => {
                                                 </DropdownMenu>
                                             </div>
                                         </CardHeader>
-                                        {/* Content */}
                                         <CardContent className="-translate-y-5 flex-1">
                                             <span
                                                 className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
@@ -574,7 +652,6 @@ export const WhatsAppBusiness = () => {
                                                 )
                                             }
                                         </CardContent>
-                                        {/* Footer */}
                                         <CardFooter className="">
                                             <Button
                                                 variant="secondary"

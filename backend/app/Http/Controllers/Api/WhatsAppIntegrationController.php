@@ -1638,6 +1638,8 @@ private function generateAppAccessToken(string $appId): array
                 'whatsapp_account_data' => $whatsappAccountData,
                 'business_manager_data' => $businessManagerData,
                // 'phone_numbers_status' => $phoneNumbersStatus,
+                'messages_sent_last_7_days' => 0,
+                'messages_delivered_last_7_days' => 0,
                 'last_checked' => now()->toISOString()
             ]);
 
