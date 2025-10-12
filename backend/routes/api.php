@@ -685,7 +685,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
             Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
+            
+            Route::post('/get-available-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getAvailableWabaAccounts']);
+            Route::post('/select-waba-account', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'selectWabaAccount']);
+            Route::get('/stored-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStoredWabaAccounts']);
+            Route::post('/fetch-templates-from-whatsapp', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'fetchTemplatesFromWhatsApp']);
         });
+        
+        
 
 
         // Filesentry endpoints
