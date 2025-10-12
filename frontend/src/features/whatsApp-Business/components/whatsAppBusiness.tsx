@@ -34,7 +34,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
-// import EmployeeTableToolbar from "@/features/employees/EmployeeTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function PhoneNumberListSkeleton() {
@@ -70,6 +69,29 @@ function PhoneNumberListSkeleton() {
     );
 }
 
+// ✅ Add template loading skeleton
+function TemplateListSkeleton() {
+    return (
+        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {[...Array(6)].map((_, i) => (
+                <Card key={i} className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm">
+                    <CardHeader>
+                        <Skeleton className="h-6 w-3/4" />
+                        <Skeleton className="h-4 w-1/2" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="h-6 w-20 mb-2" />
+                        <Skeleton className="h-4 w-full mb-1" />
+                        <Skeleton className="h-4 w-3/4" />
+                    </CardContent>
+                    <CardFooter>
+                        <Skeleton className="h-8 w-24 ml-auto" />
+                    </CardFooter>
+                </Card>
+            ))}
+        </div>
+    );
+}
 
 export const PhoneNumberListView = () => {
     const [data, setData] = useState<PhoneRow[]>([]);
@@ -149,6 +171,7 @@ export const PhoneNumberListView = () => {
     useEffect(() => {
         fetchSearchResults(searchedValue);
     }, [searchedValue]);
+
     const table = useReactTable({
         data,
         columns: phoneColumns,
@@ -187,7 +210,6 @@ export const PhoneNumberListView = () => {
                             <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="phone" />
                         )}
                     </>
-
                 )}
             </CardContent>
         </Card>
@@ -195,60 +217,111 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
-    const [templates, setTemplates] = useState<any[]>([]);
+    const [templates, setTemplates] = useState<any[]>([]); 
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [metaStatus, setMetaStatus] = useState("")
-    const [verificationStatus, setVerificationStatus] = useState("")
+    const [metaStatus, setMetaStatus] = useState("Loading...")
+    const [verificationStatus, setVerificationStatus] = useState("Loading...")
+    const [accountName, setAccountName] = useState("Loading...")
+    const [templatesLoading, setTemplatesLoading] = useState(true) 
+    const [searchValue, setSearchValue] = useState("") 
 
-
+    //  Fix WhatsApp status check with proper error handling
     useEffect(() => {
-        getWhatsappOpen().then((data) => {
-            if (data.credentials.status === "active") {
-                setTokenDialogOpen(false);
-                setTokenMessage("");
-            } else {
-                setTokenDialogOpen(true);
-                setTokenMessage("Your WhatsApp token is inactive or expired.");
+        const checkWhatsAppStatus = async () => {
+            try {
+                const data = await getWhatsappOpen();
+                if (data?.credentials?.status === "active") {
+                    setTokenDialogOpen(false);
+                    setTokenMessage("");
+                } else {
+                    setTokenDialogOpen(true);
+                    setTokenMessage("Your WhatsApp token is inactive or expired.");
+                }
+            } catch (error: any) {
+                console.error('Error checking WhatsApp status:', error);
+                // Handle API errors gracefully
+                if (error.response?.status === 500 || error.response?.status === 404) {
+                    setTokenDialogOpen(true);
+                    setTokenMessage("WhatsApp connection not found. Please connect your WhatsApp account first.");
+                } else {
+                    setTokenDialogOpen(true);
+                    setTokenMessage("Failed to check WhatsApp status. Please try again.");
+                }
             }
-        })
+        };
+
+        checkWhatsAppStatus();
     }, [])
 
+    // Fix Meta Business Status check with proper error handling
     useEffect(() => {
-        getMetaBusinessStatus().then((data: any) => {
-            if (data.account_status) (
-                setMetaStatus(data.account_status)
-            )
-            if (data.business_verification_status) (
-                setVerificationStatus(data.business_verification_status)
-            )
+        const checkMetaStatus = async () => {
+            try {
+                const data = await getMetaBusinessStatus();
+                if (data?.account_status) {
+                    setMetaStatus(data.account_status);
+                }
+                if (data?.business_verification_status) {
+                    setVerificationStatus(data.business_verification_status);
+                }
+                if (data?.selected_waba) {
+                    setAccountName(data.selected_waba.business_name || "N/A");
+                }
+            } catch (error: any) {
+                console.error('Error checking Meta Business status:', error);
+                // Set default values if API fails
+                setMetaStatus("Unknown");
+                setVerificationStatus("unverified");
+            }
+        };
 
-        })
-    })
+        checkMetaStatus();
+    }, []) // Add empty dependency array to prevent infinite calls
 
-
-
+    // Fix templates loading with proper error handling
     useEffect(() => {
-        getAllWhatsappTemplates().then((data) => {
+        const loadTemplates = async () => {
+            try {
+                setTemplatesLoading(true);
+                const data = await getAllWhatsappTemplates();
+                // Ensure data is always an array
+                setTemplates(Array.isArray(data) ? data : []);
+            } catch (error: any) {
+                console.error('Error loading templates:', error);
+                toast.error("Failed to load templates. Please refresh the page.");
+                setTemplates([]); // Set empty array on error
+            } finally {
+                setTemplatesLoading(false);
+            }
+        };
 
-            setTemplates(data);
-        });
+        loadTemplates();
     }, []);
+
     const handleCreateTemplate = async () => {
         try {
             navigate({ to: `/${identifier}/create-template` })
         } catch (error) {
+            console.error('Navigation error:', error);
         }
     };
+
+    // Fix delete template with proper error handling
     const handleDelete = async (id: number, e: any) => {
         e.stopPropagation();
-        deleteWhatsppTemplate(id).then(() => {
-        });
-        setTemplates(templates.filter((tpl) => tpl.id !== id));
-        toast.success("Template deleted successfully", { duration: 3000 });
+        try {
+            await deleteWhatsppTemplate(id);
+            setTemplates(templates.filter((tpl) => tpl.id !== id));
+            toast.success("Template deleted successfully", { duration: 3000 });
+        } catch (error: any) {
+            console.error('Error deleting template:', error);
+            toast.error("Failed to delete template. Please try again.");
+        }
     }
+
     const handleEdit = async (id: number) => {
         try {
             navigate({ to: `/${identifier}/create-template/edit/${id}` })
@@ -261,31 +334,43 @@ export const WhatsAppBusiness = () => {
         try {
             navigate({ to: `/${identifier}/view-template/view/${id}` })
         } catch (error) {
-            console.error(`Error navigating to edit page for ID ${id}:`, error);
+            console.error(`Error navigating to view page for ID ${id}:`, error);
         }
     }
-    let value = ""
+
+    //  Fix search functionality
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        value = e.target.value;
-
-
+        setSearchValue(e.target.value);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter") {
-            getSearchTemplateValues(value).then((data: any) => {
-                setTemplates(data);
-            });
+            searchTemplates(searchValue);
         }
     };
+
+    const searchTemplates = async (query: string) => {
+        try {
+            setTemplatesLoading(true);
+            const data = await getSearchTemplateValues(query);
+            //  Ensure data is always an array
+            setTemplates(Array.isArray(data) ? data : []);
+        } catch (error: any) {
+            console.error('Error searching templates:', error);
+            toast.error("Failed to search templates. Please try again.");
+            setTemplates([]);
+        } finally {
+            setTemplatesLoading(false);
+        }
+    };
+
     return (
-        <main className=" -translate-y-5">
-            {/* ✅ Token Expiry Popup */}
+        <main className="-translate-y-5">
+            {/*  Token Expiry Popup */}
             <Dialog
                 open={tokenDialogOpen}
                 onOpenChange={(isOpen) => {
                     setTokenDialogOpen(isOpen);
-
                     if (!isOpen) {
                         navigate({ to: `/${identifier}/integrations` });
                     }
@@ -293,7 +378,7 @@ export const WhatsAppBusiness = () => {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>WhatsApp Token Status</DialogTitle>
+                        <DialogTitle>WhatsApp Connection Required</DialogTitle>
                         <DialogDescription>{tokenMessage}</DialogDescription>
                     </DialogHeader>
                     <Button
@@ -303,15 +388,16 @@ export const WhatsAppBusiness = () => {
                             navigate({ to: `/${identifier}/integrations` });
                         }}
                     >
-                        OK
+                        Go to Integrations
                     </Button>
                 </DialogContent>
             </Dialog>
+
             {/* Header */}
             <div className="border-b bg-white p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="">
-                        <h1 className="text-md font-funnel font-semibold">SKAD IT SOLUTIONS LLC</h1>
+                        <h1 className="text-md font-funnel font-semibold">{accountName}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
                             <span className="font-medium text-sm font-funnel">Account Status</span>
                             <Badge variant="secondary" className="text-blue-700">
@@ -345,6 +431,7 @@ export const WhatsAppBusiness = () => {
                     </div>
                 </div>
             </div>
+
             {/* Tabs */}
             <div className="flex flex-col gap-4 mb-6">
                 <Tabs defaultValue="numbers" className="w-full">
@@ -363,119 +450,147 @@ export const WhatsAppBusiness = () => {
                         >
                             Numbers
                         </TabsTrigger>
-                        <TabsTrigger value="templates" className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel" > Templates <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600"> {templates.length} Templates </span> </TabsTrigger>
+                        <TabsTrigger 
+                            value="templates" 
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel"
+                        > 
+                            Templates 
+                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600"> 
+                                {templates.length} Templates 
+                            </span> 
+                        </TabsTrigger>
                     </TabsList>
+
                     <TabsContent value="numbers" className="pt-4">
                         <PhoneNumberListView />
                     </TabsContent>
+
                     {/* Templates Tab */}
                     <TabsContent value="templates" className="p-4">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
                             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                                <Input type="text" placeholder="Search" className="pl-9 w-full" onChange={handleSearchChange} onKeyDown={handleKeyDown} />
+                                <Input 
+                                    type="text" 
+                                    placeholder="Search" 
+                                    className="pl-9 w-full" 
+                                    value={searchValue}
+                                    onChange={handleSearchChange} 
+                                    onKeyDown={handleKeyDown} 
+                                />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
-                                <Button className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
-                                    onClick={handleCreateTemplate}>
+                                <Button 
+                                    className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
+                                    onClick={handleCreateTemplate}
+                                >
                                     <span className="mr-1">＋</span> Create Template
                                 </Button>
                             </div>
                         </div>
-                        {/* Cards Grid */}
-                        <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                            {templates.map((tpl, idx) => (
-                                <Card
-                                    key={idx}
-                                    className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
-                                >
-                                    {/* Header */}
-                                    <CardHeader className=" relative">
-                                        <div className="flex justify-between items-start">
-                                            <div className="flex-1 min-w-0">
-                                                {tpl.components?.map(
-                                                    (comp: any, i: any) => {
-                                                        if (comp.format === "TEXT") {
-                                                            return (
-                                                                <CardTitle className="text-base font-semibold" key={i}>
-                                                                    {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
-                                                                </CardTitle>
-                                                            );
-                                                        } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
-                                                            return (
-                                                                <CardTitle
-                                                                    key={i}
-                                                                    className="text-base font-semibold"
-                                                                >
-                                                                    <span className="whitespace-normal">{tpl.name}{" "}</span>
-                                                                    <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
-                                                                </CardTitle>
-                                                            );
+
+                        {/*  Add loading state and proper error handling for templates */}
+                        {templatesLoading ? (
+                            <TemplateListSkeleton />
+                        ) : templates.length === 0 ? (
+                            <Card className="p-8 text-center">
+                                <p className="text-gray-500">
+                                    {searchValue ? `No templates found for "${searchValue}"` : "No templates found"}
+                                </p>
+                            </Card>
+                        ) : (
+                            <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                                {templates.map((tpl, idx) => (
+                                    <Card
+                                        key={idx}
+                                        className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
+                                    >
+                                        {/* Header */}
+                                        <CardHeader className="relative">
+                                            <div className="flex justify-between items-start">
+                                                <div className="flex-1 min-w-0">
+                                                    {tpl.components?.map(
+                                                        (comp: any, i: any) => {
+                                                            if (comp.format === "TEXT") {
+                                                                return (
+                                                                    <CardTitle className="text-base font-semibold" key={i}>
+                                                                        {tpl.name} <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                    </CardTitle>
+                                                                );
+                                                            } else if (comp.format === "DOCUMENT" || comp.format === "IMAGE" || comp.format === "VIDEO" || comp.format === "LOCATION") {
+                                                                return (
+                                                                    <CardTitle
+                                                                        key={i}
+                                                                        className="text-base font-semibold"
+                                                                    >
+                                                                        <span className="whitespace-normal">{tpl.name}{" "}</span>
+                                                                        <span className="text-xs text-gray-500 ms-2">{tpl.language}</span>
+                                                                    </CardTitle>
+                                                                );
+                                                            }
                                                         }
-                                                    }
-                                                )}
-                                                <div className="text-xs mt-2 text-muted-foreground">
-                                                    {tpl.category}
+                                                    )}
+                                                    <div className="text-xs mt-2 text-muted-foreground">
+                                                        {tpl.category}
+                                                    </div>
                                                 </div>
+                                                {/* Three dot menu */}
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <button className="p-1 rounded-full hover:bg-gray-100">
+                                                            <MoreVertical className="h-5 w-5 text-dark-500" />
+                                                        </button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
+                                                            Delete
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
                                             </div>
-                                            {/* Three dot menu */}
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <button className="p-1 rounded-full hover:bg-gray-100">
-                                                        <MoreVertical className="h-5 w-5 text-dark-500" />
-                                                    </button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-
-                                                    <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>Edit</DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
-                                                        Delete
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </div>
-                                    </CardHeader>
-                                    {/* Content */}
-                                    < CardContent className=" -translate-y-5 flex-1" >
-                                        <span
-                                            className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
-                                                       ${tpl.status === "APPROVED"
-                                                    ? "bg-green-100 text-green-900"
-                                                    : "bg-red-100 text-red-600"}`}
-                                        >
-                                            {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
-                                        </span>
-                                        {
-                                            tpl.components?.map(
-                                                (comp: any, i: any) =>
-                                                    comp.type === "BODY" && (
-                                                        <p
-                                                            key={i}
-                                                            className="text-sm text-gray-700 leading-snug line-clamp-3"
-                                                        >
-                                                            {comp.text}
-                                                        </p>
-                                                    )
-                                            )
-                                        }
-                                    </CardContent>
-                                    {/* Footer */}
-                                    <CardFooter className="">
-                                        <Button
-                                            variant="secondary"
-                                            className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
-                                            onClick={() => handleView(tpl.id)}
-                                        >
-                                            View Report <TrendingUp className="ml-1 h-4 w-4" />
-                                        </Button>
-                                    </CardFooter>
-                                </Card>
-                            ))}
-                        </div>
+                                        </CardHeader>
+                                        {/* Content */}
+                                        <CardContent className="-translate-y-5 flex-1">
+                                            <span
+                                                className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
+                                                           ${tpl.status === "APPROVED"
+                                                        ? "bg-green-100 text-green-900"
+                                                        : "bg-red-100 text-red-600"}`}
+                                            >
+                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                            </span>
+                                            {
+                                                tpl.components?.map(
+                                                    (comp: any, i: any) =>
+                                                        comp.type === "BODY" && (
+                                                            <p
+                                                                key={i}
+                                                                className="text-sm text-gray-700 leading-snug line-clamp-3"
+                                                            >
+                                                                {comp.text}
+                                                            </p>
+                                                        )
+                                                )
+                                            }
+                                        </CardContent>
+                                        {/* Footer */}
+                                        <CardFooter className="">
+                                            <Button
+                                                variant="secondary"
+                                                className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                                onClick={() => handleView(tpl.id)}
+                                            >
+                                                View Report <TrendingUp className="ml-1 h-4 w-4" />
+                                            </Button>
+                                        </CardFooter>
+                                    </Card>
+                                ))}
+                            </div>
+                        )}
                     </TabsContent>
-                </Tabs >
-            </div >
-
-        </main >
+                </Tabs>
+            </div>
+        </main>
     );
 };
