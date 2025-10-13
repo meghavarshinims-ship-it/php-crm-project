@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Imports\ContactImport;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use App\Notifications\ImportFailedNotification;
 
@@ -25,47 +27,64 @@ class ContactImportController extends Controller
         if ($failures->isNotEmpty()) {
             $failedRows = [];
 
+            // Group errors by row number
             foreach ($failures as $failure) {
-                $row = $failure->values();
-                $row['error'] = implode(', ', $failure->errors());
-                $failedRows[] = $row;
+                $rowNumber = $failure->row();
+                $rowValues = $failure->values();
+
+                if (!isset($failedRows[$rowNumber])) {
+                    $failedRows[$rowNumber] = $rowValues;
+                    $failedRows[$rowNumber]['error'] = implode(', ', $failure->errors());
+                } else {
+                    $failedRows[$rowNumber]['error'] .= ', ' . implode(', ', $failure->errors());
+                }
             }
 
-            $filename = 'failed-contacts-' . now()->format('Y-m-d-H-i-s') . '.csv';
+            // ✅ Reindex array to avoid "Undefined array key 0"
+            $failedRows = array_values($failedRows);
+
+            // Generate unique filename
+            $filename = 'failed-contacts-' . now()->format('Y-m-d-H-i-s') . '-' . Str::uuid() . '.csv';
 
             // Convert failed rows to CSV
-            $csv = fopen('php://temp', 'w+');
+            $csvContent = $this->arrayToCsv($failedRows);
 
-            // Add headers dynamically based on first row
-            if (!empty($failedRows)) {
-                fputcsv($csv, array_keys($failedRows[0]));
-            }
+            // Save to public disk
+            Storage::disk('public')->put($filename, $csvContent);
 
-            foreach ($failedRows as $row) {
-                fputcsv($csv, $row);
-            }
-
-            rewind($csv);
-            $csvContent = stream_get_contents($csv);
-            fclose($csv);
-
-            // Save to public disk for accessible URL
-            Storage::disk('public')->put($filename, $this->arrayToCsv($failedRows));
-
-            // Notify user with URL
+            // Notify user with filename (or URL)
             $user = $request->user();
-            $user->notify(new ImportFailedNotification($filename));
+            Notification::route(
+                'mail',
+                $user->work_email
+            )->notify(new ImportFailedNotification($filename));
         }
 
-        $failureCount = count($failures);
+        $mergedFailures = [];
 
-        $checkSuccess = $failureCount > 0;
+        foreach ($failures as $failure) {
+            $rowNumber = $failure->row();
+            $rowValues = $failure->values();
+
+            if (!isset($mergedFailures[$rowNumber])) {
+                $mergedFailures[$rowNumber] = $rowValues;
+                $mergedFailures[$rowNumber]['errors'] = $failure->errors();
+            } else {
+                $mergedFailures[$rowNumber]['errors'] = array_merge(
+                    $mergedFailures[$rowNumber]['errors'],
+                    $failure->errors()
+                );
+            }
+        }
+
+        $mergedFailures = array_values($mergedFailures);
 
         return response()->json([
-            'success' => $checkSuccess ? false : true,
+            'success' => false,
             'message' => 'Import completed.',
-            'failures' => $failures,
-        ], $checkSuccess ? 422 : 200);
+            'failures_count' => count($mergedFailures),
+            'failures' => $mergedFailures,
+        ], 422);
     }
 
     private function arrayToCsv($array)

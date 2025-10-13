@@ -139,12 +139,11 @@ export default function CreateTemplate(type: any) {
         setLoading(true);
         const templateName =
             activeTab === "location"
-                ? `welcome_message_location_${form.name.toLowerCase().replace(/\s+/g, "_")}`
-                : `welcome_message_${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+                ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
+                : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
         let headerComponent: any = null;
         let bodyComponent: any = null;
         if (activeTab === "text" || activeTab === "location") {
-            console.log("11111111")
             if (activeTab === "text") {
                 headerComponent = {
                     type: "HEADER",
@@ -209,7 +208,6 @@ export default function CreateTemplate(type: any) {
             };
             let updated;
             if (templateId) {
-                console.log("22222222")
                 updated = await updateTemplateById(templateId, messageTemplate, "json");
                 if (updated) {
                     toast.success("Template Created", { duration: 3000 });
@@ -222,7 +220,6 @@ export default function CreateTemplate(type: any) {
                 }
             }
             else {
-                console.log("333333")
                 updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
                 if (updated) {
                     toast.success("Template Created", { duration: 3000 });
@@ -236,7 +233,6 @@ export default function CreateTemplate(type: any) {
             }
         }
         else if (["image", "video", "document"].includes(activeTab)) {
-            console.log("44444444")
             const formData = new FormData();
             formData.append("name", bodyText.toLowerCase().replace(/\s+/g, "_").substring(0, 20));
             formData.append("language", "en_US");
@@ -260,16 +256,13 @@ export default function CreateTemplate(type: any) {
                 formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
                 formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
             }
-            console.log("formData----", formData)
             if (templateId) {
-                console.log("5555555555")
                 await updateTemplateById(templateId, formData, "form-data");
                 setLoading(false);
                 toast.success("Template Created", { duration: 3000 });
                 return
             }
             else {
-                console.log("66666666")
                 await getAllWhatsappTemplatesPost(formData, "form-data");
                 setLoading(false);
                 toast.success("Template Created", { duration: 3000 });
@@ -510,7 +503,7 @@ export default function CreateTemplate(type: any) {
                             </div>
                         )}
                     <div className="space-y-2">
-                        <Label>Body Text <span>*</span></Label>
+                        <Label>Body Text <span className="text-red-500">*</span></Label>
                         <Textarea
                             placeholder="Enter the body text"
                             value={bodyText}

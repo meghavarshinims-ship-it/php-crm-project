@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
+import PhoneInput from 'react-phone-input-2'
 import fallbackLogo from '@/assets/user.png'
 
 const MyProfile = () => {
@@ -19,8 +20,7 @@ const MyProfile = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
-    const [phone, setPhone] = useState("");
-    const [telephone, settelePhone] = useState("");
+
     const [phoneError, setPhoneError] = useState(false);
     const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
@@ -64,6 +64,10 @@ const MyProfile = () => {
     const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
     const [filteredCalendars, setFilteredCalendars] = useState(calendars);
     const calendarDropdownRef = useRef<HTMLDivElement>(null);
+    const [phone, setPhone] = useState<string>('')
+    const [telephone, settelePhone] = useState<string>("");
+
+
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -187,9 +191,9 @@ const MyProfile = () => {
         setFirstName(user_details.first_name || user_details.name || "");
         setLastName(user_details.last_name || "");
         setEmail(user_details.personal_email || user_details.work_email || "");
-        let formattedPhone = formatPhoneValue(user_details?.mobile_no?.toString());
+        let formattedPhone = (user_details?.mobile_no?.toString());
         setPhone(formattedPhone || "");
-        let formattedTelephone = formatPhoneValue(user_details?.work_phone_no?.toString());
+        let formattedTelephone = (user_details?.work_phone_no?.toString());
         settelePhone(formattedTelephone || "");
         if (user_details?.profile_picture) {
             setSelectedImage({ file: null, preview: user_details.profile_picture });
@@ -294,23 +298,52 @@ const MyProfile = () => {
             setLoading(false)
             return;
         }
-        let isValid = true;
 
         if (!validateEmail(email)) {
             setEmailError("Email id is required");
-            isValid = false;
         } else {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
-        if (!isFirstNameValid) isValid = false;
-
         const isLastNameValid = validateField("lastName", lastName);
-        if (!isLastNameValid) isValid = false;
-
-        if (!isValid) {
+        if (!isFirstNameValid || !isLastNameValid) {
             setLoading(false);
             return;
+        }
+
+        // const phoneDigits = phone.replace(/\D/g, '');
+        // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
+        //     setPhoneError(true);
+        //     isValid = false;
+        // } else {
+        //     setPhoneError(false);
+        // }
+
+        // if (!isValid) {
+        //     setLoading(false);
+        //     return;
+        // }
+
+        const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
+
+        console.log(
+            !phoneRegex.test(phone),
+            phoneRegex,
+            phone
+        )
+        if (phone?.trim()) {
+            setPhoneError(false)
+        } else if (!phoneRegex.test(phone)) {
+            setPhoneError(true)
+        } else {
+            setPhoneError(false)
+        }
+        if (telephone?.trim()) {
+            setTelePhoneError(false)
+        } else if (!phoneRegex.test(telephone)) {
+            setTelePhoneError(true)
+        } else {
+            setTelePhoneError(false)
         }
 
         const formData = new FormData();
@@ -452,42 +485,42 @@ const MyProfile = () => {
     };
 
 
-    const formatPhoneValue = (value: any) => {
-        value = value?.replace(/\D/g, '');
+    // const formatPhoneValue = (value: any) => {
+    //     value = value?.replace(/\D/g, '');
 
-        if (value?.length > 10) value = value?.slice(0, 10);
+    //     if (value?.length > 10) value = value?.slice(0, 10);
 
-        let formatted = value;
-        if (value?.length > 6) {
-            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
-        } else if (value?.length > 3) {
-            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
-        } else if (value?.length > 0) {
-            formatted = `(${value}`;
-        }
-        return formatted;
-    }
+    //     let formatted = value;
+    //     if (value?.length > 6) {
+    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
+    //     } else if (value?.length > 3) {
+    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
+    //     } else if (value?.length > 0) {
+    //         formatted = `(${value}`;
+    //     }
+    //     return formatted;
+    // }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let value = e.target.value.replace(/\D/g, "");
+    // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     let value = e.target.value.replace(/\D/g, "");
 
-        if (value.length > 10) {
-            value = value.slice(0, 10);
-        }
-        setPhoneError(value.length > 0 && value.length !== 10);
+    //     if (value.length > 10) {
+    //         value = value.slice(0, 10);
+    //     }
+    //     setPhoneError(value.length > 0 && value.length !== 10);
 
-        setPhone(formatPhoneValue(value));
-    };
-    const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let value = e.target.value.replace(/\D/g, "");
-        if (value.length > 10) {
-            value = value.slice(0, 10);
-        }
-        setTelePhoneError(value.length > 0 && value.length !== 10);
+    //     setPhone(formatPhoneValue(value));
+    // };
+    // const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     let value = e.target.value.replace(/\D/g, "");
+    //     if (value.length > 10) {
+    //         value = value.slice(0, 10);
+    //     }
+    //     setTelePhoneError(value.length > 0 && value.length !== 10);
 
-        settelePhone(formatPhoneValue(value));
+    //     settelePhone((value));
 
-    };
+    // };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
         if (!value.trim()) {
@@ -698,20 +731,31 @@ const MyProfile = () => {
                         >
                             Mobile Number
                         </label>
-                        <Input
-                            type="tel"
-                            placeholder="Enter Mobile Number"
-                            value={phone}
-                            onChange={handleChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${phoneError ? "border-red-500" : "border-[#CBD5E1]"
-                                }`}
-                            onBlur={() => {
-                                setIsFocusedMobile(false);
-                            }}
-                            onFocus={() => setIsFocusedMobile(true)}
-                        />
+                        <div>
+                            <PhoneInput
+                                country={'in'}
+                                value={phone}
+                                onChange={(_, __, ___, formattedValue) => {
+                                    setPhone(formattedValue)
+                                }}
+                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                                dropdownClass='overflow-auto top-8'
+                                inputStyle={{ width: '100% !important' }}
+                                containerClass='w-full'
+                                containerStyle={{ width: '100%' }}
+                                inputProps={{
+                                    name: 'work_phone',
+                                    placeholder: 'Enter Phone Number',
+                                    autoFocus: false,
+                                }}
+                                enableSearch
+                                onBlur={() => {
+                                    setIsFocusedMobile(false);
+                                }}
+                                onFocus={() => setIsFocusedMobile(true)}
+                            />
+                        </div>
                         {phoneError && (
                             <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
                         )}
@@ -725,15 +769,39 @@ const MyProfile = () => {
                         >
                             Telephone Number
                         </label>
-                        <Input
+                        {/* <Input
                             type="tel"
                             placeholder="Enter Telephone Number"
                             value={telephone}
                             onChange={handleTelephoneChange}
                             className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
+                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
                                 }`}
+                            onBlur={() => {
+                                setIsFocusedPhone(false);
+                            }}
+                            onFocus={() => setIsFocusedPhone(true)}
+                        /> */}
+
+                        <PhoneInput
+                            country={'in'}
+                            value={telephone}
+                            onChange={(_, __, ___, formattedValue) => {
+                                settelePhone(formattedValue)
+                            }}
+                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                            buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                            dropdownClass='overflow-auto top-8'
+                            inputStyle={{ width: '100% !important' }}
+                            containerClass='w-full'
+                            containerStyle={{ width: '100%' }}
+                            inputProps={{
+                                name: 'work_phone',
+                                placeholder: 'Enter Phone Number',
+                                autoFocus: false,
+                            }}
+                            enableSearch
                             onBlur={() => {
                                 setIsFocusedPhone(false);
                             }}
@@ -1123,8 +1191,8 @@ const MyProfile = () => {
                     </div>
                     <div
                         className="border border-gray-300
-            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
-            focus-within:bg-blue-50 rounded-md p-2"
+                            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
+                            focus-within:bg-blue-50 rounded-md p-2"
                     >
                         <textarea
                             value={signature}

@@ -27,7 +27,7 @@ class HomeDesignStatusRequest extends FormRequest
                 "required",
                 "string",
                 Rule::unique("tenant.home_design_status", "name")
-                    ->ignore($this->route('home_design_status')->id)
+                    ->ignore($this->route('home_designs_status')->id)
                     ->whereNull("deleted_at"),
             ];
         }

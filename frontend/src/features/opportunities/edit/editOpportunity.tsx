@@ -2785,7 +2785,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                         <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
                 )} */}
-        <div className='grid grid-cols-2 gap-4 p-2'>
+        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-10px]'>
           <div>
             <Controller
               control={control}
@@ -2942,10 +2942,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             </Popover>
           </div>
         </div>
-        <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          Opportunity Details
-        </h3>
-        <div className='grid grid-cols-2 gap-4 p-2'>
+        <div className='translate-y-[-20px]'>
+          <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+            Opportunity Details
+          </h3>
+        </div>
+        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-25px]'>
           <div>
             <Controller
               control={control}
@@ -2988,7 +2990,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Pipeline' />
+                    <SelectValue placeholder='Select Pipeline111111' />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.length > 0 ? (

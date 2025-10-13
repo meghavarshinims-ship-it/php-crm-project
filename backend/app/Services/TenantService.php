@@ -51,6 +51,56 @@ class TenantService
                file_exists('/usr/local/cpanel');
     }
 
+    private function registerOnNinjaSupport($company)
+    {
+        $envValue = config('app.env', 'production');
+
+        if ($envValue !== 'production') {
+            return null;
+        }
+
+        try {
+            $payload = [
+                'authKey'      => env('NINJASUPPORT_AUTH_KEY'),
+                'company_name' => $company->name,
+                'domain_name'  => $company->identifier,
+                'name'         => $company->name,
+                'email'        => $company->email,
+            ];
+
+            // Log the request
+            Log::info('NinjaSupport API Request', $payload);
+
+            $response = Http::asForm()->post(env("NINJASUPPORT_API_URL"), $payload);
+
+            // Log the raw response
+            Log::info('NinjaSupport API Response', [
+                'status_code' => $response->status(),
+                'body' => $response->body()
+            ]);
+
+            if ($response->successful() && $response->json('status') === true) {
+                $data = $response->json();
+                $organization = $data['organization'] ?? null;
+
+                return [
+                    'company_id' => $organization['com_id'] ?? null,
+                    'apikey'     => $organization['apikey'] ?? null,
+                ];
+            }
+
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error('NinjaSupport API Exception', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return null;
+        }
+    }
+
     private function registerOnGotincite($company)
     {
         $envValue = config('app.env', 'production');
@@ -154,6 +204,19 @@ class TenantService
             if ($gotincite) {
                 $company->gotincite_company_id = $gotincite['company_id'];
                 $company->gotincite_apikey     = $gotincite['apikey'];
+                $company->gotincite_email      = $companyData['email'];
+                $company->gotincite_username   = $identifier;
+                $company->save();
+            }
+
+            //Call Ninja Support
+            $ninjaSupport = $this->registerOnNinjaSupport($company);
+
+            if ($ninjaSupport) {
+                $company->ninja_support_company_id = $ninjaSupport['company_id'];
+                $company->ninja_support_apikey     = $ninjaSupport['apikey'];
+                $company->ninja_support_name = $companyData['name'];
+                $company->ninja_support_email     = $companyData['email'];
                 $company->save();
             }
 
@@ -284,6 +347,12 @@ class TenantService
                     'updated_at' => now(),
                     "gotincite_company_id" => $company->gotincite_company_id,
                     "gotincite_apikey" => $company->gotincite_apikey,
+                    "ninja_support_company_id" => $company->ninja_support_company_id,
+                    "ninja_support_apikey" => $company->ninja_support_apikey,
+                    "ninja_support_name" => $company->ninja_support_name,
+                    "ninja_support_email" => $company->ninja_support_email,
+                    "gotincite_username" => $company->gotincite_username,
+                    "gotincite_email" => $company->gotincite_email,
                     "crm_type" => $company->crm_type,
                     "timezone_id" => $company->timezone_id ?? null
                 ]);

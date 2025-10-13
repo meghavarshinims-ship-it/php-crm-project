@@ -20,8 +20,17 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
+
+         $user = auth()->user();
+
         $query = Employee::with(["calendar","language",'role','country','city','state']);
 
+        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            $employee = Employee::find($user->id);
+            if($employee){
+                $query->where('id', $employee->id);
+            }
+        }
         // Search by name or email
         if ($search = $request->get('q')) {
             

@@ -197,16 +197,17 @@ export function AddOpportunityDialog({
   }
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
+  const [selectedStatus, setSelectedStatus] = useState<string>("");
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
   const [sources, setSources] = useState<any[]>([])
+
   const [contact, setContact] = useState<Contact[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
-  // const [isDialogOpen, setIsDialogOpen] = useState(false);
   const isAnyThingChangedInOpportunities = useOpportunitiesStore(
     (state) => state.isAnyThingChangedInOpportunities
   )
@@ -575,7 +576,6 @@ export function AddOpportunityDialog({
         const res = await getOpportunityStages(pipelineId)
         setStages(res)
       }
-      // console.log("stages", res);
     } catch (error) {
       console.error('Failed to fetch opportunity stages:', error)
     } finally {
@@ -610,6 +610,18 @@ export function AddOpportunityDialog({
 
     loadData()
   }, [])
+
+  useEffect(() => {
+    if (statuses.length > 0) {
+      // Find "Open" status
+      const openStatus = statuses.find(
+        (s) => s.status.toLowerCase() === "open"
+      )
+      setSelectedStatus(
+        openStatus ? openStatus.id.toString() : statuses[0].id.toString()
+      )
+    }
+  }, [statuses])
 
   // const memoArr = useMemo(() => [1, 2, 3], []);
 
@@ -736,8 +748,8 @@ export function AddOpportunityDialog({
                                 key={contactItem.id}
                                 onClick={() => handleSelectContact(contactItem)}
                                 className={`cursor-pointer border-l-2 px-3 py-2 text-sm hover:bg-gray-100 ${isSelected
-                                    ? 'border-blue-500 bg-blue-50 text-blue-700'
-                                    : 'border-transparent'
+                                  ? 'border-blue-500 bg-blue-50 text-blue-700'
+                                  : 'border-transparent'
                                   }`}
                               >
                                 {fullName}
@@ -986,7 +998,7 @@ export function AddOpportunityDialog({
                   </>
                 </div>
 
-                <div className='space-y-2'>
+                {/* <div className='space-y-2'>
                   <Label>Status</Label>
                   <Select
                     onValueChange={(val) =>
@@ -1003,6 +1015,34 @@ export function AddOpportunityDialog({
                             key={status.id}
                             value={status.id.toString()}
                           >
+                            {status.status}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>
+                          No data found
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div> */}
+
+                <div className='space-y-2'>
+                  <Label>Status</Label>
+                  <Select
+                    value={selectedStatus}
+                    onValueChange={(val) => {
+                      setSelectedStatus(val)
+                      handleChange('opportunity_status_id', val)
+                    }}
+                  >
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Select Status' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statuses.length > 0 ? (
+                        statuses.map((status) => (
+                          <SelectItem key={status.id} value={status.id.toString()}>
                             {status.status}
                           </SelectItem>
                         ))

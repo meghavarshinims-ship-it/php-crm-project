@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use App\Models\Company;
+use App\Helpers\MailConfigHelper;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,8 @@ class IdentifyTenant
                 Config::set('database.connections.tenant.database', $company->database_name);
                 DB::purge('tenant');
                 DB::reconnect('tenant');
+
+                MailConfigHelper::applyMailConfig();
             }
 
             return $next($request);
@@ -70,6 +73,8 @@ class IdentifyTenant
             Config::set('database.connections.tenant.database', $company->database_name);
             DB::purge('tenant');
             DB::reconnect('tenant');
+
+            MailConfigHelper::applyMailConfig();
         }
 
         return $next($request);

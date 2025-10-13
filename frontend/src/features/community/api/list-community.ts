@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, {AxiosResponse} from 'axios'
 import { CommunityResponse } from '../types'
 
 type Params = {
@@ -34,6 +34,41 @@ export const listCommunity = async (params: Params) => {
   return data;
 };
 
+interface ExportParams {
+  type: 'PDF' | 'CSV'
+  limit?: string
+  filters?: {
+    page?: number
+    statusAI?: string | number
+    agent?: string | number
+    q?: string
+  }
+}
+
+export const exportCommunity = async ({
+  type,
+  limit = 'all',
+  filters = {},
+}: ExportParams): Promise<AxiosResponse<Blob>> => {
+  const queryParams: Record<string, any> = {
+    type,
+    limit,
+  }
+
+
+  if (filters.page) queryParams.page = filters.page
+  if (filters.statusAI !== undefined && filters.statusAI !== null && filters.statusAI !== '')
+    queryParams.status_c = Number(filters.statusAI)
+  if (filters.agent !== undefined && filters.agent !== null && filters.agent !== '')
+    queryParams.sales_agent_id = Number(filters.agent)
+  if (filters.q?.trim().length) queryParams.name = filters.q.trim()
+
+  // 📨 Send request
+  return await axios.post('/export-communities', {}, {
+    params: queryParams,
+    responseType: 'blob', // important for binary file data
+  })
+}
 
 
 export const deleteCommunity = async (id: number) => {

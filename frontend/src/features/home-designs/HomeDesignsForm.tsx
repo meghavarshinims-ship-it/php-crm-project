@@ -33,6 +33,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import MultiSelect from '@/components/multi-select'
 import { ReactNode } from "react";
+import { AlertCircle } from 'lucide-react'
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
@@ -59,28 +60,28 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Enter the valid square footage')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter the valid bedrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a number')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter a valid number of bathrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a number')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Enter the valid garage capacity')
+      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a number')
       .optional()
       .or(z.literal('')),
 
        no_of_exteriors: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Enter the valid No of Exteriors')
+      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a number')
       .optional()
       .or(z.literal('')),
 
@@ -182,7 +183,9 @@ interface InputWithLabelProps {
   error?: string
   register: any
   readOnly?: boolean
+  required?: boolean
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void
+  
 }
 
 const generateSeoUrl = (name: string) => {
@@ -204,10 +207,11 @@ const InputWithLabel = ({
   error,
   register,
   readOnly = false,
+  required = false,
   onBlur,
 }: InputWithLabelProps) => (
   <div className='space-y-2'>
-    <Label htmlFor={name}>{label}</Label>
+    <Label htmlFor={name} className='gap-1'>{label} {required && <span className='text-red-500'>*</span>}</Label>
     <Input
       id={name}
       type={type}
@@ -229,7 +233,7 @@ const InputWithLabel = ({
         },
       })}
     />
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
@@ -276,7 +280,7 @@ const SelectWithLabel = ({
         ))}
       </SelectContent>
     </Select>
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'> <AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
@@ -390,17 +394,19 @@ const FileUploadWithLabel = ({
 
         {/* Existing file info */}
         {existingFile && !selectedFile && (
-          <div className='flex items-center justify-between rounded border border-blue-200 bg-blue-50 p-2 w-fit gap-2'>
-            <a
-              href={existingFile}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-sm text-blue-600 hover:underline'
-            >
-            <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" height="20" viewBox="0 0 24 24" width="20" data-name="Layer 1"><path fill='#155dfc' d="m17 14a1 1 0 0 1 -1 1h-8a1 1 0 0 1 0-2h8a1 1 0 0 1 1 1zm-4 3h-5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2zm9-6.515v8.515a5.006 5.006 0 0 1 -5 5h-10a5.006 5.006 0 0 1 -5-5v-14a5.006 5.006 0 0 1 5-5h4.515a6.958 6.958 0 0 1 4.95 2.05l3.484 3.486a6.951 6.951 0 0 1 2.051 4.949zm-6.949-7.021a5.01 5.01 0 0 0 -1.051-.78v4.316a1 1 0 0 0 1 1h4.316a4.983 4.983 0 0 0 -.781-1.05zm4.949 7.021c0-.165-.032-.323-.047-.485h-4.953a3 3 0 0 1 -3-3v-4.953c-.162-.015-.321-.047-.485-.047h-4.515a3 3 0 0 0 -3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3z"/></svg>
-            </a>
-            <span className='text-xs text-blue-600'>✓ Already uploaded</span>
-          </div>
+             <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                   <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                     <a href={existingFile} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+                     {existingFile ? existingFile.split('/').pop() : 'No Video'}
+                     </a>
+                   </span>
+         
+                   {/* Delete icon 
+                   <X
+                     className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                     onClick={() => setOpen(true)}
+                   /> */ }
+                 </div>
         )}
 
         {/* Error messages */}
@@ -486,12 +492,16 @@ export default function HomeDesignsForm({
 
   
 
-  useEffect(() => {
-    if (watchedName) {
-      const newCode = generateSeoUrl(watchedName.trim())
-      setValue('design_code', newCode, { shouldValidate: true })
+useEffect(() => {
+  if (watchedName != null) {
+    const newCode = generateSeoUrl(watchedName.trim());
+    const currentCode = watch('design_code');
+    if (currentCode !== newCode) {
+      setValue('design_code', newCode, { shouldValidate: true });
     }
-  }, [watchedName, setValue])
+  }
+}, [watchedName, setValue]);
+
 
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [isLoadingData, setIsLoadingData] = useState(isEditMode)
@@ -685,14 +695,11 @@ export default function HomeDesignsForm({
       {/* Basic Info */}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
-          label={
-            <>
-              Home Design Name<span className="text-red-500">*</span>
-            </>
-          }
+          label="Home Design Name"
           name='name'
           register={register}
           error={errors.name?.message}
+          required
         />
         <InputWithLabel
           label='Slug'
@@ -765,7 +772,12 @@ export default function HomeDesignsForm({
      
 
          <div>
-          <Label className='mb-2'>Plan Description</Label>
+          <Label className='mb-2'>
+            <span>Plan Description</span>
+            <span className="text-xs text-gray-500">
+              (Max 1500-2000 characters)
+            </span>
+          </Label>
           <Textarea
             {...register('plan_description', {
               onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {

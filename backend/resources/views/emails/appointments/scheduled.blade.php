@@ -43,9 +43,9 @@
                         <td style="padding:30px; color:#333333; font-size:15px; line-height:1.6;">
                             <p style="color:#4f46e5; font-weight:600; margin-top:0;">Thanks for joining us! Now it’s time to put Arches CRM to work for you.</p>
 
-                            <p style="margin:10px 0;">Dear <strong>John David</strong>,</p>
+                            <p style="margin:10px 0;">Dear <strong>{{$contact_name}}</strong>,</p>
 
-                            <p style="margin:10px 0;">Thank you for booking an appointment with <strong>Albert</strong>.</p>
+                            <p style="margin:10px 0;">Thank you for booking an appointment with <strong>{{$employee->first_name}} {{$employee->last_name}}</strong>.</p>
 
                             <p style="margin:10px 0;">We’re pleased to confirm your meeting details as follows:</p>
 
@@ -53,11 +53,11 @@
                             <table width="100%" cellpadding="10" cellspacing="0" border="0" style="background-color:#f4f6ff; border-radius:8px; margin:15px 0;">
                                 <tr>
                                     <td style="font-size:14px; color:#333;">
-                                        📅 <strong>Date:</strong> 30-09-2025<br>
-                                        ⏰ <strong>Time:</strong> 4:00PM<br>
+                                        📅 <strong>Date:</strong> {{$appointment_date}}<br>
+                                        ⏰ <strong>Time:</strong> {{$appointment_date_time}}<br>
                                         🔗 <strong>Link:</strong> 
-                                        <a href="https://crm.archesconstructioncrm.com/skad/sign-in" style="color:#4f46e5; text-decoration:none;">
-                                            https://crm.archesconstructioncrm.com/skad/sign-in
+                                        <a href="{{$appointment_url}}" style="color:#4f46e5; text-decoration:none;">
+                                            {{$appointment_url}}
                                         </a>
                                     </td>
                                 </tr>
@@ -65,7 +65,7 @@
 
                             <!-- Button -->
                             <div style="text-align:center; margin:25px 0;">
-                                <a href="https://crm.archesconstructioncrm.com/skad/sign-in" style="background-color:#4f46e5; color:#ffffff; text-decoration:none; padding:12px 30px; border-radius:6px; font-weight:bold; display:inline-block;">
+                                <a href="{{$url}}" style="background-color:#4f46e5; color:#ffffff; text-decoration:none; padding:12px 30px; border-radius:6px; font-weight:bold; display:inline-block;">
                                     Login Now
                                 </a>
                             </div>

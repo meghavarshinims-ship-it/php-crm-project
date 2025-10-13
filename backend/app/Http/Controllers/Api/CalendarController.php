@@ -25,6 +25,22 @@ class CalendarController extends Controller
     {
         try {
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $admin_user = 0;
+            if(auth()->user()->role->slug == "super_admin" || auth()->user()->role->slug == "administrator"){
+                $admin_user = 1;
+            }
+            
+            $employee_details = [];
+            if(auth()->user()){
+                $employee_details['id'] = auth()->user()->id;
+                $employee_details['email'] = auth()->user()->work_email;
+                $employee_details['username'] = auth()->user()->username;
+                $employee_details['name'] = auth()->user()->first_name.' '.auth()->user()->last_name ?? '';
+
+            }
+            if(!$admin_user){
+                 $request->merge(['team_member' => auth()->user()->id]);
+            }
             $calendars = Calendar::with('teamMember')->applyFilters($request->all())
                 ->paginateData($limit);
             $calendarResources = CalendarResource::collection($calendars);
@@ -55,6 +71,9 @@ class CalendarController extends Controller
                     'offset'       => $timezone->offset ?? null,
                     'abbreviation' => $timezone->abbreviation ?? null,
                 ] : null,
+                'id_admin_user' => $admin_user,
+                'employee_details'  => $employee_details
+
             ];
 
             return apiResponse(200, "Calendars retrieved successfully", $calendarResources, $customMeta);
@@ -736,17 +755,12 @@ class CalendarController extends Controller
         while ($start->copy()->addMinutes($meetingDuration) <= $end) {
             $slotEnd = $start->copy()->addMinutes($meetingDuration);
 
-            // Check if slot overlaps with existing appointments
             $isBooked = CalendarAppointment::where('calendar_id', $calendarId)
                 ->where('record_status', 1)
                 ->where(function($q) use ($start, $slotEnd) {
-                    $q->where(function ($q2) use ($start, $slotEnd) {
-                        $q2->whereBetween('start_time', [$start, $slotEnd])
-                        ->orWhereBetween('end_time', [$start, $slotEnd]);
-                    })
-                    ->orWhere(function($q3) use ($start, $slotEnd) {
-                        $q3->where('start_time', '<', $start)
-                        ->where('end_time', '>', $slotEnd);
+                    $q->where(function ($query) use ($start, $slotEnd) {
+                        $query->where('start_time', '<', $slotEnd)
+                            ->where('end_time', '>', $start);
                     });
                 })->exists();
 
@@ -770,11 +784,9 @@ class CalendarController extends Controller
 
             if (!$isBooked && $overlaps) {
                 $slots[] = [
-                    // Keep existing user timezone format unchanged
                     'start_time' => $slotUserStart->format('Y-m-d h:i A'),
                     'end_time'   => $slotUserEnd->format('Y-m-d h:i A'),
 
-                    // Extra fields with calendar timezone info
                     'calendar_timezone_time' => [
                         'start' => $start->format('Y-m-d h:i A'),
                         'end'   => $slotEnd->format('Y-m-d h:i A'),
