@@ -63,8 +63,6 @@ interface PhoneInputFieldProps {
   onChange: (value: string) => void
   onCountryCodeChange?: (code: string) => void
   required?: boolean
-  onBlur?: () => void
-  disabled?: boolean
 }
 
 
@@ -766,19 +764,31 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-            <div className='space-y-2'>
-              <Label>Contact Number</Label>
-              <PhoneInputField
-                name='phoneNumber' // map to the same form field
-                placeholder='Enter Contact Number'
-                value={form.watch('phoneNumber') || ''} // get current value from RHF
-                onChange={(val) => form.setValue('phoneNumber', val)} // update RHF
-                onCountryCodeChange={(code) =>
-                  form.setValue('phone_number_country_code', code)
-                }
-                required
-              />
+           <div className='space-y-2'>
+                <Label>Contact Number</Label>
+
+                <Controller
+                  name="phoneNumber"
+                  control={form.control}
+                  rules={{ required: 'Phone number is required' }}
+                  render={({ field, fieldState: { error } }) => (
+                    <div>
+                      <PhoneInputField
+                        {...field} 
+                        onCountryCodeChange={(code) =>
+                          form.setValue('phone_number_country_code', code)
+                        }
+                        placeholder="Enter Primary Number"
+                        required
+                      />
+                      {error && (
+                        <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
             </div>
+
 
 
             <Controller
@@ -808,10 +818,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             />
 
             <div className='space-y-2'>
-              <Label>Address</Label>
+             <Label>
+                <span>Address</span>
+                <span className="text-xs text-gray-500">
+                  (Max 500 characters)
+                </span>
+              </Label>
               <Textarea
                 placeholder='Enter Address'
                 {...register('address')}
+                maxLength={500}
                 className='font-funnel w-full'
               />
             </div>
@@ -950,9 +966,10 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Zip Code'
                 {...register('zip_code')}
                 className='font-funnel w-full'
-                onKeyDown={(e) => {
+                maxLength={10}
+               onKeyDown={(e) => {
                   if (
-                    !/[0-9]/.test(e.key) &&
+                    !/[a-zA-Z0-9]/.test(e.key) &&
                     !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)
                   ) {
                     e.preventDefault()
@@ -962,10 +979,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>Nearby Landmarks</Label>
+              <Label>
+                <span>Nearby Landmarks</span>
+                <span className="text-xs text-gray-500">
+                  (Max 150 characters)
+                </span>
+              </Label>
               <Input
                 placeholder='Enter Nearby Landmarks'
                 {...register('nearbyLandmarks')}
+                maxLength={150}
                 className='font-funnel w-full'
               />
             </div>
@@ -1122,10 +1145,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
         {/* Description */}
         <div className='mt-4 space-y-2'>
-          <Label>Description</Label>
+          <Label>
+            <span>Description</span>
+            <span className="text-xs text-gray-500">
+              (Max 1500-2000 characters)
+            </span>
+          </Label>
           <Textarea
             placeholder='Description'
             {...register('description')}
+            maxLength={1000}
             className='font-funnel w-full'
           />
         </div>

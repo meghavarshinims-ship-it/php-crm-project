@@ -60,7 +60,7 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className={`h-auto min-h-[2.5rem] w-full flex-wrap justify-start gap-2 ${
+            className={`min-h-[38px] max-h-[80px] overflow-auto w-full flex-wrap justify-start gap-2 ${
               !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[250px] max-h-[80px] overflow-auto' : ''
             }`}
           >
