@@ -11,7 +11,7 @@ function Index(): React.ReactElement {
 
   return (
     <EmployeesProvider>
-      <PageHeader showBackButton hideSidebar backTo={`/${identifier}/contacts/`}>
+      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">Add New Contact</p>
       </PageHeader>
 

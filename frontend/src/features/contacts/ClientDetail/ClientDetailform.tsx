@@ -1109,9 +1109,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             setIsLoading(false);
         }
     };
-    useEffect(() => {
-        fetchContact();
-    }, [form]);
 
     useEffect(() => {
         fetchContact();
@@ -1184,7 +1181,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             toast.success("Contact details updated successfully", { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).message, {
+            toast.error("Failed to update contact details: " + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {
@@ -1360,8 +1357,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             ? `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim()
                             : 'Jerry Helfer'}
                     </h2>
-                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center">
-                        {contactTags.slice(0, 2).map((tag, i) => (
+                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
+                        {contactTags.map((tag, i) => (
                             <span
                                 key={tag.name}
                                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
@@ -1370,14 +1367,14 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 <span className="font-semibold text-xs">{tag.name}</span>
                             </span>
                         ))}
-                        {contactTags.length > 2 && (
+                        {/* {contactTags.length > 2 && (
                             <span
                                 onClick={() => setOpenShowAllTags(true)}
                                 className="cursor-pointer text-xs font-semibold text-blue-600"
                             >
                                 +{contactTags.length - 2} more
                             </span>
-                        )}
+                        )} */}
                     </div>
                 </div>
                 <div>
