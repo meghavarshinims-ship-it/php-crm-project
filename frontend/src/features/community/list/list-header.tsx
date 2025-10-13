@@ -21,6 +21,7 @@ type CommunityListHeaderProps = {
   onExport?: () => void
   setPage?: (page: number) => void
   agent?: string
+  statusAI?: string
   setAgent?: (agent: string) => void
 }
 
@@ -35,6 +36,7 @@ export default function CommunityListHeader({
   setStatusAI,
   setPage,
   agent,
+  statusAI,
   setAgent,
 }: CommunityListHeaderProps) {
   const handleSearchChange = (value: string) => {
@@ -67,6 +69,9 @@ export default function CommunityListHeader({
   useEffect(() => {
     fetchAgents()
   }, [searchAgent])
+
+
+  console.log(agent)
 
 
 
@@ -167,7 +172,7 @@ export default function CommunityListHeader({
           </Button>
         </div>
       </div>
-      <CommunityExportDailog open={exportDialogOpen} search={search} agent={agent} setOpen={setExportDialogOpen} />
+      <CommunityExportDailog open={exportDialogOpen} statusAI={statusAI} search={search} agent={agent} setOpen={setExportDialogOpen} />
     </div>
   )
 }

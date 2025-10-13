@@ -102,7 +102,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     if (type === 'pipeline') {
-         const permission = usePermissionStore((state) => state.permissions);
+        const permission = usePermissionStore((state) => state.permissions);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
@@ -126,12 +126,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                     </div>
                     <div className="flex gap-2 items-center">
                         {/* <AddPipelineDialog /> */}
-                        {permission.includes('opportunities.add') && 
-                        <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'
-                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                        >
-                            <CirclePlus className="h-4 w-4" />
-                        </Button>
+                        {permission.includes('opportunities.add') &&
+                            <Button variant="default" size="icon" className='hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow'
+                                onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
+                            >
+                                <CirclePlus className="h-4 w-4" />
+                            </Button>
                         }
                     </div>
                 </div>
@@ -146,7 +146,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                             <input
                                 type="text"
-                                placeholder="Search2"
+                                placeholder="Search"
                                 value={searchOpportunities}
                                 onChange={(e) => setSearchOpportunities(e.target.value)}
                                 onKeyDown={e => {

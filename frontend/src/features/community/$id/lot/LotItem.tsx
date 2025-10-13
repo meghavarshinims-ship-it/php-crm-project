@@ -33,11 +33,15 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
     <div className='rounded-lg border p-4 shadow-sm'>
       <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
         <Input
-         
           placeholder='Lot #'
           value={lot.number}
-          onChange={(e) => updateLot(lot.id, 'number', e.target.value)}
-          className='min-w-[60px] flex-1'
+          maxLength={10}
+          onChange={(e) => {
+            const value = e.target.value
+            if (/^\d*$/.test(value) && value.length <= 10) {
+              updateLot(lot.id, 'number', value)
+            }
+          }}
         />
 
         <Select
@@ -63,7 +67,13 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
          type="number"
           placeholder='Square feet'
           value={lot.sqft}
-          onChange={(e) => updateLot(lot.id, 'sqft', e.target.value)}
+          maxLength={10}
+          onChange={(e) => {
+            const value = e.target.value
+            if (/^\d*\.?\d*$/.test(value) && value.length <= 20) {
+              updateLot(lot.id, 'sqft', value)
+            }
+          }}
           className='min-w-[100px] flex-1'
         />
 
@@ -71,7 +81,13 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
          type="number"
           placeholder='Enter Price'
           value={lot.price}
-          onChange={(e) => updateLot(lot.id, 'price', e.target.value)}
+          maxLength={10}
+          onChange={(e) => {
+          const value = e.target.value
+          if (/^\d*\.?\d*$/.test(value) && value.length <= 20) {
+            updateLot(lot.id, 'price', value)
+          }
+        }}
           className='min-w-[100px] flex-1'
         />
       </div>

@@ -60,28 +60,28 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Enter the valid square footage')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter the valid bedrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a number')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Enter a valid number of bathrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a number')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Enter the valid garage capacity')
+      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a number')
       .optional()
       .or(z.literal('')),
 
        no_of_exteriors: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Enter the valid No of Exteriors')
+      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a number')
       .optional()
       .or(z.literal('')),
 
@@ -208,7 +208,7 @@ const InputWithLabel = ({
   onBlur,
 }: InputWithLabelProps) => (
   <div className='space-y-2'>
-    <Label htmlFor={name}>{label}</Label>
+    <Label htmlFor={name} className='gap-1'>{label}</Label>
     <Input
       id={name}
       type={type}
@@ -715,28 +715,24 @@ export default function HomeDesignsForm({
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
-          type="number"
           register={register}
           error={errors.square_footage?.message}
         />
         <InputWithLabel
           label='Bedrooms'
           name='number_of_bedrooms'
-          type="number"
           register={register}
           error={errors.number_of_bedrooms?.message}
         />
         <InputWithLabel
           label='Bathrooms'
           name='number_of_bathrooms'
-          type="number"
           register={register}
           error={errors.number_of_bathrooms?.message}
         />
         <InputWithLabel
           label='Garage Capacity'
           name='garage_capacity'
-          type="number"
           register={register}
           error={errors.garage_capacity?.message}
         />
@@ -744,7 +740,6 @@ export default function HomeDesignsForm({
          <InputWithLabel
           label='No of Exteriors'
           name='no_of_exteriors'
-          type="number"
           register={register}
           error={errors.no_of_exteriors?.message}
         />

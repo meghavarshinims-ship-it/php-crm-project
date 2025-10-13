@@ -82,6 +82,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\HomeDesignSeriesController;
 use App\Http\Controllers\Api\GalleryCategoryController;
 use App\Http\Controllers\Api\LotFileManagmentController;
+use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
 
 Route::get('/test', function (Request $request) {
@@ -803,6 +804,12 @@ Route::prefix('v1')->group(function () {
         // Ninja Support URL
         //----------------------------------
         Route::get('/ninja-support-url', NinjaSupportController::class);
+
+        // Sendgrid Mail Setup
+        //----------------------------------
+        Route::get('sendgrid/integration', [MailSetupController::class, 'getMailDetails']);
+        Route::post('sendgrid/integration', [MailSetupController::class, 'updateMailDetails']);
+        Route::delete('sendgrid/integration', [MailSetupController::class, 'removeMailDetails']);
     });
 });
 

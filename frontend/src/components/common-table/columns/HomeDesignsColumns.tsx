@@ -31,7 +31,7 @@ export const getHomeColumns = ({
   {
     accessorKey: 'name',
     header: () => (
-      <div className='ml-2 w-[160px] pl-4 font-semibold'>Home Designs</div>
+      <div className='ml-2 w-[140px] pl-4 font-semibold'>Home Designs</div>
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>{row.original.name}</div>
@@ -76,7 +76,7 @@ export const getHomeColumns = ({
     {
     accessorKey: 'garages',
     header: () => (
-      <div className='ml-2 w-[70px] pl-4 font-semibold'>Garages</div>
+      <div className='ml-2 w-[90px] pl-4 font-semibold'>Garages</div>
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
@@ -106,7 +106,7 @@ export const getHomeColumns = ({
   },
   {
     accessorKey: 'story',
-    header: () => <div className='w-[100px] font-semibold'>Story</div>,
+    header: () => <div className='w-[80px] font-semibold'>Story</div>,
     cell: ({ row }) => (
       <div>{row.original.homeDesignStory?.title || 'N/A'}</div>
     ),
