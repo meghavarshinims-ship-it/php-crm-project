@@ -142,7 +142,8 @@ class CalendarAppointmentController extends Controller
             }
 
             $employee = Employee::find($teamMemberId);
-
+            $contact = Contact::find($contactId);
+            
             // Save appointment
             $appointment = CalendarAppointment::create([
                 'calendar_id'       => $calendar->id,
@@ -165,7 +166,7 @@ class CalendarAppointmentController extends Controller
 
             try {
                 Mail::to($employee->work_email)->cc([$contactEmail])
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment,$contact));
             } catch (\Exception $mailException) {
                 return apiResponse(500, "Appointment booked but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
             }
