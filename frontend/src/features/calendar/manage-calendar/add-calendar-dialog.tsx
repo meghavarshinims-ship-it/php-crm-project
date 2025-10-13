@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
 import { CirclePlus, Loader } from 'lucide-react'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -39,7 +40,6 @@ import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { useCreateCalendar } from '../hooks/useCreateCalendar'
 import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { CALENDAR_TYPE } from '../types'
-import { usePermissionStore } from '@/stores/permissionStore'
 
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -243,16 +243,16 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   }
 
   const calendarName = form.watch('calendarName')
-  const permission = usePermissionStore((state) => state.permissions);
+  const permission = usePermissionStore((state) => state.permissions)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-      {permission.includes('settings.calendar_master.add') &&
-        <Button>
-          <CirclePlus className='h-4 w-4' />
-          Add Calendar
-        </Button>
-      }
+        {permission.includes('settings.calendar_master.add') && (
+          <Button>
+            <CirclePlus className='h-4 w-4' />
+            Add Calendar
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'>
         <DialogHeader>
@@ -367,7 +367,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 <div className='space-y-2'>
                   <Label htmlFor='customUrl'>Custom URL</Label>
                   <div className='flex'>
-                    <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
+                    <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
                       /{identifier}/widget/bookings/
                     </div>
                     <Input
@@ -377,7 +377,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                         calendarName?.replace(/\s+/g, '-').toLowerCase() || ''
                       }
                       disabled
-                      className='rounded-l-none border-l-0 focus:border-l'
+                      className='rounded-l-none border-l-0 pl-1 focus:border-l'
                     />
                   </div>
                 </div>
