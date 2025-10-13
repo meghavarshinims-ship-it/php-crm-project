@@ -246,14 +246,20 @@ class PermissionsSeeder extends Seeder
             ['name' => 'home_builders.qmi_brochure.edit', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'edit'],
             ['name' => 'home_builders.qmi_brochure.view', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'view'],
             ['name' => 'home_builders.qmi_brochure.delete', 'display_name' => 'QMI Brochure', 'module' => 'home_builders.qmi_brochure', 'action' => 'delete'],
+
+            ['name' => 'home_builders.settings.access', 'display_name' => 'Home Builder Settings', 'module' => 'home_builders.settings', 'action' => 'access'],
+            ['name' => 'home_builders.settings.add', 'display_name' => 'Create Home Builder Settings', 'module' => 'home_builders.settings', 'action' => 'add'],
+            ['name' => 'home_builders.settings.edit', 'display_name' => 'Edit Home Builder Settings', 'module' => 'home_builders.settings', 'action' => 'edit'],
+            ['name' => 'home_builders.settings.view', 'display_name' => 'View Home Builder Settings', 'module' => 'home_builders.settings', 'action' => 'view'],
+            ['name' => 'home_builders.settings.delete', 'display_name' => 'Delete Home Builder Settings', 'module' => 'home_builders.settings', 'action' => 'delete'],
             
             //settings
 
-            ['name' => 'settings.business_profile.access', 'display_name' => 'Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'access'],
-            ['name' => 'settings.business_profile.add', 'display_name' => 'Create Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'add'],
-            ['name' => 'settings.business_profile.edit', 'display_name' => 'Edit Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'edit'],
-            ['name' => 'settings.business_profile.view', 'display_name' => 'View Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'view'],
-            ['name' => 'settings.business_profile.delete', 'display_name' => 'Delete Company Setup Settings', 'module' => 'settings.business_profile', 'action' => 'delete'],
+            ['name' => 'settings.business_profile.access', 'display_name' => 'Company Setup', 'module' => 'settings.business_profile', 'action' => 'access'],
+            ['name' => 'settings.business_profile.add', 'display_name' => 'Create Company Setup', 'module' => 'settings.business_profile', 'action' => 'add'],
+            ['name' => 'settings.business_profile.edit', 'display_name' => 'Edit Company Setup', 'module' => 'settings.business_profile', 'action' => 'edit'],
+            ['name' => 'settings.business_profile.view', 'display_name' => 'View Company Setup', 'module' => 'settings.business_profile', 'action' => 'view'],
+            ['name' => 'settings.business_profile.delete', 'display_name' => 'Delete Company Setup', 'module' => 'settings.business_profile', 'action' => 'delete'],
             
             ['name' => 'settings.user_role.access', 'display_name' => 'User Role', 'module' => 'settings.user_role', 'action' => 'access'],
             ['name' => 'settings.user_role.add', 'display_name' => 'Create User Role', 'module' => 'settings.user_role', 'action' => 'add'],
@@ -261,11 +267,11 @@ class PermissionsSeeder extends Seeder
             ['name' => 'settings.user_role.view', 'display_name' => 'View User Role', 'module' => 'settings.user_role', 'action' => 'view'],
             ['name' => 'settings.user_role.delete', 'display_name' => 'Delete User Role', 'module' => 'settings.user_role', 'action' => 'delete'],
 
-            ['name' => 'settings.software_integration.access', 'display_name' => 'Integration Settings', 'module' => 'settings.software_integration', 'action' => 'access'],
-            ['name' => 'settings.software_integration.add', 'display_name' => 'Add Integration Settings', 'module' => 'settings.software_integration', 'action' => 'add'],
-            ['name' => 'settings.software_integration.edit', 'display_name' => 'Edit Integration Settings', 'module' => 'settings.software_integration', 'action' => 'edit'],
-            ['name' => 'settings.software_integration.view', 'display_name' => 'View Integration Settings', 'module' => 'settings.software_integration', 'action' => 'view'],
-            ['name' => 'settings.software_integration.delete', 'display_name' => 'Delete Integration Settings', 'module' => 'settings.software_integration', 'action' => 'delete'],
+            ['name' => 'settings.software_integration.access', 'display_name' => 'Integration', 'module' => 'settings.software_integration', 'action' => 'access'],
+            ['name' => 'settings.software_integration.add', 'display_name' => 'Add Integration', 'module' => 'settings.software_integration', 'action' => 'add'],
+            ['name' => 'settings.software_integration.edit', 'display_name' => 'Edit Integration', 'module' => 'settings.software_integration', 'action' => 'edit'],
+            ['name' => 'settings.software_integration.view', 'display_name' => 'View Integration', 'module' => 'settings.software_integration', 'action' => 'view'],
+            ['name' => 'settings.software_integration.delete', 'display_name' => 'Delete Integration', 'module' => 'settings.software_integration', 'action' => 'delete'],
 
             ['name' => 'settings.sites.access', 'display_name' => 'Sites', 'module' => 'settings.sites', 'action' => 'access'],
             ['name' => 'settings.sites.add', 'display_name' => 'Create Sites', 'module' => 'settings.sites', 'action' => 'add'],
@@ -273,11 +279,11 @@ class PermissionsSeeder extends Seeder
             ['name' => 'settings.sites.view', 'display_name' => 'View Sites', 'module' => 'settings.sites', 'action' => 'view'],
             ['name' => 'settings.sites.delete', 'display_name' => 'Delete Sites', 'module' => 'settings.sites', 'action' => 'delete'],
             
-            ['name' => 'settings.whatsapp_setup.access', 'display_name' => 'WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'access'],
-            ['name' => 'settings.whatsapp_setup.add', 'display_name' => 'Create WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'add'],
-            ['name' => 'settings.whatsapp_setup.edit', 'display_name' => 'Edit WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'edit'],
-            ['name' => 'settings.whatsapp_setup.view', 'display_name' => 'View WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'view'],
-            ['name' => 'settings.whatsapp_setup.delete', 'display_name' => 'Delete WhatsApp Setup Settings', 'module' => 'settings.whatsapp_setup', 'action' => 'delete'],
+            ['name' => 'settings.whatsapp_setup.access', 'display_name' => 'WhatsApp Setup', 'module' => 'settings.whatsapp_setup', 'action' => 'access'],
+            ['name' => 'settings.whatsapp_setup.add', 'display_name' => 'Create WhatsApp Setup', 'module' => 'settings.whatsapp_setup', 'action' => 'add'],
+            ['name' => 'settings.whatsapp_setup.edit', 'display_name' => 'Edit WhatsApp Setup', 'module' => 'settings.whatsapp_setup', 'action' => 'edit'],
+            ['name' => 'settings.whatsapp_setup.view', 'display_name' => 'View WhatsApp Setup', 'module' => 'settings.whatsapp_setup', 'action' => 'view'],
+            ['name' => 'settings.whatsapp_setup.delete', 'display_name' => 'Delete WhatsApp Setup', 'module' => 'settings.whatsapp_setup', 'action' => 'delete'],
 
             ['name' => 'settings.calendar_master.access', 'display_name' => 'Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'access'],
             ['name' => 'settings.calendar_master.add', 'display_name' => 'Create Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'add'],
@@ -320,6 +326,7 @@ class PermissionsSeeder extends Seeder
             'home_builders.home_designs',
             'home_builders.model_homes',
             'home_builders.qmi_brochure',
+            'home_builders.settings',
         ];
         // $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
         $adminPermissions = $allPermissions

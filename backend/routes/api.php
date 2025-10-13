@@ -82,6 +82,8 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\HomeDesignSeriesController;
 use App\Http\Controllers\Api\GalleryCategoryController;
 use App\Http\Controllers\Api\LotFileManagmentController;
+use App\Http\Controllers\Api\NinjaSupportController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -797,6 +799,10 @@ Route::prefix('v1')->group(function () {
         Route::get('gallery-categories/type/{type}', [GalleryCategoryController::class, 'getByType']);
         Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
+
+        // Ninja Support URL
+        //----------------------------------
+        Route::get('/ninja-support-url', NinjaSupportController::class);
     });
 });
 
