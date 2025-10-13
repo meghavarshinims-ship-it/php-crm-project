@@ -183,7 +183,9 @@ interface InputWithLabelProps {
   error?: string
   register: any
   readOnly?: boolean
+  required?: boolean
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void
+  
 }
 
 const generateSeoUrl = (name: string) => {
@@ -205,10 +207,11 @@ const InputWithLabel = ({
   error,
   register,
   readOnly = false,
+  required = false,
   onBlur,
 }: InputWithLabelProps) => (
   <div className='space-y-2'>
-    <Label htmlFor={name} className='gap-1'>{label}</Label>
+    <Label htmlFor={name} className='gap-1'>{label} {required && <span className='text-red-500'>*</span>}</Label>
     <Input
       id={name}
       type={type}
@@ -686,14 +689,11 @@ export default function HomeDesignsForm({
       {/* Basic Info */}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
-          label={
-            <>
-              Home Design Name<span className="text-red-500">*</span>
-            </>
-          }
+          label="Home Design Name"
           name='name'
           register={register}
           error={errors.name?.message}
+          required
         />
         <InputWithLabel
           label='Slug'
