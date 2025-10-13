@@ -20,9 +20,10 @@ type Props = {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>
   search?: string
   agent?: string
+  statusAI?: string
 }
 
-const CommunityExportDailog = ({ open, setOpen,search,agent }: Props) => {
+const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) => {
   const [loading, setLoading] = useState(false)
 
   const handleExport = async (type: 'PDF' | 'CSV') => {
@@ -31,7 +32,7 @@ const CommunityExportDailog = ({ open, setOpen,search,agent }: Props) => {
   try {
     const response: AxiosResponse<Blob> = await exportCommunity({type, filters: {
         page: 1,
-        statusAI: '',
+        statusAI: statusAI,
         agent: agent,
         q: search,
       }} );

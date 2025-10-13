@@ -87,8 +87,8 @@
                 <th>Garages</th>
                 <th>No of Exteriors</th>
                 <th>Status</th>
-                <th>Design Story</th>
-                <th>Design Series</th>
+                <th>Story</th>
+                <th>Series</th>
             </tr>
         </thead>
         <tbody>

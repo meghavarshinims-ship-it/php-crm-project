@@ -226,6 +226,7 @@ const schema = z.object({
   zip_code: z.string().nullable().optional(),
   phone_number_country_code: z.string().optional(),
   sales_agent_id: z.string().optional(),
+  video_id: z.number().nullable().optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -258,7 +259,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       phone_number_country_code: '91',
       sales_agent_id: '',
       video: initialFile || null,
-      video_url:''
+      video_url:'',
+      video_id: null
     },
   })
   const {
@@ -286,7 +288,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const selectedCountryId = form.watch('country')
   const selectedStateId = form.watch('state')
   const watchedName = watch('communityName')
-  const VideoUrl = watch('video_url')
+  const videoUrl = watch('video_url')
+  const video_id = watch('video_id')
   const [isPopulating, setIsPopulating] = useState(false)
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [initialCityId, setInitialCityId] = useState<string | null>(null)
@@ -294,7 +297,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
   const videoInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(communityId)
+  const [loading, setLoading] = useState(false)
 
 
 
@@ -357,7 +360,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         }
       } catch (error) {
         console.error('Error loading initial data:', error)
-        toast.error('Failed to load initial data.')
+      //  toast.error('Failed to load initial data.')
       }
     }
 
@@ -389,6 +392,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       setValue('nearbyLandmarks', res.nearby_landmarks || '')
       setValue('video_url', res.video_url || '')
       setValue('status_c', res.status_c || 0)
+      setValue('video_id', res.video_id || null)
       setValue(
         'sales_agent_id',
         res.sales_agent_id ? String(res.sales_agent_id) : ''
@@ -432,7 +436,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         )
       }
     } catch (error) {
-      toast.error('Failed to load community data.')
+      toast.error('Failed to load community data.', { duration: 3000 })
     } finally {
       setIsPopulating(false)
       setLoadingStatic(false)
@@ -489,7 +493,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           setCities([])
         }
       } catch {
-        toast.error('Failed to load states.')
+        toast.error('Failed to load states.', { duration: 3000 })
       }
     }
 
@@ -522,7 +526,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           setValue('city', '')
         }
       } catch {
-        toast.error('Failed to load cities.')
+        toast.error('Failed to load cities.', { duration: 3000 })
       }
     }
 
@@ -544,7 +548,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     const handleDeleteConfirm = async () => {
     try {
       setLoading(true)
-      await deleteVideo(communityId) 
+      await deleteVideo(video_id as number) 
+       setValue('video_id', null)
        toast.success('Video deleted Successfully', { duration: 3000 })
       setOpen(false)
     } catch (error) {
@@ -608,9 +613,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         .catch((err: any) => {
           const errorData = err?.response?.data
           if (errorData?.message) {
-            toast.error(errorData.message)
+            toast.error(errorData.message, { duration: 3000 })
           } else {
-            toast.error('Something went wrong')
+            toast.error('Something went wrong', { duration: 3000 })
           }
         })
     } else {
@@ -624,9 +629,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         .catch((err: any) => {
           const errorData = err?.response?.data
           if (errorData?.message) {
-            toast.error(errorData.message)
+            toast.error(errorData.message, { duration: 3000 })
           } else {
-            toast.error('Something went wrong')
+            toast.error('Something went wrong', { duration: 3000 })
           }
         })
     }
@@ -1074,29 +1079,29 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         <Input type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
         {displayFile && (
-          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
-            <span className="text-sm">
+          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+            <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
               {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
             </span>
             <X
-                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
                   onClick={handleRemove}
                 />
           </div>
         )}
 
 
-       {VideoUrl && (
-        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
-          <span className="text-sm">
-            <a href={VideoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+       {video_id && (
+        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
               Preview Video
             </a>
           </span>
 
           {/* Delete icon */}
           <X
-            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
             onClick={() => setOpen(true)}
           />
         </div>

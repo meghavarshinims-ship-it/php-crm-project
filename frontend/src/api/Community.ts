@@ -89,7 +89,9 @@ export const getHomeDesignStories = async () => {
 };
 
 
-export const deleteVideo = async (id:number) => {
-  const { data } = await axios.delete(`/file-delete/${id}`);
+export const deleteVideo = async (id: number) => {
+  const { data } = await axios.delete(`/file-delete/${id}`, {
+    data: { fileId: id },
+  });
   return data.data;
 };
