@@ -755,17 +755,12 @@ class CalendarController extends Controller
         while ($start->copy()->addMinutes($meetingDuration) <= $end) {
             $slotEnd = $start->copy()->addMinutes($meetingDuration);
 
-            // Check if slot overlaps with existing appointments
             $isBooked = CalendarAppointment::where('calendar_id', $calendarId)
                 ->where('record_status', 1)
                 ->where(function($q) use ($start, $slotEnd) {
-                    $q->where(function ($q2) use ($start, $slotEnd) {
-                        $q2->whereBetween('start_time', [$start, $slotEnd])
-                        ->orWhereBetween('end_time', [$start, $slotEnd]);
-                    })
-                    ->orWhere(function($q3) use ($start, $slotEnd) {
-                        $q3->where('start_time', '<', $start)
-                        ->where('end_time', '>', $slotEnd);
+                    $q->where(function ($query) use ($start, $slotEnd) {
+                        $query->where('start_time', '<', $slotEnd)
+                            ->where('end_time', '>', $start);
                     });
                 })->exists();
 
@@ -789,11 +784,9 @@ class CalendarController extends Controller
 
             if (!$isBooked && $overlaps) {
                 $slots[] = [
-                    // Keep existing user timezone format unchanged
                     'start_time' => $slotUserStart->format('Y-m-d h:i A'),
                     'end_time'   => $slotUserEnd->format('Y-m-d h:i A'),
 
-                    // Extra fields with calendar timezone info
                     'calendar_timezone_time' => [
                         'start' => $start->format('Y-m-d h:i A'),
                         'end'   => $slotEnd->format('Y-m-d h:i A'),
