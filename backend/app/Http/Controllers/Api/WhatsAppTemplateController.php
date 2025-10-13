@@ -68,11 +68,7 @@ class WhatsAppTemplateController extends Controller
                 ];
             });
 
-            return apiResponse(200, 'Templates retrieved successfully', [
-                'templates' => $templateData,
-                'selected_waba' => $selectedWaba,
-                'total_count' => $templates->count()
-            ]);
+            return apiResponse(200, 'Templates retrieved successfully',$templateData);
         } catch (\Exception $e) {
             return apiResponse(500, 'Error retrieving templates', ['error' => $e->getMessage()]);
         }

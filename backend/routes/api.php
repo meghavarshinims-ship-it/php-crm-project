@@ -82,6 +82,8 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\HomeDesignSeriesController;
 use App\Http\Controllers\Api\GalleryCategoryController;
 use App\Http\Controllers\Api\LotFileManagmentController;
+use App\Http\Controllers\Api\NinjaSupportController;
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -681,6 +683,8 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
 
+        Route::post('/fetch-templates-from-whatsapp', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'fetchTemplatesFromWhatsApp']);
+
         Route::prefix('integrations/whatsapp')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
             Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
@@ -689,7 +693,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/get-available-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getAvailableWabaAccounts']);
             Route::post('/select-waba-account', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'selectWabaAccount']);
             Route::get('/stored-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStoredWabaAccounts']);
-            Route::post('/fetch-templates-from-whatsapp', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'fetchTemplatesFromWhatsApp']);
+            
         });
         
         
@@ -795,6 +799,10 @@ Route::prefix('v1')->group(function () {
         Route::get('gallery-categories/type/{type}', [GalleryCategoryController::class, 'getByType']);
         Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
+
+        // Ninja Support URL
+        //----------------------------------
+        Route::get('/ninja-support-url', NinjaSupportController::class);
     });
 });
 

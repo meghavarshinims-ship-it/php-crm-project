@@ -39,3 +39,10 @@ export const updatePhoneNumberStatus = async (id: number, isActive: number): Pro
   );
   return data.data;
 };
+export const syncTemplateFromFacebook = async (body: any): Promise<any> => {
+  const { data } = await axios.post<{ data: any }>(
+    `/fetch-templates-from-whatsapp`,
+    body
+  );
+  return data;
+};

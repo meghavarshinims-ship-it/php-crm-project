@@ -139,8 +139,8 @@ export default function CreateTemplate(type: any) {
         setLoading(true);
         const templateName =
             activeTab === "location"
-                ? `welcome_message_location_${form.name.toLowerCase().replace(/\s+/g, "_")}`
-                : `welcome_message_${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+                ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
+                : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
         let headerComponent: any = null;
         let bodyComponent: any = null;
         if (activeTab === "text" || activeTab === "location") {
