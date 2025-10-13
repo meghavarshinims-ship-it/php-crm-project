@@ -266,7 +266,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors , isSubmitting},
   } = form
 
   const navigate = useNavigate()
@@ -294,7 +294,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
   const videoInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(communityId)
 
 
 
@@ -388,6 +388,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       setValue('communityWebsite', res.page_url || '')
       setValue('nearbyLandmarks', res.nearby_landmarks || '')
       setValue('video_url', res.video_url || '')
+      setValue('status_c', res.status_c || 0)
       setValue(
         'sales_agent_id',
         res.sales_agent_id ? String(res.sales_agent_id) : ''
@@ -555,7 +556,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
 
-  const onSubmit = (data: any) => {
+  const onSubmit =  async (data: any) => {
     const formData = new FormData()
 
     formData.append('name', data.communityName)
@@ -597,7 +598,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     if (communityId) formData.append('_method', 'PUT')
 
     if (communityId) {
-      updateCommunity(communityId, formData, 'form-data')
+      await updateCommunity(communityId, formData, 'form-data')
         .then((res: any) => {
           if (res) {
             toast.success('Community Updated Successfully', { duration: 3000 })
@@ -613,7 +614,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           }
         })
     } else {
-      saveCommunity(formData, 'form-data')
+      await saveCommunity(formData, 'form-data')
         .then((res: any) => {
           if (res) {
             toast.success('Community Added Successfully', { duration: 3000 })
@@ -1169,12 +1170,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           >
             Cancel
           </Button>
-          <Button
-            type='submit'
-            className='w-full bg-blue-600 hover:bg-blue-700 sm:w-auto'
-          >
-            Submit
-          </Button>
+           <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
+            >
+              {(isSubmitting)
+                ? (communityId ? 'Updating...' : 'Submitting...')
+                : (communityId ? 'Update' : 'Submit')}
+            </Button>
+                
         </div>
       </form>
     </div>
