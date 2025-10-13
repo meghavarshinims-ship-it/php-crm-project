@@ -33,6 +33,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import MultiSelect from '@/components/multi-select'
 import { ReactNode } from "react";
+import { AlertCircle } from 'lucide-react'
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
@@ -229,7 +230,7 @@ const InputWithLabel = ({
         },
       })}
     />
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
@@ -276,7 +277,7 @@ const SelectWithLabel = ({
         ))}
       </SelectContent>
     </Select>
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'> <AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
@@ -714,24 +715,28 @@ export default function HomeDesignsForm({
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
+          type="number"
           register={register}
           error={errors.square_footage?.message}
         />
         <InputWithLabel
           label='Bedrooms'
           name='number_of_bedrooms'
+          type="number"
           register={register}
           error={errors.number_of_bedrooms?.message}
         />
         <InputWithLabel
           label='Bathrooms'
           name='number_of_bathrooms'
+          type="number"
           register={register}
           error={errors.number_of_bathrooms?.message}
         />
         <InputWithLabel
           label='Garage Capacity'
           name='garage_capacity'
+          type="number"
           register={register}
           error={errors.garage_capacity?.message}
         />
@@ -739,6 +744,7 @@ export default function HomeDesignsForm({
          <InputWithLabel
           label='No of Exteriors'
           name='no_of_exteriors'
+          type="number"
           register={register}
           error={errors.no_of_exteriors?.message}
         />
