@@ -61,7 +61,7 @@ const MultiSelect = ({
             variant='outline'
             role='combobox'
             className={`min-h-[36px] max-h-[80px] overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
-              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[250px] max-h-[80px] overflow-auto' : ''
+              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[200px] max-h-[80px] min-h-[40px] overflow-auto' : ''
             }`}
           >
             {value.length > 0 ? (
