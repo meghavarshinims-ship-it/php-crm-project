@@ -23,7 +23,7 @@ const EditView: React.FC = () => {
       <Tabs defaultValue="edit" className="w-full">
         <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-6 shadow-none py-0 rounded-bl-none rounded-br-none px-0">
           <TabsTrigger value="edit" className={tabTriggerClasses}>
-            Homes Basic Information
+           Edit Homes
           </TabsTrigger>
 
           <TabsTrigger value="file" className={tabTriggerClasses}>
