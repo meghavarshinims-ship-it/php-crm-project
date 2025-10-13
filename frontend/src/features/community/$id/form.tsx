@@ -1079,12 +1079,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         <Input type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
         {displayFile && (
-          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
-            <span className="text-sm">
+          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+            <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
               {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
             </span>
             <X
-                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
                   onClick={handleRemove}
                 />
           </div>
@@ -1092,8 +1092,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
        {video_id && (
-        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded">
-          <span className="text-sm">
+        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
             <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
               Preview Video
             </a>
@@ -1101,7 +1101,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
           {/* Delete icon */}
           <X
-            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700"
+            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
             onClick={() => setOpen(true)}
           />
         </div>
