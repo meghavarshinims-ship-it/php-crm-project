@@ -184,7 +184,7 @@ class OutlookController extends Controller
 
             $message = $response->json();
             
-            logger("hi from message", $message);
+           // logger("hi from message", $message);
             
 
             // 3️⃣ Find original parent email log

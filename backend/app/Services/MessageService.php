@@ -111,7 +111,8 @@ class MessageService
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
-                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+                $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
                 if ($activeWhatsAppNumber) {
                     $params['from'] = "whatsapp:" . $activeWhatsAppNumber->display_phone_number;
                 } else {
@@ -625,7 +626,8 @@ class MessageService
 
     public function sendWhatsAppMessage(Contact $contact, string $phoneNo, string $message, $attachments = [])
     {
-        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+        $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
         if ($activeWhatsAppNumber) {
             $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
         } else {
@@ -761,7 +763,8 @@ class MessageService
             // Get WhatsApp credentials from integrations
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
             
-            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
             if ($activeWhatsAppNumber) {
                 $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
             } else {
@@ -864,7 +867,8 @@ class MessageService
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
     
             if (!$activeWhatsAppNumber || !$accessToken) {
                 return [
