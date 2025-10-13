@@ -80,12 +80,11 @@
     <table>
         <thead>
             <tr>
-                <th>Name</th>
-        
-                <th>Square Footage</th>
-                <th>Bedrooms</th>
-                <th>Bathrooms</th>
-                <th>Garage</th>
+                <th>Home Designs</th>
+                <th>Sq feet</th>
+                <th>Beds</th>
+                <th>Baths</th>
+                <th>Garages</th>
                 <th>No of Exteriors</th>
                 <th>Status</th>
                 <th>Design Story</th>

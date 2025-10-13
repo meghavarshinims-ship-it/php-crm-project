@@ -26,6 +26,7 @@ class CommunityResource extends JsonResource
                 ? explode(',', $this->product_type_category_id)
                 : [],
             "video_url" => $this->getFirstMediaUrl('video'),
+            "video_id" => $this->getMedia('video')->first()?->id,
             "home_price_range" => $this->home_price_range,
             "status_id" => $this->status_id,
             "price_range_id" => $this->price_range_id,

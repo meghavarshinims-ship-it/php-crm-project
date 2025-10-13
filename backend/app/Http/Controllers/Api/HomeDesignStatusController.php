@@ -27,23 +27,23 @@ class HomeDesignStatusController extends Controller
         return apiResponse(200, "Home Design Status saved successfully", $status);
     }
 
-    public function show(HomeDesignStatus $homeDesignStatus)
+    public function show(HomeDesignStatus $home_designs_status)
     {
-        $status = new HomeDesignStatusResource($homeDesignStatus);
+        $status = new HomeDesignStatusResource($home_designs_status);
         return apiResponse(200, "Home Design Status retrieved successfully", $status);
     }
 
-    public function update(HomeDesignStatusRequest $request, HomeDesignStatus $homeDesignStatus)
+    public function update(HomeDesignStatusRequest $request, HomeDesignStatus $home_designs_status)
     {
-        $homeDesignStatus->updateFromRequest($request);
-        $status = new HomeDesignStatusResource($homeDesignStatus);
+        $home_designs_status->updateFromRequest($request);
+        $status = new HomeDesignStatusResource($home_designs_status);
 
         return apiResponse(200, "Home Design Status updated successfully", $status);
     }
 
-    public function destroy(HomeDesignStatus $homeDesignStatus)
+    public function destroy(HomeDesignStatus $home_designs_status)
     {
-        $homeDesignStatus->delete();
+        $home_designs_status->delete();
         return apiResponse(200, "Home Design Status deleted successfully");
     }
 
