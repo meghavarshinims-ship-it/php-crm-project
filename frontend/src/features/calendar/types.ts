@@ -45,7 +45,8 @@ export interface ICalendar {
     | {
         value: string
         unit: DURATION_TYPE
-      } | any
+      }
+    | any
   date_updated: string // e.g. "September 16, 2025"
   weekly_availability: WeeklyAvailability
   type: CALENDAR_TYPE
@@ -60,6 +61,12 @@ export interface ICalendar {
       }
   timezone?: number
   timezone_id?: number | null
+  timezone_details?: {
+    id: number
+    name: string
+    offset: string | null
+    abbreviation: string | null
+  } | null
 }
 
 interface CompanyTimezone {

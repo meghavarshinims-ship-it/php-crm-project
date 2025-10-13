@@ -8,6 +8,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -28,7 +29,6 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
-import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function CalendarManagement() {
   const router = useRouter()
@@ -72,7 +72,6 @@ export default function CalendarManagement() {
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
     })
-    
 
   const clearFilters = () => {
     setSearchTerm('')
@@ -186,7 +185,9 @@ export default function CalendarManagement() {
 
           {/* Help Button */}
           <div className='flex justify-end lg:justify-start'>
-            <AddCalendarModal timeZone ={listCalenderResponse?.meta?.company_timezone ?? null} />
+            <AddCalendarModal
+              timeZone={listCalenderResponse?.meta?.company_timezone ?? null}
+            />
           </div>
         </div>
 
@@ -327,7 +328,7 @@ const TableRow = ({
 }: any) => {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
-const permission = usePermissionStore((state) => state.permissions);
+  const permission = usePermissionStore((state) => state.permissions)
   return (
     <tr
       key={calendar.id}
@@ -353,7 +354,7 @@ const permission = usePermissionStore((state) => state.permissions);
       <td className='px-4 py-4'>
         <div>
           <div className='font-medium text-gray-900'>{calendar.name}</div>
-          <div className='text-sm text-gray-500'>id: {calendar.id}</div>
+          {/* <div className='text-sm text-gray-500'>id: {calendar.id}</div> */}
         </div>
       </td>
       <td className='px-4 py-4 text-sm text-gray-600'>
@@ -452,25 +453,24 @@ const permission = usePermissionStore((state) => state.permissions);
                 : 'Activate'}
             </Button>
 
-            {permission.includes('settings.calendar_master.delete') && 
-            <Button
-              variant='ghost'
-              className='w-full justify-start text-red-600'
-              size='sm'
-              onClick={() =>
-                handleDeleteCalendar(calendar.id?.toString()).finally(() =>
-                  setActionsOpen(false)
-                )
-              }
-              disabled={isDeleting}
-            >
-              {isDeleting ? (
-                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
-              ) : null}
-              Delete
-            </Button>
-            }
-
+            {permission.includes('settings.calendar_master.delete') && (
+              <Button
+                variant='ghost'
+                className='w-full justify-start text-red-600'
+                size='sm'
+                onClick={() =>
+                  handleDeleteCalendar(calendar.id?.toString()).finally(() =>
+                    setActionsOpen(false)
+                  )
+                }
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+                ) : null}
+                Delete
+              </Button>
+            )}
           </PopoverContent>
         </Popover>
 

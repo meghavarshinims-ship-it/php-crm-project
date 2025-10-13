@@ -37,26 +37,50 @@ export const getHomeColumns = ({
       <div className='ml-2 pl-4 font-medium'>{row.original.name}</div>
     ),
   },
+  
   {
-    accessorKey: 'bedroom',
+    accessorKey: 'Sq feet',
     header: () => (
-      <div className='ml-2 w-[160px] pl-4 font-semibold'>Bed/Bath</div>
+      <div className='ml-2 w-[60px] pl-4 font-semibold'>Sq feet</div>
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {`${formatFloatValue(row.original.number_of_bedrooms) || ' - '}/${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
+        {formatFloatValue(row.original.square_footage) || ' - '}
       </div>
     ),
   },
 
   {
-    accessorKey: 'Sq feet',
+    accessorKey: 'bedroom',
     header: () => (
-      <div className='ml-2 w-[160px] pl-4 font-semibold'>Sq feet</div>
+      <div className='ml-2 w-[60px] pl-4 font-semibold'>Beds</div>
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {formatFloatValue(row.original.square_footage) || ' - '}
+        {`${formatFloatValue(row.original.number_of_bedrooms) || ' - '}`}
+      </div>
+    ),
+  },
+  {
+    accessorKey: 'bathroom',
+    header: () => (
+      <div className='ml-2 w-[60px] pl-4 font-semibold'>Baths</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
+      </div>
+    ),
+  },
+
+    {
+    accessorKey: 'garages',
+    header: () => (
+      <div className='ml-2 w-[70px] pl-4 font-semibold'>Garages</div>
+    ),
+    cell: ({ row }) => (
+      <div className='ml-2 pl-4 font-medium'>
+        {`${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
       </div>
     ),
   },
@@ -73,9 +97,16 @@ export const getHomeColumns = ({
       return <div>{communityText}</div>
     },
   }, */
+   {
+    accessorKey: 'series',
+    header: () => <div className='w-[80px] font-semibold'>Series</div>,
+    cell: ({ row }) => (
+      <div>{row.original.homeDesignSeries?.title || 'N/A'}</div>
+    ),
+  },
   {
     accessorKey: 'story',
-    header: () => <div className='w-[160px] font-semibold'>Story</div>,
+    header: () => <div className='w-[100px] font-semibold'>Story</div>,
     cell: ({ row }) => (
       <div>{row.original.homeDesignStory?.title || 'N/A'}</div>
     ),

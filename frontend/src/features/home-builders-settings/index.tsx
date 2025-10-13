@@ -7,12 +7,12 @@ import List from "./components/List";
 export default function HomeBuildersSettings() {
   // Define all tabs in one place
   const tabItems = [
-     { label: "Propery Type", value: "product-type-categories" },
-     { label: "Regions", value: "regions"},
+
      { label: "Stories", value: "home-design-stories"},
-    { label: "Lot Status", value: "lot-statuses"},
-    { label: "Community Status", value: "statuses" },
+      { label: "Series", value: "home-design-series"},
+    { label: "Home Status", value: "lot-statuses"},
     { label: "Home Design Status", value: "home-designs-status"},
+     { label: "Gallery", value: "gallery-categories"},
     
     
   ];

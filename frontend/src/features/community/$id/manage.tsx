@@ -2,6 +2,7 @@ import { useParams,useSearch } from '@tanstack/react-router'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import FileManagement from './file-management'
 import Form from './form'
+import LotList from './lot/LotList'
 import { useState, useEffect } from 'react';
 
 
@@ -34,7 +35,14 @@ export default function UpdateCommunity() {
             value='file-management'
             className="rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600"
           >
-            Gallery
+           Community Gallery
+          </TabsTrigger> }
+
+           {id !== 'add' && <TabsTrigger
+            value='lot'
+            className="rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600"
+          >
+            Homes
           </TabsTrigger> }
 
         </TabsList>
@@ -44,7 +52,11 @@ export default function UpdateCommunity() {
         </TabsContent>
 
          {id !== 'add' &&  <TabsContent value='file-management'>
-          <FileManagement />
+          <FileManagement id={id} type="community" />
+        </TabsContent> }
+
+         {id !== 'add' &&  <TabsContent value='lot'>
+          <LotList/>
         </TabsContent> }
 
       </Tabs>

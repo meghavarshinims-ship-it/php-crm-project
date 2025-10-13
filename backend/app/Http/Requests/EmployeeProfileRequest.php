@@ -53,12 +53,12 @@ class EmployeeProfileRequest extends FormRequest
             "mobile_no" => [
                 "nullable",
                 "min:5",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                //'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ],
             "work_phone_no" => [
                 "nullable",
                 "min:5",
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                //'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
             ],
             // "language_id" => ["nullable", Rule::exists("tenant.languages", "id")->whereNull("deleted_at")],
             "calendar_id" => ["nullable", Rule::exists("tenant.calendars", "id")->whereNull("deleted_at")],
@@ -88,6 +88,7 @@ class EmployeeProfileRequest extends FormRequest
             "remove_signature" => ["nullable", "boolean"],
             "remove_profile_picture" => ["nullable", "boolean"],
             "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
+            "country_code" => ["nullable"]
         ];
     }
 

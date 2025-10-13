@@ -9,6 +9,7 @@ export interface Appointment {
   start_time: string // ISO string or "YYYY-MM-DD HH:mm"
   end_time: string // ISO string or "YYYY-MM-DD HH:mm"
   additional_info?: string // optional, if sometimes not provided
+  appointment_source?: string
 }
 
 export const updateAppointment = async (payload: Appointment) => {

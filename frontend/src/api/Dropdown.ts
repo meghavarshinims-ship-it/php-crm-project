@@ -31,6 +31,12 @@ export const getHomeDesignStories = async () => {
   return data.data
 }
 
+export const getHomeDesignSeries = async () => {
+  const { data } = await axios.get(`/home-design-series?limit=all`)
+  return data.data
+}
+
+
 export const getHomeDesigns = async () => {
   const { data } = await axios.get(`/dropdown/designs`)
   return data.data

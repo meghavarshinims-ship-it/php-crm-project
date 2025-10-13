@@ -124,9 +124,13 @@ class WhatsAppPhoneNumberService
             $activeCount = WhatsAppPhoneNumber::where('is_active', true)->count();
             $isActive = $activeCount === 0; // Make first phone number active
 
+            //  Clean phone number before saving
+            $cleanPhoneNumber = ltrim($displayPhoneNumber, '+');
+
             $phoneNumber = WhatsAppPhoneNumber::create([
                 'phone_number_id' => $matchingPhoneNumber['id'],
-                'display_phone_number' => $matchingPhoneNumber['display_phone_number'],
+                'business_account_id' => $this->businessAccountId,
+                'display_phone_number' => $cleanPhoneNumber,
                 'country_code' => $countryInfo['country_code'],
                 'country_name' => $countryInfo['country_name'],
                 'verified_name' => $matchingPhoneNumber['verified_name'],
@@ -137,13 +141,14 @@ class WhatsAppPhoneNumberService
                 'platform_type' => $matchingPhoneNumber['platform_type'] ?? 'CLOUD_API',
                 'code_verification_status' => $matchingPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED',
                 'is_active' => $isActive,
-                'is_business_verified' => ($matchingPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED') === 'VERIFIED',
+                'is_business_verified' => in_array(($matchingPhoneNumber['code_verification_status'] ?? 'NOT_VERIFIED'), ['VERIFIED', 'EXPIRED']),
                 'facebook_data' => $matchingPhoneNumber,
                 'last_verified_at' => now()
             ]);
 
             Log::info('WhatsApp phone number created successfully', [
                 'phone_number_id' => $phoneNumber->phone_number_id,
+                'business_account_id' => $phoneNumber->business_account_id,
                 'display_phone_number' => $phoneNumber->display_phone_number,
                 'country' => $countryInfo['country_name'],
                 'messaging_limit' => $messagingLimit
@@ -158,6 +163,7 @@ class WhatsAppPhoneNumberService
         } catch (\Exception $e) {
             Log::error('Error creating WhatsApp phone number', [
                 'display_phone_number' => $displayPhoneNumber,
+                'business_account_id' => $this->businessAccountId,
                 'error' => $e->getMessage()
             ]);
 
@@ -254,6 +260,14 @@ class WhatsAppPhoneNumberService
     {
         try {
             $oldStatus = $phoneNumber->is_active;
+
+            if ($isActive) {
+                // Deactivate all other phone numbers for this business account
+                WhatsAppPhoneNumber::where('business_account_id', $phoneNumber->business_account_id)
+                    ->where('id', '!=', $phoneNumber->id)
+                    ->update(['is_active' => false]);
+            }
+
             $phoneNumber->update(['is_active' => $isActive]);
 
             Log::info('Phone number status updated', [
@@ -360,7 +374,7 @@ class WhatsAppPhoneNumberService
 
     public function listPhoneNumbers(Request $request)
     {
-        $query = WhatsAppPhoneNumber::query();
+        $query = WhatsAppPhoneNumber::where('business_account_id', $this->businessAccountId);
     
         // Search functionality
         if ($request->filled('search')) {
@@ -371,8 +385,10 @@ class WhatsAppPhoneNumberService
                 ->orWhere('business_name', 'like', "%{$search}%")
                 ->orWhere('country_name', 'like', "%{$search}%")
                 ->orWhere('country_code', 'like', "%{$search}%");
+                
             });
         }
+
         
         // Filter by status
         if ($request->filled('is_active')) {

@@ -1,242 +1,190 @@
-// TableToolbar.tsx - Updated version
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
-//import { getCommunities } from '@/api/Dropdown'
-import { getHomeDesignStories } from '@/api/Dropdown'
-import { getHomeDesignStatus } from '@/api/Dropdown'
+import { getHomeDesignStories, getHomeDesignStatus,getHomeDesignSeries } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
-
+import MultiSelect from '@/components/multi-select'
+import { Filters } from '../HomeDesignsTable'
 type Props = {
+  currentFilters: Filters
+  onFiltersChange: (filters: Filters) => void
   onExportClick?: () => void
-  onFiltersChange?: (filters: {
-    search: string
-    community: string
-    story: string
-    status_get: string
-    page?: number
-  }) => void
-  currentFilters?: {
-    search: string
-    community: string
-    story: string
-    status_get: string
-  }
 }
 
-const TableToolbar = React.memo(
-  ({ onExportClick, onFiltersChange, currentFilters }: Props) => {
-    const [searchInput, setSearchInput] = useState(currentFilters?.search || '')
-    /*  const [communities, setCommunities] = useState<
-      { label: string; value: string }[]
-    >([]) */
-    const [stories, setStories] = useState<{ label: string; value: string }[]>(
-      []
-    )
-    const [statuses, setStatuses] = useState<
-      { label: string; value: string }[]
-    >([])
-    const [selectedCommunity, setSelectedCommunity] = useState(
-      currentFilters?.community || ''
-    )
-    const [selectedStory, setSelectedStory] = useState(
-      currentFilters?.story || ''
-    )
-    const [selectedStatus, setSelectedStatus] = useState(
-      currentFilters?.status_get || ''
-    )
+const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExportClick }) => {
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
 
-    const navigate = useNavigate()
-    const { identifier } = useParams({ strict: false })
-    const isInitialMount = useRef(true)
+  const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
+  const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
+   const [seriesOptions, setSeriesOptions] = useState<{ name: string; id: string }[]>([])
 
-    // Fetch dropdown data
-    useEffect(() => {
-      const fetchDropdownData = async () => {
-        try {
-          const [storiesData, statusesData] = await Promise.all([
-            // getCommunities(),
-            getHomeDesignStories(),
-            getHomeDesignStatus(),
-          ])
-
-          /* setCommunities(
-            communitiesData.map((item: any) => ({
-              label: item.name,
-              value: item.id.toString(),
-            }))
-          ) */
-
-          setStories(
-            storiesData.map((item: any) => ({
-              label: item.title || item.story,
-              value: item.id.toString(),
-            }))
-          )
-
-          setStatuses(
-            statusesData.map((item: any) => ({
-              label: item.name,
-              value: item.id.toString(),
-            }))
-          )
-        } catch (error) {
-          console.error('Error fetching dropdown data:', error)
-        }
+  /** Fetch story & status options once */
+  useEffect(() => {
+    const fetchOptions = async () => {
+      try {
+        const [storiesData, statusesData,seriesData] = await Promise.all([
+          getHomeDesignStories(),
+          getHomeDesignStatus(),
+          getHomeDesignSeries()
+        ])
+        setStoryOptions(storiesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
+        setStatusOptions(statusesData.map((s: any) => ({ label: s.name, value: String(s.id) })))
+        setSeriesOptions(seriesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
+      } catch (err) {
+        console.error('Dropdown fetch failed:', err)
       }
-
-      fetchDropdownData()
-    }, [])
-
-    // Sync with currentFilters prop
-    useEffect(() => {
-      if (currentFilters) {
-        setSearchInput(currentFilters.search || '')
-        setSelectedCommunity(currentFilters.community || '')
-        setSelectedStory(currentFilters.story || '')
-        setSelectedStatus(currentFilters.status_get || '')
-      }
-    }, [currentFilters])
-
-    // Debounced search and filter updates
-    useEffect(() => {
-      // Skip the initial mount to prevent double calls
-      if (isInitialMount.current) {
-        isInitialMount.current = false
-        return
-      }
-
-      const handler = setTimeout(() => {
-        onFiltersChange?.({
-          search: searchInput.trim(),
-          community: selectedCommunity,
-          story: selectedStory,
-          status_get: selectedStatus,
-          page: 1, // Reset to first page when filters change
-        })
-      }, 500)
-
-      return () => clearTimeout(handler)
-    }, [
-      searchInput,
-      selectedCommunity,
-      selectedStory,
-      selectedStatus,
-      onFiltersChange,
-    ])
-
-    const handleAddHomes = () => {
-      navigate({ to: `/${identifier}/home-designs/add/` })
     }
+    fetchOptions()
+  }, [])
 
-    const [resetKey, setResetKey] = useState(0)
+  const clearFilters = () => {
+    onFiltersChange({
+      search: '',
+      stories: [],
+      series: [],
+      status_get: '',
+      beds: [],
+      baths: [],
+      squareFeet: [],
+      page: 1,
+    })
+  }
 
-    const clearFilters = () => {
-      setSearchInput('')
-      setSelectedCommunity('')
-      setSelectedStory('')
-      setSelectedStatus('')
+  const hasActiveFilters =
+    currentFilters.search.trim() !== '' ||
+    currentFilters.stories.length > 0 ||
+    currentFilters.series.length > 0 ||
+    currentFilters.status_get !== '' ||
+    currentFilters.beds.length > 0 ||
+    currentFilters.baths.length > 0 ||
+    currentFilters.squareFeet.length > 0
 
-      // Force reset of dropdown internal state
-      setResetKey((prev) => prev + 1)
 
-      // Immediately trigger filter change
-      onFiltersChange?.({
-        search: '',
-        community: '',
-        story: '',
-        status_get: '',
-        page: 1,
-      })
-    }
+  const bedOptions = [
+    { id: 'l3', name: 'Less than 3 Beds' },
+    { id: '3', name: '3 Beds' },
+    { id: '3.5', name: '3.5 Beds' },
+    { id: '4', name: '4 Beds' },
+    { id: '4.5', name: '4.5 Beds' },
+    { id: '5', name: '5+ Beds' }
+  ]
 
-    const hasActiveFilters =
-      searchInput || selectedCommunity || selectedStory || selectedStatus
+    const bathOptions = [
+    { id: 'l3', name: 'Less than 3 Baths' },
+    { id: '3', name: '3 Baths' },
+    { id: '3.5', name: '3.5 Baths' },
+    { id: '4', name: '4 Baths' },
+    { id: '4.5', name: '4.5 Baths' },
+    { id: '5', name: '5+ Baths' }
+  ]
 
-    return (
-      <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto'>
-          {/* Search Field */}
-          <div className='relative w-full sm:w-72'>
-            <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-500' />
-            <input
-              type='text'
-              placeholder='Search Home Design'
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
-            />
-          </div>
 
-          <div className='flex gap-4'>
-            {/*   <SingleSelectDropdown
-              key={`community-${resetKey}`}
-              label='Community'
-              placeholder='Community'
-              options={communities}
-              value={
-                communities.find((opt) => opt.value === selectedCommunity) ||
-                null
-              }
-              onChange={(opt) => setSelectedCommunity(opt?.value || '')}
-              clearTrigger={resetKey > 0}
-            /> */}
+  const squareFeetOptions = [
+    { id: 'l3', name: 'Less than 3000' },
+    { id: '3000-3500', name: '3000-3500' },
+    { id: '3500-4000', name: '3500-4000' },
+    { id: '4000-4500', name: '4000-4500' },
+    { id: '4500-5000', name: '4500-5000' },
+    { id: '5000-5500', name: '5000-5500' },
+    { id: '5500', name: '5500+' }
+  ]
 
-            <SingleSelectDropdown
-              key={`story-${resetKey}`}
-              label='Home Stories'
-              placeholder='Story'
-              options={stories}
-              value={stories.find((opt) => opt.value === selectedStory) || null}
-              onChange={(opt) => setSelectedStory(opt?.value || '')}
-              clearTrigger={resetKey > 0}
-            />
 
-            <SingleSelectDropdown
-              key={`status-${resetKey}`}
-              label='Status'
-              placeholder='Status'
-              options={statuses}
-              value={
-                statuses.find((opt) => opt.value === selectedStatus) || null
-              }
-              onChange={(opt) => setSelectedStatus(opt?.value || '')}
-              clearTrigger={resetKey > 0}
-            />
-
-            {hasActiveFilters && (
-              <Button variant='outline' onClick={clearFilters} className='h-10'>
-                Clear Filters
-              </Button>
-            )}
-          </div>
+  /** Render */
+  return (
+    <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-top lg:justify-between">
+      <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+        <div className="flex flex-wrap gap-4">
+          <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+          <input
+            type="text"
+            placeholder="Search Home Design"
+            value={currentFilters.search}
+            onChange={e =>
+              onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })
+            }
+            className="h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm"
+          />
         </div>
+          <MultiSelect
+            label=""
+            options={seriesOptions}
+            value={currentFilters.series}
+            onChange={v => onFiltersChange({ ...currentFilters, series: v })}
+            placeholder="Series"
+          />
 
-        {/* Buttons Section */}
-        <div className='flex w-full items-center justify-end gap-2 sm:w-auto'>
-          <Button
-            className='rounded-lg bg-[var(--crm-btn-color)] p-2 text-white'
-            onClick={handleAddHomes}
-            variant={'default'}
-          >
-            <img src='/images/Employee/AddIcon.svg' alt='AddIcon' />
-          </Button>
+          <MultiSelect
+            label=""
+            options={storyOptions}
+            value={currentFilters.stories}
+            onChange={v => onFiltersChange({ ...currentFilters, stories: v })}
+            placeholder="Stories"
+          />
 
-          <button
-            onClick={() => onExportClick?.()}
-            className='rounded-lg border border-gray-300 p-2 hover:bg-gray-50'
-            aria-label='Export home designs'
-            title='Export home designs'
-          >
-            <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
-          </button>
+          <MultiSelect
+            label=""
+            options={bedOptions}
+            value={currentFilters.beds}
+            onChange={v => onFiltersChange({ ...currentFilters, beds: v })}
+            placeholder="Beds"
+          />
+
+          <MultiSelect
+            label=""
+            options={bathOptions}
+            value={currentFilters.baths}
+            onChange={v => onFiltersChange({ ...currentFilters, baths: v})}
+            placeholder="Baths"
+          />
+
+          <MultiSelect
+            label=""
+            options={squareFeetOptions}
+            value={currentFilters.squareFeet}
+            onChange={v => onFiltersChange({ ...currentFilters, squareFeet: v})}
+            placeholder="Square Feet"
+          />
+
+          <SingleSelectDropdown
+            label="Status"
+            placeholder="Status"
+            options={statusOptions}
+            value={statusOptions.find(o => o.value === currentFilters.status_get) || null}
+            onChange={opt =>
+              onFiltersChange({ ...currentFilters, status_get: opt?.value || ''})
+            }
+          />
+
+          {hasActiveFilters && (
+            <Button variant="outline" onClick={clearFilters} className="h-10">
+              Clear Filters
+            </Button>
+          )}
         </div>
       </div>
-    )
-  }
-)
 
-TableToolbar.displayName = 'TableToolbar'
+      <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
+        <Button
+          className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
+          onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
+        >
+          <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+        </Button>
 
-export default TableToolbar
+        <Button
+          onClick={() => onExportClick?.()}
+          className="hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
+          title="Export home designs"
+        >
+          <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export default React.memo(TableToolbar)

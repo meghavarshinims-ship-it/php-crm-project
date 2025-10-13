@@ -80,7 +80,8 @@ use App\Http\Controllers\Api\LotFileController;
 use App\Http\Controllers\Api\ModelHomeFileController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\HomeDesignSeriesController;
-
+use App\Http\Controllers\Api\GalleryCategoryController;
+use App\Http\Controllers\Api\LotFileManagmentController;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -365,6 +366,16 @@ Route::prefix('v1')->group(function () {
             Route::delete('files/{fileId}', [HomeDesignFileController::class, 'destroy']);
             Route::patch('files/{fileId}/toggle-online', [HomeDesignFileController::class, 'toggleOnline']);
             Route::patch('files/{fileId}/sort-order', [HomeDesignFileController::class, 'updateSortOrder']);
+        });
+
+        Route::prefix('lot-file-management/{lot}')->group(function () {
+            Route::get('files', [LotFileManagmentController::class, 'index']);
+            Route::post('files', [LotFileManagmentController::class, 'store']);
+            Route::get('files/{fileId}', [LotFileManagmentController::class, 'show']);
+            Route::put('files/{fileId}', [LotFileManagmentController::class, 'update']);
+            Route::delete('files/{fileId}', [LotFileManagmentController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [LotFileManagmentController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [LotFileManagmentController::class, 'updateSortOrder']);
         });
 
 
@@ -674,7 +685,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
             Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
+            
+            Route::post('/get-available-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getAvailableWabaAccounts']);
+            Route::post('/select-waba-account', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'selectWabaAccount']);
+            Route::get('/stored-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStoredWabaAccounts']);
+            Route::post('/fetch-templates-from-whatsapp', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'fetchTemplatesFromWhatsApp']);
         });
+        
+        
 
 
         // Filesentry endpoints
@@ -772,6 +790,11 @@ Route::prefix('v1')->group(function () {
         // Gotincite URL
         //----------------------------------
         Route::get('/gotincite/url', GotinciteController::class);
+
+        Route::apiResource('gallery-categories', GalleryCategoryController::class);
+        Route::get('gallery-categories/type/{type}', [GalleryCategoryController::class, 'getByType']);
+        Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
+        Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
     });
 });
 

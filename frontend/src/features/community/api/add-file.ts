@@ -1,15 +1,19 @@
 import axios from 'axios'
 
-export const addFile = async (id: string, data: FormData, fileId?: string) => {
+export const addFile = async (id: string, type:string, data: FormData, fileId?: string) => {
+
+    const link = type === 'community'
+    ? `community-file-management` : `lot-file-management`;
+
   if (fileId) {
     const { data: response } = await axios.post(
-      `/community-file-management/${id}/files/${fileId}`,
+      `/${link}/${id}/files/${fileId}`,
       data
     )
     return response
   }
   const { data: response } = await axios.post(
-    `/community-file-management/${id}/files`,
+    `/${link}/${id}/files`,
     data
   )
   return response

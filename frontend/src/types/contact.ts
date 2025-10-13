@@ -39,10 +39,11 @@ export interface Contact {
   LeaseThrough: boolean
   status: string
   priority: string
-  phone_number_country_code: any 
-  home_phone_number_country_code: any,
-  owner_id: string,
-  followers: string[],
+  phone_number_country_code: any
+  home_phone_number_country_code: any
+  owner_id: string
+  followers: string[]
+  contactSource: string
 }
 export interface FormattedContact {
   id: number
@@ -180,19 +181,19 @@ export interface RawContact {
 }
 
 export type PaginationMeta = {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-};
+  current_page: number
+  last_page: number
+  per_page: number
+  total: number
+}
 
 export type PaginationLink = {
-  url: string | null;
-  label: string;
-  active: boolean;
-};
+  url: string | null
+  label: string
+  active: boolean
+}
 
 export type PaginatedResponseMeta = {
-  meta: PaginationMeta;
-  links: PaginationLink[];
-};
+  meta: PaginationMeta
+  links: PaginationLink[]
+}

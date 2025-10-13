@@ -66,10 +66,10 @@ class HomeDesignRequest extends FormRequest
         }
 
         // Auto-generate design code only for POST requests (new records)
-        if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
+       /* if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
             $generatedCode = $this->generateDesignCode();
             $this->merge(['design_code' => $generatedCode]);
-        }
+        }*/
     }
 
     /**

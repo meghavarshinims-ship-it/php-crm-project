@@ -9,11 +9,13 @@ type CommunityListFilesProps = {
   onEdit?: (row: any) => void
   onDelete?: (row: any) => void
   onStatusChange?: (row: any, status: boolean) => void
+  type: string
+  formID: string
 }
 
 export default function CommunityListFiles(props: CommunityListFilesProps) {
 const [page, setPage] = useState(1);
-const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page);
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,props?.type,props?.formID);
 
 
 

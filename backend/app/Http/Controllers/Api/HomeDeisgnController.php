@@ -17,7 +17,7 @@ class HomeDeisgnController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $homeDesigns = HomeDesign::with(['status', 'homeDesignStory', 'communities'])
+        $homeDesigns = HomeDesign::with(['status', 'homeDesignStory', 'communities','homeDesignSeries'])
             ->orderBy('name', 'asc')
             ->applyFilters($request->all())
             ->paginateData($limit);
@@ -46,7 +46,7 @@ class HomeDeisgnController extends Controller
     public function show($id)
     {
         // Load home design with all necessary relations
-        $homeDesign = HomeDesign::with(['status', 'homeDesignStory', 'communities'])
+        $homeDesign = HomeDesign::with(['status', 'homeDesignStory', 'communities','homeDesignSeries'])
             ->findOrFail($id);
 
         return apiResponse(200, "Home design retrieved successfully", new HomeDesignResource($homeDesign));

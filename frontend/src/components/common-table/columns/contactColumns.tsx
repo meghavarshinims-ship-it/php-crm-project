@@ -132,7 +132,7 @@ export const getContactColumns = ({
         </div>
       ),
       cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">{row.original.phone}</div>
+        <div className="font-semibold text-[#64676E]">+{row.original.phone}</div>
       ),
     },
     {

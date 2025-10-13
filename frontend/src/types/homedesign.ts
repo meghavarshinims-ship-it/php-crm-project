@@ -26,6 +26,10 @@ export interface HomeDesign {
     id: number
     title: string
   } | null
+   homeDesignSeries: {
+    id: number
+    title: string
+  } | null
 
   communities: {
     id: number

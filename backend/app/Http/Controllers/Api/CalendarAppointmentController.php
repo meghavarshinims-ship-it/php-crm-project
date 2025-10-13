@@ -36,13 +36,13 @@ class CalendarAppointmentController extends Controller
             $limit = $request->limit ?? config('crm.limit', 10);
 
             if($role->slug == 'administrator' || $role->slug == 'super_admin'){
-                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact','opportunity'])
                     ->applyFilters($request->all())
                     ->latest()
                     ->paginate($limit);
 
             } else {
-                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
+                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact','opportunity'])
                     ->where('team_member',auth()->user()->id)
                     ->applyFilters($request->all())
                     ->latest()
@@ -90,7 +90,7 @@ class CalendarAppointmentController extends Controller
             $profileResponse   = $profileController->getBusinessProfile($request);
             $profile = $profileResponse->getData(true);
             $company = $profile['data']['company'];
-
+            $contactEmail = $validated['email'] ?? null;
             // Create or fetch contact
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
@@ -124,6 +124,7 @@ class CalendarAppointmentController extends Controller
                     $last_name  = $last_name ?? $contact->last_name;
                     $email      = $email ?? $contact->email;
                     $phone_no   = $phone_no ?? $contact->phone_no;
+                    $contactEmail = $contact->email;
                 }
             }
 
@@ -158,10 +159,12 @@ class CalendarAppointmentController extends Controller
                 'additional_info'   => $validated['additional_info'] ?? null,
                 'meeting_location'  => $validated['meeting_location'] ?? null,
                 'meeting_url'       => $validated['meeting_url'] ?? null,
+                'appointment_source'=> $validated['appointment_source'] ?? null,
+                'opportunity_id'    => $validated['opportunity_id'] ?? null,
             ]);
 
             try {
-                Mail::to($email)
+                Mail::to($employee->work_email)->cc([$contactEmail])
                     ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
             } catch (\Exception $mailException) {
                 return apiResponse(500, "Appointment booked but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
@@ -196,6 +199,7 @@ class CalendarAppointmentController extends Controller
             $profileResponse = $profileController->getBusinessProfile($request);
             $profile = $profileResponse->getData(true);
             $company = $profile['data']['company'];
+            $contactEmail = $validated['email'] ?? null;
 
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
@@ -229,6 +233,7 @@ class CalendarAppointmentController extends Controller
                     $last_name  = $last_name ?? $contact->last_name;
                     $email      = $email ?? $contact->email;
                     $phone_no   = $phone_no ?? $contact->phone_no;
+                    $contactEmail = $contact->email;
                 }
             }
 
@@ -264,11 +269,13 @@ class CalendarAppointmentController extends Controller
                 'additional_info'   => $validated['additional_info'] ?? $appointment->additional_info,
                 'meeting_location'  => $validated['meeting_location'] ?? $appointment->meeting_location,
                 'meeting_url'       => $validated['meeting_url'] ?? $appointment->meeting_url,
+                'appointment_source'=> $validated['appointment_source'] ?? $appointment->appointment_source,
+                'opportunity_id'    => $validated['opportunity_id'] ?? $appointment->opportunity_id,
             ]);
 
             // Optional: Send email notification about update
             try {
-                Mail::to($email)
+                Mail::to($employee->work_email)->cc([$contactEmail])
                     ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
             } catch (\Exception $mailException) {
                 return apiResponse(

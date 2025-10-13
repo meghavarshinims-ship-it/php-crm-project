@@ -36,6 +36,8 @@ class CalendarAppointmentRequest extends FormRequest
             'additional_info'  => 'nullable|string',
             'meeting_location'  => 'nullable|string|max:255',
             'meeting_url'       => 'nullable|url|max:255',
+            'appointment_source' => 'nullable|string|max:255',
+            'opportunity_id'     => 'nullable|integer',
         ];
     }
 }
