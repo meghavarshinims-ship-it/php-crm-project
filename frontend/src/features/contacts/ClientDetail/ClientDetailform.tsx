@@ -1109,9 +1109,6 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             setIsLoading(false);
         }
     };
-    useEffect(() => {
-        fetchContact();
-    }, [form]);
 
     useEffect(() => {
         fetchContact();
@@ -1184,7 +1181,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             toast.success("Contact details updated successfully", { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).message, {
+            toast.error("Failed to update contact details: " + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {

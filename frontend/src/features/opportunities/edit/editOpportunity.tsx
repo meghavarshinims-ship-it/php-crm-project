@@ -104,6 +104,7 @@ import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 
 type Pipeline = {
   id: number
@@ -395,11 +396,10 @@ function TaskCard({
           onClick={() => setExpanded(!expanded)}
         >
           <p
-            className={`transition-all duration-300 ${
-              expanded
-                ? 'line-clamp-none'
-                : 'overflow-hidden text-ellipsis whitespace-nowrap'
-            }`}
+            className={`transition-all duration-300 ${expanded
+              ? 'line-clamp-none'
+              : 'overflow-hidden text-ellipsis whitespace-nowrap'
+              }`}
             title={!expanded ? description : ''}
           >
             <span className='font-semibold text-black'>Description: </span>
@@ -680,7 +680,7 @@ function transformCalls(
         number: item.contact?.phone_no || '',
         type:
           item.contact?.phone_no &&
-          contactDataById?.phone_no === item.contact?.phone_no
+            contactDataById?.phone_no === item.contact?.phone_no
             ? 'Personal No'
             : 'Work No',
         date: formattedDate,
@@ -860,9 +860,8 @@ function MessagesList({
                 )}
 
                 <div
-                  className={`flex ${
-                    isMe ? 'justify-end' : 'justify-start'
-                  } items-start`}
+                  className={`flex ${isMe ? 'justify-end' : 'justify-start'
+                    } items-start`}
                 >
                   {!isMe && (
                     <img
@@ -872,9 +871,8 @@ function MessagesList({
                     />
                   )}
                   <div
-                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${
-                      isMe ? 'text-right' : 'text-left'
-                    }`}
+                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'
+                      }`}
                   >
                     {!isMe && (
                       <div className='mb-1 ml-1 text-xs break-words text-gray-500'>
@@ -883,17 +881,16 @@ function MessagesList({
                     )}
 
                     <div
-                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${
-                        isMe
-                          ? isWhatsApp
-                            ? msg.status === 'failed'
-                              ? 'border border-red-300 bg-red-100 text-red-300'
-                              : 'bg-[#25D366] text-white'
-                            : msg.status === 'failed'
-                              ? 'border border-red-300 bg-red-100 text-red-300'
-                              : 'bg-[#007AFF] text-white'
-                          : 'bg-[#F1F1F1] text-gray-900'
-                      } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
+                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${isMe
+                        ? isWhatsApp
+                          ? msg.status === 'failed'
+                            ? 'border border-red-300 bg-red-100 text-red-300'
+                            : 'bg-[#25D366] text-white'
+                          : msg.status === 'failed'
+                            ? 'border border-red-300 bg-red-100 text-red-300'
+                            : 'bg-[#007AFF] text-white'
+                        : 'bg-[#F1F1F1] text-gray-900'
+                        } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
                     >
                       {/* Template Message with Header Image */}
                       {msg.isTemplate && msg.headerImage && (
@@ -967,13 +964,12 @@ function MessagesList({
                       )}
 
                       <div
-                        className={`mt-1 flex items-center gap-1 text-[10px] ${
-                          isMe
-                            ? msg.status === 'failed'
-                              ? 'justify-end text-red-600'
-                              : 'justify-end text-white opacity-70'
-                            : 'justify-start text-gray-400'
-                        }`}
+                        className={`mt-1 flex items-center gap-1 text-[10px] ${isMe
+                          ? msg.status === 'failed'
+                            ? 'justify-end text-red-600'
+                            : 'justify-end text-white opacity-70'
+                          : 'justify-start text-gray-400'
+                          }`}
                       >
                         <span>{msg.time}</span>
                         {isMe && MessageStatusIcon && (
@@ -1430,7 +1426,7 @@ function ChatSection({
                       {isWhatsApp
                         ? '14155238886'
                         : twilioConfig['TWILIO_FROM'] &&
-                          twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
+                        twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
                     </span>
                   </div>
                 </button>
@@ -1507,9 +1503,9 @@ function ChatSection({
       ) : (
         <>
           {!isWhatsApp ||
-          (canSendCustomMessage &&
-            isWhatsApp &&
-            contactData.dnd_whatsapp !== 1) ? (
+            (canSendCustomMessage &&
+              isWhatsApp &&
+              contactData.dnd_whatsapp !== 1) ? (
             contactData.dnd_sms === 1 ? (
               <div className='text-center text-sm text-gray-500'>
                 You are on Do Not Disturb mode. You can't send messages.
@@ -1961,7 +1957,7 @@ function EmailCard({
                     downloadFile={downloadFile}
                     open={openReply}
                     setOpen={setOpenReply}
-                    // optional, or create separate refs for replies
+                  // optional, or create separate refs for replies
                   />
                   {!openReply && (
                     <Button
@@ -2409,11 +2405,10 @@ const DocumentModel = ({ field }: { field: any }) => {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${
-            isDragging
-              ? 'border-indigo-500 bg-blue-100'
-              : 'border-[var(--crm-btn-color)] bg-white'
-          }`}
+          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${isDragging
+            ? 'border-indigo-500 bg-blue-100'
+            : 'border-[var(--crm-btn-color)] bg-white'
+            }`}
         >
           <div className='mb-2 rounded-lg bg-white p-2'>
             <img src={uploadIcon} alt='upload' className='h-16 w-16' />
@@ -2538,6 +2533,12 @@ function FormSkeleton() {
   )
 }
 
+export const processTags = (tags: Tag[]) =>
+  tags.map((tag) => ({
+    label: tag.name,
+    value: tag.id,
+  }));
+
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [loading, setLoading] = useState(false)
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
@@ -2545,7 +2546,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [statuses, setStatuses] = useState<Status[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
-  const [tags, setTags] = useState<Tag[]>([])
+  const [tags, setTags] = useState<any>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
@@ -2583,7 +2584,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setStatuses(statusesRes)
       setEmployees(employeesRes)
       setContacts(contactsRes)
-      setTags(tagsRes)
+      const formattedTags = processTags(tagsRes)
+      setTags(formattedTags)
       setIndustryTypes(industryTypesRes)
       setFollowUps(followUpsRes)
       setIndustries(industriesRes)
@@ -2595,6 +2597,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setSelectDataLoading(false)
     }
   }
+
+  
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    const formattedData = processTags(data)
+    setTags(formattedData)
+  }
+
 
   useEffect(() => {
     fetchSelectData()
@@ -2636,7 +2647,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [pipelineId, data?.opportunityStage])
 
-  const selectedTags = watch('tags')
+  // const selectedTags = watch('tags')
   const additionalContactsSelected = watch('additionalContacts')
 
   // useEffect(() => {
@@ -2657,12 +2668,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, reset, selectDataLoading, stages])
 
-  const toggleTag = (tagId: number) => {
-    const newTags = selectedTags.includes(tagId)
-      ? selectedTags.filter((id) => id !== tagId)
-      : [...selectedTags, tagId]
-    setValue('tags', newTags)
-  }
+  // const toggleTag = (tagId: number) => {
+  //   const newTags = selectedTags.includes(tagId)
+  //     ? selectedTags.filter((id) => id !== tagId)
+  //     : [...selectedTags, tagId]
+  //   setValue('tags', newTags)
+  // }
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
     if (newContacts.includes(contactId)) {
@@ -2684,7 +2695,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       follower_id: values.followerId,
       business_name: values.businessName,
       opportunity_source: values.opportunitySource,
-      tag_ids: values.tags,
+      tags: values.tags,
       industry_type_id: values.industryTypeId,
       follow_up_id: values.followUpId,
       expected_closing_date: values.expectedClosingDate,
@@ -2726,6 +2737,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           (item) => item.name === values.opportunitySource
         )?.id
       }
+      debugger
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
       // alert("Opportunity updated successfully ✅");
@@ -2889,7 +2901,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   className='w-full justify-between'
                 >
                   {additionalContactsSelected &&
-                  additionalContactsSelected.length > 0
+                    additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
                     : 'Add Additional Contacts'}
                 </Button>
@@ -3202,7 +3214,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
 
-          <div className='space-y-2'>
+          {/* <div className='space-y-2'>
             <Label>Tags</Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -3247,7 +3259,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 </div>
               </PopoverContent>
             </Popover>
-          </div>
+          </div> */}
+          <TagMultiSelectField
+            form={form}
+            tags={tags}
+            fetchTags={fetchTags}
+            mode='opportunity'
+          />
 
           <div>
             <Label className='mb-2 text-sm'>Industry Type</Label>
@@ -3489,7 +3507,7 @@ const NoResultFound = () => {
   )
 }
 
-const EditOpportunities = ({}) => {
+const EditOpportunities = ({ }) => {
   const { id, contact_id }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
   })
@@ -3554,7 +3572,7 @@ const EditOpportunities = ({}) => {
       const response = await getNotes(id, 'opportunity_id')
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const fetchAllTasks = async () => {
@@ -3573,7 +3591,7 @@ const EditOpportunities = ({}) => {
       //     );
       // });
       setTaskData(formattedData)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   // const fetchContactById = async () => {
@@ -3633,7 +3651,7 @@ const EditOpportunities = ({}) => {
       const response = await getMailLogs(contact_id)
       const data = groupEmailsByMonth(response)
       setEmailLogsData(data)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const fetchMessagesLogs = async (type?: any) => {
@@ -3642,7 +3660,7 @@ const EditOpportunities = ({}) => {
       const response = await getMessagesLogs(contact_id, type)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const verifyCanSendCustomMessage = async (contactId: number) => {
@@ -4107,7 +4125,7 @@ const EditOpportunities = ({}) => {
                             // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
                             makeCall(
                               '+' +
-                                contactDataById.office_no?.replace(/\D/g, ''),
+                              contactDataById.office_no?.replace(/\D/g, ''),
                               identifier,
                               refreshData,
                               contactDataById.id,
@@ -4209,11 +4227,10 @@ const EditOpportunities = ({}) => {
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${
-                    showTextChat
-                      ? 'bg-[var(--crm-btn-color)] text-white'
-                      : 'bg-[#D3D6FB] text-gray-700'
-                  }`}
+                  className={`flex items-center gap-2 ${showTextChat
+                    ? 'bg-[var(--crm-btn-color)] text-white'
+                    : 'bg-[#D3D6FB] text-gray-700'
+                    }`}
                   onClick={handleSelectText}
                 >
                   <MessageSquareMore className='h-4 w-4' />
@@ -4221,11 +4238,10 @@ const EditOpportunities = ({}) => {
 
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${
-                    showWhatsAppChat
-                      ? 'bg-[var(--crm-btn-color)] text-white'
-                      : 'bg-[#D3D6FB] text-gray-700'
-                  }`}
+                  className={`flex items-center gap-2 ${showWhatsAppChat
+                    ? 'bg-[var(--crm-btn-color)] text-white'
+                    : 'bg-[#D3D6FB] text-gray-700'
+                    }`}
                   onClick={handleSelectWhatsApp}
                 >
                   <svg

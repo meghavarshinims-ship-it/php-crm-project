@@ -40,6 +40,7 @@ import { SourceSelect } from '@/features/opportunities/components/OpportunitiesT
 import { InputField } from '../form/InputField'
 import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 
 interface PhoneInputFieldProps {
   name: string
@@ -182,9 +183,16 @@ function AddContact(): React.ReactElement {
     const data = await getSources()
     setSources(data)
   }
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
+  }
+  
   useEffect(() => {
     fetchSources()
   }, [])
+
 
   // const statusOptions = [
   //   { label: "Protect", value: "PROTECT" },
@@ -958,7 +966,7 @@ function AddContact(): React.ReactElement {
                     form.setValue('city', '')
                   }}
                   loading={isStateLoading}
-                  // disabled={!selectedCountryId || states.length === 0}
+                // disabled={!selectedCountryId || states.length === 0}
                 />
 
                 <SelectField
@@ -969,7 +977,7 @@ function AddContact(): React.ReactElement {
                   options={cities}
                   form={form}
                   loading={isCitiesLoading}
-                  // disabled={!selectedStateId || cities.length === 0}
+                // disabled={!selectedStateId || cities.length === 0}
                 />
                 <InputField
                   name='zipCode'
@@ -977,17 +985,17 @@ function AddContact(): React.ReactElement {
                   placeholder='Enter Zip Code'
                   // type="number"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     pattern: (value: unknown) => {
-                  //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                  //         return 'Zip code must be 5 digits.'
-                  //       }
-                  //       return true
-                  //     }
-                  //   }
-                  // }}
-                  // handleInputTrim={handleInputTrim}
+                // rules={{
+                //   validate: {
+                //     pattern: (value: unknown) => {
+                //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                //         return 'Zip code must be 5 digits.'
+                //       }
+                //       return true
+                //     }
+                //   }
+                // }}
+                // handleInputTrim={handleInputTrim}
                 />
                 <InputField
                   name='address'
@@ -1022,7 +1030,9 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                 /> */}
                 {/* Shaheer: Commented */}
-                <MultiSelectField
+
+                {/* ----- */}
+                {/* <MultiSelectField
                   name='tag'
                   label='Tag'
                   placeholder='Select Tag'
@@ -1031,7 +1041,17 @@ function AddContact(): React.ReactElement {
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
+                /> */}
+                <TagMultiSelectField
+                  form={form}
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+
+
+
+                {/* ------- */}
                 {/* Shaheer: Commented */}
                 {/* <MultiSelectField
                   name="tag"
@@ -1246,7 +1266,7 @@ function AddContact(): React.ReactElement {
                     name='secondaryPhone'
                     label='Primary Number'
                     placeholder='Enter Primary Number'
-                    // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                  // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField
                   name="secondaryPhone"
