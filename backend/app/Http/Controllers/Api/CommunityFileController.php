@@ -170,12 +170,22 @@ class CommunityFileController extends Controller
 
     
         foreach ($request->file('files') as $file) {
-            // Determine sort order for this category
-            $maxSort = $community->files()
+            // Get all files in this category to determine proper sort order
+            $existingFiles = $community->files()
                 ->where('custom_properties->category', $request->category)
-                ->max('custom_properties->sort_order');
+                ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+                ->get();
 
-            $sortOrder = $maxSort ? $maxSort + 1 : 1;
+            // If no existing files, start with 1
+            if ($existingFiles->isEmpty()) {
+                $sortOrder = 1;
+            } else {
+                // Get the maximum sort order and increment by 1
+                $maxSort = $existingFiles->max(function ($media) {
+                    return (int) $media->getCustomProperty('sort_order');
+                });
+                $sortOrder = $maxSort + 1;
+            }
 
             // Add media from each uploaded file
             $media = $community
@@ -239,24 +249,30 @@ class CommunityFileController extends Controller
         if ($request->has('category')) $media->setCustomProperty('category', $request->category);
         if ($request->has('is_online')) $media->setCustomProperty('is_online', $request->is_online);
 
-        // Handle sort order update
+        // Handle sort order update with proper normalization
         if ($request->filled('sort_order')) {
-            $category = $media->getCustomProperty('category');
-            $newSort = $request->sort_order;
+            $currentCategory = $media->getCustomProperty('category');
+            $newSort = max(1, (int) $request->sort_order); 
 
             $siblings = $community->files()
-                ->where('custom_properties->category', $category)
+                ->where('custom_properties->category', $currentCategory)
                 ->where('id', '!=', $media->id)
                 ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
                 ->get();
 
-            // Normalize others
-            $current = 1;
+            $totalSiblings = $siblings->count();
+            if ($newSort > $totalSiblings + 1) {
+                $newSort = $totalSiblings + 1;
+            }
+
+            $currentSort = 1;
             foreach ($siblings as $sibling) {
-                if ($current == $newSort) $current++;
-                $sibling->setCustomProperty('sort_order', $current);
+                if ($currentSort == $newSort) {
+                    $currentSort++;
+                }
+                $sibling->setCustomProperty('sort_order', $currentSort);
                 $sibling->save();
-                $current++;
+                $currentSort++;
             }
 
             $media->setCustomProperty('sort_order', $newSort);
@@ -311,7 +327,7 @@ class CommunityFileController extends Controller
 
         $media = $community->files()->findOrFail($fileId);
         $category = $media->getCustomProperty('category');
-        $newSort = $request->sort_order;
+        $newSort = max(1, (int) $request->sort_order);
 
         $siblings = $community->files()
             ->where('custom_properties->category', $category)
@@ -319,10 +335,16 @@ class CommunityFileController extends Controller
             ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
             ->get();
 
-        // Re-index siblings
+        $totalSiblings = $siblings->count();
+        if ($newSort > $totalSiblings + 1) {
+            $newSort = $totalSiblings + 1;
+        }
+
         $current = 1;
         foreach ($siblings as $sibling) {
-            if ($current == $newSort) $current++;
+            if ($current == $newSort) {
+                $current++;
+            }
             $sibling->setCustomProperty('sort_order', $current);
             $sibling->save();
             $current++;
