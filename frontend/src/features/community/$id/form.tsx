@@ -34,7 +34,6 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { X } from 'lucide-react'
@@ -628,10 +627,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         {/* Basic Information */}
         <div className='space-y-6'>
-          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-            About this Community
-          </h3>
-          <Separator className='mb-5' />
+      
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
             <div className='space-y-2'>
               <Label>
@@ -796,16 +792,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 </div>
               )}
             />
-          </div>
-        </div>
 
-        {/* Location Details */}
-        <div className='space-y-6'>
-          <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
-            Location Info
-          </h3>
-          <Separator />
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
             <div className='space-y-2'>
               <Label>Address</Label>
               <Textarea
@@ -815,6 +802,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
+          </div>
+   
+     
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+            
             <div className='space-y-2'>
               <Label>Country</Label>
               <Controller
@@ -955,10 +947,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='font-funnel w-full'
               />
             </div>
-          </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-            <div className='space-y-2'>
+              <div className='space-y-2'>
               <Label>Latitude</Label>
               <Input
                 type='number'
@@ -973,6 +963,10 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='font-funnel w-full'
               />
             </div>
+          </div>
+
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+          
 
             <div className='space-y-2'>
               <Label>Longitude</Label>
@@ -989,32 +983,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='font-funnel w-full'
               />
             </div>
-          </div>
+        
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-1'>
-            {/*  <Card className="w-full p-4">
-               
-           <GoogleMap
-              latitude={watch("latitude") || 20.5937}
-              longitude={watch("longitude") || 78.9629}
-              onChange={({ latitude, longitude }) => {
-                setValue("latitude", latitude, { shouldValidate: true, shouldDirty: true });
-                setValue("longitude", longitude, { shouldValidate: true, shouldDirty: true });
-              }}
-            />
-    
-
-            </Card>*/}
-          </div>
-        </div>
-
-        {/* Sales & Marketing */}
-        <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
-          Sales & Marketing
-        </h3>
-        <Separator />
-        <div className='mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-          <div className='space-y-6'>
+         
             <div className='space-y-2'>
               <Label>Community Website</Label>
               <Input
@@ -1023,10 +994,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='w-full'
               />
             </div>
-          </div>
 
-          <div className='space-y-6'>
-            <div className='space-y-2'>
+             <div className='space-y-2'>
               <Label>Upload Video</Label>
 
 <Controller
@@ -1115,8 +1084,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
           
             </div>
+          
           </div>
+
+
         </div>
+
+  
+
 
         {/* Description */}
         <div className='mt-4 space-y-2'>
