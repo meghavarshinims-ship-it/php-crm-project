@@ -89,7 +89,7 @@ class CommunityController extends Controller
     public function videoDelete(Request $request)
     {
         $request->validate([
-            'fileId' => 'required|integer|exists:media,id',
+            'fileId' => 'required|integer',
         ]);
     
         $media = Media::findOrFail($request->fileId);
