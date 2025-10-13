@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
-import { getHomeDesignStories, getHomeDesignStatus,getHomeDesignSeries } from '@/api/Dropdown'
+//import { getHomeDesignStories, getHomeDesignStatus,getHomeDesignSeries } from '@/api/Dropdown'
+import { getHomeDesignStatus } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import MultiSelect from '@/components/multi-select'
@@ -17,21 +18,27 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
   const { identifier } = useParams({ strict: false })
 
   const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
-  const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
-   const [seriesOptions, setSeriesOptions] = useState<{ name: string; id: string }[]>([])
+ // const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
+ //  const [seriesOptions, setSeriesOptions] = useState<{ name: string; id: string }[]>([])
 
   /** Fetch story & status options once */
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-        const [storiesData, statusesData,seriesData] = await Promise.all([
+       /* const [storiesData, statusesData,seriesData] = await Promise.all([
           getHomeDesignStories(),
           getHomeDesignStatus(),
           getHomeDesignSeries()
+        ])*/
+        const [ statusesData] = await Promise.all([
+         // getHomeDesignStories(),
+          getHomeDesignStatus(),
+         // getHomeDesignSeries()
         ])
-        setStoryOptions(storiesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
+        
+     //   setStoryOptions(storiesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
         setStatusOptions(statusesData.map((s: any) => ({ label: s.name, value: String(s.id) })))
-        setSeriesOptions(seriesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
+      //  setSeriesOptions(seriesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
       } catch (err) {
         console.error('Dropdown fetch failed:', err)
       }
@@ -109,7 +116,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             className="h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm"
           />
         </div>
-          <MultiSelect
+        {/*  <MultiSelect
             label=""
             options={seriesOptions}
             value={currentFilters.series}
@@ -123,7 +130,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             value={currentFilters.stories}
             onChange={v => onFiltersChange({ ...currentFilters, stories: v })}
             placeholder="Stories"
-          />
+          />*/}
 
           <MultiSelect
             label=""
