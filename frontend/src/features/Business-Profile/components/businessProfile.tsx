@@ -52,8 +52,6 @@ export const BusinessProfile = () => {
   const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
   const [businessReg, setBusinessReg] = useState<any[]>([])
   const [regions, setRegions] = useState<any[]>([])
-  console.log('regions-------->', regions)
-
   // selected fields
   const [selectedCountry, setSelectedCountry] = useState<any>('')
   const [selectedState, setSelectedState] = useState<any>('')
@@ -68,6 +66,7 @@ export const BusinessProfile = () => {
   const [selectedResEmail, setSelectedResEmail] = useState<string>('')
   const [selectedJobPosition, setSelectedJobPosition] = useState<string>('')
   const [selectedWorkPhone, setSelectedWorkPhone] = useState<string>('')
+  const [selectedPhone, setSelectedPhone] = useState<string>('')
   const [selectedRegions, setSelectedRegions] = useState<string[]>([])
   const [businessRegistrationNo, setBusinessRegistrationNo] =
     useState<string>('')
@@ -81,14 +80,12 @@ export const BusinessProfile = () => {
   const [isFocusedCountry, setIsFocusedCountry] = useState(false)
   const countryDropdownRef = useRef<HTMLDivElement>(null)
 
-  // const [selectedState, setSelectedState] = useState('');
   const [selectedStateName, setSelectedStateName] = useState('')
   const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false)
   const [filteredStates, setFilteredStates] = useState(states)
   const [isFocusedState, setIsFocusedState] = useState(false)
   const stateDropdownRef = useRef<HTMLDivElement>(null)
 
-  // const [selectedCity, setSelectedCity] = useState('');
   const [selectedCityName, setSelectedCityName] = useState('')
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false)
   const [filteredCities, setFilteredCities] = useState(cities)
@@ -404,6 +401,8 @@ export const BusinessProfile = () => {
         setSelectedJobPosition(data.employee.job_title)
       if (data?.employee?.mobile_no)
         setSelectedWorkPhone(data.employee.mobile_no)
+      if (data?.employee?.mobile_no)
+        setSelectedPhone(data.company?.phone)
       if (data?.company?.business_registration_no)
         setBusinessRegistrationNo(data.company.business_registration_no)
     })
@@ -491,7 +490,7 @@ export const BusinessProfile = () => {
       )
       appendIfExists('name', business.company.name)
       appendIfExists('email', business.company.email)
-      appendIfExists('phone', business.company.phone)
+      appendIfExists('phone', selectedPhone)
       appendIfExists('business_website', business.company.business_website)
       appendIfExists('business_niche', business.company.business_niche)
       appendIfExists('address', business.company.address)
@@ -539,13 +538,13 @@ export const BusinessProfile = () => {
       setLoading(false)
     }
   }
-  const formatPhone = (value: string) => {
-    if (!value) return ''
-    const digits = value.replace(/\D/g, '')
-    if (digits.length <= 3) return `(${digits}`
-    if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`
-    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`
-  }
+  // const formatPhone = (value: string) => {
+  //   if (!value) return ''
+  //   const digits = value.replace(/\D/g, '')
+  //   if (digits.length <= 3) return `(${digits}`
+  //   if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`
+  //   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`
+  // }
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -562,24 +561,24 @@ export const BusinessProfile = () => {
       },
     }))
   }
-  const phoneRegex = /^\(\d{3}\) \d{3}-\d{4}$/
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value
-    const digits = rawValue.replace(/\D/g, '')
-    const formattedPhone = formatPhone(digits)
-    setBusiness((prev: any) => ({
-      ...prev,
-      company: {
-        ...prev.company,
-        phone: formattedPhone,
-      },
-    }))
-    if (!phoneRegex.test(formattedPhone)) {
-      setPhoneError('Enter a valid phone number, e.g., (123) 456-7890')
-    } else {
-      setPhoneError('')
-    }
-  }
+  // const phoneRegex = /^\(\d{3}\) \d{3}-\d{4}$/
+  // const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const rawValue = e.target.value
+  //   const digits = rawValue.replace(/\D/g, '')
+  //   const formattedPhone = formatPhone(digits)
+  //   setBusiness((prev: any) => ({
+  //     ...prev,
+  //     company: {
+  //       ...prev.company,
+  //       phone: formattedPhone,
+  //     },
+  //   }))
+  //   if (!phoneRegex.test(formattedPhone)) {
+  //     setPhoneError('Enter a valid phone number, e.g., (123) 456-7890')
+  //   } else {
+  //     setPhoneError('')
+  //   }
+  // }
   const websiteRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/
   const handleWebsiteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
@@ -822,7 +821,7 @@ export const BusinessProfile = () => {
                 <p className='font-funnel text-xs text-red-500'>{emailError}</p>
               )}
             </div>
-            <div className='space-y-2'>
+            {/* <div className='space-y-2'>
               <Label className='font-funnel text-sm'>
                 Company Phone <span className='text-red-500'>*</span>
               </Label>
@@ -832,6 +831,36 @@ export const BusinessProfile = () => {
                 className={`font-funnel ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 onChange={handlePhoneChange}
               />
+              {phoneError && (
+                <p className='font-funnel text-xs text-red-500'>{phoneError}</p>
+              )}
+            </div> */}
+
+            <div className='space-y-2'>
+              <Label className='font-funnel text-sm text-nowrap'>
+                Company Phone <span className='text-red-500'>*</span>
+              </Label>
+              <div>
+                <PhoneInput
+                  country={'in'}
+                  value={selectedPhone}
+                  onChange={(_, __, ___, formattedValue) => {
+                    setSelectedPhone(formattedValue)
+                  }}
+                  inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                  dropdownClass='overflow-auto top-8'
+                  inputStyle={{ width: '100% !important' }}
+                  containerClass='w-full'
+                  containerStyle={{ width: '100%' }}
+                  inputProps={{
+                    name: 'work_phone',
+                    placeholder: 'Enter Phone Number',
+                    autoFocus: false,
+                  }}
+                  enableSearch
+                />
+              </div>
               {phoneError && (
                 <p className='font-funnel text-xs text-red-500'>{phoneError}</p>
               )}
@@ -1205,7 +1234,7 @@ export const BusinessProfile = () => {
           {/* Row 2 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className='font-funnel text-sm text-nowrap'>
                 Phone Number (With Country Code)
               </Label>
               <div>
