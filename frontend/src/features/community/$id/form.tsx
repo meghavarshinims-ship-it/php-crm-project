@@ -1052,7 +1052,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
          
             <div className='space-y-2'>
-              <Label>Community Website</Label>
+              <Label>Community Website URL</Label>
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
@@ -1109,7 +1109,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
           <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
             <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-              Preview Video
+            {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
             </a>
           </span>
 
