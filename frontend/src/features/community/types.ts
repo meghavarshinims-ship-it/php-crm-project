@@ -132,3 +132,14 @@ export interface Category {
   name: string
   image_size: string
 }
+
+export function getGalleryType(type: string) {
+  switch (type) {
+    case 'community':
+      return 'community-file-management';
+    case 'home_design':
+      return 'home-design-file-management';
+    default:
+      return 'lot-file-management';
+  }
+}
