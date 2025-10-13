@@ -516,16 +516,17 @@ private function generateAppAccessToken(string $appId): array
 
             // If this is the first phone number, make it active
             if (count($savedPhoneNumbers) > 0) {
-                $activeCount = WhatsAppPhoneNumber::where('is_active', true)->count();
+                $activeCount = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $businessAccountId)->count();
                 if ($activeCount === 0) {
                     // Priority: 1) VERIFIED phone numbers first, 2) Latest created
                     $firstPhoneNumber = WhatsAppPhoneNumber::where('code_verification_status', 'VERIFIED')
+                        ->where('business_account_id', $businessAccountId)
                         ->latest()
                         ->first();
                     
                     // If no VERIFIED phone number found, get the latest one
                     if (!$firstPhoneNumber) {
-                        $firstPhoneNumber = WhatsAppPhoneNumber::latest()->first();
+                        $firstPhoneNumber = WhatsAppPhoneNumber::where('business_account_id', $businessAccountId)->latest()->first();
                     }
                     
                     if ($firstPhoneNumber) {
