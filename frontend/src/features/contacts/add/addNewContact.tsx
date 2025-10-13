@@ -173,11 +173,11 @@ function AddContact(): React.ReactElement {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
-  const priorityOptions = [
-    { label: 'A - High', value: 'A-HIGH' },
-    { label: 'B - Medium', value: 'B-MEDIUM' },
-    { label: 'C - Low', value: 'C-LOW' },
-  ]
+  // const priorityOptions = [
+  //   { label: 'A - High', value: 'A-HIGH' },
+  //   { label: 'B - Medium', value: 'B-MEDIUM' },
+  //   { label: 'C - Low', value: 'C-LOW' },
+  // ]
 
   const fetchSources = async () => {
     const data = await getSources()
@@ -188,7 +188,7 @@ function AddContact(): React.ReactElement {
     const data = await getTags()
     setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
   }
-  
+
   useEffect(() => {
     fetchSources()
   }, [])
@@ -271,21 +271,21 @@ function AddContact(): React.ReactElement {
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      form.setError('profilePicture', { message: 'File must be under 2MB' })
-      return
-    }
+    // if (file.size > 2 * 1024 * 1024) {
+    //   form.setError('profilePicture', { message: 'File must be under 2MB' })
+    //   return
+    // }
 
     const img = new Image()
     img.onload = (): void => {
-      const { width, height } = img
+      // const { width, height } = img
 
-      if (width > 512 || height > 512) {
-        form.setError('profilePicture', {
-          message: 'Image dimensions must not exceed 512×512 pixels',
-        })
-        return
-      }
+      // if (width > 512 || height > 512) {
+      //   form.setError('profilePicture', {
+      //     message: 'Image dimensions must not exceed 512×512 pixels',
+      //   })
+      //   return
+      // }
 
       form.clearErrors('profilePicture')
       form.setValue('profilePicture', file)
@@ -696,44 +696,19 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className='mb-2 text-lg font-semibold'>Primary Contact</h1>
               <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2'>
-                <InputField
-                  name='firstName'
-                  label='First Name *'
-                  placeholder='Enter First Name'
-                  form={form}
-                  rules={{
-                    required: {
-                      value: true,
-                      message: 'First name is required',
-                    },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === 'string' &&
-                          value &&
-                          !/^[A-Za-z\s]+$/.test(value)
-                        ) {
-                          return 'First name can only contain letters and spaces'
-                        }
-                        return true
-                      },
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
+              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
                   <Avatar className='h-16 w-16'>
                     <AvatarImage src={profileImage} alt='Profile left' />
                   </Avatar>
                   <div className='relative'>
                     <p className='text-xs font-semibold'>Profile Picture</p>
-                    <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
+                    {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
                       Image size should be 512×512px
-                    </p>
-                    <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
+                    </p> */}
+                    {/* <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
                       No bigger than 2MB
-                    </p>
+                    </p> */}
                     <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
                       {!hasCustomImage && (
                         <Button
@@ -772,6 +747,32 @@ function AddContact(): React.ReactElement {
                     )}
                   </div>
                 </div>
+                <InputField
+                  name='firstName'
+                  label='First Name *'
+                  placeholder='Enter First Name'
+                  form={form}
+                  rules={{
+                    required: {
+                      value: true,
+                      message: 'First name is required',
+                    },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (
+                          typeof value === 'string' &&
+                          value &&
+                          !/^[A-Za-z\s]+$/.test(value)
+                        ) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
+                      },
+                    },
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
 
                 <InputField
                   name='lastName'
@@ -877,6 +878,19 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
+                <InputField
+                  name='address'
+                  label='Street Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  // as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
 
                 {/* <InputField
                   name="password"
@@ -997,19 +1011,6 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
-                <InputField
-                  name='address'
-                  label='Address'
-                  placeholder='Enter Address'
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
-                />
                 {permission && permission === 'homeBuilder' && (
                   <SelectField
                     name='priceRange'
@@ -1113,13 +1114,13 @@ function AddContact(): React.ReactElement {
                 form={form}
               /> */}
 
-                <SelectField
+                {/* <SelectField
                   name='priority'
                   label='Priority'
                   placeholder='Select Priority'
                   options={priorityOptions}
                   form={form}
-                />
+                /> */}
 
                 {/* <SelectField
                   name="status"

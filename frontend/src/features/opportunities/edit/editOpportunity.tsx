@@ -3738,6 +3738,10 @@ const EditOpportunities = ({ }) => {
         fetchMessagesLogs('WHATSAPP')
         verifyCanSendCustomMessage(id)
       }
+
+      return () => {
+        setShowCreationModel(false)
+      }
     }
   }, [id, reloadFlag])
 
