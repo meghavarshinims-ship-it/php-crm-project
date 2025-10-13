@@ -158,7 +158,7 @@ const preventLeadingSpace = (e: React.ChangeEvent<HTMLInputElement>) => {
 
 
 const schema = z.object({
-  communityName: z.string().trim().min(1, 'Community Name is required'),
+  communityName: z.string().trim().min(1, 'Community name is required').min(3, 'Minimum 3 characters required').max(50, 'Maximum 50 characters allowed').regex(/^[A-Za-z0-9 ]+$/, 'Only letters, numbers, and spaces are allowed'),
   slugCode: z.string().optional(),
   modelHomes: z.string().optional(),
   homeDesign: z.array(z.string()).optional(),
@@ -188,18 +188,21 @@ const schema = z.object({
   startPrice: z
     .string()
     .trim()
-    .min(1, 'Start Price is required')
+    .min(1, 'Price is required').
+    refine((val) => /^\d+$/.test(val), {
+      message: 'Price must contain digits only',
+    })
     .refine(
       (val) => {
         const num = Number(val)
         return !isNaN(num) && num > 0
       },
       {
-        message: 'Start Price must be greater than zero',
+        message: 'Price must be greater than zero',
       }
     )
     .refine((val) => /^\d{1,10}$/.test(val), {
-      message: 'Start Price cannot exceed 10 digits',
+      message: 'Price cannot exceed 10 digits',
     }),
 
   status_c: z.number().optional(),
@@ -640,7 +643,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
             <div className='space-y-2'>
-              <Label>
+              <Label className='gap-1'>
                 Community Name<span className='text-destructive'>*</span>
               </Label>
               <Input
@@ -658,7 +661,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>
+              <Label className='gap-1'>
                 Price <span className='text-destructive'>*</span>
               </Label>
               <Input
@@ -765,26 +768,15 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             <div className='space-y-2'>
               <Label>Contact Number</Label>
-
-              <Controller
-                name="phoneNumber"
-                control={form.control}
-                rules={{ required: 'Phone number is required' }} // optional, Zod handles validation
-                render={({ field, fieldState: { error } }) => (
-                  <div>
-                    <PhoneInputField
-                      {...field} // passes value, onChange, onBlur correctly
-                      onCountryCodeChange={(code) =>
-                        form.setValue('phone_number_country_code', code)
-                      }
-                      placeholder="Enter Primary Number"
-                      required
-                    />
-                    {error && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error.message}</p>
-                    )}
-                  </div>
-                )}
+              <PhoneInputField
+                name='phoneNumber' // map to the same form field
+                placeholder='Enter Contact Number'
+                value={form.watch('phoneNumber') || ''} // get current value from RHF
+                onChange={(val) => form.setValue('phoneNumber', val)} // update RHF
+                onCountryCodeChange={(code) =>
+                  form.setValue('phone_number_country_code', code)
+                }
+                required
               />
             </div>
 
@@ -803,11 +795,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     className='flex gap-6'
                   >
                     <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='active' className='h-4 w-4' />
+                      <RadioGroupItem value='active' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
                       <span className='text-sm'>Active</span>
                     </div>
                     <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='inactive' className='h-4 w-4' />
+                      <RadioGroupItem value='inactive' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
                       <span className='text-sm'>Inactive</span>
                     </div>
                   </RadioGroup>
@@ -818,7 +810,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>Address</Label>
               <Textarea
-                placeholder='Enter Site Address'
+                placeholder='Enter Address'
                 {...register('address')}
                 className='font-funnel w-full'
               />
@@ -958,6 +950,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Zip Code'
                 {...register('zip_code')}
                 className='font-funnel w-full'
+                onKeyDown={(e) => {
+                  if (
+                    !/[0-9]/.test(e.key) &&
+                    !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)
+                  ) {
+                    e.preventDefault()
+                  }
+                }}
               />
             </div>
 
@@ -1011,7 +1011,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>Community Website</Label>
               <Input
-                placeholder='Enter Page URL'
+                placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
                 className='w-full'
               />
