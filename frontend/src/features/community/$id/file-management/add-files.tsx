@@ -65,6 +65,15 @@ export function AddFileForm({
         is_online: editData.is_online ==='1'?  true :false,
          category: String(editData.category_id),
       })
+    }  else if (mode === 'add') {
+        setFormData({
+      id: null,
+      title: '',
+      category: '',
+      is_online: false,
+      files: [],
+      sort_order: '',
+    });
     }
   }, [mode, editData])
 

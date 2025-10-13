@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
 
 interface DatePickerFieldProps {
   label: string
@@ -214,6 +215,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     signature_description: '',
     is_signature_enabled: '',
     is_signature_quoted: '',
+    is_sales_agent: "0",
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -387,6 +389,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           signature_description: emp.signature_description || '',
           is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
           is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
+          is_sales_agent: emp.is_sales_agent ===1 ? "1" : "0",
         }
 
         // Load cascade data sequentially and set form data at the end
@@ -926,6 +929,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   // const alphanumericRegex = /^[a-zA-Z0-9]+$/;
 
   const handleChange = (field: string, value: string) => {
+
+  
+
     setFormData((prev) => {
       const newFormData = { ...prev, [field]: value }
 
@@ -1130,6 +1136,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           emergency_email: formData.emergency_email || undefined,
           emergency_mobile_no: formData.emergency_mobile_no || undefined,
           emergency_relationship: formData.emergency_relationship || undefined,
+          is_sales_agent: formData.is_sales_agent==='1' ? 1 : 0,
         }
 
         // Add password only if provided
@@ -1743,7 +1750,25 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </p>
             )}
           </div>
+
+             <div className='space-y-2'>
+             <Label>Sales Agent</Label>
+            <Checkbox
+                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+              checked={formData.is_sales_agent === "1"}
+              onCheckedChange={(checked) =>
+                handleChange('is_sales_agent', checked ? "1" : "0")
+              }
+            />
+                  
         </div>
+
+        </div>
+
+     
+
+      
+
       </section>
 
       <section className='px-2'>

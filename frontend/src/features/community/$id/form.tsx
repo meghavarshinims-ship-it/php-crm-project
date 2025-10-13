@@ -58,9 +58,8 @@ type OptionStatus = {
 
 interface PhoneInputFieldProps {
   name: string
-  // label: string;
   placeholder?: string
-  value: string
+  value?: string
   onChange: (value: string) => void
   onCountryCodeChange?: (code: string) => void
   required?: boolean
@@ -206,11 +205,20 @@ const schema = z.object({
 
   status_c: z.number().optional(),
   address: z.string().optional(),
-  phoneNumber: z.string().optional(),
+  phoneNumber: z.string().optional().refine((val) => !val || /^[0-9]{7,15}$/.test(val), {
+    message: 'Invalid phone number',
+  }),
   nearbyLandmarks: z.string().nullable().optional(),
   latitude: z.string().nullable().optional(),
   longitude: z.string().nullable().optional(),
-  communityWebsite: z.string().optional(),
+  communityWebsite: z
+    .string()
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'URL cannot be just spaces')
+    .refine(
+      (val) => !val || /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val.trim()),
+      'Enter a valid URL'
+  ),
   description: z.string().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
@@ -258,7 +266,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors , isSubmitting},
   } = form
 
   const navigate = useNavigate()
@@ -286,7 +294,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
   const videoInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(communityId)
 
 
 
@@ -380,6 +388,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       setValue('communityWebsite', res.page_url || '')
       setValue('nearbyLandmarks', res.nearby_landmarks || '')
       setValue('video_url', res.video_url || '')
+      setValue('status_c', res.status_c || 0)
       setValue(
         'sales_agent_id',
         res.sales_agent_id ? String(res.sales_agent_id) : ''
@@ -547,7 +556,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
 
-  const onSubmit = (data: any) => {
+  const onSubmit =  async (data: any) => {
     const formData = new FormData()
 
     formData.append('name', data.communityName)
@@ -589,7 +598,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     if (communityId) formData.append('_method', 'PUT')
 
     if (communityId) {
-      updateCommunity(communityId, formData, 'form-data')
+      await updateCommunity(communityId, formData, 'form-data')
         .then((res: any) => {
           if (res) {
             toast.success('Community Updated Successfully', { duration: 3000 })
@@ -605,7 +614,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           }
         })
     } else {
-      saveCommunity(formData, 'form-data')
+      await saveCommunity(formData, 'form-data')
         .then((res: any) => {
           if (res) {
             toast.success('Community Added Successfully', { duration: 3000 })
@@ -756,19 +765,32 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-            <div className='space-y-2'>
-              <Label>Contact Number</Label>
-              <PhoneInputField
-                name='phoneNumber' // map to the same form field
-                placeholder='Enter Contact Number'
-                value={form.watch('phoneNumber') || ''} // get current value from RHF
-                onChange={(val) => form.setValue('phoneNumber', val)} // update RHF
-                onCountryCodeChange={(code) =>
-                  form.setValue('phone_number_country_code', code)
-                }
-                required
-              />
+           <div className='space-y-2'>
+                <Label>Contact Number</Label>
+
+                <Controller
+                  name="phoneNumber"
+                  control={form.control}
+                  rules={{ required: 'Phone number is required' }}
+                  render={({ field, fieldState: { error } }) => (
+                    <div>
+                      <PhoneInputField
+                        {...field} 
+                        onCountryCodeChange={(code) =>
+                          form.setValue('phone_number_country_code', code)
+                        }
+                        placeholder="Enter Primary Number"
+                        required
+                      />
+                      {error && (
+                        <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
             </div>
+
+
 
             <Controller
               control={form.control}
@@ -797,10 +819,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             />
 
             <div className='space-y-2'>
-              <Label>Address</Label>
+             <Label>
+                <span>Address</span>
+                <span className="text-xs text-gray-500">
+                  (Max 500 characters)
+                </span>
+              </Label>
               <Textarea
                 placeholder='Enter Address'
                 {...register('address')}
+                maxLength={500}
                 className='font-funnel w-full'
               />
             </div>
@@ -939,9 +967,10 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Zip Code'
                 {...register('zip_code')}
                 className='font-funnel w-full'
-                onKeyDown={(e) => {
+                maxLength={10}
+               onKeyDown={(e) => {
                   if (
-                    !/[0-9]/.test(e.key) &&
+                    !/[a-zA-Z0-9]/.test(e.key) &&
                     !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)
                   ) {
                     e.preventDefault()
@@ -951,10 +980,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>Nearby Landmarks</Label>
+              <Label>
+                <span>Nearby Landmarks</span>
+                <span className="text-xs text-gray-500">
+                  (Max 150 characters)
+                </span>
+              </Label>
               <Input
                 placeholder='Enter Nearby Landmarks'
                 {...register('nearbyLandmarks')}
+                maxLength={150}
                 className='font-funnel w-full'
               />
             </div>
@@ -1004,6 +1039,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 {...register('communityWebsite')}
                 className='w-full'
               />
+              {errors.communityWebsite && (
+                <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                  {errors.communityWebsite.message}
+                </p>
+              )}
             </div>
 
              <div className='space-y-2'>
@@ -1106,10 +1146,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
         {/* Description */}
         <div className='mt-4 space-y-2'>
-          <Label>Description</Label>
+          <Label>
+            <span>Description</span>
+            <span className="text-xs text-gray-500">
+              (Max 1500-2000 characters)
+            </span>
+          </Label>
           <Textarea
             placeholder='Description'
             {...register('description')}
+            maxLength={1000}
             className='font-funnel w-full'
           />
         </div>
@@ -1124,12 +1170,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           >
             Cancel
           </Button>
-          <Button
-            type='submit'
-            className='w-full bg-blue-600 hover:bg-blue-700 sm:w-auto'
-          >
-            Submit
-          </Button>
+           <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
+            >
+              {(isSubmitting)
+                ? (communityId ? 'Updating...' : 'Submitting...')
+                : (communityId ? 'Update' : 'Submit')}
+            </Button>
+                
         </div>
       </form>
     </div>
