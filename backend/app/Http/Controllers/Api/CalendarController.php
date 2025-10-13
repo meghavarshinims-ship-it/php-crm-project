@@ -25,6 +25,22 @@ class CalendarController extends Controller
     {
         try {
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $admin_user = 0;
+            if(auth()->user()->role->slug == "super_admin" || auth()->user()->role->slug == "administrator"){
+                $admin_user = 1;
+            }
+            
+            $employee_details = [];
+            if(auth()->user()){
+                $employee_details['id'] = auth()->user()->id;
+                $employee_details['email'] = auth()->user()->work_email;
+                $employee_details['username'] = auth()->user()->username;
+                $employee_details['name'] = auth()->user()->first_name.' '.auth()->user()->last_name ?? '';
+
+            }
+            if(!$admin_user){
+                 $request->merge(['team_member' => auth()->user()->id]);
+            }
             $calendars = Calendar::with('teamMember')->applyFilters($request->all())
                 ->paginateData($limit);
             $calendarResources = CalendarResource::collection($calendars);
@@ -55,6 +71,9 @@ class CalendarController extends Controller
                     'offset'       => $timezone->offset ?? null,
                     'abbreviation' => $timezone->abbreviation ?? null,
                 ] : null,
+                'id_admin_user' => $admin_user,
+                'employee_details'  => $employee_details
+
             ];
 
             return apiResponse(200, "Calendars retrieved successfully", $calendarResources, $customMeta);
