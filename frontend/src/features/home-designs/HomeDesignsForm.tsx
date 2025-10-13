@@ -766,7 +766,12 @@ export default function HomeDesignsForm({
      
 
          <div>
-          <Label className='mb-2'>Plan Description</Label>
+          <Label className='mb-2'>
+            <span>Plan Description</span>
+            <span className="text-xs text-gray-500">
+              (Max 1500-2000 characters)
+            </span>
+          </Label>
           <Textarea
             {...register('plan_description', {
               onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
