@@ -208,7 +208,7 @@ const InputWithLabel = ({
   onBlur,
 }: InputWithLabelProps) => (
   <div className='space-y-2'>
-    <Label htmlFor={name}>{label}</Label>
+    <Label htmlFor={name} className='gap-1'>{label}</Label>
     <Input
       id={name}
       type={type}
