@@ -58,12 +58,13 @@ type OptionStatus = {
 
 interface PhoneInputFieldProps {
   name: string
-  // label: string;
   placeholder?: string
-  value: string
+  value?: string
   onChange: (value: string) => void
   onCountryCodeChange?: (code: string) => void
   required?: boolean
+  onBlur?: () => void
+  disabled?: boolean
 }
 
 
@@ -203,11 +204,20 @@ const schema = z.object({
 
   status_c: z.number().optional(),
   address: z.string().optional(),
-  phoneNumber: z.string().optional(),
+  phoneNumber: z.string().optional().refine((val) => !val || /^[0-9]{7,15}$/.test(val), {
+    message: 'Invalid phone number',
+  }),
   nearbyLandmarks: z.string().nullable().optional(),
   latitude: z.string().nullable().optional(),
   longitude: z.string().nullable().optional(),
-  communityWebsite: z.string().optional(),
+  communityWebsite: z
+    .string()
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'URL cannot be just spaces')
+    .refine(
+      (val) => !val || /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val.trim()),
+      'Enter a valid URL'
+  ),
   description: z.string().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
@@ -755,17 +765,29 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             <div className='space-y-2'>
               <Label>Contact Number</Label>
-              <PhoneInputField
-                name='phoneNumber' // map to the same form field
-                placeholder='Enter Primary Number'
-                value={form.watch('phoneNumber') || ''} // get current value from RHF
-                onChange={(val) => form.setValue('phoneNumber', val)} // update RHF
-                onCountryCodeChange={(code) =>
-                  form.setValue('phone_number_country_code', code)
-                }
-                required
+
+              <Controller
+                name="phoneNumber"
+                control={form.control}
+                rules={{ required: 'Phone number is required' }} // optional, Zod handles validation
+                render={({ field, fieldState: { error } }) => (
+                  <div>
+                    <PhoneInputField
+                      {...field} // passes value, onChange, onBlur correctly
+                      onCountryCodeChange={(code) =>
+                        form.setValue('phone_number_country_code', code)
+                      }
+                      placeholder="Enter Primary Number"
+                      required
+                    />
+                    {error && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error.message}</p>
+                    )}
+                  </div>
+                )}
               />
             </div>
+
 
             <Controller
               control={form.control}
@@ -993,6 +1015,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 {...register('communityWebsite')}
                 className='w-full'
               />
+              {errors.communityWebsite && (
+                <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                  {errors.communityWebsite.message}
+                </p>
+              )}
             </div>
 
              <div className='space-y-2'>
