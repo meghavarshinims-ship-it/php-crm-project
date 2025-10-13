@@ -85,10 +85,9 @@
                 <th>Beds</th>
                 <th>Baths</th>
                 <th>Garages</th>
-                
-                <th>Status</th>
                 <th>Story</th>
                 <th>Series</th>
+                <th>Status</th>
             </tr>
         </thead>
         <tbody>
@@ -100,12 +99,9 @@
                     <td>{{ $design['bedrooms'] }}</td>
                     <td>{{ $design['bathrooms'] }}</td>
                     <td>{{ $design['garage_capacity'] }}</td>
-                   
-                   
-                   
-                    <td>{{ $design['status'] }}</td>
                     <td>{{ $design['design_story'] }}</td>
                     <td>{{ $design['design_series'] }}</td>
+                    <td>{{ $design['status'] }}</td>
                 </tr>
             @endforeach
         </tbody>
