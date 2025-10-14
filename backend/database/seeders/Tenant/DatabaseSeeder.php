@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             PriceRangeAdditionalRecordSeeder::class,
             HomeDesignStorySeeder::class,
             HomeDesignStatusSeeder::class,
+            IndustrySeeder::class
         ]);
     }
 }
