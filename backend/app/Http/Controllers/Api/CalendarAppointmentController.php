@@ -181,6 +181,10 @@ class CalendarAppointmentController extends Controller
                 'meeting_url'       => $validated['meeting_url'] ?? null,
                 'appointment_source'=> $validated['appointment_source'] ?? null,
                 'opportunity_id'    => $validated['opportunity_id'] ?? null,
+                'reminder_enabled'   => $validated['reminder_enabled'] ?? false,
+                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? null,
+                'user_timezone'    => $userTimezone,
+                'reminder_type'     => $validated['reminder_type'] ?? null,
             ]);
 
             // Step 7: Send email (optional)
@@ -292,12 +296,17 @@ class CalendarAppointmentController extends Controller
                 'meeting_url'       => $validated['meeting_url'] ?? $appointment->meeting_url,
                 'appointment_source'=> $validated['appointment_source'] ?? $appointment->appointment_source,
                 'opportunity_id'    => $validated['opportunity_id'] ?? $appointment->opportunity_id,
+                'reminder_enabled'   => $validated['reminder_enabled'] ?? $appointment->reminder_enabled,
+                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? $appointment->reminder_before_minutes,
+                'user_timezone'    => $validated['user_timezone'] ?? $appointment->user_timezone,
+                'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
             ]);
-
+            
+            $contact  = Contact::find($contactId);
             // Optional: Send email notification about update
             try {
                 Mail::to($employee->work_email)->cc([$contactEmail])
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment,$contact));
             } catch (\Exception $mailException) {
                 return apiResponse(
                     500,
