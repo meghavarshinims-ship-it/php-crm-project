@@ -16,6 +16,7 @@ class IndustryController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $limit = "all";
 
         $industries = Industry::applyFilters($request->all())
             ->paginateData($limit);
