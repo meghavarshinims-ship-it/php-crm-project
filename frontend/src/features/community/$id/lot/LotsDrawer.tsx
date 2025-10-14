@@ -128,7 +128,7 @@ const missingLots: string[] = [];
         {/* Close button for small devices */}
         <button
           onClick={() => setOpen(false)}
-          className='absolute top-4 right-4 rounded p-1 hover:bg-gray-100 sm:hidden'
+          className='absolute top-4 right-4 rounded p-1 hover:bg-gray-100'
         >
           <X className='h-5 w-5' />
         </button>

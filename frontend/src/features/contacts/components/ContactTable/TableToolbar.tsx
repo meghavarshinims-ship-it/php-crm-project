@@ -27,7 +27,6 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
-    console.log(permission)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -40,7 +39,9 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const tag = useContactStore((state) => state.tag)
+    const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [searchInput, setSearchInput] = useState('')
+    const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
 
     const handleAddContact = () => {
         navigate({ to: `/${identifier}/contacts/addContact` })
@@ -113,8 +114,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
     const handleSearchContact = async (value: any) => {
         const params = new URLSearchParams()
-        params.append("first_name", value)
-        params.append("last_name", value)
+        params.append("search", value)
         try {
             const response = await getContacts(params)
             const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
@@ -124,6 +124,15 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         }
 
     }
+
+    useEffect(() => {
+        const delayDebounce = setTimeout(() => {
+            setSearchedValue(searchInput);
+        }, 500);
+
+        return () => clearTimeout(delayDebounce);
+    }, [searchInput]);
+
     useEffect(() => {
         const fetchDropdownData = async () => {
             // const realtors = await getRealtors()
@@ -147,19 +156,21 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }, [])
 
     useEffect(() => {
+        if (!tag?.name || tag.name === lastCreatedTag) return
         const createTagReq = async (tag: { name: string }) => {
             try {
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setTags([...tags, { id: response.id, name: response.name }])
                     toast.success('Tag created successfully!', { duration: 3000 })
+                    setLastCreatedTag(tag.name)
                 }
             } catch (error) {
                 toast.error('Failed to add tag.', { duration: 3000 })
             }
         }
         createTagReq(tag)
-    }, [tag])
+    }, [tag, lastCreatedTag])
 
     useEffect(() => {
         setSearchInput('')
@@ -177,9 +188,10 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                         placeholder="Search"
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
-                        onKeyDown={e => {
-                            if (e.key === "Enter") handleSearchContact(searchInput)
-                        }}
+                        // onKeyUp={() => handleSearchContact(searchInput)}
+                        // onKeyDown={e => {
+                        //     if (e.key === "Enter") handleSearchContact(searchInput)
+                        // }}
                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
                     />
                 </div>
