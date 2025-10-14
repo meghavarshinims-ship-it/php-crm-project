@@ -3,7 +3,12 @@ import EditIcon from '@/assets/Employee/EditIcon.svg';
 import { Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { deleteLot } from '@/api/lot';
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -104,7 +109,7 @@ export const getLotColumns = ({
     },
     {
       accessorKey: 'Home Design',
-      header: () => <div className="w-[100px] font-semibold">Home Design</div>,
+      header: () => <div className="w-[100px] font-semibold">Home Designs</div>,
       cell: ({ row }) => <div>{row.original.homeDesign}</div>,
     },
     {
@@ -154,23 +159,42 @@ export const getLotColumns = ({
       id: 'actions',
       header: () => <div className="font-semibold">Actions</div>,
       cell: ({row}) => (
-        <div className="flex items-center gap-2">
-          <button title="Edit" className="" onClick={ () =>  navigate({ to: `/${identifier}/lot/editLot?id=${row.original.id}&community_id=${communityId}` })  }>
-            <img src={EditIcon} alt="edit" className="h-5 w-5" />
-          </button>
+        <TooltipProvider>
+            <div className="flex items-center gap-2">
+              {/* Edit Button */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className=""
+                    onClick={() =>
+                      navigate({
+                        to: `/${identifier}/lot/editLot?id=${row.original.id}&community_id=${communityId}`,
+                      })
+                    }
+                  >
+                    <img src={EditIcon} alt="edit" className="h-5 w-5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit</p>
+                </TooltipContent>
+              </Tooltip>
 
-             <DeleteDialog
-      id={row.original.id}
-      setAddOption={setAddOption}
-    >
-
-          <button title="Delete" className="">
-            <Trash2 className="h-5 w-5 text-red-500" />
-          </button>
-          </DeleteDialog>
-        </div>
-
-        
+              {/* Delete Button */}
+              <DeleteDialog id={row.original.id} setAddOption={setAddOption}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button className="">
+                      <Trash2 className="h-5 w-5 text-red-500" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Delete</p>
+                  </TooltipContent>
+                </Tooltip>
+              </DeleteDialog>
+            </div>
+          </TooltipProvider> 
       ),
     },
   ];

@@ -870,8 +870,8 @@ class MessageService
      */
     private function buildTemplateComponents(WhatsAppTemplate $template, array $parameters, Contact $contact): array
     {
-        $components = [];
-        
+         $components = [];
+    
         if (!$template->components || !is_array($template->components)) {
             return $components;
         }
@@ -909,6 +909,82 @@ class MessageService
                                 ]);
                             } else {
                                 Log::warning('Image header required but no image URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+                            
+                        case 'VIDEO':
+                            $videoParam = null;
+                            
+                            // Only use public URLs for video templates (same as IMAGE)
+                            if (isset($template->media_urls['VIDEO']['url'])) {
+                                $videoUrl = $template->media_urls['VIDEO']['url'];
+                                
+                                // Make sure it's a full public URL
+                                if (!str_starts_with($videoUrl, 'http')) {
+                                    $videoUrl = url($videoUrl); // Convert to full URL
+                                }
+                                
+                                $videoParam = [
+                                    'type' => 'video',
+                                    'video' => [
+                                        'link' => $videoUrl
+                                    ]
+                                ];
+                                
+                                Log::info('Using video URL for template (same as image)', [
+                                    'video_url' => $videoUrl
+                                ]);
+                            }
+                            
+                            if ($videoParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$videoParam]
+                                ];
+                            } else {
+                                Log::warning('Video header required but no valid video URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+                            
+                        case 'DOCUMENT':
+                            $documentParam = null;
+                            
+                            // Only use public URLs for document templates (same as IMAGE)
+                            if (isset($template->media_urls['DOCUMENT']['url'])) {
+                                $documentUrl = $template->media_urls['DOCUMENT']['url'];
+                                
+                                // Make sure it's a full public URL
+                                if (!str_starts_with($documentUrl, 'http')) {
+                                    $documentUrl = url($documentUrl); // Convert to full URL
+                                }
+                                
+                                $documentParam = [
+                                    'type' => 'document',
+                                    'document' => [
+                                        'link' => $documentUrl,
+                                        'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
+                                    ]
+                                ];
+                                
+                                Log::info('Using document URL for template (same as image)', [
+                                    'document_url' => $documentUrl,
+                                    'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
+                                ]);
+                            }
+                            
+                            if ($documentParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$documentParam]
+                                ];
+                            } else {
+                                Log::warning('Document header required but no valid document URL found', [
                                     'template_id' => $template->id,
                                     'template_name' => $template->name
                                 ]);
@@ -969,6 +1045,29 @@ class MessageService
         }
         
         return $components;
+    }
+
+    /**
+     * Check if URL is publicly accessible (not a Facebook internal URL)
+     */
+    private function isPubliclyAccessibleUrl(string $url): bool
+    {
+        // Facebook/WhatsApp internal URLs are not reliable for template sending
+        $internalDomains = [
+            'scontent.whatsapp.net',
+            'scontent.facebook.com',
+            'scontent-',
+            'lookaside.fbsbx.com'
+        ];
+        
+        foreach ($internalDomains as $domain) {
+            if (str_contains($url, $domain)) {
+                return false;
+            }
+        }
+        
+        // Check if URL starts with https and is properly formatted
+        return filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://');
     }
 
     /**
