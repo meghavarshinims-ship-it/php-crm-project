@@ -143,7 +143,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onRefine("action","Improve writing");
+                    onRefine("action","improve");
                     setShowRefineMenu(false);
                   }}
                 >
@@ -177,7 +177,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onRefine("Tone", "Professional");
+                            onRefine("Tone", "professional");
                             setShowRefineMenu(false);
                             setShowToneSubmenu(false);
                           }}
@@ -191,7 +191,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onRefine("Tone", "Friendly");
+                            onRefine("Tone", "friendly");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -204,7 +204,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onRefine("Tone", "Creative");
+                            onRefine("Tone", "creative");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -217,7 +217,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onRefine("Tone", "Casual");
+                            onRefine("Tone", "casual");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -230,7 +230,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                           className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                           onClick={(e) => { 
                             e.stopPropagation();
-                            onRefine("Tone", "Persuasive");
+                            onRefine("Tone", "persuasive");
                             setShowRefineMenu(false);
                           }}
                         >
@@ -248,7 +248,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onRefine("action","Make longer");
+                    onRefine("action","lengthen");
                     setShowRefineMenu(false);
                   }}
                 >
@@ -260,7 +260,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                   onClick={(e) => { 
                     e.stopPropagation();
-                    onRefine("action","Make shorter");
+                    onRefine("action","shorten");
                     setShowRefineMenu(false);
                   }}
                 >

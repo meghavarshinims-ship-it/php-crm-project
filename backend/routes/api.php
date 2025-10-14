@@ -82,6 +82,8 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\HomeDesignSeriesController;
 use App\Http\Controllers\Api\GalleryCategoryController;
 use App\Http\Controllers\Api\LotFileManagmentController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
 
@@ -847,7 +849,8 @@ Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
 Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
 Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
-
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
+Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);
