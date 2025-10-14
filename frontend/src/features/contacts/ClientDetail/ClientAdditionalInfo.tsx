@@ -1041,7 +1041,7 @@ export const downloadFile = (fileUrl: string, fileName?: string) => {
             link.setAttribute('download', name);
         }
 
-        link.setAttribute('target', '_blank');
+        // link.setAttribute('target', '_blank');
         document.body.appendChild(link);
         link.click();
         link.remove();

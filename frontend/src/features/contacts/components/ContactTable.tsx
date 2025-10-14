@@ -15,6 +15,7 @@ import { transformContactData } from './ContactTable/table'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { Skeleton } from '@/components/ui/skeleton'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export function ContactTableSkeleton() {
     return (
@@ -106,6 +107,7 @@ export default function ContactTable() {
         sortOrder: 'asc',
     });
     const searchedValue = useContactStore(state => state.searchedValue)
+    const industryType = usePermissionStore((state) => state.industryType)
     const [ searchLoading, setSearchLoading ] = useState(false)
 
     const toggleSelectAll = () => {
@@ -232,7 +234,7 @@ export default function ContactTable() {
                     <TableToolbar selectedRowsData={selectedRows} />
                     {contactData.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-4">
-                            <p className="text-sm mt-2">No contacts found.</p>
+                            <p className="text-sm mt-2">{industryType === 'homeBuilder' ? 'No buyer found.' : 'No contacts found.'}</p>
                         </div>
                     ) : searchLoading ? (
                         <div className="border rounded-md">
