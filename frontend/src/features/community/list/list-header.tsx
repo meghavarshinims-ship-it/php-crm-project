@@ -105,7 +105,7 @@ export default function CommunityListHeader({
                 setPage?.(1);
               }}
               >
-              <SelectTrigger    className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal'
+              <SelectTrigger    className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&[data-placeholder]]:text-black'
           style={{ borderRadius: '5px',height: '40px' }}>
                 <SelectValue placeholder='Select Sales Agent' />
               </SelectTrigger>

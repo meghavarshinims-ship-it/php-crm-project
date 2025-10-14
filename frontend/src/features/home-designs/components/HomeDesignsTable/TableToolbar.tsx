@@ -70,7 +70,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
 
 
   const bedOptions = [
-    { id: 'l3', name: 'Less than 3 Beds' },
+    { id: 'l3', name: '< 3 Beds' },
     { id: '3', name: '3 Beds' },
     { id: '3.5', name: '3.5 Beds' },
     { id: '4', name: '4 Beds' },
@@ -79,7 +79,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
   ]
 
     const bathOptions = [
-    { id: 'l3', name: 'Less than 3 Baths' },
+    { id: 'l3', name: '< 3 Baths' },
     { id: '3', name: '3 Baths' },
     { id: '3.5', name: '3.5 Baths' },
     { id: '4', name: '4 Baths' },
@@ -89,7 +89,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
 
 
   const squareFeetOptions = [
-    { id: 'l3', name: 'Less than 3000' },
+    { id: 'l3', name: ' < 3000' },
     { id: '3000-3500', name: '3000-3500' },
     { id: '3500-4000', name: '3500-4000' },
     { id: '4000-4500', name: '4000-4500' },

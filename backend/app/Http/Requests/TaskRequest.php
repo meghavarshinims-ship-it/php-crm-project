@@ -41,14 +41,12 @@ class TaskRequest extends FormRequest
                 "required",
             ],
             "start_date" => [
-                "required",
+                "nullable",
                 "date",
-                "after_or_equal:today",
             ],
             "due_date" => [
-                "required",
+                "nullable",
                 "date",
-                "after_or_equal:today",
             ],
             "attachments.*" => [
                 "nullable",

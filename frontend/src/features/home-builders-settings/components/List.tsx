@@ -342,7 +342,7 @@ export default function List({ tab, label }: ListProps) {
             <DialogTitle>Delete {label}</DialogTitle>
           </DialogHeader>
           <p>
-            Are you sure you want to delete “{selected?.name || selected?.status}”? This action
+            Are you sure you want to delete “{selected?.name || selected?.status || selected?.title }”? This action
             cannot be undone.
           </p>
           <DialogFooter>

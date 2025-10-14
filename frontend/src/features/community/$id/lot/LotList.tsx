@@ -9,7 +9,7 @@ import { formatFloatValue } from '@/utils/numberFormat';
 import Pagination from '../../../../components/pagination/pagination';
 import { useParams } from '@tanstack/react-router';
 import { OptionHomeDesign } from '../../types';
-          
+
 // Skeleton Loader
 const LotTableSkeleton: React.FC = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -77,7 +77,8 @@ const LotList: React.FC = () => {
   const [filters, setFilters] = useState({
     status: '',
     buyerName: '',
-    agent:''
+    agent:'',
+    homeType:''
   });
 
 

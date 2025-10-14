@@ -26,6 +26,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { FormDatePicker } from './FormDatePicker'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Separator } from '@/components/ui/separator'
+import { AlertCircle } from 'lucide-react'
+
 //import { Skeleton } from '@/components/ui/skeleton'
 //import { Card, CardContent } from '@/components/ui/card'
 
@@ -88,22 +91,57 @@ const schema = z.object({
   home_design_id: z.string().optional(),
   lot_status_id: z.string().optional(),
   address: z.string().optional(),
-  lot_size: z.string().optional(),
+  lot_size: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,2})?$/, 'Square footage must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
   lot_facing: z.string().nullable().optional(),
+
   ct_st_city: z.string().optional(),
-  bedrooms: z.string().optional(),
-  bathrooms: z.string().optional(),
-  garage_capacity: z.string().optional(),
+
+  bedrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bedrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  bathrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bathrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  garage_capacity: z
+    .string()
+    .regex(/^\d{1,2}$/, 'Garage capacity must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
   home_design_story_id: z.string().nullable().optional(),
-  base_price: z.string().optional(),
+  base_price: z.string()
+    .optional()
+    .refine(
+      (val) => !val || /^[1-9]\d*(\.\d+)?$/.test(val),
+      'Base price must be a valid positive number'
+    ),
   sales_agent_id: z.string().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
   is_qmi: z.coerce.number().optional(),
   visiting_hours: z.string().optional(),
   marketing_description: z.string().optional(),
-  virtual_tour_url: z.string().optional(),
-  video_url: z.string().optional(),
+  virtual_tour_url: z
+    .string()
+    .url('Enter a valid video URL')
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
+
+  video_url: z
+    .string()
+    .url('Enter a valid video URL')
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
   is_model_home: z.coerce.number().optional(),
 })
 
@@ -130,6 +168,7 @@ const EditForm: React.FC = () => {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       lot_number: '',
       community_id: community_id,
@@ -288,16 +327,19 @@ useEffect(() => {
       form.setValue('home_design_id', lotInfoData.home_design_id || '')
       form.setValue('lot_status_id', lotInfoData.lot_status_id || '')
       form.setValue('sales_agent_id', lotInfoData.sales_agent_id || '')
-      form.setValue('lot_size', formatFloatValue(lotInfoData.lot_size) || '')
+      
       form.setValue('address', lotInfoData.address || '')
-      form.setValue('bedrooms', formatFloatValue(lotInfoData.bedrooms) || '')
+
+      form.setValue('lot_size', lotInfoData.lot_size == 0 ? "" : formatFloatValue(lotInfoData.lot_size) || '')
+      form.setValue('bedrooms', lotInfoData.bedrooms == 0 ? '': formatFloatValue(lotInfoData.bedrooms) || '')
+
       form.setValue(
         'bathrooms',
-        formatFloatValue(lotInfoData.bathrooms) || ''
+        lotInfoData.bathrooms == 0 ? '' : formatFloatValue(lotInfoData.bathrooms) 
       )
       form.setValue(
         'garage_capacity',
-        formatFloatValue(lotInfoData.garage_capacity) || ''
+        lotInfoData.garage_capacity ==0 ? "" : formatFloatValue(lotInfoData.garage_capacity)
       )
       form.setValue(
         'home_design_story_id',
@@ -305,7 +347,7 @@ useEffect(() => {
       )
       form.setValue('contract_date', lotInfoData.contract_date || '')
       form.setValue('closing_date', lotInfoData.closing_date || '')
-      form.setValue('base_price', formatFloatValue(lotInfoData.base_price) || '')
+      form.setValue('base_price', lotInfoData.base_price == 0 ? "": formatFloatValue(lotInfoData.base_price))
       form.setValue('lot_facing', lotInfoData.lot_facing || '')
       form.setValue('is_qmi', lotInfoData.is_qmi || 0)
       form.setValue('visiting_hours', lotInfoData.visiting_hours || '')
@@ -404,6 +446,11 @@ const fetchAgents = async (search = '') => {
         onSubmit={form.handleSubmit(onSubmit)}
         className='grid grid-cols-12 gap-4 mt-5'
       >
+
+          <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
+          <Separator />
+        </div>
       
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
@@ -427,7 +474,7 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+        {/*<div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
@@ -444,7 +491,7 @@ const fetchAgents = async (search = '') => {
               />
             </FormControl>
           </FormItem>
-        </div>
+        </div> */}
 
         {/* Home Design */}
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
@@ -486,12 +533,19 @@ const fetchAgents = async (search = '') => {
                 name='base_price'
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Base Price'
-                  />
+                   <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      type='number'
+                      placeholder="Enter Base Price"
+                    />
+                    {form.formState.errors.base_price && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.base_price.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -581,25 +635,7 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='contract_date'
-            label='Contract Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='closing_date'
-            label='Closing Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-    <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
   <FormItem>
     <FormLabel>Home Type</FormLabel>
     <div className="flex items-center space-x-6 mt-2">
@@ -641,8 +677,183 @@ const fetchAgents = async (search = '') => {
 </div>
 
 
+
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Homes Attribute</h2>
+          <Separator />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='contract_date'
+            label='Contract Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='closing_date'
+            label='Closing Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+  
   
 
+
+    
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Square Footage</FormLabel>
+            <FormControl>
+              <Controller
+                name='lot_size'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Square Footage'
+                    />
+                    {form.formState.errors.lot_size && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.lot_size.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Bedrooms</FormLabel>
+            <FormControl>
+              <Controller
+                name='bedrooms'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Bedroom'
+                    />
+                    {form.formState.errors.bedrooms && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.bedrooms.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Bathrooms</FormLabel>
+            <FormControl>
+              <Controller
+                name='bathrooms'
+                control={form.control}
+                render={({ field }) => (
+                 <>
+                  <Input
+                    {...field}
+                    className='font-funnel w-full'
+                    type='number'
+                    placeholder='Enter Bathroom'
+                  />
+                  {form.formState.errors.bathrooms && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                      {form.formState.errors.bathrooms.message}
+                    </p>
+                  )}
+                </> 
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Garage Capacity</FormLabel>
+            <FormControl>
+              <Controller
+                name='garage_capacity'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                      <Input
+                        {...field}
+                        className='font-funnel w-full'
+                        type='number'
+                        placeholder='Enter Garage Capacity'
+                      />
+                      {form.formState.errors.garage_capacity && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.garage_capacity.message}
+                        </p>
+                      )}
+                    </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Stories</FormLabel>
+            <FormControl>
+              <Controller
+                name='home_design_story_id'
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    onValueChange={field.onChange}
+                    value={field.value || ''}
+                  >
+                    <SelectTrigger className='w-[100%]'>
+                      <SelectValue placeholder='Choose Stories' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {homeDesignOptionsStories?.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+
+
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Location Info</h2>
+          <Separator />
+        </div>
+
+        
+        
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Street Address</FormLabel>
@@ -711,120 +922,12 @@ const fetchAgents = async (search = '') => {
             </FormControl>
           </FormItem>
         </div>
-
-    
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Square Footage</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_size'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Lot Size'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Bedrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name='bedrooms'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Bedroom quantity'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Bathrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name='bathrooms'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Bathroom quantity'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Garage Capacity</FormLabel>
-            <FormControl>
-              <Controller
-                name='garage_capacity'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Garage Capacity'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Stories</FormLabel>
-            <FormControl>
-              <Controller
-                name='home_design_story_id'
-                control={form.control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    value={field.value || ''}
-                  >
-                    <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Stories' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {homeDesignOptionsStories?.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
   
+
+ <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Sales & Marketing</h2>
+          <Separator />
+        </div>
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
@@ -849,15 +952,22 @@ const fetchAgents = async (search = '') => {
           <FormItem>
             <FormLabel>Virtual Tour URL</FormLabel>
             <FormControl>
-              <Controller
-                name='virtual_tour_url'
+             <Controller
+                name="virtual_tour_url"
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    placeholder='Paste the Virtual Tour URL'
-                  />
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the Virtual Tour URL"
+                    />
+                    {form.formState.errors.virtual_tour_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.virtual_tour_url.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -869,14 +979,21 @@ const fetchAgents = async (search = '') => {
             <FormLabel>Video URL</FormLabel>
             <FormControl>
               <Controller
-                name='video_url'
+                name="video_url"
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    placeholder='paste the video url'
-                  />
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the video URL"
+                    />
+                    {form.formState.errors.video_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.video_url.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -885,7 +1002,12 @@ const fetchAgents = async (search = '') => {
 
         <div className='col-span-12 sm:col-span-12 md:col-span-12 lg:col-span-12'>
           <FormItem>
-            <FormLabel>Marketing Description</FormLabel>
+            <FormLabel>
+              <span>Marketing Description</span>
+              <span className="text-xs text-gray-500">
+                (Max 1500-2000 characters)
+              </span>
+            </FormLabel>
             <FormControl>
               <Controller
                 name='marketing_description'
@@ -893,6 +1015,7 @@ const fetchAgents = async (search = '') => {
                 render={({ field }) => (
                   <Textarea
                     {...field}
+                    maxLength={2000}
                     className='font-funnel w-full'
                     placeholder='Enter Marketing Description'
                   />

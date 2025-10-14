@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,30 +17,48 @@ class ResetPasswordController extends Controller
     {
         $request->validate([
             'token' => 'required',
-            'email' => 'required|email',
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'work_email' => 'required|email',
+            'password' => [
+                'required', 
+                'string', 
+                'min:8', 
+                'confirmed',
+                function ($attribute, $value, $fail) {
+                    if (!preg_match('/[A-Z]/', $value) || !preg_match('/[^a-zA-Z0-9]/', $value)) {
+                        $fail('The '.$attribute.' must contain at least one uppercase letter and one special character.');
+                    }
+                }
+            ],
         ]);
 
-        $password = $request->password;
-        
-        // ✅ Manual check for uppercase + special character
-        if (!preg_match('/[A-Z]/', $password) || !preg_match('/[^a-zA-Z0-9]/', $password)) {
-            return response()->json([
-                'message' => 'Password must contain at least one uppercase letter and one special character.'
-            ], 422);
-        }
+        $credentials = [
+            'work_email' => $request->work_email,
+            'password' => $request->password,
+            'password_confirmation' => $request->password_confirmation,
+            'token' => $request->token
+        ];
+
         $status = Password::broker('employees')->reset(
-            $request->only('work_email', 'password', 'token'),
+            $credentials,
             function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->save();
+                $user->password = Hash::make($password);
+                $user->save();
+
+                $company = Company::find($user->company_id);
+                if ($company) {
+                    Config::set('database.connections.tenant.database', $company->database_name);
+                    DB::purge('tenant');
+                    DB::reconnect('tenant');
+
+                    $employee = Employee::where("work_email", request()->work_email)->first();
+                    $employee->password = Hash::make($password);
+                    $employee->save();
+                }
             }
         );
-        
+
         return $status === Password::PASSWORD_RESET
             ? response()->json(['message' => __($status)], 200)
             : response()->json(['message' => __($status)], 400);
     }
-
 }
