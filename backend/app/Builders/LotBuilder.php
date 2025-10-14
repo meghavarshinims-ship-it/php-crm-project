@@ -59,6 +59,18 @@ class LotBuilder extends Builder
         return $this->where('phase', $phase);
     }
 
+    public function whereHomeType($homeType)
+    {
+        if($homeType == 1){
+
+              return $this->where('is_qmi', 1);
+
+        } elseif($homeType == 2){
+              return $this->where('is_model_home', 1);
+        }
+      
+    }
+
     public function whereHomeDesign($homeDesignId)
     {
         return $this->where('home_design_id', $homeDesignId);
@@ -84,6 +96,10 @@ class LotBuilder extends Builder
 
         if ($filters->has('agent')) {
             $this->whereSalesAgent($filters->get('agent'));
+        }
+
+        if ($filters->has('home_type')) {
+            $this->whereHomeType($filters->get('home_type'));
         }
 
     
