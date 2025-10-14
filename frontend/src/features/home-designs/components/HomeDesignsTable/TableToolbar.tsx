@@ -108,7 +108,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="text"
-            placeholder="Search Home Design"
+            placeholder="Search Home Designs"
             value={currentFilters.search}
             onChange={e =>
               onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })

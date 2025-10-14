@@ -34,15 +34,38 @@ type Props = {
   open: boolean
   setOpen: React.Dispatch<React.SetStateAction<boolean>>
   exportData?: HomeDesign[]
+  filters?: Filters
+}
+type Filters = {
+  search: string
+  stories: string[]
+  series: string[]
+  status_get: string
+  beds: string[]
+  baths: string[]
+  squareFeet: string[]
+  page?: number
 }
 
-const ExportHomeDesignDialog = ({ open, setOpen }: Props) => {
+const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
   const [loading, setLoading] = useState(false)
 
   const handleExport = async (type: 'PDF' | 'CSV') => {
     setLoading(true)
     try {
-      const response: AxiosResponse<Blob> = await exportHomeDesigns({ type })
+      
+      const response: AxiosResponse<Blob> = await exportHomeDesigns({
+  type,
+  search: filters?.search || '',
+  stories: filters?.stories || [],
+  series: filters?.series || [],
+  status_get: filters?.status_get || '',
+  beds: filters?.beds || [],
+  baths: filters?.baths || [],
+  squareFeet: filters?.squareFeet || [],
+  page: 1,
+})
+
 
       // Get filename from header if possible
       const disposition = response.headers?.['content-disposition']

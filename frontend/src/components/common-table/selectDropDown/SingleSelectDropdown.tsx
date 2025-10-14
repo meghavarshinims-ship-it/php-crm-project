@@ -36,6 +36,10 @@ export function SingleSelectDropdown({
   const [selected, setSelected] = useState<Option | null>(value)
   const [popoverOpen, setPopoverOpen] = useState(false)
 
+   useEffect(() => {
+    setSelected(value ?? null)
+  }, [value])
+
   // reset on clearTrigger change
   useEffect(() => {
     if (clearTrigger) {
