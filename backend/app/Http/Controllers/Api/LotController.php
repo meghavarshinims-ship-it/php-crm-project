@@ -239,7 +239,7 @@ class LotController extends Controller
         $formattedBathrooms = $formatFloatValue($lot->bathrooms);
         $formattedGarages = $formatFloatValue($lot->garage_capacity);
         $formattedLotSize = $formatFloatValue($lot->lot_size);
-        $formattedPrice = $lot->total_price ? '$' . number_format(floatval($lot->total_price), 0) : 'N/A';
+        $formattedPrice = $lot->base_price ? '$' . number_format(floatval($lot->base_price), 0) : 'N/A';
 
         // Use lot address first, fallback to community address - remove any question marks
         $address = str_replace('?', '', $lot->address ?? $lot->community->address ?? '');
