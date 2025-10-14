@@ -10,13 +10,17 @@ return new class extends Migration
     {
         Schema::create('integrations', function (Blueprint $table) {
             $table->id();
-            $table->string('provider'); // 'whatsapp', 'telegram', 'email', etc.
-            $table->string('key');
+            $table->string('provider',50); // 'whatsapp', 'telegram', 'email', etc.
+            $table->string('key',100);
             $table->longText('value');
             $table->timestamp('connected_at')->nullable();
             $table->timestamp('last_sync_at')->nullable();
             $table->timestamps();
-            
+
+            $table->index('provider');
+            $table->index('key');
+
+
         });
     }
 
