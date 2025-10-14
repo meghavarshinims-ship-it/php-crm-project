@@ -2,7 +2,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Command, CommandGroup, CommandItem } from '@/components/ui/command'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { X } from 'lucide-react'
+import { AlertCircle, X } from 'lucide-react'
 import {
   Popover,
   PopoverTrigger,
@@ -60,8 +60,8 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className={`h-auto min-h-[2.5rem] w-full flex-wrap justify-start gap-2 ${
-              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[250px] max-h-[80px] overflow-auto' : ''
+            className={`min-h-[36px] max-h-[80px] overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
+              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[200px] max-h-[80px] min-h-[40px] overflow-auto' : ''
             }`}
           >
             {value.length > 0 ? (
@@ -116,7 +116,7 @@ const MultiSelect = ({
           </Command>
         </PopoverContent>
       </Popover>
-      {error && <p className='text-sm text-red-500'>{error}</p>}
+      {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
     </div>
   )
 }

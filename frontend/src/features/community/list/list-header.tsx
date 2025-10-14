@@ -12,6 +12,7 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
+import CommunityExportDailog from './export'
 
 type CommunityListHeaderProps = {
   search?: string
@@ -20,6 +21,7 @@ type CommunityListHeaderProps = {
   onExport?: () => void
   setPage?: (page: number) => void
   agent?: string
+  statusAI?: string
   setAgent?: (agent: string) => void
 }
 
@@ -32,9 +34,9 @@ export default function CommunityListHeader({
   search,
   setSearch,
   setStatusAI,
-  onExport,
   setPage,
   agent,
+  statusAI,
   setAgent,
 }: CommunityListHeaderProps) {
   const handleSearchChange = (value: string) => {
@@ -47,6 +49,7 @@ export default function CommunityListHeader({
 
   const [agents, setAgents] = useState<OptionStatus[]>([])
   const [searchAgent, setAgentSearch] = useState('')
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
 
   const fetchAgents = async () => {
     try {
@@ -66,6 +69,9 @@ export default function CommunityListHeader({
   useEffect(() => {
     fetchAgents()
   }, [searchAgent])
+
+
+  console.log(agent)
 
 
 
@@ -156,7 +162,7 @@ export default function CommunityListHeader({
           </Button>
           {/* Upload Icon Button */}
           <Button
-            onClick={onExport}
+            onClick={() => setExportDialogOpen(true)}
             size='icon'
             variant='outline'
             className='rounded-lg'
@@ -166,6 +172,7 @@ export default function CommunityListHeader({
           </Button>
         </div>
       </div>
+      <CommunityExportDailog open={exportDialogOpen} statusAI={statusAI} search={search} agent={agent} setOpen={setExportDialogOpen} />
     </div>
   )
 }

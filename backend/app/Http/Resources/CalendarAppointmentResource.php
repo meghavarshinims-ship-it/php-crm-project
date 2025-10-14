@@ -15,8 +15,8 @@ class CalendarAppointmentResource extends JsonResource
     public function toArray($request)
     {
         $calendarTimezone = $this->calendar->timezone->name ?? config('app.timezone');
-        $start = convertToUserTimezone($this->start_time, $calendarTimezone);
-        $end   = convertToUserTimezone($this->end_time, $calendarTimezone);
+        $start = \Carbon\Carbon::parse($this->start_time);
+        $end   = \Carbon\Carbon::parse($this->end_time);
         return [
             'id'                => $this->id,
             'calendar_id'       => $this->calendar_id,
@@ -26,8 +26,8 @@ class CalendarAppointmentResource extends JsonResource
             'phone'             => $this->phone,
             'appointment_title' => $this->appointment_title,
             'status'            => $this->status,
-            'start_time'        => $start?->format('m-d-Y H:i'),
-            'end_time'          => $end?->format('m-d-Y H:i'),
+            'start_time'        =>  $start->format('M d, Y h:i A'),
+            'end_time'          => $end->format('M d, Y h:i A'),
             'additional_info'   => $this->additional_info,
             'meeting_location'  => $this->meeting_location,
             'meeting_url'       => $this->meeting_url,

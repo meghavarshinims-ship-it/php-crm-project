@@ -1,5 +1,5 @@
 import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getSearchTemplateValues, getWhatsappOpen } from "@/api/whatsAppBusiness";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus } from "@/api/whatsappphone";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus,syncTemplateFromFacebook } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
 import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import AddPhoneNumberDialog from "./Addphonenumber";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RefreshCw } from "lucide-react";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -424,6 +425,29 @@ export const WhatsAppBusiness = () => {
             setTemplatesLoading(false);
         }
     };
+    const handleSyncTemplates = async () => {
+        try {
+            setTemplatesLoading(true);
+            
+            // Call the sync API
+            const response = await syncTemplateFromFacebook([]);
+            
+            if (response?.code !== 200) {
+                throw new Error(response?.message || 'Failed to sync templates');
+            }
+            
+            // Reload templates after sync
+            const data = await getAllWhatsappTemplates();
+            setTemplates(Array.isArray(data) ? data : []);
+            
+            toast.success("Templates synced successfully from Facebook");
+        } catch (error: any) {
+            console.error('Error syncing templates:', error);
+            toast.error("Failed to sync templates from Facebook");
+        } finally {
+            setTemplatesLoading(false);
+        }
+    };
 
     return (
         <main className="-translate-y-5">
@@ -562,6 +586,14 @@ export const WhatsAppBusiness = () => {
                                 />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
+                                <Button 
+                                    className="bg-gray-600 hover:bg-gray-700 text-white font-funnel"
+                                    onClick={handleSyncTemplates}
+                                    disabled={templatesLoading}
+                                >
+                                    <RefreshCw className="mr-1 h-4 w-4" />
+                                    {templatesLoading ? 'Syncing...' : 'Sync Templates From Facebook'}
+                                </Button>
                                 <Button 
                                     className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
                                     onClick={handleCreateTemplate}

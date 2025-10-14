@@ -21,7 +21,7 @@ export function Drawer({ open, onClose, children }: DrawerProps) {
 
       {/* Drawer panel */}
       <div
-        className={`z-[9999] flex h-full w-full transform flex-col bg-white p-6 shadow-lg transition-transform duration-300 sm:w-[50%] md:w-[600px] lg:w-[550px] ${open ? 'translate-x-0' : 'translate-x-full'} `}
+        className={`z-[9999] flex h-full w-full transform flex-col bg-white p-6 shadow-lg transition-transform duration-300 sm:w-[50%] md:w-[600px] lg:w-[580px] ${open ? 'translate-x-0' : 'translate-x-full'} `}
       >
         {children}
       </div>

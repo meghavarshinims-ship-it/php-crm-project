@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { createTag } from "@/api/contact"
+import { MultiSelectField } from "@/features/contacts/form/Multiselect"
+import { Contact } from "@/types/contact"
+
+export function TagMultiSelectField({
+    form,
+    tags,
+    fetchTags,
+    mode,
+}: {
+    form: any
+    tags: { label: string; value: string }[]
+    fetchTags: () => Promise<void>
+    mode: "contact" | "opportunity"
+}) {
+    const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+    const [openDialog, setOpenDialog] = useState(false)
+    const [newTag, setNewTag] = useState("")
+    const [error, setError] = useState("")
+    const [localTags, setLocalTags] = useState(tags)
+    debugger
+    useEffect(() => {
+        setLocalTags(tags)
+    }, [tags])
+
+    const handleAddTag = async () => {
+        if (!newTag.trim()) {
+            setError("Tag name is required")
+            return
+        }
+
+        try {
+            setError("")
+            const response = await createTag(newTag)
+            const updated = [...localTags, { value: response.id, label: response.name }]
+            setLocalTags(updated as any)
+            toast.success("Tag created successfully!", { duration: 3000 })
+            await fetchTags() // refresh full list if needed
+            setOpenDialog(false)
+            setNewTag("")
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to create tag", { duration: 3000 })
+        }
+    }
+
+    return (
+        <div className="space-y-2">
+            <MultiSelectField
+                name={mode === "contact" ? "tag" : "tags"}
+                label="Tag"
+                placeholder="Select Tag"
+                options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
+                form={form}
+                openDropdown={openDropdown}
+                setOpenDropdown={setOpenDropdown}
+            />
+
+            {/* Dialog for new tag creation */}
+            <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Add New Tag</DialogTitle>
+                        <DialogDescription>Create and save a new tag</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid gap-4 py-4">
+                        <Label htmlFor="newTag">Tag Name</Label>
+                        <Input
+                            id="newTag"
+                            placeholder="Enter tag name"
+                            value={newTag}
+                            onChange={(e) => {
+                                setNewTag(e.target.value)
+                                setError("")
+                            }}
+                            className={
+                                error
+                                    ? "border-red-500 focus-visible:ring-red-500"
+                                    : "focus-visible:border-blue-500 focus-visible:ring-blue-500"
+                            }
+                        />
+                        {error && <p className="text-red-500 text-sm">{error}</p>}
+                    </div>
+
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            onClick={handleAddTag}
+                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                        >
+                            Add
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                className='mt-2'
+                onClick={() => setOpenDialog(true)}
+            >
+                + Add Tags
+            </Button>
+        </div>
+    )
+}

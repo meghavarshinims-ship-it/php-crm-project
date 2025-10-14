@@ -213,7 +213,8 @@ class WhatsAppTemplateStoreService
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
 
             if (!$activeWhatsAppNumber || !$accessToken) {
                 return [

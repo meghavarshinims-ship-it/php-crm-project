@@ -97,14 +97,13 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $emailLog = self::create($request->getEmailLogPayload());
         self::enableAuditing();
 
-        // Save attachments in media collection
+        // Attachments handling (unchanged)
         if ($request->hasFile('attachments') && is_array($request->attachments)) {
             foreach ($request->attachments as $attachment) {
                 $emailLog->addMedia($attachment)->toMediaCollection('attachments');
             }
         }
 
-        // Find current employee
         $user = $request->user();
 
         if (!empty($user->email)) {
@@ -122,34 +121,47 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $providerUsed = 'system';
         $mailSent     = false;
 
-        // 🔍 1️⃣ Check Outlook integration
-        $outlookIntegration = Integration::where('provider', 'outlook')
+        // ✅ 1️⃣ Try SendGrid first
+        $sendGridIntegration = Integration::where('provider', Integration::PROVIDER_SENDGRID)
             ->where('key', 'config')
-            ->where('master_id', $user?->id)
             ->first();
 
-
-        if ($outlookIntegration) {
-            $result = self::sendViaOutlook($user, $emailLog, $request, $outlookIntegration);
+        if ($sendGridIntegration) {
+            $result = self::sendViaSendGrid($emailLog, $replyToEmail, $sendGridIntegration);
             if ($result['success']) {
                 $mailSent     = true;
-                $providerUsed = Integration::PROVIDER_OUTLOOK;
-                self::disableAuditing();
-                $emailLog->update([
-                    'message_id' => $result['message_id'] ?? null,
-                    'thread_id'  => $result['thread_id'] ?? null,
-                ]);
-                self::enableAuditing();
+                $providerUsed = Integration::PROVIDER_SENDGRID;
             }
         }
 
+        // ✅ 2️⃣ Outlook
         if (!$mailSent) {
-            $gmailIntegration = Integration::where('provider', 'gmail')
+            $outlookIntegration = Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+                ->where('key', 'config')
+                ->where('master_id', $user?->id)
+                ->first();
+
+            if ($outlookIntegration) {
+                $result = self::sendViaOutlook($user, $emailLog, $request);
+                if ($result['success']) {
+                    $mailSent     = true;
+                    $providerUsed = Integration::PROVIDER_OUTLOOK;
+                    self::disableAuditing();
+                    $emailLog->update([
+                        'message_id' => $result['message_id'] ?? null,
+                        'thread_id'  => $result['thread_id'] ?? null,
+                    ]);
+                    self::enableAuditing();
+                }
+            }
+        }
+
+        // ✅ 3️⃣ Gmail
+        if (!$mailSent) {
+            $gmailIntegration = Integration::where('provider', Integration::PROVIDER_GMAIL)
                 ->where('key', 'access_token')
                 ->where('master_id', $user?->id)
                 ->first();
-                
-                
 
             if ($gmailIntegration) {
                 $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
@@ -166,7 +178,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
         }
 
-        // 3️⃣ Fallback: Laravel Mail
+        // ✅ 4️⃣ Fallback: Laravel default SMTP
         if (!$mailSent) {
             Mail::to($emailLog->to_email)
                 ->cc($emailLog->cc ?? [])
@@ -198,6 +210,33 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         auditRelationChange($emailLog, 'created', "email", null, "Email sent via {$providerUsed}", false);
 
         return $emailLog;
+    }
+
+    private static function sendViaSendGrid($emailLog, $replyToEmail, $integration)
+    {
+        try {
+            // Dynamically apply SendGrid SMTP settings from Integration value
+            $config = json_decode($integration->value, true);
+
+            \Config::set([
+                'mail.mailers.smtp.host' => $config['MAIL_HOST'] ?? 'smtp.sendgrid.net',
+                'mail.mailers.smtp.port' => $config['MAIL_PORT'] ?? 587,
+                'mail.mailers.smtp.username' => $config['MAIL_USERNAME'] ?? 'apikey',
+                'mail.mailers.smtp.password' => $config['MAIL_PASSWORD'],
+                'mail.from.address' => $config['MAIL_FROM_ADDRESS'],
+                'mail.from.name' => $config['MAIL_FROM_NAME'] ?? config('app.name'),
+            ]);
+
+            Mail::to($emailLog->to_email)
+                ->cc($emailLog->cc ?? [])
+                ->bcc($emailLog->bcc ?? [])
+                ->send(new EmailMailable($emailLog, $replyToEmail));
+
+            return ['success' => true];
+        } catch (\Throwable $e) {
+            logger()->error("SendGrid sendViaSendGrid exception: " . $e->getMessage());
+            return ['success' => false];
+        }
     }
 
     /**

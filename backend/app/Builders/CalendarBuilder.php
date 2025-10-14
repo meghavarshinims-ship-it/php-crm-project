@@ -41,6 +41,10 @@ class CalendarBuilder extends Builder
               ->orWhere('last_name', 'LIKE', "%{$name}%");
         });
     }
+    public function whereTeamMember(string $type)
+    {
+        return $this->where('team_member_id', $type);
+    }
 
     public function applyFilters(array $filters)
     {
@@ -60,6 +64,9 @@ class CalendarBuilder extends Builder
 
         if ($filters->has('team_member_name') && $filters->get('team_member_name')) {
             $this->whereTeamMemberName($filters->get('team_member_name'));
+        }
+        if ($filters->has('team_member') && $filters->get('team_member')) {
+            $this->whereTeamMember($filters->get('team_member'));
         }
         
         if ($filters->has('q') && $filters->get('q')) {
