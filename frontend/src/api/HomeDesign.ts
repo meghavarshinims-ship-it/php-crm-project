@@ -148,12 +148,33 @@ export const updateFileManagement = async (
 }
 export interface ExportHomeDesignsParams {
   type: 'PDF' | 'CSV'
+  search: string
+  stories: string[]
+  series: string[]
+  status_get: string
+  beds: string[]
+  baths: string[]
+  squareFeet: string[]
+  page?: number
 }
 
 export const exportHomeDesigns = async (params: ExportHomeDesignsParams) => {
+
+  const paramsToSend = {
+  name: params.search || undefined,
+  home_design_story_id: params.stories.join(',') || undefined,
+  series: params.series.join(',') || undefined,
+  status_id: params.status_get || undefined,
+  beds: params.beds.join(',') || undefined,
+  baths: params.baths.join(',') || undefined,
+  square_feet: params.squareFeet.join(',') || undefined,
+  page: params.page || 1,
+  type: params.type,
+}
+
   const response = await axios.get(`home-design/export-data`, {
     // Changed endpoint
-    params,
+    params:paramsToSend,
     responseType: 'blob',
   })
   return response

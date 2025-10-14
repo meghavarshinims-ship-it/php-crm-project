@@ -25,7 +25,7 @@ class AddAttachmentsRequest extends FormRequest
             "attachments.*" => [
                 "required",
                 'file',
-                'max:40960'
+                'max:266240'
             ]
         ];
     }

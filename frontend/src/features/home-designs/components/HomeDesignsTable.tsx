@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback,useRef } from 'react'
 import {
   ColumnDef,
   useReactTable,
@@ -12,13 +12,13 @@ import {
 import { toast } from '@/lib/toast-utils'
 import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
-//import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 
-/*const TableSkeleton = () => (
+const TableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
     <CardContent className="p-0">
       <div className="flex items-center justify-between border-b p-4">
@@ -39,7 +39,7 @@ import TableToolbar from './HomeDesignsTable/TableToolbar'
       </div>
     </CardContent>
   </Card>
-)*/
+)
 
 export type Filters = {
   search: string
@@ -63,6 +63,8 @@ export function HomeDesignsTable({
 }) {
   const [homeDesigns, setHomeDesigns] = useState(initialData ?? [])
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
+
 
   const [filters, setFilters] = useState<Filters>({
     search: '',
@@ -77,8 +79,12 @@ export function HomeDesignsTable({
 
   const [metaData, setMetaData] = useState<any>(null)
 
+    const isFirstLoad = useRef(true)
+
+
   /** ---------------- Fetch Home Designs ---------------- */
   const fetchHomeDesigns = useCallback(async (params: Filters) => {
+     if (isFirstLoad.current) setIsLoading(true)
     try {
      
       const { data, meta, links } = await getHomeDesignList({
@@ -114,7 +120,8 @@ export function HomeDesignsTable({
       toast.error('Failed to load home designs')
       setHomeDesigns([])
     } finally {
-      //setIsLoading(false)
+      setIsLoading(false)
+      isFirstLoad.current = false
     }
   }, [])
 
@@ -156,11 +163,14 @@ export function HomeDesignsTable({
             onExportClick={() => setExportDialogOpen(true)}
           />
 
-          {homeDesigns.length === 0 ? (
+           {isLoading && isFirstLoad.current ? (
+            <TableSkeleton />
+          ) : homeDesigns.length === 0 ? (
             <div className="p-6 text-center text-gray-500">No data found</div>
           ) : (
             <CommonTable columns={columns} data={homeDesigns} />
           )}
+          
         </CardContent>
       </Card>
 
@@ -174,7 +184,7 @@ export function HomeDesignsTable({
         />
       )}
 
-      <ExportHomeDesignDialog open={exportDialogOpen} setOpen={setExportDialogOpen} />
+      <ExportHomeDesignDialog open={exportDialogOpen} filters={filters} setOpen={setExportDialogOpen} />
     </>
   )
 }

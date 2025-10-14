@@ -119,12 +119,13 @@ const schema = z.object({
     .or(z.literal('')) // allow empty string
     .optional(),
   home_design_story_id: z.string().nullable().optional(),
-  base_price: z.string()
+  base_price: z
+    .string()
+    .trim()
     .optional()
-    .refine(
-      (val) => !val || /^[1-9]\d*(\.\d+)?$/.test(val),
-      'Base price must be a valid positive number'
-    ),
+    .refine((val) => !val || /^[0-9]*\.?[0-9]+$/.test(val), {
+      message: 'Base price must be a valid number',
+    }),
   sales_agent_id: z.string().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
@@ -132,18 +133,23 @@ const schema = z.object({
   visiting_hours: z.string().optional(),
   marketing_description: z.string().optional(),
   virtual_tour_url: z
-    .string()
-    .url('Enter a valid video URL')
-    .optional()
-    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
-
+  .string()
+  .optional()
+  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
   video_url: z
     .string()
-    .url('Enter a valid video URL')
     .optional()
-    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
-  is_model_home: z.coerce.number().optional(),
-})
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
+    is_model_home: z.coerce.number().optional(),
+  }).refine((data) => {
+    if (data.contract_date && data.closing_date) {
+      return new Date(data.closing_date) >= new Date(data.contract_date);
+    }
+    return true; // skip check if one of the dates is missing
+  }, {
+    message: "Closing date must be after contract date",
+    path: ["closing_date"], // attach error to closing_date field
+  });
 
  type FormValues = z.infer<typeof schema>
 
@@ -539,6 +545,11 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       type='number'
+                      onKeyDown={(e) => {
+                        if (['e', 'E', '+', '-',].includes(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                       placeholder="Enter Base Price"
                     />
                     {form.formState.errors.base_price && (
@@ -638,7 +649,7 @@ const fetchAgents = async (search = '') => {
 
           <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
   <FormItem>
-    <FormLabel>Home Type</FormLabel>
+    <FormLabel>Home Types</FormLabel>
     <div className="flex items-center space-x-6 mt-2">
       {/* Available Home */}
       <FormControl className="flex items-center space-x-2">
@@ -647,7 +658,7 @@ const fetchAgents = async (search = '') => {
           control={form.control}
           render={({ field }) => (
             <>
-              <Checkbox
+              <Checkbox className='me-2'
                 checked={field.value === 1}
                 onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
@@ -664,7 +675,7 @@ const fetchAgents = async (search = '') => {
           control={form.control}
           render={({ field }) => (
             <>
-              <Checkbox
+              <Checkbox className='me-2'
                 checked={field.value === 1}
                 onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
@@ -748,7 +759,7 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className='font-funnel w-full'
                       type='number'
-                      placeholder='Enter Bedroom'
+                      placeholder='Enter Bedrooms'
                     />
                     {form.formState.errors.bedrooms && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -775,7 +786,7 @@ const fetchAgents = async (search = '') => {
                     {...field}
                     className='font-funnel w-full'
                     type='number'
-                    placeholder='Enter Bathroom'
+                    placeholder='Enter Bathrooms'
                   />
                   {form.formState.errors.bathrooms && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -867,6 +878,10 @@ const fetchAgents = async (search = '') => {
                     className='font-funnel w-full'
                     {...field}
                     placeholder='Enter address'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -942,6 +957,10 @@ const fetchAgents = async (search = '') => {
                     {...field}
                     className='font-funnel w-full'
                     placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -962,6 +981,10 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       placeholder="Paste the Virtual Tour URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
                     />
                     {form.formState.errors.virtual_tour_url && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -988,6 +1011,10 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       placeholder="Paste the video URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
                     />
                     {form.formState.errors.video_url && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1019,6 +1046,10 @@ const fetchAgents = async (search = '') => {
                     maxLength={2000}
                     className='font-funnel w-full'
                     placeholder='Enter Marketing Description'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -1040,7 +1071,18 @@ const fetchAgents = async (search = '') => {
             >
               Cancel
             </Button>
-            <Button type='submit'>Submit</Button>
+            <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting
+                  ? lotID
+                    ? 'Updating...'
+                    : 'Submitting...'
+                  : lotID
+                    ? 'Update'
+                    : 'Submit'}
+              </Button>
           </div>
         </div>
       </form>

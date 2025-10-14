@@ -86,7 +86,7 @@
                 <th>Baths</th>
                 <th>Garages</th>
                 <th>Series</th>
-                <th>Story</th>
+                <th>Stories</th>
                 <th>Status</th>
             </tr>
         </thead>

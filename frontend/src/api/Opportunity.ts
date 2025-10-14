@@ -45,9 +45,9 @@ export const getStatuses = async () => {
   return data.data;
 };
 
-export const getOpportunityStages = async (pipelineId: number) => {
+export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all") => {
   const { data } = await axios.get(`/opportunity-stages`, {
-    params: { pipline_id: pipelineId },
+    params: { pipline_id: pipelineId, limit },
   });
   return data.data;
 };
@@ -98,11 +98,11 @@ export const getEmployees = async () => {
   return data.data;
 };
 export const getFollowUps = async () => {
-  const { data } = await axios.get(`/follow-ups`,  {
+  const { data } = await axios.get(`/follow-ups`, {
     headers: {
       'Content-Type': 'application/json',
     },
-     params: {
+    params: {
       limit: "all",
     },
   })

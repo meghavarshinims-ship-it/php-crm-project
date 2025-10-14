@@ -4,14 +4,15 @@ import React, { useState, useEffect, useRef } from "react";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { usePermissionStore } from "@/stores/permissionStore";
+import { handleExport } from "./dialog/ExportDialog";
 
 const statusList = ["All", "Active", "Inactive"];
 
-type Props = {
-    onExportClick?: () => void;
-};
+// type Props = {
+//     onExportClick?: () => void;
+// };
 
-const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
+const EmployeeTableToolbar = React.memo(() => {
     const permission = usePermissionStore((state) => state.permissions);
 
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
@@ -113,7 +114,8 @@ const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
                 }
                 <button
                     onClick={() => {
-                        onExportClick && onExportClick();
+                        // onExportClick && onExportClick();
+                        handleExport('CSV');
                     }}
                     className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                     aria-label="Export employees"
