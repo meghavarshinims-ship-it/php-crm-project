@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { CirclePlus, Loader, X, XCircle } from 'lucide-react'
+import { CirclePlus, Loader, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
@@ -244,6 +244,12 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
+
+  const MandatoryLabel = ({ text }: { text: string }) => (
+    <FormLabel>
+      {text} <span className='text-destructive'>*</span>
+    </FormLabel>
+  )
   return (
     <Dialog
       open={open}
@@ -286,7 +292,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='calendarName'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Calendar Name</FormLabel>
+                      <MandatoryLabel text='Calendar Name' />
                       <FormControl>
                         <Input placeholder='Enter Calendar Name' {...field} />
                       </FormControl>
@@ -300,7 +306,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='teamMember'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Team Member</FormLabel>
+                      <MandatoryLabel text='Team Member' />
                       <FormControl>
                         <SearchableSelect
                           value={field.value}
@@ -333,7 +339,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='type'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Calendar Type</FormLabel>
+                      <MandatoryLabel text='Calendar Type' />
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
@@ -363,7 +369,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 name='description'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <MandatoryLabel text='Description' />
                     <FormControl>
                       <Textarea
                         placeholder='Enter Description'
@@ -397,7 +403,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Meeting Duration</Label>
+                  <MandatoryLabel text='Meeting Duration' />
                   <div className='flex'>
                     <FormField
                       control={form.control}
