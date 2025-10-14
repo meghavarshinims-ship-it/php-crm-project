@@ -212,7 +212,13 @@ export function SourceSelect({
       </Button>
 
       {/* Dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(val) => {
+        setOpen(val)
+        if (!val) {
+          setNewSource('')
+          setError('')
+        }
+      }}>
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
             <DialogTitle>Add New Source</DialogTitle>
@@ -220,14 +226,16 @@ export function SourceSelect({
           </DialogHeader>
 
           <div className='grid gap-4 py-4'>
-            <Label htmlFor='newSource' className='translate-y-2'>Source <span className='text-red-500'>*</span></Label>
+            <Label htmlFor='newSource' className='translate-y-2'>
+              Source <span className='text-red-500'>*</span>
+            </Label>
             <Input
               id='newSource'
-              placeholder='Enter new source'
+              placeholder='Search or enter new source'
               value={newSource}
               onChange={(e) => {
                 setNewSource(e.target.value)
-                setError('') // Clear error when typing
+                setError('')
               }}
               className={`${error
                 ? 'border-red-500 focus-visible:ring-red-500'
@@ -235,14 +243,38 @@ export function SourceSelect({
                 }`}
             />
 
-            {error && (
-              <p className='text-red-500 text-sm font-funnel -mt-2'>{error}</p>
+            {/* Filtered results */}
+            {newSource.trim() && (
+              <div className='max-h-40 overflow-y-auto rounded-md'>
+                {localSources
+                  .filter((s: any) =>
+                    s.name.toLowerCase().includes(newSource.toLowerCase())
+                  )
+                  .map((s: any) => (
+                    <button
+                      key={s.id}
+                      type='button'
+                      onClick={() => {
+                        onChange(s.name)
+                        setOpen(false)
+                        toast.success(`Selected source: ${s.name}`)
+                      }}
+                      className='w-full text-left px-3 py-2 hover:bg-gray-100'
+                    >
+                      {s.name}
+                    </button>
+                  ))}
+              </div>
             )}
+
+            {error && <p className='text-red-500 text-sm -mt-2'>{error}</p>}
           </div>
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant='outline'>Cancel</Button>
+              <Button variant='outline' onClick={() => { setNewSource(''); setError(''); }}>
+                Cancel
+              </Button>
             </DialogClose>
             <Button
               onClick={handleAddSource}

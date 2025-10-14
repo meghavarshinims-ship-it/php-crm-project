@@ -90,9 +90,13 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
-    } catch (error) {
-      console.log(error)
-      toast.error("Failed to import contacts. Please try again.", { duration: 3000 })
+    } catch (error: any) {
+      const resData = error.response.data;
+      if (resData && resData.message) {
+        toast.error(resData.failures_count ? `${resData.failures_count} contacts failed to import` : resData.message, { duration: 3000 })
+      } else {
+        toast.error("Failed to import contacts", { duration: 3000 })
+      }
     } finally {
       setLoading(false)
     }

@@ -80,16 +80,15 @@
     <table>
         <thead>
             <tr>
-                <th>Name</th>
-        
-                <th>Square Footage</th>
-                <th>Bedrooms</th>
-                <th>Bathrooms</th>
-                <th>Garage</th>
-                <th>No of Exteriors</th>
+                <th>Home Designs</th>
+                <th>Sq feet</th>
+                <th>Beds</th>
+                <th>Baths</th>
+                <th>Garages</th>
+                
                 <th>Status</th>
-                <th>Design Story</th>
-                <th>Design Series</th>
+                <th>Story</th>
+                <th>Series</th>
             </tr>
         </thead>
         <tbody>
@@ -101,7 +100,8 @@
                     <td>{{ $design['bedrooms'] }}</td>
                     <td>{{ $design['bathrooms'] }}</td>
                     <td>{{ $design['garage_capacity'] }}</td>
-                    <td>{{ $design['no_of_exteriors'] }}</td>
+                   
+                   
                    
                     <td>{{ $design['status'] }}</td>
                     <td>{{ $design['design_story'] }}</td>

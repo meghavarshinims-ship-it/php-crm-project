@@ -24,11 +24,14 @@ class GotinciteController extends Controller
             ], 404);
         }
 
+        $email = $company->gotincite_email ?? $employee->work_email;
+        $username = $company->gotincite_username ?? $employee->username;
+
         // Build dynamic URL
         $url = "https://gotincite.com/demo_survey/admin/index.php?method=single_signin"
              . "&access_key={$company->gotincite_apikey}"
-             . "&email={$employee->work_email}"
-             . "&user_name={$employee->username}";
+             . "&email={$email}"
+             . "&user_name={$username}";
 
         return response()->json([
             'success' => true,

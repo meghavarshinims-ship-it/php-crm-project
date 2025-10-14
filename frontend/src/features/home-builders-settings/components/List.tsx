@@ -215,7 +215,7 @@ export default function List({ tab, label }: ListProps) {
           <tr className="bg-gray-100">
             <th className="px-6 py-4 text-left font-semibold">Name</th>
             {tab === "gallery-categories" && (
-              <th className="px-6 py-4 text-left font-semibold">Types</th>
+              <th className="px-6 py-4 text-left font-semibold">Modules</th>
             )}
             <th className="px-6 py-4 text-left font-semibold">Action</th>
           </tr>

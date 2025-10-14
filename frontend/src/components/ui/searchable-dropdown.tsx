@@ -55,7 +55,7 @@ export function SearchableSelect({
   const [internalLoading, setInternalLoading] = React.useState(false)
 
   React.useEffect(() => {
-    if (!onSearch || !searchQuery.trim()) {
+    if (!onSearch) {
       return
     }
 

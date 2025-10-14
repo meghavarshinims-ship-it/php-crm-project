@@ -22,7 +22,6 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { FormDatePicker } from './FormDatePicker'
 
@@ -346,14 +345,9 @@ const EditForm: React.FC = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className='grid grid-cols-12 gap-4'
+        className='grid grid-cols-12 gap-4 mt-5'
       >
-        <div className='col-span-12'>
-          <h2 className='text-md my-3 font-semibold text-[#111322]'>
-            Community Information
-          </h2>
-          <Separator />
-        </div>
+      
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
@@ -486,13 +480,7 @@ const EditForm: React.FC = () => {
           </FormItem>
         </div>
 
-        {/* Sales & Tracking */}
-        <div className='col-span-12'>
-          <h2 className='text-md mt-4 mb-3 font-semibold text-[#111322]'>
-            Sales & Tracking
-          </h2>
-          <Separator />
-        </div>
+ 
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
@@ -554,7 +542,7 @@ const EditForm: React.FC = () => {
           />
         </div>
 
-        <div className='col-span-12 sm:col-span-1 md:col-span-1 lg:col-span-1'>
+        <div className='col-span-12 sm:col-span-12 md:col-span-2 lg:col-span-2'>
           <FormItem>
             <FormLabel>Availabile Home</FormLabel>
             <FormControl>
@@ -574,7 +562,7 @@ const EditForm: React.FC = () => {
           </FormItem>
         </div>
 
-        <div className='col-span-12 sm:col-span-1 md:col-span-1 lg:col-span-1'>
+        <div className='col-span-12 sm:col-span-12 md:col-span-2 lg:col-span-2'>
           <FormItem>
             <FormLabel>Model Home</FormLabel>
             <FormControl>
@@ -594,13 +582,7 @@ const EditForm: React.FC = () => {
           </FormItem>
         </div>
 
-        {/* Location Details */}
-        <div className='col-span-12'>
-          <h2 className='text-md mt-4 mb-3 font-semibold text-[#111322]'>
-            Location Details
-          </h2>
-          <Separator />
-        </div>
+  
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
@@ -671,12 +653,7 @@ const EditForm: React.FC = () => {
           </FormItem>
         </div>
 
-        <div className='col-span-12'>
-          <h2 className='text-md mt-4 mb-3 font-semibold text-[#111322]'>
-            Specifications
-          </h2>
-          <Separator />
-        </div>
+    
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
@@ -788,12 +765,7 @@ const EditForm: React.FC = () => {
           </FormItem>
         </div>
 
-        <div className='col-span-12'>
-          <h2 className='text-md mt-4 mb-3 font-semibold text-[#111322]'>
-            Sales & Marketing
-          </h2>
-          <Separator />
-        </div>
+  
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>

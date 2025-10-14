@@ -65,6 +65,15 @@ export function AddFileForm({
         is_online: editData.is_online ==='1'?  true :false,
          category: String(editData.category_id),
       })
+    }  else if (mode === 'add') {
+        setFormData({
+      id: null,
+      title: '',
+      category: '',
+      is_online: false,
+      files: [],
+      sort_order: '',
+    });
     }
   }, [mode, editData])
 
@@ -192,7 +201,7 @@ export function AddFileForm({
     <div className='w-full space-y-4'>
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <div className='space-y-2'>
-          <Label htmlFor='title'>
+          <Label htmlFor='title' className='gap-1'>
             Title <span className='text-destructive'>*</span>
           </Label>
           <Input
@@ -212,7 +221,7 @@ export function AddFileForm({
         </div>
 
         <div className='space-y-2'>
-          <Label htmlFor='category'>
+          <Label htmlFor='category' className='gap-1'>
             Category <span className='text-destructive'>*</span>
           </Label>
           <Select
@@ -305,7 +314,7 @@ export function AddFileForm({
           ) : (
             <CirclePlus className='h-4 w-4' />
           )}
-          {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Add File'}
+          {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Save File'}
         </Button>
 
         <Button variant='outline' onClick={onCancelEdit} disabled={loading}>

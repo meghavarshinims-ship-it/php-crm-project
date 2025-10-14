@@ -352,7 +352,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     }
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -570,8 +570,8 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
-            <div>
-                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
+            <div className="translate-y-4">
+                <p className="font-semibold text-sm rounded-lg ">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -692,14 +692,14 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = e.target.files ? Array.from(e.target.files) : []
         if (!selectedFiles.length) return
-        if (selectedFiles.length >= 5) toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+        if (selectedFiles.length >= 10) toast.error("You can upload a maximum of 10 files", { duration: 3000 })
         setFiles((prev) => {
-            if (prev.length >= 5) {
-                toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+            if (prev.length >= 10) {
+                toast.error("You can upload a maximum of 10 files", { duration: 3000 })
                 return prev
             }
 
-            const remainingSlots = 5 - prev.length
+            const remainingSlots = 10 - prev.length
             const allowedFiles = selectedFiles.slice(0, remainingSlots)
             return [...prev, ...allowedFiles]
         })
@@ -751,10 +751,9 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm">Media Upload</p>
-
             {/* Upload Box */}
             <div className="rounded-md p-2">
+                <p className="font-semibold text-sm">Media Upload</p>
                 <label
                     htmlFor="fileInput"
                     onDragOver={(e) => {

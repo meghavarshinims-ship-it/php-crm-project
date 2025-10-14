@@ -35,7 +35,7 @@ class HomeDesignExportController extends Controller
                     "bedrooms" => $homeDesign->number_of_bedrooms ?? '',
                     "bathrooms" => $homeDesign->number_of_bathrooms ?? '',
                     "garage_capacity" => $homeDesign->garage_capacity ?? '',    
-                    "no_of_exteriors" => $homeDesign->no_of_exteriors ?? '',
+                 //   "no_of_exteriors" => $homeDesign->no_of_exteriors ?? '',
                     
                     "status" => $homeDesign->status->name ?? 'N/A',
                     "design_story" => $homeDesign->homeDesignStory->title ?? 'N/A',

@@ -112,7 +112,6 @@ type TaskModelProps = {
 };
 
 const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: TaskModelProps) => {
-    console.log("profildata-------->>", profileData)
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
     const [loading, setLoading] = useState(false)
@@ -384,63 +383,130 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         return cleaned
     }
 
+    // const handleSentEmail = async () => {
+    //     const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
+    //     if (isEmpty) {
+    //         toast.error("Please fill all the fields", { duration: 3000 });
+    //         return;
+    //     }
+
+    //     let cleanedEmailObj = {
+    //         ...requestEmailObj,
+    //         contact_id,
+    //         opportunity_id: opportunityId,
+    //         body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
+    //         attachments: [...attachedFileData], // this is an array of File objects
+    //     };
+
+    //     // remove empty cc, bcc, etc.
+    //     cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+
+    //     // Prepare FormData
+    //     const formData = new FormData();
+
+    //     // Append normal fields
+    //     formData.append("to_email", cleanedEmailObj.to_email);
+    //     if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
+    //         cleanedEmailObj?.cc.forEach((item: any) => {
+    //             formData.append("cc[]", item);
+    //         });
+    //     }
+    //     if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
+    //         cleanedEmailObj?.bcc.forEach((item: any) => {
+    //             formData.append("bcc[]", item);
+    //         });
+    //     }
+    //     // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
+    //     // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
+    //     formData.append("subject", cleanedEmailObj.subject);
+    //     formData.append("body", cleanedEmailObj.body);
+    //     formData.append("contact_id", String(cleanedEmailObj.contact_id));
+    //     formData.append("opportunity_id", String(cleanedEmailObj.opportunity_id));
+
+    //     // Append files (attachments[])
+    //     if (cleanedEmailObj.attachments?.length) {
+    //         cleanedEmailObj.attachments.forEach((file: any) => {
+    //             formData.append("attachments[]", file);
+    //         });
+    //     }
+
+    //     setLoading(true);
+    //     try {
+    //         await sendMail(formData);
+    //         // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+    //         toast.success("Email sent successfully", { duration: 3000 });
+    //         setRequestEmailObj(prev => resetObj(prev))
+    //         setAttachedFileData([]);
+    //         if (textRef.current) {
+    //             textRef.current.textContent = "";
+    //         }
+    //         refreshData();
+    //     } catch (error) {
+    //         toast.error("Failed to send email", { duration: 3000 });
+    //         console.log(error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+
     const handleSentEmail = async () => {
-        const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
-        if (isEmpty) {
+        const toEmail = requestEmailObj.to_email?.trim();
+        const subject = requestEmailObj.subject?.trim();
+        const body = bodyText?.trim();
+
+        // Use isRequestEmailObjEmpty for full empty check
+        if (isRequestEmailObjEmpty({ ...requestEmailObj, body: body })) {
             toast.error("Please fill all the fields", { duration: 3000 });
             return;
         }
 
-        let cleanedEmailObj = {
+        // Also validate individual required fields (optional, for better UX)
+        if (!toEmail) {
+            toast.error("Please enter recipient email", { duration: 3000 });
+            return;
+        }
+        if (!subject) {
+            toast.error("Please enter subject", { duration: 3000 });
+            return;
+        }
+        if (!body) {
+            toast.error("Please enter body text", { duration: 3000 });
+            return;
+        }
+
+        // Build email object
+        let emailObj = {
             ...requestEmailObj,
             contact_id,
             opportunity_id: opportunityId,
-            body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
-            attachments: [...attachedFileData], // this is an array of File objects
+            body: textRef.current?.innerHTML || "",
+            attachments: [...attachedFileData],
         };
 
-        // remove empty cc, bcc, etc.
-        cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+        // Clean empty cc, bcc, attachments
+        emailObj = cleanEmailObj(emailObj);
 
         // Prepare FormData
         const formData = new FormData();
-
-        // Append normal fields
-        formData.append("to_email", cleanedEmailObj.to_email);
-        if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
-            cleanedEmailObj?.cc.forEach((item: any) => {
-                formData.append("cc[]", item);
-            });
-        }
-        if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
-            cleanedEmailObj?.bcc.forEach((item: any) => {
-                formData.append("bcc[]", item);
-            });
-        }
-        // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
-        // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
-        formData.append("subject", cleanedEmailObj.subject);
-        formData.append("body", cleanedEmailObj.body);
-        formData.append("contact_id", String(cleanedEmailObj.contact_id));
-        formData.append("opportunity_id", String(cleanedEmailObj.opportunity_id));
-
-        // Append files (attachments[])
-        if (cleanedEmailObj.attachments?.length) {
-            cleanedEmailObj.attachments.forEach((file: any) => {
-                formData.append("attachments[]", file);
-            });
-        }
+        formData.append("to_email", emailObj.to_email);
+        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c));
+        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b));
+        formData.append("subject", emailObj.subject);
+        formData.append("body", emailObj.body);
+        formData.append("contact_id", String(emailObj.contact_id));
+        formData.append("opportunity_id", String(emailObj.opportunity_id));
+        if (emailObj.attachments)
+            emailObj.attachments.forEach((file: any) => formData.append("attachments[]", file));
 
         setLoading(true);
         try {
             await sendMail(formData);
-            // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
             toast.success("Email sent successfully", { duration: 3000 });
-            setRequestEmailObj(prev => resetObj(prev))
+            setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
-            if (textRef.current) {
-                textRef.current.textContent = "";
-            }
+            setBodyText("");
+            if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
             toast.error("Failed to send email", { duration: 3000 });
@@ -511,7 +577,27 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
 
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                {/* <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Sending...
+                        </>
+                    ) : (
+                        'Send'
+                    )}
+                </Button> */}
+
+                <Button
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    onClick={handleSentEmail}
+                    disabled={
+                        loading ||
+                        !requestEmailObj.to_email?.trim() ||
+                        !requestEmailObj.subject?.trim() ||
+                        !bodyText?.trim()
+                    }
+                >
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

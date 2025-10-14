@@ -106,7 +106,10 @@ export default function WhatsAppConnect() {
             if (statusData.connected) {
                 try {
                     const wabaData = await getStoredWabaAccounts()
-                    if (wabaData.success) {
+                    console.log('WABA Data:', wabaData) // Debug log
+                    
+                    // Fix: Check for code 200 instead of success property
+                    if (wabaData.data?.selected_waba) {
                         setSelectedWaba(wabaData.data.selected_waba)
                     }
                 } catch (error) {
@@ -116,7 +119,7 @@ export default function WhatsAppConnect() {
         } catch (error: any) {
             console.error('Error checking WhatsApp status:', error)
             setIsConnected(false)
-            // Don't show error toast for initial status check
+            setSelectedWaba(null)
         } finally {
             setLoading(false)
         }
@@ -254,7 +257,7 @@ export default function WhatsAppConnect() {
         try {
             const payload = {
                 waba_id: wabaAccount.waba_id,
-                waba_name: wabaAccount.waba_name, // ✅ Add waba_name to payload
+                waba_name: wabaAccount.waba_name,
                 access_token: fbResponse.authResponse.accessToken,
                 user_id: fbResponse.authResponse.userID
             }
@@ -269,13 +272,14 @@ export default function WhatsAppConnect() {
                 
                 useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
                 setIsConnected(true)
-                setSelectedWaba(wabaAccount)
-                
-                // ✅ Reset connecting state immediately
+                setSelectedWaba(wabaAccount) // Set immediately
                 setConnecting(false)
                 
-                // Refresh status to get credentials
-                await checkConnectionStatus()
+                // Refresh status to get updated credentials and confirm selectedWaba
+                setTimeout(() => {
+                    checkConnectionStatus()
+                }, 1000)
+                
             } else {
                 throw new Error(result.message || 'Failed to connect WhatsApp')
             }

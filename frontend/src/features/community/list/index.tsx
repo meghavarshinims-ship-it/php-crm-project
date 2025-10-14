@@ -5,13 +5,14 @@ import CommunityListTable from './list-table'
 import Pagination from '@/components/pagination/pagination'
 import { Card, CardContent } from '@/components/ui/card'
 
-
 export default function CommunityList() {
   const {
     communities,
     loadingCommunities,
     setPage,
     searchQuery,
+    agent,
+    statusAI,
     setSearchQuery,
     setStatusAI,
     setAgent,
@@ -39,7 +40,8 @@ export default function CommunityList() {
           <CommunityListHeader
             search={searchQuery}
             setSearch={setSearchQuery}
-      
+            agent={agent}
+            statusAI={statusAI}
             setPage={setPage}
             setStatusAI={setStatusAI}
             setAgent={setAgent}
