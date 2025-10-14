@@ -182,15 +182,16 @@ class CalendarAppointmentController extends Controller
                 'appointment_source'=> $validated['appointment_source'] ?? null,
                 'opportunity_id'    => $validated['opportunity_id'] ?? null,
                 'reminder_enabled'   => $validated['reminder_enabled'] ?? false,
-                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? null,
+                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? 30,
                 'user_timezone'    => $userTimezone,
                 'reminder_type'     => $validated['reminder_type'] ?? null,
+                'person_address'   => $validated['person_address'] ?? null,
             ]);
 
             // Step 7: Send email (optional)
             try {
-                Mail::to($employee->work_email)->cc([$contactEmail])
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact));
+                Mail::to($contactEmail)->cc([$employee->work_email])
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact,$calendar));
             } catch (\Exception $mailException) {
                 return apiResponse(500, "Appointment booked but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
             }
@@ -306,7 +307,7 @@ class CalendarAppointmentController extends Controller
             // Optional: Send email notification about update
             try {
                 Mail::to($employee->work_email)->cc([$contactEmail])
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment,$contact));
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment,$contact, $calendar));
             } catch (\Exception $mailException) {
                 return apiResponse(
                     500,
