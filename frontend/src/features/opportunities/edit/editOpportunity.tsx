@@ -1823,30 +1823,55 @@ function EmailCard({
     return url
   }
 
-  const downloadFile = async (fileUrl: string, fileName?: string) => {
-    try {
-      const finalUrl = normalizeFileUrl(fileUrl)
+  // const downloadFile = async (fileUrl: string, fileName?: string) => {
+  //   try {
+  //     const finalUrl = normalizeFileUrl(fileUrl)
 
-      const response = await fetch(finalUrl, { method: 'GET' })
-      if (!response.ok) {
-        throw new Error(`Failed to fetch file: ${response.statusText}`)
+  //     const response = await fetch(finalUrl, { method: 'GET' })
+  //     if (!response.ok) {
+  //       throw new Error(`Failed to fetch file: ${response.statusText}`)
+  //     }
+
+  //     const blob = await response.blob()
+  //     const url = window.URL.createObjectURL(blob)
+
+  //     const link = document.createElement('a')
+  //     link.href = url
+  //     link.download = fileName || finalUrl.split('/').pop() || 'download'
+  //     document.body.appendChild(link)
+  //     link.click()
+
+  //     link.remove()
+  //     window.URL.revokeObjectURL(url)
+  //   } catch (error) {
+  //     console.error('Download failed:', error)
+  //   }
+  // }
+  
+  const downloadFile = (fileUrl: string, fileName?: string) => {
+    try {
+      const finalUrl = normalizeFileUrl(fileUrl);
+
+      const link = document.createElement('a');
+      link.href = finalUrl;
+
+      // If filename is provided, set download attribute
+      if (fileName) {
+        link.setAttribute('download', fileName);
+      } else {
+        // fallback to original filename
+        const name = finalUrl.split('/').pop() || 'download';
+        link.setAttribute('download', name);
       }
 
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-
-      const link = document.createElement('a')
-      link.href = url
-      link.download = fileName || finalUrl.split('/').pop() || 'download'
-      document.body.appendChild(link)
-      link.click()
-
-      link.remove()
-      window.URL.revokeObjectURL(url)
+      link.setAttribute('target', '_blank');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     } catch (error) {
-      console.error('Download failed:', error)
+      console.error('Download failed:', error);
     }
-  }
+  };
 
   return (
     <div
@@ -2598,7 +2623,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-  
+
 
   const fetchTags = async () => {
     const data = await getTags()
@@ -2737,7 +2762,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           (item) => item.name === values.opportunitySource
         )?.id
       }
-      debugger
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
       // alert("Opportunity updated successfully ✅");

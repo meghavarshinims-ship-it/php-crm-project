@@ -32,7 +32,6 @@ export function TagMultiSelectField({
     const [newTag, setNewTag] = useState("")
     const [error, setError] = useState("")
     const [localTags, setLocalTags] = useState(tags)
-    debugger
     useEffect(() => {
         setLocalTags(tags)
     }, [tags])

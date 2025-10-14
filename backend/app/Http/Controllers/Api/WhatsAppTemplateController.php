@@ -98,7 +98,7 @@ class WhatsAppTemplateController extends Controller
             $templateData = $approvedTemplates->map(function ($template) {
                 return [
                     'id' => $template->id,
-                    'name' => $template->name,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
                     'language' => $template->language,
                     'category' => $template->category,
                     'template_id' => $template->template_id,
@@ -143,7 +143,7 @@ class WhatsAppTemplateController extends Controller
             $templateData = $templates->map(function ($template) {
                 return [
                     'id' => $template->id,
-                    'name' => $template->name,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
                     'language' => $template->language,
                     'category' => $template->category,
                     'template_id' => $template->template_id,

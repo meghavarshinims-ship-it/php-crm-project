@@ -27,6 +27,7 @@ import { FormDatePicker } from './FormDatePicker'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from '@/components/ui/separator'
+import { AlertCircle } from 'lucide-react'
 
 //import { Skeleton } from '@/components/ui/skeleton'
 //import { Card, CardContent } from '@/components/ui/card'
@@ -90,22 +91,57 @@ const schema = z.object({
   home_design_id: z.string().optional(),
   lot_status_id: z.string().optional(),
   address: z.string().optional(),
-  lot_size: z.string().optional(),
+  lot_size: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,2})?$/, 'Square footage must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
   lot_facing: z.string().nullable().optional(),
+
   ct_st_city: z.string().optional(),
-  bedrooms: z.string().optional(),
-  bathrooms: z.string().optional(),
-  garage_capacity: z.string().optional(),
+
+  bedrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bedrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  bathrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bathrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  garage_capacity: z
+    .string()
+    .regex(/^\d{1,2}$/, 'Garage capacity must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
   home_design_story_id: z.string().nullable().optional(),
-  base_price: z.string().optional(),
+  base_price: z.string()
+    .optional()
+    .refine(
+      (val) => !val || /^[1-9]\d*(\.\d+)?$/.test(val),
+      'Base price must be a valid positive number'
+    ),
   sales_agent_id: z.string().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
   is_qmi: z.coerce.number().optional(),
   visiting_hours: z.string().optional(),
   marketing_description: z.string().optional(),
-  virtual_tour_url: z.string().optional(),
-  video_url: z.string().optional(),
+  virtual_tour_url: z
+    .string()
+    .url('Enter a valid video URL')
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
+
+  video_url: z
+    .string()
+    .url('Enter a valid video URL')
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
   is_model_home: z.coerce.number().optional(),
 })
 
@@ -132,6 +168,7 @@ const EditForm: React.FC = () => {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       lot_number: '',
       community_id: community_id,
@@ -234,13 +271,13 @@ useEffect(() => {
   const fetchAll = async () => {
     try {
       // Fetch dropdowns in parallel
-      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData,lotInfoData] =
+      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
         await Promise.all([
           getHomeDesign(),
           getHomeDesignStories(),
           getLotStatus(),
           getSalesAgent(''),
-          getLotInfo(id),
+         
         ])
 
       // Format and set Home Designs
@@ -283,6 +320,7 @@ useEffect(() => {
       ])
 
   
+     const lotInfoData = await getLotInfo(id)
 
       // Set Lot Info values in the form
       form.setValue('lot_number', lotInfoData.lot_number || '')
@@ -496,12 +534,19 @@ const fetchAgents = async (search = '') => {
                 name='base_price'
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Base Price'
-                  />
+                   <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      type='number'
+                      placeholder="Enter Base Price"
+                    />
+                    {form.formState.errors.base_price && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.base_price.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -671,12 +716,19 @@ const fetchAgents = async (search = '') => {
                 name='lot_size'
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Lot Size'
-                  />
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Square Footage'
+                    />
+                    {form.formState.errors.lot_size && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.lot_size.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -691,12 +743,19 @@ const fetchAgents = async (search = '') => {
                 name='bedrooms'
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Bedroom quantity'
-                  />
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Bedroom'
+                    />
+                    {form.formState.errors.bedrooms && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.bedrooms.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -711,12 +770,19 @@ const fetchAgents = async (search = '') => {
                 name='bathrooms'
                 control={form.control}
                 render={({ field }) => (
+                 <>
                   <Input
                     {...field}
                     className='font-funnel w-full'
                     type='number'
-                    placeholder='Enter Bathroom quantity'
+                    placeholder='Enter Bathroom'
                   />
+                  {form.formState.errors.bathrooms && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                      {form.formState.errors.bathrooms.message}
+                    </p>
+                  )}
+                </> 
                 )}
               />
             </FormControl>
@@ -731,12 +797,19 @@ const fetchAgents = async (search = '') => {
                 name='garage_capacity'
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    type='number'
-                    placeholder='Enter Garage Capacity'
-                  />
+                   <>
+                      <Input
+                        {...field}
+                        className='font-funnel w-full'
+                        type='number'
+                        placeholder='Enter Garage Capacity'
+                      />
+                      {form.formState.errors.garage_capacity && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.garage_capacity.message}
+                        </p>
+                      )}
+                    </>
                 )}
               />
             </FormControl>
@@ -880,15 +953,22 @@ const fetchAgents = async (search = '') => {
           <FormItem>
             <FormLabel>Virtual Tour URL</FormLabel>
             <FormControl>
-              <Controller
-                name='virtual_tour_url'
+             <Controller
+                name="virtual_tour_url"
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    placeholder='Paste the Virtual Tour URL'
-                  />
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the Virtual Tour URL"
+                    />
+                    {form.formState.errors.virtual_tour_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.virtual_tour_url.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -900,14 +980,21 @@ const fetchAgents = async (search = '') => {
             <FormLabel>Video URL</FormLabel>
             <FormControl>
               <Controller
-                name='video_url'
+                name="video_url"
                 control={form.control}
                 render={({ field }) => (
-                  <Input
-                    {...field}
-                    className='font-funnel w-full'
-                    placeholder='paste the video url'
-                  />
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the video URL"
+                    />
+                    {form.formState.errors.video_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.video_url.message}
+                      </p>
+                    )}
+                  </>
                 )}
               />
             </FormControl>
@@ -916,7 +1003,12 @@ const fetchAgents = async (search = '') => {
 
         <div className='col-span-12 sm:col-span-12 md:col-span-12 lg:col-span-12'>
           <FormItem>
-            <FormLabel>Marketing Description</FormLabel>
+            <FormLabel>
+              <span>Marketing Description</span>
+              <span className="text-xs text-gray-500">
+                (Max 1500-2000 characters)
+              </span>
+            </FormLabel>
             <FormControl>
               <Controller
                 name='marketing_description'
@@ -924,6 +1016,7 @@ const fetchAgents = async (search = '') => {
                 render={({ field }) => (
                   <Textarea
                     {...field}
+                    maxLength={2000}
                     className='font-funnel w-full'
                     placeholder='Enter Marketing Description'
                   />

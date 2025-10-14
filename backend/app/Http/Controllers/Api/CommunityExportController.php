@@ -33,11 +33,11 @@ class CommunityExportController extends Controller
             return [
                 "name" => $community->name ?? '-',
                 "price" => $community->starting_price ? '$' . number_format($community->starting_price, 2) : '-',
-                "sales_agent" => $community?->salesAgent?->pluck('first_name')->implode(', ') ?? '-',               
+                "sales_agent" => $community?->salesAgent?->first_name ?? '-',
                 "model_home" => $community?->modelHomes?->pluck('name')->implode(', ') ?? '-',
                 "home_designs" => $community?->homeDesigns?->pluck('name')->implode(', ') ?? '-',
                 "contact_number" => $community->phone,
-                "status" => ($community->record_status==1)? "Active" : "Inactive",
+                "status" => ($community->status_c)? "Active" : "Inactive",
                 "address" => $community->address,
                 "city" => $community?->city?->name,
                 "state" => $community?->state?->name,
