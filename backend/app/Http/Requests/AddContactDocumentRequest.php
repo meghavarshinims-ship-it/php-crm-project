@@ -25,12 +25,12 @@ class AddContactDocumentRequest extends FormRequest
             'documents' => [
                 'required',
                 'array',
-                'max:5', // 👈 restrict to maximum 5 files
+                'max:10', // 👈 restrict to maximum 10 files
             ],
             'documents.*' => [
                 'required',
                 'file',
-                'max:40960', // max 40MB per file
+                'max:266240', // max 40MB per file
             ],
         ];
     }
