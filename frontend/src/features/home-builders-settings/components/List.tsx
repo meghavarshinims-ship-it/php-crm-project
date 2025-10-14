@@ -213,11 +213,11 @@ export default function List({ tab, label }: ListProps) {
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-gray-100">
-            <th className="px-6 py-4 text-left font-semibold">Name</th>
+            <th className="px-6 py-4 text-left font-semibold w-1/3">Name</th>
             {tab === "gallery-categories" && (
-              <th className="px-6 py-4 text-left font-semibold">Modules</th>
+              <th className="px-6 py-4 text-left font-semibold w-1/3">Modules</th>
             )}
-            <th className="px-6 py-4 text-left font-semibold">Action</th>
+            <th className="px-6 py-4 text-left font-semibold w-1/3">Action</th>
           </tr>
         </thead>
         <tbody>

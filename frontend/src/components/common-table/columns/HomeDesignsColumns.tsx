@@ -106,7 +106,7 @@ export const getHomeColumns = ({
   },
   {
     accessorKey: 'story',
-    header: () => <div className='w-[80px] font-semibold'>Story</div>,
+    header: () => <div className='w-[80px] font-semibold'>Stories</div>,
     cell: ({ row }) => (
       <div>{row.original.homeDesignStory?.title || 'N/A'}</div>
     ),
