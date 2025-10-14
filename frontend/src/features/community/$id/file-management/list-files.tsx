@@ -95,7 +95,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                   </div>
                 </td>
                 <td className='px-4 py-3'>
-                  <div className='flex gap-3'>
+                  <div className='flex gap-2'>
                     <button
                       className='rounded'
                       onClick={() => props?.onEdit?.(row)}
