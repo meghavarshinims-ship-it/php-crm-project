@@ -69,11 +69,12 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           value={lot.sqft}
           maxLength={10}
           onChange={(e) => {
-          const value = e.target.value
-            if (/^[a-zA-Z0-9]*$/.test(value) && value.length <= 8) {
-              updateLot(lot.id, 'sqft', value)
-            }
-          }}
+          const value = e.target.value;
+          if (/^\d*\.?\d*$/.test(value) && value.length <= 8) {
+            updateLot(lot.id, 'sqft', value);
+          }
+        }}
+
           className='min-w-[105px] flex-1'
         />
 
@@ -83,12 +84,12 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           value={lot.price}
           maxLength={10}
           onChange={(e) => {
-          const value = e.target.value
-            if (/^[a-zA-Z0-9]*$/.test(value) && value.length <= 10) {
-              updateLot(lot.id, 'price', value)
+            const value = e.target.value;
+            // Allow digits and at most one decimal point, max length 8
+            if (/^\d*\.?\d*$/.test(value) && value.length <= 8) {
+              updateLot(lot.id, 'price', value);
             }
           }}
-
           className='min-w-[100px] flex-1'
         />
       </div>
