@@ -122,7 +122,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
                 icon: SoftwareIcon, 
-                permission: 'settings.business_profile.view',                  
+                permission: 'settings.software_integration.view',                  
               },
               {
                 title: 'Sites',

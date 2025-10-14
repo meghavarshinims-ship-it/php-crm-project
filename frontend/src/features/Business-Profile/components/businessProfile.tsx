@@ -36,6 +36,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export const BusinessProfile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -604,7 +605,7 @@ export const BusinessProfile = () => {
   //     setError('')
   //   }
   // }
-
+ const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
       <div className='mt-2 p-2'>
@@ -732,6 +733,7 @@ export const BusinessProfile = () => {
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
 
+                {permission.includes('settings.business_profile.add') && 
                 <div className='flex flex-col gap-2 sm:flex-row'>
                   <input
                     type='file'
@@ -761,6 +763,7 @@ export const BusinessProfile = () => {
                     Upload
                   </Button>
                 </div>
+                }
               </div>
             </div>
           </div>
@@ -1391,6 +1394,7 @@ export const BusinessProfile = () => {
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>
+        {permission.includes('settings.business_profile.add') && 
         <Button
           className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
           onClick={handleUpdateProfile}
@@ -1404,6 +1408,7 @@ export const BusinessProfile = () => {
             'Update Profile'
           )}
         </Button>
+        }
       </div>
       {latestBusiness && (
         <>

@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Eye, EyeOff } from "lucide-react"
+import { api } from "@/lib/api"
+import { toast } from "sonner"
 
 // ---------------------------
 // Schema for password fields
@@ -29,7 +31,7 @@ const passwordSchema = z
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords don’t match",
-    path: ["confirmPassword"], // error shown under confirmPassword field
+    path: ["confirmPassword"],
   })
 
 type PasswordFormData = z.infer<typeof passwordSchema>
@@ -52,19 +54,54 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
   // ---------------------------
   // Handle submit
   // ---------------------------
-  function onSubmit(data: PasswordFormData) {
+  async function onSubmit(data: PasswordFormData) {
     setIsLoading(true)
     setSuccess(false)
-    console.log("Password reset data:", data)
 
-    // Simulate API call
-    setTimeout(() => {
+    const urlParams = new URLSearchParams(window.location.search)
+    const token = urlParams.get("token")
+    const work_email = urlParams.get("email")
+
+    if (!token || !work_email) {
+      toast.error("Invalid password reset link", {
+        description: "The link may have expired or is incorrect.",
+        duration: 3000,
+      })
       setIsLoading(false)
-      setSuccess(true)
+      return
+    }
+
+    try {
+      const response = await api.auth.resetPassword({
+        token,
+        work_email,
+        password: data.newPassword,
+        password_confirmation: data.confirmPassword,
+      })
+
+      toast.success("Password Reset Successful!", {
+        description: response.data?.message || "You can now log in with your new password.",
+        duration: 4000,
+      })
+
       form.reset()
-    }, 1500)
+      setSuccess(true)
+    } catch (err: any) {
+      const errorMessage =
+        err.response?.data?.message || "Failed to reset password. Please try again."
+
+      toast.error("Reset Failed", {
+        description: errorMessage,
+        duration: 4000,
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
+  // ---------------------------
+  // UI
+  // ---------------------------
   return (
     <Form {...form}>
       <form
@@ -139,9 +176,16 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
 
         {/* Success Message */}
         {success && (
-          <p className="text-green-600 text-sm mt-2 text-center">
-            Password updated successfully!
-          </p>
+          // <div className="mt-4 p-3 bg-green-50 border border-green-200 text-green-700 text-center rounded-md">
+          //    Password updated successfully!
+          // </div>
+          <div className="mt-4 p-3 bg-green-50 border border-green-200 text-green-700 text-center rounded-md">
+             Password updated successfully! You can now{" "}
+            <a href="/login" className="underline font-medium text-[#444CE7]">
+              login
+            </a>
+            .
+          </div>
         )}
       </form>
     </Form>
