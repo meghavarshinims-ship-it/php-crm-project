@@ -12,6 +12,7 @@ import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
+import { usePermissionStore } from '@/stores/permissionStore';
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
@@ -28,6 +29,8 @@ function ClientDetail() {
     name: '',
     profileUrl: ''
   });
+
+  const industryType = usePermissionStore((state) => state.industryType)
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
@@ -50,7 +53,7 @@ function ClientDetail() {
         </div> */}
       {/* </Header> */}
       <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
-        <p className="text-lg font-semibold">Contact Details</p>
+        <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Details</p>
       </PageHeader>
       <Main className='pt-0 pb-0'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">

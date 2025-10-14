@@ -271,13 +271,13 @@ useEffect(() => {
   const fetchAll = async () => {
     try {
       // Fetch dropdowns in parallel
-      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData,lotInfoData] =
+      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
         await Promise.all([
           getHomeDesign(),
           getHomeDesignStories(),
           getLotStatus(),
           getSalesAgent(''),
-          getLotInfo(id),
+         
         ])
 
       // Format and set Home Designs
@@ -320,6 +320,7 @@ useEffect(() => {
       ])
 
   
+     const lotInfoData = await getLotInfo(id)
 
       // Set Lot Info values in the form
       form.setValue('lot_number', lotInfoData.lot_number || '')

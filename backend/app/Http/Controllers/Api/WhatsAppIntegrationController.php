@@ -1408,16 +1408,27 @@ private function generateAppAccessToken(string $appId): array
             $updatedCount = 0;
 
             foreach ($facebookTemplates as $fbTemplate) {
+                // Extract media URLs from template components
+                $mediaUrls = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
+                
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
                 if ($existingTemplate) {
                     // Update existing template
                     $existingTemplate->update([
                         'status' => $fbTemplate['status'],
-                        'business_account_id' => $wabaId, // ✅ Add WABA ID
-                        'rejection_reason' => $fbTemplate['rejected_reason'] ?? null
+                        'business_account_id' => $wabaId,
+                        'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
+                        'media_urls' => $mediaUrls, // ✅ Update media URLs
+                        'components' => $fbTemplate['components'] ?? []
                     ]);
                     $updatedCount++;
+                    
+                    Log::info('Updated template with media URLs', [
+                        'template_name' => $fbTemplate['name'],
+                        'template_id' => $fbTemplate['id'],
+                        'media_urls' => $mediaUrls
+                    ]);
                 } else {
                     // Create new template
                     WhatsAppTemplate::create([
@@ -1427,10 +1438,17 @@ private function generateAppAccessToken(string $appId): array
                         'components' => $fbTemplate['components'] ?? [],
                         'status' => $fbTemplate['status'],
                         'template_id' => $fbTemplate['id'],
-                        'business_account_id' => $wabaId, // ✅ Add WABA ID
-                        'rejection_reason' => $fbTemplate['rejected_reason'] ?? null
+                        'business_account_id' => $wabaId,
+                        'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
+                        'media_urls' => $mediaUrls // ✅ Store media URLs
                     ]);
                     $syncedCount++;
+                    
+                    Log::info('Created new template with media URLs', [
+                        'template_name' => $fbTemplate['name'],
+                        'template_id' => $fbTemplate['id'],
+                        'media_urls' => $mediaUrls
+                    ]);
                 }
             }
 
@@ -1457,6 +1475,75 @@ private function generateAppAccessToken(string $appId): array
                 'error' => $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * Extract media URLs from template components
+     */
+    private function extractMediaUrlsFromComponents(array $components): array
+    {
+        $mediaUrls = [];
+        
+        foreach ($components as $component) {
+            if ($component['type'] === 'HEADER' && isset($component['format'])) {
+                $format = $component['format'];
+                
+                if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
+                    // Check if Facebook provided example media URL
+                    if (isset($component['example']['header_handle'][0])) {
+                        $facebookMediaUrl = $component['example']['header_handle'][0];
+                        
+                        $mediaUrls[$format] = [
+                            'url' => $facebookMediaUrl,
+                            'type' => strtolower($format),
+                            'source' => 'facebook'
+                        ];
+                        
+                        // For documents, try to extract filename
+                        if ($format === 'DOCUMENT') {
+                            $mediaUrls[$format]['filename'] = $this->extractFilenameFromUrl($facebookMediaUrl);
+                        }
+                        
+                        Log::info('Extracted media URL from Facebook template component', [
+                            'format' => $format,
+                            'url' => $facebookMediaUrl
+                        ]);
+                    }
+                    // Check if there's a media_id in the component (less common but possible)
+                    elseif (isset($component['example']['header_text'][0])) {
+                        // Sometimes media references are in header_text
+                        $mediaReference = $component['example']['header_text'][0];
+                        
+                        if (str_contains($mediaReference, 'http')) {
+                            $mediaUrls[$format] = [
+                                'url' => $mediaReference,
+                                'type' => strtolower($format),
+                                'source' => 'facebook'
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+        
+        return $mediaUrls;
+    }
+
+    /**
+     * Extract filename from URL
+     */
+    private function extractFilenameFromUrl(string $url): string
+    {
+        $parsedUrl = parse_url($url);
+        $path = $parsedUrl['path'] ?? '';
+        $filename = basename($path);
+        
+        // If no clear filename, generate a default one
+        if (empty($filename) || !str_contains($filename, '.')) {
+            return 'document.pdf';
+        }
+        
+        return $filename;
     }
 
     /**
