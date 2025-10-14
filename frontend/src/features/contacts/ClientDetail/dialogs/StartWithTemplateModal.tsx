@@ -71,7 +71,7 @@ const StartWithTemplateModal = ({ open, setOpen, setOpenTemplateEdit, setTemplat
                         setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === template));
                         setOpen(false);
                         setOpenTemplateEdit(true);
-                    }} disabled={template === '' ? true : false}>Send</Button>
+                    }} disabled={template === '' ? true : false}>Next</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
