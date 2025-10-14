@@ -41,7 +41,7 @@ class NoteRequest extends FormRequest
             "attachments.*" => [
                 "nullable",
                 'file',
-                'max:40960'
+                'max:266240'
             ]
         ];
     }
