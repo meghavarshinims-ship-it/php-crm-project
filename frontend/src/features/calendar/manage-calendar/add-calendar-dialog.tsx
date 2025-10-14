@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { CirclePlus, Loader } from 'lucide-react'
+import { CirclePlus, Loader, X, XCircle } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
@@ -245,7 +245,13 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(open) => {
+        if (!open) form.reset()
+        setOpen(open)
+      }}
+    >
       <DialogTrigger asChild>
         {permission.includes('settings.calendar_master.add') && (
           <Button>
@@ -254,9 +260,17 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'>
+      <DialogContent
+        hideClose
+        className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'
+      >
         <DialogHeader>
-          <DialogTitle>Create Calendar</DialogTitle>
+          <div className='flex items-center justify-between'>
+            <DialogTitle>Create Calendar</DialogTitle>
+            <Button variant={'ghost'} size={'icon'} onClick={handleCancel}>
+              <X className='h-5 w-5' />
+            </Button>
+          </div>
         </DialogHeader>
 
         <div className='p-4 sm:p-6'>
