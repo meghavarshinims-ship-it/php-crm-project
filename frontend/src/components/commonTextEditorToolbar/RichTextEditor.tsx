@@ -137,7 +137,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     return (
         <div className='w-full flex items-center justify-between mt-2'>
-            <div className="flex gap-2 items-center">
+            <div className="flex gap-2 items-center flex-row flex-wrap">
                 {/* Bold */}
                 <Button
                     variant={activeFormats.has('bold') ? "default" : "ghost"}
@@ -241,14 +241,14 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                             Align Left
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={(e) => {e.stopPropagation(); exec("justifyCenter")}}
+                            onClick={(e) => { e.stopPropagation(); exec("justifyCenter") }}
                             className="cursor-pointer"
                         >
                             <AlignCenterIcon className="mr-2 h-4 w-4" />
                             Center
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                            onClick={(e) => {e.stopPropagation(); exec("justifyRight")}}
+                            onClick={(e) => { e.stopPropagation(); exec("justifyRight") }}
                             className="cursor-pointer"
                         >
                             <AlignRightIcon className="mr-2 h-4 w-4" />
@@ -304,7 +304,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                             />
                         </div>
                         <DialogFooter>
-                            <Button variant="secondary" onClick={(e) => {e.stopPropagation();setOpen(false)}}>
+                            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); setOpen(false) }}>
                                 Cancel
                             </Button>
                             <Button onClick={handleInsert}>Insert</Button>
@@ -313,10 +313,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 </Dialog>
 
                 {/* Attach File */}
-                <Button variant="ghost" size="icon" disabled={disabled} onClick={(e)=>{
+                <Button variant="ghost" size="icon" disabled={disabled} onClick={(e) => {
                     e.stopPropagation();
                     handleFileAttachment()
-                    }}>
+                }}>
                     <img src={AttachIcon} alt="Attach" className="w-4 h-4" />
                 </Button>
 

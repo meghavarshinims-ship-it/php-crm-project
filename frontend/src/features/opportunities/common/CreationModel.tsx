@@ -50,7 +50,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
     }
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -263,7 +263,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg translate-y-4">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div

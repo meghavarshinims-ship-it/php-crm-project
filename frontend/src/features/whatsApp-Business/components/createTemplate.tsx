@@ -304,18 +304,18 @@ export default function CreateTemplate(type: any) {
                             setShowInputs(true)
                             component.buttons.map((btn: any) => {
                                 setButtonText(btn.text)
-                                setButtonLink(btn.url)
+                                setButtonLink(btn.url || btn.phone_number || "")
                             })
                         }
                         if (component.format === "IMAGE") {
                             setActiveTab("image");
-                            setImageUrl(emp.media_urls.IMAGE.url); // API image URL
+                            setImageUrl(emp?.media_urls?.IMAGE?.url || component?.example?.header_handle[0]); // API image URL
                         } else if (component.format === "VIDEO") {
                             setActiveTab("video");
-                            setVideoUrl(emp.media_urls.VIDEO.url);
+                            setVideoUrl(emp?.media_urls?.VIDEO?.url);
                         } else if (component.format === "DOCUMENT") {
                             setActiveTab("document");
-                            setDocumentUrl(emp.media_urls.DOCUMENT.url);
+                            setDocumentUrl(emp?.media_urls?.DOCUMENT?.url);
                         }
                     })
                 })
@@ -594,7 +594,7 @@ export default function CreateTemplate(type: any) {
                                 <p className="text-sm text-gray-600">{bodyText}</p>
                                 <p className="text-sm text-gray-600">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3">
+                                    <div className="mt-3 ps-1">
                                         <a
                                             href={buttonLink}
                                             target="_blank"
@@ -757,7 +757,7 @@ export default function CreateTemplate(type: any) {
                                 <p className="text-sm text-gray-600 ps-2">{bodyText}</p>
                                 <p className="text-sm text-gray-600 ps-2">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3">
+                                    <div className="mt-3 ps-1">
                                         <a
                                             href={buttonLink}
                                             target="_blank"
@@ -785,7 +785,7 @@ export default function CreateTemplate(type: any) {
                                 <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3">
+                                    <div className="mt-3 ps-1">
                                         <a
                                             href={buttonLink}
                                             target="_blank"
