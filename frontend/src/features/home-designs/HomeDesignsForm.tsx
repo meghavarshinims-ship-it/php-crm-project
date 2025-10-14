@@ -63,28 +63,28 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a number')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a number')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a number')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a number')
+      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a valid number')
       .optional()
       .or(z.literal('')),
 
        no_of_exteriors: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a number')
+      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a valid number')
       .optional()
       .or(z.literal('')),
 
@@ -457,6 +457,7 @@ export default function HomeDesignsForm({
 
  const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       name: '',
       design_code: '',
