@@ -34,6 +34,8 @@ import { Textarea } from '@/components/ui/textarea'
 import MultiSelect from '@/components/multi-select'
 import { ReactNode } from "react";
 import { AlertCircle } from 'lucide-react'
+import { Separator } from '@/components/ui/separator'
+
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
@@ -693,6 +695,12 @@ useEffect(() => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
       {/* Basic Info */}
+
+        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            Generation Information
+          </h3>
+          <Separator className='mb-5' />
+          
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
           label="Home Design Name"
@@ -700,14 +708,15 @@ useEffect(() => {
           register={register}
           error={errors.name?.message}
           required
-        />
-        <InputWithLabel
+        /> 
+
+        {/*<InputWithLabel
           label='Slug'
           name='design_code'
           register={register}
           error={errors.design_code?.message}
           readOnly={true}
-        />
+        />*/}
        
         <SelectWithLabel
           label='Status'
@@ -718,6 +727,14 @@ useEffect(() => {
           error={errors.status_id?.message}
           required
         />
+      </div>
+
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Home Design Attribute
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
@@ -769,68 +786,16 @@ useEffect(() => {
           error={errors.home_design_story_id?.message}
           required
         />
-     
 
-         <div>
-          <Label className='mb-2'>
-            <span>Plan Description</span>
-            <span className="text-xs text-gray-500">
-              (Max 1500-2000 characters)
-            </span>
-          </Label>
-          <Textarea
-            {...register('plan_description', {
-              onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
-                // Auto-trim on blur
-                const trimmedValue = e.target.value.trim()
-                if (trimmedValue !== e.target.value) {
-                  e.target.value = trimmedValue
-                  setTimeout(() => {
-                    const event = new Event('input', { bubbles: true })
-                    e.target.dispatchEvent(event)
-                  }, 100)
-                }
-              },
-            })}
-            placeholder='Enter description...'
-          />
-          {errors.plan_description && (
-            <p className='text-sm text-red-500'>
-              {errors.plan_description.message}
-            </p>
-          )}
         </div>
-         <FileUploadWithLabel
-          label='Brochure Upload (PDF only)'
-          error={brochureError}
-          existingFile={existingBrochure}
-          onFileChange={handleBrochureChange}
-          accept='.pdf'
-        />
-        <InputWithLabel
-          label='Video URL'
-          name='video_url'
-          register={register}
-          error={errors.video_url?.message}
-        />
-        <InputWithLabel
-          label='Virtual Walkthrough URL'
-          name='virtual_walkthrough'
-          register={register}
-          error={errors.virtual_walkthrough?.message}
-        />
-         <div>
-       {/* <MultiSelectWithLabel
-          label='Communities Available In'
-          name='communities'
-          options={communityOptions}
-          value={watchedCommunities}
-          setValue={setValue}
-          error={errors.communities?.message}
-          required
-        />*/ }
 
-         <Controller
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Sales & Marketing
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+     
+               <Controller
           control={form.control}
           name='communities'
           render={({ field }) => (
@@ -845,8 +810,72 @@ useEffect(() => {
             />
           )}
         />
+        
+        
+        <InputWithLabel
+          label='Video URL'
+          name='video_url'
+          register={register}
+          error={errors.video_url?.message}
+        />
+        <InputWithLabel
+          label='Virtual Walkthrough URL'
+          name='virtual_walkthrough'
+          register={register}
+          error={errors.virtual_walkthrough?.message}
+        />
+    
+    
+
+
+
       </div>
-      </div>
+<div className="grid grid-cols-12 gap-4">
+  {/* Brochure Upload (PDF only) - span 4 columns */}
+  <div className="col-span-12 md:col-span-4">
+    <FileUploadWithLabel
+      label="Brochure Upload (PDF only)"
+      error={brochureError}
+      existingFile={existingBrochure}
+      onFileChange={handleBrochureChange}
+      accept=".pdf"
+    />
+  </div>
+
+  {/* Description - span 8 columns */}
+  <div className="col-span-12 md:col-span-8 space-y-2">
+    <Label className="mb-2">
+      <span>Description</span>
+      <span className="text-xs text-gray-500">
+        (Max 1500-2000 characters)
+      </span>
+    </Label>
+    <Textarea
+      {...register("plan_description", {
+        onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
+          // Auto-trim on blur
+          const trimmedValue = e.target.value.trim()
+          if (trimmedValue !== e.target.value) {
+            e.target.value = trimmedValue
+            setTimeout(() => {
+              const event = new Event("input", { bubbles: true })
+              e.target.dispatchEvent(event)
+            }, 100)
+          }
+        },
+      })}
+      placeholder="Enter description..."
+    />
+    {errors.plan_description && (
+      <p className="text-sm text-red-500">
+        {errors.plan_description.message}
+      </p>
+    )}
+  </div>
+</div>
+
+
+
       {/* Actions */}
       <div className='flex justify-end gap-4'>
         <Button type='button' variant='outline' onClick={resetForm}>
