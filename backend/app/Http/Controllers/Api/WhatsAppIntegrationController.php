@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use App\Models\Tenant\WhatsAppTemplate;
+use Illuminate\Support\Facades\Storage;
 class WhatsAppIntegrationController extends Controller
 {
     /**
@@ -1408,26 +1409,27 @@ private function generateAppAccessToken(string $appId): array
             $updatedCount = 0;
 
             foreach ($facebookTemplates as $fbTemplate) {
-                // Extract media URLs from template components
+                // ✅ Always extract and download media URLs for ALL templates
                 $mediaUrls = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
                 
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
                 if ($existingTemplate) {
-                    // Update existing template
+                    // ✅ ALWAYS update media URLs, even for existing templates
                     $existingTemplate->update([
                         'status' => $fbTemplate['status'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls, // ✅ Update media URLs
+                        'media_urls' => $mediaUrls, // ✅ Force update media URLs
                         'components' => $fbTemplate['components'] ?? []
                     ]);
                     $updatedCount++;
                     
-                    Log::info('Updated template with media URLs', [
+                    Log::info('Updated existing template with fresh media URLs', [
                         'template_name' => $fbTemplate['name'],
                         'template_id' => $fbTemplate['id'],
-                        'media_urls' => $mediaUrls
+                        'old_media_urls' => $existingTemplate->media_urls ?? 'none',
+                        'new_media_urls' => $mediaUrls
                     ]);
                 } else {
                     // Create new template
@@ -1440,7 +1442,7 @@ private function generateAppAccessToken(string $appId): array
                         'template_id' => $fbTemplate['id'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls // ✅ Store media URLs
+                        'media_urls' => $mediaUrls
                     ]);
                     $syncedCount++;
                     
@@ -1463,7 +1465,8 @@ private function generateAppAccessToken(string $appId): array
                 'synced_count' => $syncedCount,
                 'updated_count' => $updatedCount,
                 'total_facebook_templates' => count($facebookTemplates),
-                'selected_waba' => $selectedWaba
+                'selected_waba' => $selectedWaba,
+                'message' => 'All template media has been re-downloaded and updated'
             ]);
 
         } catch (\Exception $e) {
@@ -1478,7 +1481,7 @@ private function generateAppAccessToken(string $appId): array
     }
 
     /**
-     * Extract media URLs from template components
+     * Extract media URLs from template components and download them locally
      */
     private function extractMediaUrlsFromComponents(array $components): array
     {
@@ -1493,33 +1496,32 @@ private function generateAppAccessToken(string $appId): array
                     if (isset($component['example']['header_handle'][0])) {
                         $facebookMediaUrl = $component['example']['header_handle'][0];
                         
-                        $mediaUrls[$format] = [
-                            'url' => $facebookMediaUrl,
-                            'type' => strtolower($format),
-                            'source' => 'facebook'
-                        ];
+                        // Download and store locally
+                        $localUrl = $this->downloadAndStoreMediaLocally($facebookMediaUrl, $format);
                         
-                        // For documents, try to extract filename
-                        if ($format === 'DOCUMENT') {
-                            $mediaUrls[$format]['filename'] = $this->extractFilenameFromUrl($facebookMediaUrl);
-                        }
-                        
-                        Log::info('Extracted media URL from Facebook template component', [
-                            'format' => $format,
-                            'url' => $facebookMediaUrl
-                        ]);
-                    }
-                    // Check if there's a media_id in the component (less common but possible)
-                    elseif (isset($component['example']['header_text'][0])) {
-                        // Sometimes media references are in header_text
-                        $mediaReference = $component['example']['header_text'][0];
-                        
-                        if (str_contains($mediaReference, 'http')) {
+                        if ($localUrl) {
                             $mediaUrls[$format] = [
-                                'url' => $mediaReference,
+                                'url' => $localUrl, // Use local URL instead of Facebook URL
+                                'facebook_url' => $facebookMediaUrl, // Keep original for reference
                                 'type' => strtolower($format),
-                                'source' => 'facebook'
+                                'source' => 'facebook_downloaded'
                             ];
+                            
+                            // For documents, try to extract filename
+                            if ($format === 'DOCUMENT') {
+                                $mediaUrls[$format]['filename'] = $this->extractFilenameFromUrl($facebookMediaUrl);
+                            }
+                            
+                            Log::info('Downloaded and stored Facebook media locally', [
+                                'format' => $format,
+                                'facebook_url' => $facebookMediaUrl,
+                                'local_url' => $localUrl
+                            ]);
+                        } else {
+                            Log::warning('Failed to download Facebook media', [
+                                'format' => $format,
+                                'facebook_url' => $facebookMediaUrl
+                            ]);
                         }
                     }
                 }
@@ -1527,6 +1529,71 @@ private function generateAppAccessToken(string $appId): array
         }
         
         return $mediaUrls;
+    }
+
+    /**
+     * Download media from Facebook URL and store locally
+     */
+    private function downloadAndStoreMediaLocally(string $facebookUrl, string $type): ?string
+    {
+        try {
+            // Download the file from Facebook
+            $response = Http::timeout(30)->get($facebookUrl);
+            
+            if (!$response->successful()) {
+                Log::warning('Failed to download media from Facebook', [
+                    'url' => $facebookUrl,
+                    'status' => $response->status()
+                ]);
+                return null;
+            }
+            
+            // Generate filename
+            $extension = $this->getExtensionFromMimeType($response->header('Content-Type'), $type);
+            $fileName = time() . '_' . uniqid() . '_facebook_media.' . $extension;
+            $filePath = "whatsapp/templates/" . strtolower($type) . "/" . $fileName;
+            
+            // Store file
+            Storage::disk('public')->put($filePath, $response->body());
+            
+            // Return public URL
+            return Storage::disk('public')->url($filePath);
+            
+        } catch (\Exception $e) {
+            Log::error('Error downloading media from Facebook', [
+                'url' => $facebookUrl,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+
+    private function getExtensionFromMimeType(?string $mimeType, string $type): string
+    {
+        $mimeTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'video/mp4' => 'mp4',
+            'video/quicktime' => 'mov',
+            'application/pdf' => 'pdf',
+            'application/msword' => 'doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        ];
+        
+        if ($mimeType && isset($mimeTypes[$mimeType])) {
+            return $mimeTypes[$mimeType];
+        }
+        
+        // Fallback based on type
+        $fallbacks = [
+            'IMAGE' => 'jpg',
+            'VIDEO' => 'mp4', 
+            'DOCUMENT' => 'pdf'
+        ];
+        
+        return $fallbacks[$type] ?? 'bin';
     }
 
     /**

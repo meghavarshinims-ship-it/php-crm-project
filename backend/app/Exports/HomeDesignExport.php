@@ -30,11 +30,11 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
             'Bedrooms',
             'Bathrooms',
             'Garage Capacity',
-          //  'No of Exteriors',
-            'Status',
+          //  'No of Exteriors',            
             'Design Story',
             'Design Stories',
-            'Plan Description'
+            'Status',
+            //'Plan Description'
         ];
     }
 
@@ -48,11 +48,11 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
             $homeDesign->number_of_bedrooms,
             $homeDesign->number_of_bathrooms,
             $homeDesign->garage_capacity,
-           //  $homeDesign->no_of_exteriors,
-            $homeDesign->status->name ?? 'N/A',
+           //  $homeDesign->no_of_exteriors,            
             $homeDesign->homeDesignStory->title ?? 'N/A',
-             $homeDesign->homeDesignSeries->title ?? 'N/A',
-            $homeDesign->plan_description ?? 'N/A'
+            $homeDesign->homeDesignSeries->title ?? 'N/A',
+            $homeDesign->status->name ?? 'N/A',
+            //$homeDesign->plan_description ?? 'N/A'
         ];
     }
 }
