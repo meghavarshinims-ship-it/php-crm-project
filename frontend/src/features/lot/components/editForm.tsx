@@ -290,16 +290,19 @@ useEffect(() => {
       form.setValue('home_design_id', lotInfoData.home_design_id || '')
       form.setValue('lot_status_id', lotInfoData.lot_status_id || '')
       form.setValue('sales_agent_id', lotInfoData.sales_agent_id || '')
-      form.setValue('lot_size', formatFloatValue(lotInfoData.lot_size) || '')
+      
       form.setValue('address', lotInfoData.address || '')
-      form.setValue('bedrooms', formatFloatValue(lotInfoData.bedrooms) || '')
+
+      form.setValue('lot_size', lotInfoData.lot_size == 0 ? "" : formatFloatValue(lotInfoData.lot_size) || '')
+      form.setValue('bedrooms', lotInfoData.bedrooms == 0 ? '': formatFloatValue(lotInfoData.bedrooms) || '')
+
       form.setValue(
         'bathrooms',
-        formatFloatValue(lotInfoData.bathrooms) || ''
+        lotInfoData.bathrooms == 0 ? '' : formatFloatValue(lotInfoData.bathrooms) 
       )
       form.setValue(
         'garage_capacity',
-        formatFloatValue(lotInfoData.garage_capacity) || ''
+        lotInfoData.garage_capacity ==0 ? "" : formatFloatValue(lotInfoData.garage_capacity)
       )
       form.setValue(
         'home_design_story_id',
@@ -307,7 +310,7 @@ useEffect(() => {
       )
       form.setValue('contract_date', lotInfoData.contract_date || '')
       form.setValue('closing_date', lotInfoData.closing_date || '')
-      form.setValue('base_price', formatFloatValue(lotInfoData.base_price) || '')
+      form.setValue('base_price', lotInfoData.base_price == 0 ? "": formatFloatValue(lotInfoData.base_price))
       form.setValue('lot_facing', lotInfoData.lot_facing || '')
       form.setValue('is_qmi', lotInfoData.is_qmi || 0)
       form.setValue('visiting_hours', lotInfoData.visiting_hours || '')
@@ -588,25 +591,7 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='contract_date'
-            label='Contract Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='closing_date'
-            label='Closing Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-    <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
   <FormItem>
     <FormLabel>Home Type</FormLabel>
     <div className="flex items-center space-x-6 mt-2">
@@ -648,76 +633,33 @@ const fetchAgents = async (search = '') => {
 </div>
 
 
+
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Homes Attribute</h2>
+          <Separator />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='contract_date'
+            label='Contract Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='closing_date'
+            label='Closing Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+  
   
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Street Address</FormLabel>
-            <FormControl>
-              <Controller
-                name='address'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    className='font-funnel w-full'
-                    {...field}
-                    placeholder='Enter address'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>City/ State/ Zip</FormLabel>
-            <FormControl>
-              <Controller
-                name='ct_st_city'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    placeholder='Enter City/ State/ Zip'
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Lot Facing</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_facing'
-                control={form.control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    value={field.value || ''}
-                  >
-                    <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Lot Facing' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value='null'>Choose Lot Facing</SelectItem>
-                      {lotFacingOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
     
 
@@ -831,7 +773,89 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div>
 
+
+
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Location Info</h2>
+          <Separator />
+        </div>
+
+        
+        
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Street Address</FormLabel>
+            <FormControl>
+              <Controller
+                name='address'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    className='font-funnel w-full'
+                    {...field}
+                    placeholder='Enter address'
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>City/ State/ Zip</FormLabel>
+            <FormControl>
+              <Controller
+                name='ct_st_city'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder='Enter City/ State/ Zip'
+                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Lot Facing</FormLabel>
+            <FormControl>
+              <Controller
+                name='lot_facing'
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    onValueChange={field.onChange}
+                    value={field.value || ''}
+                  >
+                    <SelectTrigger className='w-[100%]'>
+                      <SelectValue placeholder='Choose Lot Facing' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='null'>Choose Lot Facing</SelectItem>
+                      {lotFacingOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
   
+
+ <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Sales & Marketing</h2>
+          <Separator />
+        </div>
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
