@@ -35,6 +35,9 @@ import MultiSelect from '@/components/multi-select'
 import { ReactNode } from "react";
 import { AlertCircle } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
+import { X } from 'lucide-react'
+import { deleteVideo } from '@/api/Community'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 
 /* ------------------- Validation Schema ------------------- */
 const schema = z
@@ -62,28 +65,28 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a number')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a number')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a number')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a number')
+      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a valid number')
       .optional()
       .or(z.literal('')),
 
        no_of_exteriors: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a number')
+      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a valid number')
       .optional()
       .or(z.literal('')),
 
@@ -127,6 +130,9 @@ const schema = z
     communities: z
       .array(z.string().min(1, 'Community is required'))
       .min(1, 'At least one community must be selected'),
+
+      brochure_id: z.number().nullable().optional(),
+      
   })
   .superRefine((data, ctx) => {
     // Trim all string values for validation with proper null checks
@@ -170,6 +176,9 @@ const schema = z
         code: z.ZodIssueCode.custom,
         message: 'Garage capacity must be between 0 and 99',
       })
+
+    
+  
 
 
   })
@@ -293,7 +302,12 @@ interface FileUploadWithLabelProps {
   error?: string
   existingFile?: string
   onFileChange: (file: File | null) => void
-  accept?: string
+  accept?: string,
+  brochure_id?: number | null
+  handleDeleteConfirm: () => void
+  setOpen: (open: boolean) => void
+  open: boolean
+  loading: boolean
 }
 
 const FileUploadWithLabel = ({
@@ -302,6 +316,9 @@ const FileUploadWithLabel = ({
   existingFile,
   onFileChange,
   accept = '.pdf',
+  brochure_id,
+  handleDeleteConfirm
+  ,setOpen, open, loading
 }: FileUploadWithLabelProps) => {
   const [fileError, setFileError] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -362,54 +379,72 @@ const FileUploadWithLabel = ({
         {/* Show selected file even if invalid */}
         {selectedFile && (
           <div
-            className={`flex items-center justify-between rounded border p-2 ${
+            className={`flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between ${
               fileError
                 ? 'border-red-200 bg-red-50'
-                : 'border-green-200 bg-green-50'
+                : 'border-blue-200 bg-blue-100'
             }`}
           >
-            <div className='flex items-center space-x-2'>
-              <span
-                className={`text-sm ${
-                  fileError ? 'text-red-800' : 'text-green-800'
+            <span
+                className={`text-sm w-[80%] truncate inline-block ${
+                  fileError ? 'text-red-800' : 'text-blue-800'
                 }`}
               >
                 {selectedFile.name}
-              </span>
-              {!fileError && (
-                <span className='text-xs text-green-600'>
-                  ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                 </span>
+            <div className='flex items-center gap-2 p-0 rounded justify-between'>
+              {!fileError && (
+                 <div className="flex items-center gap-2 p-0 rounded justify-between">
+                    <span className="text-sm max-w-[calc(100% - 50px)] truncate inline-block">
+                      ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                    </span>
+                    <X
+                      className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                      onClick={removeFile}
+                    />
+                  </div>
               )}
             </div>
-            <Button
-              type='button'
-              variant='ghost'
-              size='sm'
-              onClick={removeFile}
-              className='text-red-600 hover:text-red-800'
-            >
-              Remove
-            </Button>
           </div>
         )}
 
         {/* Existing file info */}
-        {existingFile && !selectedFile && (
+        {brochure_id && !selectedFile && (
              <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-                   <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                   <span className="text-sm max-w-[calc(100% -20px)] truncate inline-block">
                      <a href={existingFile} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
                      {existingFile ? existingFile.split('/').pop() : 'No Video'}
                      </a>
                    </span>
          
-                   {/* Delete icon 
                    <X
                      className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
                      onClick={() => setOpen(true)}
-                   /> */ }
+                   /> 
                  </div>
         )}
+
+
+        <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Video?</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">
+            Are you sure you want to delete this video? This action cannot be undone.
+          </p>
+
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
+              {loading ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
         {/* Error messages */}
         {fileError && <p className='text-sm text-red-500'>{fileError}</p>}
@@ -459,6 +494,7 @@ export default function HomeDesignsForm({
 
  const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       name: '',
       design_code: '',
@@ -473,7 +509,8 @@ export default function HomeDesignsForm({
       virtual_walkthrough: '',
       video_url: '',
       communities: [],
-      no_of_exteriors:''
+      no_of_exteriors:'',
+      brochure_id:null
     },
   })
 
@@ -491,6 +528,7 @@ export default function HomeDesignsForm({
   const watchedStory = watch('home_design_story_id')
   const watchedName = watch('name')
   const watchedSeries = watch('home_design_series_id')
+  const watchedBrochureId = watch('brochure_id')
 
   
 
@@ -515,6 +553,8 @@ useEffect(() => {
   const [brochureFile, setBrochureFile] = useState<File | null>(null)
   const [existingBrochure, setExistingBrochure] = useState('')
   const [brochureError, setBrochureError] = useState('')
+  const [open, setOpen] = useState(false)
+    const [loading, setLoading] = useState(false)
 
 
 
@@ -576,6 +616,7 @@ useEffect(() => {
           formatFloatValue(data.no_of_exteriors)
         )
 
+        setValue('brochure_id',data.brochure_id || null)
         
         setValue('garage_capacity', formatFloatValue(data.garage_capacity))
         setValue(
@@ -690,6 +731,22 @@ useEffect(() => {
     label: s.title || s.name,
     value: s.id.toString(),
   }))
+
+
+      const handleDeleteConfirm = async () => {
+      try {
+        setLoading(true)
+        await deleteVideo(watchedBrochureId as number) 
+         setValue('brochure_id', null)
+         toast.success('Video deleted Successfully', { duration: 3000 })
+      } catch (error) {
+        console.error("Error deleting video:", error)
+        toast.success('Video delete failed', { duration: 3000 })
+      } finally {
+         setLoading(false)
+          setOpen(false)
+      }
+    }
 
   /* ------------------- Render Form ------------------- */
   return (
@@ -839,6 +896,11 @@ useEffect(() => {
       existingFile={existingBrochure}
       onFileChange={handleBrochureChange}
       accept=".pdf"
+      brochure_id={watchedBrochureId}
+      handleDeleteConfirm={handleDeleteConfirm}
+      setOpen={setOpen}
+      open={open}
+      loading={loading}
     />
   </div>
 

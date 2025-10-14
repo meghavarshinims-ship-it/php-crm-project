@@ -81,14 +81,14 @@
         <thead>
             <tr>
                 <th>Community Name</th>
+                <th>Contact Number</th>
+                <th>City</th>
                 <th>Price</th>
                 <th>Sales Agent</th>
-                <th>Model Homes</th>
-                <th>Home Designs</th>
-                <th>Contact Number</th>
                 <th>Status</th>
+                {{-- <th>Model Homes</th>
+                <th>Home Designs</th>
                 <th>Address</th>
-                <th>City</th>
                 <th>State</th>
                 <th>Country</th>
                 <th>Zip Code</th>
@@ -96,21 +96,21 @@
                 <th>Latitude</th>
                 <th>Longitude</th>
                 <th>Website Url</th>
-                <th>Description</th>
+                <th>Description</th> --}}
             </tr>
         </thead>
         <tbody>
             @foreach ($communities as $community)
                 <tr>
                     <td>{{ $community['name'] }}</td>
+                    <td>{{ $community['contact_number'] }}</td>
+                    <td>{{ $community['city'] }}</td>
                     <td>{{ $community['price'] }}</td>
                     <td>{{ $community['sales_agent'] }}</td>
-                    <td>{{ $community['model_home'] }}</td>
-                    <td>{{ $community['home_designs'] }}</td>
-                    <td>{{ $community['contact_number'] }}</td>
                     <td>{{ $community['status'] }}</td>
+                    {{-- <td>{{ $community['model_home'] }}</td>
+                    <td>{{ $community['home_designs'] }}</td>
                     <td>{{ $community['address'] }}</td>
-                    <td>{{ $community['city'] }}</td>
                     <td>{{ $community['state'] }}</td>
                     <td>{{ $community['country'] }}</td>
                     <td>{{ $community['zip_code'] }}</td>
@@ -118,7 +118,7 @@
                     <td>{{ $community['latitude'] }}</td>
                     <td>{{ $community['longitude'] }}</td>
                     <td>{{ $community['page_url'] }}</td>
-                    <td>{{ $community['description'] }}</td>
+                    <td>{{ $community['description'] }}</td> --}}
                 </tr>
             @endforeach
         </tbody>

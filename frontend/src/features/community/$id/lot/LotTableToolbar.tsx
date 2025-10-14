@@ -24,6 +24,7 @@ interface Filters {
   status: string
   buyerName: string
   agent: string
+  homeType: string
 }
 
 interface OptionLot {
@@ -73,6 +74,12 @@ const LotTableToolbar = React.memo(
     useEffect(() => {
       fetchAgents()
     }, [searchAgent])
+
+    const homeTypeOptions = [
+  { label: 'Available Home', value: '1' },
+  { label: 'Model Home', value: '2' },
+]
+
 
     return (
       <div className='mb-3 flex w-full flex-row flex-wrap items-end justify-between gap-4 bg-white px-0'>
@@ -138,6 +145,21 @@ const LotTableToolbar = React.memo(
                 )}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className='flex w-full flex-col gap-1 sm:w-auto'>
+            <SingleSelectDropdown
+              label='Home Type'
+              placeholder='Home Type'
+              options={homeTypeOptions}
+              onChange={(opt) => {
+                setFilters((prev: any) => ({
+                  ...prev,
+                  homeType: opt?.value,
+                }))
+              }}
+              clearTrigger={true}
+            />
           </div>
 
           <div className='flex w-full flex-col gap-1 sm:w-auto'>

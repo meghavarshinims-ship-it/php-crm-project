@@ -4,7 +4,13 @@ import { Input } from '@/components/ui/input'
 import useListFiles from '../hooks/useListFiles'
 import EditIcon from '@/assets/Employee/EditIcon.svg';
 import Pagination from '@/components/pagination/pagination';
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 type CommunityListFilesProps = {
   onEdit?: (row: any) => void
   onDelete?: (row: any) => void
@@ -22,34 +28,34 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
   return (
     <div>
       <div className='overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm'>
-        <table className='min-w-full border-collapse'>
-          <thead>
-            <tr className='bg-gray-100'>
-              <th className='px-4 py-3 text-left font-semibold'>Sl.No</th>
-              <th className='px-4 py-3 text-left font-semibold'>Title</th>
-              <th className='px-4 py-3 text-left font-semibold'>File</th>
-              <th className='px-4 py-3 text-left font-semibold'>Category</th>
-              <th className='px-4 py-3 text-left font-semibold'>Sort Order</th>
-              <th className='px-4 py-3 text-left font-semibold'>Status</th>
-              <th className='px-4 py-3 text-left font-semibold'>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className='min-w-full border-collapse'>
+          <TableHeader>
+            <TableRow className='bg-gray-100'>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Sl.No</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Title</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>File</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Category</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Sort Order</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Status</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>Actions</TableCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {filesResponse?.files && filesResponse.files.length === 0 && (
-              <tr>
-                <td colSpan={7} className='px-4 py-3 text-center'>
+              <TableRow className='group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150'>
+                <TableCell colSpan={7} className='px-4 py-3 text-center'>
                   No files found.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
             {isLoadingFiles &&  (
-              <tr>
-                <td colSpan={7} className='px-4 py-3 text-center'>
+              <TableRow>
+                <TableCell colSpan={7} className='px-4 py-3 text-center'>
                   <div className='flex items-center justify-center'>
                     <Loader2 className='h-6 w-6 animate-spin' />
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
             {filesResponse?.files?.map((row, idx) => { 
                 const currentPage = filesResponse?.meta?.current_page || 1;
@@ -57,10 +63,10 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
               const serialNumber = (currentPage - 1) * perPage + idx + 1;
 
               return (
-              <tr key={row.id} className='border-b last:border-b-0'>
-                <td className='px-4 py-3'>{serialNumber}</td>
-                <td className='px-4 py-3'>{row.title}</td>
-                <td className='px-4 py-3' >
+              <TableRow key={row.id} className='group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150'>
+                <TableCell className='px-4 py-3'>{serialNumber}</TableCell>
+                <TableCell className='px-4 py-3'>{row.title}</TableCell>
+                <TableCell className='px-4 py-3' >
                   <a
                     href={row.file_url}
                     target='_blank'
@@ -69,9 +75,9 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                   >
                    <img src={row.file_url} className="w-20 h-20 object-cover" />
                   </a>
-                </td>
-                <td className='px-4 py-3'>{row.category}</td>
-                <td className='px-4 py-3'>
+                </TableCell>
+                <TableCell className='px-4 py-3'>{row.category}</TableCell>
+                <TableCell className='px-4 py-3'>
                   <Input
                     className='w-16'
                     type='number'
@@ -79,8 +85,8 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                     min={1}
                     disabled
                   />
-                </td>
-                <td className='px-4 py-3'>
+                </TableCell>
+                <TableCell className='px-4 py-3'>
                   <div className='flex items-center gap-2'>
                    
                     <span
@@ -93,27 +99,49 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                       {row.is_online === '1' ? 'Online' : 'Offline'}
                     </span>
                   </div>
-                </td>
-                <td className='px-4 py-3'>
-                  <div className='flex gap-3'>
-                    <button
-                      className='rounded'
-                      onClick={() => props?.onEdit?.(row)}
-                    >
-                      <img src={EditIcon} alt="edit" className="h-5 w-5" />
-                    </button>
-                    <button
-                      className='rounded p-2'
-                      onClick={() => props?.onDelete?.(row)}
-                    >
-                        <Trash2 className="h-5 w-5 text-red-500" />
-                    </button>
+                </TableCell>
+                <TableCell className='px-4 py-3'>
+                  <div className='flex gap-1'>
+                   <TooltipProvider>
+                          <div className="flex gap-2">
+                            {/* Edit Button */}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  className=""
+                                  onClick={() => props?.onEdit?.(row)}
+                                >
+                                  <img src={EditIcon} alt="edit" className="h-5 w-5" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Edit</p>
+                              </TooltipContent>
+                            </Tooltip>
+
+                            {/* Delete Button */}
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  className=""
+                                  onClick={() => props?.onDelete?.(row)}
+                                >
+                                  <Trash2 className="h-5 w-5 text-red-500" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Delete</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                        </TooltipProvider>
+
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
              )})}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
 
         
       </div>

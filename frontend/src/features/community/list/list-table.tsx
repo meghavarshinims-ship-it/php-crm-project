@@ -100,20 +100,20 @@ export default function CommunityListTable({
 
 
   return (
-    <div className='rounded-lg border border-gray-200 bg-white shadow-sm'>
+    <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
       <table className='w-full border-collapse'>
         <thead>
           <tr className='bg-gray-100'>
-            <th className='px-6 py-4 text-left font-semibold'>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>
               Community Name
             </th>
-            <th className='px-6 py-4 text-left font-semibold'>Contact Number</th>
-            <th className='px-6 py-4 text-left font-semibold'>City</th>
-            <th className='px-6 py-4 text-left font-semibold'>Price</th>
-            <th className='px-6 py-4 text-left font-semibold'>Sales Agent</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>Contact Number</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>City</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>Price</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>Sales Agent</th>
         
-            <th className='px-6 py-4 text-left font-semibold'>Status</th>
-            <th className='px-6 py-4 text-left font-semibold'>Action</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>Status</th>
+            <th className='px-6 py-4 text-left font-semibold whitespace-nowrap'>Action</th>
           </tr>
         </thead>
         <tbody>
