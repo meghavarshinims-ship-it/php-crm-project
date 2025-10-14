@@ -189,21 +189,18 @@ const schema = z.object({
   startPrice: z
     .string()
     .trim()
-    .min(1, 'Price is required').
-    refine((val) => /^\d+$/.test(val), {
-      message: 'Price must contain digits only',
+    .min(1, 'Price is required')
+    .refine((val) => /^[0-9]+$/.test(val), {
+      message: 'Price must contain a valid number',
     })
-    .refine(
-      (val) => {
-        const num = Number(val)
-        return !isNaN(num) && num > 0
-      },
-      {
-        message: 'Price must be greater than zero',
-      }
-    )
-    .refine((val) => /^\d{1,10}$/.test(val), {
-      message: 'Price cannot exceed 10 digits',
+    .refine((val) => {
+      const num = Number(val);
+      return !isNaN(num) && num > 0;
+    }, {
+      message: 'Price must be greater than zero',
+    })
+    .refine((val) => val.length <= 20, {
+      message: 'Price cannot exceed 20 digits',
     }),
 
   status_c: z.number().optional(),
@@ -600,12 +597,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await deleteVideo(video_id as number) 
        setValue('video_id', null)
        toast.success('Video deleted Successfully', { duration: 3000 })
-      setOpen(false)
     } catch (error) {
       console.error("Error deleting video:", error)
       toast.success('Video delete failed', { duration: 3000 })
     } finally {
       setLoading(false)
+       setOpen(false)
     }
   }
 
@@ -737,6 +734,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='number'
                 placeholder='Enter price'
                 {...register('startPrice')}
+                onKeyDown={(e) => {
+                  if (['e', 'E', '+', '-',].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className='font-funnel w-full'
               />
 

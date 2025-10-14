@@ -202,9 +202,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
   const getAcceptedTypesText = () => {
     if (allowNonImages) {
-      return 'All file types accepted'
+      return 'All file types allowed'
     } else {
-      return 'Only image files accepted'
+      return 'Only image files allowed'
     }
   }
 

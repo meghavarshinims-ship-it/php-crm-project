@@ -120,11 +120,21 @@ const schema = z.object({
     .optional(),
   home_design_story_id: z.string().nullable().optional(),
   base_price: z.string()
-    .optional()
-    .refine(
-      (val) => !val || /^[1-9]\d*(\.\d+)?$/.test(val),
-      'Base price must be a valid positive number'
-    ),
+    .trim()
+    .min(1, 'Base price is required')
+    .refine((val) => /^[0-9]+$/.test(val), {
+      message: 'Base price must contain a valid number',
+    })
+    .refine((val) => {
+      const num = Number(val);
+      return !isNaN(num) && num > 0;
+    }, {
+      message: 'Base price must be greater than zero',
+    })
+    .refine((val) => val.length <= 20, {
+      message: 'Base price cannot exceed 20 digits',
+    }),
+
   sales_agent_id: z.string().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
@@ -271,13 +281,13 @@ useEffect(() => {
   const fetchAll = async () => {
     try {
       // Fetch dropdowns in parallel
-      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData,lotInfoData] =
+      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
         await Promise.all([
           getHomeDesign(),
           getHomeDesignStories(),
           getLotStatus(),
           getSalesAgent(''),
-          getLotInfo(id),
+         
         ])
 
       // Format and set Home Designs
@@ -320,6 +330,7 @@ useEffect(() => {
       ])
 
   
+     const lotInfoData = await getLotInfo(id)
 
       // Set Lot Info values in the form
       form.setValue('lot_number', lotInfoData.lot_number || '')
@@ -538,6 +549,11 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       type='number'
+                      onKeyDown={(e) => {
+                        if (['e', 'E', '+', '-',].includes(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                       placeholder="Enter Base Price"
                     />
                     {form.formState.errors.base_price && (
@@ -747,7 +763,7 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className='font-funnel w-full'
                       type='number'
-                      placeholder='Enter Bedroom'
+                      placeholder='Enter Bedrooms'
                     />
                     {form.formState.errors.bedrooms && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -774,7 +790,7 @@ const fetchAgents = async (search = '') => {
                     {...field}
                     className='font-funnel w-full'
                     type='number'
-                    placeholder='Enter Bathroom'
+                    placeholder='Enter Bathrooms'
                   />
                   {form.formState.errors.bathrooms && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />

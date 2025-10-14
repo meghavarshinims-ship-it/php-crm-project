@@ -26,7 +26,7 @@ export const terminateEmployee = async (id: number | string) => {
   return data;
 };
 export const exportEmployees = async (payload: any) => {
-  const response = await axios.post(`/export-employees`,payload,
+  const response = await axios.post(`/export-employees`, payload,
     { responseType: "blob" }
   );
   return response;
@@ -50,3 +50,9 @@ export const getAllRoleId = async (): Promise<any[]> => {
   const { data } = await axios.get<{ data: any[] }>(`/roles-permissions/roles`);
   return data.data;
 };
+
+export const getUserLocation = async () => {
+  const { data } = await axios.get(`/user/location`);
+  return data.data;
+};
+
