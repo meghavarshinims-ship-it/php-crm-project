@@ -436,6 +436,14 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                   'text-destructive'
                               )}
                               {...field}
+                              onChange={(e) => {
+                                // remove non-numeric characters
+                                const value = e.target.value.replace(
+                                  /[^0-9]/g,
+                                  ''
+                                )
+                                field.onChange(value)
+                              }}
                             />
                           </FormControl>
                         </FormItem>
