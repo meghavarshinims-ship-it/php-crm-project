@@ -57,7 +57,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'dashboard.view',    
           },
           {
-            title: 'Contact',
+            title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
             permission: 'contacts.view',           
