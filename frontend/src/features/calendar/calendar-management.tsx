@@ -43,6 +43,15 @@ export default function CalendarManagement() {
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
+  const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
+
+  const handleSelectCalendar = (id: number, checked: boolean) => {
+    if (checked) {
+      setSelectedCalendars((prev) => [...prev, id])
+    } else {
+      setSelectedCalendars((prev) => prev.filter((calId) => calId !== id))
+    }
+  }
 
   const [searchValue, setSearchValue] = useState('')
   // Debounce search value to avoid too many API calls
@@ -198,7 +207,28 @@ export default function CalendarManagement() {
               <thead className='border-b bg-gray-50'>
                 <tr>
                   <th className='w-12 px-4 py-3'>
-                    <Checkbox />
+                    <Checkbox
+                      checked={
+                        selectedCalendars.length ===
+                        listCalenderResponse?.data?.length
+                      }
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          console.log(
+                            listCalenderResponse?.data?.map((calendar) =>
+                              calendar.id.toString()
+                            )
+                          )
+                          setSelectedCalendars(
+                            listCalenderResponse?.data?.map(
+                              (calendar) => calendar.id
+                            ) ?? []
+                          )
+                        } else {
+                          setSelectedCalendars([])
+                        }
+                      }}
+                    />
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
                     Calendar Name
@@ -244,6 +274,8 @@ export default function CalendarManagement() {
                       isArchiving={isArchiving}
                       toggleStatus={toggleStatus}
                       isToggling={isToggling}
+                      handleSelectCalendar={handleSelectCalendar}
+                      selectedCalendars={selectedCalendars}
                     />
                   ))
                 )}
@@ -325,6 +357,8 @@ const TableRow = ({
   identifier,
   toggleStatus,
   isToggling,
+  handleSelectCalendar,
+  selectedCalendars,
 }: any) => {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
@@ -345,10 +379,11 @@ const TableRow = ({
     >
       <td className='px-4 py-4'>
         <Checkbox
-        // checked={selectedCalendars.includes(calendar.id)}
-        // onCheckedChange={(checked) =>
-        //   handleSelectCalendar(calendar.id, checked as boolean)
-        // }
+          onClick={(e) => e.stopPropagation()}
+          checked={selectedCalendars.includes(calendar.id)}
+          onCheckedChange={(checked) => {
+            handleSelectCalendar(calendar.id, checked)
+          }}
         />
       </td>
       <td className='px-4 py-4'>

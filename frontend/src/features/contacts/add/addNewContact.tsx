@@ -40,6 +40,7 @@ import { SourceSelect } from '@/features/opportunities/components/OpportunitiesT
 import { InputField } from '../form/InputField'
 import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 
 interface PhoneInputFieldProps {
   name: string
@@ -172,19 +173,26 @@ function AddContact(): React.ReactElement {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
-  const priorityOptions = [
-    { label: 'A - High', value: 'A-HIGH' },
-    { label: 'B - Medium', value: 'B-MEDIUM' },
-    { label: 'C - Low', value: 'C-LOW' },
-  ]
+  // const priorityOptions = [
+  //   { label: 'A - High', value: 'A-HIGH' },
+  //   { label: 'B - Medium', value: 'B-MEDIUM' },
+  //   { label: 'C - Low', value: 'C-LOW' },
+  // ]
 
   const fetchSources = async () => {
     const data = await getSources()
     setSources(data)
   }
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
+  }
+
   useEffect(() => {
     fetchSources()
   }, [])
+
 
   // const statusOptions = [
   //   { label: "Protect", value: "PROTECT" },
@@ -263,21 +271,21 @@ function AddContact(): React.ReactElement {
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      form.setError('profilePicture', { message: 'File must be under 2MB' })
-      return
-    }
+    // if (file.size > 2 * 1024 * 1024) {
+    //   form.setError('profilePicture', { message: 'File must be under 2MB' })
+    //   return
+    // }
 
     const img = new Image()
     img.onload = (): void => {
-      const { width, height } = img
+      // const { width, height } = img
 
-      if (width > 512 || height > 512) {
-        form.setError('profilePicture', {
-          message: 'Image dimensions must not exceed 512×512 pixels',
-        })
-        return
-      }
+      // if (width > 512 || height > 512) {
+      //   form.setError('profilePicture', {
+      //     message: 'Image dimensions must not exceed 512×512 pixels',
+      //   })
+      //   return
+      // }
 
       form.clearErrors('profilePicture')
       form.setValue('profilePicture', file)
@@ -688,44 +696,19 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className='mb-2 text-lg font-semibold'>Primary Contact</h1>
               <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2'>
-                <InputField
-                  name='firstName'
-                  label='First Name *'
-                  placeholder='Enter First Name'
-                  form={form}
-                  rules={{
-                    required: {
-                      value: true,
-                      message: 'First name is required',
-                    },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === 'string' &&
-                          value &&
-                          !/^[A-Za-z\s]+$/.test(value)
-                        ) {
-                          return 'First name can only contain letters and spaces'
-                        }
-                        return true
-                      },
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
+              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
                   <Avatar className='h-16 w-16'>
                     <AvatarImage src={profileImage} alt='Profile left' />
                   </Avatar>
                   <div className='relative'>
                     <p className='text-xs font-semibold'>Profile Picture</p>
-                    <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
+                    {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
                       Image size should be 512×512px
-                    </p>
-                    <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
+                    </p> */}
+                    {/* <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
                       No bigger than 2MB
-                    </p>
+                    </p> */}
                     <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
                       {!hasCustomImage && (
                         <Button
@@ -764,6 +747,32 @@ function AddContact(): React.ReactElement {
                     )}
                   </div>
                 </div>
+                <InputField
+                  name='firstName'
+                  label='First Name *'
+                  placeholder='Enter First Name'
+                  form={form}
+                  rules={{
+                    required: {
+                      value: true,
+                      message: 'First name is required',
+                    },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (
+                          typeof value === 'string' &&
+                          value &&
+                          !/^[A-Za-z\s]+$/.test(value)
+                        ) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
+                      },
+                    },
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
+
 
                 <InputField
                   name='lastName'
@@ -869,6 +878,19 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
+                <InputField
+                  name='address'
+                  label='Street Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  // as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
 
                 {/* <InputField
                   name="password"
@@ -958,7 +980,7 @@ function AddContact(): React.ReactElement {
                     form.setValue('city', '')
                   }}
                   loading={isStateLoading}
-                  // disabled={!selectedCountryId || states.length === 0}
+                // disabled={!selectedCountryId || states.length === 0}
                 />
 
                 <SelectField
@@ -969,7 +991,7 @@ function AddContact(): React.ReactElement {
                   options={cities}
                   form={form}
                   loading={isCitiesLoading}
-                  // disabled={!selectedStateId || cities.length === 0}
+                // disabled={!selectedStateId || cities.length === 0}
                 />
                 <InputField
                   name='zipCode'
@@ -977,30 +999,17 @@ function AddContact(): React.ReactElement {
                   placeholder='Enter Zip Code'
                   // type="number"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     pattern: (value: unknown) => {
-                  //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                  //         return 'Zip code must be 5 digits.'
-                  //       }
-                  //       return true
-                  //     }
-                  //   }
-                  // }}
-                  // handleInputTrim={handleInputTrim}
-                />
-                <InputField
-                  name='address'
-                  label='Address'
-                  placeholder='Enter Address'
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
+                // rules={{
+                //   validate: {
+                //     pattern: (value: unknown) => {
+                //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
+                //         return 'Zip code must be 5 digits.'
+                //       }
+                //       return true
+                //     }
+                //   }
+                // }}
+                // handleInputTrim={handleInputTrim}
                 />
                 {permission && permission === 'homeBuilder' && (
                   <SelectField
@@ -1022,7 +1031,9 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                 /> */}
                 {/* Shaheer: Commented */}
-                <MultiSelectField
+
+                {/* ----- */}
+                {/* <MultiSelectField
                   name='tag'
                   label='Tag'
                   placeholder='Select Tag'
@@ -1031,7 +1042,17 @@ function AddContact(): React.ReactElement {
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
+                /> */}
+                <TagMultiSelectField
+                  form={form}
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+
+
+
+                {/* ------- */}
                 {/* Shaheer: Commented */}
                 {/* <MultiSelectField
                   name="tag"
@@ -1093,13 +1114,13 @@ function AddContact(): React.ReactElement {
                 form={form}
               /> */}
 
-                <SelectField
+                {/* <SelectField
                   name='priority'
                   label='Priority'
                   placeholder='Select Priority'
                   options={priorityOptions}
                   form={form}
-                />
+                /> */}
 
                 {/* <SelectField
                   name="status"
@@ -1246,7 +1267,7 @@ function AddContact(): React.ReactElement {
                     name='secondaryPhone'
                     label='Primary Number'
                     placeholder='Enter Primary Number'
-                    // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                  // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField
                   name="secondaryPhone"

@@ -256,7 +256,9 @@ const checkWhatsAppStatus = async () => {
     const twilioResponse = await getTwilioDetails()
     if (response.connected) {
       useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
+      useConnectionStatusStore.getState().setWhatsAppConfig(response)
     } else {
+      useConnectionStatusStore.getState().setWhatsAppConfig({})
       useConnectionStatusStore.getState().setWhatsAppConnectionStatus(false)
     }
     if (!twilioResponse) {

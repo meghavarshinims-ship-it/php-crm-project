@@ -692,14 +692,14 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = e.target.files ? Array.from(e.target.files) : []
         if (!selectedFiles.length) return
-        if (selectedFiles.length >= 5) toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+        if (selectedFiles.length >= 10) toast.error("You can upload a maximum of 10 files", { duration: 3000 })
         setFiles((prev) => {
-            if (prev.length >= 5) {
-                toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+            if (prev.length >= 10) {
+                toast.error("You can upload a maximum of 10 files", { duration: 3000 })
                 return prev
             }
 
-            const remainingSlots = 5 - prev.length
+            const remainingSlots = 10 - prev.length
             const allowedFiles = selectedFiles.slice(0, remainingSlots)
             return [...prev, ...allowedFiles]
         })

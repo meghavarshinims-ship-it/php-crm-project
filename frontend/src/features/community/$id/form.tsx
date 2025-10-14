@@ -784,7 +784,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                         onCountryCodeChange={(code) =>
                           form.setValue('phone_number_country_code', code)
                         }
-                        placeholder="Enter Primary Number"
+                        placeholder="Enter Contact Number"
                         required
                       />
                       {error && (
@@ -805,20 +805,34 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   <label className='text-sm font-medium'>Status</label>
                   <RadioGroup
                     value={field.value === 1 ? 'active' : 'inactive'}
-                    onValueChange={(val) =>
-                      field.onChange(val === 'active' ? 1 : 0)
-                    }
+                    onValueChange={(val) => field.onChange(val === 'active' ? 1 : 0)}
                     className='flex gap-6'
                   >
-                    <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='active' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
-                      <span className='text-sm'>Active</span>
-                    </div>
-                    <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='inactive' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
-                      <span className='text-sm'>Inactive</span>
-                    </div>
+                    <label className='flex items-center space-x-2 cursor-pointer'>
+                      <RadioGroupItem
+                        value='active'
+                        className='h-5 w-5 border-gray-400 text-blue-600 
+                                  data-[state=checked]:border-blue-600 
+                                  data-[state=checked]:ring-[2px] 
+                                  data-[state=checked]:ring-blue-200 
+                                  transition-colors'
+                      />
+                      <span className='text-sm select-none'>Active</span>
+                    </label>
+
+                    <label className='flex items-center space-x-2 cursor-pointer'>
+                      <RadioGroupItem
+                        value='inactive'
+                        className='h-5 w-5 border-gray-400 text-blue-600 
+                                  data-[state=checked]:border-blue-600 
+                                  data-[state=checked]:ring-[2px] 
+                                  data-[state=checked]:ring-blue-200 
+                                  transition-colors'
+                      />
+                      <span className='text-sm select-none'>Inactive</span>
+                    </label>
                   </RadioGroup>
+
                 </div>
               )}
             />
@@ -1038,7 +1052,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
          
             <div className='space-y-2'>
-              <Label>Community Website</Label>
+              <Label>Community Website URL</Label>
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
@@ -1095,7 +1109,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
           <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
             <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-              Preview Video
+            {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
             </a>
           </span>
 
