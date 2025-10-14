@@ -10,7 +10,7 @@ import fallbackLogo from '@/assets/user.png'
 import {
   getAllBusinessIndustry,
   getAllBusinessRegIdTypes,
-  getAllBusinessRegions,
+  // getAllBusinessRegions,
   getAllBusinessType,
   getAllCity,
   getAllCountries,
@@ -51,7 +51,7 @@ export const BusinessProfile = () => {
   const [businessTypes, setBusinessTypes] = useState<any[]>([])
   const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
   const [businessReg, setBusinessReg] = useState<any[]>([])
-  const [regions, setRegions] = useState<any[]>([])
+  // const [regions, setRegions] = useState<any[]>([])
   // selected fields
   const [selectedCountry, setSelectedCountry] = useState<any>('')
   const [selectedState, setSelectedState] = useState<any>('')
@@ -247,13 +247,13 @@ export const BusinessProfile = () => {
     }
   }, [])
 
-  const handleToggleRegion = (id: number) => {
-    setSelectedRegions((prev) =>
-      prev.includes(id.toString())
-        ? prev.filter((r) => r !== id.toString())
-        : [...prev, id.toString()]
-    )
-  }
+  // const handleToggleRegion = (id: number) => {
+  //   setSelectedRegions((prev) =>
+  //     prev.includes(id.toString())
+  //       ? prev.filter((r) => r !== id.toString())
+  //       : [...prev, id.toString()]
+  //   )
+  // }
 
   const handleButtonClick = () => fileInputRef.current?.click()
 
@@ -410,7 +410,7 @@ export const BusinessProfile = () => {
     getAllBusinessType().then(setBusinessTypes)
     getAllBusinessIndustry().then(setBusinessIndustry)
     getAllBusinessRegIdTypes().then(setBusinessReg)
-    getAllBusinessRegions().then(setRegions)
+    // getAllBusinessRegions().then(setRegions)
     getAllCountries().then(setCountries)
   }, [saveStatus])
 
@@ -1363,7 +1363,7 @@ export const BusinessProfile = () => {
           </div> */}
         </div>
         {/* Business Regions of Operations */}
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+        {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <div>
             <label className='font-funnel text-sm font-medium text-gray-700'>
               Company Regions of Operations
@@ -1387,7 +1387,7 @@ export const BusinessProfile = () => {
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>

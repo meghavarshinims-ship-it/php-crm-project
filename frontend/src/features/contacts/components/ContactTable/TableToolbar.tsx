@@ -10,7 +10,7 @@ import { TableToolbarProps } from '../../types/index'
 import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
-import ExportImportDialog from './dialogs/ExportImportDialog'
+import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
 import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
@@ -27,6 +27,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
+    const industryType = usePermissionStore((state) => state.industryType)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -78,8 +79,12 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }
 
     const handleImportExport = (mode: string) => {
-        setOpenImportExport(true)
-        setMode(mode)
+        if (mode === 'export') {
+            handleExport('csv')
+        } else {
+            setOpenImportExport(true)
+            setMode(mode)
+        }
     }
     const clearAllFiltersObj = {
         clearAllFilters,
@@ -201,7 +206,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                 <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 
                     {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                    <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />
+                    {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />}
                     <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                     {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}

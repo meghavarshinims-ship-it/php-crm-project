@@ -223,6 +223,7 @@ export function AddOpportunityDialog({
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
+  const industryType = usePermissionStore((state) => state.industryType)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -294,8 +295,8 @@ export function AddOpportunityDialog({
         }))
       }
     } catch (error) {
-      console.error('Failed to fetch contact details', error)
-      toast.error('Failed to fetch contact details.', { duration: 3000 })
+      console.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, error)
+      toast.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, { duration: 3000 })
     } finally {
       setIsContactLoading(false)
     }
@@ -691,7 +692,7 @@ export function AddOpportunityDialog({
           <div className='overflow-y-auto px-6'>
             <section className='py-2'>
               <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-                Contact Details
+                {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <div className='relative space-y-2' ref={contactDropdownRef}>
