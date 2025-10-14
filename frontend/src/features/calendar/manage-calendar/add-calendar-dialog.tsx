@@ -5,9 +5,10 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { CirclePlus, Loader } from 'lucide-react'
+import { CirclePlus, Loader, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -244,8 +245,20 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
+
+  const MandatoryLabel = ({ text }: { text: string }) => (
+    <FormLabel>
+      {text} <span className='text-destructive'>*</span>
+    </FormLabel>
+  )
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(open) => {
+        if (!open) form.reset()
+        setOpen(open)
+      }}
+    >
       <DialogTrigger asChild>
         {permission.includes('settings.calendar_master.add') && (
           <Button>
@@ -254,9 +267,17 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'>
+      <DialogContent
+        hideClose
+        className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'
+      >
         <DialogHeader>
-          <DialogTitle>Create Calendar</DialogTitle>
+          <div className='flex items-center justify-between'>
+            <DialogTitle>Create Calendar</DialogTitle>
+            <Button variant={'ghost'} size={'icon'} onClick={handleCancel}>
+              <X className='h-5 w-5' />
+            </Button>
+          </div>
         </DialogHeader>
 
         <div className='p-4 sm:p-6'>
@@ -272,7 +293,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='calendarName'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Calendar Name</FormLabel>
+                      <MandatoryLabel text='Calendar Name' />
                       <FormControl>
                         <Input placeholder='Enter Calendar Name' {...field} />
                       </FormControl>
@@ -286,7 +307,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='teamMember'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Team Member</FormLabel>
+                      <MandatoryLabel text='Team Member' />
                       <FormControl>
                         <SearchableSelect
                           value={field.value}
@@ -294,7 +315,11 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           placeholder='Select Team Member'
                           searchPlaceholder='Search team members...'
                           emptyMessage='No team member found.'
-                          className='w-full'
+                          className={cn(
+                            'w-full',
+                            form.formState.errors.teamMember &&
+                              'border-destructive'
+                          )}
                           onSearch={async (value) => {
                             setSearchValue(value)
                             return []
@@ -319,7 +344,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='type'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Calendar Type</FormLabel>
+                      <MandatoryLabel text='Calendar Type' />
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
@@ -349,7 +374,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 name='description'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <MandatoryLabel text='Description' />
                     <FormControl>
                       <Textarea
                         placeholder='Enter Description'
@@ -383,8 +408,19 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Meeting Duration</Label>
-                  <div className='flex'>
+                  <MandatoryLabel text='Meeting Duration' />
+
+                  {/* Outer wrapper handles the border */}
+                  <div
+                    className={cn(
+                      'flex items-stretch overflow-hidden rounded-md border transition-colors',
+                      form.formState.errors.meetingDuration ||
+                        form.formState.errors.durationType
+                        ? 'border-destructive' // red border when error
+                        : 'border-input' // normal gray border
+                    )}
+                  >
+                    {/* Input field (no border itself) */}
                     <FormField
                       control={form.control}
                       name='meetingDuration'
@@ -393,13 +429,28 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           <FormControl>
                             <Input
                               placeholder='Enter Duration'
-                              className='rounded-r-none border-r-0'
+                              className={cn(
+                                'rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0',
+                                (form.formState.errors.meetingDuration ||
+                                  form.formState.errors.durationType) &&
+                                  'text-destructive'
+                              )}
                               {...field}
+                              onChange={(e) => {
+                                // remove non-numeric characters
+                                const value = e.target.value.replace(
+                                  /[^0-9]/g,
+                                  ''
+                                )
+                                field.onChange(value)
+                              }}
                             />
                           </FormControl>
                         </FormItem>
                       )}
                     />
+
+                    {/* Select field (no border itself) */}
                     <FormField
                       control={form.control}
                       name='durationType'
@@ -410,8 +461,12 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                             value={field.value}
                           >
                             <FormControl>
-                              <SelectTrigger className='w-32 rounded-l-none border-l-0'>
-                                <SelectValue />
+                              <SelectTrigger
+                                className={cn(
+                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0'
+                                )}
+                              >
+                                <SelectValue placeholder='Minutes' />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -423,6 +478,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       )}
                     />
                   </div>
+
+                  {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
                     <p className='text-destructive text-sm font-medium'>
@@ -457,7 +514,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           />
                           <Label
                             htmlFor={day}
-                            className='text-sm leading-none font-medium'
+                            className='cursor-pointer text-sm leading-none font-medium'
                           >
                             {day}
                           </Label>
@@ -482,6 +539,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                 {...field}
                               />
                             </FormControl>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -501,6 +559,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                 {...field}
                               />
                             </FormControl>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -513,16 +572,6 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       {form.formState.errors.selectedDays && (
                         <p className='text-destructive text-sm font-medium'>
                           {form.formState.errors.selectedDays.message}
-                        </p>
-                      )}
-                      {form.formState.errors.startTime && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.startTime.message}
-                        </p>
-                      )}
-                      {form.formState.errors.endTime && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.endTime.message}
                         </p>
                       )}
                     </div>

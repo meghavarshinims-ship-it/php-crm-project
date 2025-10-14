@@ -104,6 +104,7 @@ import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 
 type Pipeline = {
   id: number
@@ -2532,6 +2533,12 @@ function FormSkeleton() {
   )
 }
 
+export const processTags = (tags: Tag[]) =>
+  tags.map((tag) => ({
+    label: tag.name,
+    value: tag.id,
+  }));
+
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [loading, setLoading] = useState(false)
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
@@ -2539,7 +2546,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [statuses, setStatuses] = useState<Status[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
-  const [tags, setTags] = useState<Tag[]>([])
+  const [tags, setTags] = useState<any>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
@@ -2577,7 +2584,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setStatuses(statusesRes)
       setEmployees(employeesRes)
       setContacts(contactsRes)
-      setTags(tagsRes)
+      const formattedTags = processTags(tagsRes)
+      setTags(formattedTags)
       setIndustryTypes(industryTypesRes)
       setFollowUps(followUpsRes)
       setIndustries(industriesRes)
@@ -2589,6 +2597,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setSelectDataLoading(false)
     }
   }
+
+  
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    const formattedData = processTags(data)
+    setTags(formattedData)
+  }
+
 
   useEffect(() => {
     fetchSelectData()
@@ -2630,7 +2647,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [pipelineId, data?.opportunityStage])
 
-  const selectedTags = watch('tags')
+  // const selectedTags = watch('tags')
   const additionalContactsSelected = watch('additionalContacts')
 
   // useEffect(() => {
@@ -2651,12 +2668,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, reset, selectDataLoading, stages])
 
-  const toggleTag = (tagId: number) => {
-    const newTags = selectedTags.includes(tagId)
-      ? selectedTags.filter((id) => id !== tagId)
-      : [...selectedTags, tagId]
-    setValue('tags', newTags)
-  }
+  // const toggleTag = (tagId: number) => {
+  //   const newTags = selectedTags.includes(tagId)
+  //     ? selectedTags.filter((id) => id !== tagId)
+  //     : [...selectedTags, tagId]
+  //   setValue('tags', newTags)
+  // }
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
     if (newContacts.includes(contactId)) {
@@ -2678,7 +2695,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       follower_id: values.followerId,
       business_name: values.businessName,
       opportunity_source: values.opportunitySource,
-      tag_ids: values.tags,
+      tags: values.tags,
       industry_type_id: values.industryTypeId,
       follow_up_id: values.followUpId,
       expected_closing_date: values.expectedClosingDate,
@@ -2720,6 +2737,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           (item) => item.name === values.opportunitySource
         )?.id
       }
+      debugger
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
       // alert("Opportunity updated successfully ✅");
@@ -3198,7 +3216,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
 
-          <div className='space-y-2'>
+          {/* <div className='space-y-2'>
             <Label>Tags</Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -3243,7 +3261,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 </div>
               </PopoverContent>
             </Popover>
-          </div>
+          </div> */}
+          <TagMultiSelectField
+            form={form}
+            tags={tags}
+            fetchTags={fetchTags}
+            mode='opportunity'
+          />
 
           <div>
             <Label className='mb-2 text-sm'>Industry Type</Label>
@@ -3713,6 +3737,10 @@ const EditOpportunities = ({ }) => {
       } else {
         fetchMessagesLogs('WHATSAPP')
         verifyCanSendCustomMessage(id)
+      }
+
+      return () => {
+        setShowCreationModel(false)
       }
     }
   }, [id, reloadFlag])
