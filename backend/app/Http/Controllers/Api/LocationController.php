@@ -25,22 +25,20 @@ class LocationController extends Controller
             // 2️⃣ Fallback: Detect from IP
             if (!$timezoneName) {
                 $ip = $request->ip();
-                $response = Http::get("https://ipapi.co/{$ip}/json/");
-
-                if ($response->ok()) {
-                    $data = $response->json();
-                    $timezoneName = $data['timezone'] ?? 'UTC';
-                    $countryName  = $data['country_name'] ?? 'Unknown';
-                } else {
-                    $timezoneName = 'UTC';
-                    $countryName  = 'Unknown';
+                if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                        // Get your public IP for accurate location
+                        $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                        if ($ipResponse->ok()) {
+                            $ip = $ipResponse->json()['ip'] ?? $ip;
+                        } else {
+                            // fallback to machine’s LAN IP
+                            $ip = getHostByName(getHostName());
+                        }
                 }
-            } else {
-                // If timezone is provided, try mapping country
-                $response = Http::get("https://worldtimeapi.org/api/timezone/{$timezoneName}");
-                if ($response->ok()) {
-                    $countryName = $response->json()['timezone'] ?? 'Unknown';
-                }
+                $response = getLocationDetailsBasesOnIP($ip);
+                
+                $timezoneName = $response['timezone'] ?? 'UTC';
+                $countryName = $response['country'] ?? 'India';
             }
 
             // 3️⃣ Validate timezone from DB
