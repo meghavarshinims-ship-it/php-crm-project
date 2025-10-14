@@ -514,7 +514,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           />
                           <Label
                             htmlFor={day}
-                            className='text-sm leading-none font-medium'
+                            className='cursor-pointer text-sm leading-none font-medium'
                           >
                             {day}
                           </Label>
