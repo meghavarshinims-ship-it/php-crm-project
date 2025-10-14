@@ -34,7 +34,8 @@ import { Textarea } from '@/components/ui/textarea'
 import MultiSelect from '@/components/multi-select'
 import { ReactNode } from "react";
 import { AlertCircle } from 'lucide-react'
-import { X } from 'lucide-react'
+import { Separator } from '@/components/ui/separator'
+
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
@@ -361,39 +362,42 @@ const FileUploadWithLabel = ({
         {/* Show selected file even if invalid */}
         {selectedFile && (
           <div
-            className={`flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between ${
+            className={`flex items-center justify-between rounded border p-2 ${
               fileError
                 ? 'border-red-200 bg-red-50'
-                : 'border-blue-200 bg-blue-100'
+                : 'border-green-200 bg-green-50'
             }`}
           >
-            <span
-                className={`text-sm w-[80%] truncate inline-block ${
-                  fileError ? 'text-red-800' : 'text-blue-800'
+            <div className='flex items-center space-x-2'>
+              <span
+                className={`text-sm ${
+                  fileError ? 'text-red-800' : 'text-green-800'
                 }`}
               >
                 {selectedFile.name}
-                </span>
-            <div className='flex items-center gap-2 p-0 rounded justify-between'>
+              </span>
               {!fileError && (
-                 <div className="flex items-center gap-2 p-0 rounded justify-between">
-                    <span className="text-sm max-w-[calc(100% - 50px)] truncate inline-block">
-                      ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
-                    </span>
-                    <X
-                      className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
-                      onClick={removeFile}
-                    />
-                  </div>
+                <span className='text-xs text-green-600'>
+                  ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                </span>
               )}
             </div>
+            <Button
+              type='button'
+              variant='ghost'
+              size='sm'
+              onClick={removeFile}
+              className='text-red-600 hover:text-red-800'
+            >
+              Remove
+            </Button>
           </div>
         )}
 
         {/* Existing file info */}
         {existingFile && !selectedFile && (
              <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-                   <span className="text-sm max-w-[calc(100% -20px)] truncate inline-block">
+                   <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
                      <a href={existingFile} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
                      {existingFile ? existingFile.split('/').pop() : 'No Video'}
                      </a>
@@ -691,6 +695,12 @@ useEffect(() => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
       {/* Basic Info */}
+
+        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            Generation Information
+          </h3>
+          <Separator className='mb-5' />
+          
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
           label="Home Design Name"
@@ -698,14 +708,15 @@ useEffect(() => {
           register={register}
           error={errors.name?.message}
           required
-        />
-        <InputWithLabel
+        /> 
+
+        {/*<InputWithLabel
           label='Slug'
           name='design_code'
           register={register}
           error={errors.design_code?.message}
           readOnly={true}
-        />
+        />*/}
        
         <SelectWithLabel
           label='Status'
@@ -716,6 +727,14 @@ useEffect(() => {
           error={errors.status_id?.message}
           required
         />
+      </div>
+
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Home Design Attribute
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
@@ -767,66 +786,16 @@ useEffect(() => {
           error={errors.home_design_story_id?.message}
           required
         />
-        <InputWithLabel
-          label='Video URL'
-          name='video_url'
-          register={register}
-          error={errors.video_url?.message}
-        />
-        <InputWithLabel
-          label='Virtual Walkthrough URL'
-          name='virtual_walkthrough'
-          register={register}
-          error={errors.virtual_walkthrough?.message}
-        />
-         <FileUploadWithLabel
-          label='Brochure Upload (PDF only)'
-          error={brochureError}
-          existingFile={existingBrochure}
-          onFileChange={handleBrochureChange}
-          accept='.pdf'
-        />
-        <div>
-          <Label className='mb-2'>
-            <span>Plan Description</span>
-            <span className="text-xs text-gray-500">
-              (Max 1500-2000 characters)
-            </span>
-          </Label>
-          <Textarea
-            {...register('plan_description', {
-              onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
-                // Auto-trim on blur
-                const trimmedValue = e.target.value.trim()
-                if (trimmedValue !== e.target.value) {
-                  e.target.value = trimmedValue
-                  setTimeout(() => {
-                    const event = new Event('input', { bubbles: true })
-                    e.target.dispatchEvent(event)
-                  }, 100)
-                }
-              },
-            })}
-            placeholder='Enter description...'
-          />
-          {errors.plan_description && (
-            <p className='text-sm text-red-500'>
-              {errors.plan_description.message}
-            </p>
-          )}
-        </div>
-         <div>
-       {/* <MultiSelectWithLabel
-          label='Communities Available In'
-          name='communities'
-          options={communityOptions}
-          value={watchedCommunities}
-          setValue={setValue}
-          error={errors.communities?.message}
-          required
-        />*/ }
 
-         <Controller
+        </div>
+
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Sales & Marketing
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+     
+               <Controller
           control={form.control}
           name='communities'
           render={({ field }) => (
@@ -841,8 +810,72 @@ useEffect(() => {
             />
           )}
         />
+        
+        
+        <InputWithLabel
+          label='Video URL'
+          name='video_url'
+          register={register}
+          error={errors.video_url?.message}
+        />
+        <InputWithLabel
+          label='Virtual Walkthrough URL'
+          name='virtual_walkthrough'
+          register={register}
+          error={errors.virtual_walkthrough?.message}
+        />
+    
+    
+
+
+
       </div>
-      </div>
+<div className="grid grid-cols-12 gap-4">
+  {/* Brochure Upload (PDF only) - span 4 columns */}
+  <div className="col-span-12 md:col-span-4">
+    <FileUploadWithLabel
+      label="Brochure Upload (PDF only)"
+      error={brochureError}
+      existingFile={existingBrochure}
+      onFileChange={handleBrochureChange}
+      accept=".pdf"
+    />
+  </div>
+
+  {/* Description - span 8 columns */}
+  <div className="col-span-12 md:col-span-8 space-y-2">
+    <Label className="mb-2">
+      <span>Description</span>
+      <span className="text-xs text-gray-500">
+        (Max 1500-2000 characters)
+      </span>
+    </Label>
+    <Textarea
+      {...register("plan_description", {
+        onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
+          // Auto-trim on blur
+          const trimmedValue = e.target.value.trim()
+          if (trimmedValue !== e.target.value) {
+            e.target.value = trimmedValue
+            setTimeout(() => {
+              const event = new Event("input", { bubbles: true })
+              e.target.dispatchEvent(event)
+            }, 100)
+          }
+        },
+      })}
+      placeholder="Enter description..."
+    />
+    {errors.plan_description && (
+      <p className="text-sm text-red-500">
+        {errors.plan_description.message}
+      </p>
+    )}
+  </div>
+</div>
+
+
+
       {/* Actions */}
       <div className='flex justify-end gap-4'>
         <Button type='button' variant='outline' onClick={resetForm}>

@@ -26,6 +26,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { FormDatePicker } from './FormDatePicker'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Separator } from '@/components/ui/separator'
+
 //import { Skeleton } from '@/components/ui/skeleton'
 //import { Card, CardContent } from '@/components/ui/card'
 
@@ -404,6 +406,11 @@ const fetchAgents = async (search = '') => {
         onSubmit={form.handleSubmit(onSubmit)}
         className='grid grid-cols-12 gap-4 mt-5'
       >
+
+          <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
+          <Separator />
+        </div>
       
 
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
@@ -427,7 +434,7 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+        {/*<div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
@@ -444,7 +451,7 @@ const fetchAgents = async (search = '') => {
               />
             </FormControl>
           </FormItem>
-        </div>
+        </div> */}
 
         {/* Home Design */}
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
