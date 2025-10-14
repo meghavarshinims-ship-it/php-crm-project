@@ -14,6 +14,7 @@ use App\Models\Tenant\MessageLog;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class MessageLogsController extends Controller
 {
@@ -36,17 +37,41 @@ class MessageLogsController extends Controller
         if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
             // If template_id is provided, always send template (no 24h window check needed)
             if (!empty($validated['template_id'])) {
+
                 Log::info('Sending WhatsApp template message', [
                     'contact_id' => $contact->id,
                     'template_id' => $validated['template_id'],
                     'phone_no' => $validated['phone_no']
                 ]);
+
+                $template = WhatsAppTemplate::find($validated['template_id']);
+        
+                if (!$template) {
+                    return apiResponse(422, 'Template not found');
+                }
+
+                // Check if template has required media components
+                $requiredMedia = $this->checkTemplateMediaRequirements($template);
+                
+                if (!empty($requiredMedia['missing'])) {
+                    return apiResponse(422, 'Template has missing media requirements', [
+                        'missing_media' => $requiredMedia['missing'],
+                        'template_components' => $template->components
+                    ]);
+                }
+
+                // If no parameters provided, use contact name as default
+                $templateParameters = $validated['template_parameters'] ?? [];
+                
+                if (empty($templateParameters)) {
+                    $templateParameters = [$contact->first_name . ' ' . $contact->last_name ?? 'Customer'];
+                }
                 
                 $log = $messageService->sendWhatsAppTemplate(
                     $contact,
                     $validated['phone_no'],
                     $validated['template_id'],
-                    $validated['template_parameters'] ?? []
+                    $templateParameters
                 );
             } else {
                 // For custom messages, check 24-hour window
@@ -120,6 +145,40 @@ class MessageLogsController extends Controller
         }
         
         return apiResponse($statusCode, $message, $log);
+    }
+    private function checkTemplateMediaRequirements(WhatsAppTemplate $template): array
+    {
+        $missing = [];
+        $required = [];
+        
+        if (!$template->components || !is_array($template->components)) {
+            return ['missing' => $missing, 'required' => $required];
+        }
+        
+        foreach ($template->components as $component) {
+            if ($component['type'] === 'HEADER' && isset($component['format'])) {
+                $format = $component['format'];
+                
+                if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
+                    $required[] = $format;
+                    
+                    // Check if media URL exists
+                    $hasMedia = false;
+                    
+                    if (isset($template->media_urls[$format]['url'])) {
+                        $hasMedia = true;
+                    } elseif (isset($component['example']['header_handle'][0])) {
+                        $hasMedia = true;
+                    }
+                    
+                    if (!$hasMedia) {
+                        $missing[] = $format;
+                    }
+                }
+            }
+        }
+        
+        return ['missing' => $missing, 'required' => $required];
     }
 
     public function getMessageLogs(Request $request, Contact $contact)

@@ -194,7 +194,7 @@ class OutlookController extends Controller
             // 4️⃣ Resolve contact_id
             $contactId = $parent?->contact_id;
             if (!$contactId && !empty($message['from']['emailAddress']['address'])) {
-                $contact = Contact::where('work_email', $message['from']['emailAddress']['address'])
+                $contact = Contact::where('email', $message['from']['emailAddress']['address'])
                     ->first();
                 $contactId = $contact?->id;
             }
