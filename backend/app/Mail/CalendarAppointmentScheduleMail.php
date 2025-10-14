@@ -29,14 +29,19 @@ class CalendarAppointmentScheduleMail extends Mailable
         $this->appointment = $appointment;
         $this->contact = $contact;
         $this->calendar = $calendar;
+        $timezone = $this->calendar->timezone->name ?? 'UTC';
+
+        // Convert appointment times to calendar timezone
+        $startTime = $this->appointment->start_time->copy()->setTimezone($timezone);
+        $endTime = $this->appointment->end_time->copy()->setTimezone($timezone);
         // Generate ICS content dynamically
         $this->icsContent = generateICS([
             'title' => 'Appointment with ' . $this->company['name'],
             'description' => 'Appointment with ' . $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
             'location' => $this->appointment->location ?? 'Online',
-            'start_time' => $this->appointment->start_time,
-            'end_time' => $this->appointment->end_time,
-            'timezone' => $this->calendar->timezone->name ?? 'UTC',
+            'start_time'  => $startTime,
+            'end_time'    => $endTime,
+            'timezone' => $timezone,
         ]);
     }
 
@@ -46,26 +51,26 @@ class CalendarAppointmentScheduleMail extends Mailable
     public function envelope(): Envelope
     {
         $start = $this->appointment->start_time;
-    $end = $this->appointment->end_time;
-    $timezone = $this->calendar->timezone->name ?? 'UTC';
+        $end = $this->appointment->end_time;
+        $timezone = $this->calendar->timezone->name ?? 'UTC';
 
-    $startFormatted = $start->timezone($timezone)->format('D d M Y h:i A');
-    $endFormatted = $end->timezone($timezone)->format('h:i A');
+        $startFormatted = $start->timezone($timezone)->format('D d M Y h:i A');
+        $endFormatted = $end->timezone($timezone)->format('h:i A');
 
-    $subject = sprintf(
-        'Appointment Scheduled with %s: %s - %s (%s) (%s)',
-        $this->company['name'],                 // ramesh
-        $startFormatted,                        // Wed 15 Oct 2025 10:00 AM
-        $endFormatted,                          // 11:00 AM
-        $timezone,                              // IST
-        $this->employee->work_email             // vijayvijay2284@gmail.com
-    );
+        $subject = sprintf(
+            'Appointment Scheduled with %s: %s - %s (%s) (%s)',
+            $this->company['name'],                 // ramesh
+            $startFormatted,                        // Wed 15 Oct 2025 10:00 AM
+            $endFormatted,                          // 11:00 AM
+            $timezone,                              // IST
+            $this->employee->work_email             // vijayvijay2284@gmail.com
+        );
 
-    return new Envelope(
-        subject: $subject,
-        from: config('mail.from.address'),
-        replyTo: config('mail.support.address', config('mail.from.address')),
-    );
+        return new Envelope(
+            subject: $subject,
+            from: config('mail.from.address'),
+            replyTo: config('mail.support.address', config('mail.from.address')),
+        );
     }
 
     /**

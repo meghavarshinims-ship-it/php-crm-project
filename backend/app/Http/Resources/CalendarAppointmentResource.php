@@ -1,9 +1,9 @@
-<?php
-
+<?php 
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Carbon\Carbon;
 
 class CalendarAppointmentResource extends JsonResource
 {
@@ -14,9 +14,17 @@ class CalendarAppointmentResource extends JsonResource
      */
     public function toArray($request)
     {
-        $calendarTimezone = $this->calendar->timezone->name ?? config('app.timezone');
-        $start = \Carbon\Carbon::parse($this->start_time);
-        $end   = \Carbon\Carbon::parse($this->end_time);
+        // Get calendar timezone or fallback to app timezone
+        $calendarTimezone = optional($this->calendar->timezone)->name ?? config('app.timezone');
+
+        // Parse times from UTC
+        $startUTC = Carbon::parse($this->start_time, 'UTC');
+        $endUTC   = Carbon::parse($this->end_time, 'UTC');
+
+        // Convert to calendar timezone
+        $startCal = $startUTC->copy()->setTimezone($calendarTimezone);
+        $endCal   = $endUTC->copy()->setTimezone($calendarTimezone);
+
         return [
             'id'                => $this->id,
             'calendar_id'       => $this->calendar_id,
@@ -26,21 +34,24 @@ class CalendarAppointmentResource extends JsonResource
             'phone'             => $this->phone,
             'appointment_title' => $this->appointment_title,
             'status'            => $this->status,
-            'start_time'        =>  $start->format('M d, Y h:i A'),
-            'end_time'          => $end->format('M d, Y h:i A'),
+
+            // Return times in calendar timezone
+            'start_time'        => $startCal->format('M d, Y h:i A'),
+            'end_time'          => $endCal->format('M d, Y h:i A'),
+
             'additional_info'   => $this->additional_info,
             'meeting_location'  => $this->meeting_location,
             'meeting_url'       => $this->meeting_url,
-            'appointment_source' => $this->appointment_source,
-            'opportunity_id' => $this->opportunity_id,
-            'opportunity' => $this->opportunity,
-            'reminder_enabled'   => $this->reminder_enabled,
+            'appointment_source'=> $this->appointment_source,
+            'opportunity_id'    => $this->opportunity_id,
+            'opportunity'       => $this->opportunity,
+            'reminder_enabled'  => $this->reminder_enabled,
             'reminder_before_minutes' => $this->reminder_before_minutes,
-            'user_timezone'    => $this->user_timezone,
+            'user_timezone'     => $this->user_timezone,
             'reminder_type'     => $this->reminder_type,
-            'calendar'    => new CalendarResource($this->whenLoaded('calendar')),
-            'team_member' => new EmployeeResource($this->whenLoaded('teamMember')),
-            'contact'     => new ContactResource($this->whenLoaded('contact')),
+            'calendar'          => new CalendarResource($this->whenLoaded('calendar')),
+            'team_member'       => new EmployeeResource($this->whenLoaded('teamMember')),
+            'contact'           => new ContactResource($this->whenLoaded('contact')),
         ];
     }
 }

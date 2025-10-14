@@ -521,6 +521,7 @@ Route::prefix('v1')->group(function () {
         // Calendars
         //----------------------------------
         Route::apiResource("calendars", CalendarController::class);
+        Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
         Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
         Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
