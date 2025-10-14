@@ -18,7 +18,7 @@ class OpportunititesExportController extends Controller
     public function __invoke(ExportContactRequest $request)
     {
         $fileName = 'opportunity-' . now()->format('d-m-y-h_i_s');
-        $opportunities = Opportunity::latest()->get();
+        $opportunities = Opportunity::applyFilters($request->all())->latest()->get();
 
         if ($request->type == "CSV") {
             return Excel::download(new OpportunityExport(
