@@ -13,7 +13,6 @@ type Props = {
 
 const EmployeeTableToolbar = React.memo(({ onExportClick }: Props) => {
     const permission = usePermissionStore((state) => state.permissions);
-    console.log(permission)
 
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
     const [searchInput, setSearchInput] = useState(searchedValue);

@@ -39,6 +39,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { X } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import MultiSelect from '@/components/multi-select'
+import { Separator } from '@/components/ui/separator'
+import { getCommunities } from '@/api/Dropdown'
 
 interface FormProps {
   id: string
@@ -160,6 +162,7 @@ const schema = z.object({
   slugCode: z.string().optional(),
   modelHomes: z.string().optional(),
   homeDesign: z.array(z.string()).optional(),
+  otherCommunities: z.array(z.string()).optional(),
 
   video: z
     .any()
@@ -227,6 +230,12 @@ const schema = z.object({
   phone_number_country_code: z.string().optional(),
   sales_agent_id: z.string().optional(),
   video_id: z.number().nullable().optional(),
+
+  amenities: z.string().optional(),
+  educationZone: z.string().optional(),
+  hospital: z.string().optional(),
+  supermarket: z.string().optional(),
+  parks: z.string().nullable().optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -250,6 +259,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       latitude: null,
       longitude: null,
       homeDesign: [],
+      otherCommunities: [],
       communityWebsite: '',
       description: '',
       country: '',
@@ -260,7 +270,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       sales_agent_id: '',
       video: initialFile || null,
       video_url:'',
-      video_id: null
+      video_id: null,
+
+        amenities: '',
+      educationZone: '',
+      hospital: '',
+      supermarket: '',
+      parks: '',
+      
     },
   })
   const {
@@ -283,13 +300,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [citySearch, setCitySearch] = useState('')
   const [communityModalHome, setCommunityModalHome] = useState<Option[]>([])
   const [communityHomeDesign, setCommunityHomeDesign] = useState<Option[]>([])
+  const [communitiesRelated, setCommunitiesRelated] = useState<Option[]>([])
   const [agents, setAgents] = useState<OptionStatus[]>([])
   const [searchAgent, setAgentSearch] = useState('')
+
   const selectedCountryId = form.watch('country')
   const selectedStateId = form.watch('state')
   const watchedName = watch('communityName')
   const videoUrl = watch('video_url')
   const video_id = watch('video_id')
+
   const [isPopulating, setIsPopulating] = useState(false)
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [initialCityId, setInitialCityId] = useState<string | null>(null)
@@ -308,7 +328,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
   useEffect(() => {
-    if (watchedName) {
+    if (watchedName !=null) {
       const newCode = generateSeoUrl(watchedName.trim())
       setValue('slugCode', newCode, { shouldValidate: true })
     }
@@ -335,21 +355,34 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [modalHomeRes, homeDesignRes, countriesRes] = await Promise.all([
+        const [modalHomeRes, homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
           getAllCommunityModalHome(),
           getAllCommunityHomeDesigns(),
           getCountries(),
+          getCommunities()
         ])
 
         setCommunityModalHome([
           { id: '0', name: 'Select Model Homes' },
           ...modalHomeRes,
         ])
+
+      
+
         setCommunityHomeDesign(homeDesignRes)
 
         setCountries(
           countriesRes.map((c: any) => ({ label: c.name, value: String(c.id) }))
         )
+
+        if (communityRelatedRes && Array.isArray(communityRelatedRes)) {
+          const filtered = communityId
+            ? communityRelatedRes.filter((c: any) => String(c.id) !== String(communityId))
+            : communityRelatedRes
+
+          setCommunitiesRelated(filtered)
+        }
+
 
         await fetchAgents(searchAgent || '')
 
@@ -393,6 +426,13 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       setValue('video_url', res.video_url || '')
       setValue('status_c', res.status_c || 0)
       setValue('video_id', res.video_id || null)
+
+      setValue('amenities', res.community_amenities || '')
+      setValue('educationZone', res.nearest_school || '')
+      setValue('hospital', res.hospitals || '')
+      setValue('supermarket', res.nearest_supermarket || '')
+      setValue('parks', res.parks || '')
+
       setValue(
         'sales_agent_id',
         res.sales_agent_id ? String(res.sales_agent_id) : ''
@@ -435,6 +475,15 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           res.homeDesigns.map((d: any) => String(d.id))
         )
       }
+
+       if (Array.isArray(res.otherCommunities) && res.otherCommunities.length > 0) {
+        setValue(
+          'otherCommunities',
+          res.otherCommunities.map((d: any) => String(d.id))
+        )
+      }
+
+
     } catch (error) {
       toast.error('Failed to load community data.', { duration: 3000 })
     } finally {
@@ -580,6 +629,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     formData.append('status_c', data.status_c)
     formData.append('page_url', data.communityWebsite)
 
+        if (data.amenities) formData.append('community_amenities', data.amenities)
+      if (data.educationZone) formData.append('nearest_school', data.educationZone)
+      if (data.hospital) formData.append('hospitals', data.hospital)
+      if (data.supermarket) formData.append('nearest_supermarket', data.supermarket)
+      if (data.parks) formData.append('parks', data.parks)
+
     if (data.sales_agent_id && data.sales_agent_id != 'null') {
       formData.append('sales_agent_id', data.sales_agent_id)
     }
@@ -587,6 +642,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     if (data.homeDesign && Array.isArray(data.homeDesign)) {
       data.homeDesign.forEach((item: string | Blob, index: any) => {
         formData.append(`home_designs[${index}]`, item)
+      })
+    }
+
+    if (data.otherCommunities && Array.isArray(data.otherCommunities)) {
+      data.otherCommunities.forEach((item: string | Blob, index: any) => {
+        formData.append(`other_communities[${index}]`, item)
       })
     }
 
@@ -644,7 +705,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         {/* Basic Information */}
         <div className='space-y-6'>
-      
+       <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            About this Community
+          </h3>
+          <Separator className='mb-5' />
+
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
             <div className='space-y-2'>
               <Label className='gap-1'>
@@ -723,52 +788,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               </Select>
             </div>
 
-            <div className='space-y-2'>
-              <Label>Model Homes</Label>
-              <Select
-                value={watch('modelHomes')}
-                onValueChange={(val) =>
-                  setValue('modelHomes', val === '0' ? '' : val)
-                }
-              >
-                <SelectTrigger className='font-funnel mb-0 w-full'>
-                  <SelectValue placeholder='Select Model Homes' />
-                </SelectTrigger>
-                <SelectContent>
-                  {communityModalHome.map((item: any) => (
-                    <SelectItem key={item.id} value={String(item.id)}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className='space-y-2'>
-        
-              <Controller
-                control={form.control}
-                name='homeDesign'
-                render={({ field }) => (
-                  <MultiSelect
-                    label='Home Designs'
-                    options={communityHomeDesign}
-                    // normalize to strings so includes() works as expected:
-                    value={(field.value || []).map(String)}
-                    onChange={(v) => field.onChange(v)}
-                  />
-                )}
-              />
-            </div>
-
-            <div className='space-y-2'>
-              <Label>Slug</Label>
-              <Input
-                placeholder='Enter Slug'
-                {...register('slugCode')}
-                className='font-funnel w-full'
-                readOnly
-              />
-            </div>
+       
 
            <div className='space-y-2'>
                 <Label>Contact Number</Label>
@@ -784,7 +804,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                         onCountryCodeChange={(code) =>
                           form.setValue('phone_number_country_code', code)
                         }
-                        placeholder="Enter Primary Number"
+                        placeholder="Enter Contact Number"
                         required
                       />
                       {error && (
@@ -794,6 +814,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   )}
                 />
             </div>
+
+           
 
 
 
@@ -805,25 +827,51 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   <label className='text-sm font-medium'>Status</label>
                   <RadioGroup
                     value={field.value === 1 ? 'active' : 'inactive'}
-                    onValueChange={(val) =>
-                      field.onChange(val === 'active' ? 1 : 0)
-                    }
+                    onValueChange={(val) => field.onChange(val === 'active' ? 1 : 0)}
                     className='flex gap-6'
                   >
-                    <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='active' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
-                      <span className='text-sm'>Active</span>
-                    </div>
-                    <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='inactive' className='h-5 w-5 border-gray-400 text-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:ring-[2px] data-[state=checked]:ring-blue-200 transition-colors' />
-                      <span className='text-sm'>Inactive</span>
-                    </div>
+                    <label className='flex items-center space-x-2 cursor-pointer'>
+                      <RadioGroupItem
+                        value='active'
+                        className='h-5 w-5 border-gray-400 text-blue-600 
+                                  data-[state=checked]:border-blue-600 
+                                  data-[state=checked]:ring-[2px] 
+                                  data-[state=checked]:ring-blue-200 
+                                  transition-colors'
+                      />
+                      <span className='text-sm select-none'>Active</span>
+                    </label>
+
+                    <label className='flex items-center space-x-2 cursor-pointer'>
+                      <RadioGroupItem
+                        value='inactive'
+                        className='h-5 w-5 border-gray-400 text-blue-600 
+                                  data-[state=checked]:border-blue-600 
+                                  data-[state=checked]:ring-[2px] 
+                                  data-[state=checked]:ring-blue-200 
+                                  transition-colors'
+                      />
+                      <span className='text-sm select-none'>Inactive</span>
+                    </label>
                   </RadioGroup>
+
                 </div>
               )}
             />
 
-            <div className='space-y-2'>
+           
+
+          </div>
+   
+        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            Location Info
+          </h3>
+          <Separator className='mb-5' />
+     
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+
+      
+             <div className='space-y-2'>
              <Label>
                 <span>Address</span>
                 <span className="text-xs text-gray-500">
@@ -838,11 +886,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-          </div>
-   
-     
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-            
             <div className='space-y-2'>
               <Label>Country</Label>
               <Controller
@@ -1014,12 +1057,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='font-funnel w-full'
               />
             </div>
-          </div>
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-          
-
-            <div className='space-y-2'>
+             <div className='space-y-2'>
               <Label>Longitude</Label>
               <Input
                 type='number'
@@ -1034,11 +1073,151 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className='font-funnel w-full'
               />
             </div>
+
+
+          </div>
+
+
+
+
+           <div className='space-y-6'>
+          <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
+           Community Neighbourhoods
+          </h3>
+          <Separator />
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+            <div className='space-y-2'>
+              <Label>Amenities</Label>
+              <Input
+                type='text'
+                placeholder='Enter Amenities (separated by commas)'
+                {...register('amenities')}
+                className='font-funnel w-full'
+              />
+            </div>
+            <div className='space-y-2'>
+              <Label>Education Zone</Label>
+              <Input
+                type='text'
+                placeholder='Enter Education Zone'
+                {...register('educationZone')}
+                className='font-funnel w-full'
+              />
+            </div>
+            <div className='space-y-2'>
+              <Label>Hospital</Label>
+              <Input
+                type='text'
+                placeholder='Enter Hospital'
+                {...register('hospital')}
+                className='font-funnel w-full'
+              />
+            </div>
+            <div className='space-y-2'>
+              <Label>Supermarket</Label>
+              <Input
+                type='text'
+                placeholder='Enter Supermarket'
+                {...register('supermarket')}
+                className='font-funnel w-full'
+              />
+            </div>
+            <div className='space-y-2'>
+              <Label>Parks</Label>
+              <Input
+                type='number'
+                placeholder='Enter Parks'
+                {...register('parks')}
+                className='font-funnel w-full'
+              />
+            </div>
+          </div>
+        </div>
+
+
+
+
+         <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
+         Sales & Marketing
+        </h3>
+        <Separator />
+
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+          
+
+            <div className='space-y-2'>
+              <Label>Model Homes</Label>
+              <Select
+                value={watch('modelHomes')}
+                onValueChange={(val) =>
+                  setValue('modelHomes', val === '0' ? '' : val)
+                }
+              >
+                <SelectTrigger className='font-funnel mb-0 w-full'>
+                  <SelectValue placeholder='Select Model Homes' />
+                </SelectTrigger>
+                <SelectContent>
+                  {communityModalHome.map((item: any) => (
+                    <SelectItem key={item.id} value={String(item.id)}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+
+
+
+            
+            <div className='space-y-2'>
+        
+              <Controller
+                control={form.control}
+                name='homeDesign'
+                render={({ field }) => (
+                  <MultiSelect
+                    label='Home Designs'
+                    options={communityHomeDesign}
+                    // normalize to strings so includes() works as expected:
+                    value={(field.value || []).map(String)}
+                    onChange={(v) => field.onChange(v)}
+                  />
+                )}
+              />
+            </div>
+
+             <div className='space-y-2'>
+        
+              <Controller
+                control={form.control}
+                name='otherCommunities'
+                render={({ field }) => (
+                  <MultiSelect
+                    label='Nearby Communities'
+                    options={communitiesRelated}
+                    // normalize to strings so includes() works as expected:
+                    value={(field.value || []).map(String)}
+                    onChange={(v) => field.onChange(v)}
+                  />
+                )}
+              />
+            </div>
+
+            <div className='space-y-2 hidden'>
+              <Label>Community URL</Label>
+              <Input
+                placeholder='Enter Slug'
+                {...register('slugCode')}
+                className='font-funnel w-full'
+                readOnly
+              />
+            </div>
         
 
          
             <div className='space-y-2'>
-              <Label>Community Website</Label>
+              <Label>Community Website URL</Label>
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
@@ -1095,7 +1274,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
           <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
             <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-              Preview Video
+            {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
             </a>
           </span>
 

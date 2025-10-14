@@ -25,6 +25,8 @@ interface ContactState {
     chatsLoading: boolean
     deleteSingleRow: number | null
     showWhatsAppChat: boolean
+    searchedValue: string
+    setSearchedValue: (value: string) => void
     setShowWhatsAppChat: (show: boolean) => void
     setDeleteSingleRow: (contactId: number | null) => void
     setChatsLoading: (loading: boolean) => void
@@ -76,6 +78,8 @@ export const useContactStore = create<ContactState>((set) => ({
     chatsLoading: false,
     deleteSingleRow: null,
     showWhatsAppChat: false,
+    searchedValue: '',
+    setSearchedValue: (value) => set(() => ({ searchedValue: value })),
     setShowWhatsAppChat: (show) => set(() => ({ showWhatsAppChat: show })),
     setDeleteSingleRow: (contactId) => set(() => ({ deleteSingleRow: contactId })),
     setChatsLoading: (loading) => set(() => ({ chatsLoading: loading })),

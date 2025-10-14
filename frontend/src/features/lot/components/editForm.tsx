@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useForm, Controller, SubmitHandler, useWatch } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
   getHomeDesign,
@@ -24,6 +24,50 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { FormDatePicker } from './FormDatePicker'
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+//import { Skeleton } from '@/components/ui/skeleton'
+//import { Card, CardContent } from '@/components/ui/card'
+
+/*
+const FormSkeleton = () => {
+  return (
+    <Card className='w-full rounded-xl bg-white shadow-sm'>
+      <CardContent className='space-y-6 p-6'>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div className='mt-4 flex justify-end'>
+          <Skeleton className='h-10 w-24 rounded-md' />
+          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+*/
 
 interface HomeDesign {
   id: number
@@ -35,32 +79,35 @@ interface HomeDesign {
   square_footage: number | null
 }
 
-interface IFormInput {
-  lot_number: string
-  community_name: string
-  home_design_id: string
-  lot_status_id: string
-  base_price: string
-  sales_agent_id: string
-  contract_date: Date | null
-  closing_date: Date | null
-  is_qmi: number
-  address: string
-  lot_size: string
-  ct_st_city: string
-  lot_facing: string | null
-  bedrooms: string
-  bathrooms: string
-  garage_capacity: string
-  home_design_story_id: string | null
-  community_id: string
 
-  visiting_hours: string
-  marketing_description: string
-  virtual_tour_url: string
-  video_url: string
-  is_model_home: number
-}
+
+const schema = z.object({
+  lot_number: z.string().optional(),
+  community_id: z.number().optional(),
+  community_name: z.string().optional(),
+  home_design_id: z.string().optional(),
+  lot_status_id: z.string().optional(),
+  address: z.string().optional(),
+  lot_size: z.string().optional(),
+  lot_facing: z.string().nullable().optional(),
+  ct_st_city: z.string().optional(),
+  bedrooms: z.string().optional(),
+  bathrooms: z.string().optional(),
+  garage_capacity: z.string().optional(),
+  home_design_story_id: z.string().nullable().optional(),
+  base_price: z.string().optional(),
+  sales_agent_id: z.string().optional(),
+  contract_date: z.any().optional(),
+  closing_date: z.any().optional(),
+  is_qmi: z.coerce.number().optional(),
+  visiting_hours: z.string().optional(),
+  marketing_description: z.string().optional(),
+  virtual_tour_url: z.string().optional(),
+  video_url: z.string().optional(),
+  is_model_home: z.coerce.number().optional(),
+})
+
+ type FormValues = z.infer<typeof schema>
 
 interface Option {
   label: string
@@ -81,7 +128,8 @@ const EditForm: React.FC = () => {
     from: '/$identifier/_authenticated/lot/editLot',
   })
 
-  const form = useForm<IFormInput>({
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       lot_number: '',
       community_id: community_id,
@@ -111,6 +159,8 @@ const EditForm: React.FC = () => {
     },
   })
 
+
+
   const [homeDesignOptions, setHomeDesignOptions] = useState<Option[]>([])
   const [homeDesignOptionsStories, setHomeDesignOptionsStories] = useState<
     Option[]
@@ -118,7 +168,7 @@ const EditForm: React.FC = () => {
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([])
   const [lotID, setLotID] = useState<string>(id)
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([])
-
+ // const [loadingStatic, setLoadingStatic] = useState(true)
   const [agents, setAgents] = useState<Option[]>([])
   const [searchAgent, setAgentSearch] = useState('')
 
@@ -136,7 +186,7 @@ const EditForm: React.FC = () => {
   const normalizeNumber = (value: string | number | undefined): number =>
     value === '' || value === undefined ? 0 : Number(value)
 
-  const onSubmit: SubmitHandler<IFormInput> = async (data) => {
+  const onSubmit = async (data:any) => {
     const payload = {
       ...data,
       home_design_story_id: data.home_design_story_id
@@ -174,134 +224,138 @@ const EditForm: React.FC = () => {
     }
   }
 
-  const fetchHomeDesign = async () => {
+useEffect(() => {
+  if (!id) return
+
+  setLotID(id) // Set lotID first
+
+  const fetchAll = async () => {
     try {
-      const data = await getHomeDesign()
-      const formattedOptions = [
+      // Fetch dropdowns in parallel
+      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData,lotInfoData] =
+        await Promise.all([
+          getHomeDesign(),
+          getHomeDesignStories(),
+          getLotStatus(),
+          getSalesAgent(''),
+          getLotInfo(id),
+        ])
+
+      // Format and set Home Designs
+      const formattedHomeDesigns = [
         { label: 'Choose Home Design', value: null },
-        ...data.map((item: any) => ({
+        ...homeDesignData.map((item: any) => ({
           label: item.name,
           value: String(item.id),
         })),
       ]
-      setHomeDesigns(data)
-      setHomeDesignOptions(formattedOptions)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch matrix')
-    }
-  }
+      setHomeDesigns(homeDesignData)
+      setHomeDesignOptions(formattedHomeDesigns)
 
-  const fetchHomeDesignStories = async () => {
-    try {
-      const data = await getHomeDesignStories()
-
-      const formattedOptions = [
+      // Format and set Home Design Stories
+      const formattedStories = [
         { label: 'Choose Stories', value: null },
-        ...data.map((item: any) => ({
+        ...homeDesignStoriesData.map((item: any) => ({
           label: item.title,
           value: String(item.id),
         })),
       ]
+      setHomeDesignOptionsStories(formattedStories)
 
-      setHomeDesignOptionsStories(formattedOptions)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch matrix')
-    }
-  }
-
-  const fetchLotStatus = async () => {
-    try {
-      const data = await getLotStatus()
-
-      const formattedOptions = [
+      // Format and set Lot Status
+      const formattedLotStatus = [
         { label: 'Choose Status', value: null },
-        ...data.map((item: any) => ({
+        ...lotStatusData.map((item: any) => ({
           label: item.name,
           value: String(item.id),
         })),
       ]
+      setLotStatusOptions(formattedLotStatus)
 
-      setLotStatusOptions(formattedOptions)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch Lot status')
-    }
-  }
+        setAgents([
+        { label: 'Choose Sales Agent', value: null },
+        ...agentsData.map((item: any) => ({
+          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+          value: String(item.id),
+        })),
+      ])
 
-  const fetchLotInfo = async () => {
-    try {
-      const data = await getLotInfo(lotID)
+  
 
-      form.setValue('lot_number', data.lot_number || '')
-      form.setValue('community_name', data.community?.name || '')
-      form.setValue('home_design_id', data.home_design_id || '')
-      form.setValue('lot_status_id', data.lot_status_id || '')
-
-      form.setValue('sales_agent_id', data.sales_agent_id || '')
-      form.setValue('lot_size', formatFloatValue(data.lot_size) || '')
-      form.setValue('address', data.address || '')
-      form.setValue('bedrooms', formatFloatValue(data.bedrooms) || '')
-      form.setValue('bathrooms', formatFloatValue(data.bathrooms) || '')
+      // Set Lot Info values in the form
+      form.setValue('lot_number', lotInfoData.lot_number || '')
+      form.setValue('community_name', lotInfoData.community?.name || '')
+      form.setValue('home_design_id', lotInfoData.home_design_id || '')
+      form.setValue('lot_status_id', lotInfoData.lot_status_id || '')
+      form.setValue('sales_agent_id', lotInfoData.sales_agent_id || '')
+      form.setValue('lot_size', formatFloatValue(lotInfoData.lot_size) || '')
+      form.setValue('address', lotInfoData.address || '')
+      form.setValue('bedrooms', formatFloatValue(lotInfoData.bedrooms) || '')
+      form.setValue(
+        'bathrooms',
+        formatFloatValue(lotInfoData.bathrooms) || ''
+      )
       form.setValue(
         'garage_capacity',
-        formatFloatValue(data.garage_capacity) || ''
+        formatFloatValue(lotInfoData.garage_capacity) || ''
       )
-      form.setValue('home_design_story_id', data.home_design_story_id || '')
-      form.setValue('contract_date', data.contract_date || '')
-      form.setValue('closing_date', data.closing_date || '')
-      form.setValue('base_price', formatFloatValue(data.base_price) || '')
-
-      form.setValue('lot_facing', data.lot_facing || '')
-      form.setValue('is_qmi', data.is_qmi || '')
-      form.setValue('is_qmi', data.is_qmi || '')
-
-      form.setValue('visiting_hours', data.visiting_hours || '')
-      form.setValue('marketing_description', data.marketing_description || '')
-      form.setValue('virtual_tour_url', data.virtual_tour_url || '')
-      form.setValue('video_url', data.video_url || '')
-      form.setValue('is_model_home', data.is_model_home || '')
-
-
+      form.setValue(
+        'home_design_story_id',
+        lotInfoData.home_design_story_id || ''
+      )
+      form.setValue('contract_date', lotInfoData.contract_date || '')
+      form.setValue('closing_date', lotInfoData.closing_date || '')
+      form.setValue('base_price', formatFloatValue(lotInfoData.base_price) || '')
+      form.setValue('lot_facing', lotInfoData.lot_facing || '')
+      form.setValue('is_qmi', lotInfoData.is_qmi || 0)
+      form.setValue('visiting_hours', lotInfoData.visiting_hours || '')
+      form.setValue(
+        'marketing_description',
+        lotInfoData.marketing_description || ''
+      )
+      form.setValue('virtual_tour_url', lotInfoData.virtual_tour_url || '')
+      form.setValue('video_url', lotInfoData.video_url || '')
+      form.setValue('is_model_home', lotInfoData.is_model_home || 0)
       form.setValue(
         'ct_st_city',
         [
-          data.community?.city?.name,
-          data.community?.state?.name,
-          data.community?.zip_code,
+          lotInfoData.community?.city?.name,
+          lotInfoData.community?.state?.name,
+          lotInfoData.community?.zip_code,
         ]
           .filter(Boolean)
           .join(', ')
       )
+    //  setLoadingStatic(false)
     } catch (error) {
-      handleApiError(error, 'Failed to fetch Lot Info')
+      handleApiError(error, 'Failed to fetch lot data')
     }
   }
 
-  const fetchAgents = async () => {
-    try {
-      const data = await getSalesAgent(searchAgent)
-      const formattedOptions = [
-        { label: 'Choose Sales Agent', value: null },
-        ...data.map((item: any) => ({
-          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-          value: String(item.id),
-        })),
-      ]
-      setAgents(formattedOptions)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch agent')
-    }
-  }
-  useEffect(() => {
-    fetchAgents()
-  }, [searchAgent])
+  fetchAll()
+}, [id])
 
-  useEffect(() => {
-    setLotID(id)
-    fetchHomeDesign()
-    fetchHomeDesignStories()
-    fetchLotStatus()
-    fetchLotInfo()
-  }, [])
+
+useEffect(() => {
+  fetchAgents(searchAgent)
+}, [searchAgent])
+
+
+const fetchAgents = async (search = '') => {
+  try {
+    const data = await getSalesAgent(search)
+    setAgents([
+      { label: 'Choose Sales Agent', value: null },
+      ...data.map((item: any) => ({
+        label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+        value: String(item.id),
+      })),
+    ])
+  } catch (error) {
+    handleApiError(error, 'Failed to fetch agent')
+  }
+}
+
 
   const homeDesignId = useWatch({
     control: form.control,
@@ -339,7 +393,10 @@ const EditForm: React.FC = () => {
     if (form.getValues('garage_capacity') !== newGarage) {
       form.setValue('garage_capacity', newGarage)
     }
+    
   }, [homeDesignId, homeDesigns, form])
+
+   // if (loadingStatic) return <FormSkeleton />
 
   return (
     <Form {...form}>
@@ -542,45 +599,47 @@ const EditForm: React.FC = () => {
           />
         </div>
 
-        <div className='col-span-12 sm:col-span-12 md:col-span-2 lg:col-span-2'>
-          <FormItem>
-            <FormLabel>Availabile Home</FormLabel>
-            <FormControl>
-              <Controller
-                name='is_qmi'
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox
-                    checked={field.value === 1} // true if value is 1
-                    onCheckedChange={
-                      (checked) => field.onChange(checked ? 1 : 0) // store 1 or 0
-                    }
-                  />
-                )}
+    <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
+  <FormItem>
+    <FormLabel>Home Type</FormLabel>
+    <div className="flex items-center space-x-6 mt-2">
+      {/* Available Home */}
+      <FormControl className="flex items-center space-x-2">
+        <Controller
+          name="is_qmi"
+          control={form.control}
+          render={({ field }) => (
+            <>
+              <Checkbox
+                checked={field.value === 1}
+                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
-            </FormControl>
-          </FormItem>
-        </div>
+              <span className="text-sm ml-1">Available Home</span>
+            </>
+          )}
+        />
+      </FormControl>
 
-        <div className='col-span-12 sm:col-span-12 md:col-span-2 lg:col-span-2'>
-          <FormItem>
-            <FormLabel>Model Home</FormLabel>
-            <FormControl>
-              <Controller
-                name='is_model_home'
-                control={form.control}
-                render={({ field }) => (
-                  <Checkbox
-                    checked={field.value === 1} // true if value is 1
-                    onCheckedChange={
-                      (checked) => field.onChange(checked ? 1 : 0) // store 1 or 0
-                    }
-                  />
-                )}
+      {/* Model Home */}
+      <FormControl className="flex items-center space-x-2">
+        <Controller
+          name="is_model_home"
+          control={form.control}
+          render={({ field }) => (
+            <>
+              <Checkbox
+                checked={field.value === 1}
+                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
-            </FormControl>
-          </FormItem>
-        </div>
+              <span className="text-sm ml-1">Model Home</span>
+            </>
+          )}
+        />
+      </FormControl>
+    </div>
+  </FormItem>
+</div>
+
 
   
 

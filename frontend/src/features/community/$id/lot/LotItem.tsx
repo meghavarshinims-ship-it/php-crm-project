@@ -50,7 +50,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
             updateLot(lot.id, "home_design_id", value === "null" ? '' : value)
           }
         >
-          <SelectTrigger className="min-w-[160px] flex-1">
+          <SelectTrigger className="min-w-[190px] flex-1">
             <SelectValue placeholder="Select Home Design" />
           </SelectTrigger>
           <SelectContent className="z-[9999]">
@@ -74,7 +74,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
               updateLot(lot.id, 'sqft', value)
             }
           }}
-          className='min-w-[100px] flex-1'
+          className='min-w-[105px] flex-1'
         />
 
         <Input

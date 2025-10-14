@@ -29,6 +29,7 @@ class HomeDesignResource extends JsonResource
             "virtual_walkthrough" => $this->virtual_walkthrough,
             "video_url" => $this->video_url,
             "brochure" => $this->getImage("brochure"),
+            "brochure_id" => $this->getMedia('brochure')->first()?->id,
             "status" => new HomeDesignStatusResource($this->whenLoaded('status')),
             "homeDesignStory" => new HomeDesignStoryResource($this->whenLoaded('homeDesignStory')),
             "homeDesignSeries" => new HomeDesignSeriesResource($this->whenLoaded('homeDesignSeries')),
