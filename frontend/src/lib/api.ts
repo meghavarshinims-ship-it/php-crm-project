@@ -140,7 +140,7 @@ export const api = {
       axios.post('/companies/register', data),
 
      // Forgot password
-    forgotPassword: (data: { email: string }): Promise<AxiosResponse> =>
+    forgotPassword: (data: { work_email: string }): Promise<AxiosResponse> =>
       axios.post('/forgot-password', data),
     
     // Reset password
