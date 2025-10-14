@@ -539,6 +539,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                 {...field}
                               />
                             </FormControl>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -558,6 +559,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                 {...field}
                               />
                             </FormControl>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -570,16 +572,6 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       {form.formState.errors.selectedDays && (
                         <p className='text-destructive text-sm font-medium'>
                           {form.formState.errors.selectedDays.message}
-                        </p>
-                      )}
-                      {form.formState.errors.startTime && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.startTime.message}
-                        </p>
-                      )}
-                      {form.formState.errors.endTime && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.endTime.message}
                         </p>
                       )}
                     </div>
