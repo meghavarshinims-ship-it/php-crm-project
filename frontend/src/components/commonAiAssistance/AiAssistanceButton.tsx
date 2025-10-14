@@ -46,25 +46,35 @@ const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
     setOpen(true);
   };
 
-  const handleRefine = async (action: string, label: string) => {
-    setLoading(true);
-    let payload: any = {};
+  // ✅ Handles AI refinement — both "action" and "tone"
+const handleRefine = async (type: string, label: string) => {
+  setLoading(true);
 
-    if (action === "Tone") {
-      payload = { provider: "OpenAI", text: text, tone: label };
-    } else {
-      payload = { provider: "OpenAI", text: text, action: label };
-    }
-
-    try {
-      const res = await fixGrammar(payload);
-      setText(res?.result);
-    } catch (err) {
-      console.log("err==>", err);
-    } finally {
-      setLoading(false);
-    }
+  const payload: any = {
+    provider: "OpenAI",
+    text: text,
   };
+
+  // ✅ Handle tone and action cleanly
+  if (type === "Tone") {
+    payload.action = "tone";      // Add this key
+    payload.tone = label.toLowerCase(); // ensure lowercase
+  } else {
+    payload.action = label.toLowerCase(); // e.g. "improve" , "lengthen", "shorten" , "tone"
+  }
+
+  try {
+    const res = await fixGrammar(payload);
+    if (res?.result) {
+      setText(res.result);
+    }
+  } catch (err) {
+    console.log("err==>", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     setText(body);

@@ -765,6 +765,7 @@ class MessageService
             
             $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
             $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
+            
             if ($activeWhatsAppNumber) {
                 $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
             } else {
@@ -774,7 +775,9 @@ class MessageService
             if (!$accessToken || !$phoneNumberId) {
                 throw new \Exception('WhatsApp integration not configured');
             }
+            
             $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
+            
             // Prepare template payload
             $payload = [
                 'messaging_product' => 'whatsapp',
@@ -788,17 +791,19 @@ class MessageService
                 ]
             ];
 
-            // Add parameters if provided
-            if (!empty($parameters)) {
-                $payload['template']['components'] = [
-                    [
-                        'type' => 'body',
-                        'parameters' => array_map(function($param) {
-                            return ['type' => 'text', 'text' => $param];
-                        }, $parameters)
-                    ]
-                ];
+            // Build template components from the template structure
+            $components = $this->buildTemplateComponents($template, $parameters, $contact);
+            
+            if (!empty($components)) {
+                $payload['template']['components'] = $components;
             }
+
+            Log::info('Sending WhatsApp template', [
+                'template_name' => $template->name,
+                'parameters' => $parameters,
+                'components' => $components,
+                'payload' => $payload
+            ]);
 
             // Send template message via Facebook Graph API
             $response = Http::withToken($accessToken)
@@ -858,6 +863,112 @@ class MessageService
                 'template_id' => $templateId
             ]);
         }
+    }
+
+    /**
+     * Build template components based on template structure and parameters
+     */
+    private function buildTemplateComponents(WhatsAppTemplate $template, array $parameters, Contact $contact): array
+    {
+        $components = [];
+        
+        if (!$template->components || !is_array($template->components)) {
+            return $components;
+        }
+        
+        foreach ($template->components as $component) {
+            // Handle HEADER component
+            if ($component['type'] === 'HEADER') {
+                if (isset($component['format'])) {
+                    switch ($component['format']) {
+                        case 'IMAGE':
+                            // Try to get image from media_urls or example
+                            $imageUrl = null;
+                            
+                            if (isset($template->media_urls['IMAGE']['url'])) {
+                                $imageUrl = $template->media_urls['IMAGE']['url'];
+                            } elseif (isset($component['example']['header_handle'][0])) {
+                                $imageUrl = $component['example']['header_handle'][0];
+                            }
+                            
+                            if ($imageUrl) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [
+                                        [
+                                            'type' => 'image',
+                                            'image' => [
+                                                'link' => $imageUrl
+                                            ]
+                                        ]
+                                    ]
+                                ];
+                                
+                                Log::info('Added image header from media_urls', [
+                                    'image_url' => $imageUrl
+                                ]);
+                            } else {
+                                Log::warning('Image header required but no image URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+                            
+                        case 'TEXT':
+                            // Handle text headers with variables
+                            if (isset($component['text'])) {
+                                $headerPlaceholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
+                                
+                                if ($headerPlaceholderCount > 0) {
+                                    $headerParameters = [];
+                                    for ($i = 0; $i < $headerPlaceholderCount; $i++) {
+                                        $paramValue = $parameters[$i] ?? 'Customer';
+                                        $headerParameters[] = [
+                                            'type' => 'text',
+                                            'text' => $paramValue
+                                        ];
+                                    }
+                                    
+                                    $components[] = [
+                                        'type' => 'header',
+                                        'parameters' => $headerParameters
+                                    ];
+                                }
+                            }
+                            break;
+                    }
+                }
+            }
+            
+            // Handle BODY component (existing code)
+            if ($component['type'] === 'BODY' && isset($component['text'])) {
+                $placeholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
+                
+                if ($placeholderCount > 0) {
+                    $bodyParameters = [];
+                    
+                    if (empty($parameters)) {
+                        $parameters = [$contact->name ?? 'Customer'];
+                    }
+                    
+                    for ($i = 0; $i < $placeholderCount; $i++) {
+                        $paramValue = $parameters[$i] ?? 'Customer';
+                        $bodyParameters[] = [
+                            'type' => 'text',
+                            'text' => $paramValue
+                        ];
+                    }
+                    
+                    $components[] = [
+                        'type' => 'body',
+                        'parameters' => $bodyParameters
+                    ];
+                }
+            }
+        }
+        
+        return $components;
     }
 
     /**
