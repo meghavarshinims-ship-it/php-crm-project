@@ -211,10 +211,6 @@ class MessageLogsController extends Controller
 
     public function smsWebhook(Request $request)
     {
-        $data = $request->all();
-        
-        logger("Hi from sms webhook", $data);
-        
         $toNumber = $request->input('To');   // Your Twilio number
         $fromNumber = $request->input('From'); // Customer number
         $body = $request->input('Body');

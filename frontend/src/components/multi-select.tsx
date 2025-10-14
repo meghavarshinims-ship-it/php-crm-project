@@ -60,33 +60,51 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className={`min-h-[36px] max-h-[80px] overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
-              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[200px] max-h-[80px] min-h-[40px] overflow-auto' : ''
+            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
+              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[180px] min-h-[40px] overflow-auto' : ''
             }`}
           >
             {value.length > 0 ? (
-              value.map((id) => {
-                const opt = options.find((o) => String(o.id) === id)
-                return (
-                  <span
-                    key={id}
-                    className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
-                  >
-                    {opt?.name}
-                    <button
-                      type='button'
-                      onClick={(e) => removeItem(id, e)}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      className='ml-1 text-blue-600 hover:text-blue-800'
-                    >
-                      <X className='h-3 w-3' />
-                    </button>
-                  </span>
-                )
-              })
-            ) : (
-              <span className={label ? ' text-muted-foreground/70' : ' text-[#0a1d2e] font-normal'}>Select {placeholder ? placeholder: label}</span>
-            )}
+  <>
+    {/* If there's a label → always show all selected */}
+    {label || value.length <= 1 ? (
+      value.map((id) => {
+        const opt = options.find((o) => String(o.id) === id)
+        return (
+          <span
+            key={id}
+            className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
+          >
+            {opt?.name}
+            <button
+              type='button'
+              onClick={(e) => removeItem(id, e)}
+              onPointerDown={(e) => e.stopPropagation()}
+              className='ml-1 text-blue-600 hover:text-blue-800'
+            >
+              <X className='h-3 w-3' />
+            </button>
+          </span>
+        )
+      })
+    ) : (
+      <span className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'>
+        {value.length} selected
+      </span>
+    )}
+  </>
+) : (
+  <span
+    className={
+      label
+        ? 'text-muted-foreground/70'
+        : 'text-[#0a1d2e] font-normal'
+    }
+  >
+    Select {placeholder ? placeholder : label}
+  </span>
+)}
+
           </Button>
         </PopoverTrigger>
 
