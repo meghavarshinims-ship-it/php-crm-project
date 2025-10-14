@@ -39,6 +39,7 @@ class AuthController extends Controller
 
         $companyId = MasterEmployee::where('username', $request->email)
             ->orWhere('work_email', $request->email)
+            ->where("is_active", 1)
             ->value('company_id');
 
         if (!$companyId) {
@@ -63,10 +64,10 @@ class AuthController extends Controller
 
         // 4. Find tenant user by email or username
         // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
+        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->where("is_active", 1)->first();
 
         if (!$tenantUser) {
-            $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->first();
+            $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->where("is_active", 1)->first();
         }
 
         if ($tenantUser && (class_basename($tenantUser) == class_basename(Employee::class))) {
