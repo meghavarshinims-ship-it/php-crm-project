@@ -8,6 +8,7 @@ import { useParams } from '@tanstack/react-router'
 import { CirclePlus, Loader, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -314,7 +315,11 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           placeholder='Select Team Member'
                           searchPlaceholder='Search team members...'
                           emptyMessage='No team member found.'
-                          className='w-full'
+                          className={cn(
+                            'w-full',
+                            form.formState.errors.teamMember &&
+                              'border-destructive'
+                          )}
                           onSearch={async (value) => {
                             setSearchValue(value)
                             return []
@@ -404,7 +409,18 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
                 <div className='space-y-2'>
                   <MandatoryLabel text='Meeting Duration' />
-                  <div className='flex'>
+
+                  {/* Outer wrapper handles the border */}
+                  <div
+                    className={cn(
+                      'flex items-stretch overflow-hidden rounded-md border transition-colors',
+                      form.formState.errors.meetingDuration ||
+                        form.formState.errors.durationType
+                        ? 'border-destructive' // red border when error
+                        : 'border-input' // normal gray border
+                    )}
+                  >
+                    {/* Input field (no border itself) */}
                     <FormField
                       control={form.control}
                       name='meetingDuration'
@@ -413,13 +429,20 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           <FormControl>
                             <Input
                               placeholder='Enter Duration'
-                              className='rounded-r-none border-r-0'
+                              className={cn(
+                                'rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0',
+                                (form.formState.errors.meetingDuration ||
+                                  form.formState.errors.durationType) &&
+                                  'text-destructive'
+                              )}
                               {...field}
                             />
                           </FormControl>
                         </FormItem>
                       )}
                     />
+
+                    {/* Select field (no border itself) */}
                     <FormField
                       control={form.control}
                       name='durationType'
@@ -430,8 +453,12 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                             value={field.value}
                           >
                             <FormControl>
-                              <SelectTrigger className='w-32 rounded-l-none border-l-0'>
-                                <SelectValue />
+                              <SelectTrigger
+                                className={cn(
+                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0'
+                                )}
+                              >
+                                <SelectValue placeholder='Minutes' />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -443,6 +470,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       )}
                     />
                   </div>
+
+                  {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
                     <p className='text-destructive text-sm font-medium'>
