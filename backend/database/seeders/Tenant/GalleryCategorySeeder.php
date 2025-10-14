@@ -46,6 +46,16 @@ class GalleryCategorySeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
+
+            // Home design specific
+            [
+                'name' => 'Floor Plan',
+                'image_size' => '900X900',
+                'type' => ['home_design'],
+                'is_default' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
             // Additional categories that might be needed
             /* [
                 'name' => 'Floor Plan',
@@ -92,7 +102,7 @@ class GalleryCategorySeeder extends Seeder
             'Floor Plans (900X900)',
             'Elevation (900X900)',
             // Add the additional categories you want to remove
-            'Floor Plan',
+            //'Floor Plan',
             'Site Plan',
             'Amenities',
             'Location Map',
