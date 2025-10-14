@@ -403,7 +403,7 @@ export function AddOpportunityDialog({
       if (!value.trim()) error = 'Stage name is required.'
     }
     if (field === 'pipline_id') {
-      if (!value.trim()) error = 'Pipeline name is required.'
+      if (!String(value).trim()) error = 'Pipeline name is required.';
     }
     if (field === 'owner_id') {
       if (!value.trim()) error = 'Owner name is required.'

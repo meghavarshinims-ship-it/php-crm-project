@@ -96,7 +96,7 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-semibold">
+            <FormLabel className="text-foreground font-semibold translate-y-2">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
             </FormLabel>

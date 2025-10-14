@@ -12,6 +12,7 @@ import {
   getAllRoleId,
   getAllTime,
   getEmployeeById,
+  getUserLocation,
   updateEmployee,
   updateEmployeeProfile,
 } from '@/api/Employee'
@@ -115,7 +116,7 @@ export function DatePickerField({
               }}
               captionLayout='dropdown'
               toYear={new Date().getFullYear()}
-              // disabled={(date) => date > new Date()}
+            // disabled={(date) => date > new Date()}
             />
           </div>
         </PopoverContent>
@@ -250,6 +251,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     [] as any
   )
   const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
+  const [userCountry, setUserCountry] = useState('');
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("usertimezoneee=====>>>", userTimezone);
+
+  console.log("userCountryyy=====>", userCountry);
+
 
   // Filtered arrays for options
   const filteredStates = states.filter((s) =>
@@ -275,6 +282,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   useEffect(() => {
     setCurrentEmployeeId(employeeId)
   }, [employeeId])
+
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      console.log("resssss=====>>>", res);
+      setUserCountry(res?.country?.name)
+      setUserTimezone(res?.timezone?.name)
+    })
+  }, [])
 
   // Load static options (countries)
   useEffect(() => {
@@ -389,7 +404,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           signature_description: emp.signature_description || '',
           is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
           is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
-          is_sales_agent: emp.is_sales_agent ===1 ? "1" : "0",
+          is_sales_agent: emp.is_sales_agent === 1 ? "1" : "0",
         }
 
         // Load cascade data sequentially and set form data at the end
@@ -930,7 +945,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   const handleChange = (field: string, value: string) => {
 
-  
+
 
     setFormData((prev) => {
       const newFormData = { ...prev, [field]: value }
@@ -1136,7 +1151,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           emergency_email: formData.emergency_email || undefined,
           emergency_mobile_no: formData.emergency_mobile_no || undefined,
           emergency_relationship: formData.emergency_relationship || undefined,
-          is_sales_agent: formData.is_sales_agent==='1' ? 1 : 0,
+          is_sales_agent: formData.is_sales_agent === '1' ? 1 : 0,
         }
 
         // Add password only if provided
@@ -1517,7 +1532,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               }}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select Country' />
+                <SelectValue placeholder={
+                  userCountry ? (
+                    <span className="text-black">{userCountry}</span>
+                  ) : (
+                    'Select Country'
+                  )
+                }
+                />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
@@ -1729,7 +1751,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               onValueChange={(val) => handleChange('timezone_id', val)}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Choose Timezone' />
+                <SelectValue placeholder={
+                  userTimezone ? (
+                    <span className="text-black">{userTimezone}</span>
+                  ) : (
+                    'Select Country'
+                  )
+                } />
               </SelectTrigger>
               <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
                 {selectedTimeZone.map((time) => (
@@ -1751,23 +1779,23 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
 
-             <div className='space-y-2'>
-             <Label>Sales Agent</Label>
+          <div className='space-y-2'>
+            <Label>Sales Agent</Label>
             <Checkbox
-                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+              className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
               checked={formData.is_sales_agent === "1"}
               onCheckedChange={(checked) =>
                 handleChange('is_sales_agent', checked ? "1" : "0")
               }
             />
-                  
-        </div>
+
+          </div>
 
         </div>
 
-     
 
-      
+
+
 
       </section>
 

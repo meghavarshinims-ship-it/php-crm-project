@@ -1194,7 +1194,7 @@ const MyProfile = () => {
                             focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
                             focus-within:bg-blue-50 rounded-md p-2"
                     >
-                        <textarea
+                        {/* <textarea
                             value={signature}
                             onChange={(e) => setSignature(e.target.value)}
                             contentEditable
@@ -1203,6 +1203,25 @@ const MyProfile = () => {
                             data-placeholder="Enter Description"
                         />
 
+                        <TextEditorToolbar targetRef={textRef} /> */}
+
+                        <div
+                            ref={textRef}
+                            contentEditable
+                            onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                                setSignature(e.currentTarget.innerHTML) // :white_check_mark: use innerHTML instead of textContent
+                            }
+                            //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
+                            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                            suppressContentEditableWarning
+                            data-placeholder="Body Text"
+                            onPaste={(e) => {
+                                e.preventDefault();
+                                const text = e.clipboardData.getData("text/plain"); // get only plain text
+                                document.execCommand("insertText", false, text);
+                            }}
+                        ></div>
+                        {/* <TextEditorToolbar targetRef={textRef} /> */}
                         <TextEditorToolbar targetRef={textRef} />
                     </div>
 

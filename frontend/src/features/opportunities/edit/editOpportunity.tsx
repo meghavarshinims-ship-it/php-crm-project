@@ -1847,7 +1847,7 @@ function EmailCard({
   //     console.error('Download failed:', error)
   //   }
   // }
-  
+
   const downloadFile = (fileUrl: string, fileName?: string) => {
     try {
       const finalUrl = normalizeFileUrl(fileUrl);
@@ -2823,7 +2823,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm'>
+                  <Label className='mb-2 text-sm translate-y-2'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2847,7 +2847,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm'>Primary Email</Label>
+                  <Label className='mb-2 text-sm translate-y-2'>Primary Email</Label>
                   <Input
                     {...field}
                     placeholder='Enter Primary Email'
@@ -2892,7 +2892,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryPhoneNo'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 text-sm'>Primary Phone No</Label>
+                  <Label className='mb-2 text-sm translate-y-2'>Primary Phone No</Label>
                   <PhoneInput
                     {...field}
                     country='us'
@@ -2916,7 +2916,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>Additional Contacts (Max:10)</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Additional Contacts (Max:10)</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -2985,7 +2985,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm'>
+                  <Label className='mb-2 text-sm translate-y-2'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -3004,7 +3004,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3035,7 +3035,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>
+            <Label className='mb-2 text-sm translate-y-2'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3088,7 +3088,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3124,7 +3124,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm'>Opportunity Value</Label>
+                  <Label className='mb-2 text-sm translate-y-2'>Opportunity Value</Label>
                   <Input {...field} type='number' step='0.01' />
                 </div>
               )}
@@ -3132,7 +3132,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>
+            <Label className='mb-2 text-sm translate-y-2'>
               Owner<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3181,7 +3181,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Followers</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Followers</Label>
             <Controller
               control={control}
               name='followerId'
@@ -3215,7 +3215,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='businessName'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm'>Business Name</Label>
+                  <Label className='mb-2 text-sm translate-y-2'>Business Name</Label>
                   <Input {...field} />
                 </div>
               )}
@@ -3294,7 +3294,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           />
 
           <div>
-            <Label className='mb-2 text-sm'>Industry Type</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Industry Type</Label>
             <Controller
               control={control}
               name='industryTypeId'
@@ -3325,7 +3325,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Follow Up</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Follow Up</Label>
             <Controller
               control={control}
               name='followUpId'
@@ -3356,15 +3356,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Expected Closing Date</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Expected Closing Date</Label>
             <DatePickerInput control={control} name='expectedClosingDate' />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Estimated Move In Date</Label>
             <DatePickerInput control={control} name='estimatedMoveInDate' />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>Industry</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Industry</Label>
             <Controller
               control={control}
               name='industry'
@@ -3394,7 +3394,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>Priority</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Priority</Label>
             <Controller
               control={control}
               name='priority'
@@ -3417,7 +3417,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Interested</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Interested</Label>
             <Controller
               control={control}
               name='interestedId'
@@ -3447,18 +3447,18 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>Intended Day of Closing</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Intended Day of Closing</Label>
             <DatePickerInput control={control} name='intendedClosingDay' />
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Notes Modified Date</Label>
+            <Label className='mb-2 text-sm translate-y-2'>Notes Modified Date</Label>
             <DatePickerInput control={control} name='notesModifiedDate' />
           </div>
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 text-sm'>Add Attachment</Label>
+          <Label className='mb-2 ml-2 text-sm translate-y-4'>Add Attachment</Label>
           <Controller
             control={control}
             name='attachment'
