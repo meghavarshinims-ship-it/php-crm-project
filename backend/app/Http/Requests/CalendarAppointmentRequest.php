@@ -38,6 +38,10 @@ class CalendarAppointmentRequest extends FormRequest
             'meeting_url'       => 'nullable|url|max:255',
             'appointment_source' => 'nullable|string|max:255',
             'opportunity_id'     => 'nullable|integer',
+            'reminder_enabled'   => 'nullable|boolean',
+            'reminder_before_minutes' => 'nullable|integer',
+            'user_timezone'    => 'nullable|string',
+            'reminder_type'     => 'nullable|string',
         ];
     }
 }
