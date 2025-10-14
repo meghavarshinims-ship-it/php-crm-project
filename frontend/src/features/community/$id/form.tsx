@@ -600,12 +600,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await deleteVideo(video_id as number) 
        setValue('video_id', null)
        toast.success('Video deleted Successfully', { duration: 3000 })
-      setOpen(false)
     } catch (error) {
       console.error("Error deleting video:", error)
       toast.success('Video delete failed', { duration: 3000 })
     } finally {
       setLoading(false)
+       setOpen(false)
     }
   }
 
