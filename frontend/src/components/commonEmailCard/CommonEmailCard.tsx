@@ -7,6 +7,8 @@ import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
 import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { AlertDialogHeader } from "../ui/alert-dialog";
 // import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface Attachment {
@@ -42,6 +44,7 @@ interface EmailCardProps {
 
 const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
     ({ email, handlePrint, downloadFile, emailCardRef, open, setOpen }, ref) => {
+        const [openPreview, setOpenPreview] = React.useState(false);
         return (
             <div
                 ref={emailCardRef}
@@ -163,28 +166,64 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                             <p className="text-sm font-semibold text-black">Attachments</p>
                             <div className="flex gap-2 flex-wrap">
                                 {email.attachments.map((attachment, index) => (
-                                    <div
-                                        key={index}
-                                        className="border border-gray-300 rounded-md p-2 h-[56px] bg-white flex flex-col justify-between"
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <img
-                                                src={attachment.type === "image/jpeg" ? EmailAttachedFile1 : EmailAttachedFile}
-                                                alt={attachment.name}
-                                                className="w-4 h-4"
-                                            />
-                                            <span className="text-xs font-semibold">{attachment.file_name}</span>
-                                        </div>
-                                        <p
-                                            className="text-xs text-[var(--crm-btn-color)] text-end cursor-pointer hover:underline hover:text-[var(--crm-btnHover-color)]"
+                                    <>
+                                        <div
+                                            key={index}
+                                            className="border border-gray-300 rounded-md p-2 h-[56px] bg-white flex flex-col justify-between"
                                             onClick={(e) => {
-                                                e.stopPropagation();
-                                                downloadFile(attachment.url, attachment.file_name);
+                                                e.stopPropagation()
+                                                setOpenPreview(true)
                                             }}
                                         >
-                                            Download
-                                        </p>
-                                    </div>
+                                            <div className="flex items-center gap-2">
+                                                <img
+                                                    src={attachment.type === "image/jpeg" ? EmailAttachedFile1 : EmailAttachedFile}
+                                                    alt={attachment.name}
+                                                    className="w-4 h-4"
+                                                />
+                                                <span className="text-xs font-semibold">{attachment.file_name}</span>
+                                            </div>
+                                            <p
+                                                className="text-xs text-[var(--crm-btn-color)] text-end cursor-pointer hover:underline hover:text-[var(--crm-btnHover-color)]"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    downloadFile(attachment.url, attachment.file_name);
+                                                }}
+                                            >
+                                                Download
+                                            </p>
+                                        </div>
+                                        <Dialog open={openPreview} onOpenChange={setOpenPreview}>
+                                            <DialogContent className="sm:max-w-4xl h-auto">
+                                                <AlertDialogHeader>
+                                                    <DialogTitle>Preview: {attachment.file_name}</DialogTitle>
+                                                </AlertDialogHeader>
+                                                <div className="w-full min-h-[500px] flex items-center justify-center">
+                                                    {attachment.url ? (
+                                                        attachment.file_name.endsWith(".pdf") ? (
+                                                            <iframe
+                                                                src={attachment.url}
+                                                                title="Document Preview"
+                                                                className="w-full h-full rounded-md border"
+                                                            />
+                                                        ) : attachment.file_name.match(/\.(jpg|jpeg|png|gif)$/i) ? (
+                                                            <img
+                                                                src={attachment.url}
+                                                                alt={attachment.file_name}
+                                                                className="max-h-full max-w-full rounded-md object-contain"
+                                                            />
+                                                        ) : (
+                                                            <div className="text-sm text-gray-500">
+                                                                Preview not available for this file type.
+                                                            </div>
+                                                        )
+                                                    ) : (
+                                                        <div className="text-sm text-gray-500">No preview available</div>
+                                                    )}
+                                                </div>
+                                            </DialogContent>
+                                        </Dialog>
+                                    </>
                                 ))}
                             </div>
                         </div>
