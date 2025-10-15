@@ -55,6 +55,10 @@ export function CalendarEvent({
             event.color,
             'bg-opacity-90 hover:bg-opacity-100'
           )}
+          style={{
+            color: event?.meta?.calendar?.meeting_colour,
+            borderColor: event?.meta?.calendar?.meeting_colour,
+          }}
         >
           <div className='flex h-full flex-col'>
             <div

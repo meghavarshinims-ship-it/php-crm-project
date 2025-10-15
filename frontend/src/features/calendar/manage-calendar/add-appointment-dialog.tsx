@@ -32,12 +32,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor'
 import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
 import { transformContactData } from '@/features/contacts/components/ContactTable/table'
 import { createAppointment } from '../api/create-appointment'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
-import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor'
 
 interface TeamMember {
   id: string
@@ -509,9 +509,9 @@ export function BookAppointmentDialog({
 
   useEffect(() => {
     if (textRef.current && formData.description !== textRef.current.innerHTML) {
-      textRef.current.innerHTML = formData.description || "";
+      textRef.current.innerHTML = formData.description || ''
     }
-  }, [formData.description]);
+  }, [formData.description])
   return (
     <Dialog
       open={open}
@@ -523,7 +523,7 @@ export function BookAppointmentDialog({
         onOpenChange(isOpen)
       }}
     >
-      <DialogContent className='min-w-[986px] rounded-2xl'>
+      <DialogContent className='max-h-[90%] min-w-[75%] overflow-y-auto rounded-2xl'>
         <DialogHeader>
           <DialogTitle className='text-xl font-semibold'>
             {data ? 'Edit Appointment' : 'Book Appointment'}
@@ -574,7 +574,7 @@ export function BookAppointmentDialog({
         </div>
 
         {/* Description */}
-        <div className="border border-gray-300 rounded-md p-2">
+        <div className='rounded-md border border-gray-300 p-2'>
           <div
             ref={textRef}
             contentEditable
@@ -584,15 +584,15 @@ export function BookAppointmentDialog({
                 description: (e.target as HTMLDivElement).innerHTML,
               }))
             }
-            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[80px] max-h-[150px] overflow-y-auto break-words overflow-wrap-break-word overflow-x-auto border rounded-md p-2 break-words break-all"
+            className='empty:before:text-muted-foreground overflow-wrap-break-word max-h-[150px] min-h-[80px] overflow-x-auto overflow-y-auto rounded-md border p-2 break-words break-all empty:before:pointer-events-none empty:before:content-[attr(data-placeholder)]'
             suppressContentEditableWarning
             aria-disabled={!isCalendarSelected}
-            data-placeholder="Body Text"
-            dangerouslySetInnerHTML={{ __html: formData.description || "" }}
+            data-placeholder='Body Text'
+            dangerouslySetInnerHTML={{ __html: formData.description || '' }}
             onPaste={(e) => {
-              e.preventDefault();
-              const text = e.clipboardData.getData("text/plain");
-              document.execCommand("insertText", false, text);
+              e.preventDefault()
+              const text = e.clipboardData.getData('text/plain')
+              document.execCommand('insertText', false, text)
             }}
           ></div>
 
@@ -688,7 +688,7 @@ export function BookAppointmentDialog({
               type='hidden'
               name='contact'
               value={contactId}
-              onChange={() => { }}
+              onChange={() => {}}
             />
           )}
         </div>
