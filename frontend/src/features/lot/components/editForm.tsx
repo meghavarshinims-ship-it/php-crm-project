@@ -365,16 +365,50 @@ useEffect(() => {
       form.setValue('address', lotInfoData.address || '')
 
       form.setValue('lot_size', lotInfoData.lot_size == 0 ? "" : formatFloatValue(lotInfoData.lot_size) || '')
-      form.setValue('bedrooms', lotInfoData.bedrooms == 0 ? '': formatFloatValue(lotInfoData.bedrooms) || '')
+    
 
-      form.setValue(
-        'bathrooms',
-        lotInfoData.bathrooms == 0 ? '' : formatFloatValue(lotInfoData.bathrooms) 
-      )
-      form.setValue(
-        'garage_capacity',
-        lotInfoData.garage_capacity ==0 ? "" : formatFloatValue(lotInfoData.garage_capacity)
-      )
+       const bedrooms = parseFloat(lotInfoData.bedrooms as any) || 0;
+        if (bedrooms > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('bedrooms', formatFloatValue(bedrooms));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('bedrooms', formatFloatValue(lotInfoData.home_design.number_of_bedrooms));
+          } else {
+            form.setValue('bedrooms', ''); // fallback
+          }
+        }
+
+      const bathrooms = parseFloat(lotInfoData.bathrooms as any) || 0;
+        if (bathrooms > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('bathrooms', formatFloatValue(bathrooms));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('bathrooms', formatFloatValue(lotInfoData.home_design.number_of_bathrooms));
+          } else {
+            form.setValue('bathrooms', ''); // fallback
+          }
+        }
+
+          const garageCapacity = parseFloat(lotInfoData.garage_capacity as any) || 0;
+        if (garageCapacity > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('garage_capacity', formatFloatValue(garageCapacity));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('garage_capacity', formatFloatValue(lotInfoData.home_design.garage_capacity));
+          } else {
+            form.setValue('garage_capacity', ''); // fallback
+          }
+        }
+
+    
+
+
       form.setValue(
         'home_design_story_id',
         lotInfoData.home_design_story_id || ''
