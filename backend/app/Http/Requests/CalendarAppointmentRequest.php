@@ -42,6 +42,7 @@ class CalendarAppointmentRequest extends FormRequest
             'reminder_before_minutes' => 'nullable|integer',
             'user_timezone'    => 'nullable|string',
             'reminder_type'     => 'nullable|string',
+            'person_address'   => 'nullable|string|max:255',
         ];
     }
 }

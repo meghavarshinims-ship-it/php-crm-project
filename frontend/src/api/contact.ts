@@ -211,6 +211,11 @@ export const getApprovedWhatsAppTemplates = async () => {
   return data.data
 }
 
+export const getApprovedWhatsAppTemplatesById = async (id: any) => {
+  const { data } = await axios.get(`/whatsapp-templates/${id}`)
+  return data.data
+}
+
 // -- Notes
 export const addNotes = async (body: any) => {
   const { data } = await axios.post(`/notes`, body)

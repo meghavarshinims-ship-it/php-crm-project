@@ -1179,9 +1179,9 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Contact details updated successfully", { duration: 3000 });
+            toast.success(`${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`, { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).response?.data.message, {
+            toast.error(`Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {
@@ -1451,7 +1451,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     <div className="space-y-4">
 
                         <CollapsibleSection
-                            title="Contact Overview"
+                            title={permission === "homeBuilder" ? "Buyer Overview" : "Contact Overview"}
                             sectionId="contactOverview"
                             activeSection={activeSection}
                             isCollapsed={true}
@@ -1498,7 +1498,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 ) : verifyingPersonalEmail || form.getValues("is_email_verified") ? (
                                     <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
-                                    <span
+                                    form.getValues('email') && <span
                                         className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
@@ -1527,7 +1527,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     ) : verifyingEmail || form.getValues("is_business_email_verified") ? (
                                         <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
-                                        <span
+                                        form.getValues('business_email') && <span
                                             className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
@@ -1766,7 +1766,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`}
                         </Button>
                     </div>
                 </Form>

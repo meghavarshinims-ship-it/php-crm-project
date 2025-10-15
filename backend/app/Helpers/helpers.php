@@ -632,3 +632,37 @@ function getLocationDetailsBasesOnIP($ip)
 
     return $defaultLocation;
 }
+
+function generateICS(array $data)
+{
+        $title = $data['title'] ?? 'No Title';
+        $description = $data['description'] ?? '';
+        $location = $data['location'] ?? '';
+        $start = $data['start_time'] ?? now();
+        $end = $data['end_time'] ?? now()->addHour();
+        $timezone = $data['timezone'] ?? 'UTC';
+
+        // Convert times to iCalendar format
+        $dtStart = new DateTime($start, new DateTimeZone($timezone));
+        $dtEnd = new DateTime($end, new DateTimeZone($timezone));
+        $dtStamp = new DateTime('now', new DateTimeZone('UTC'));
+
+        $uid = uniqid() . '@example.com';
+
+        $ics = "BEGIN:VCALENDAR\r\n";
+        $ics .= "VERSION:2.0\r\n";
+        $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
+        $ics .= "CALSCALE:GREGORIAN\r\n";
+        $ics .= "BEGIN:VEVENT\r\n";
+        $ics .= "UID:$uid\r\n";
+        $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
+        $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
+        $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
+        $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";
+        $ics .= "DESCRIPTION:" . addcslashes($description, ",;") . "\r\n";
+        $ics .= "LOCATION:" . addcslashes($location, ",;") . "\r\n";
+        $ics .= "END:VEVENT\r\n";
+        $ics .= "END:VCALENDAR\r\n";
+
+        return $ics;
+}

@@ -32,8 +32,8 @@ import {
   getEmployees,
   getFollowUps,
   getIndustries,
-  getIndustryTypes,
-  getInterested,
+  // getIndustryTypes,
+  // getInterested,
   getOpportunityById,
   getOpportunityStages,
   getPipelines,
@@ -105,6 +105,7 @@ import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 type Pipeline = {
   id: number
@@ -135,10 +136,10 @@ type Employee = {
   last_name?: string
 }
 
-type IndustryType = {
-  id: number
-  name: string
-}
+// type IndustryType = {
+//   id: number
+//   name: string
+// }
 
 interface Contact {
   id: number
@@ -1864,7 +1865,7 @@ function EmailCard({
         link.setAttribute('download', name);
       }
 
-      link.setAttribute('target', '_blank');
+      // link.setAttribute('target', '_blank');
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -2518,10 +2519,11 @@ const DocumentModel = ({ field }: { field: any }) => {
 }
 
 function FormSkeleton() {
+  const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
       <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-        Contact Details
+        {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
       </h3>
 
       {/* Contact fields */}
@@ -2572,12 +2574,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
   const [tags, setTags] = useState<any>([])
-  const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
+  // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
-  const [interestedList, setInterestedList] = useState<any[]>([])
+  // const [interestedList, setInterestedList] = useState<any[]>([])
   const [sources, setSources] = useState<any[]>([])
   const [selectDataLoading, setSelectDataLoading] = useState(true)
+  const industryType = usePermissionStore((state) => state.industryType)
 
   const fetchSelectData = async () => {
     try {
@@ -2588,10 +2591,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         employeesRes,
         contactsRes,
         tagsRes,
-        industryTypesRes,
+        // industryTypesRes,
         followUpsRes,
         industriesRes,
-        interestedRes,
+        // interestedRes,
         sourcesRes,
       ] = await Promise.all([
         getPipelines(),
@@ -2599,10 +2602,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         getEmployees(),
         getContact(),
         getTags(),
-        getIndustryTypes(),
+        // getIndustryTypes(),
         getFollowUps(),
         getIndustries(),
-        getInterested(),
+        // getInterested(),
         getSources(),
       ])
       setPipelines(pipelinesRes)
@@ -2611,10 +2614,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setContacts(contactsRes)
       const formattedTags = processTags(tagsRes)
       setTags(formattedTags)
-      setIndustryTypes(industryTypesRes)
+      // setIndustryTypes(industryTypesRes)
       setFollowUps(followUpsRes)
       setIndustries(industriesRes)
-      setInterestedList(interestedRes)
+      // setInterestedList(interestedRes)
       setSources(sourcesRes)
     } catch (err) {
       console.error('Failed fetching select data: ', err)
@@ -2801,7 +2804,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          Contact Details
+          ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`
         </h3>
         {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
@@ -3293,8 +3296,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             mode='opportunity'
           />
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Industry Type</Label>
+          {/* <div>
+            <Label className='mb-2 text-sm'>Industry Type</Label>
             <Controller
               control={control}
               name='industryTypeId'
@@ -3322,10 +3325,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 </Select>
               )}
             />
-          </div>
-
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Follow Up</Label>
+          </div> */}
+          {industryType === 'homeBuilder' && (<><div>
+            <Label className='mb-2 text-sm'>Follow Up</Label>
             <Controller
               control={control}
               name='followUpId'
@@ -3337,7 +3339,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <SelectTrigger className='w-full border-1'>
                     <SelectValue placeholder='Select Follow Up' />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className='max-h-[250px]'>
                     {followUps.length > 0 ? (
                       followUps.map((fu) => (
                         <SelectItem key={fu.id} value={String(fu.id)}>
@@ -3355,46 +3357,46 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Expected Closing Date</Label>
-            <DatePickerInput control={control} name='expectedClosingDate' />
-          </div>
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Estimated Move In Date</Label>
-            <DatePickerInput control={control} name='estimatedMoveInDate' />
-          </div>
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Industry</Label>
-            <Controller
-              control={control}
-              name='industry'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(val)}
-                  value={field.value ?? ''}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Industry' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {industries.length > 0 ? (
-                      industries.map((ind: any) => (
-                        <SelectItem key={ind.id} value={ind.name}>
-                          {ind.name}
+            <div>
+              <Label className='mb-2 text-sm'>Expected Closing Date</Label>
+              <DatePickerInput control={control} name='expectedClosingDate' />
+            </div>
+            <div>
+              <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
+              <DatePickerInput control={control} name='estimatedMoveInDate' />
+            </div>
+            <div>
+              <Label className='mb-2 text-sm'>Industry</Label>
+              <Controller
+                control={control}
+                name='industry'
+                render={({ field }) => (
+                  <Select
+                    onValueChange={(val) => field.onChange(val)}
+                    value={field.value ?? ''}
+                  >
+                    <SelectTrigger className='w-full border-1'>
+                      <SelectValue placeholder='Select Industry' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {industries.length > 0 ? (
+                        industries.map((ind: any) => (
+                          <SelectItem key={ind.id} value={ind.name}>
+                            {ind.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value='no-data' disabled>
+                          No Data Found
                         </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        No Data Found
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Priority</Label>
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+            {/* <div>
+            <Label className='mb-2 text-sm'>Priority</Label>
             <Controller
               control={control}
               name='priority'
@@ -3414,10 +3416,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 </Select>
               )}
             />
-          </div>
+          </div> */}
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Interested</Label>
+            {/* <div>
+            <Label className='mb-2 text-sm'>Interested</Label>
             <Controller
               control={control}
               name='interestedId'
@@ -3445,16 +3447,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 </Select>
               )}
             />
-          </div>
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Intended Day of Closing</Label>
+          </div> */}
+            {/* <div>
+            <Label className='mb-2 text-sm'>Intended Day of Closing</Label>
             <DatePickerInput control={control} name='intendedClosingDay' />
-          </div>
+          </div> */}
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>Notes Modified Date</Label>
+            {/* <div>
+            <Label className='mb-2 text-sm'>Notes Modified Date</Label>
             <DatePickerInput control={control} name='notesModifiedDate' />
-          </div>
+          </div> */}
+          </>)}
+
+
         </div>
 
         <div className='col-span-2'>

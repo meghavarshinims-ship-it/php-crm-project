@@ -622,41 +622,52 @@ export function BookAppointmentDialog({
             )}
           </div>
 
-          <div>
-            <Label>Select Contact</Label>
-            <Select
-              disabled={!isCalendarSelected}
-              value={contactId || formData.contact}
-              onValueChange={(v) => setFormData((p) => ({ ...p, contact: v }))}
-            >
-              <SelectTrigger
-                className={`${inputClass} ${
-                  formData.contact
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
-                }`}
-                disabled={!!contactId}
+          {!contactId ? (
+            <div>
+              <Label>Select Contact</Label>
+              <Select
+                disabled={!isCalendarSelected}
+                value={formData.contact}
+                onValueChange={(v) =>
+                  setFormData((p) => ({ ...p, contact: v }))
+                }
               >
-                <SelectValue placeholder='Select Contact' />
-              </SelectTrigger>
-              <SelectContent>
-                {contacts.length > 0 ? (
-                  contacts.map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <p className='text-muted-foreground p-2 text-sm'>
-                    No data found
-                  </p>
-                )}
-              </SelectContent>
-            </Select>
-            {errors.contact && (
-              <p className='mt-1 text-sm text-red-500'>{errors.contact}</p>
-            )}
-          </div>
+                <SelectTrigger
+                  className={`${inputClass} ${
+                    formData.contact
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  <SelectValue placeholder='Select Contact' />
+                </SelectTrigger>
+                <SelectContent>
+                  {contacts.length > 0 ? (
+                    contacts.map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <p className='text-muted-foreground p-2 text-sm'>
+                      No data found
+                    </p>
+                  )}
+                </SelectContent>
+              </Select>
+              {errors.contact && (
+                <p className='mt-1 text-sm text-red-500'>{errors.contact}</p>
+              )}
+            </div>
+          ) : (
+            // Hidden field (still includes contactId in payload)
+            <input
+              type='hidden'
+              name='contact'
+              value={contactId}
+              onChange={() => {}}
+            />
+          )}
         </div>
 
         {/* Date & Time */}

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select"
 import { AlertCircle, ChevronDown, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { createOpportunity, getContact, getEmployees, getIndustryTypes, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
+import { createOpportunity, getContact, getEmployees, getOpportunityStages, getPipelines, getStatuses, getContactById } from "@/api/Opportunity"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
@@ -20,6 +20,7 @@ import { getTags } from "@/api/contact"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { CustomPhoneInput } from "../components/OpportunitiesTable/AddOpportunityDialog"
+import { usePermissionStore } from "@/stores/permissionStore"
 //import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 type Pipeline = {
@@ -49,10 +50,10 @@ type Employee = {
     employee_id: string
 }
 
-type IndustryType = {
-    id: number
-    name: string
-}
+// type IndustryType = {
+//     id: number
+//     name: string
+// }
 
 interface Contact {
     id: number;
@@ -111,7 +112,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const [stages, setStages] = useState<Stage[]>([])
     const [statuses, setStatuses] = useState<Status[]>([])
     const [tags, setTags] = useState<Tag[]>([])
-    const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
+    // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
     const [employees, setEmployees] = useState<Employee[]>([])
     const [contact, setContact] = useState<Contact[]>([]);
     const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -124,7 +125,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const contactInputRef = useRef<HTMLInputElement>(null);
     const contactDropdownRef = useRef<HTMLDivElement>(null);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-
+    const industryType = usePermissionStore((state) => state.industryType)
 
 
     useEffect(() => {
@@ -182,11 +183,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     tags: contact.tags.map(t => t.id),
                 }));
                 // validateField("email", contactDetails.email || "");
-                // validateField("phone_no", contactDetails.phone_no || "");
+                validateField("phone_no", contactDetails.phone_no || "");
             }
         } catch (error) {
-            console.error("Failed to fetch contact details:", error);
-            toast.error("Failed to fetch contact details.");
+            console.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, error);
+            toast.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, {duration: 3000});
         }
     };
 
@@ -238,7 +239,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     };
 
     const formatPhoneNumber = (value: string): string => {
-        const cleaned = value.replace(/\D/g, '').slice(0, 10)
+        const cleaned = value.replace(/\D/g, '').slice(0, 12)
         const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,4})$/)
 
         if (!match) return value
@@ -254,9 +255,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     }
 
     const handlePhoneChange = (value: string) => {
-        const formatted = formatPhoneNumber(value);
-        setFormData((prev) => ({ ...prev, phone_no: formatted }));
-        const digits = formatted.replace(/\D/g, "");
+        // const formatted = formatPhoneNumber(value);
+        setFormData((prev) => ({ ...prev, phone_no: value }));
+        const digits = value.replace(/\D/g, "");
         validateField("phone_no", digits);
     };
 
@@ -276,13 +277,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             }
         }
 
-        if (field === "phone_no") {
-            if (!value.trim()) {
-                error = "Invalid phone number.";
-            } else {
-                error = "";
-            }
-        }
+        // if (field === "phone_no") {
+        //     if (!value.trim()) {
+        //         error = "Invalid phone number.";
+        //     } else {
+        //         error = "";
+        //     }
+        // }
 
         if (field === "opportunity_name") {
             if (!value.trim()) error = "Opportunity name is required."
@@ -399,7 +400,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             safeFetch(getPipelines, setPipelines),
             safeFetch(getStatuses, setStatuses),
             safeFetch(getTags, setTags),
-            safeFetch(getIndustryTypes, setIndustryTypes),
+            // safeFetch(getIndustryTypes, setIndustryTypes),
             safeFetch(getEmployees, setEmployees),
             safeFetch(getContact, setContact),
         ]);
@@ -439,12 +440,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <div className="px-6 overflow-y-auto">
                     <section className="py-2">
                         <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
-                            Contact Details
+                            {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="relative space-y-2" ref={contactDropdownRef}>
                                 <Label>
-                                    Primary Contact Name
+                                    Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
                                     <span className="text-red-500">*</span>
                                 </Label>
 
@@ -840,7 +841,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                 </Popover>
                             </div>
 
-                            <div className="space-y-2">
+                            {/* <div className="space-y-2">
                                 <Label>Industry Type</Label>
                                 <Select
                                     onValueChange={(val) => handleChange("industry_type_id", val)}
@@ -862,7 +863,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                                         )}
                                     </SelectContent>
                                 </Select>
-                            </div>
+                            </div> */}
                         </div>
                     </section>
                 </div>
