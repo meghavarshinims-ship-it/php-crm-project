@@ -30,6 +30,7 @@ export function CalendarEvent({
   const [isOpen, setIsOpen] = useState(false)
   // Format time for display
   const formatTime = (time: string) => {
+    console.log(time, '@time')
     const [hours, minutes] = time.split(':').map(Number)
     const period = hours >= 12 ? 'PM' : 'AM'
     const displayHours = hours % 12 || 12
@@ -45,7 +46,6 @@ export function CalendarEvent({
   const duration = timeToMinutes(event.endTime) - timeToMinutes(event.startTime)
   const isSmallEvent = duration < 45
 
-  console.log(event)
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -69,7 +69,9 @@ export function CalendarEvent({
                   isSmallEvent ? 'line-clamp-1' : 'line-clamp-2'
                 )}
               >
-                {event?.meta?.appointment_title}
+                {event?.meta?.appointment_title ||
+                  event?.meta?.calendar?.name ||
+                  ''}
               </span>
             </div>
             {isSmallEvent && (

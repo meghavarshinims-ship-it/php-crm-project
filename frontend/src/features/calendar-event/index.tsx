@@ -42,6 +42,8 @@ export default function CalendarView() {
     return false
   }
 
+  console.log(currentDayEvents, '@currentDayEvents')
+
   return (
     <>
       <PageHeader>Calendar</PageHeader>
@@ -72,9 +74,12 @@ export default function CalendarView() {
                 <DailyCalendarView
                   events={currentDayEvents?.map((el) => ({
                     id: el?.meta?.calendar?.id || '',
-                    title: el?.title || '',
-                    startTime: el?.meta?.start_time?.split(' ')[1] || '',
-                    endTime: el?.meta?.end_time?.split(' ')[1] || '',
+                    title:
+                      el?.meta?.appointment_title ||
+                      el?.meta?.calendar?.name ||
+                      '',
+                    startTime: format(new Date(el?.meta?.start_time), 'HH:mm'),
+                    endTime: format(new Date(el?.meta?.end_time), 'HH:mm'),
                     color: el?.color || '',
                     meta: el?.meta,
                   }))}

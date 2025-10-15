@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FormattedContact, RawContact } from '@/types/contact'
 import { CalendarIcon, Loader2, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { getEmployees } from '@/api/Employee'
+import { getEmployees, getUserLocation } from '@/api/Employee'
 import { getContact } from '@/api/Opportunity'
 import { getAllTime } from '@/api/businessProfile'
 import { useContactStore } from '@/stores/contactStore'
@@ -90,7 +90,10 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
           <Input
             placeholder='Search...'
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              e.preventDefault()
+              setSearch(e.target.value)
+            }}
             onKeyDown={(e) => e.stopPropagation()} // Prevent Radix typeahead
             autoFocus
             className='w-full rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0'
@@ -260,6 +263,17 @@ export function BookAppointmentDialog({
   })
 
   useEffect(() => {
+    if (!data) {
+      getUserLocation().then((res) => {
+        setFormData((p) => ({
+          ...p,
+          timezone: res?.timezone?.name || '',
+        }))
+      })
+    }
+  }, [])
+
+  useEffect(() => {
     if (data) {
       setFormData({
         ...data,
@@ -267,7 +281,7 @@ export function BookAppointmentDialog({
 
       if (data.date) {
         setDate(new Date(data.date))
-        fetchSlots(format(new Date(data.date), 'yyyy-MM-dd'))
+        fetchSlots(format(new Date(data.date), 'yyyy-MM-dd'), data.timezone)
       }
     }
   }, [data])
@@ -325,13 +339,14 @@ export function BookAppointmentDialog({
     return datetime // fallback: return original if format unexpected
   }
 
-  const fetchSlots = async (formattedDate: string) => {
+  const fetchSlots = async (formattedDate: string, timezone: string) => {
     try {
       setSlotLoading(true)
       setFormData((prev) => ({ ...prev, date: formattedDate }))
       const availabilityRes = await getAppointmentAvailability(
         formData.calendarId,
-        formattedDate
+        formattedDate,
+        timezone
       )
       const slots = availabilityRes?.slots
       const formattedSlots = slots?.map((slot: any) => ({
@@ -358,9 +373,9 @@ export function BookAppointmentDialog({
   useEffect(() => {
     if (date) {
       const formattedDate = format(date, 'yyyy-MM-dd')
-      fetchSlots(formattedDate)
+      fetchSlots(formattedDate, formData.timezone)
     }
-  }, [date])
+  }, [date, formData.timezone])
 
   // const handleSubmit = async () => {
   //     setLoading(true)
@@ -663,7 +678,17 @@ export function BookAppointmentDialog({
               <SearchableSelect
                 isCalendarSelected={isCalendarSelected}
                 value={formData.timezone}
-                onChange={(v) => setFormData((p) => ({ ...p, timezone: v }))}
+                onChange={(v) =>
+                  setFormData((p) => ({
+                    ...p,
+                    timezone: v,
+                    slot: {
+                      start_time: '',
+                      end_time: '',
+                      calendar_timezone_time: { start: '', end: '' },
+                    },
+                  }))
+                }
                 options={timezone}
                 placeholder='Select Timezone'
                 inputClass='mt-1 w-full rounded-md'
@@ -705,7 +730,18 @@ export function BookAppointmentDialog({
               </Popover> */}
               <DatePicker
                 isCalendarSelected={isCalendarSelected}
-                setDate={setDate}
+                // @ts-ignore
+                setDate={(date) => {
+                  setDate(date)
+                  setFormData((p) => ({
+                    ...p,
+                    slot: {
+                      start_time: '',
+                      end_time: '',
+                      calendar_timezone_time: { start: '', end: '' },
+                    },
+                  }))
+                }}
                 date={date}
               />
               {errors.date && (
@@ -863,7 +899,7 @@ export function BookAppointmentDialog({
             <div>
               <Label>Remainder (Before)</Label>
               <Select
-                value={formData.reminderTime.toString()}
+                value={formData.reminderTime?.toString()}
                 onValueChange={(v) =>
                   setFormData((p) => ({
                     ...p,

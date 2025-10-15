@@ -161,7 +161,8 @@ const Event = ({
                 <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
                   {/* <Video className='stroke-primary h-4 w-4' /> */}
                   <span className='w-[70%] flex-1 overflow-hidden text-ellipsis whitespace-nowrap'>
-                    {event?.meta?.appointment_title}
+                    {event?.meta?.appointment_title ||
+                      event?.meta?.calendar?.name}
                   </span>
 
                   <span>
@@ -231,7 +232,7 @@ const Event = ({
             <div className='flex items-center gap-2'>
               <div className='flex-1 text-xl font-bold'>
                 {' '}
-                {event?.meta?.appointment_title}
+                {event?.meta?.appointment_title || event?.meta?.calendar?.name}
               </div>
               <div>
                 <Button
