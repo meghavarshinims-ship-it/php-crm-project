@@ -6,7 +6,8 @@ export interface EmailData {
   to_email: string
   subject: string
   message: string
-  qmi_lot_id: number
+  qmi_lot_id?: number
+  qmi_lot_ids?: number[]
 }
 
 export const getQmiLots = async (
@@ -37,6 +38,7 @@ export const downloadQmiPdf = async (lotId: number): Promise<Blob> => {
   })
   return data
 }
+
 export const sendQmiEmail = async (
   emailData: EmailData
 ): Promise<{ success: boolean; message: string }> => {
