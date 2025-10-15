@@ -14,7 +14,7 @@ export default function ManageCommunity() {
       <PageHeader showBackButton hideSidebar backTo={`/${identifier}/community`} >
      <p className="text-lg font-semibold">{id ==='add' ? "Add" : "Edit"} Community</p>
       </PageHeader>
-      <Main className="pt-6 px-4 py-4">
+      <Main className="px-4 py-6">
         <UpdateCommunity />
       </Main>
     </CommunityProvider>
