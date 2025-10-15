@@ -85,7 +85,7 @@
                 <th>Beds</th>
                 <th>Baths</th>
                 <th>Garages</th>
-                <th>Series</th>
+                {{-- <th>Series</th> --}}
                 <th>Stories</th>
                 <th>Status</th>
             </tr>
@@ -99,7 +99,8 @@
                     <td>{{ $design['bedrooms'] }}</td>
                     <td>{{ $design['bathrooms'] }}</td>
                     <td>{{ $design['garage_capacity'] }}</td>
-                    <td>{{ $design['design_series'] }}</td>
+                 {{-- <td>{{ $design['design_series'] }}</td> --}}
+
                     <td>{{ $design['design_story'] }}</td>
                     <td>{{ $design['status'] }}</td>
                 </tr>

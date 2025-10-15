@@ -9,8 +9,8 @@ export default function HomeBuildersSettings() {
   const tabItems = [
 
      { label: "Stories", value: "home-design-stories"},
-      { label: "Series", value: "home-design-series"},
-    { label: "Home Status", value: "lot-statuses"},
+     /* { label: "Series", value: "home-design-series"},*/
+    { label: "Lot Status", value: "lot-statuses"},
     { label: "Home Design Status", value: "home-designs-status"},
      { label: "Gallery", value: "gallery-categories"},
     

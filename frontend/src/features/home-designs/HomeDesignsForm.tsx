@@ -10,7 +10,7 @@ import {
   getHomeDesignStatus,
   getCommunities,
   getHomeDesignStories,
-  getHomeDesignSeries
+ // getHomeDesignSeries
 } from '@/api/Dropdown'
 import {
   createHomeDesign,
@@ -97,9 +97,9 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Stories is required'),
 
       home_design_series_id: z
-      .string()
-      .min(1, 'Series is required')
-      .refine((val) => val.trim().length > 0, 'Stories is required'),
+      .string().optional(),
+    //  .min(1, 'Series is required')
+      //.refine((val) => val.trim().length > 0, 'Stories is required'),
 
     plan_description: z
       .string()
@@ -334,7 +334,7 @@ const FileUploadWithLabel = ({
         !file.type.includes('pdf') &&
         !file.name.toLowerCase().endsWith('.pdf')
       ) {
-        setFileError('Only PDF files are allowed')
+        setFileError('Only PDF file is allowed')
         onFileChange(null) // Don't pass invalid file to parent
         return
       }
@@ -527,7 +527,7 @@ export default function HomeDesignsForm({
   const watchedStatus = watch('status_id')
   const watchedStory = watch('home_design_story_id')
   const watchedName = watch('name')
-  const watchedSeries = watch('home_design_series_id')
+  //const watchedSeries = watch('home_design_series_id')
   const watchedBrochureId = watch('brochure_id')
 
   
@@ -548,7 +548,7 @@ useEffect(() => {
   const [status, setStatus] = useState<DropdownOption[]>([])
 
   const [communities, setCommunities] = useState<DropdownOption[]>([])
-  const [series, setSeries] = useState<DropdownOption[]>([])
+  //const [series, setSeries] = useState<DropdownOption[]>([])
   const [story, setStory] = useState<DropdownOption[]>([])
   const [brochureFile, setBrochureFile] = useState<File | null>(null)
   const [existingBrochure, setExistingBrochure] = useState('')
@@ -564,17 +564,17 @@ useEffect(() => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [statusData, communityData, storyData,seriesData] =
+        const [statusData, communityData, storyData] =
           await Promise.all([
             getHomeDesignStatus(),
             getCommunities(),
             getHomeDesignStories(),
-            getHomeDesignSeries()
+           // getHomeDesignSeries()
           ])
         setStatus(statusData as DropdownOption[])
         setCommunities(communityData as DropdownOption[])
         setStory(storyData as DropdownOption[])
-        setSeries(seriesData as DropdownOption[])
+        //setSeries(seriesData as DropdownOption[])
       } catch {
         toast.error('Failed to load static data', { duration: 3000 })
       } finally {
@@ -727,10 +727,10 @@ useEffect(() => {
   }))
 
 
-    const seriesOptions = series.map((s) => ({
+    /*const seriesOptions = series.map((s) => ({
     label: s.title || s.name,
     value: s.id.toString(),
-  }))
+  }))*/
 
 
       const handleDeleteConfirm = async () => {
@@ -754,7 +754,7 @@ useEffect(() => {
       {/* Basic Info */}
 
         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-            Generation Information
+            General Information
           </h3>
           <Separator className='mb-5' />
           
@@ -824,7 +824,7 @@ useEffect(() => {
           error={errors.no_of_exteriors?.message}
         />
 
-         <SelectWithLabel
+       {/* <SelectWithLabel
           label='Series'
           name='home_design_series_id'
           options={seriesOptions}
@@ -832,7 +832,7 @@ useEffect(() => {
           value={watchedSeries}
           error={errors.home_design_series_id?.message}
           required
-        />
+        /> */}
 
         <SelectWithLabel
           label='Stories'

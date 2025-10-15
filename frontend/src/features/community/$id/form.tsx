@@ -175,7 +175,7 @@ const schema = z.object({
         if (!(file instanceof File)) return true // existing URL
         return file.type.startsWith("video/")
       },
-      { message: "Only video files are allowed" }
+      { message: "Only video file are allowed" }
     )
     .refine(
       (file) => {
@@ -453,32 +453,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-      if (res.country_id) {
-        const statesRes = await getStatesByCountry(res.country_id)
-        const statesData = statesRes.map((s: any) => ({
-          label: s.name,
-          value: String(s.id),
-        }))
-        setStates(statesData)
-
-        // Only load cities if a valid state exists
-        if (
-          res.state_id &&
-          statesData.some((s: any) => s.value === String(res.state_id))
-        ) {
-          const citiesRes = await getCitiesByState(res.state_id)
-          const citiesData = citiesRes.map((c: any) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-          setCities(citiesData)
-        } else {
-          setCities([])
-        }
-      } else {
-        setStates([])
-        setCities([])
-      }
+   
 
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
@@ -536,6 +511,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     }
 
     const fetchStates = async () => {
+
+     
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({
@@ -1099,7 +1076,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
            <div className='space-y-6'>
           <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
-           Community Neighbourhoods
+           Community Neighborhoods
           </h3>
           <Separator />
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
@@ -1142,7 +1119,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>Parks</Label>
               <Input
-                type='number'
+                
                 placeholder='Enter Parks'
                 {...register('parks')}
                 className='font-funnel w-full'
