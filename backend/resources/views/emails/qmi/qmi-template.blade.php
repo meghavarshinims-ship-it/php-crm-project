@@ -98,6 +98,15 @@
         .footer strong {
             font-weight: bold;
         }
+
+        .lot-info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 14px;
+            border-left: 4px solid #0077CC;
+        }
     </style>
 </head>
 
@@ -105,7 +114,7 @@
     <div class="email-container">
         <!-- Company Logo -->
         <div class="logo">
-            <img src="https://skad.archestimely.com/file/company_logo/665044cced68b.png?storage=skad" alt="Company Logo">
+            <img src="{{ $logo }}" alt="Company Logo">
         </div>
 
         <!-- Applicant Name -->
@@ -116,23 +125,29 @@
             {{ $description }}
         </div>
 
+        <!-- Lot Information for multiple lots -->
+
+
         <!-- Attachments -->
         @if (isset($fileName))
             <div class="attachments">
                 <h3><strong>Attachments:</strong></h3>
                 <ul>
-                    <li>
-                        <span class="file-icon">📄</span>
-                        <span class="file-name">{{ $fileName }}</span>
-                    </li>
+                    @foreach ($fileName as $fn)
+                        <li>
+                            <span class="file-icon">📄</span>
+                            <span class="file-name">{{ $fn }}</span>
+                        </li>
+                    @endforeach
                 </ul>
+
             </div>
         @endif
 
         <!-- Company Footer -->
         <div class="footer">
             <p>Best Regards</p>
-            <p><strong>{{ env('APP_NAME', 'Your Company') }}</strong></p>
+            <p><strong>{{ $businessname }}</strong></p>
         </div>
     </div>
 </body>

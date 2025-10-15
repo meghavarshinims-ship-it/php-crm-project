@@ -1,6 +1,5 @@
-// QmiTableToolbar.tsx
 import React, { useState, useEffect } from 'react'
-//import { Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { getCommunities, getLotStatus, getHomeDesigns } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { MailDialog } from '@/features/qmi/components/MailDialog'
 
 type Props = {
   onApplyFilter?: (filters: {
@@ -27,6 +27,9 @@ type Props = {
     homeDesign: string
     status: string
   }
+  selectedRowsCount?: number
+  selectedRowIds?: number[]
+  onSendEmail?: (selectedIds: number[]) => void
 }
 
 interface DropdownOption {
@@ -39,7 +42,13 @@ let dropdownCache: Record<string, DropdownOption[]> | null = null
 let loadingPromise: Promise<void> | null = null
 
 const QmiTableToolbar = React.memo(
-  ({ onApplyFilter, onFilterChange, currentFilters }: Props) => {
+  ({
+    onApplyFilter,
+    onFilterChange,
+    currentFilters,
+    selectedRowsCount = 0,
+    selectedRowIds = [],
+  }: Props) => {
     const [filters, setFilters] = useState({
       community: currentFilters?.community || '',
       homeDesign: currentFilters?.homeDesign || '',
@@ -153,107 +162,124 @@ const QmiTableToolbar = React.memo(
     }
 
     return (
-      <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
-        <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
-          <div className='flex w-full flex-col gap-1 sm:w-auto'>
-            <label className='text-sm font-medium'>Community Name</label>
-            <Select
-              onValueChange={(value) =>
-                handleDropdownChange('community', value)
-              }
-              value={filters.community}
-            >
-              <SelectTrigger className='w-full sm:w-[200px]'>
-                <SelectValue placeholder='Choose community' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>All Communities</SelectItem>
-                {loading.community ? (
-                  <SelectItem value='loading' disabled>
-                    Loading...
-                  </SelectItem>
-                ) : (
-                  options.community.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className='flex w-full flex-col gap-1 sm:w-auto'>
-            <label className='text-sm font-medium'>Home Design</label>
-            <Select
-              onValueChange={(value) =>
-                handleDropdownChange('homeDesign', value)
-              }
-              value={filters.homeDesign}
-            >
-              <SelectTrigger className='w-full sm:w-[200px]'>
-                <SelectValue placeholder='Choose home design' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>All Home Designs</SelectItem>
-                {loading.homeDesign ? (
-                  <SelectItem value='loading' disabled>
-                    Loading...
-                  </SelectItem>
-                ) : (
-                  options.homeDesign.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className='flex w-full flex-col gap-1 sm:w-auto'>
-            <label className='text-sm font-medium'>Status</label>
-            <Select
-              onValueChange={(value) => handleDropdownChange('status', value)}
-              value={filters.status}
-            >
-              <SelectTrigger className='w-full sm:w-[180px]'>
-                <SelectValue placeholder='Choose status' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>All Statuses</SelectItem>
-                {loading.status ? (
-                  <SelectItem value='loading' disabled>
-                    Loading...
-                  </SelectItem>
-                ) : (
-                  options.status.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
-            <div className='flex flex-col gap-1'>
-              <Button
-                variant='outline'
-                className='w-full sm:w-[120px]'
-                onClick={handleClearFilters}
+      <>
+        <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
+          <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
+            <div className='flex w-full flex-col gap-1 sm:w-auto'>
+              <label className='text-sm font-medium'>Community Name</label>
+              <Select
+                onValueChange={(value) =>
+                  handleDropdownChange('community', value)
+                }
+                value={filters.community}
               >
-                Clear Filters
-              </Button>
+                <SelectTrigger className='w-full sm:w-[200px]'>
+                  <SelectValue placeholder='Choose community' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='all'>All Communities</SelectItem>
+                  {loading.community ? (
+                    <SelectItem value='loading' disabled>
+                      Loading...
+                    </SelectItem>
+                  ) : (
+                    options.community.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
             </div>
-          </div>
-           {/*} <Button className='w-fit'>
-               <Mail className='h-5 w-5' />
-            </Button> */ }
-        </div>
 
-      </div>
+            <div className='flex w-full flex-col gap-1 sm:w-auto'>
+              <label className='text-sm font-medium'>Home Design</label>
+              <Select
+                onValueChange={(value) =>
+                  handleDropdownChange('homeDesign', value)
+                }
+                value={filters.homeDesign}
+              >
+                <SelectTrigger className='w-full sm:w-[200px]'>
+                  <SelectValue placeholder='Choose home design' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='all'>All Home Designs</SelectItem>
+                  {loading.homeDesign ? (
+                    <SelectItem value='loading' disabled>
+                      Loading...
+                    </SelectItem>
+                  ) : (
+                    options.homeDesign.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className='flex w-full flex-col gap-1 sm:w-auto'>
+              <label className='text-sm font-medium'>Status</label>
+              <Select
+                onValueChange={(value) => handleDropdownChange('status', value)}
+                value={filters.status}
+              >
+                <SelectTrigger className='w-full sm:w-[180px]'>
+                  <SelectValue placeholder='Choose status' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='all'>All Statuses</SelectItem>
+                  {loading.status ? (
+                    <SelectItem value='loading' disabled>
+                      Loading...
+                    </SelectItem>
+                  ) : (
+                    options.status.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
+              <div className='flex flex-col gap-1'>
+                <Button
+                  variant='outline'
+                  className='w-full sm:w-[120px]'
+                  onClick={handleClearFilters}
+                >
+                  Clear Filters
+                </Button>
+              </div>
+            </div>
+
+            {/* Email Button - Only show when rows are selected */}
+            {selectedRowsCount > 0 && (
+              <div className='flex w-full flex-col gap-1 sm:w-auto'>
+                <label className='text-sm font-medium text-transparent'>
+                  Actions
+                </label>
+                <MailDialog
+                  selectedQmiLots={selectedRowIds}
+                  isMultiple={true}
+                  trigger={
+                    <Button className='w-full sm:w-fit'>
+                      <Mail className='mr-2 h-5 w-5' />
+                      Send Email ({selectedRowsCount})
+                    </Button>
+                  }
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </>
     )
   }
 )
