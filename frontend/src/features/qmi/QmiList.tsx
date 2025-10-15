@@ -17,6 +17,7 @@ import {
 import { getQmiColumns } from '@/components/common-table/columns/qmicolumns'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import QmiTableToolbar from './QmiTableToolbar'
+import ExportQmiDialog from './dialog/ExportDialog'
 
 function QmiTableSkeleton() {
   return (
@@ -81,6 +82,7 @@ const QmiListView: React.FC = () => {
   const [qmiData, setQmiData] = useState<QmiLotForTable[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [metaData, setMetaData] = useState<MetaData | null>(null)
+  const [exportDialogOpen, setExportDialogOpen] = useState(false)
   const [filters, setFilters] = useState<QmiFilters>({
     page: 1,
     search: '',
@@ -176,6 +178,27 @@ const QmiListView: React.FC = () => {
     setFilters((prev: QmiFilters) => ({ ...prev, page }))
   }, [])
 
+  // Handle sending email to multiple selected QMI lots
+  const handleSendEmail = useCallback((selectedIds: number[]) => {
+    try {
+      console.log('Sending email to QMI lots:', selectedIds)
+
+      // Clear selection after sending
+      setSelectedRows({})
+
+      // You can add your email sending logic here
+      // For example:
+      // sendBulkQmiEmails({
+      //   to_email: 'recipient@example.com',
+      //   subject: 'QMI Brochures',
+      //   message: 'Please find attached QMI brochures',
+      //   qmi_lot_ids: selectedIds
+      // });
+    } catch (error) {
+      console.error('Error sending emails:', error)
+    }
+  }, [])
+
   const qmiColumns = React.useMemo(
     () =>
       getQmiColumns({
@@ -194,6 +217,10 @@ const QmiListView: React.FC = () => {
     getPaginationRowModel: getPaginationRowModel(),
   })
 
+  // Get selected row IDs and count
+  const selectedRowIds = Object.keys(selectedRows).map((id) => parseInt(id))
+  const selectedRowsCount = selectedRowIds.length
+
   if (loading) {
     return <QmiTableSkeleton />
   }
@@ -210,6 +237,10 @@ const QmiListView: React.FC = () => {
               homeDesign: filters.home_design || '',
               status: filters.status || '',
             }}
+            selectedRowsCount={selectedRowsCount}
+            selectedRowIds={selectedRowIds}
+            onSendEmail={handleSendEmail}
+            onExportClick={() => setExportDialogOpen(true)}
           />
           {qmiData.length === 0 && !loading ? (
             <Card>
@@ -237,6 +268,17 @@ const QmiListView: React.FC = () => {
           onPageChange={handlePageChange}
         />
       )}
+
+      {
+        <div style={{ display: 'none' }}>
+          <ExportQmiDialog
+            open={exportDialogOpen}
+            setOpen={setExportDialogOpen}
+            selectedRowIds={selectedRowIds}
+            selectedRowsCount={selectedRowsCount}
+          />
+        </div>
+      }
     </>
   )
 }

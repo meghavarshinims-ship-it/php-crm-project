@@ -1,11 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
-import { toast } from '@/lib/toast-utils'
 import { sendQmiEmail } from '@/api/QMI'
+import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -18,18 +19,26 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
-// or your preferred toast library
-
-// Schema validation with trim first
+// Schema validation with multiple email support
 const formSchema = z.object({
   email: z
     .string()
     .transform((val) => val.trim())
     .refine((val) => val.length > 0, 'Email is required')
-    .refine(
-      (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
-      'Please enter a valid email address'
-    ),
+    .refine((val) => {
+      // Split by comma and trim each email
+      const emails = val
+        .split(',')
+        .map((email) => email.trim())
+        .filter((email) => email.length > 0)
+
+      // Check if we have at least one email
+      if (emails.length === 0) return false
+
+      // Validate each email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      return emails.every((email) => emailRegex.test(email))
+    }, 'Please enter valid email addresses. Separate multiple emails with commas.'),
   subject: z
     .string()
     .transform((val) => val.trim())
@@ -55,6 +64,7 @@ type FieldProps<T extends FieldValues> = {
   error?: { message?: string }
   isTextarea?: boolean
   type?: string
+  placeholder?: string
 }
 
 function Field<T extends FieldValues>({
@@ -64,6 +74,7 @@ function Field<T extends FieldValues>({
   error,
   isTextarea = false,
   type = 'text',
+  placeholder,
 }: FieldProps<T>) {
   return (
     <div className='flex flex-col space-y-2'>
@@ -72,14 +83,14 @@ function Field<T extends FieldValues>({
         <Textarea
           id={String(id)}
           rows={4}
-          placeholder={label}
+          placeholder={placeholder || label}
           {...register(id as unknown as Path<T>)}
         />
       ) : (
         <Input
           id={String(id)}
           type={type}
-          placeholder={label}
+          placeholder={placeholder || label}
           {...register(id as unknown as Path<T>)}
         />
       )}
@@ -89,100 +100,194 @@ function Field<T extends FieldValues>({
 }
 
 interface MailDialogProps {
-  qmiLot: {
+  qmiLot?: {
     id: number
     lot_number?: string
     community?: {
       name?: string
     }
   }
+  selectedQmiLots?: number[]
+  isMultiple?: boolean
+  isCombinedPdf?: boolean // Combined PDF mode from ExportDialog
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  trigger?: React.ReactNode
 }
 
-export function MailDialog({ qmiLot }: MailDialogProps) {
+export function MailDialog({
+  qmiLot,
+  selectedQmiLots = [],
+  isMultiple = false,
+  isCombinedPdf = false, // Combined PDF mode from ExportDialog
+  open: controlledOpen,
+  onOpenChange,
+  trigger,
+}: MailDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+
+  // Use controlled open state if provided, otherwise use internal state
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const setIsOpen = onOpenChange || setInternalOpen
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
     reset,
+    watch,
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
-      subject: '',
-      message: '',
+      subject: getDefaultSubject(),
+      message: getDefaultMessage(),
     },
   })
 
+  // Helper functions for default values
+  function getDefaultSubject() {
+    return ''
+  }
+
+  function getDefaultMessage() {
+    return ''
+  }
+
+  // Watch the email field to show current state
+  const emailValue = watch('email')
+
   const onSubmit = async (data: FormValues) => {
+    const loadingToast = toast.loading('Sending email...')
+
     try {
-      const loadingToast = toast.loading('Sending email...')
+      setIsSending(true)
 
-      // Prepare email data
-      const emailData = {
-        to_email: data.email,
-        subject: data.subject,
-        message: data.message,
-        qmi_lot_id: qmiLot.id,
-      }
+      // Both scenarios now use the same API - backend handles PDF generation
+      const response = await sendQmiEmailWithBackend(data)
 
-      // Send email (PDF generation and attachment handled by backend)
-      const response = await sendQmiEmail(emailData)
-
-      // Dismiss loading toast and show success
       toast.dismiss(loadingToast)
 
+      // Check for success property (since API returns { success: boolean; message: string })
       if (response.success) {
-        toast.success(response.message, {
+        toast.success(response.message || 'Email sent successfully!', {
           duration: 3000,
         })
       } else {
-        toast.error(response.message, {
-          duration: 3000,
-        })
+        throw new Error(response.message || 'Failed to send email')
       }
 
-      // Reset form after successful submission
       reset()
+      setIsOpen(false)
     } catch (error: any) {
+      toast.dismiss(loadingToast)
       console.error('Error in email process:', error)
       toast.error(
         error.response?.data?.message ||
+          error.message ||
           'Failed to send email. Please try again.',
-        {
-          duration: 3000,
-        }
+        { duration: 3000 }
       )
+    } finally {
+      setIsSending(false)
     }
+  }
+
+  // Unified email sending - backend handles PDF generation for both cases
+  const sendQmiEmailWithBackend = async (data: FormValues) => {
+    const emailData: any = {
+      to_email: data.email,
+      subject: data.subject,
+      message: data.message,
+    }
+
+    // Set email type for backend
+    if (isCombinedPdf) {
+      emailData.email_type = 'combined_pdf'
+    } else {
+      emailData.email_type = 'individual_lots'
+    }
+
+    // Add lot IDs
+    if (isCombinedPdf && selectedQmiLots && selectedQmiLots.length > 0) {
+      emailData.qmi_lot_ids = selectedQmiLots
+    } else if (isMultiple && selectedQmiLots.length > 0) {
+      emailData.qmi_lot_ids = selectedQmiLots
+    } else if (qmiLot?.id) {
+      emailData.qmi_lot_id = qmiLot.id
+    }
+
+    const response = await sendQmiEmail(emailData)
+
+    // Check for success property (since API returns { success: boolean; message: string })
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to send email')
+    }
+
+    return response
   }
 
   // Function to reset form completely
   const resetForm = () => {
     reset({
       email: '',
-      subject: '',
-      message: '',
+      subject: getDefaultSubject(),
+      message: getDefaultMessage(),
     })
+  }
+
+  // Helper to show current email count
+  const getEmailCount = () => {
+    if (!emailValue) return 0
+    const emails = emailValue
+      .split(',')
+      .map((email) => email.trim())
+      .filter((email) => email.length > 0)
+    return emails.length
+  }
+
+  // Get title based on mode
+  const getDialogTitle = () => {
+    if (isCombinedPdf) {
+      return 'Send QMI List PDF'
+    }
+    if (isMultiple) {
+      return `Send QMI Details for ${selectedQmiLots.length} Selected Lot(s)`
+    }
+    return `Send QMI Details for Lot ${qmiLot?.lot_number || ''}`
+  }
+
+  // Get button text based on mode
+  const getButtonText = () => {
+    if (isSending) return 'Sending...'
+    if (isCombinedPdf) return 'Send PDF'
+    if (isMultiple) return `Send to ${selectedQmiLots.length} Lot(s)`
+    return 'Send Email'
   }
 
   return (
     <Dialog
+      open={isOpen}
       onOpenChange={(open) => {
-        // Reset form when dialog is closed
+        setIsOpen(open)
         if (!open) {
           resetForm()
         }
       }}
     >
       <DialogTrigger asChild>
-        <button className='flex items-center' title='Send Email'>
-          <Mail className='h-5 w-5' />
-        </button>
+        {trigger || (
+          <button className='flex items-center' title='Send Email'>
+            <Mail className='h-5 w-5' />
+          </button>
+        )}
       </DialogTrigger>
 
       <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px]'>
         {/* Header */}
         <DialogHeader className='p-4 pb-0'>
-          <DialogTitle>Send QMI Details via Email</DialogTitle>
+          <DialogTitle>{getDialogTitle()}</DialogTitle>
         </DialogHeader>
 
         {/* Scrollable form */}
@@ -190,13 +295,29 @@ export function MailDialog({ qmiLot }: MailDialogProps) {
           onSubmit={handleSubmit(onSubmit)}
           className='flex-1 space-y-4 overflow-auto p-4'
         >
-          <Field<FormValues>
-            label='To Email'
-            id='email'
-            register={register}
-            error={errors.email}
-            type='email'
-          />
+          <div className='flex flex-col space-y-2'>
+            <div className='flex items-center justify-between'>
+              <Label htmlFor='email'>To Email</Label>
+              {getEmailCount() > 0 && (
+                <span className='text-muted-foreground text-xs'>
+                  {getEmailCount()} email{getEmailCount() > 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+            <Input
+              id='email'
+              type='text'
+              placeholder='email1@example.com, email2@example.com'
+              {...register('email')}
+            />
+            {errors.email && (
+              <p className='text-sm text-red-500'>{errors.email.message}</p>
+            )}
+            <p className='text-muted-foreground text-xs'>
+              Separate multiple emails with commas
+            </p>
+          </div>
+
           <Field<FormValues>
             label='Subject'
             id='subject'
@@ -210,26 +331,22 @@ export function MailDialog({ qmiLot }: MailDialogProps) {
             error={errors.message}
             isTextarea
           />
-        </form>
 
-        {/* Footer / Send button */}
-        <div className='flex justify-end gap-3 p-4 pt-0'>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={resetForm}
-            disabled={isSubmitting}
-          >
-            Reset
-          </Button>
-          <Button
-            type='submit'
-            onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Sending...' : 'Send Email'}
-          </Button>
-        </div>
+          {/* Footer / Send button */}
+          <div className='flex justify-end gap-3 pt-4'>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={resetForm}
+              disabled={isSending}
+            >
+              Reset
+            </Button>
+            <Button type='submit' disabled={isSending}>
+              {getButtonText()}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   )

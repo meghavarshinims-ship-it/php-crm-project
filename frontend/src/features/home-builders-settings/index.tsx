@@ -9,7 +9,7 @@ export default function HomeBuildersSettings() {
   const tabItems = [
 
      { label: "Stories", value: "home-design-stories"},
-      { label: "Series", value: "home-design-series"},
+     /* { label: "Series", value: "home-design-series"},*/
     { label: "Lot Status", value: "lot-statuses"},
     { label: "Home Design Status", value: "home-designs-status"},
      { label: "Gallery", value: "gallery-categories"},
@@ -22,7 +22,7 @@ export default function HomeBuildersSettings() {
   return (
     <>
       <PageHeader>Home Builders Settings</PageHeader>
-      <Main className="pt-3 pl-3 h-screen bg-white">
+      <Main className="py-6 px-4 h-screen bg-white">
         <div className="bg-white rounded-md">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-6 shadow-none py-0 rounded-bl-none rounded-br-none px-0">

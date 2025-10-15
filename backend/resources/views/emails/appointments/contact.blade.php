@@ -50,7 +50,7 @@
                                         ⏰ <strong>Time:</strong> {{$appointment_date_time}}<br>
                                         @if($appoinment_description)
                                             📝 <strong>Meeting Description:</strong><br>
-                                            {{$appoinment_description}}<br>
+                                            {!! $appoinment_description !!}<br>
                                         @endif  
                                         @if($meeting_location)
                                             📍 <strong>Location:</strong> {{$meeting_location}}<br>

@@ -134,7 +134,7 @@ export function Calendar() {
 
       <div className='text-muted-foreground flex items-center space-x-2 pt-1 text-sm'>
         <Globe className='h-4 w-4' />
-        <span>{calendarAvailability?.calendar.timezone}</span>
+        <span>{calendarAvailability?.user_timezone}</span>
       </div>
     </div>
   )

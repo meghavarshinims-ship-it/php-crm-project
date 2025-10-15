@@ -71,7 +71,7 @@ export function CalendarDay({
             'text-sm font-medium',
             !isCurrentMonth && 'text-muted-foreground',
             isToday &&
-            'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
+              'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
           )}
         >
           {dayNumber}
@@ -132,17 +132,19 @@ const Event = ({
     setSelectedEvent(null)
   }
 
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
-    const textToCopy = `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`;
-    navigator.clipboard.writeText(textToCopy);
-    toast.success("Link copied to clipboard", { duration: 2000 });
-    setCopied(true);
+    const textToCopy = `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
+    navigator.clipboard.writeText(textToCopy)
+    toast.success('Link copied to clipboard', { duration: 2000 })
+    setCopied(true)
 
     // Reset icon after 2 seconds
-    setTimeout(() => setCopied(false), 2000);
-  };
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  console.log(event?.meta?.calendar?.meeting_colour)
 
   return (
     <>
@@ -150,11 +152,11 @@ const Event = ({
         <div
           key={event.id}
           className='cursor-pointer space-y-1 p-2'
-        // onClick={(e) => {
-        //   e.stopPropagation()
-        //   e.preventDefault()
-        //   console.log('Event clicked', event)
-        // }}
+          // onClick={(e) => {
+          //   e.stopPropagation()
+          //   e.preventDefault()
+          //   console.log('Event clicked', event)
+          // }}
         >
           {event.type === 'blocked' ? (
             <div className='text-sm font-medium text-pink-700'>
@@ -162,25 +164,29 @@ const Event = ({
             </div>
           ) : (
             <div>
-              {event.title === 'New Lead' && (
-                <div className='text-muted-foreground mb-1 text-xs'>
-                  {event.attendees?.map((user) => <div>{user}</div>)}
-                </div>
-              )}
-
               <PopoverTrigger
                 asChild
-                className='text-primary truncate text-xs font-medium'
+                className={`text-[${event?.meta?.calendar?.meeting_colour}] truncate text-xs font-medium`}
               >
-                <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
+                <div
+                  className={`border-[${event?.meta?.calendar?.meeting_colour}] flex items-center gap-1 rounded-[4px] border-l-4 bg-[${event?.meta?.calendar?.meeting_colour}] p-1`}
+                  style={{
+                    color: event?.meta?.calendar?.meeting_colour,
+                    borderColor: event?.meta?.calendar?.meeting_colour,
+                    backgroundColor: `${event?.meta?.calendar?.meeting_colour}20`,
+                  }}
+                >
                   {/* <Video className='stroke-primary h-4 w-4' /> */}
-                  <span className='w-[70%] flex-1 overflow-hidden text-ellipsis whitespace-nowrap'>
-                    {event?.meta?.appointment_title}
+                  <span
+                    className={`w-[70%] text-[${event?.meta?.calendar?.meeting_colour}] flex-1 overflow-hidden text-ellipsis whitespace-nowrap`}
+                  >
+                    {event?.meta?.appointment_title ||
+                      event?.meta?.calendar?.name}
                   </span>
 
                   <span>
                     <Link
-                      className='stroke-primary h-4 w-4 bg-[#FFFFFF] p-1'
+                      className={`stroke-primary h-4 w-4 bg-[${event?.meta?.calendar?.meeting_colour}] p-1`}
                       onClick={() => {
                         navigator.clipboard.writeText(
                           `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
@@ -245,7 +251,7 @@ const Event = ({
             <div className='flex items-center gap-2'>
               <div className='flex-1 text-xl font-bold'>
                 {' '}
-                {event?.meta?.appointment_title}
+                {event?.meta?.appointment_title || event?.meta?.calendar?.name}
               </div>
               <div>
                 <Button
@@ -297,22 +303,22 @@ const Event = ({
             </div>
             {/* Meeting Link */}
             {event.meta?.calendar?.custom_url && (
-              <div className="flex items-center gap-1">
+              <div className='flex items-center gap-1'>
                 <button
-                  className="flex items-center gap-1 text-sm font-semibold bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded"
+                  className='flex items-center gap-1 rounded bg-blue-500 px-2 py-1 text-sm font-semibold text-white hover:bg-gray-200'
                   onClick={() => {
-                    const url = event.meta?.calendar?.custom_url?.toString();
-                    if (url) window.open(url, "_blank", "noreferrer");
+                    const url = event.meta?.calendar?.custom_url?.toString()
+                    if (url) window.open(url, '_blank', 'noreferrer')
                   }}
                 >
                   Join Meet
                 </button>
 
-                <button onClick={handleCopy} className="p-1">
+                <button onClick={handleCopy} className='p-1'>
                   {copied ? (
-                    <Check size={16} color="green" />
+                    <Check size={16} color='green' />
                   ) : (
-                    <Copy size={16} color="black" />
+                    <Copy size={16} color='black' />
                   )}
                 </button>
               </div>
@@ -337,8 +343,10 @@ const Event = ({
                 {event.meta?.additional_info}
               </p> */}
               <p
-                className="text-muted-foreground w-md text-sm text-wrap"
-                dangerouslySetInnerHTML={{ __html: event.meta?.additional_info || '' }}
+                className='text-muted-foreground w-md text-sm text-wrap'
+                dangerouslySetInnerHTML={{
+                  __html: event.meta?.additional_info || '',
+                }}
               ></p>
             </div>
           </div>

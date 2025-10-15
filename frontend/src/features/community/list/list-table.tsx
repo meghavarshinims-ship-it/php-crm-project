@@ -4,7 +4,6 @@ import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { toast } from '@/lib/toast-utils'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -20,6 +19,7 @@ import {
   PopoverContent,
 } from '@/components/ui/popover'
 import useDeleteCommunity from '../hooks/useDeleteCommunity'
+import { useState } from 'react'
 
 export type Community = {
   id: string | number
@@ -54,21 +54,28 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
   setPage,
   children,
 }) => {
+
+   const [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false);  
+
   const deleteMutation = useDeleteCommunity()
 
   const handleDelete = async () => {
     try {
+       setLoading(true)
       if (setPage) setPage(1)
       // Use mutateAsync for async/await
       await deleteMutation.mutateAsync(id)
       toast.success('Community deleted successfully!', { duration: 3000 })
     } catch (error) {
       toast.error('Failed to delete community')
+    } finally {
+       setLoading(false)
     }
   }
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {children ?? <button className='btn btn-red'>Delete</button>}
       </AlertDialogTrigger>
@@ -76,13 +83,27 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete this
-            community.
+            This action cannot be undone. It permanently deletes this community.
+ 
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+           <Button
+              variant="destructive"
+              disabled={loading}
+              onClick={handleDelete}
+              className="flex items-center gap-2"
+            >
+              {loading ? (
+                <>
+          
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -118,7 +139,7 @@ export default function CommunityListTable({
         </thead>
         <tbody>
           {communities?.map((c) => (
-            <tr key={c.name} className='border-b last:border-b-0'>
+            <tr key={c.name} className='group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150'>
               <td className='px-6 py-4'>{c.name}</td>
                <td className='px-6 py-4'>{c.phone}</td>
               <td className='px-6 py-4'>{c.city}</td>
