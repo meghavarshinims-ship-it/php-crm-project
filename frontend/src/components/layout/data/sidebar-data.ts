@@ -196,7 +196,7 @@ export function getSidebarData(identifier: any): SidebarData {
           permission: 'home_builders.qmi_brochure.view',             
         },
          {
-          title: 'Settings',
+          title: 'Builder Options',
           url: `/${identifier}/home-builders-settings`,
           icon: SettingsIcon, 
           permission: 'home_builders.settings.view',             

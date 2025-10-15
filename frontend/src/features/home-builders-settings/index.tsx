@@ -10,7 +10,7 @@ export default function HomeBuildersSettings() {
 
      { label: "Stories", value: "home-design-stories"},
       { label: "Series", value: "home-design-series"},
-    { label: "Home Status", value: "lot-statuses"},
+    { label: "Lot Status", value: "lot-statuses"},
     { label: "Home Design Status", value: "home-designs-status"},
      { label: "Gallery", value: "gallery-categories"},
     

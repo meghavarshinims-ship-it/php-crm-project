@@ -20,7 +20,7 @@ class AppointmentReminderMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Meeting Reminder: ' . $this->appointment->appointment_title)
+        return $this->subject('Meeting Reminder: ' . ($this->appointment->appointment_title ?? ''))
                     ->view('emails.appointment_reminder');
     }
 }

@@ -88,6 +88,8 @@ class CalendarAppointmentScheduleMail extends Mailable
                 'appointment_date' => date('M j, Y', strtotime($this->appointment->start_time)),
                 'appointment_date_time' => date('h:i A', strtotime($this->appointment->start_time))
                                          .' - '.date('h:i A', strtotime($this->appointment->end_time)),
+                'appoinment_description' => $this->appointment->additional_info ?? '',
+                'meeting_location'       => $this->appointment->meeting_url ?  $this->appointment->meeting_url : $this->appointment->person_address,
                 'contact_name' => $this->contact->first_name.' '.($this->contact->last_name ?? ''),
                 'company' => $this->company,
                 'employee' => $this->employee,
