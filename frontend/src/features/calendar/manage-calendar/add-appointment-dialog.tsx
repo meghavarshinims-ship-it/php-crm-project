@@ -80,13 +80,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
       onValueChange={onChange}
       disabled={!isCalendarSelected}
     >
-      <SelectTrigger
-        className={`${inputClass} ${
-          value
-            ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-            : 'text-muted-foreground'
-        }`}
-      >
+      <SelectTrigger className={`${inputClass}`}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
 
@@ -170,11 +164,7 @@ function DatePicker({
         <Button
           disabled={!isCalendarSelected}
           variant='outline'
-          className={`mt-1 w-full justify-start text-left font-normal ${
-            date
-              ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-              : 'text-muted-foreground border-gray-300'
-          }`}
+          className={`mt-1 w-full justify-start text-left font-normal`}
         >
           <CalendarIcon className='mr-2 h-4 w-4' />
           {date ? format(date, 'EEE, MMM do, yyyy') : <span>Pick a date</span>}
@@ -501,7 +491,16 @@ export function BookAppointmentDialog({
   const isCalendarSelected = !!formData.calendarId
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          clearForm()
+        }
+
+        onOpenChange(isOpen)
+      }}
+    >
       <DialogContent className='min-w-[986px] rounded-2xl'>
         <DialogHeader>
           <DialogTitle className='text-xl font-semibold'>
@@ -519,13 +518,7 @@ export function BookAppointmentDialog({
                 setFormData((p) => ({ ...p, calendarId: v }))
               }
             >
-              <SelectTrigger
-                className={`${inputClass} ${
-                  formData.calendar
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
-                }`}
-              >
+              <SelectTrigger className={`${inputClass}`}>
                 <SelectValue placeholder='Select Calendar' />
               </SelectTrigger>
               <SelectContent>
@@ -546,11 +539,7 @@ export function BookAppointmentDialog({
             <Input
               disabled={!isCalendarSelected}
               placeholder='Enter Appointment Title'
-              className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
-                formData.title
-                  ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                  : 'text-muted-foreground'
-              }`}
+              className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0`}
               value={formData.title}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, title: e.target.value }))
@@ -568,11 +557,7 @@ export function BookAppointmentDialog({
           <Textarea
             disabled={!isCalendarSelected}
             placeholder='Enter Description'
-            className={`mt-1 w-full resize-none rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
-              formData.description
-                ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                : 'text-muted-foreground'
-            }`}
+            className={`mt-1 w-full resize-none rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0`}
             value={formData.description}
             onChange={(e) =>
               setFormData((p) => ({ ...p, description: e.target.value }))
@@ -594,13 +579,7 @@ export function BookAppointmentDialog({
                 setFormData((p) => ({ ...p, teamMember: v }))
               }
             >
-              <SelectTrigger
-                className={`${inputClass} ${
-                  formData.teamMember
-                    ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                    : 'text-muted-foreground'
-                }`}
-              >
+              <SelectTrigger className={`${inputClass} ${formData.teamMember}`}>
                 <SelectValue placeholder='Select Team Member' />
               </SelectTrigger>
               <SelectContent>
@@ -632,13 +611,7 @@ export function BookAppointmentDialog({
                   setFormData((p) => ({ ...p, contact: v }))
                 }
               >
-                <SelectTrigger
-                  className={`${inputClass} ${
-                    formData.contact
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
-                >
+                <SelectTrigger className={`${inputClass}`}>
                   <SelectValue placeholder='Select Contact' />
                 </SelectTrigger>
                 <SelectContent>
@@ -709,7 +682,7 @@ export function BookAppointmentDialog({
                     disabled={!isCalendarSelected}
                     variant='outline'
                     className={`mt-1 w-full justify-start text-left font-normal ${date
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      ? 'border-[var(--crm-btn-color)]'
                       : 'text-muted-foreground border-gray-300'
                       }`}
                   >
@@ -749,7 +722,7 @@ export function BookAppointmentDialog({
                             onValueChange={(v) => setFormData((p) => ({ ...p, slot: v }))}
                         >
                             <SelectTrigger
-                                className={`${inputClass} ${formData.slot ? "text-[var(--crm-btn-color)] border-[var(--crm-btn-color)]" : "text-muted-foreground"
+                                className={`${inputClass} ${formData.slot ?  border-[var(--crm-btn-color)]" : "text-muted-foreground"
                                     }`}
                             >
                                 <SelectValue placeholder="Select Slot" />
@@ -783,13 +756,7 @@ export function BookAppointmentDialog({
                   }
                 }}
               >
-                <SelectTrigger
-                  className={`${inputClass} ${
-                    formData.slot
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
-                >
+                <SelectTrigger className={`${inputClass} `}>
                   <SelectValue placeholder='Select Slot'>
                     {formData.slot
                       ? `${formData.slot.start_time} - ${formData.slot.end_time}`
@@ -835,11 +802,7 @@ export function BookAppointmentDialog({
                 }}
               >
                 <SelectTrigger
-                  className={`${inputClass} ${
-                    formData.location
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
+                  className={`${inputClass}`}
                   disabled={!formData?.contact}
                 >
                   <SelectValue placeholder='Select Location' />
@@ -866,11 +829,7 @@ export function BookAppointmentDialog({
                       person_address: e.target.value,
                     }))
                   }
-                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
-                    formData.person_address
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
+                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0`}
                   disabled={!formData?.contact}
                 />
                 {errors.person_address && (
@@ -890,11 +849,7 @@ export function BookAppointmentDialog({
                   onChange={(e) =>
                     setFormData((p) => ({ ...p, meetingUrl: e.target.value }))
                   }
-                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
-                    formData.meetingUrl
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
+                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0`}
                   disabled={!formData?.contact}
                 />
                 {errors.meetingUrl && (
@@ -917,11 +872,7 @@ export function BookAppointmentDialog({
                 }
               >
                 <SelectTrigger
-                  className={`${inputClass} ${
-                    formData.reminderTime
-                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
-                      : 'text-muted-foreground'
-                  }`}
+                  className={`${inputClass}`}
                   disabled={!formData?.contact}
                 >
                   <SelectValue placeholder='Select Remainder Time' />
