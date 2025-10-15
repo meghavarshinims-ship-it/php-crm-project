@@ -49,6 +49,7 @@ class CalendarAppointmentResource extends JsonResource
             'reminder_before_minutes' => $this->reminder_before_minutes,
             'user_timezone'     => $this->user_timezone,
             'reminder_type'     => $this->reminder_type,
+            'person_address'     => $this->person_address ?? null,
             'calendar'          => new CalendarResource($this->whenLoaded('calendar')),
             'team_member'       => new EmployeeResource($this->whenLoaded('teamMember')),
             'contact'           => new ContactResource($this->whenLoaded('contact')),
