@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { format, parse } from 'date-fns'
+import { format } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormattedContact, RawContact } from '@/types/contact'
 import { CalendarIcon, Loader2, LoaderCircle } from 'lucide-react'
