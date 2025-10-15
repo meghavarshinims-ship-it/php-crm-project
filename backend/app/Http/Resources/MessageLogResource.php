@@ -31,6 +31,7 @@ class MessageLogResource extends JsonResource
                     'components' => $template->components,
                     'parameters' => $this->template_parameters ? json_decode($this->template_parameters, true) : [],
                     'preview_text' => $this->getPreviewText($template->components),
+                    'media_urls' => $template->media_urls,
                 ];
             }
         }

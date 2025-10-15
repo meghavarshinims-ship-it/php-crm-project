@@ -240,10 +240,10 @@ class EmailLogController extends Controller
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->first();
 
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", EmailLogResource::collection($thread));
+        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
     }
 
     /**
@@ -296,6 +296,12 @@ class EmailLogController extends Controller
      */
     public function destroy(EmailLog $emailLog)
     {
+        $emailLogs = EmailLog::where("parent_id", $emailLog->id)->get();
+
+        $emailLogs->map(function($existingEmailLog) {
+            $existingEmailLog->delete();
+        });
+
         $emailLog->delete();
 
         return apiResponse(200, "Email Deleted successfully");

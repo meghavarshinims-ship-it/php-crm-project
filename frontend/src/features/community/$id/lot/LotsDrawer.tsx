@@ -180,7 +180,7 @@ export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
           <Button disabled={loading} onClick={handleSave} className='ml-auto'>
              {loading ? (
               <>
-                Save...
+                Saving...
               </>
             ) : (
               "Save"

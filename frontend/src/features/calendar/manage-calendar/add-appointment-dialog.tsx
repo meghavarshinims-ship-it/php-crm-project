@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormattedContact, RawContact } from '@/types/contact'
@@ -32,12 +32,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
 import { transformContactData } from '@/features/contacts/components/ContactTable/table'
 import { createAppointment } from '../api/create-appointment'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
+import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor'
 
 interface TeamMember {
   id: string
@@ -504,7 +504,14 @@ export function BookAppointmentDialog({
   const inputClass =
     'mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]'
   const isCalendarSelected = !!formData.calendarId
+  const textRef = useRef<HTMLDivElement | null>(null)
+  console.log('textRef', textRef.current?.innerHTML)
 
+  useEffect(() => {
+    if (textRef.current && formData.description !== textRef.current.innerHTML) {
+      textRef.current.innerHTML = formData.description || "";
+    }
+  }, [formData.description]);
   return (
     <Dialog
       open={open}
@@ -567,7 +574,35 @@ export function BookAppointmentDialog({
         </div>
 
         {/* Description */}
-        <div className='mt-3'>
+        <div className="border border-gray-300 rounded-md p-2">
+          <div
+            ref={textRef}
+            contentEditable
+            onInput={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                description: (e.target as HTMLDivElement).innerHTML,
+              }))
+            }
+            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[80px] max-h-[150px] overflow-y-auto break-words overflow-wrap-break-word overflow-x-auto border rounded-md p-2 break-words break-all"
+            suppressContentEditableWarning
+            aria-disabled={!isCalendarSelected}
+            data-placeholder="Body Text"
+            dangerouslySetInnerHTML={{ __html: formData.description || "" }}
+            onPaste={(e) => {
+              e.preventDefault();
+              const text = e.clipboardData.getData("text/plain");
+              document.execCommand("insertText", false, text);
+            }}
+          ></div>
+
+          <TextEditorToolbar targetRef={textRef} />
+        </div>
+
+        {errors.description && (
+          <p className='mt-1 text-sm text-red-500'>{errors.description}</p>
+        )}
+        {/* <div className='mt-3'>
           <Label>Description</Label>
           <Textarea
             disabled={!isCalendarSelected}
@@ -581,7 +616,7 @@ export function BookAppointmentDialog({
           {errors.description && (
             <p className='mt-1 text-sm text-red-500'>{errors.description}</p>
           )}
-        </div>
+        </div> */}
 
         {/* Team Member + Contact */}
         <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -653,7 +688,7 @@ export function BookAppointmentDialog({
               type='hidden'
               name='contact'
               value={contactId}
-              onChange={() => {}}
+              onChange={() => { }}
             />
           )}
         </div>
