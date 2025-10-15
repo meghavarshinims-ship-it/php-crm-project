@@ -59,14 +59,22 @@
                 <th>Time</th>
                 <td>{{ $appointment->start_time }} – {{ $appointment->end_time }}</td>
             </tr>
-            <tr>
-                <th>Location</th>
-                <td>{{ $appointment->meeting_location ?? 'N/A' }}</td>
-            </tr>
+            
             @if(!empty($appointment->additional_info))
             <tr>
-                <th>Additional Info</th>
+                <th>Description</th>
                 <td>{{ $appointment->additional_info }}</td>
+            </tr>
+            @if(!empty($appointment->meeting_url))
+            <tr>
+                <th>location</th>
+                <td>{{  $appointment->meeting_url }}</td>
+            </tr>
+            @endif
+            @if(!empty($appointment->person_address))
+            <tr>
+                <th>location</th>
+                <td>{{ $appointment->person_address }}</td>
             </tr>
             @endif
         </table>
