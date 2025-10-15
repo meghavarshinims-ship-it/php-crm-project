@@ -54,7 +54,7 @@ class CalendarAppointmentForContactMail extends Mailable
                         'company'                => $this->company,
                         'employee'               => $this->employee,
                         'appoinment_description' => $this->appointment->additional_info ?? '',
-                        'meeting_location'       => $this->appointment->meeting_url ?? $this->appointment->person_address,
+                        'meeting_location'       => $this->appointment->meeting_url ?  $this->appointment->meeting_url : $this->appointment->person_address,
                         'appointment'            => $this->appointment,
                         'contact'                => $this->contact,
                         'timezone'               => $this->userTimezone,
