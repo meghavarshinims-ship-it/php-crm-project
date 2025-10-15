@@ -185,9 +185,28 @@ class OutlookController extends Controller
             $message = $response->json();
 
 
-            // 3️⃣ Find original parent email log
-            $parent = EmailLog::where('thread_id', $message['conversationId'] ?? null)
-                ->first();
+            // 3️⃣ Identify if this is a REPLY to an email we sent
+            $inReplyToId = $message['inReplyTo'] ?? null;
+            $conversationId = $message['conversationId'] ?? null;
+
+            $parent = null;
+
+            if ($inReplyToId) {
+                // ✅ First priority: match by inReplyTo (internetMessageId)
+                $parent = EmailLog::where('message_id', $inReplyToId)->first();
+            }
+
+            if (!$parent && $conversationId) {
+                // ✅ Second priority: match by conversationId but only SENT emails
+                $parent = EmailLog::where('thread_id', $conversationId)
+                    ->where('status', EmailLog::STATUS_SENT)
+                    ->first();
+            }
+
+            if (!$parent) {
+                // ❌ Not a reply to any email we sent — skip it
+                continue;
+            }
 
             // 4️⃣ Resolve contact_id
             $contactId = $parent?->contact_id;
