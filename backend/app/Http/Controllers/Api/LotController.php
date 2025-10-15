@@ -3,16 +3,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Requests\LotRequest;
-use App\Http\Requests\SendBulkQmiEmailRequest;
 use App\Http\Resources\LotResource;
 use App\Models\Tenant\Lot;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Log;
-use App\Http\Requests\SendQmiEmailRequest;
-use App\Mail\QmiEmail;
 use Illuminate\Support\Facades\Mail;
-use App\Jobs\SendQmiEmailJob;
 
 class LotController extends Controller
 {
@@ -159,7 +155,6 @@ class LotController extends Controller
 
             // Prepare data for PDF
             $pdfData = $this->preparePdfData($lot);
-            //return view('pdf.qmi', $pdfData);
             // Generate PDF using the blade template
             $pdf = PDF::loadView('pdf.qmi', $pdfData);
             // Set PDF options for better rendering
@@ -177,13 +172,43 @@ class LotController extends Controller
             $pdf->setOption('margin-bottom', 0);
             $pdf->setOption('margin-left', 0);
             // Return PDF as download
-            return $pdf->download("QMI-{$lot->lot_number}.pdf");
+            return $pdf->download("QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf");
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to generate PDF: ' . $e->getMessage()
+                'message' => 'Failed to generate PDF'
             ], 500);
         }
+    }
+
+
+    private function prepareQmiListPdfData($lots)
+    {
+        $formattedLots = [];
+
+        foreach ($lots as $lot) {
+            $formattedLots[] = [
+                'community_name' => $lot->community->name ?? 'N/A',
+                'lot_number' => $lot->lot_number ?? 'N/A',
+                'home_design' => $lot->homeDesign->name ?? 'N/A',
+                'lot_size' => $lot->lot_size ? number_format(floatval($lot->lot_size)) : 'N/A',
+                'price' => $lot->base_price && $lot->base_price != '0' && $lot->base_price != '0.0'
+                    ? '$' . number_format(floatval($lot->base_price))
+                    : 'N/A',
+                'status' => $lot->lotStatus->name ?? 'Available',
+                'bedrooms' => $lot->bedrooms ?? $lot->homeDesign->number_of_bedrooms ?? 'N/A',
+                'bathrooms' => $lot->bathrooms ?? $lot->homeDesign->number_of_bathrooms ?? 'N/A',
+                'garages' => $lot->garage_capacity ?? $lot->homeDesign->garage_capacity ?? 'N/A',
+            ];
+        }
+
+        return [
+            'lots' => $formattedLots,
+            'businessLogo' => $this->getBusinessLogo(),
+            'businessName' => $this->getBusinessName(),
+            'totalCount' => $lots->count(),
+            'generatedAt' => now()->format('Y-m-d H:i:s'),
+        ];
     }
 
     public function preparePdfData(Lot $lot)
@@ -216,9 +241,6 @@ class LotController extends Controller
         };
 
         // Format numeric values
-        // Format numeric values - using home_design as fallback only if lot values are 0 or empty
-        // Format numeric values - using home_design as fallback when lot values are null/empty
-
         $formattedBedrooms = $formatFloatValue(
             ($lot->bedrooms != null && $lot->bedrooms != "" && $lot->bedrooms != "0.0") ? $lot->bedrooms :
             ($lot->homeDesign->number_of_bedrooms ?? 'N/A')
@@ -233,7 +255,6 @@ class LotController extends Controller
             ($lot->garage_capacity != null && $lot->garage_capacity != "" && $lot->garage_capacity != "0.0") ? $lot->garage_capacity :
             ($lot->homeDesign->garage_capacity ?? 'N/A')
         );
-
 
         $formattedLotSize = $formatFloatValue($lot->lot_size);
         $formattedPrice = $lot->base_price != null && $lot->base_price != '0' && $lot->base_price != '0.0' ? '$' . number_format(floatval($lot->base_price), 0) : 'N/A';
@@ -322,16 +343,15 @@ class LotController extends Controller
             return null;
         }
     }
+
     public function getBusinessName()
     {
         try {
             $request = new \Illuminate\Http\Request();
             $businessProfileController = new BusinessProfileController();
             $response = $businessProfileController->getBusinessProfile($request);
-            //log::info($response);
             if ($response->getStatusCode() === 200) {
                 $data = json_decode($response->getContent(), true);
-                log::info($data['data']['company']['name']);
                 return $data['data']['company']['name'] ?? null;
             }
             return null;
@@ -340,76 +360,6 @@ class LotController extends Controller
         }
     }
 
-    public function sendQmiEmail(SendQmiEmailRequest $request)
-    {
-        try {
-            // Parse email addresses
-            $emails = $request->getParsedEmails();
-
-            // Get lot IDs - handles both single and multiple
-            $lotIds = $request->getLotIds();
-
-            // Get all the lots
-            $lots = Lot::whereIn('id', $lotIds)
-                ->where('is_qmi', 1)
-                ->get();
-
-            if ($lots->isEmpty()) {
-                return apiResponse(404, "QMI lot(s) not found");
-            }
-
-            // Generate PDFs for all lots
-            $pdfAttachments = [];
-            foreach ($lots as $lot) {
-                $pdf = $this->generatePdfForEmail($lot);
-                if ($pdf) {
-                    $pdfAttachments[] = [
-                        'data' => $pdf,
-                        'filename' => "QMI-{$lot->lot_number}.pdf",
-                        'mime' => 'application/pdf',
-                    ];
-                }
-                $fileName[] = "QMI-{$lot->lot_number}.pdf";
-            }
-
-            $sentCount = 0;
-            $lotCount = $lots->count();
-
-
-
-
-            foreach ($emails as $email) {
-                // Use the same template for both single and multiple
-                Mail::send('emails.qmi.qmi-template', [
-                    'description' => $request->message,
-                    'fileName' => $fileName,
-                    'lotCount' => $lotCount,
-                    'logo' => $this->getBusinessLogo(),
-                    'businessname' => $this->getBusinessName(),
-                ], function ($message) use ($request, $pdfAttachments, $email, $lotCount) {
-                    $message->to(trim($email))
-                        ->subject($request->subject)
-                        ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com']);
-
-                    // Attach all PDFs
-                    foreach ($pdfAttachments as $attachment) {
-                        $message->attachData($attachment['data'], $attachment['filename'], [
-                            'mime' => $attachment['mime'],
-                        ]);
-                    }
-                });
-                $sentCount++;
-            }
-
-            $lotText = $lotCount === 1 ? 'lot' : 'lots';
-            $emailText = count($emails) === 1 ? 'email' : 'emails';
-
-            return apiResponse(200, "Email with {$lotCount} QMI {$lotText} sent successfully to {$sentCount} recipient(s)");
-
-        } catch (\Exception $e) {
-            return apiResponse(500, "Failed to send email: " . $e->getMessage());
-        }
-    }
 
     /**
      * Clean email data to prevent encoding issues
@@ -426,6 +376,200 @@ class LotController extends Controller
         return trim($data);
     }
 
+
+
+    private function prepareMultipleLotsGalleryData($lots)
+    {
+        $formattedLots = [];
+
+        foreach ($lots as $lot) {
+            // Get main image (elevation image - category 1)
+            $files = $lot->homeDesign->files ?? collect();
+            $mainImage = $files->where('custom_properties.category', '1')->first();
+            $mainImageUrl = $mainImage ? $this->getAbsoluteImagePath($mainImage->original_url) : null;
+
+            // If no main image, try to get any image
+            if (!$mainImageUrl) {
+                $anyImage = $files->first();
+                $mainImageUrl = $anyImage ? $this->getAbsoluteImagePath($anyImage->original_url) : $this->getBusinessLogo();
+            }
+
+            // Format numeric values
+            $formatFloatValue = function ($value) {
+                if ($value === null || $value === '' || $value === 'N/A') {
+                    return 'N/A';
+                }
+                $floatValue = floatval($value);
+                $truncated = floor($floatValue * 100) / 100;
+                $str = (string) $truncated;
+                if (strpos($str, '.') !== false && substr($str, -1) === '0') {
+                    $str = rtrim(rtrim($str, '0'), '.');
+                }
+                return $str;
+            };
+
+            $formattedBedrooms = $formatFloatValue(
+                ($lot->bedrooms != null && $lot->bedrooms != "" && $lot->bedrooms != "0.0") ? $lot->bedrooms :
+                ($lot->homeDesign->number_of_bedrooms ?? 'N/A')
+            );
+
+            $formattedBathrooms = $formatFloatValue(
+                ($lot->bathrooms != null && $lot->bathrooms != "" && $lot->bathrooms != "0.0") ? $lot->bathrooms :
+                ($lot->homeDesign->number_of_bathrooms ?? 'N/A')
+            );
+
+            $formattedGarages = $formatFloatValue(
+                ($lot->garage_capacity != null && $lot->garage_capacity != "" && $lot->garage_capacity != "0.0") ? $lot->garage_capacity :
+                ($lot->homeDesign->garage_capacity ?? 'N/A')
+            );
+
+            $formattedLotSize = $formatFloatValue($lot->lot_size);
+            $formattedPrice = $lot->base_price != null && $lot->base_price != '0' && $lot->base_price != '0.0' ? '$' . number_format(floatval($lot->base_price), 0) : 'N/A';
+
+            // Build location
+            $address = str_replace('?', '', $lot->address ?? $lot->community->address ?? '');
+            $city = str_replace('?', '', $lot->city->name ?? $lot->community->city->name ?? '');
+            $state = str_replace('?', '', $lot->state->name ?? $lot->community->state->name ?? '');
+            $zipCode = str_replace('?', '', $lot->zip_code ?? $lot->community->zip_code ?? '');
+
+            $formattedLots[] = [
+                'community_name' => $lot->community->name ?? 'Community',
+                'lot_number' => $lot->lot_number ?? 'N/A',
+                'address' => $address,
+                'city' => $city,
+                'state' => $state,
+                'zipCode' => $zipCode,
+                'price' => $formattedPrice,
+                'totalSqFt' => $formattedLotSize,
+                'bedrooms' => $formattedBedrooms,
+                'bathrooms' => $formattedBathrooms,
+                'style' => $lot->homeDesign->homeDesignStory->title ?? 'N/A',
+                'garages' => $formattedGarages,
+                'homeDesign' => $lot->homeDesign->name ?? 'N/A',
+                'status' => $lot->lotStatus->name ?? 'Available',
+                'mainImage' => $mainImageUrl,
+                'bedBath' => $formattedBedrooms . ' / ' . $formattedBathrooms,
+            ];
+        }
+
+        return [
+            'lots' => $formattedLots,
+            'businessLogo' => $this->getBusinessLogo(),
+            'businessName' => $this->getBusinessName(),
+            'totalCount' => $lots->count(),
+            'generatedAt' => now()->format('Y-m-d H:i:s'),
+        ];
+    }
+
+
+    /**
+     * Get filtered QMI lots - Only selected IDs
+     */
+    private function getFilteredQmiLots(Request $request)
+    {
+        $query = Lot::where('is_qmi', 1)
+            ->where('lot_status_id', '!=', 4);
+
+        // Only use selected IDs, ignore filters when IDs are provided
+        if ($request->has('selected_ids') && !empty($request->selected_ids)) {
+            $selectedIds = is_array($request->selected_ids) ? $request->selected_ids : explode(',', $request->selected_ids);
+            $query->whereIn('id', $selectedIds);
+        } else {
+            // If no selected IDs, return empty (should not happen in normal flow)
+            return collect();
+        }
+
+        return $query->with([
+            'community',
+            'homeDesign' => function ($query) {
+                $query->with(['homeDesignStory', 'files']);
+            },
+            'lotStatus'
+        ])
+            ->orderBy('community_id')
+            ->orderBy('lot_number')
+            ->get();
+    }
+    /**
+     * Send combined QMI PDF email
+     */
+    public function sendCombinedQmiEmail(Request $request)
+    {
+        try {
+            // Validate request
+            $request->validate([
+                'to_email' => 'required|string',
+                'subject' => 'required|string|max:255',
+                'message' => 'required|string',
+                'combined_pdf' => 'required|file|mimes:pdf|max:10240', // 10MB max
+            ]);
+
+            // Parse email addresses
+            $emails = $this->parseEmails($request->to_email);
+
+            if (empty($emails)) {
+                return apiResponse(400, "No valid email addresses provided");
+            }
+
+            // Get the uploaded PDF file
+            $pdfFile = $request->file('combined_pdf');
+            $pdfContent = file_get_contents($pdfFile->getRealPath());
+            $fileName = $pdfFile->getClientOriginalName();
+
+            $sentCount = 0;
+
+            foreach ($emails as $email) {
+                Mail::send('emails.qmi.qmi-template', [
+                    'description' => $request->message,
+                    'fileName' => [$fileName],
+                    'lotCount' => $request->has('qmi_lot_ids') ? count($request->qmi_lot_ids) : 0,
+                    'logo' => $this->getBusinessLogo(),
+                    'businessname' => $this->getBusinessName(),
+                ], function ($message) use ($request, $pdfContent, $fileName, $email) {
+                    $message->to(trim($email))
+                        ->subject($request->subject)
+                        ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com'])
+                        ->attachData($pdfContent, $fileName, [
+                            'mime' => 'application/pdf',
+                        ]);
+                });
+                $sentCount++;
+            }
+
+            return apiResponse(200, "QMI PDF sent successfully.");
+
+        } catch (\Exception $e) {
+            Log::error('QMI email send failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return apiResponse(500, "Failed to send the QMI email");
+        }
+    }
+
+    /**
+     * Parse comma-separated emails into an array
+     */
+    private function parseEmails($emailString)
+    {
+        if (empty($emailString)) {
+            return [];
+        }
+
+        // Split by comma and remove empty values
+        $emails = array_map('trim', explode(',', $emailString));
+
+        // Filter out empty strings and validate emails
+        return array_filter($emails, function ($email) {
+            return !empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL);
+        });
+    }
+    // In LotController.php
+
+    /**
+     * Generate individual lot PDF for email (used by email icon click)
+     */
     public function generatePdfForEmail(Lot $lot)
     {
         try {
@@ -451,7 +595,6 @@ class LotController extends Controller
             // Prepare data for PDF
             $pdfData = $this->preparePdfData($lotWithRelations);
             // Generate PDF
-
             $pdf = PDF::loadView('pdf.qmi', $pdfData);
             // Set PDF options
             $pdf->setPaper('a4', 'portrait');
@@ -466,6 +609,209 @@ class LotController extends Controller
         }
     }
 
-    // Helper method to parse emails
+    /**
+     * Download QMI List as PDF with image gallery design (used by ExportDialog)
+     */
+    public function downloadQmiListPdf(Request $request)
+    {
+        try {
+            $lots = $this->getFilteredQmiLots($request);
 
+            if ($lots->isEmpty()) {
+                return apiResponse(404, "No QMI lots found");
+            }
+
+            // Prepare data for the image gallery PDF
+            $pdfData = $this->prepareMultipleLotsGalleryData($lots);
+           /*  $htmlContent = view('pdf.qmi-list', $pdfData)->render();
+
+            return $htmlContent; */
+            $pdf = PDF::loadView('pdf.qmi-list', $pdfData);
+            $pdf->setPaper('a4', 'portrait');
+            $pdf->setOption('enable-local-file-access', true);
+            $pdf->setOption('isRemoteEnabled', true);
+            $pdf->setOption('isHtml5ParserEnabled', true);
+            $pdf->setOption('dpi', 96);
+            $pdf->setOption('defaultFont', 'Arial');
+            $pdf->setOption('isPhpEnabled', true);
+            $pdf->setOption('debugCss', false);
+            $pdf->setOption('debugLayout', false);
+            $pdf->setOption('margin-top', 0);
+            $pdf->setOption('margin-right', 0);
+            $pdf->setOption('margin-bottom', 0);
+            $pdf->setOption('margin-left', 0);
+
+            return $pdf->download("QMI-Brochure-Lots-" . $lots->count() . "-" . date('Y-m-d') . ".pdf");
+
+        } catch (\Exception $e) {
+            Log::error('QMI Gallery PDF Generation Failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to generate QMI PDF',
+            ], 500);
+        }
+    }
+    /**
+     * Send QMI email - Handles both individual lots and combined PDF
+     */
+    public function sendQmiEmail(Request $request)
+    {
+        try {
+            // Validate common fields
+            $request->validate([
+                'to_email' => 'required|string',
+                'subject' => 'required|string|max:255',
+                'message' => 'required|string',
+                'email_type' => 'required|in:individual_lots,combined_pdf',
+            ]);
+
+            // Parse email addresses
+            $emails = $this->parseEmails($request->to_email);
+
+            if (empty($emails)) {
+                return apiResponse(400, "No valid email addresses provided");
+            }
+
+            $emailType = $request->email_type;
+            $sentCount = 0;
+
+            // Handle combined PDF email
+            if ($emailType === 'combined_pdf') {
+                $request->validate([
+                    'qmi_lot_ids' => 'required|array',
+                    'qmi_lot_ids.*' => 'integer',
+                ]);
+
+                // Get the lots for the combined PDF
+                $lots = Lot::whereIn('id', $request->qmi_lot_ids)
+                    ->where('is_qmi', 1)
+                    ->with([
+                        'community',
+                        'homeDesign' => function ($query) {
+                            $query->with(['homeDesignStory', 'files']);
+                        },
+                        'lotStatus'
+                    ])
+                    ->orderBy('community_id')
+                    ->orderBy('lot_number')
+                    ->get();
+
+                if ($lots->isEmpty()) {
+                    return apiResponse(404, "No QMI lots found for the selected IDs");
+                }
+
+                // Generate the combined PDF using downloadQmiListPdf logic
+                $pdfData = $this->prepareMultipleLotsGalleryData($lots);
+                $pdf = PDF::loadView('pdf.qmi-list', $pdfData);
+                $pdf->setPaper('a4', 'portrait');
+                $pdf->setOption('enable-local-file-access', true);
+                $pdf->setOption('isRemoteEnabled', true);
+                $pdf->setOption('isHtml5ParserEnabled', true);
+                $pdf->setOption('dpi', 96);
+                $pdf->setOption('defaultFont', 'Arial');
+
+                $pdfContent = $pdf->output();
+                $fileName = "QMI-Brochure-Lots-" . $lots->count() . "-" . date('Y-m-d') . ".pdf";
+
+                foreach ($emails as $email) {
+                    Mail::send('emails.qmi.qmi-template', [
+                        'description' => $request->message,
+                        'fileName' => [$fileName],
+                        'lotCount' => $lots->count(),
+                        'emailType' => 'combined_pdf',
+                        'logo' => $this->getBusinessLogo(),
+                        'businessname' => $this->getBusinessName(),
+                    ], function ($message) use ($request, $pdfContent, $fileName, $email) {
+                        $message->to(trim($email))
+                            ->subject($request->subject)
+                            ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com'])
+                            ->attachData($pdfContent, $fileName, [
+                                'mime' => 'application/pdf',
+                            ]);
+                    });
+                    $sentCount++;
+                }
+
+                return apiResponse(200, "QMI PDF sent successfully.");
+            }
+
+            // Handle individual lots email (original functionality)
+            if ($emailType === 'individual_lots') {
+                // Get lot IDs - handles both single and multiple
+                $lotIds = [];
+                if ($request->has('qmi_lot_ids')) {
+                    $lotIds = $request->qmi_lot_ids;
+                } elseif ($request->has('qmi_lot_id')) {
+                    $lotIds = [$request->qmi_lot_id];
+                }
+
+                if (empty($lotIds)) {
+                    return apiResponse(400, "No QMI lots selected");
+                }
+
+                // Get all the lots
+                $lots = Lot::whereIn('id', $lotIds)
+                    ->where('is_qmi', 1)
+                    ->get();
+
+                if ($lots->isEmpty()) {
+                    return apiResponse(404, "QMI lot(s) not found");
+                }
+
+                // Generate PDFs for all lots using generatePdfForEmail
+                $pdfAttachments = [];
+                $fileNames = [];
+                foreach ($lots as $lot) {
+                    $pdf = $this->generatePdfForEmail($lot);
+                    if ($pdf) {
+                        $pdfAttachments[] = [
+                            'data' => $pdf,
+                            'filename' => "QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf",
+                            'mime' => 'application/pdf',
+                        ];
+                        $fileNames[] = "QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf";
+                    }
+                }
+
+                foreach ($emails as $email) {
+                    Mail::send('emails.qmi.qmi-template', [
+                        'description' => $request->message,
+                        'fileName' => $fileNames,
+                        'lotCount' => $lots->count(),
+                        'emailType' => 'individual_lots',
+                        'logo' => $this->getBusinessLogo(),
+                        'businessname' => $this->getBusinessName(),
+                    ], function ($message) use ($request, $pdfAttachments, $email) {
+                        $message->to(trim($email))
+                            ->subject($request->subject)
+                            ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com']);
+
+                        // Attach all PDFs
+                        foreach ($pdfAttachments as $attachment) {
+                            $message->attachData($attachment['data'], $attachment['filename'], [
+                                'mime' => $attachment['mime'],
+                            ]);
+                        }
+                    });
+                    $sentCount++;
+                }
+
+                $lotText = $lots->count() === 1 ? 'lot' : 'lots';
+                return apiResponse(200, "QMI PDF sent successfully.");
+            }
+
+        } catch (\Exception $e) {
+            Log::error('QMI Email Failed', [
+                'email_type' => $request->email_type ?? 'unknown',
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return apiResponse(500, "Failed to send email");
+        }
+    }
 }

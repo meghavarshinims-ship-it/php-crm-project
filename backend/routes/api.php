@@ -779,7 +779,12 @@ Route::prefix('v1')->group(function () {
 
         Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
         Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
-        Route::post('send-bulk-qmi-emails', [LotController::class, 'sendBulkQmiEmail']);
+        // QMI List routes
+        // QMI List routes
+        Route::get('qmi-lots/download-list-pdf', [LotController::class, 'downloadQmiListPdf']);
+        Route::post('send-qmi-list-email', [LotController::class, 'sendQmiListEmail']);
+        // routes/api.php
+        Route::post('send-combined-qmi-email', [LotController::class, 'sendCombinedQmiEmail']);
 
         // Outlook endpoints
         //----------------------------------

@@ -12,8 +12,8 @@ class SendQmiEmailRequest extends FormRequest
             'to_email' => 'required|string',
             'subject' => 'required|string|max:255',
             'message' => 'required|string',
-            'qmi_lot_id' => 'sometimes|required_without:qmi_lot_ids|integer',
-            'qmi_lot_ids' => 'sometimes|required_without:qmi_lot_id|array',
+            'qmi_lot_id' => 'sometimes|integer',
+            'qmi_lot_ids' => 'sometimes|array',
             'qmi_lot_ids.*' => 'sometimes|integer',
         ];
     }
@@ -25,13 +25,9 @@ class SendQmiEmailRequest extends FormRequest
             'to_email.string' => 'Email must be a valid string',
             'subject.required' => 'Email subject is required',
             'message.required' => 'Email message is required',
-            'qmi_lot_id.required_without' => 'QMI lot ID is required when not sending multiple lots',
             'qmi_lot_id.integer' => 'QMI lot ID must be a valid integer',
-            'qmi_lot_id.exists' => 'The selected QMI lot does not exist',
-            'qmi_lot_ids.required_without' => 'QMI lot IDs are required when not sending a single lot',
             'qmi_lot_ids.array' => 'QMI lot IDs must be an array',
             'qmi_lot_ids.*.integer' => 'Each QMI lot ID must be a valid integer',
-            'qmi_lot_ids.*.exists' => 'One or more selected QMI lots do not exist',
         ];
     }
 
@@ -61,16 +57,6 @@ class SendQmiEmailRequest extends FormRequest
             // Validate that either qmi_lot_id or qmi_lot_ids is provided
             if (empty($this->qmi_lot_id) && empty($this->qmi_lot_ids)) {
                 $validator->errors()->add('qmi_lot_id', 'Either a single QMI lot ID or multiple QMI lot IDs are required.');
-            }
-
-            // Validate that not both are provided
-            if (!empty($this->qmi_lot_id) && !empty($this->qmi_lot_ids)) {
-                $validator->errors()->add('qmi_lot_id', 'Please provide either a single QMI lot ID or multiple QMI lot IDs, not both.');
-            }
-
-            // Validate that qmi_lot_ids is not empty array
-            if (is_array($this->qmi_lot_ids) && empty($this->qmi_lot_ids)) {
-                $validator->errors()->add('qmi_lot_ids', 'At least one QMI lot ID is required.');
             }
         });
     }
