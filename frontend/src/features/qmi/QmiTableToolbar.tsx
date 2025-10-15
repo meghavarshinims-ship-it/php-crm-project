@@ -30,7 +30,7 @@ type Props = {
   selectedRowsCount?: number
   selectedRowIds?: number[]
   onSendEmail?: (selectedIds: number[]) => void
-  onExportClick?: () => void;
+  onExportClick?: () => void
 }
 
 interface DropdownOption {
@@ -49,7 +49,7 @@ const QmiTableToolbar = React.memo(
     currentFilters,
     selectedRowsCount = 0,
     selectedRowIds = [],
-    onExportClick 
+    onExportClick,
   }: Props) => {
     const [filters, setFilters] = useState({
       community: currentFilters?.community || '',
@@ -260,35 +260,33 @@ const QmiTableToolbar = React.memo(
                 </Button>
               </div>
             </div>
-
-            {/* Email Button - Only show when rows are selected */}
-            {selectedRowsCount > 0 && (
-              <div className='flex w-full flex-col gap-1 sm:w-auto'>
-                <label className='text-sm font-medium text-transparent'>
-                  Actions
-                </label>
-                <MailDialog
-                  selectedQmiLots={selectedRowIds}
-                  isMultiple={true}
-                  trigger={
-                    <Button className='w-full sm:w-fit'>
-                      <Mail className='mr-2 h-5 w-5' />
-                      Send Email ({selectedRowsCount})
-                    </Button>
-                  }
-                />
-              </div>
-            )}
           </div>
-          <div className="flex w-full items-end justify-end gap-2 sm:w-auto">
+
+          {/* Action Buttons - Only show when rows are selected */}
+          {selectedRowsCount > 0 && (
+            <div className='flex w-full items-end justify-end gap-2 sm:w-auto'>
+              <MailDialog
+                selectedQmiLots={selectedRowIds}
+                isMultiple={true}
+                trigger={
+                  <Button className='w-full sm:w-fit'>
+                    <Mail className='h-5 w-5' />
+                  </Button>
+                }
+              />
+
               <Button
                 onClick={() => onExportClick?.()}
-                className="hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
-                title="Export home designs"
+                className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
+                title='Download Selected QMI Lots'
               >
-                <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+                <img
+                  src='/images/Employee/exportArrow.svg'
+                  alt='DownloadIcon'
+                />
               </Button>
             </div>
+          )}
         </div>
       </>
     )

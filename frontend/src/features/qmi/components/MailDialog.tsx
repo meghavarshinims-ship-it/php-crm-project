@@ -109,6 +109,9 @@ interface MailDialogProps {
   }
   selectedQmiLots?: number[]
   isMultiple?: boolean
+  isCombinedPdf?: boolean // Combined PDF mode from ExportDialog
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   trigger?: React.ReactNode
 }
 
@@ -116,92 +119,121 @@ export function MailDialog({
   qmiLot,
   selectedQmiLots = [],
   isMultiple = false,
+  isCombinedPdf = false, // Combined PDF mode from ExportDialog
+  open: controlledOpen,
+  onOpenChange,
   trigger,
 }: MailDialogProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+
+  // Use controlled open state if provided, otherwise use internal state
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const setIsOpen = onOpenChange || setInternalOpen
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
     reset,
     watch,
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
-      subject: '',
-      message: '',
+      subject: getDefaultSubject(),
+      message: getDefaultMessage(),
     },
   })
+
+  // Helper functions for default values
+  function getDefaultSubject() {
+    return ''
+  }
+
+  function getDefaultMessage() {
+    return ''
+  }
 
   // Watch the email field to show current state
   const emailValue = watch('email')
 
   const onSubmit = async (data: FormValues) => {
-    const loadingToast = toast.loading(
-      isMultiple
-        ? `Sending emails for ${selectedQmiLots.length} lot(s)...`
-        : 'Sending email...'
-    )
+    const loadingToast = toast.loading('Sending email...')
 
     try {
-      // Prepare email data - support both single and multiple lots
-      const emailData: any = {
-        to_email: data.email,
-        subject: data.subject,
-        message: data.message,
-      }
+      setIsSending(true)
 
-      // Add the correct field based on single/multiple mode
-      if (isMultiple) {
-        emailData.qmi_lot_ids = selectedQmiLots
-      } else {
-        emailData.qmi_lot_id = qmiLot?.id
-      }
+      // Both scenarios now use the same API - backend handles PDF generation
+      const response = await sendQmiEmailWithBackend(data)
 
-      console.log('Sending email data:', emailData)
-
-      // Send email (PDF generation and attachment handled by backend)
-      const response = await sendQmiEmail(emailData)
-
-      // Dismiss loading toast
       toast.dismiss(loadingToast)
 
+      // Check for success property (since API returns { success: boolean; message: string })
       if (response.success) {
-        toast.success(response.message, {
+        toast.success(response.message || 'Email sent successfully!', {
           duration: 3000,
         })
-        // Reset form after successful submission
-        reset()
-        // Close the modal only on success
-        setIsOpen(false)
       } else {
-        toast.error(response.message, {
-          duration: 3000,
-        })
+        throw new Error(response.message || 'Failed to send email')
       }
-    } catch (error: any) {
-      // Dismiss loading toast on error too
-      toast.dismiss(loadingToast)
 
+      reset()
+      setIsOpen(false)
+    } catch (error: any) {
+      toast.dismiss(loadingToast)
       console.error('Error in email process:', error)
       toast.error(
         error.response?.data?.message ||
+          error.message ||
           'Failed to send email. Please try again.',
-        {
-          duration: 3000,
-        }
+        { duration: 3000 }
       )
+    } finally {
+      setIsSending(false)
     }
+  }
+
+  // Unified email sending - backend handles PDF generation for both cases
+  const sendQmiEmailWithBackend = async (data: FormValues) => {
+    const emailData: any = {
+      to_email: data.email,
+      subject: data.subject,
+      message: data.message,
+    }
+
+    // Set email type for backend
+    if (isCombinedPdf) {
+      emailData.email_type = 'combined_pdf'
+    } else {
+      emailData.email_type = 'individual_lots'
+    }
+
+    // Add lot IDs
+    if (isCombinedPdf && selectedQmiLots && selectedQmiLots.length > 0) {
+      emailData.qmi_lot_ids = selectedQmiLots
+    } else if (isMultiple && selectedQmiLots.length > 0) {
+      emailData.qmi_lot_ids = selectedQmiLots
+    } else if (qmiLot?.id) {
+      emailData.qmi_lot_id = qmiLot.id
+    }
+
+    const response = await sendQmiEmail(emailData)
+
+    // Check for success property (since API returns { success: boolean; message: string })
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to send email')
+    }
+
+    return response
   }
 
   // Function to reset form completely
   const resetForm = () => {
     reset({
       email: '',
-      subject: '',
-      message: '',
+      subject: getDefaultSubject(),
+      message: getDefaultMessage(),
     })
   }
 
@@ -217,6 +249,9 @@ export function MailDialog({
 
   // Get title based on mode
   const getDialogTitle = () => {
+    if (isCombinedPdf) {
+      return 'Send QMI List PDF'
+    }
     if (isMultiple) {
       return `Send QMI Details for ${selectedQmiLots.length} Selected Lot(s)`
     }
@@ -225,7 +260,8 @@ export function MailDialog({
 
   // Get button text based on mode
   const getButtonText = () => {
-    if (isSubmitting) return 'Sending...'
+    if (isSending) return 'Sending...'
+    if (isCombinedPdf) return 'Send PDF'
     if (isMultiple) return `Send to ${selectedQmiLots.length} Lot(s)`
     return 'Send Email'
   }
@@ -296,27 +332,17 @@ export function MailDialog({
             isTextarea
           />
 
-          {/* Selected lots info for multiple mode */}
-          {isMultiple && (
-            <div className='rounded-md bg-gray-50 p-3'>
-              <p className='text-sm font-medium'>Selected Lots:</p>
-              <p className='text-muted-foreground text-sm'>
-                {selectedQmiLots.length} lot(s) will receive this email
-              </p>
-            </div>
-          )}
-
           {/* Footer / Send button */}
           <div className='flex justify-end gap-3 pt-4'>
             <Button
               type='button'
               variant='outline'
               onClick={resetForm}
-              disabled={isSubmitting}
+              disabled={isSending}
             >
               Reset
             </Button>
-            <Button type='submit' disabled={isSubmitting}>
+            <Button type='submit' disabled={isSending}>
               {getButtonText()}
             </Button>
           </div>

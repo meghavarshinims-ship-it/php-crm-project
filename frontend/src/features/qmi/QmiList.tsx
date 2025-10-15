@@ -179,7 +179,6 @@ const QmiListView: React.FC = () => {
   }, [])
 
   // Handle sending email to multiple selected QMI lots
-  // In QmiListView.tsx - update the handleSendEmail function
   const handleSendEmail = useCallback((selectedIds: number[]) => {
     try {
       console.log('Sending email to QMI lots:', selectedIds)
@@ -199,6 +198,7 @@ const QmiListView: React.FC = () => {
       console.error('Error sending emails:', error)
     }
   }, [])
+
   const qmiColumns = React.useMemo(
     () =>
       getQmiColumns({
@@ -268,7 +268,17 @@ const QmiListView: React.FC = () => {
           onPageChange={handlePageChange}
         />
       )}
-      <ExportQmiDialog open={exportDialogOpen} setOpen={setExportDialogOpen} />
+
+      {
+        <div style={{ display: 'none' }}>
+          <ExportQmiDialog
+            open={exportDialogOpen}
+            setOpen={setExportDialogOpen}
+            selectedRowIds={selectedRowIds}
+            selectedRowsCount={selectedRowsCount}
+          />
+        </div>
+      }
     </>
   )
 }

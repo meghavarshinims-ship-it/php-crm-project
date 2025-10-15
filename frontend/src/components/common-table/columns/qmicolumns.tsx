@@ -1,7 +1,7 @@
-// qmicolumns.tsx
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { Eye } from 'lucide-react'
+import { Eye, Mail } from 'lucide-react'
+// Added Mail import
 import { downloadQmiPdf } from '@/api/QMI'
 import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
@@ -134,6 +134,7 @@ export const getQmiColumns = ({
     },
     size: 100,
   },
+  // In qmicolumns.tsx - Fix the action cell
   {
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
@@ -141,8 +142,7 @@ export const getQmiColumns = ({
       const qmi = row.original
 
       const openPdf = async (e: React.MouseEvent) => {
-        e.stopPropagation() // Only stop propagation, no preventDefault
-
+        e.stopPropagation()
         try {
           console.log('Downloading PDF for lot:', qmi.id)
           const pdfBlob = await downloadQmiPdf(qmi.id)
@@ -154,7 +154,7 @@ export const getQmiColumns = ({
           // Also create download link
           const link = document.createElement('a')
           link.href = blobUrl
-          link.download = `QMI-${qmi.lot_number || qmi.id}.pdf`
+          link.download = `QMI-${qmi.community?.name}-${qmi.lot_number || qmi.id}.pdf`
           document.body.appendChild(link)
           link.click()
           document.body.removeChild(link)
@@ -165,7 +165,6 @@ export const getQmiColumns = ({
           }, 1000)
         } catch (error) {
           console.error('Error downloading PDF:', error)
-          // alert('')
           toast.error('Failed to generate PDF. Please try again.', {
             duration: 3000,
           })
@@ -177,7 +176,15 @@ export const getQmiColumns = ({
           <button onClick={openPdf} className='' title='View PDF'>
             <Eye className='h-5 w-5' />
           </button>
-          <MailDialog qmiLot={qmi} />
+          {/* Email icon - uses individual lot PDFs (generatePdfForEmail) */}
+          <MailDialog
+            qmiLot={qmi}
+            trigger={
+              <button className='flex items-center' title='Send Email'>
+                <Mail className='h-5 w-5' />
+              </button>
+            }
+          />
         </div>
       )
     },

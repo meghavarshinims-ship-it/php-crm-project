@@ -8,6 +8,8 @@ export interface EmailData {
   message: string
   qmi_lot_id?: number
   qmi_lot_ids?: number[]
+  is_qmi_list?: boolean
+  filters?: any
 }
 
 export const getQmiLots = async (
@@ -37,6 +39,17 @@ export const downloadQmiPdf = async (lotId: number): Promise<Blob> => {
     },
   })
   return data
+}
+
+export const downloadQmiListPdf = async (filters: any) => {
+  const response = await axios.get(`qmi-lots/download-list-pdf`, {
+    params: filters,
+    responseType: 'blob',
+    headers: {
+      Accept: 'application/pdf',
+    },
+  })
+  return response
 }
 
 export const sendQmiEmail = async (
