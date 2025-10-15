@@ -962,7 +962,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('gender', contact.gender || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
             form.setValue('facebook_url', contact.facebook_url || '');
-            form.setValue('instagram_url', contact.instagram_url || '');           
+            form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
             form.setValue('aboutClient', contact.description || '');
             form.setValue('specialInstruction', contact.special_instruction || '');
@@ -1156,7 +1156,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const payload = {
                 ...data,
                 first_name: data.first_name,
-                last_name:  data.last_name,
+                last_name: data.last_name,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
@@ -1166,13 +1166,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             };
 
             // Remove keys with empty values ("" | null | undefined)
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).filter(
+            //         ([_, value]) =>
+            //             value !== "" &&
+            //             value !== null &&
+            //             value !== undefined
+            //     )
+            // );
+
+            // Replace all empty strings ("") with null
             const cleanedPayload = Object.fromEntries(
-                Object.entries(payload).filter(
-                    ([_, value]) =>
-                        value !== "" &&
-                        value !== null &&
-                        value !== undefined
-                )
+                Object.entries(payload).map(([key, value]) => [
+                    key,
+                    value === "" ? null : value,
+                ])
             );
 
             await updateContactsBId(cleanedPayload, contactId);
