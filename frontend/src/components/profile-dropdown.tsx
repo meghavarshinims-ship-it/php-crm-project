@@ -96,7 +96,7 @@ export function ProfileDropdown() {
       setProfile(data.profile_picture)
     })
     fetchFavicon();
-  })
+  },[])
 
 
 

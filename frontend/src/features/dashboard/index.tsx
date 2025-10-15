@@ -34,7 +34,6 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
-
 import { useForm, FormProvider } from 'react-hook-form';
 
 import {
@@ -444,10 +443,38 @@ export default function Dashboard() {
   // Fetch on mount
   useEffect(() => {
     fetchMatrix();
-    fetchRevenueTask(fromDateTR, toDateTR);
+    fetchRevenueTask(fromDateSales, toDateSales);
   }, []);
 
   useEffect(() => {
+
+      if (!fromDateSales || !toDateSales) {
+    toast.error("Please select both start and end dates.", {duration:3000})
+    return;
+  }
+
+  const start = new Date(fromDateSales);
+  const end = new Date(toDateSales);
+
+  if (start > end) {
+ 
+    toast.error("Start date cannot be after end date.", {duration:3000})
+    return;
+  }
+
+  const today = new Date();
+  if (end > today) {
+    toast.error("End date cannot be in the future.", {duration:3000})
+    return;
+  }
+
+   const diffDays: number = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+
+  if (diffDays < 0) {
+     toast.error("Invalid date range.", {duration:3000})
+    return;
+  }
+
     fetchSalesPipeline(fromDateSales, toDateSales, selectedPipeline);
   }, [fromDateSales, toDateSales, selectedPipeline]);
 
@@ -458,11 +485,38 @@ export default function Dashboard() {
   }, [filterType]);
 
   // Filter functions
-  const TotalRevenueFilter = async () => {
-    if (fromDateTR && toDateTR) {
-      await fetchRevenueTask(fromDateTR, toDateTR);
-    }
-  };
+  useEffect(() => {
+  if (!fromDateTR || !toDateTR) {
+    toast.error("Please select both start and end dates.", {duration:3000})
+    return;
+  }
+
+  const start = new Date(fromDateTR);
+  const end = new Date(toDateTR);
+
+  if (start > end) {
+ 
+    toast.error("Start date cannot be after end date.", {duration:3000})
+    return;
+  }
+
+  const today = new Date();
+  if (end > today) {
+    toast.error("End date cannot be in the future.", {duration:3000})
+    return;
+  }
+
+   const diffDays: number = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
+
+  if (diffDays < 0) {
+     toast.error("Invalid date range.", {duration:3000})
+    return;
+  }
+
+
+   fetchRevenueTask(fromDateTR, toDateTR);
+}, [fromDateTR, toDateTR]);
+
 
 
   /*
@@ -516,11 +570,7 @@ export default function Dashboard() {
               <p className='text-slate-500'>Welcome</p>
               <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
             </div>
-            {/*<div className='flex items-center w-10 h-10 rounded-full'>
-            <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M1.10557 14.5624L0.275584 14.0047L0.275584 14.0047L1.10557 14.5624ZM2.26855 10.835L1.26855 10.8242V10.835H2.26855ZM2.29296 8.5814L3.29296 8.59223V8.5814H2.29296ZM16.9006 14.5805L17.7412 14.0388L17.7412 14.0388L16.9006 14.5805ZM15.7814 10.835L14.7814 10.8236V10.835H15.7814ZM15.8058 8.69307L16.8058 8.70447V8.69307H15.8058ZM6.33333 18C5.78105 18 5.33333 18.4477 5.33333 19C5.33333 19.5523 5.78105 20 6.33333 20V19V18ZM11.6667 20C12.219 20 12.6667 19.5523 12.6667 19C12.6667 18.4477 12.219 18 11.6667 18V19V20ZM1.10557 14.5624L1.93556 15.1202C2.60782 14.1199 3.26855 12.6372 3.26855 10.835H2.26855H1.26855C1.26855 12.1434 0.786904 13.2438 0.275584 14.0047L1.10557 14.5624ZM2.26855 10.835L3.26849 10.8459L3.2929 8.59223L2.29296 8.5814L1.29302 8.57057L1.26861 10.8242L2.26855 10.835ZM16.9006 14.5805L17.7412 14.0388C17.2508 13.2779 16.7814 12.1648 16.7814 10.835H15.7814H14.7814C14.7814 12.6372 15.415 14.1213 16.0601 15.1222L16.9006 14.5805ZM15.7814 10.835L16.7814 10.8464L16.8058 8.70447L15.8058 8.69307L14.8059 8.68168L14.7815 10.8236L15.7814 10.835ZM15.8058 8.69307H16.8058C16.8058 4.01072 13.4227 0 9 0V1V2C12.0948 2 14.8058 4.8779 14.8058 8.69307H15.8058ZM16.4933 15.625V16.625C17.2957 16.625 17.7284 16.0028 17.8809 15.5978C18.042 15.1701 18.0779 14.5612 17.7412 14.0388L16.9006 14.5805L16.0601 15.1222C16.0102 15.0448 16.0016 14.9807 16.0003 14.9546C15.9989 14.9285 16.0027 14.9102 16.0092 14.893C16.0147 14.8785 16.0364 14.8268 16.1034 14.7673C16.1782 14.7009 16.314 14.625 16.4933 14.625V15.625ZM2.29296 8.5814H3.29296C3.29296 4.8279 5.95974 2 9 2V1V0C4.63187 0 1.29296 3.96072 1.29296 8.5814H2.29296ZM1.50763 15.625V14.625C1.69077 14.625 1.82791 14.7038 1.90175 14.7706C1.96767 14.8302 1.98774 14.8808 1.99217 14.8929C1.99767 14.908 2.00119 14.9244 1.99964 14.9498C1.9981 14.9749 1.98888 15.0409 1.93556 15.1202L1.10557 14.5624L0.275584 14.0047C-0.077099 14.5295 -0.043574 15.1489 0.11355 15.5791C0.261638 15.9845 0.692398 16.625 1.50763 16.625V15.625ZM16.4933 15.625V14.625H1.50763V15.625V16.625H16.4933V15.625ZM6.33333 19V20H11.6667V19V18H6.33333V19Z" fill="#111322" />
-            </svg>
-          </div> */}
+
           </div>
 
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
@@ -656,15 +706,15 @@ export default function Dashboard() {
               <CardHeader>
                 <div className="grid grid-cols-12 w-full gap-4">
 
-                  <div className="col-span-4">
+                  <div className="col-span-5">
                     <CardTitle>Total Revenue</CardTitle>
                     <CardDescription className="text-[30px] text-gray-800">
                       ${revenueChart.total_revenue}
                     </CardDescription>
                   </div>
-                  <div className="col-span-8 text-right">
-                    <div className="flex flex-col space-y-2 w-full">
-                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px]">
+                  <div className="col-span-7">
+                    <div className="flex flex-col space-y-2 w-full items-end ">
+                      <ul className="flex border border-[#F4F3FF]  rounded-lg overflow-hidden w-[200px] text-[14px]">
                         <li className="px-2 py-2 flex justify-center items-center">
                           <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -675,7 +725,7 @@ export default function Dashboard() {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
                               >
                                 {fromDateTR ? formatDate(fromDateTR) : ''}
 
@@ -687,12 +737,12 @@ export default function Dashboard() {
                                 selected={fromDateTR}
                                 onSelect={handleSelectFromTR}
                                 defaultMonth={fromDateTR}
-                                initialFocus
+                                
                               />
                             </PopoverContent>
                           </Popover>
                         </li>
-                        <li className="px-2 py-2 flex justify-center items-center">
+                        <li className="px-1 py-1 flex justify-center items-center text-[12px]">
                           to
                         </li>
                         <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
@@ -700,7 +750,7 @@ export default function Dashboard() {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
                               >
                                 {toDateTR ? formatDate(toDateTR) : ''}
                               </Button>
@@ -711,14 +761,12 @@ export default function Dashboard() {
                                 selected={toDateTR}
                                 onSelect={handleSelectToTR}
                                 defaultMonth={toDateTR}
-                                initialFocus
+                              
                               />
                             </PopoverContent>
                           </Popover>
                         </li>
-                        <li className="flex-1 px-4 py-2  cursor-pointer text-center text-[#64748B]" onClick={TotalRevenueFilter}>
-                          Choose
-                        </li>
+                       
                       </ul>
                     </div>
                   </div>
@@ -782,8 +830,8 @@ export default function Dashboard() {
 
 
                   <div className="col-span-6 text-right">
-                    <div className="flex flex-col space-y-2 w-full">
-                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full text-[14px] pr-2">
+                    <div className="flex flex-col space-y-2 w-full items-end">
+                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-[200px] text-[14px] pr-2">
                         <li className="px-2 py-2 flex justify-center items-center">
                           <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -794,7 +842,7 @@ export default function Dashboard() {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
                               >
                                 {fromDateSales ? formatDate(fromDateSales) : ''}
 
@@ -811,15 +859,15 @@ export default function Dashboard() {
                             </PopoverContent>
                           </Popover>
                         </li>
-                        <li className="px-2 py-2 flex justify-center items-center">
+                        <li className="px-1 py-1 flex justify-center items-center text-[12px]">
                           to
                         </li>
-                        <li className="flex-1  cursor-pointer text-center text-[#444CE7]">
+                        <li className="flex-1  cursor-pointer text-center text-[#444CE7] ">
                           <Popover open={openSalesToDate} onOpenChange={setToDateSalesOpen} >
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
                               >
                                 {toDateSales ? formatDate(toDateSales) : ''}
 
@@ -861,7 +909,7 @@ export default function Dashboard() {
                                 value={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger style={{ width: '100px' }}>
+                                  <SelectTrigger className="w-full">
                                     <SelectValue placeholder="All" />
                                   </SelectTrigger>
                                 </FormControl>
@@ -891,7 +939,7 @@ export default function Dashboard() {
               <CardContent>
 
 
-
+                {salesPipeline.data.length > 0 ? 
                 <div style={{ width: "100%", height: 400, marginTop: 5 }}>
                   <div
                     style={{
@@ -944,6 +992,9 @@ export default function Dashboard() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+
+                     : <p>No Sales Pipleline found.</p> }
+
               </CardContent>
             </Card>
           </div>

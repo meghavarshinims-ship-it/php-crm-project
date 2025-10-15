@@ -7,13 +7,24 @@ import {
     DialogClose,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { useEffect, useRef, useState } from "react"
+// import { Input } from "@/components/ui/input"
+// import { Textarea } from "@/components/ui/textarea"
+import { useEffect, useState } from "react"
 import SendIcon from '@/assets/Contact/SendIcon.svg'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from "@/stores/contactStore"
+import { getApprovedWhatsAppTemplatesById } from "@/api/contact"
 
+const handleSetTemplateData = async (template: any, setTemplateData: any, setHeaderImage: any, setFileName: any) => {
+    try {
+        const response = await getApprovedWhatsAppTemplatesById(template)
+        setTemplateData(response)
+        setHeaderImage(response?.media_urls?.IMAGE?.url || '')
+        setFileName(response?.name || '')
+    } catch (error) {
+        console.log(error)
+    }
+}
 
 export function WhatsAppTemplatePopup({
     open,
@@ -29,74 +40,144 @@ export function WhatsAppTemplatePopup({
     const [fileName, setFileName] = useState("")
     const [buttonText, setButtonText] = useState("Get In Touch")
     const [headerFile, setHeaderFile] = useState<File | null>(null)
-    const fileInputRef = useRef<HTMLInputElement | null>(null)
+    // const fileInputRef = useRef<HTMLInputElement | null>(null)
+    const [templateData, setTemplateData] = useState<any>({})
 
     const selectedWhatsAppTemplate = useContactStore((state) => state.selectedWhatsAppTemplate)
     const setSelectedWhatsAppTemplate = useContactStore((state) => state.setSelectedWhatsAppTemplate)
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (file) {
-            setHeaderImage(URL.createObjectURL(file))
-            setFileName(file.name)
-            setHeaderFile(file) // Store the actual file for later use
-        }
-    }
+    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0]
+    //     if (file) {
+    //         setHeaderImage(URL.createObjectURL(file))
+    //         setFileName(file.name)
+    //         setHeaderFile(file) // Store the actual file for later use
+    //     }
+    // }
 
     useEffect(() => {
         if (selectedWhatsAppTemplate) {
             setBody(selectedWhatsAppTemplate.preview_text || "")
             setButtonText(selectedWhatsAppTemplate.button_text || "Get In Touch")
-
+            if (selectedWhatsAppTemplate.id !== 0) {
+                handleSetTemplateData(selectedWhatsAppTemplate.id, setTemplateData, setHeaderImage, setFileName)
+            }
             // Reset header image when template changes
-            setHeaderImage("")
-            setFileName("")
+            // setHeaderImage(templateData?.media_urls?.IMAGE?.url || '')
+            // setFileName(templateData?.name || '')
             setHeaderFile(null)
         }
     }, [selectedWhatsAppTemplate])
 
+    // const prepareFinalData = async () => {
+    //     if (!selectedWhatsAppTemplate) {
+    //         console.error("No template selected")
+    //         return null
+    //     }
+
+    //     // Convert file to base64 if header image exists
+    //     let headerImageBase64 = null
+    //     if (headerFile) {
+    //         try {
+    //             headerImageBase64 = await fileToBase64(headerFile)
+    //         } catch (error) {
+    //             console.error("Error converting image to base64:", error)
+    //         }
+    //     }
+
+    //     // Prepare the final template data
+    //     const finalTemplateData = {
+    //         ...selectedWhatsAppTemplate, // Keep original template properties
+    //         preview_text: body.trim(),
+    //         button_text: buttonText.trim(),
+    //         header: {
+    //             type: headerFile ? "image" : "text",
+    //             image: headerImageBase64 ? {
+    //                 data: headerImageBase64,
+    //                 filename: fileName,
+    //                 mimeType: headerFile?.type || "image/jpeg"
+    //             } : null,
+    //             text: headerFile ? null : selectedWhatsAppTemplate?.header?.text || null
+    //         },
+    //         // Add metadata for tracking modifications
+    //         modified_at: new Date().toISOString(),
+    //         is_customized: true,
+    //         customizations: {
+    //             body_modified: body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
+    //             button_modified: buttonText.trim() !== (selectedWhatsAppTemplate.button_text || "Get In Touch"),
+    //             header_image_added: !!headerFile
+    //         }
+    //     }
+
+    //     return finalTemplateData
+    // }
     const prepareFinalData = async () => {
         if (!selectedWhatsAppTemplate) {
-            console.error("No template selected")
-            return null
+            console.error("No template selected");
+            return null;
         }
 
-        // Convert file to base64 if header image exists
-        let headerImageBase64 = null
+        let headerImageBase64 = null;
+        let headerPayload = null;
+
+        // CASE 1: New image uploaded by user
         if (headerFile) {
             try {
-                headerImageBase64 = await fileToBase64(headerFile)
+                headerImageBase64 = await fileToBase64(headerFile);
+                headerPayload = {
+                    type: "image",
+                    image: {
+                        data: headerImageBase64,
+                        filename: fileName,
+                        mimeType: headerFile?.type || "image/jpeg",
+                    },
+                    text: null,
+                };
             } catch (error) {
-                console.error("Error converting image to base64:", error)
+                console.error("Error converting image to base64:", error);
             }
         }
 
-        // Prepare the final template data
+        // CASE 2: Existing image from server (no new file)
+        else if (templateData?.media_urls?.IMAGE?.url) {
+            headerPayload = {
+                type: "image",
+                image: {
+                    url: templateData.media_urls.IMAGE.url,
+                },
+                text: null,
+            };
+        }
+
+        // CASE 3: No image, fallback to text header
+        else {
+            headerPayload = {
+                type: "text",
+                text: selectedWhatsAppTemplate?.header?.text || null,
+                image: null,
+            };
+        }
+
         const finalTemplateData = {
-            ...selectedWhatsAppTemplate, // Keep original template properties
+            ...selectedWhatsAppTemplate,
             preview_text: body.trim(),
             button_text: buttonText.trim(),
-            header: {
-                type: headerFile ? "image" : "text",
-                image: headerImageBase64 ? {
-                    data: headerImageBase64,
-                    filename: fileName,
-                    mimeType: headerFile?.type || "image/jpeg"
-                } : null,
-                text: headerFile ? null : selectedWhatsAppTemplate?.header?.text || null
-            },
-            // Add metadata for tracking modifications
+            header: headerPayload,
             modified_at: new Date().toISOString(),
             is_customized: true,
             customizations: {
-                body_modified: body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
-                button_modified: buttonText.trim() !== (selectedWhatsAppTemplate.button_text || "Get In Touch"),
-                header_image_added: !!headerFile
-            }
-        }
+                body_modified:
+                    body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
+                button_modified:
+                    buttonText.trim() !==
+                    (selectedWhatsAppTemplate.button_text || "Get In Touch"),
+                header_image_added: !!headerFile,
+            },
+        };
 
-        return finalTemplateData
-    }
+        return finalTemplateData;
+    };
+
 
     const handleSend = async () => {
         try {
@@ -145,6 +226,7 @@ export function WhatsAppTemplatePopup({
 
         // Close popup
         setOpen(false)
+        setSelectedWhatsAppTemplate({ id: 0, name: '', preview_text: '', button_text: '', image: '', header: { type: '', text: '', image: '' } })
     }
 
     return (
@@ -201,7 +283,7 @@ export function WhatsAppTemplatePopup({
                                         </p>
                                     )}
                                 </div>
-                                <input
+                                {/* <input
                                     type="file"
                                     accept="image/*"
                                     ref={fileInputRef}
@@ -214,29 +296,35 @@ export function WhatsAppTemplatePopup({
                                     onClick={() => fileInputRef.current?.click()}
                                 >
                                     {headerImage ? "Replace Image" : "Upload Image"}
-                                </Button>
+                                </Button> */}
                             </div>
                         </div>
 
                         {/* Body */}
                         <div>
                             <label className="block text-sm font-medium mb-1">Body</label>
-                            <Textarea
+                            {/* <Textarea
                                 rows={6}
                                 value={body}
                                 onChange={(e) => setBody(e.target.value)}
                                 className="resize-none text-[var(--crm-btn-color)] bg-[#EEF0FE] rounded-lg p-2"
-                            />
+                            /> */}
+                            <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4 whitespace-pre-line">
+                                {body}
+                            </p>
                         </div>
 
                         {/* Button */}
                         <div>
                             <label className="block text-sm font-medium mb-1">Button</label>
-                            <Input
+                            {/* <Input
                                 value={buttonText}
                                 onChange={(e) => setButtonText(e.target.value)}
                                 className="text-[var(--crm-btn-color)] bg-[#EEF0FE] rounded-lg p-2"
-                            />
+                            /> */}
+                            <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4">
+                                {buttonText}
+                            </p>
                         </div>
                     </div>
 

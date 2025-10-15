@@ -54,8 +54,9 @@ export function ReplyEditor({
       subject: email.subject,
       contact_id: email.contactId,
       employee_id: user.id,
-      body: textRef.current?.innerHTML + "<br><br>" + `<span style='color: gray;'>${email.content}</span>` || "", // use innerHTML if you want rich text
-      attachments: [...attachedFileData], // this is an array of File objects
+      parent_id: email.parent_id,
+      body: textRef.current?.innerHTML + "<br><br>" + `<span style='color: gray;'>${email.content}</span>` || "",
+      attachments: [...attachedFileData],
     };
 
     // remove empty cc, bcc, etc.
@@ -82,6 +83,7 @@ export function ReplyEditor({
     formData.append("body", cleanedEmailObj.body);
     formData.append("contact_id", String(cleanedEmailObj.contact_id));
     formData.append("employee_id", String(cleanedEmailObj.employee_id));
+    formData.append("parent_id", String(cleanedEmailObj.parent_id));
 
     // Append files (attachments[])
     if (cleanedEmailObj.attachments?.length) {

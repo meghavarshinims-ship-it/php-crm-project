@@ -6,6 +6,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+
 import {
   getAllCommunityHomeDesigns,
   getAllCommunityModalHome,
@@ -80,8 +81,9 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     <PhoneInput
       country='in'
       value={value}
-      onChange={(val, data) => {
-        onChange(val)
+       onChange={(_val, data, _event, formattedValue) => {
+      
+        onChange(formattedValue)
         if (onCountryCodeChange) {
           onCountryCodeChange((data as any)?.dialCode || '')
         }
@@ -173,7 +175,7 @@ const schema = z.object({
         if (!(file instanceof File)) return true // existing URL
         return file.type.startsWith("video/")
       },
-      { message: "Only video files are allowed" }
+      { message: "Only video file are allowed" }
     )
     .refine(
       (file) => {
@@ -205,9 +207,22 @@ const schema = z.object({
 
   status_c: z.number().optional(),
   address: z.string().optional(),
-  phoneNumber: z.string().optional().refine((val) => !val || /^[0-9]{7,15}$/.test(val), {
-    message: 'Invalid phone number',
-  }),
+  phoneNumber: z
+    .string()
+    .optional()
+    .refine((val) => {
+      if (!val) return true // optional
+
+      // Remove all non-digit characters, except leading +
+      const numericValue = val.replace(/[^\d+]/g, '')
+
+      // Must start with + or a digit, and have 10–14 digits total
+      const digitsOnly = numericValue.replace(/\D/g, '')
+
+      return digitsOnly.length >= 8 && digitsOnly.length <= 20
+    }, {
+      message: 'Invalid phone number',
+    }),
   nearbyLandmarks: z.string().nullable().optional(),
   latitude: z.string().nullable().optional(),
   longitude: z.string().nullable().optional(),
@@ -438,32 +453,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-      if (res.country_id) {
-        const statesRes = await getStatesByCountry(res.country_id)
-        const statesData = statesRes.map((s: any) => ({
-          label: s.name,
-          value: String(s.id),
-        }))
-        setStates(statesData)
-
-        // Only load cities if a valid state exists
-        if (
-          res.state_id &&
-          statesData.some((s: any) => s.value === String(res.state_id))
-        ) {
-          const citiesRes = await getCitiesByState(res.state_id)
-          const citiesData = citiesRes.map((c: any) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-          setCities(citiesData)
-        } else {
-          setCities([])
-        }
-      } else {
-        setStates([])
-        setCities([])
-      }
+   
 
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
@@ -521,6 +511,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     }
 
     const fetchStates = async () => {
+
+     
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({
@@ -1084,7 +1076,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
            <div className='space-y-6'>
           <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
-           Community Neighbourhoods
+           Community Neighborhoods
           </h3>
           <Separator />
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
@@ -1127,7 +1119,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>Parks</Label>
               <Input
-                type='number'
+                
                 placeholder='Enter Parks'
                 {...register('parks')}
                 className='font-funnel w-full'
