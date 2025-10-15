@@ -132,7 +132,7 @@ Route::prefix('v1')->group(function () {
         Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
 
         // Compose email via Gmail API
-       // Route::post('compose', [EmailLogController::class, 'compose']);
+        // Route::post('compose', [EmailLogController::class, 'compose']);
 
         // Email actions
         Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
@@ -298,12 +298,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
 
         Route::apiResource("home-designs-status", HomeDesignStatusController::class);
-        
+
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
-         Route::prefix('model-home-file-management/{modelhome}')->group(function () {
+        Route::prefix('model-home-file-management/{modelhome}')->group(function () {
             Route::get('files', [ModelHomeFileController::class, 'index']);
             Route::post('files', [ModelHomeFileController::class, 'store']);
             Route::get('files/{fileId}', [ModelHomeFileController::class, 'show']);
@@ -312,7 +312,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('files/{fileId}/toggle-online', [ModelHomeFileController::class, 'toggleOnline']);
             Route::patch('files/{fileId}/sort-order', [ModelHomeFileController::class, 'updateSortOrder']);
         });
- 
+
 
         Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
 
@@ -480,7 +480,7 @@ Route::prefix('v1')->group(function () {
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
-        
+
 
         // opportunity Stages
         //----------------------------------
@@ -488,7 +488,7 @@ Route::prefix('v1')->group(function () {
             ->except(["store", "update"]);
 
         //Update Opportunity Stage Reorder
-            Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
+        Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
 
         // opportunity Statuses
         //----------------------------------
@@ -593,7 +593,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
 
-        // Get Business favicon 
+        // Get Business favicon
         //----------------------------------
         Route::get('/business-favicon', [BusinessProfileController::class, 'favicon']);
 
@@ -695,14 +695,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
             Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
-            
+
             Route::post('/get-available-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getAvailableWabaAccounts']);
             Route::post('/select-waba-account', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'selectWabaAccount']);
             Route::get('/stored-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStoredWabaAccounts']);
-            
+
         });
-        
-        
+
+
 
 
         // Filesentry endpoints
@@ -775,9 +775,10 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
-        
+
         Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
         Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
+        Route::post('send-bulk-qmi-emails', [LotController::class, 'sendBulkQmiEmail']);
 
         // Outlook endpoints
         //----------------------------------
