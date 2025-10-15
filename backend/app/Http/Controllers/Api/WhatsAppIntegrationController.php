@@ -1524,6 +1524,56 @@ private function generateAppAccessToken(string $appId): array
                             ]);
                         }
                     }
+                } elseif ($format === 'LOCATION') {
+                    // ✅ Handle LOCATION format templates
+                    if (isset($component['example']['header_handle'][0])) {
+                        $locationData = $component['example']['header_handle'][0];
+                        
+                        // Location data can be either an array or object with latitude/longitude
+                        $latitude = null;
+                        $longitude = null;
+                        $name = null;
+                        $address = null;
+                        
+                        // Handle different possible formats from Facebook
+                        if (is_array($locationData) || is_object($locationData)) {
+                            $locationArray = is_object($locationData) ? (array) $locationData : $locationData;
+                            
+                            $latitude = $locationArray['latitude'] ?? $locationArray['lat'] ?? null;
+                            $longitude = $locationArray['longitude'] ?? $locationArray['lng'] ?? $locationArray['lon'] ?? null;
+                            $name = $locationArray['name'] ?? null;
+                            $address = $locationArray['address'] ?? null;
+                        }
+                        
+                        // If we have valid coordinates, store them
+                        if ($latitude !== null && $longitude !== null) {
+                            $mediaUrls['LOCATION'] = [
+                                'latitude' => (float) $latitude,
+                                'longitude' => (float) $longitude,
+                                'name' => $name ?? 'Location',
+                                'address' => $address ?? '',
+                                'type' => 'location',
+                                'source' => 'facebook_template'
+                            ];
+                            
+                            Log::info('Extracted location data from Facebook template', [
+                                'latitude' => $latitude,
+                                'longitude' => $longitude,
+                                'name' => $name,
+                                'address' => $address
+                            ]);
+                        } else {
+                            Log::warning('Location template found but no valid coordinates', [
+                                'location_data' => $locationData,
+                                'component' => $component
+                            ]);
+                        }
+                    }
+                } elseif ($format === 'TEXT') {
+                    // Handle TEXT headers with variables - these don't need media URLs
+                    Log::info('Found TEXT header template (no media required)', [
+                        'text' => $component['text'] ?? 'No text content'
+                    ]);
                 }
             }
         }
