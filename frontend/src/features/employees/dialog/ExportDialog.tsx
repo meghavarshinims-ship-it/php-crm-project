@@ -30,6 +30,44 @@ type Props = {
     exportData: Employee[]
 }
 
+export const handleExport = async (type: "PDF" | "CSV") => {
+    // setLoading(true);
+    try {
+        const response = await exportEmployees({ type });
+
+        // Get filename from header if possible
+        const disposition = response.headers["content-disposition"];
+        let filename =
+            (disposition &&
+                disposition
+                    .split("filename=")[1]
+                    ?.replace(/["']/g, "")) ||
+            (type === "PDF"
+                ? "employees-export.pdf"
+                : "employees-export.csv");
+
+        const blob = new Blob([response.data], {
+            type: type === "PDF" ? "application/pdf" : "text/csv;charset=utf-8;",
+        });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        toast.success(`Employees exported as ${type}`, { duration: 3000 });
+        // setOpen(false);
+    } catch (err) {
+        toast.error(`Failed to export ${type}`, { duration: 3000 });
+    } finally {
+        // setLoading(false);
+    }
+}
+
 const ExportEmployeeDialog = ({ open, setOpen }: Props) => {
     const [loading, setLoading] = useState(false);
 

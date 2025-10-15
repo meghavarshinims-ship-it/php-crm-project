@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
+import { format, isValid } from 'date-fns'
 import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
 import { CalendarDay } from './calendar-day'
 
@@ -98,20 +98,28 @@ export function CalendarGrid({
           contact: event?.meta?.contact?.id,
           description: event?.meta?.additional_info,
           slot: {
-            start_time: event?.meta?.start_time?.split(' ')[1],
-            end_time: event?.meta?.end_time?.split(' ')[1],
+            start_time: isValid(new Date(event?.meta?.start_time))
+              ? format(new Date(event?.meta?.start_time), 'hh-mm a')
+              : '',
+            end_time: isValid(new Date(event?.meta?.end_time))
+              ? format(new Date(event?.meta?.end_time), 'hh-mm a')
+              : '',
             calendar_timezone_time: {
               end: event?.meta?.end_time,
               start: event?.meta?.start_time,
             },
           },
           teamMember: event?.meta?.team_member?.id,
-          timezone: event?.meta?.calendar?.timezone_details?.name,
+          timezone: event?.meta?.user_timezone,
           title: event?.meta?.appointment_title,
-          timezoneSearch: event?.meta?.calendar?.timezone_details?.name,
+          timezoneSearch: event?.meta?.user_timezone,
           location: event?.meta?.meeting_location,
           meetingUrl: event?.meta?.meeting_url,
-          date: event?.meta?.start_time?.split(' ')[0],
+          date: isValid(new Date(event?.meta?.start_time))
+            ? format(new Date(event?.meta?.start_time), 'yyyy-MM-dd')
+            : '',
+          person_address: event?.meta?.person_address || '',
+          reminderTime: event?.meta?.reminder_before_minutes || 0,
         }}
       />
     </div>

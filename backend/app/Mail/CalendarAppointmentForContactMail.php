@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Mail;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Queue\SerializesModels;
+
+class CalendarAppointmentForContactMail extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public $company;
+    public $employee;
+    public $appointment;
+    public $contact;
+    public $userTimezone;
+    public $icsContent;
+
+    public function __construct($company, $employee, $appointment, $contact, $userTimezone)
+    {
+        $this->company = $company;
+        $this->employee = $employee;
+        $this->appointment = $appointment;
+        $this->contact = $contact;
+        $this->userTimezone = $userTimezone;
+
+        // Convert appointment times to user's timezone
+        $startTime = $this->appointment->start_time->copy()->setTimezone($userTimezone);
+        $endTime = $this->appointment->end_time->copy()->setTimezone($userTimezone);
+
+        // Generate ICS content
+        $this->icsContent = generateICS([
+            'title'       => 'Appointment with ' . ($this->employee->first_name ?? 'our team'),
+            'description' => 'Appointment with ' . $this->employee->first_name . ' ' . ($this->employee->last_name ?? ''),
+            'location'    => $this->appointment->location ?? 'Online',
+            'start_time'  => $startTime,
+            'end_time'    => $endTime,
+            'timezone'    => $userTimezone,
+        ]);
+    }
+
+    public function build()
+    {
+        $start = $this->appointment->start_time->timezone($this->userTimezone);
+        $end = $this->appointment->end_time->timezone($this->userTimezone);
+
+        return $this->subject("Your Appointment: " . $start->format('D d M Y h:i A') . " - " . $end->format('h:i A') . " ($this->userTimezone)")
+                    ->markdown('emails.appointments.contact')
+                    ->with([
+                        'appointment_date'       => $start->format('M j, Y'),
+                        'appointment_date_time'  => $start->format('h:i A') . ' - ' . $end->format('h:i A'),
+                        'contact_name'           => $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
+                        'company'                => $this->company,
+                        'employee'               => $this->employee,
+                        'appointment'            => $this->appointment,
+                        'contact'                => $this->contact,
+                        'timezone'               => $this->userTimezone,
+                    ])
+                    ->attachData($this->icsContent, 'appointment.ics', [
+                        'mime' => 'text/calendar',
+                    ]);
+    }
+}

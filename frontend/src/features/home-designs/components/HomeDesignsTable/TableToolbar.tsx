@@ -113,7 +113,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             onChange={e =>
               onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })
             }
-            className="h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm"
+            className="h-10 w-full rounded-sm border border-gray-300 pr-3 pl-10 text-sm"
           />
         </div>
         {/*  <MultiSelect

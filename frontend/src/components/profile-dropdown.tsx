@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
+import { getFaviconLogo } from '@/api/businessProfile'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
@@ -61,11 +62,43 @@ export function ProfileDropdown() {
   }
 
   const [profile, setProfile] = useState<any | null>(null);
+
+  const fetchFavicon = async () => {
+    try {
+      localStorage.removeItem('favicon'); // Clear previous favicon
+      const res = await getFaviconLogo();
+      const arrayBuffer = res;
+      console.log("array buffer----->>", arrayBuffer);
+      const blob = new Blob([arrayBuffer], { type: 'image/png' });
+      console.log('Favicon blob:', blob);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64data = reader.result as string;
+        localStorage.setItem('favicon', base64data);
+        console.log('Favicon stored in localStorage:', base64data);
+        // Apply favicon immediately
+        let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.href = base64data;
+      };
+      reader.readAsDataURL(blob);
+    } catch (err) {
+      console.error('Failed to fetch favicon:', err);
+    }
+  };
+
   useEffect(() => {
     getEmployeeProfile().then((data) => {
       setProfile(data.profile_picture)
     })
+    fetchFavicon();
   })
+
+
 
   return (
     <DropdownMenu modal={false}>

@@ -23,6 +23,33 @@ type Props = {
   mode: string
 }
 
+ export const handleExport = async (format: 'csv' | 'pdf') => {
+    // setLoading(true)
+    try {
+      const blob = await downloadContacts({ type: format.toUpperCase() },
+        { responseType: 'blob', });
+      const mimeType =
+        format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+
+      const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+      // setOpen(false);
+    } catch (error) {
+      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+    } finally {
+      // setLoading(false)
+    }
+  }
+
 const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [file, setFile] = useState<File | null>(null)

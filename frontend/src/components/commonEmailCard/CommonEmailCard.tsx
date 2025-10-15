@@ -44,6 +44,7 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
     ({ email, handlePrint, downloadFile, emailCardRef, open, setOpen }, ref) => {
         return (
             <div
+                ref={emailCardRef}
                 className="px-4 pb-4 text-sm text-gray-700 min-h-[257px] ml-6 mt-[-20px]"
                 onClick={(e) => e.stopPropagation()}
             >
@@ -74,7 +75,8 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                             className="w-6 h-6 cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                if (emailCardRef?.current) handlePrint(emailCardRef);
+                                if (emailCardRef?.current) handlePrint(emailCardRef?.current);
+
                             }}
                         />
                     )}

@@ -209,7 +209,7 @@ const EmployeeListView = () => {
         <>
             <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
                 <CardContent className="p-0">
-                    <EmployeeTableToolbar onExportClick={() => setExportDialogOpen(true)} />
+                    <EmployeeTableToolbar />
                     {showNotFound ? (
                         <Card>
                             <p className="text-center text-gray-500 py-6">

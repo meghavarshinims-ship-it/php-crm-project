@@ -182,6 +182,8 @@ export function DailyCalendarView({
           location: selectedEvent?.meta?.meeting_location,
           meetingUrl: selectedEvent?.meta?.meeting_url,
           date: selectedEvent?.meta?.start_time?.split(' ')[0],
+          person_address: selectedEvent?.meta?.person_address,
+          reminderTime: selectedEvent?.meta?.reminder_before_minutes,
         }}
       />
 

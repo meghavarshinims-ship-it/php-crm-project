@@ -60,3 +60,8 @@ export const getAllBusinessRegions = async (): Promise<any[]> => {
     const { data } = await axios.get<{ data: any[] }>(`/business-regions`);
     return data.data;
 };
+
+export const getFaviconLogo = async (): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/business-favicon`, { responseType: 'arraybuffer' });
+    return data;
+};

@@ -171,7 +171,7 @@ export function SourceSelect({
 
   return (
     <div className='space-y-2'>
-      <Label>Source</Label>
+      <Label className='translate-y-2'>Source</Label>
 
       {/* Dropdown of sources */}
       <Select
