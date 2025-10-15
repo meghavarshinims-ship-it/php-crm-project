@@ -29,8 +29,9 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
             'Beds',
             'Baths',
             'Garages',
+            
+           // 'Series',
             'Stories',
-            'Series',
             'Status'
         ];
     }
@@ -43,8 +44,8 @@ class HomeDesignExport implements FromCollection, WithHeadings, WithMapping
             $homeDesign->number_of_bedrooms,
             $homeDesign->number_of_bathrooms,
             $homeDesign->garage_capacity,
+         //   $homeDesign->homeDesignSeries->title ?? 'N/A',
             $homeDesign->homeDesignStory->title ?? 'N/A',
-            $homeDesign->homeDesignSeries->title ?? 'N/A',
             $homeDesign->status->name
         ];
     }
