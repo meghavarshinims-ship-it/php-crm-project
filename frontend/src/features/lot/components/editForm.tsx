@@ -259,10 +259,17 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Homes updated successfully!', { duration: 3000 })
+      toast.success('Lot information updated successfully!', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
-    } catch (error) {
-      handleApiError(error, 'Failed to update lot')
+    } catch (err:any) {
+      
+       const errorData = err?.response?.data
+                if (errorData?.message) {
+                  toast.error(errorData.message, { duration: 3000 })
+                } else {
+                  toast.error('Something went wrong', { duration: 3000 })
+                }
+
     }
   }
 
@@ -459,8 +466,8 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter Lot No.'
-                    readOnly
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                    
+                    className="font-funnel w-full"
                   />
                 )}
               />
@@ -725,11 +732,6 @@ const fetchAgents = async (search = '') => {
         </div>
 
   
-  
-
-
-    
-
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Square Footage</FormLabel>
@@ -911,7 +913,11 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter City/ State/ Zip'
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                   className="
+                        bg-gray-100 text-gray-700 cursor-not-allowed
+                        disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed
+                      "
+                    disabled
                   />
                 )}
               />
