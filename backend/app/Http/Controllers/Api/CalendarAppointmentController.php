@@ -160,7 +160,7 @@ class CalendarAppointmentController extends Controller
                 'meeting_url'       => $validated['meeting_url'] ?? null,
                 'appointment_source'=> $validated['appointment_source'] ?? null,
                 'opportunity_id'    => $validated['opportunity_id'] ?? null,
-                'reminder_enabled'  => $validated['reminder_enabled'] ?? false,
+                'reminder_enabled'  => $validated['reminder_enabled'] ?? true,
                 'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? 30,
                 'user_timezone'     => $userTimezone,
                 'reminder_type'     => $validated['reminder_type'] ?? null,

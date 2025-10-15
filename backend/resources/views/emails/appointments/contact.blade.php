@@ -48,6 +48,13 @@
                                     <td style="font-size:14px; color:#333;">
                                         📅 <strong>Date:</strong> {{$appointment_date}}<br>
                                         ⏰ <strong>Time:</strong> {{$appointment_date_time}}<br>
+                                        @if($appointment_description)
+                                            📝 <strong>Meeting Description:</strong><br>
+                                            {{$appointment_description}}<br>
+                                        @endif  
+                                        @if($meeting_location)
+                                            📍 <strong>Location:</strong> {{$meeting_location}}<br>
+                                        @endif
                                        
                                     </td>
                                 </tr>
