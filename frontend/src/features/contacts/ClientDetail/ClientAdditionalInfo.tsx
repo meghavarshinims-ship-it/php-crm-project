@@ -228,7 +228,8 @@ const formateMessageLog = (messages: any[]) => {
                 formattedMessage.templateData = message.template_data,
                 formattedMessage.templateData.button_text = btnText?.buttons[0].text,
                 formattedMessage.text = message.template_data?.preview_text || message.template_data.body || "Template message",
-                formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : undefined
+                formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : 
+                message.template_data?.media_urls?.IMAGE?.url
         }
         if (message.attachments.length > 0) {
             formattedMessage.attachments = message.attachments
