@@ -49,6 +49,8 @@ class CalendarAppointment extends Model implements AuditableContract
         'user_timezone',
         'reminder_type',
         'person_address',
+        'reminder_sent',
+        'reminder_sent_at',
 
     ];
 
