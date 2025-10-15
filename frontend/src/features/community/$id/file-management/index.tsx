@@ -37,7 +37,7 @@ export default function FileManagement({ type, id }: { type:string; id: string }
   }
 
   return (
-    <div className='bg-white pb-4 px-0 rounded-md'>
+    <div className='bg-white pb-4 pt-3 px-0 rounded-md'>
       <div>
         {!selectedFile && (
           <div className='flex justify-end pb-5'>

@@ -6,7 +6,9 @@ import { format, formatDistanceToNow } from 'date-fns'
 import {
   Bell,
   Calendar,
+  Check,
   Clock8,
+  Copy,
   Link,
   PencilLine,
   Trash2,
@@ -69,7 +71,7 @@ export function CalendarDay({
             'text-sm font-medium',
             !isCurrentMonth && 'text-muted-foreground',
             isToday &&
-              'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
+            'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
           )}
         >
           {dayNumber}
@@ -130,17 +132,29 @@ const Event = ({
     setSelectedEvent(null)
   }
 
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    const textToCopy = `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`;
+    navigator.clipboard.writeText(textToCopy);
+    toast.success("Link copied to clipboard", { duration: 2000 });
+    setCopied(true);
+
+    // Reset icon after 2 seconds
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <div
           key={event.id}
           className='cursor-pointer space-y-1 p-2'
-          // onClick={(e) => {
-          //   e.stopPropagation()
-          //   e.preventDefault()
-          //   console.log('Event clicked', event)
-          // }}
+        // onClick={(e) => {
+        //   e.stopPropagation()
+        //   e.preventDefault()
+        //   console.log('Event clicked', event)
+        // }}
         >
           {event.type === 'blocked' ? (
             <div className='text-sm font-medium text-pink-700'>
@@ -283,16 +297,24 @@ const Event = ({
             </div>
             {/* Meeting Link */}
             {event.meta?.calendar?.custom_url && (
-              <div className='flex items-center gap-1'>
-                <Link className='h-4 w-4' color='#A4A7AE' />
-                <a
-                  href={event.meta?.calendar?.custom_url.toString()}
-                  target='_blank'
-                  rel='noreferrer'
-                  className='text-sm font-semibold'
+              <div className="flex items-center gap-1">
+                <button
+                  className="flex items-center gap-1 text-sm font-semibold bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded"
+                  onClick={() => {
+                    const url = event.meta?.calendar?.custom_url?.toString();
+                    if (url) window.open(url, "_blank", "noreferrer");
+                  }}
                 >
-                  {event.meta?.calendar?.custom_url.toString()}
-                </a>
+                  Join Meet
+                </button>
+
+                <button onClick={handleCopy} className="p-1">
+                  {copied ? (
+                    <Check size={16} color="green" />
+                  ) : (
+                    <Copy size={16} color="black" />
+                  )}
+                </button>
               </div>
             )}
             {/* Notification Time */}
@@ -311,9 +333,13 @@ const Event = ({
             )}
             {/* Description */}
             <div>
-              <p className='text-muted-foreground w-md text-sm text-wrap'>
+              {/* <p className='text-muted-foreground w-md text-sm text-wrap'>
                 {event.meta?.additional_info}
-              </p>
+              </p> */}
+              <p
+                className="text-muted-foreground w-md text-sm text-wrap"
+                dangerouslySetInnerHTML={{ __html: event.meta?.additional_info || '' }}
+              ></p>
             </div>
           </div>
         </PopoverContent>

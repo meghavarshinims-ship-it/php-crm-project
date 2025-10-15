@@ -870,8 +870,8 @@ class MessageService
      */
     private function buildTemplateComponents(WhatsAppTemplate $template, array $parameters, Contact $contact): array
     {
-         $components = [];
-    
+        $components = [];
+
         if (!$template->components || !is_array($template->components)) {
             return $components;
         }
@@ -988,6 +988,66 @@ class MessageService
                                     'template_id' => $template->id,
                                     'template_name' => $template->name
                                 ]);
+                            }
+                            break;
+
+                        case 'LOCATION':
+                            // Handle location header
+                            $locationParam = null;
+                            
+                            // First check if location data is available in media_urls
+                            if (isset($template->media_urls['LOCATION'])) {
+                                $locationData = $template->media_urls['LOCATION'];
+                                
+                                // Build location parameter
+                                $locationParam = [
+                                    'type' => 'location',
+                                    'location' => []
+                                ];
+                                
+                                // Add required fields
+                                if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
+                                    $locationParam['location']['latitude'] = (float) $locationData['latitude'];
+                                    $locationParam['location']['longitude'] = (float) $locationData['longitude'];
+                                }
+                                
+                                // Add optional fields
+                                if (isset($locationData['name'])) {
+                                    $locationParam['location']['name'] = $locationData['name'];
+                                }
+                                
+                                if (isset($locationData['address'])) {
+                                    $locationParam['location']['address'] = $locationData['address'];
+                                }
+                                
+                                Log::info('Using location data from media_urls', [
+                                    'location_data' => $locationData,
+                                    'location_param' => $locationParam
+                                ]);
+                            } else {
+                                // Fallback: use default location or from parameters
+                                // You can modify this to use location from parameters if needed
+                                $locationParam = [
+                                    'type' => 'location',
+                                    'location' => [
+                                        'latitude' => 19.0760, // Default Mumbai coordinates
+                                        'longitude' => 72.8777,
+                                        'name' => 'Default Location',
+                                        'address' => 'Mumbai, India'
+                                    ]
+                                ];
+                                
+                                Log::info('Using default location (no location data found in template)', [
+                                    'template_id' => $template->id,
+                                    'default_location' => $locationParam['location']
+                                ]);
+                            }
+                            
+                            if ($locationParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$locationParam]
+                                ];
                             }
                             break;
                             

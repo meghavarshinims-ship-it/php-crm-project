@@ -962,7 +962,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('gender', contact.gender || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
             form.setValue('facebook_url', contact.facebook_url || '');
-            form.setValue('instagram_url', contact.instagram_url || '');           
+            form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
             form.setValue('aboutClient', contact.description || '');
             form.setValue('specialInstruction', contact.special_instruction || '');
@@ -1156,7 +1156,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const payload = {
                 ...data,
                 first_name: data.first_name,
-                last_name:  data.last_name,
+                last_name: data.last_name,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
@@ -1166,22 +1166,30 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             };
 
             // Remove keys with empty values ("" | null | undefined)
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).filter(
+            //         ([_, value]) =>
+            //             value !== "" &&
+            //             value !== null &&
+            //             value !== undefined
+            //     )
+            // );
+
+            // Replace all empty strings ("") with null
             const cleanedPayload = Object.fromEntries(
-                Object.entries(payload).filter(
-                    ([_, value]) =>
-                        value !== "" &&
-                        value !== null &&
-                        value !== undefined
-                )
+                Object.entries(payload).map(([key, value]) => [
+                    key,
+                    value === "" ? null : value,
+                ])
             );
 
             await updateContactsBId(cleanedPayload, contactId);
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Contact details updated successfully", { duration: 3000 });
+            toast.success(`${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`, { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).response?.data.message, {
+            toast.error(`Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {
@@ -1451,7 +1459,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     <div className="space-y-4">
 
                         <CollapsibleSection
-                            title="Contact Overview"
+                            title={permission === "homeBuilder" ? "Buyer Overview" : "Contact Overview"}
                             sectionId="contactOverview"
                             activeSection={activeSection}
                             isCollapsed={true}
@@ -1498,7 +1506,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 ) : verifyingPersonalEmail || form.getValues("is_email_verified") ? (
                                     <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
-                                    <span
+                                    form.getValues('email') && <span
                                         className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
@@ -1527,7 +1535,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     ) : verifyingEmail || form.getValues("is_business_email_verified") ? (
                                         <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
-                                        <span
+                                        form.getValues('business_email') && <span
                                             className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
@@ -1766,7 +1774,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`}
                         </Button>
                     </div>
                 </Form>

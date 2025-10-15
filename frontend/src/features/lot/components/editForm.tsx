@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useForm, Controller, useWatch } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
   getHomeDesign,
@@ -29,10 +29,10 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from '@/components/ui/separator'
 import { AlertCircle } from 'lucide-react'
 
-//import { Skeleton } from '@/components/ui/skeleton'
-//import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
 
-/*
+
 const FormSkeleton = () => {
   return (
     <Card className='w-full rounded-xl bg-white shadow-sm'>
@@ -70,7 +70,7 @@ const FormSkeleton = () => {
     </Card>
   )
 }
-*/
+
 
 interface HomeDesign {
   id: number
@@ -119,22 +119,13 @@ const schema = z.object({
     .or(z.literal('')) // allow empty string
     .optional(),
   home_design_story_id: z.string().nullable().optional(),
-  base_price: z.string()
+  base_price: z
+    .string()
     .trim()
-    .min(1, 'Base price is required')
-    .refine((val) => /^[0-9]+$/.test(val), {
-      message: 'Base price must contain a valid number',
-    })
-    .refine((val) => {
-      const num = Number(val);
-      return !isNaN(num) && num > 0;
-    }, {
-      message: 'Base price must be greater than zero',
-    })
-    .refine((val) => val.length <= 20, {
-      message: 'Base price cannot exceed 20 digits',
+    .optional()
+    .refine((val) => !val || /^[0-9]*\.?[0-9]+$/.test(val), {
+      message: 'Base price must be a valid number',
     }),
-
   sales_agent_id: z.string().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
@@ -142,18 +133,23 @@ const schema = z.object({
   visiting_hours: z.string().optional(),
   marketing_description: z.string().optional(),
   virtual_tour_url: z
-    .string()
-    .url('Enter a valid video URL')
-    .optional()
-    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
-
+  .string()
+  .optional()
+  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
   video_url: z
     .string()
-    .url('Enter a valid video URL')
     .optional()
-    .refine((val) => !val || val.trim().length > 0, 'Video URL cannot be just spaces'),
-  is_model_home: z.coerce.number().optional(),
-})
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
+    is_model_home: z.coerce.number().optional(),
+  }).refine((data) => {
+    if (data.contract_date && data.closing_date) {
+      return new Date(data.closing_date) >= new Date(data.contract_date);
+    }
+    return true; // skip check if one of the dates is missing
+  }, {
+    message: "Closing date must be after contract date",
+    path: ["closing_date"], // attach error to closing_date field
+  });
 
  type FormValues = z.infer<typeof schema>
 
@@ -215,11 +211,15 @@ const EditForm: React.FC = () => {
     Option[]
   >([])
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([])
-  const [lotID, setLotID] = useState<string>(id)
+ 
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([])
- // const [loadingStatic, setLoadingStatic] = useState(true)
+  const [loadingStatic, setLoadingStatic] = useState(true)
   const [agents, setAgents] = useState<Option[]>([])
   const [searchAgent, setAgentSearch] = useState('')
+   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
+
+   const userInteractedRef = useRef(false);
+
 
   const toApiDate = (date?: Date | string | null) => {
     if (!date) return null
@@ -249,6 +249,7 @@ const EditForm: React.FC = () => {
       lot_facing: data.lot_facing === '' ? null : data.lot_facing,
       home_design_id: data.home_design_id === '' ? null : data.home_design_id,
       bedrooms: normalizeNumber(data.bedrooms),
+      lot_size: normalizeNumber(data.lot_size),
       bathrooms: normalizeNumber(data.bathrooms),
       garage_capacity: normalizeNumber(data.garage_capacity),
       base_price: normalizeNumber(data.base_price),
@@ -257,11 +258,18 @@ const EditForm: React.FC = () => {
     }
 
     try {
-      await updateLot(lotID, payload)
-      toast.success('Homes updated successfully!', { duration: 3000 })
+      await updateLot(id, payload)
+      toast.success('Lot information updated successfully!', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
-    } catch (error) {
-      handleApiError(error, 'Failed to update lot')
+    } catch (err:any) {
+      
+       const errorData = err?.response?.data
+                if (errorData?.message) {
+                  toast.error(errorData.message, { duration: 3000 })
+                } else {
+                  toast.error('Something went wrong', { duration: 3000 })
+                }
+
     }
   }
 
@@ -274,12 +282,10 @@ const EditForm: React.FC = () => {
   }
 
 useEffect(() => {
-  if (!id) return
-
-  setLotID(id) // Set lotID first
-
+ 
   const fetchAll = async () => {
     try {
+    
       // Fetch dropdowns in parallel
       const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
         await Promise.all([
@@ -329,7 +335,24 @@ useEffect(() => {
         })),
       ])
 
+      
+       await loadLotData()
+
   
+    //  setLoadingStatic(false)
+    } catch (error) {
+      handleApiError(error, 'Failed to fetch lot data')
+    }
+  }
+
+  fetchAll()
+}, [id])
+
+
+ const loadLotData = async () => {
+   
+    try {
+
      const lotInfoData = await getLotInfo(id)
 
       // Set Lot Info values in the form
@@ -379,17 +402,21 @@ useEffect(() => {
           .filter(Boolean)
           .join(', ')
       )
-    //  setLoadingStatic(false)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch lot data')
-    }
-  }
 
-  fetchAll()
-}, [id])
+      } catch (error) {
+            toast.error('Failed to load community data.', { duration: 3000 })
+          } finally {
+         
+            setLoadingStatic(false)
+     }
+
+    }
+
+        
 
 
 useEffect(() => {
+  if(searchAgentChanged)
   fetchAgents(searchAgent)
 }, [searchAgent])
 
@@ -410,54 +437,17 @@ const fetchAgents = async (search = '') => {
 }
 
 
-  const homeDesignId = useWatch({
-    control: form.control,
-    name: 'home_design_id',
-  })
-  const appliedForIdRef = useRef<string | null | undefined>(undefined)
-  useEffect(() => {
-    if (!homeDesigns || homeDesigns.length === 0) return
-    const idStr = homeDesignId ? String(homeDesignId) : null
-    if (appliedForIdRef.current === idStr) return
-    appliedForIdRef.current = idStr
-    if (!idStr) {
-      const currBed = form.getValues('bedrooms')
-      const currBath = form.getValues('bathrooms')
-      const currGarage = form.getValues('garage_capacity')
-      if (!currBed && !currBath && !currGarage) {
-        form.setValue('bedrooms', '')
-        form.setValue('bathrooms', '')
-        form.setValue('garage_capacity', '')
-      }
-      return
-    }
-    const selectedId = Number(idStr)
-    const selectedDesign = homeDesigns.find((d) => d.id === selectedId)
-    if (!selectedDesign) return
-    const newBedrooms = formatFloatValue(selectedDesign.number_of_bedrooms)
-    const newBathrooms = formatFloatValue(selectedDesign.number_of_bathrooms)
-    const newGarage = formatFloatValue(selectedDesign.garage_capacity)
-    if (form.getValues('bedrooms') !== newBedrooms) {
-      form.setValue('bedrooms', newBedrooms)
-    }
-    if (form.getValues('bathrooms') !== newBathrooms) {
-      form.setValue('bathrooms', newBathrooms)
-    }
-    if (form.getValues('garage_capacity') !== newGarage) {
-      form.setValue('garage_capacity', newGarage)
-    }
-    
-  }, [homeDesignId, homeDesigns, form])
 
-   // if (loadingStatic) return <FormSkeleton />
+  //  if (loadingStatic) return <FormSkeleton />
+  
 
   return (
     <Form {...form}>
+      <div style={{ display: loadingStatic ? 'none' : 'block' }}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className='grid grid-cols-12 gap-4 mt-5'
       >
-
           <div className="col-span-12">
           <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
           <Separator />
@@ -476,8 +466,8 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter Lot No.'
-                    readOnly
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                    
+                    className="font-funnel w-full"
                   />
                 )}
               />
@@ -516,8 +506,22 @@ const fetchAgents = async (search = '') => {
                 render={({ field }) => (
                   <Select
                     {...field}
-                    onValueChange={field.onChange}
+                   
                     value={field.value || ''}
+                    onOpenChange={(isOpen) => {
+                        if (isOpen) userInteractedRef.current = true;
+                      }}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    if (!userInteractedRef.current) return;
+                    const selectedId = Number(value);
+                    const selectedDesign = homeDesigns.find(d => d.id === selectedId);
+                    if (selectedDesign) {
+                      form.setValue('bedrooms', formatFloatValue(selectedDesign.number_of_bedrooms));
+                      form.setValue('bathrooms', formatFloatValue(selectedDesign.number_of_bathrooms));
+                      form.setValue('garage_capacity', formatFloatValue(selectedDesign.garage_capacity));
+                    } 
+                  }}
                   >
                     <SelectTrigger className='w-[100%]'>
                       <SelectValue placeholder='Choose Home Design' />
@@ -632,17 +636,27 @@ const fetchAgents = async (search = '') => {
                         <Input
                           placeholder='Search Agents...'
                           value={searchAgent}
-                          onChange={(e) => setAgentSearch(e.target.value)}
+                          onChange={(e) => {
+                            setAgentSearch(e.target.value)
+                            setSearchAgentChanged(true)}
+                          }
                           className='mb-2 w-full'
                         />
                       </div>
 
-                      {/* Filtered options */}
-                      {agents.map((option) => (
+                     
+                      {
+                      agents.length > 1 ? (
+                      agents.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
-                      ))}
+                         ))
+                  ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
                     </SelectContent>
                   </Select>
                 )}
@@ -653,7 +667,7 @@ const fetchAgents = async (search = '') => {
 
           <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
   <FormItem>
-    <FormLabel>Home Type</FormLabel>
+    <FormLabel>Home Types</FormLabel>
     <div className="flex items-center space-x-6 mt-2">
       {/* Available Home */}
       <FormControl className="flex items-center space-x-2">
@@ -662,7 +676,7 @@ const fetchAgents = async (search = '') => {
           control={form.control}
           render={({ field }) => (
             <>
-              <Checkbox
+              <Checkbox className='me-2'
                 checked={field.value === 1}
                 onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
@@ -679,7 +693,7 @@ const fetchAgents = async (search = '') => {
           control={form.control}
           render={({ field }) => (
             <>
-              <Checkbox
+              <Checkbox className='me-2'
                 checked={field.value === 1}
                 onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
               />
@@ -695,7 +709,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Homes Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
           <Separator />
         </div>
 
@@ -718,11 +732,6 @@ const fetchAgents = async (search = '') => {
         </div>
 
   
-  
-
-
-    
-
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Square Footage</FormLabel>
@@ -882,6 +891,10 @@ const fetchAgents = async (search = '') => {
                     className='font-funnel w-full'
                     {...field}
                     placeholder='Enter address'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -900,7 +913,11 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter City/ State/ Zip'
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                   className="
+                        bg-gray-100 text-gray-700 cursor-not-allowed
+                        disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed
+                      "
+                    disabled
                   />
                 )}
               />
@@ -957,6 +974,10 @@ const fetchAgents = async (search = '') => {
                     {...field}
                     className='font-funnel w-full'
                     placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -977,6 +998,10 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       placeholder="Paste the Virtual Tour URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
                     />
                     {form.formState.errors.virtual_tour_url && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1003,6 +1028,10 @@ const fetchAgents = async (search = '') => {
                       {...field}
                       className="font-funnel w-full"
                       placeholder="Paste the video URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
                     />
                     {form.formState.errors.video_url && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1034,6 +1063,10 @@ const fetchAgents = async (search = '') => {
                     maxLength={2000}
                     className='font-funnel w-full'
                     placeholder='Enter Marketing Description'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
                   />
                 )}
               />
@@ -1055,10 +1088,24 @@ const fetchAgents = async (search = '') => {
             >
               Cancel
             </Button>
-            <Button type='submit'>Submit</Button>
+            <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                
+              >
+                {form.formState.isSubmitting
+                  ? id
+                    ? 'Updating...'
+                    : 'Submitting...'
+                  : id
+                    ? 'Update'
+                    : 'Submit'}
+              </Button>
           </div>
         </div>
       </form>
+      </div>
+      {loadingStatic && <FormSkeleton/>}
     </Form>
   )
 }

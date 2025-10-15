@@ -749,27 +749,42 @@ class CalendarController extends Controller
         $slots = [];
         $debugLog = [];
 
+        // Parse range start/end in calendar timezone
         $start = Carbon::parse("{$date} {$rangeStart}", $calendarTimezone);
         $end = Carbon::parse("{$date} {$rangeEnd}", $calendarTimezone);
+
+        // Fetch existing appointments for that calendar overlapping this date
+        // We fetch in UTC, but convert them into calendar timezone for comparison
+        $existingAppts = CalendarAppointment::where('calendar_id', $calendarId)
+            ->where('record_status', 1)
+            // find those whose UTC time overlaps this date’s window
+            ->where(function($q) use ($start, $end, $calendarTimezone) {
+                // convert slot window boundaries to UTC
+                $slotWindowStartUtc = $start->copy()->setTimezone('UTC');
+                $slotWindowEndUtc = $end->copy()->setTimezone('UTC');
+                $q->where('start_time', '<', $slotWindowEndUtc)
+                ->where('end_time', '>', $slotWindowStartUtc);
+            })
+            ->get();
 
         while ($start->copy()->addMinutes($meetingDuration) <= $end) {
             $slotEnd = $start->copy()->addMinutes($meetingDuration);
 
-            $isBooked = CalendarAppointment::where('calendar_id', $calendarId)
-                ->where('record_status', 1)
-                ->where(function($q) use ($start, $slotEnd) {
-                    $q->where(function ($query) use ($start, $slotEnd) {
-                        $query->where('start_time', '<', $slotEnd)
-                            ->where('end_time', '>', $start);
-                    });
-                })->exists();
+            // Check if this candidate slot overlaps any existing appointment
+            $overlapsBooked = $existingAppts->contains(function ($appt) use ($start, $slotEnd, $calendarTimezone) {
+                // convert existing appt UTC times to calendar timezone for comparison
+                $apptStartCal = Carbon::parse($appt->start_time, 'UTC')->setTimezone($calendarTimezone);
+                $apptEndCal = Carbon::parse($appt->end_time, 'UTC')->setTimezone($calendarTimezone);
+
+                // Overlap condition
+                return $apptStartCal < $slotEnd && $apptEndCal > $start;
+            });
 
             // Convert to user timezone
             $slotUserStart = $start->copy()->setTimezone($userTimezone);
-            $slotUserEnd = $slotEnd->copy()->setTimezone($userTimezone);
+            $slotUserEnd   = $slotEnd->copy()->setTimezone($userTimezone);
 
-            // Determine if slot overlaps with requested date in user timezone
-            $overlaps = ($slotUserStart->toDateString() === $requestedDate);
+            $overlapsRequestedDate = ($slotUserStart->toDateString() === $requestedDate);
 
             if ($debug) {
                 $debugLog[] = [
@@ -777,23 +792,20 @@ class CalendarController extends Controller
                     'slotEndCal'   => $slotEnd->toDateTimeString(),
                     'slotUserStart' => $slotUserStart->toDateTimeString(),
                     'slotUserEnd'   => $slotUserEnd->toDateTimeString(),
-                    'overlapsRequestedDate' => $overlaps,
-                    'isBooked' => $isBooked,
+                    'overlapsRequestedDate' => $overlapsRequestedDate,
+                    'isBooked' => $overlapsBooked,
                 ];
             }
 
-            if (!$isBooked && $overlaps) {
+            if (!$overlapsBooked && $overlapsRequestedDate) {
                 $slots[] = [
                     'start_time' => $slotUserStart->format('Y-m-d h:i A'),
                     'end_time'   => $slotUserEnd->format('Y-m-d h:i A'),
-
                     'calendar_timezone_time' => [
                         'start' => $start->format('Y-m-d h:i A'),
                         'end'   => $slotEnd->format('Y-m-d h:i A'),
                         'timezone' => $calendarTimezone,
                     ],
-
-                    // Extra fields with user timezone info
                     'user_timezone_time' => [
                         'start' => $slotUserStart->format('Y-m-d h:i A'),
                         'end'   => $slotUserEnd->format('Y-m-d h:i A'),
@@ -842,6 +854,30 @@ class CalendarController extends Controller
         return $remaining > 0
             ? "{$hours}h {$remaining}m"
             : "{$hours} hours";
+    }
+
+    public function slots(Request $request, Calendar $calendar)
+    {
+        try {
+            $date = $request->query('date', Carbon::now()->toDateString());
+            $userTz = $request->query('user_timezone', config('app.timezone'));
+
+            // validate date format quickly
+            try {
+                Carbon::createFromFormat('Y-m-d', $date);
+            } catch (\Exception $e) {
+                return apiResponse(422, "Invalid date format. Use Y-m-d (e.g. 2025-10-20).");
+            }
+
+            // Ensure calendar has timezone relation loaded
+            $calendar->load('timezone');
+
+            $slots = $calendar->generateSlotsForDate($date, $userTz);
+
+            return apiResponse(200, "Slots generated for {$date} (user timezone: {$userTz})", $slots);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to generate slots: " . $e->getMessage());
+        }
     }
    
 }
