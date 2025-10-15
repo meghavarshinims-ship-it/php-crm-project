@@ -34,6 +34,9 @@ class EmailLogRequest extends FormRequest
                 "required",
                 //"email:rfc,dns",
             ],
+            "parent_id" => [
+                "nullable"
+            ],
             'subject' => ["nullable", "string"],
             'body' => ["nullable", "string"],
             'cc' => ["nullable", "array"],
