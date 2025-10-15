@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
+import { format, parse } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormattedContact, RawContact } from '@/types/contact'
-import { CalendarIcon, Loader2 } from 'lucide-react'
+import { CalendarIcon, Loader2, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { getEmployees } from '@/api/Employee'
 import { getContact } from '@/api/Opportunity'
@@ -142,6 +142,9 @@ function createAppointmentPayload(formData: any) {
     end_time: removeMeridiem(formData.slot.calendar_timezone_time.end),
     meeting_location: formData.location,
     meeting_url: formData.meetingUrl,
+    user_timezone: formData.timezone,
+    person_address: formData.person_address,
+    reminder_before_minutes: formData?.reminderTime,
   }
 }
 
@@ -183,6 +186,7 @@ function DatePicker({
           selected={date}
           onSelect={handleSelect} // ✅ handle selection + close
           initialFocus
+          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
         />
       </PopoverContent>
     </Popover>
@@ -218,6 +222,8 @@ export function BookAppointmentDialog({
     date?: string
     location: string
     meetingUrl: string
+    person_address: string
+    reminderTime: number
   }
   contactId?: string
 }) {
@@ -225,6 +231,7 @@ export function BookAppointmentDialog({
   const [calendars, setCalendars] = useState<any[]>([])
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [slots, setSlots] = useState<Slot[]>([])
+  const [slotLoading, setSlotLoading] = useState(false)
   const [timezone, setTimezone] = useState<any>([])
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<any>({})
@@ -258,6 +265,8 @@ export function BookAppointmentDialog({
     timezoneSearch: '',
     location: '',
     meetingUrl: '',
+    person_address: '',
+    reminderTime: 5,
   })
 
   useEffect(() => {
@@ -268,6 +277,7 @@ export function BookAppointmentDialog({
 
       if (data.date) {
         setDate(new Date(data.date))
+        fetchSlots(format(new Date(data.date), 'yyyy-MM-dd'))
       }
     }
   }, [data])
@@ -327,6 +337,7 @@ export function BookAppointmentDialog({
 
   const fetchSlots = async (formattedDate: string) => {
     try {
+      setSlotLoading(true)
       setFormData((prev) => ({ ...prev, date: formattedDate }))
       const availabilityRes = await getAppointmentAvailability(
         formData.calendarId,
@@ -339,8 +350,18 @@ export function BookAppointmentDialog({
         end_time: extractTime(slot.end_time),
       }))
       setSlots(formattedSlots)
+
+      if (
+        formData?.slot?.start_time?.trim()?.length === 0 &&
+        formData?.slot?.end_time?.trim()?.length === 0 &&
+        formattedSlots?.length > 0
+      ) {
+        setFormData((p) => ({ ...p, slot: formattedSlots[0] }))
+      }
     } catch (err) {
       console.error(err)
+    } finally {
+      setSlotLoading(false)
     }
   }
 
@@ -380,6 +401,8 @@ export function BookAppointmentDialog({
     if (!formData.location) newErrors.location = 'Location is required'
     if (formData?.location === 'Online' && !formData.meetingUrl)
       newErrors.meetingUrl = 'Meeting URL is required'
+    if (formData?.location === 'In Person' && !formData.person_address)
+      newErrors.person_address = 'Address is required'
 
     setErrors(newErrors)
 
@@ -420,6 +443,9 @@ export function BookAppointmentDialog({
             meeting_location: payload?.meeting_location,
             meeting_url: payload?.meeting_url,
             appointment_source: 'Calendar Master',
+            user_timezone: payload?.user_timezone,
+            person_address: payload?.person_address,
+            reminder_before_minutes: formData?.reminderTime,
           },
         })
       } else {
@@ -463,6 +489,8 @@ export function BookAppointmentDialog({
       timezoneSearch: '',
       location: '',
       meetingUrl: '',
+      person_address: '',
+      reminderTime: 5,
     })
     setDate(undefined)
     setSlots([])
@@ -727,6 +755,7 @@ export function BookAppointmentDialog({
                                 )}
                             </SelectContent>
                         </Select> */}
+
               <Select
                 disabled={!isCalendarSelected}
                 value={
@@ -750,17 +779,18 @@ export function BookAppointmentDialog({
                       : 'text-muted-foreground'
                   }`}
                 >
-                  <SelectValue
-                    placeholder='Select Slot'
-                    // custom rendering of selected slot
-                  >
+                  <SelectValue placeholder='Select Slot'>
                     {formData.slot
                       ? `${formData.slot.start_time} - ${formData.slot.end_time}`
                       : 'Select Slot'}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {slots.length > 0 ? (
+                  {slotLoading ? (
+                    <div className='flex w-full justify-center'>
+                      <LoaderCircle className='h-4 w-4 animate-spin' />
+                    </div>
+                  ) : slots.length > 0 ? (
                     slots.map((s: any) => (
                       <SelectItem
                         key={`${s.start_time}-${s.end_time}`}
@@ -812,6 +842,34 @@ export function BookAppointmentDialog({
                 <p className='mt-1 text-sm text-red-500'>{errors.location}</p>
               )}
             </div>
+
+            {formData.location === 'In Person' && (
+              <div>
+                <Label>Address</Label>
+                <Input
+                  placeholder='Enter Address'
+                  value={formData.person_address}
+                  onChange={(e) =>
+                    setFormData((p) => ({
+                      ...p,
+                      person_address: e.target.value,
+                    }))
+                  }
+                  className={`mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0 ${
+                    formData.person_address
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground'
+                  }`}
+                  disabled={!formData?.contact}
+                />
+                {errors.person_address && (
+                  <p className='mt-1 text-sm text-red-500'>
+                    {errors.person_address}
+                  </p>
+                )}
+              </div>
+            )}
+
             {formData.location === 'Online' && (
               <div>
                 <Label>Meeting Link</Label>
@@ -835,6 +893,46 @@ export function BookAppointmentDialog({
                 )}
               </div>
             )}
+
+            <div>
+              <Label>Remainder (Before)</Label>
+              <Select
+                value={formData.reminderTime.toString()}
+                onValueChange={(v) =>
+                  setFormData((p) => ({
+                    ...p,
+                    reminderTime: parseInt(v, 10),
+                  }))
+                }
+              >
+                <SelectTrigger
+                  className={`${inputClass} ${
+                    formData.reminderTime
+                      ? 'border-[var(--crm-btn-color)] text-[var(--crm-btn-color)]'
+                      : 'text-muted-foreground'
+                  }`}
+                  disabled={!formData?.contact}
+                >
+                  <SelectValue placeholder='Select Remainder Time' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='0'>At time of event</SelectItem>
+                  <SelectItem value='5'>5 minutes before</SelectItem>
+                  <SelectItem value='10'>10 minutes before</SelectItem>
+                  <SelectItem value='15'>15 minutes before</SelectItem>
+                  <SelectItem value='30'>30 minutes before</SelectItem>
+                  <SelectItem value='60'>1 hour before</SelectItem>
+                  <SelectItem value='120'>2 hours before</SelectItem>
+                  <SelectItem value='1440'>1 day before</SelectItem>
+                  <SelectItem value='2880'>2 days before</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.reminderTime && (
+                <p className='mt-1 text-sm text-red-500'>
+                  {errors.reminderTime}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
