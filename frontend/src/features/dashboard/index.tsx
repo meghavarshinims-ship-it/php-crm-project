@@ -58,6 +58,7 @@ import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline } from '@/a
 import { getWhatsAppStatus } from '@/api/whatsapp';
 import { getTwilioDetails } from '@/api/twilio';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
+// import { checkCanSendCustomMessage } from "@/api/contact";
 
 interface CalendarFormValues {
   type: string;
@@ -255,9 +256,9 @@ const checkWhatsAppStatus = async () => {
     const twilioResponse = await getTwilioDetails()
     if (response.connected) {
       useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
-      useConnectionStatusStore.getState().setWhatsAppConfig(response)
+      // useConnectionStatusStore.getState().setWhatsAppConfig(response)
     } else {
-      useConnectionStatusStore.getState().setWhatsAppConfig({})
+      // useConnectionStatusStore.getState().setWhatsAppConfig({})
       useConnectionStatusStore.getState().setWhatsAppConnectionStatus(false)
     }
     if (!twilioResponse) {

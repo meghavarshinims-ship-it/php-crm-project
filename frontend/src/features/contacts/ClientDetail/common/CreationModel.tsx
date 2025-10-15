@@ -185,7 +185,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 .map((item: any) => item.trim()) // remove spaces
                 .filter((item: any) => item) // remove empty items
                 .forEach((item: any) => {
-                    formData.append("cc[]", item)
+                    formData.append("cc[]", item.trim())
                 })
         }
 
@@ -198,7 +198,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 .map((item: any) => item.trim())
                 .filter((item: any) => item)
                 .forEach((item: any) => {
-                    formData.append("bcc[]", item)
+                    formData.append("bcc[]", item.trim())
                 })
         }
 
