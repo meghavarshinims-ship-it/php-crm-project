@@ -205,10 +205,9 @@ export const getHomeColumns = ({
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className='sm:max-w-[425px]'>
               <DialogHeader>
-                <DialogTitle>Delete Home Designs</DialogTitle>
+                <DialogTitle>Are you absolutely sure?</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to delete{' '}
-                  <strong>{homedesign.name}</strong>?
+                 This action cannot be undone. It permanently deletes this Home Design.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

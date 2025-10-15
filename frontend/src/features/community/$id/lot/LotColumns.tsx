@@ -53,6 +53,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 
 
    const [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false); 
    
 
 
@@ -64,17 +65,18 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       setAddOption(id)
      
       toast.success("Lot deleted successfully!", {duration:3000});
-      
+      setOpen(false);
     } catch (error) {
                                     
       toast.error("Failed to delete file",{duration:3000});
     } finally{
       setLoading(false)
+      setOpen(false);
     }
   };
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {children ?? <button className="btn btn-red">Delete</button>}
       </AlertDialogTrigger>
@@ -82,7 +84,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete this Lot.
+            This action cannot be undone. It permanently deletes this lot.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
