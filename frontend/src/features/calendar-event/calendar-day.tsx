@@ -299,7 +299,7 @@ const Event = ({
             {event.meta?.calendar?.custom_url && (
               <div className="flex items-center gap-1">
                 <button
-                  className="flex items-center gap-1 text-sm font-semibold bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded"
+                  className="flex items-center gap-1 text-sm font-semibold bg-blue-500 text-white hover:bg-gray-200 px-2 py-1 rounded"
                   onClick={() => {
                     const url = event.meta?.calendar?.custom_url?.toString();
                     if (url) window.open(url, "_blank", "noreferrer");
