@@ -6,6 +6,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+
 import {
   getAllCommunityHomeDesigns,
   getAllCommunityModalHome,
@@ -80,8 +81,9 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     <PhoneInput
       country='in'
       value={value}
-      onChange={(val, data) => {
-        onChange(val)
+       onChange={(_val, data, _event, formattedValue) => {
+      
+        onChange(formattedValue)
         if (onCountryCodeChange) {
           onCountryCodeChange((data as any)?.dialCode || '')
         }
@@ -205,9 +207,22 @@ const schema = z.object({
 
   status_c: z.number().optional(),
   address: z.string().optional(),
-  phoneNumber: z.string().optional().refine((val) => !val || /^[0-9]{7,15}$/.test(val), {
-    message: 'Invalid phone number',
-  }),
+  phoneNumber: z
+    .string()
+    .optional()
+    .refine((val) => {
+      if (!val) return true // optional
+
+      // Remove all non-digit characters, except leading +
+      const numericValue = val.replace(/[^\d+]/g, '')
+
+      // Must start with + or a digit, and have 10–14 digits total
+      const digitsOnly = numericValue.replace(/\D/g, '')
+
+      return digitsOnly.length >= 8 && digitsOnly.length <= 20
+    }, {
+      message: 'Invalid phone number',
+    }),
   nearbyLandmarks: z.string().nullable().optional(),
   latitude: z.string().nullable().optional(),
   longitude: z.string().nullable().optional(),
