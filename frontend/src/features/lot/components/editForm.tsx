@@ -135,11 +135,11 @@ const schema = z.object({
   virtual_tour_url: z
   .string()
   .optional()
-  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
+  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
   video_url: z
     .string()
     .optional()
-    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
     is_model_home: z.coerce.number().optional(),
   }).refine((data) => {
     if (data.contract_date && data.closing_date) {
@@ -259,10 +259,17 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Homes updated successfully!', { duration: 3000 })
+      toast.success('Lot information updated successfully!', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
-    } catch (error) {
-      handleApiError(error, 'Failed to update lot')
+    } catch (err:any) {
+      
+       const errorData = err?.response?.data
+                if (errorData?.message) {
+                  toast.error(errorData.message, { duration: 3000 })
+                } else {
+                  toast.error('Something went wrong', { duration: 3000 })
+                }
+
     }
   }
 
@@ -459,8 +466,8 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter Lot No.'
-                    readOnly
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                    
+                    className="font-funnel w-full"
                   />
                 )}
               />
@@ -702,7 +709,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Homes Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
           <Separator />
         </div>
 
@@ -725,11 +732,6 @@ const fetchAgents = async (search = '') => {
         </div>
 
   
-  
-
-
-    
-
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Square Footage</FormLabel>
@@ -911,7 +913,11 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter City/ State/ Zip'
-                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                   className="
+                        bg-gray-100 text-gray-700 cursor-not-allowed
+                        disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed
+                      "
+                    disabled
                   />
                 )}
               />
@@ -1085,6 +1091,7 @@ const fetchAgents = async (search = '') => {
             <Button
                 type="submit"
                 disabled={form.formState.isSubmitting}
+                
               >
                 {form.formState.isSubmitting
                   ? id
