@@ -7,7 +7,7 @@ export default function Community() {
   return (
     <CommunityProvider>
       <PageHeader>Community</PageHeader>
-      <Main className='h-screen bg-white pt-3 pl-3'>
+      <Main className='h-screen bg-white py-6 px-4'>
         <CommunityList />
       </Main>
     </CommunityProvider>

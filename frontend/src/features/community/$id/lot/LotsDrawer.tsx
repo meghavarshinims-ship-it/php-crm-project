@@ -120,7 +120,7 @@ const missingLots: string[] = [];
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)} className='h-10'>
         <PlusCircle className='h-4 w-4' /> Add lot
       </Button>
 
