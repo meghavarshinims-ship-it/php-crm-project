@@ -453,32 +453,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-      if (res.country_id) {
-        const statesRes = await getStatesByCountry(res.country_id)
-        const statesData = statesRes.map((s: any) => ({
-          label: s.name,
-          value: String(s.id),
-        }))
-        setStates(statesData)
-
-        // Only load cities if a valid state exists
-        if (
-          res.state_id &&
-          statesData.some((s: any) => s.value === String(res.state_id))
-        ) {
-          const citiesRes = await getCitiesByState(res.state_id)
-          const citiesData = citiesRes.map((c: any) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-          setCities(citiesData)
-        } else {
-          setCities([])
-        }
-      } else {
-        setStates([])
-        setCities([])
-      }
+   
 
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
@@ -536,6 +511,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     }
 
     const fetchStates = async () => {
+
+     
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({

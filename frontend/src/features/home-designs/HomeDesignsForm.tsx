@@ -334,7 +334,7 @@ const FileUploadWithLabel = ({
         !file.type.includes('pdf') &&
         !file.name.toLowerCase().endsWith('.pdf')
       ) {
-        setFileError('Only PDF files are allowed')
+        setFileError('Only PDF file is allowed')
         onFileChange(null) // Don't pass invalid file to parent
         return
       }
@@ -754,7 +754,7 @@ useEffect(() => {
       {/* Basic Info */}
 
         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-            Generation Information
+            General Information
           </h3>
           <Separator className='mb-5' />
           
