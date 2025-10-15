@@ -30,6 +30,7 @@ type Props = {
   selectedRowsCount?: number
   selectedRowIds?: number[]
   onSendEmail?: (selectedIds: number[]) => void
+  onExportClick?: () => void;
 }
 
 interface DropdownOption {
@@ -48,6 +49,7 @@ const QmiTableToolbar = React.memo(
     currentFilters,
     selectedRowsCount = 0,
     selectedRowIds = [],
+    onExportClick 
   }: Props) => {
     const [filters, setFilters] = useState({
       community: currentFilters?.community || '',
@@ -163,7 +165,7 @@ const QmiTableToolbar = React.memo(
 
     return (
       <>
-        <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-center lg:justify-start'>
+        <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between'>
           <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
             <div className='flex w-full flex-col gap-1 sm:w-auto'>
               <label className='text-sm font-medium'>Community Name</label>
@@ -278,6 +280,15 @@ const QmiTableToolbar = React.memo(
               </div>
             )}
           </div>
+          <div className="flex w-full items-end justify-end gap-2 sm:w-auto">
+              <Button
+                onClick={() => onExportClick?.()}
+                className="hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
+                title="Export home designs"
+              >
+                <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+              </Button>
+            </div>
         </div>
       </>
     )

@@ -118,7 +118,7 @@ export default function CommunityListTable({
         </thead>
         <tbody>
           {communities?.map((c) => (
-            <tr key={c.name} className='border-b last:border-b-0'>
+            <tr key={c.name} className='group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150'>
               <td className='px-6 py-4'>{c.name}</td>
                <td className='px-6 py-4'>{c.phone}</td>
               <td className='px-6 py-4'>{c.city}</td>

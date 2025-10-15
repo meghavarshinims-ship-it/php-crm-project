@@ -881,7 +881,12 @@ const fetchAgents = async (search = '') => {
         
         <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
-            <FormLabel>Street Address</FormLabel>
+            <FormLabel>
+               <span>Street Address</span>
+              <span className="text-xs text-gray-500">
+                (Max 500 characters)
+              </span>
+            </FormLabel>
             <FormControl>
               <Controller
                 name='address'
@@ -890,7 +895,8 @@ const fetchAgents = async (search = '') => {
                   <Input
                     className='font-funnel w-full'
                     {...field}
-                    placeholder='Enter address'
+                    placeholder='Enter Street Address'
+                    maxLength={500}
                     onChange={(e) => {
                       const value = e.target.value.replace(/^\s+/, '');
                       field.onChange(value);
