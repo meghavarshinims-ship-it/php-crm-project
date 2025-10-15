@@ -569,10 +569,11 @@ export function BookAppointmentDialog({
                 description: (e.target as HTMLDivElement).innerHTML,
               }))
             }
-            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[100px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[80px] max-h-[150px] overflow-y-auto break-words overflow-wrap-break-word overflow-x-auto border rounded-md p-2 break-words break-all"
             suppressContentEditableWarning
             aria-disabled={!isCalendarSelected}
             data-placeholder="Body Text"
+            dangerouslySetInnerHTML={{ __html: formData.description || "" }}
             onPaste={(e) => {
               e.preventDefault();
               const text = e.clipboardData.getData("text/plain");

@@ -137,137 +137,141 @@ export default function CreateTemplate(type: any) {
             return;
         }
         setLoading(true);
-        const templateName =
-            activeTab === "location"
-                ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
-                : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
-        let headerComponent: any = null;
-        let bodyComponent: any = null;
-        if (activeTab === "text" || activeTab === "location") {
-            if (activeTab === "text") {
-                headerComponent = {
-                    type: "HEADER",
-                    format: "TEXT",
-                    text: headerText,
-                };
-                bodyComponent = {
-                    type: "BODY",
-                    text: bodyText,
-                };
-            } else if (activeTab === "location") {
-                headerComponent = {
-                    type: "HEADER",
-                    format: "LOCATION",
-                    example: {
-                        header_handle: [
+        try {
+            const templateName =
+                activeTab === "location"
+                    ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
+                    : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+            let headerComponent: any = null;
+            let bodyComponent: any = null;
+            if (activeTab === "text" || activeTab === "location") {
+                if (activeTab === "text") {
+                    headerComponent = {
+                        type: "HEADER",
+                        format: "TEXT",
+                        text: headerText,
+                    };
+                    bodyComponent = {
+                        type: "BODY",
+                        text: bodyText,
+                    };
+                } else if (activeTab === "location") {
+                    headerComponent = {
+                        type: "HEADER",
+                        format: "LOCATION",
+                        example: {
+                            header_handle: [
+                                {
+                                    latitude: Number(form.latitude),
+                                    longitude: Number(form.longitude),
+                                    name: form.name,
+                                    address: form.address,
+                                },
+                            ],
+                        },
+                    };
+                    bodyComponent = {
+                        type: "BODY",
+                        text: "Visit us at our {{1}} location for a consultation.",
+                        example: {
+                            body_text: ["downtownlll"]
+                        }
+                    };
+                }
+                const components: any[] = [
+                    headerComponent,
+                    bodyComponent,
+                ];
+                if (typeof footerText === "string" && footerText.trim() !== "") {
+                    components.push({
+                        type: "FOOTER",
+                        text: footerText.trim(),
+                    });
+                }
+                if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
+                    components.push({
+                        type: "BUTTONS",
+                        buttons: [
                             {
-                                latitude: Number(form.latitude),
-                                longitude: Number(form.longitude),
-                                name: form.name,
-                                address: form.address,
+                                type: "URL",
+                                text: buttonText,
+                                url: buttonLink,
                             },
                         ],
-                    },
+                    });
+                }
+                let messageTemplate: any = {};
+                messageTemplate = {
+                    name: templateName,
+                    language: "en_US",
+                    category: "MARKETING",
+                    components: components,
                 };
-                bodyComponent = {
-                    type: "BODY",
-                    text: "Visit us at our {{1}} location for a consultation.",
-                    example: {
-                        body_text: ["downtownlll"]
+                let updated;
+                if (templateId) {
+                    updated = await updateTemplateById(templateId, messageTemplate, "json");
+                    if (updated) {
+                        toast.success("Template Created", { duration: 3000 });
+                        window.history.back();
+                        setLoading(false);
+                        return
                     }
-                };
+                    else {
+                        setLoading(false);
+                    }
+                }
+                else {
+                    updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
+                    if (updated) {
+                        toast.success("Template Created", { duration: 3000 });
+                        window.history.back();
+                        setLoading(false);
+                        return
+                    }
+                    else {
+                        setLoading(false);
+                    }
+                }
             }
-            const components: any[] = [
-                headerComponent,
-                bodyComponent,
-            ];
-            if (typeof footerText === "string" && footerText.trim() !== "") {
-                components.push({
-                    type: "FOOTER",
-                    text: footerText.trim(),
+            else if (["image", "video", "document"].includes(activeTab)) {
+                const formData = new FormData();
+                formData.append("name", bodyText.toLowerCase().replace(/\s+/g, "_").substring(0, 20));
+                formData.append("language", "en_US");
+                formData.append("category", "MARKETING");
+                formData.append("components[0][type]", "HEADER");
+                formData.append("components[0][format]", activeTab.toUpperCase());
+                files.forEach((file, index) => {
+                    formData.append(`components[0][example][header_handle][${index}]`, file);
                 });
-            }
-            if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
-                components.push({
-                    type: "BUTTONS",
-                    buttons: [
-                        {
-                            type: "URL",
-                            text: buttonText,
-                            url: buttonLink,
-                        },
-                    ],
-                });
-            }
-            let messageTemplate: any = {};
-            messageTemplate = {
-                name: templateName,
-                language: "en_US",
-                category: "MARKETING",
-                components: components,
-            };
-            let updated;
-            if (templateId) {
-                updated = await updateTemplateById(templateId, messageTemplate, "json");
-                if (updated) {
-                    toast.success("Template Created", { duration: 3000 });
-                    window.history.back();
+                formData.append("components[1][type]", "BODY");
+                formData.append("components[1][text]", bodyText);
+                let compIndex = 2;
+                if (footerText?.trim()) {
+                    formData.append(`components[${compIndex}][type]`, "FOOTER");
+                    formData.append(`components[${compIndex}][text]`, footerText);
+                    compIndex++;
+                }
+                if (buttonText?.trim() && buttonLink?.trim()) {
+                    formData.append(`components[${compIndex}][type]`, "BUTTONS");
+                    formData.append(`components[${compIndex}][buttons][0][type]`, "URL");
+                    formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
+                    formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
+                }
+                if (templateId) {
+                    await updateTemplateById(templateId, formData, "form-data");
                     setLoading(false);
+                    toast.success("Template Created", { duration: 3000 });
                     return
                 }
                 else {
+                    await getAllWhatsappTemplatesPost(formData, "form-data");
                     setLoading(false);
-                }
-            }
-            else {
-                updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
-                if (updated) {
                     toast.success("Template Created", { duration: 3000 });
-                    window.history.back();
-                    setLoading(false);
                     return
                 }
-                else {
-                    setLoading(false);
-                }
             }
-        }
-        else if (["image", "video", "document"].includes(activeTab)) {
-            const formData = new FormData();
-            formData.append("name", bodyText.toLowerCase().replace(/\s+/g, "_").substring(0, 20));
-            formData.append("language", "en_US");
-            formData.append("category", "MARKETING");
-            formData.append("components[0][type]", "HEADER");
-            formData.append("components[0][format]", activeTab.toUpperCase());
-            files.forEach((file, index) => {
-                formData.append(`components[0][example][header_handle][${index}]`, file);
-            });
-            formData.append("components[1][type]", "BODY");
-            formData.append("components[1][text]", bodyText);
-            let compIndex = 2;
-            if (footerText?.trim()) {
-                formData.append(`components[${compIndex}][type]`, "FOOTER");
-                formData.append(`components[${compIndex}][text]`, footerText);
-                compIndex++;
-            }
-            if (buttonText?.trim() && buttonLink?.trim()) {
-                formData.append(`components[${compIndex}][type]`, "BUTTONS");
-                formData.append(`components[${compIndex}][buttons][0][type]`, "URL");
-                formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
-                formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
-            }
-            if (templateId) {
-                await updateTemplateById(templateId, formData, "form-data");
-                setLoading(false);
-                toast.success("Template Created", { duration: 3000 });
-                return
-            }
-            else {
-                await getAllWhatsappTemplatesPost(formData, "form-data");
-                setLoading(false);
-                toast.success("Template Created", { duration: 3000 });
-                return
-            }
+        } finally {
+            setLoading(false);
         }
     };
     useEffect(() => {
