@@ -175,7 +175,7 @@ const schema = z.object({
         if (!(file instanceof File)) return true // existing URL
         return file.type.startsWith("video/")
       },
-      { message: "Only video files are allowed" }
+      { message: "Only video file are allowed" }
     )
     .refine(
       (file) => {
@@ -1099,7 +1099,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
            <div className='space-y-6'>
           <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
-           Community Neighbourhoods
+           Community Neighborhoods
           </h3>
           <Separator />
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
@@ -1142,7 +1142,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>Parks</Label>
               <Input
-                type='number'
+                
                 placeholder='Enter Parks'
                 {...register('parks')}
                 className='font-funnel w-full'

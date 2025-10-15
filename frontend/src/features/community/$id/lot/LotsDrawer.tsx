@@ -52,25 +52,50 @@ export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
 
   const handleSave = async () => {
 
- 
-const missingLots: string[] = [];
 
+     const missingLots: string[] = [];
+const duplicateLots: string[] = [];
 
-      lots.forEach((lot, index) => {
-        if (!lot.number || lot.number.trim().length === 0) {
-          missingLots.push(`#${index + 1}`);
-        }
-      });
+const seen = new Map<string, number>(); // track lot numbers and their first index
 
-      if (missingLots.length > 0) {
-        const message =
-          missingLots.length === 1
-            ? `Enter lot number for lot ${missingLots[0]}`
-            : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+lots.forEach((lot, index) => {
+  const num = lot.number?.trim();
 
-        toast.error(message, { duration: 3000 });
-        return;
-      }
+  // Check missing
+  if (!num || num.length === 0) {
+    missingLots.push(`#${index + 1}`);
+  } else {
+    // Check duplicates
+    if (seen.has(num)) {
+      // push both first and current indexes if duplicate
+      const firstIndex = seen.get(num)!;
+      if (!duplicateLots.includes(`#${firstIndex + 1}`))
+        duplicateLots.push(`#${firstIndex + 1}`);
+      duplicateLots.push(`#${index + 1}`);
+    } else {
+      seen.set(num, index);
+    }
+  }
+});
+
+// 🧩 Validation messages
+if (missingLots.length > 0) {
+  const message =
+    missingLots.length === 1
+      ? `Enter lot number for lot ${missingLots[0]}`
+      : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+  toast.error(message, { duration: 3000 });
+  return;
+}
+
+if (duplicateLots.length > 0) {
+  const message =
+    duplicateLots.length === 1
+      ? `Lot number already used at ${duplicateLots[0]}`
+      : `Duplicate lot numbers found at lots ${duplicateLots.join(", ")}`;
+  toast.error(message, { duration: 3000 });
+  return;
+}
 
 
    

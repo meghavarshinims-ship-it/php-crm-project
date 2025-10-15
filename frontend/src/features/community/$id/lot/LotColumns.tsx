@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/tooltip";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -21,6 +20,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { toast } from '@/lib/toast-utils'
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface LotRecord {
   id: number;
@@ -51,17 +52,24 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 
 
 
+   const [loading, setLoading] = useState(false)
+   
+
 
   const handleDelete = async () => {
   
     try {
+       setLoading(true)
       await deleteLot(id);
       setAddOption(id)
-      toast.success("Lot deleted successfully!");
+     
+      toast.success("Lot deleted successfully!", {duration:3000});
       
     } catch (error) {
                                     
-      toast.error("Failed to delete file");
+      toast.error("Failed to delete file",{duration:3000});
+    } finally{
+      setLoading(false)
     }
   };
 
@@ -79,7 +87,21 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+          <Button
+    variant="destructive"
+    disabled={loading}
+    onClick={handleDelete}
+    className="flex items-center gap-2"
+  >
+    {loading ? (
+      <>
+
+        Deleting...
+      </>
+    ) : (
+      "Delete"
+    )}
+  </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -180,19 +202,18 @@ export const getLotColumns = ({
                 </TooltipContent>
               </Tooltip>
 
-              {/* Delete Button */}
-              <DeleteDialog id={row.original.id} setAddOption={setAddOption}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button className="">
+  
+
+               <DeleteDialog
+                id={row.original.id}
+                setAddOption={setAddOption}
+              >
+
+                    <button title="Delete" className="">
                       <Trash2 className="h-5 w-5 text-red-500" />
                     </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Delete</p>
-                  </TooltipContent>
-                </Tooltip>
-              </DeleteDialog>
+                    </DeleteDialog>
+        
             </div>
           </TooltipProvider> 
       ),

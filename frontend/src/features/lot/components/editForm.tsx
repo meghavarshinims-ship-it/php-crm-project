@@ -135,11 +135,11 @@ const schema = z.object({
   virtual_tour_url: z
   .string()
   .optional()
-  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
+  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
   video_url: z
     .string()
     .optional()
-    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid video URL'),
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
     is_model_home: z.coerce.number().optional(),
   }).refine((data) => {
     if (data.contract_date && data.closing_date) {
@@ -702,7 +702,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Homes Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
           <Separator />
         </div>
 
@@ -1085,6 +1085,7 @@ const fetchAgents = async (search = '') => {
             <Button
                 type="submit"
                 disabled={form.formState.isSubmitting}
+                
               >
                 {form.formState.isSubmitting
                   ? id
