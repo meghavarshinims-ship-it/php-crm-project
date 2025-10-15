@@ -1416,7 +1416,7 @@ export const BusinessProfile = () => {
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>
-        {permission.includes('settings.business_profile.add') && 
+        {(permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit')) && (
         <Button
           className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
           onClick={handleUpdateProfile}
@@ -1430,7 +1430,7 @@ export const BusinessProfile = () => {
             'Update Profile'
           )}
         </Button>
-        }
+        )}
       </div>
       {latestBusiness && (
         <>
