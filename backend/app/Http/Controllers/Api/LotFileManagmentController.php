@@ -246,8 +246,8 @@ class LotFileManagmentController extends Controller
         $sortOrderChanged = $request->filled('sort_order');
 
         if ($categoryChanged || $sortOrderChanged) {
-            $newSort = $request->filled('sort_order') ? max(1, (int) $request->sort_order) : $this->getNextSortOrder($lot, $newCategory);
-
+            //$newSort = $request->filled('sort_order') ? max(1, (int) $request->sort_order) : $this->getNextSortOrder($lot, $newCategory);
+            $newSort = max(1, (int) $request->sort_order);
             // If category changed, reorder both old and new categories
             if ($categoryChanged) {
                 // Reorder OLD category (remove current file)
@@ -299,6 +299,10 @@ class LotFileManagmentController extends Controller
                 return $file->id != $includeFileId;
             });
         }
+        $totalSiblings = $files->count();
+        if ($includeFileSort > $totalSiblings + 1) {
+            $includeFileSort = $totalSiblings + 1;
+        }
 
         // Re-index all files with sequential order starting from 1
         $currentSort = 1;
@@ -317,14 +321,7 @@ class LotFileManagmentController extends Controller
         if ($includeFileId && $includeFileSort !== null) {
             $includedFile = $lot->files()->find($includeFileId);
             if ($includedFile) {
-                // If the requested sort is larger than total files + 1, set to last position
-                $finalSort = $includeFileSort;
-                $totalFiles = $files->count() + 1; // +1 for the included file
-                if ($includeFileSort > $totalFiles) {
-                    $finalSort = $totalFiles;
-                }
-                
-                $includedFile->setCustomProperty('sort_order', $finalSort);
+                $includedFile->setCustomProperty('sort_order', $includeFileSort);
                 $includedFile->save();
             }
         }

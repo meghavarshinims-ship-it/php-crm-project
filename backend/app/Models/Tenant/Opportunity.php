@@ -120,6 +120,11 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         return $this->belongsTo(Employee::class, "owner_id");
     }
 
+    public function opportunityCreated()
+    {
+        return $this->belongsTo(Employee::class, "created_by");
+    }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class);
