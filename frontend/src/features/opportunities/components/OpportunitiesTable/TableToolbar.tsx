@@ -51,6 +51,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const permission = usePermissionStore((state) => state.permissions);
 
     if (isLoading) {
         return (
@@ -125,7 +126,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     if (type === 'pipeline') {
-        const permission = usePermissionStore((state) => state.permissions);
+        
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
