@@ -22,7 +22,7 @@ import {
     Videotape,
     Download,
     Eye,
-    PlayCircle
+    PlayCircle,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -67,6 +67,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
+import { EmptyCardState } from "../components/EmptyCard/EmptyState";
 
 
 
@@ -916,7 +917,14 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {messages.length === 0 ?
                     (
-                        <img src={EmptyMsgState} alt="" className="mx-auto" />
+                        // <img src={EmptyMsgState} alt="" className="mx-auto" />
+                        <EmptyCardState
+                                    imageSrc="/src/assets/Contact/6notext.svg"
+                                    title="No messages yet."
+                                    description="Start a new chat to stay connected."
+                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                />
+                                
                     ) :
                     (
                         <MessagesList
@@ -1092,6 +1100,7 @@ type EmailHistoryProps = {
     setOpenConfirmDelete: any
     searchValues: any
     emails: any
+    setShowCreationModel: any
 }
 // export const downloadFile = async (fileUrl: string, fileName?: string) => {
 //     try {
@@ -1401,7 +1410,7 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
     );
 }
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, emails }: EmailHistoryProps) {
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, emails, setShowCreationModel }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0);
@@ -1410,7 +1419,15 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
             <div>
                 {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
-                    No email history available.
+                    {/* No email history available. */}
+
+                    {!showCreationModel && <EmptyCardState
+                        imageSrc="/src/assets/Contact/1email.png"
+                        title="Inbox is clear"
+                        description="No new mail right now—check back later."
+                        primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                        secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                    />}
                 </div>
             </div>
         );
@@ -2446,10 +2463,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 }}>
                     <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
                         {/* <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4> */}
+ 
 
-                        {callLogsData.length === 0 ? (
+                        {/* {callLogsData.length === 0 ? ( */}
+
+                        {Object.keys(callLogsData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
-                                No call history found.
+                                {/* No call history found. */}
+                                {!showCreationModel &&<EmptyCardState
+                                            imageSrc="/src/assets/Contact/4nocall.svg"
+                                            title="No calls found."
+                                            description="Log or schedule a call to track your interactions."
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                             </div>
                         ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
                             // Filter call logs for this month
@@ -2520,16 +2546,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel}/>
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
-                    <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
+                    <div className="rounded-xl px-1 space-y-6 max-h-full">
                         {Object.keys(notesData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
-                                No notes available
+                                {/* No notes available */}
+                                {!showCreationModel && <EmptyCardState
+                                    imageSrc="/src/assets/Contact/9nonotes.svg"
+                                    title="No notes yet."
+                                    description="Add a note to capture your thoughts or updates."
+                                    primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
+                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                />}
                             </div>
                         ) : (
                             // Object.entries(notesData).map(([month, notes]) => (
@@ -2597,7 +2630,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="space-y-6">
                                 {Object.keys(taskData).length === 0 ? (
                                     <div className="text-center text-sm text-gray-500 py-6">
-                                        No tasks available
+                                        {/* No tasks available */}
+                                        {!showCreationModel && <EmptyCardState
+                                            imageSrc="/src/assets/Contact/3notask.svg"
+                                            title="You’re all caught up. No tasks waiting for action."
+                                            description="Stay on top add your next task to keep the flow going."
+                                            primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                                     </div>
                                 ) :
                                     // (Object.entries(taskData).map(([monthYear, tasks]) => (
@@ -2674,7 +2714,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="space-y-6">
                                 {Object.keys(documentsData).length === 0 ? (
                                     <div className="text-center text-sm text-gray-500 py-6">
-                                        No documents available
+                                        {/* No documents available */}
+                                        {!showCreationModel &&<EmptyCardState
+                                            imageSrc="/src/assets/Contact/5nofile.svg"
+                                            title="No files found"
+                                            description="Upload a file to get started"
+                                            primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                                     </div>
                                 ) : (
                                     //     Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (
