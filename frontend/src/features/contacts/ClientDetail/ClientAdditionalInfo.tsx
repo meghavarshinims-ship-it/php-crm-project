@@ -38,7 +38,7 @@ import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
 import zipIcon from "@/assets/ZIP.svg"
 // import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
-import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
+//import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
 // import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 // import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
@@ -2466,7 +2466,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
  
 
                         {/* {callLogsData.length === 0 ? ( */}
-
+                        
                         {Object.keys(callLogsData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No call history found. */}
