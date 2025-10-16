@@ -445,33 +445,32 @@
         </div>
         <!-- PAGE 3: FLOOR PLANS -->
         @if ($hasFloorPlans)
-            <div class="page floor-page" style="page-break-inside: avoid;">
-                <div class="floor-plan-section" style="page-break-inside: avoid;">
-                    <h3 class="floor-heading" style="margin-bottom:10px;">Floor Plans</h3>
-                    <table class="floor-plan-table" style="width:100%; border-collapse:collapse; page-break-inside: avoid;">
-                        <tbody>
-                            @foreach ($floorPlanRows as $row)
-                                <tr style="page-break-inside: avoid;">
-                                    @foreach ($row as $plan)
-                                        <td class="image-cell" style="text-align:center; padding:10px; page-break-inside: avoid;">
-                                            <p class="header-cell" style="font-weight:bold; margin-bottom:6px;">
-                                                {{ $truncateFloorTitle($plan['label']) }}
-                                            </p>
-                                            <img src="{{ $plan['imageUrl'] }}" alt="{{ $plan['label'] }}"
-                                                class="floor-plan-image" style="max-width:100%; height:auto;">
-                                        </td>
-                                    @endforeach
-
-                                    @if (count($row) < 2)
-                                        @for ($i = count($row); $i < 2; $i++)
-                                            <td class="image-cell" style="padding:10px;"></td>
-                                        @endfor
-                                    @endif
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+            <div class="page floor-page">
+                <table class="floor-plan-table">
+                    <tbody>
+                        <tr>
+                            <td colspan="2">
+                                <h2 class="floor-heading">Floor Plans</h2>
+                            </td>
+                        </tr>
+                        @foreach ($floorPlanRows as $row)
+                            <tr>
+                                @foreach ($row as $plan)
+                                    <td class="image-cell">
+                                        <p class="header-cell">{{ $truncateFloorTitle($plan['label']) }}</p>
+                                        <img src="{{ $plan['imageUrl'] }}" alt="{{ $plan['label'] }}"
+                                            class="floor-plan-image">
+                                    </td>
+                                @endforeach
+                                @if (count($row) < 2)
+                                    @for ($i = count($row); $i < 2; $i++)
+                                        <td class="image-cell"></td>
+                                    @endfor
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         @endif
     @endif
