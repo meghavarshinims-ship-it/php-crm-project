@@ -36,6 +36,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export const BusinessProfile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -604,6 +605,8 @@ export const BusinessProfile = () => {
   //     setError('')
   //   }
   // }
+ const permission = usePermissionStore((state) => state.permissions);
+ const hasAccess = permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit');
 
   return (
     <>
@@ -731,36 +734,39 @@ export const BusinessProfile = () => {
                 <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
+                {(permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit')) && (
+                  <div className='flex flex-col gap-2 sm:flex-row'>
+                    <input
+                      type='file'
+                      accept='image/*'
+                      ref={fileInputRef}
+                      onChange={handleImageChange}
+                      className='hidden'
+                
+                    />
 
-                <div className='flex flex-col gap-2 sm:flex-row'>
-                  <input
-                    type='file'
-                    accept='image/*'
-                    ref={fileInputRef}
-                    onChange={handleImageChange}
-                    className='hidden'
-                  />
+                    <Button
+                      variant='outline'
+                      onClick={handleRemove}
+                      disabled={
+                        !hasAccess || (!selectedImage?.preview && !business?.company?.logo)
+                      }
+                      className='font-funnel gap-2 text-xs sm:w-32'
+                    >
+                      <Trash2 className='h-4 w-4' />
+                      Remove
+                    </Button>
 
-                  <Button
-                    variant='outline'
-                    onClick={handleRemove}
-                    disabled={
-                      !selectedImage?.preview && !business?.company?.logo
-                    }
-                    className='font-funnel gap-2 text-xs sm:w-32'
-                  >
-                    <Trash2 className='h-4 w-4' />
-                    Remove
-                  </Button>
-
-                  <Button
-                    onClick={handleButtonClick}
-                    className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
-                  >
-                    <Upload className='h-4 w-4' />
-                    Upload
-                  </Button>
-                </div>
+                    <Button
+                      onClick={handleButtonClick}
+                    
+                      className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
+                    >
+                      <Upload className='h-4 w-4' />
+                      Upload
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -798,6 +804,7 @@ export const BusinessProfile = () => {
                     setLegalNameError('')
                   }
                 }}
+                disabled={!hasAccess}
               />
               {legalnameError && (
                 <p className='font-funnel text-xs text-red-500'>
@@ -816,6 +823,7 @@ export const BusinessProfile = () => {
                 className={`font-funnel ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.email ?? ''}
                 onChange={handleEmailChange}
+                disabled={!hasAccess}
               />
               {emailError && (
                 <p className='font-funnel text-xs text-red-500'>{emailError}</p>
@@ -859,6 +867,7 @@ export const BusinessProfile = () => {
                     autoFocus: false,
                   }}
                   enableSearch
+                  disabled={!hasAccess}
                 />
               </div>
               {phoneError && (
@@ -866,13 +875,14 @@ export const BusinessProfile = () => {
               )}
             </div>
 
-            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
+            <div className='space-y-2 lg:block xl:translate-y-[-60px]'>
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
                 placeholder='Enter Company Website'
                 className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
+                disabled={!hasAccess}
               />
               {websiteError && (
                 <p className='mt-1 text-sm text-red-500'>
@@ -880,13 +890,14 @@ export const BusinessProfile = () => {
                 </p>
               )}
             </div>
-            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
+            <div className='space-y-2 lg:block xl:translate-y-[-60px]'>
               <Label className='font-funnel text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
                 onValueChange={(value: any) =>
                   setSelectedBusinessIndustry(value)
                 }
+                disabled={!hasAccess}
               >
                 <SelectTrigger
                   className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
@@ -930,6 +941,7 @@ export const BusinessProfile = () => {
                     },
                   }))
                 }
+                disabled={!hasAccess}
               />
             </div>
             {/* <div className='space-y-2'>
@@ -968,6 +980,7 @@ export const BusinessProfile = () => {
                   onFocus={handleCountryFocus}
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
+                  disabled={!hasAccess}
                   className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
@@ -1023,6 +1036,7 @@ export const BusinessProfile = () => {
                   onFocus={handleStateFocus}
                   onBlur={() => setIsFocusedState(false)}
                   autoComplete='off'
+                  disabled={!hasAccess}
                   className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
@@ -1077,6 +1091,7 @@ export const BusinessProfile = () => {
                   onFocus={handleCityFocus}
                   onBlur={() => setIsFocusedCity(false)}
                   autoComplete='off'
+                  disabled={!hasAccess}
                   className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
@@ -1147,6 +1162,7 @@ export const BusinessProfile = () => {
                     },
                   }))
                 }}
+                disabled={!hasAccess}
               />
               {zipCodeError && (
                 <p className='font-funnel text-xs text-red-500'>
@@ -1160,6 +1176,7 @@ export const BusinessProfile = () => {
               <Select
                 value={selectedTimeZone}
                 onValueChange={setSelectedTimeZone}
+                disabled={!hasAccess}
               >
                 <SelectTrigger className='w-full py-4.5'>
                   <SelectValue placeholder='Choose Timezone' />
@@ -1198,6 +1215,7 @@ export const BusinessProfile = () => {
                 placeholder='Enter First Name'
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
@@ -1208,6 +1226,7 @@ export const BusinessProfile = () => {
                 placeholder='Enter Last Name'
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
@@ -1219,6 +1238,7 @@ export const BusinessProfile = () => {
                 placeholder='Representative Email'
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
@@ -1228,6 +1248,7 @@ export const BusinessProfile = () => {
                 placeholder='Job Position'
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
           </div>
@@ -1259,6 +1280,7 @@ export const BusinessProfile = () => {
                     autoFocus: false,
                   }}
                   enableSearch
+                  disabled={!hasAccess}
                 />
               </div>
               {/* <div
@@ -1306,6 +1328,7 @@ export const BusinessProfile = () => {
               <Select
                 value={selectedBusinessType}
                 onValueChange={(value) => setSelectedBusinessType(value)}
+                disabled={!hasAccess}
               >
                 <SelectTrigger
                   className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
@@ -1328,6 +1351,7 @@ export const BusinessProfile = () => {
               <Select
                 value={selectedBusinessReg}
                 onValueChange={(value) => setSelectedBusinessReg(value)}
+                disabled={!hasAccess}
               >
                 <SelectTrigger
                   className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
@@ -1353,6 +1377,7 @@ export const BusinessProfile = () => {
                 className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
           </div>
@@ -1391,6 +1416,7 @@ export const BusinessProfile = () => {
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>
+        {(permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit')) && (
         <Button
           className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
           onClick={handleUpdateProfile}
@@ -1404,6 +1430,7 @@ export const BusinessProfile = () => {
             'Update Profile'
           )}
         </Button>
+        )}
       </div>
       {latestBusiness && (
         <>

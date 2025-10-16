@@ -655,7 +655,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 ->first();
 
             if (!$integration) {
-                return null;
+                return "system";
             }
 
             return Integration::PROVIDER_GMAIL;
