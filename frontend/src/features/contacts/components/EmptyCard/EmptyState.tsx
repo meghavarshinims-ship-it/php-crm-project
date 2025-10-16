@@ -25,7 +25,7 @@ export function EmptyCardState({
   secondaryButton,
 }: EmptyCardStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-6 shadow-sm border">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-6">
       {/* Render either image or icon */}
       {imageSrc ? (
         <img

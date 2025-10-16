@@ -64,7 +64,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       await deleteLot(id);
       setAddOption(id)
      
-      toast.success("Lot deleted successfully!", {duration:3000});
+      toast.success("Lot deleted successfully", {duration:3000});
       setOpen(false);
     } catch (error) {
                                     
@@ -148,7 +148,7 @@ export const getLotColumns = ({
     {
       accessorKey: 'price',
       header: () => <div className="w-[100px] font-semibold">Price</div>,
-      cell: ({ row }) => <div>{row.original.price}</div>,
+      cell: ({ row }) => <div>{row.original.price}</div>
     },
     {
       accessorKey: "lotStatus",
