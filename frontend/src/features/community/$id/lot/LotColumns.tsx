@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import EditIcon from '@/assets/Employee/EditIcon.svg';
-import { Trash2 } from 'lucide-react';
+import { Trash2,Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { deleteLot } from '@/api/lot';
 import {
@@ -98,7 +98,11 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
     {loading ? (
       <>
 
-        Deleting...
+      <>
+                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                  Deleting...
+                </>
+       
       </>
     ) : (
       "Delete"
