@@ -271,7 +271,7 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Lot information updated successfully!', { duration: 3000 })
+      toast.success('Lot updated successfully', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
     } catch (err:any) {
       
@@ -764,7 +764,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
           <Separator />
         </div>
 
