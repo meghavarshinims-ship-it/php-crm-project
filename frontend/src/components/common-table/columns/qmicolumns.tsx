@@ -185,43 +185,38 @@ export const getQmiColumns = ({
       }
 
       return (
-        <div className='flex items-center gap-3'>
-          <button
-            onClick={openPdf}
-            className=''
-            title='View PDF'
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <Loader2 className='h-5 w-5 animate-spin' />
-            ) : (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
+        <TooltipProvider>
+          <div className='flex items-center gap-3'>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={openPdf} className='' disabled={isLoading}>
+                  {isLoading ? (
+                    <Loader2 className='h-5 w-5 animate-spin' />
+                  ) : (
                     <Eye className='h-5 w-5' />
-                  </TooltipTrigger>
-                  <TooltipContent>View PDF</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-          </button>
-          {/* Email icon - uses individual lot PDFs (generatePdfForEmail) */}
-          <MailDialog
-            qmiLot={qmi}
-            trigger={
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button className='flex items-center' title='Send Email'>
-                      <Mail className='h-5 w-5' />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Send Mail</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            }
-          />
-        </div>
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>View PDF</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <MailDialog
+                    qmiLot={qmi}
+                    trigger={
+                      <button className='flex items-center'>
+                        <Mail className='h-5 w-5' />
+                      </button>
+                    }
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Send Mail</TooltipContent>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
       )
     },
   },

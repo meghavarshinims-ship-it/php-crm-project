@@ -176,7 +176,7 @@ const QmiTableToolbar = React.memo(
       (filters.status && filters.status !== 'all')
 
     return (
-      <>
+      <TooltipProvider>
         <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between'>
           <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
             <div className='flex w-full flex-col gap-1 sm:w-auto'>
@@ -280,41 +280,38 @@ const QmiTableToolbar = React.memo(
           {/* Action Buttons - Only show when rows are selected */}
           {selectedRowsCount > 0 && (
             <div className='flex w-full items-end justify-end gap-2 sm:w-auto'>
-              <MailDialog
-                selectedQmiLots={selectedRowIds}
-                isMultiple={true}
-                trigger={
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div>
+                    <MailDialog
+                      selectedQmiLots={selectedRowIds}
+                      isMultiple={true}
+                      trigger={
                         <Button className='w-full sm:w-fit'>
                           <Mail className='h-5 w-5' />
                         </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Send Mail</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                }
-              />
+                      }
+                    />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>Send Mail</TooltipContent>
+              </Tooltip>
 
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      onClick={() => onExportClick?.()}
-                      className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
-                      title='Download Selected QMI Lots'
-                    >
-                      <FileDown className='h-5 w-6 text-gray-600' />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Download Selected QMI Lots</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={() => onExportClick?.()}
+                    className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
+                  >
+                    <FileDown className='h-5 w-6 text-gray-600' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>QMI Lists</TooltipContent>
+              </Tooltip>
             </div>
           )}
         </div>
-      </>
+      </TooltipProvider>
     )
   }
 )
