@@ -2564,7 +2564,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 {/* No notes available */}
                                 {!showCreationModel && <EmptyCardState
                                     imageSrc={EmptyNoNote}
-                                    title="No notes yet."
+                                    title="No notes yet"
                                     description="Add a note to capture your thoughts or updates."
                                     primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
                                     secondaryButton={{ label: "Refresh", onClick: () => {} }}
