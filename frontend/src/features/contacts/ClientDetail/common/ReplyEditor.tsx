@@ -54,7 +54,7 @@ export function ReplyEditor({
       subject: email.subject,
       contact_id: email.contactId,
       employee_id: user.id,
-      parent_id: email.parent_id,
+      parent_id: email.id,
       body: textRef.current?.innerHTML + "<br><br>" + `<span style='color: gray;'>${email.content}</span>` || "",
       attachments: [...attachedFileData],
     };

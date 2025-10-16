@@ -10,7 +10,9 @@ use OwenIt\Auditing\Models\Audit;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Integration;
 use App\Models\Tenant\MessageLog;
+use App\Models\Tenant\WhatsAppPhoneNumber;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -490,11 +492,19 @@ class MessageLogsController extends Controller
         try {
             $canSend = $this->messageService->canSendCustomTextMessage($contact);
 
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
+
+            $data = [
+                'whatsapp_from_number' => $activeWhatsAppNumber ? $activeWhatsAppNumber->display_phone_number : null,
+                'can_send_custom' => $canSend
+            ];
+
             $message = $canSend 
                 ? 'Contact can receive custom WhatsApp messages (within 24h window)'
                 : 'Contact requires template message (outside 24h window)';
 
-            return apiResponse(200, $message, $canSend);
+            return apiResponse(200, $message, $data);
 
         } catch (\Exception $e) {
             Log::error('Error checking if contact can send custom message', [

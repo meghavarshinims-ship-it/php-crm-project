@@ -1,9 +1,9 @@
-// qmicolumns.tsx
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-//import { pdf } from '@react-pdf/renderer'
-import { Eye } from 'lucide-react'
+import { Eye, Mail } from 'lucide-react'
+// Added Mail import
 import { downloadQmiPdf } from '@/api/QMI'
+import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
@@ -12,9 +12,6 @@ export interface Employee {
   id: number
 }
 
-//import PdfDocument from '@/features/qmi/components/PdfDocument'
-
-// Define the same extended interface that matches your component
 export interface QmiLot extends BaseQmiLot {
   employeeId: string
   first_name: string
@@ -24,6 +21,7 @@ export interface QmiLot extends BaseQmiLot {
   country?: string
   status?: string
 }
+
 interface GetQmiColumnsProps {
   selectedRows: Record<number, boolean>
   toggleRow: (e: React.MouseEvent, row: QmiLot) => void
@@ -32,6 +30,7 @@ interface GetQmiColumnsProps {
     newStatus: 'Available' | 'Sold'
   ) => void
 }
+
 export const getQmiColumns = ({
   selectedRows,
   toggleRow,
@@ -85,9 +84,15 @@ export const getQmiColumns = ({
     header: () => <div className='w-[60px] font-semibold'>Sq Feet</div>,
     cell: ({ row }) => {
       const lotSize = row.original.lot_size
-      const formattedSize = lotSize
-        ? formatFloatValue(parseFloat(lotSize))
-        : '-'
+      console.log(lotSize)
+      const formattedSize =
+        lotSize != '' &&
+        lotSize != null &&
+        lotSize != '0' &&
+        lotSize != '0.0' &&
+        lotSize != '0.00'
+          ? formatFloatValue(parseFloat(lotSize))
+          : 'N/A'
       return <div>{formattedSize}</div>
     },
   },
@@ -95,8 +100,18 @@ export const getQmiColumns = ({
     accessorKey: 'total_price',
     header: () => <div className='w-[130px] font-semibold'>Price</div>,
     cell: ({ row }) => {
-      const price = row.original.total_price
-      return <div>{price ? `$${parseFloat(price).toLocaleString()}` : '-'}</div>
+      const price = row.original.base_price
+      return (
+        <div>
+          {price != '' &&
+          price != null &&
+          price != '0' &&
+          price != '0.0' &&
+          price != '0.00'
+            ? `$${parseFloat(price).toLocaleString()}`
+            : 'N/A'}
+        </div>
+      )
     },
   },
   {
@@ -119,49 +134,59 @@ export const getQmiColumns = ({
     },
     size: 100,
   },
-// In your getQmiColumns function, update the action cell:
-{
-  id: 'action',
-  header: () => <div className='font-semibold'>Action</div>,
-  cell: ({ row }: { row: { original: QmiLot } }) => {
-    const qmi = row.original
+  // In qmicolumns.tsx - Fix the action cell
+  {
+    id: 'action',
+    header: () => <div className='font-semibold'>Action</div>,
+    cell: ({ row }: { row: { original: QmiLot } }) => {
+      const qmi = row.original
 
-    const openPdf = async () => {
-      try {
-        console.log('Downloading PDF for lot:', qmi.id)
-        const pdfBlob = await downloadQmiPdf(qmi.id)
-        const blobUrl = URL.createObjectURL(pdfBlob)
-        const link = document.createElement('a')
-        link.href = blobUrl
-        link.download = `QMI-${qmi.lot_number || qmi.id}.pdf`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.open(blobUrl, '_blank')
-        setTimeout(() => {
-          URL.revokeObjectURL(blobUrl)
-        }, 1000)
-      } catch (error) {
-        console.error('Error downloading PDF:', error)
-        alert('Failed to generate PDF. Please try again.')
+      const openPdf = async (e: React.MouseEvent) => {
+        e.stopPropagation()
+        try {
+          console.log('Downloading PDF for lot:', qmi.id)
+          const pdfBlob = await downloadQmiPdf(qmi.id)
+          const blobUrl = URL.createObjectURL(pdfBlob)
+
+          // Open in new tab
+          window.open(blobUrl, '_blank')
+
+          // Also create download link
+          const link = document.createElement('a')
+          link.href = blobUrl
+          link.download = `QMI-${qmi.community?.name}-${qmi.lot_number || qmi.id}.pdf`
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+
+          // Clean up
+          setTimeout(() => {
+            URL.revokeObjectURL(blobUrl)
+          }, 1000)
+        } catch (error) {
+          console.error('Error downloading PDF:', error)
+          toast.error('Failed to generate PDF. Please try again.', {
+            duration: 3000,
+          })
+        }
       }
-    }
 
-    return (
-      <div className='flex items-center gap-3'>
-        <button
-          onClick={openPdf}
-          className='text-black-600 transition-colors hover:text-blue-700'
-          title='View PDF'
-        >
-          <Eye className='h-5 w-5' />
-        </button>
-        <button title='Send Email'>
-          {/* Pass the qmi lot data to MailDialog */}
-          <MailDialog qmiLot={qmi} />
-        </button>
-      </div>
-    )
+      return (
+        <div className='flex items-center gap-3'>
+          <button onClick={openPdf} className='' title='View PDF'>
+            <Eye className='h-5 w-5' />
+          </button>
+          {/* Email icon - uses individual lot PDFs (generatePdfForEmail) */}
+          <MailDialog
+            qmiLot={qmi}
+            trigger={
+              <button className='flex items-center' title='Send Email'>
+                <Mail className='h-5 w-5' />
+              </button>
+            }
+          />
+        </div>
+      )
+    },
   },
-}
 ]

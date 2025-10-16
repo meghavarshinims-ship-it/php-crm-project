@@ -240,10 +240,10 @@ class EmailLogController extends Controller
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->first();
 
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", EmailLogResource::collection($thread));
+        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
     }
 
     /**
