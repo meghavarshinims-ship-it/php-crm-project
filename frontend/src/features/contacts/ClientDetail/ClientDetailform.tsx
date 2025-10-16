@@ -968,8 +968,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('specialInstruction', contact.special_instruction || '');
             form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
             form.setValue('businessName', contact.business_name || '');
-            form.setValue('first_contact_date', contact.first_contact_date.split('T')[0] || '');
-            form.setValue('second_contact_date', contact.second_contact_date.split('T')[0] || '');
+            form.setValue('first_contact_date', contact.first_contact_date && contact.first_contact_date.split('T')[0] || '');
+            form.setValue('second_contact_date', contact.second_contact_date && contact.second_contact_date.split('T')[0] || '');
             form.setValue('country', contact.country_id ? String(contact.country_id) : '');
             form.setValue('state', contact.state_id ? String(contact.state_id) : '');
             form.setValue('city', contact.city_id ? String(contact.city_id) : '');
