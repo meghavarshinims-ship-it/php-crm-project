@@ -134,6 +134,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'User Role',
                 url: `/${identifier}/User-Role`,
                 icon: UserRoleIcon,
+                permission:'settings.user_role.view',
               },
               {
                 title: 'Integrations',

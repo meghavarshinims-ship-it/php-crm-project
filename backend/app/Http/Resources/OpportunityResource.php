@@ -133,6 +133,27 @@ class OpportunityResource extends JsonResource
             "updated_at_formatted_date" => $this->updated_at
                 ? refactorDateTimezone($this->updated_at, "m/d/Y")
                 : null,
+
+            "created_by" => $this->getCreatedBy()
         ];
+    }
+
+    public function getCreatedBy()
+    {
+        $name = null;
+
+        $employee = $this->opportunityCreated;
+
+        if ($employee) {
+            if ($employee->first_name) {
+                $name = $name . $employee->first_name;
+            }
+
+            if ($employee->last_name) {
+                $name = $name . ' ' . $employee->last_name;
+            }
+        }
+
+        return $name;
     }
 }
