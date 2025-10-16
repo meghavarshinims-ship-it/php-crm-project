@@ -295,8 +295,8 @@
             $hasFloorPlans = count($availableFloorPlans) > 0;
         }
         // Apply truncation to descriptions
-        $truncatedDescription = $truncateText($description ?? '', 720);
-        $truncatedPlanDescription = $truncateText($planDescription ?? '', 720);
+        $truncatedDescription = $truncateText($description ?? '', 500);
+        $truncatedPlanDescription = $truncateText($planDescription ?? '', 500);
         $hasValidDescription =
             !empty(trim($truncatedDescription ?? '')) && trim($truncatedDescription) !== 'No description available.';
         $hasPlanDescription =
@@ -339,15 +339,19 @@
 
                     <!-- Right: Agent Name, Email, Phone -->
                     <td style="width: 50%; text-align: right; vertical-align: middle;">
-                        <div style="font-weight:bold; color:#000;">{{ $agentName ?? 'Agent Name' }}</div>
-                        <div style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;">
-                            <img src="{{ asset('images/email.png') }}" alt="Phone" style="width:15px; height:12px; margin-right:4px;">
-                            {{ $agentEmail ?? 'email@example.com' }}
+                        <div style="font-weight:bold; color:#000;">{{ $agentName ?? '' }}</div>
+                        <div
+                            style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;">
+                            <img src="{{ asset('images/email.png') }}" alt="Phone"
+                                style="width:15px; height:12px; margin-right:4px;">
+                            {{ $agentEmail ?? '' }}
                         </div>
-                        <div style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;  margin-bottom: 10px;">
+                        <div
+                            style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;  margin-bottom: 10px;">
                             <!-- Inline phone SVG icon -->
-                            <img src="{{ asset('images/phone.png') }}" alt="Phone" style="width:12px; height:12px; margin-right:4px;">
-                            {{ $agentPhone ?? '123-456-7890' }}
+                            <img src="{{ asset('images/phone.png') }}" alt="Phone"
+                                style="width:12px; height:12px; margin-right:4px;">
+                            {{ $agentPhone ?? '' }}
                         </div>
                     </td>
                 </tr>
@@ -359,40 +363,41 @@
             </div>
             <div class="content-section">
                 <h1 class="title">{{ $title ?? 'Property' }}</h1>
-                 @if (!empty($locationString))
-                    <p class="location"><span> <img src="{{ asset('images/location.png') }}" alt="Phone" style="width:12px; height:12px; margin-right:4px;"></span>{{ $locationString }}</p>
+                @if (!empty($locationString))
+                    <p class="location"><span> <img src="{{ asset('images/location.png') }}" alt="Phone"
+                                style="width:12px; height:12px; margin-right:4px;"></span>{{ $locationString }}</p>
                 @endif
                 @if ($hasValidDescription)
                     <div class="description truncate-text">{{ $truncatedDescription }}</div>
                 @endif
-               
+
             </div>
             <div class="lot-info-section" style="margin-top: 20px; padding: 0 5mm;">
                 <h2 style="margin-bottom:15px;">Community Neighborhoods</h2>
                 <table style="width:100%; border-collapse: collapse; font-size:13px; color:#111322;">
                     <tr>
                         <td style="width:25%; font-weight:bold; padding: 7px 0px;">Amenities</td>
-                        <td style="width:25%; padding: 7px 0px;">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</td>
-                                                    <td style="width:25%; font-weight:bold; padding: 7px 0px;">Education Zone</td>
-                                                    <td style="width:25%; padding: 7px 0px;">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="width:25%; font-weight:bold; padding: 7px 0px;">Hospital</td>
-                                                    <td style="width:25%; padding: 7px 0px;">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</td>
-                                                    <td style="width:25%;font-weight:bold; padding: 7px 0px;">Supermarket</td>
-                                                    <td style="width:25%; padding: 7px 0px;">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="width:25%; font-weight:bold; padding: 7px 0px;">Parks</td>
-                                                    <td style="width:25%; padding: 7px 0px;">Lorem Ipsum is simply dummy text of the printing and typesetting industry. </td>
+                        <td style="width:25%; padding: 7px 0px;">{{ $community_amenities }}</td>
+                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Education Zone</td>
+                        <td style="width:25%; padding: 7px 0px;">{{ $nearest_school }}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Hospital</td>
+                        <td style="width:25%; padding: 7px 0px;">{{ $hospitals }}</td>
+                        <td style="width:25%;font-weight:bold; padding: 7px 0px;">Supermarket</td>
+                        <td style="width:25%; padding: 7px 0px;">{{ $nearest_supermarket }}</td>
+                    </tr>
+                    <tr>
+                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Parks</td>
+                        <td style="width:25%; padding: 7px 0px;">{{ $parks }} </td>
                     </tr>
                 </table>
             </div>
             <!-- <div class="footer">
                 <div class="logo-container">
                     @if (!empty($businessLogo))
-                        <img class="logo-img" src="{{ $businessLogo }}" alt="Logo">
-                    @endif
+<img class="logo-img" src="{{ $businessLogo }}" alt="Logo">
+@endif
                     <p style="color: #aaa; margin: 2px 0; font-size: 13px;">{{ $businessname }}</p>
                 </div>
                 <div class="disclaimer">
@@ -401,9 +406,10 @@
             </div> -->
         </div>
         <!-- PAGE 2 -->
+        <div style="page-break-after: always;"></div>
         <div class="page page-2">
             <div class="page-2-content">
-                
+
                 <div class="lot-info-section">
                     <h2 style="margin-bottom:15px;">Lot Information</h2>
                     @if ($hasPlanDescription)
@@ -438,10 +444,10 @@
                 </div>
             </div>
             <!-- @if ($hasMainImage)
-                <div class="interior-container">
+<div class="interior-container">
                     <img class="interior" src="{{ $mainImage }}" alt="Interior">
                 </div>
-            @endif -->
+@endif -->
         </div>
         <!-- PAGE 3: FLOOR PLANS -->
         @if ($hasFloorPlans)

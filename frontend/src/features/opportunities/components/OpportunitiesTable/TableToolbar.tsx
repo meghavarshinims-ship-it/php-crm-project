@@ -17,7 +17,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { downloadOpportunity, getOpportunity } from "@/api/Opportunity"
+import { getOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
@@ -51,6 +51,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    // const permission = usePermissionStore((state) => state.permissions);
 
     if (isLoading) {
         return (
@@ -103,26 +104,53 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
         setOpenImportExport(!openImportExport)
     }
     const handleDirectExport = async () => {
-        try {
-            const blob = await downloadOpportunity(
-                { type: 'CSV' },
-                { responseType: 'blob' }
-            )
-            const url = URL.createObjectURL(
-                new Blob([blob], { type: 'text/csv;charset=utf-8;' })
-            )
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', 'opportunities.csv')
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-            toast.success('Opportunities exported as CSV', { duration: 3000 })
-        } catch (error) {
-            toast.error('Failed to export opportunities', { duration: 3000 })
-        }
+  try {
+    const data = opportunitiesData // this has your filtered results
+
+    if (!data || data.length === 0) {
+      toast.error('No opportunities to export', { duration: 3000 })
+      return
     }
+
+    // Convert JSON → CSV
+    const headers = Object.keys(data[0])
+    const csvRows = []
+
+    // Add header row
+    csvRows.push(headers.join(','))
+
+    // Add data rows
+    for (const row of data) {
+      const values = headers.map((header) => {
+        const val = row[header]
+        // escape quotes and commas safely
+        if (typeof val === 'string') {
+          return `"${val.replace(/"/g, '""')}"`
+        }
+        return val
+      })
+      csvRows.push(values.join(','))
+    }
+
+    const csvString = csvRows.join('\n')
+
+    // Create blob and trigger download
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'opportunities.csv')
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+  } catch (error) {
+    console.error(error)
+    toast.error('Failed to export filtered opportunities', { duration: 3000 })
+  }
+}
 
     if (type === 'pipeline') {
         const permission = usePermissionStore((state) => state.permissions);
