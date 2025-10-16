@@ -13,6 +13,7 @@ interface AuthContextType {
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
   checkAuth: () => Promise<void>
+  updateUserPermissions: (newPermissions: any, newRole?: any) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [hasInitialized, setHasInitialized] = useState(false)
   const setIndustryType = usePermissionStore((state) => state.setIndustryType)
   const setPermissions = usePermissionStore((state) => state.setPermissions)
+  const setRole = usePermissionStore((state) => state.setRole)
 
   const clearAuthData = () => {
     localStorage.removeItem('auth_token')
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setTenantIdentifier(identifier)
     setIndustryType(companyData.crm_type)
     setPermissions(userData.permissions)
+    setRole(userData.role)
   }
 
   const checkAuth = async () => {
@@ -86,6 +89,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setTenantIdentifier(parsedCompany.identifier)
       setIndustryType(parsedCompany.crm_type)
       setPermissions(parsedUser.permissions)
+      setRole(parsedUser.role)
     } catch (error) {
       clearAuthData()
     } finally {
@@ -152,6 +156,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  const updateUserPermissions = (newPermissions: any, newRole?: any) => {
+    setUser((prevUser) => {
+      if (!prevUser) return prevUser
+      const updatedUser = { ...prevUser, permissions: newPermissions, role: newRole ?? prevUser.role }
+      localStorage.setItem('user_data', JSON.stringify(updatedUser))
+      setPermissions(newPermissions)
+      if (newRole) setRole(newRole)
+      return updatedUser
+    })
+  }
+
   useEffect(() => {
     if (!hasInitialized) {
       checkAuth()
@@ -168,6 +183,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     register,
     checkAuth,
+    updateUserPermissions
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

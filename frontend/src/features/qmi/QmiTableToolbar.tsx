@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Mail } from 'lucide-react'
+import { Mail, FileDown } from 'lucide-react'
 import { getCommunities, getLotStatus, getHomeDesigns } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
 
 type Props = {
@@ -163,8 +169,14 @@ const QmiTableToolbar = React.memo(
       }
     }
 
+    // Check if any filters are applied (not empty and not 'all')
+    const hasActiveFilters =
+      (filters.community && filters.community !== 'all') ||
+      (filters.homeDesign && filters.homeDesign !== 'all') ||
+      (filters.status && filters.status !== 'all')
+
     return (
-      <>
+      <TooltipProvider>
         <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between'>
           <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
             <div className='flex w-full flex-col gap-1 sm:w-auto'>
@@ -249,46 +261,57 @@ const QmiTableToolbar = React.memo(
               </Select>
             </div>
 
-            <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
-              <div className='flex flex-col gap-1'>
-                <Button
-                  variant='outline'
-                  className='w-full sm:w-[120px]'
-                  onClick={handleClearFilters}
-                >
-                  Clear Filters
-                </Button>
+            {/* Show Clear Filters button only when filters are applied */}
+            {hasActiveFilters && (
+              <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
+                <div className='flex flex-col gap-1'>
+                  <Button
+                    variant='outline'
+                    className='w-full sm:w-[120px]'
+                    onClick={handleClearFilters}
+                  >
+                    Clear Filters
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Action Buttons - Only show when rows are selected */}
           {selectedRowsCount > 0 && (
             <div className='flex w-full items-end justify-end gap-2 sm:w-auto'>
-              <MailDialog
-                selectedQmiLots={selectedRowIds}
-                isMultiple={true}
-                trigger={
-                  <Button className='w-full sm:w-fit'>
-                    <Mail className='h-5 w-5' />
-                  </Button>
-                }
-              />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div>
+                    <MailDialog
+                      selectedQmiLots={selectedRowIds}
+                      isMultiple={true}
+                      trigger={
+                        <Button className='w-full sm:w-fit'>
+                          <Mail className='h-5 w-5' />
+                        </Button>
+                      }
+                    />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>Send Mail</TooltipContent>
+              </Tooltip>
 
-              <Button
-                onClick={() => onExportClick?.()}
-                className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
-                title='Download Selected QMI Lots'
-              >
-                <img
-                  src='/images/Employee/exportArrow.svg'
-                  alt='DownloadIcon'
-                />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={() => onExportClick?.()}
+                    className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
+                  >
+                    <FileDown className='h-5 w-6 text-gray-600' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>QMI Lists</TooltipContent>
+              </Tooltip>
             </div>
           )}
         </div>
-      </>
+      </TooltipProvider>
     )
   }
 )

@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-
 class LotController extends Controller
 {
     public function index(Request $request)
@@ -21,7 +20,6 @@ class LotController extends Controller
         $lots = LotResource::collection($lots);
         return apiResponse(200, "Lots retrieved successfully", $lots);
     }
-
     public function store(LotRequest $request)
     {
         // Expecting $request->lots to be an array of lot data
@@ -53,13 +51,11 @@ class LotController extends Controller
         }
         return apiResponse(200, "Lots saved successfully", $createdLots);
     }
-
     public function show(Lot $lot)
     {
         $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
         return apiResponse(200, "Lot retrieved successfully", $lot);
     }
-
     public function update(LotRequest $request, Lot $lot)
     {
         $lot->update($request->validated());
@@ -79,37 +75,48 @@ class LotController extends Controller
         $lot = new LotResource($lot->load(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus']));
         return apiResponse(200, "Lot updated successfully", $lot);
     }
-
     public function destroy(Lot $lot)
     {
         $lot->delete();
         return apiResponse(200, "Lot deleted successfully");
     }
-
     public function qmiLots(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $categoryIds = $request->has('category_ids')
             ? explode(',', $request->category_ids)
-            : [1, 3, 5];
+            : [1, 5];
         $isOnline = $request->has('is_online')
             ? filter_var($request->is_online, FILTER_VALIDATE_BOOLEAN)
             : true;
         $lots = Lot::where('is_qmi', 1)
             ->where('lot_status_id', '!=', 4)
             ->when($request->has('community'), function ($query) use ($request) {
-                $query->where('community_id', $request->community);
+                $query->whereHas('community', function ($communityQuery) use ($request) {
+                    $communityQuery->where('id', $request->community)
+                        ->whereNull('deleted_at')
+                        ->where('status_c', 1);
+                });
             })
             ->when($request->has('home_design'), function ($query) use ($request) {
-                $query->where('home_design_id', $request->home_design);
+                $query->whereHas('homeDesign', function ($homeDesignQuery) use ($request) {
+                    $homeDesignQuery->where('id', $request->home_design)
+                        ->whereNull('deleted_at');
+
+                });
             })
             ->when($request->has('lot_status'), function ($query) use ($request) {
                 $query->where('lot_status_id', $request->lot_status);
             })
             ->with([
-                'community',
+                'community' => function ($query) {
+                    $query->whereNull('deleted_at')
+                        ->where('status_c', 1);
+                },
                 'homeDesign' => function ($query) use ($categoryIds, $isOnline) {
-                    $query->with(['homeDesignStory'])
+                    $query->whereNull('deleted_at')
+
+                        ->with(['homeDesignStory'])
                         ->withFilteredFiles($categoryIds, $isOnline);
                 },
                 'buyer',
@@ -118,19 +125,26 @@ class LotController extends Controller
                 'preConstructionSchedule',
                 'lotStatus'
             ])
+            ->whereHas('community', function ($query) {
+                $query->whereNull('deleted_at')
+                    ->where('status_c', 1);
+            })
+            ->whereHas('homeDesign', function ($query) {
+                $query->whereNull('deleted_at')
+                ; // Adjust the status field name if different
+            })
             ->applyFilters($request->all())
             ->paginateData($limit);
         $lots = LotResource::collection($lots);
         return apiResponse(200, "Qmi Lots retrieved successfully", $lots);
     }
-
     public function generateQmiPdf(Request $request, $lotId)
     {
         try {
             // Get the lot with all relationships
             $categoryIds = $request->has('category_ids')
                 ? explode(',', $request->category_ids)
-                : [1, 4, 5];
+                : [1, 5];
             $isOnline = $request->has('is_online')
                 ? filter_var($request->is_online, FILTER_VALIDATE_BOOLEAN)
                 : true;
@@ -138,6 +152,7 @@ class LotController extends Controller
                 ->where('is_qmi', 1)
                 ->with([
                     'files',
+                    'salesAgent',
                     'community.city',
                     'community.state',
                     'community.country',
@@ -152,7 +167,6 @@ class LotController extends Controller
             if (!$lot->homeDesign) {
                 throw new \Exception('Home design not found for this lot');
             }
-
             // Prepare data for PDF
             $pdfData = $this->preparePdfData($lot);
             // Generate PDF using the blade template
@@ -174,57 +188,46 @@ class LotController extends Controller
             // Return PDF as download
             return $pdf->download("QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf");
         } catch (\Exception $e) {
+            Log::error('QMI Gallery PDF Generation Failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to generate PDF'
             ], 500);
         }
     }
-
-
-    private function prepareQmiListPdfData($lots)
-    {
-        $formattedLots = [];
-
-        foreach ($lots as $lot) {
-            $formattedLots[] = [
-                'community_name' => $lot->community->name ?? 'N/A',
-                'lot_number' => $lot->lot_number ?? 'N/A',
-                'home_design' => $lot->homeDesign->name ?? 'N/A',
-                'lot_size' => $lot->lot_size ? number_format(floatval($lot->lot_size)) : 'N/A',
-                'price' => $lot->base_price && $lot->base_price != '0' && $lot->base_price != '0.0'
-                    ? '$' . number_format(floatval($lot->base_price))
-                    : 'N/A',
-                'status' => $lot->lotStatus->name ?? 'Available',
-                'bedrooms' => $lot->bedrooms ?? $lot->homeDesign->number_of_bedrooms ?? 'N/A',
-                'bathrooms' => $lot->bathrooms ?? $lot->homeDesign->number_of_bathrooms ?? 'N/A',
-                'garages' => $lot->garage_capacity ?? $lot->homeDesign->garage_capacity ?? 'N/A',
-            ];
-        }
-
-        return [
-            'lots' => $formattedLots,
-            'businessLogo' => $this->getBusinessLogo(),
-            'businessName' => $this->getBusinessName(),
-            'totalCount' => $lots->count(),
-            'generatedAt' => now()->format('Y-m-d H:i:s'),
-        ];
-    }
-
     public function preparePdfData(Lot $lot)
     {
+        $lot_images = $lot->files ?? collect();
         $files = $lot->homeDesign->files ?? collect();
-        // Extract elevation image (category 6)
-        $elevationImage = $files->where('custom_properties.category', '1')->first();
-        // Extract floor plan images (category 7)
-        $floorPlans = $files->where('custom_properties.category', '5')
-            ->take(4) // Only allow max 4 floor plans
+        // Sort both collections by sort_order
+        $lot_images = $lot->files ?? collect();
+        $files = $lot->homeDesign->files ?? collect();
+        // Filter only online files (is_online = 1) and sort by sort_order
+        $lot_images = $lot_images
+            ->where('custom_properties.is_online', '1')
+            ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+        $files = $files
+            ->where('custom_properties.is_online', '1')
+            ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+        // Elevation image: try from $lot_images (category = 1), else fallback to $files
+        $elevationImage = $lot_images->where('custom_properties.category', '1')->first()
+            ?? $files->where('custom_properties.category', '1')->first();
+        // Floor plan images: from $files only (category = 5, is_online = 1)
+        $floorPlans = $files
+            ->where('custom_properties.category', '5')
+            ->where('custom_properties.is_online', '1')
+            ->take(4)
             ->map(function ($file) {
                 return [
                     'label' => $file->custom_properties['title'] ?? 'Floor Plan',
-                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url)
+                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url),
+                    'sort_order' => $file->custom_properties['sort_order'] ?? 0,
                 ];
             })
+            ->values()
             ->toArray();
         // Function to format float values
         $formatFloatValue = function ($value) {
@@ -239,23 +242,19 @@ class LotController extends Controller
             }
             return $str;
         };
-
         // Format numeric values
         $formattedBedrooms = $formatFloatValue(
             ($lot->bedrooms != null && $lot->bedrooms != "" && $lot->bedrooms != "0.0") ? $lot->bedrooms :
             ($lot->homeDesign->number_of_bedrooms ?? 'N/A')
         );
-
         $formattedBathrooms = $formatFloatValue(
             ($lot->bathrooms != null && $lot->bathrooms != "" && $lot->bathrooms != "0.0") ? $lot->bathrooms :
             ($lot->homeDesign->number_of_bathrooms ?? 'N/A')
         );
-
         $formattedGarages = $formatFloatValue(
             ($lot->garage_capacity != null && $lot->garage_capacity != "" && $lot->garage_capacity != "0.0") ? $lot->garage_capacity :
             ($lot->homeDesign->garage_capacity ?? 'N/A')
         );
-
         $formattedLotSize = $formatFloatValue($lot->lot_size);
         $formattedPrice = $lot->base_price != null && $lot->base_price != '0' && $lot->base_price != '0.0' ? '$' . number_format(floatval($lot->base_price), 0) : 'N/A';
         // Use lot address first, fallback to community address - remove any question marks
@@ -283,13 +282,26 @@ class LotController extends Controller
             'floorPlans' => $floorPlans,
             'businessLogo' => $this->getBusinessLogo(),
             'description' => $lot->community->description ?? null,
-            'planDescription' => $lot->homeDesign->plan_description ?? null,
+            'planDescription' => $lot->marketing_description ?? null,
             'lotnumber' => $lot->lot_number ?? 'N/A',
-            'businessname' => $this->getBusinessName()
+            'businessname' => $this->getBusinessName()['company']['name'] ?? '',
+            'agentName' => trim(
+                ($this->getBusinessName()['employee']['first_name'] ?? '') . ' ' .
+                ($this->getBusinessName()['employee']['last_name'] ?? '')
+            ),
+            'agentEmail' => $this->getBusinessName()['employee']['work_email'] ?? '',
+            'agentPhone' => $this->getBusinessName()['employee']['mobile_no'] ?? '',
+            'hospitals' => $lot->community->hospitals ?? '-',
+            'nearest_supermarket' => $lot->community->nearest_supermarket ?? '-',
+            'nearest_school' => $lot->community->nearest_school ?? '-',
+            'community_amenities' => $lot->community->community_amenities ?? '-',
+            'parks' => $lot->community->parks ?? '-',
+
         ];
+
+
         return $pdfData;
     }
-
     public function getAbsoluteImagePath($fileUrl)
     {
         // If it's a localhost HTTP URL, convert it to a local file path
@@ -327,7 +339,6 @@ class LotController extends Controller
         }
         return null;
     }
-
     public function getBusinessLogo()
     {
         try {
@@ -343,7 +354,6 @@ class LotController extends Controller
             return null;
         }
     }
-
     public function getBusinessName()
     {
         try {
@@ -352,15 +362,14 @@ class LotController extends Controller
             $response = $businessProfileController->getBusinessProfile($request);
             if ($response->getStatusCode() === 200) {
                 $data = json_decode($response->getContent(), true);
-                return $data['data']['company']['name'] ?? null;
+                //log::info($data['data']);
+                return $data['data'] ?? null;
             }
             return null;
         } catch (\Exception $e) {
             return null;
         }
     }
-
-
     /**
      * Clean email data to prevent encoding issues
      */
@@ -375,23 +384,27 @@ class LotController extends Controller
         $data = preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', '', $data);
         return trim($data);
     }
-
-
-
     private function prepareMultipleLotsGalleryData($lots)
     {
+
         $formattedLots = [];
-
         foreach ($lots as $lot) {
-            // Get main image (elevation image - category 1)
+            $lot_images = $lot->files ?? collect();
             $files = $lot->homeDesign->files ?? collect();
-            $mainImage = $files->where('custom_properties.category', '1')->first();
-            $mainImageUrl = $mainImage ? $this->getAbsoluteImagePath($mainImage->original_url) : null;
+            // Filter only online files (is_online = 1) and sort by sort_order
+            $lot_images = $lot_images
+                ->where('custom_properties.is_online', '1')
+                ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+            $files = $files
+                ->where('custom_properties.is_online', '1')
+                ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+            // Elevation image: try from $lot_images (category = 1), else fallback to $files
+            $mainImageUrls = $lot_images->where('custom_properties.category', '1')->first()
+                ?? $files->where('custom_properties.category', '1')->first();
 
-            // If no main image, try to get any image
+            $mainImageUrl = $mainImageUrls ? $this->getAbsoluteImagePath($mainImageUrls->original_url) : null;
             if (!$mainImageUrl) {
-                $anyImage = $files->first();
-                $mainImageUrl = $anyImage ? $this->getAbsoluteImagePath($anyImage->original_url) : $this->getBusinessLogo();
+                $mainImageUrl = $this->getBusinessLogo();
             }
 
             // Format numeric values
@@ -407,31 +420,25 @@ class LotController extends Controller
                 }
                 return $str;
             };
-
             $formattedBedrooms = $formatFloatValue(
                 ($lot->bedrooms != null && $lot->bedrooms != "" && $lot->bedrooms != "0.0") ? $lot->bedrooms :
                 ($lot->homeDesign->number_of_bedrooms ?? 'N/A')
             );
-
             $formattedBathrooms = $formatFloatValue(
                 ($lot->bathrooms != null && $lot->bathrooms != "" && $lot->bathrooms != "0.0") ? $lot->bathrooms :
                 ($lot->homeDesign->number_of_bathrooms ?? 'N/A')
             );
-
             $formattedGarages = $formatFloatValue(
                 ($lot->garage_capacity != null && $lot->garage_capacity != "" && $lot->garage_capacity != "0.0") ? $lot->garage_capacity :
                 ($lot->homeDesign->garage_capacity ?? 'N/A')
             );
-
             $formattedLotSize = $formatFloatValue($lot->lot_size);
             $formattedPrice = $lot->base_price != null && $lot->base_price != '0' && $lot->base_price != '0.0' ? '$' . number_format(floatval($lot->base_price), 0) : 'N/A';
-
             // Build location
             $address = str_replace('?', '', $lot->address ?? $lot->community->address ?? '');
             $city = str_replace('?', '', $lot->city->name ?? $lot->community->city->name ?? '');
             $state = str_replace('?', '', $lot->state->name ?? $lot->community->state->name ?? '');
             $zipCode = str_replace('?', '', $lot->zip_code ?? $lot->community->zip_code ?? '');
-
             $formattedLots[] = [
                 'community_name' => $lot->community->name ?? 'Community',
                 'lot_number' => $lot->lot_number ?? 'N/A',
@@ -449,19 +456,23 @@ class LotController extends Controller
                 'status' => $lot->lotStatus->name ?? 'Available',
                 'mainImage' => $mainImageUrl,
                 'bedBath' => $formattedBedrooms . ' / ' . $formattedBathrooms,
-            ];
-        }
 
+            ];
+
+        }
         return [
             'lots' => $formattedLots,
             'businessLogo' => $this->getBusinessLogo(),
-            'businessName' => $this->getBusinessName(),
-            'totalCount' => $lots->count(),
-            'generatedAt' => now()->format('Y-m-d H:i:s'),
+            'businessname' => $this->getBusinessName()['company']['name'] ?? '',
+
+            'agentName' => trim(
+                ($this->getBusinessName()['employee']['first_name'] ?? '') . ' ' .
+                ($this->getBusinessName()['employee']['last_name'] ?? '')
+            ),
+            'agentEmail' => $this->getBusinessName()['employee']['work_email'] ?? '',
+            'agentPhone' => $this->getBusinessName()['employee']['mobile_no'] ?? '',
         ];
     }
-
-
     /**
      * Get filtered QMI lots - Only selected IDs
      */
@@ -469,7 +480,6 @@ class LotController extends Controller
     {
         $query = Lot::where('is_qmi', 1)
             ->where('lot_status_id', '!=', 4);
-
         // Only use selected IDs, ignore filters when IDs are provided
         if ($request->has('selected_ids') && !empty($request->selected_ids)) {
             $selectedIds = is_array($request->selected_ids) ? $request->selected_ids : explode(',', $request->selected_ids);
@@ -478,13 +488,14 @@ class LotController extends Controller
             // If no selected IDs, return empty (should not happen in normal flow)
             return collect();
         }
-
         return $query->with([
             'community',
             'homeDesign' => function ($query) {
                 $query->with(['homeDesignStory', 'files']);
             },
-            'lotStatus'
+            'lotStatus',
+            'salesAgent'
+
         ])
             ->orderBy('community_id')
             ->orderBy('lot_number')
@@ -503,28 +514,23 @@ class LotController extends Controller
                 'message' => 'required|string',
                 'combined_pdf' => 'required|file|mimes:pdf|max:10240', // 10MB max
             ]);
-
             // Parse email addresses
             $emails = $this->parseEmails($request->to_email);
-
             if (empty($emails)) {
                 return apiResponse(400, "No valid email addresses provided");
             }
-
             // Get the uploaded PDF file
             $pdfFile = $request->file('combined_pdf');
             $pdfContent = file_get_contents($pdfFile->getRealPath());
             $fileName = $pdfFile->getClientOriginalName();
-
             $sentCount = 0;
-
             foreach ($emails as $email) {
                 Mail::send('emails.qmi.qmi-template', [
                     'description' => $request->message,
                     'fileName' => [$fileName],
                     'lotCount' => $request->has('qmi_lot_ids') ? count($request->qmi_lot_ids) : 0,
                     'logo' => $this->getBusinessLogo(),
-                    'businessname' => $this->getBusinessName(),
+                    'businessname' => $this->getBusinessName()['company']['name'] ?? '',
                 ], function ($message) use ($request, $pdfContent, $fileName, $email) {
                     $message->to(trim($email))
                         ->subject($request->subject)
@@ -535,19 +541,15 @@ class LotController extends Controller
                 });
                 $sentCount++;
             }
-
             return apiResponse(200, "QMI PDF sent successfully.");
-
         } catch (\Exception $e) {
             Log::error('QMI email send failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-
             return apiResponse(500, "Failed to send the QMI email");
         }
     }
-
     /**
      * Parse comma-separated emails into an array
      */
@@ -556,24 +558,21 @@ class LotController extends Controller
         if (empty($emailString)) {
             return [];
         }
-
         // Split by comma and remove empty values
         $emails = array_map('trim', explode(',', $emailString));
-
         // Filter out empty strings and validate emails
         return array_filter($emails, function ($email) {
             return !empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL);
         });
     }
     // In LotController.php
-
     /**
      * Generate individual lot PDF for email (used by email icon click)
      */
     public function generatePdfForEmail(Lot $lot)
     {
         try {
-            $categoryIds = [1, 3, 5];
+            $categoryIds = [1, 5];
             $isOnline = true;
             $lotWithRelations = Lot::where('id', $lot->id)
                 ->where('is_qmi', 1)
@@ -608,7 +607,6 @@ class LotController extends Controller
             throw new \Exception('PDF generation failed: ' . $e->getMessage());
         }
     }
-
     /**
      * Download QMI List as PDF with image gallery design (used by ExportDialog)
      */
@@ -616,16 +614,13 @@ class LotController extends Controller
     {
         try {
             $lots = $this->getFilteredQmiLots($request);
-
             if ($lots->isEmpty()) {
                 return apiResponse(404, "No QMI lots found");
             }
-
             // Prepare data for the image gallery PDF
             $pdfData = $this->prepareMultipleLotsGalleryData($lots);
-           /*  $htmlContent = view('pdf.qmi-list', $pdfData)->render();
-
-            return $htmlContent; */
+            /*  $htmlContent = view('pdf.qmi-list', $pdfData)->render();
+             return $htmlContent; */
             $pdf = PDF::loadView('pdf.qmi-list', $pdfData);
             $pdf->setPaper('a4', 'portrait');
             $pdf->setOption('enable-local-file-access', true);
@@ -640,15 +635,12 @@ class LotController extends Controller
             $pdf->setOption('margin-right', 0);
             $pdf->setOption('margin-bottom', 0);
             $pdf->setOption('margin-left', 0);
-
             return $pdf->download("QMI-Brochure-Lots-" . $lots->count() . "-" . date('Y-m-d') . ".pdf");
-
         } catch (\Exception $e) {
-            Log::error('QMI Gallery PDF Generation Failed', [
+            Log::error('QMI Gallery PDF Generation Faileds', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to generate QMI PDF',
@@ -668,24 +660,19 @@ class LotController extends Controller
                 'message' => 'required|string',
                 'email_type' => 'required|in:individual_lots,combined_pdf',
             ]);
-
             // Parse email addresses
             $emails = $this->parseEmails($request->to_email);
-
             if (empty($emails)) {
                 return apiResponse(400, "No valid email addresses provided");
             }
-
             $emailType = $request->email_type;
             $sentCount = 0;
-
             // Handle combined PDF email
             if ($emailType === 'combined_pdf') {
                 $request->validate([
                     'qmi_lot_ids' => 'required|array',
                     'qmi_lot_ids.*' => 'integer',
                 ]);
-
                 // Get the lots for the combined PDF
                 $lots = Lot::whereIn('id', $request->qmi_lot_ids)
                     ->where('is_qmi', 1)
@@ -699,11 +686,9 @@ class LotController extends Controller
                     ->orderBy('community_id')
                     ->orderBy('lot_number')
                     ->get();
-
                 if ($lots->isEmpty()) {
                     return apiResponse(404, "No QMI lots found for the selected IDs");
                 }
-
                 // Generate the combined PDF using downloadQmiListPdf logic
                 $pdfData = $this->prepareMultipleLotsGalleryData($lots);
                 $pdf = PDF::loadView('pdf.qmi-list', $pdfData);
@@ -713,10 +698,8 @@ class LotController extends Controller
                 $pdf->setOption('isHtml5ParserEnabled', true);
                 $pdf->setOption('dpi', 96);
                 $pdf->setOption('defaultFont', 'Arial');
-
                 $pdfContent = $pdf->output();
                 $fileName = "QMI-Brochure-Lots-" . $lots->count() . "-" . date('Y-m-d') . ".pdf";
-
                 foreach ($emails as $email) {
                     Mail::send('emails.qmi.qmi-template', [
                         'description' => $request->message,
@@ -724,7 +707,7 @@ class LotController extends Controller
                         'lotCount' => $lots->count(),
                         'emailType' => 'combined_pdf',
                         'logo' => $this->getBusinessLogo(),
-                        'businessname' => $this->getBusinessName(),
+                        'businessname' => $this->getBusinessName()['company']['name'] ?? '',
                     ], function ($message) use ($request, $pdfContent, $fileName, $email) {
                         $message->to(trim($email))
                             ->subject($request->subject)
@@ -735,10 +718,8 @@ class LotController extends Controller
                     });
                     $sentCount++;
                 }
-
                 return apiResponse(200, "QMI PDF sent successfully.");
             }
-
             // Handle individual lots email (original functionality)
             if ($emailType === 'individual_lots') {
                 // Get lot IDs - handles both single and multiple
@@ -748,20 +729,16 @@ class LotController extends Controller
                 } elseif ($request->has('qmi_lot_id')) {
                     $lotIds = [$request->qmi_lot_id];
                 }
-
                 if (empty($lotIds)) {
                     return apiResponse(400, "No QMI lots selected");
                 }
-
                 // Get all the lots
                 $lots = Lot::whereIn('id', $lotIds)
                     ->where('is_qmi', 1)
                     ->get();
-
                 if ($lots->isEmpty()) {
                     return apiResponse(404, "QMI lot(s) not found");
                 }
-
                 // Generate PDFs for all lots using generatePdfForEmail
                 $pdfAttachments = [];
                 $fileNames = [];
@@ -776,7 +753,6 @@ class LotController extends Controller
                         $fileNames[] = "QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf";
                     }
                 }
-
                 foreach ($emails as $email) {
                     Mail::send('emails.qmi.qmi-template', [
                         'description' => $request->message,
@@ -784,12 +760,11 @@ class LotController extends Controller
                         'lotCount' => $lots->count(),
                         'emailType' => 'individual_lots',
                         'logo' => $this->getBusinessLogo(),
-                        'businessname' => $this->getBusinessName(),
+                        'businessname' => $this->getBusinessName()['company']['name'] ?? '',
                     ], function ($message) use ($request, $pdfAttachments, $email) {
                         $message->to(trim($email))
                             ->subject($request->subject)
                             ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com']);
-
                         // Attach all PDFs
                         foreach ($pdfAttachments as $attachment) {
                             $message->attachData($attachment['data'], $attachment['filename'], [
@@ -799,18 +774,15 @@ class LotController extends Controller
                     });
                     $sentCount++;
                 }
-
                 $lotText = $lots->count() === 1 ? 'lot' : 'lots';
                 return apiResponse(200, "QMI PDF sent successfully.");
             }
-
         } catch (\Exception $e) {
             Log::error('QMI Email Failed', [
                 'email_type' => $request->email_type ?? 'unknown',
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-
             return apiResponse(500, "Failed to send email");
         }
     }

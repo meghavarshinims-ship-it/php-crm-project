@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
 import calendar from "@/assets/appointmentSelectCalendar.svg"
-import timer from "@/assets/timer.svg"
+// import timer from "@/assets/timer.svg"
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import pdfIcon from "@/assets/PDF.svg"
@@ -434,29 +434,29 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
         }
         const note = textRef.current?.textContent || ''
         setLoading(true)
-        if (taskReq.start_date && taskReq.due_date) {
-            if (new Date(taskReq.start_date) > new Date(taskReq.due_date)) {
-                toast.error("Start date cannot be later than Due date", { duration: 3000 })
-                setLoading(false)
-                return
-            }
-            if (new Date(taskReq.start_date) < new Date()) {
-                toast.error("Start date cannot be earlier than current date", { duration: 3000 })
-                setLoading(false)
-                return
-            }
-        } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
-            toast.error("Please select start date and due date", { duration: 3000 })
-            setLoading(false)
-            return
-        }
+        // if (taskReq.start_date && taskReq.due_date) {
+        //     if (new Date(taskReq.start_date) > new Date(taskReq.due_date)) {
+        //         toast.error("Start date cannot be later than Due date", { duration: 3000 })
+        //         setLoading(false)
+        //         return
+        //     }
+        //     if (new Date(taskReq.start_date) < new Date()) {
+        //         toast.error("Start date cannot be earlier than current date", { duration: 3000 })
+        //         setLoading(false)
+        //         return
+        //     }
+        // } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
+        //     toast.error("Please select start date and due date", { duration: 3000 })
+        //     setLoading(false)
+        //     return
+        // }
         try {
             const formData = new FormData()
             formData.append('description', note)
             formData.append('contact_id', contact_id.toString())
             formData.append('title', taskReq.title)
-            formData.append('start_date', taskReq.start_date)
-            formData.append('due_date', taskReq.due_date)
+            if(taskReq.start_date.length > 0) formData.append('start_date', taskReq.start_date)
+            if(taskReq.due_date.length > 0) formData.append('due_date', taskReq.due_date)
             if (attachedFileData?.length) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
@@ -503,7 +503,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                     <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                         <PopoverTrigger asChild>
                             <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'} <span className="text-red-500">*</span></p>
+                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
                                 <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
                             </div>
                         </PopoverTrigger>
@@ -530,8 +530,8 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
                     <PopoverTrigger asChild>
                         <div className="flex items-center gap-2">
-                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'} <span className="text-red-500">*</span></p>
-                            <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
+                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
+                            <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
                         </div>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto overflow-hidden p-0" align="start">

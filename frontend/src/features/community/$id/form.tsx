@@ -656,7 +656,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await updateCommunity(communityId, formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Updated Successfully', { duration: 3000 })
+            toast.success('Community updated successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })
@@ -672,7 +672,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await saveCommunity(formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Added Successfully', { duration: 3000 })
+            toast.success('Community added successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })

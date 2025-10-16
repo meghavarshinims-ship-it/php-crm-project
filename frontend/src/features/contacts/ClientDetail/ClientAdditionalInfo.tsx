@@ -22,7 +22,7 @@ import {
     Videotape,
     Download,
     Eye,
-    PlayCircle
+    PlayCircle,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -38,7 +38,7 @@ import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
 import zipIcon from "@/assets/ZIP.svg"
 // import PrinterIcon from "@/assets/Contact/PrinterIcon.svg"
-import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
+//import EmptyMsgState from "@/assets/Contact/EmptyMsgState.svg"
 // import ShiftRightIcon from "@/assets/Contact/ShiftRightIcon.svg"
 // import DownArrow from "@/assets/Contact/DownArrow.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
@@ -67,7 +67,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
+import { EmptyCardState } from "../components/EmptyCard/EmptyState";
 
+import EmptyNoCall from "@/assets/Contact/4nocall.svg"
+import EmptyNoText from "@/assets/Contact/6notext.svg"
+import EmptyNoEmail from "@/assets/Contact/1email.png"
+import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
+import EmptyNoTask from "@/assets/Contact/3notask.svg"
+import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 
 type CallRecord = {
@@ -868,7 +875,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     {/* From */}
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
                         <PopoverTrigger asChild>
-                            <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
+                            <button className="flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between">
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
@@ -891,7 +898,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     {/* To */}
                     <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
                         <PopoverTrigger asChild>
-                            <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
+                            <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
@@ -916,7 +923,14 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {messages.length === 0 ?
                     (
-                        <img src={EmptyMsgState} alt="" className="mx-auto" />
+                        // <img src={EmptyMsgState} alt="" className="mx-auto" />
+                        <EmptyCardState
+                                    imageSrc={EmptyNoText}
+                                    title="No messages yet."
+                                    description="Start a new chat to stay connected."
+                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                />
+                                
                     ) :
                     (
                         <MessagesList
@@ -1092,6 +1106,7 @@ type EmailHistoryProps = {
     setOpenConfirmDelete: any
     searchValues: any
     emails: any
+    setShowCreationModel: any
 }
 // export const downloadFile = async (fileUrl: string, fileName?: string) => {
 //     try {
@@ -1401,7 +1416,7 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
     );
 }
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, emails }: EmailHistoryProps) {
+function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, emails, setShowCreationModel }: EmailHistoryProps) {
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0);
@@ -1410,7 +1425,15 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
             <div>
                 {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
                 <div className="rounded-xl p-4 text-center text-sm text-gray-500">
-                    No email history available.
+                    {/* No email history available. */}
+
+                    {!showCreationModel && <EmptyCardState
+                        imageSrc={EmptyNoEmail}
+                        title="Inbox is clear"
+                        description="No new mail right now—check back later."
+                        primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                        secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                    />}
                 </div>
             </div>
         );
@@ -1617,12 +1640,13 @@ type TaskCardProps = {
 function transformTasks(rawTasks: any[]) {
     // Step 1: sort by start_date
     const sorted = [...rawTasks].sort(
-        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
-    );
+        (a, b) =>
+            new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
+    )
 
     // Step 2: reduce into grouped structure
     return sorted.reduce((acc, task) => {
-        const dateObj = new Date(task.start_date);
+        const dateObj = new Date(task.start_date ?? task.created_at)
 
         // Month-Year header (e.g. "Aug, 2025")
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -1678,7 +1702,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.startDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
                                     src="/images/ClientInfoIcons/calender.svg"
                                     alt="calendar"
@@ -1686,7 +1710,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 />
                                 <span className="font-semibold mt-[2px]">Start Date:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
-                            </div>
+                            </div>}
                         </div>
 
                         <div className="flex flex-col sm:items-end items-start gap-2">
@@ -1706,15 +1730,15 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
-                                    src="/images/ClientInfoIcons/duedate.svg"
+                                    src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
                                 <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                 </div>
@@ -2446,10 +2470,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 }}>
                     <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
                         {/* <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4> */}
+ 
 
-                        {callLogsData.length === 0 ? (
+                        {/* {callLogsData.length === 0 ? ( */}
+                        
+                        {Object.keys(callLogsData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
-                                No call history found.
+                                {/* No call history found. */}
+                                {!showCreationModel &&<EmptyCardState
+                                            imageSrc={EmptyNoCall}
+                                            title="No calls found."
+                                            description="Log or schedule a call to track your interactions."
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                             </div>
                         ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
                             // Filter call logs for this month
@@ -2520,16 +2553,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel}/>
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
-                    <div className="rounded-xl px-1 space-y-6 max-h-full mt-3">
+                    <div className="rounded-xl px-1 space-y-6 max-h-full">
                         {Object.keys(notesData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
-                                No notes available
+                                {/* No notes available */}
+                                {!showCreationModel && <EmptyCardState
+                                    imageSrc={EmptyNoNote}
+                                    title="No notes yet"
+                                    description="Add a note to capture your thoughts or updates."
+                                    primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
+                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                />}
                             </div>
                         ) : (
                             // Object.entries(notesData).map(([month, notes]) => (
@@ -2597,7 +2637,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="space-y-6">
                                 {Object.keys(taskData).length === 0 ? (
                                     <div className="text-center text-sm text-gray-500 py-6">
-                                        No tasks available
+                                        {/* No tasks available */}
+                                        {!showCreationModel && <EmptyCardState
+                                           imageSrc={EmptyNoTask}
+                                            title="You’re all caught up. No tasks waiting for action."
+                                            description="Stay on top add your next task to keep the flow going."
+                                            primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                                     </div>
                                 ) :
                                     // (Object.entries(taskData).map(([monthYear, tasks]) => (
@@ -2674,7 +2721,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="space-y-6">
                                 {Object.keys(documentsData).length === 0 ? (
                                     <div className="text-center text-sm text-gray-500 py-6">
-                                        No documents available
+                                        {/* No documents available */}
+                                        {!showCreationModel &&<EmptyCardState
+                                            imageSrc={EmptyNoFile}
+                                            title="No files found"
+                                            description="Upload a file to get started"
+                                            primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                        />}
                                     </div>
                                 ) : (
                                     //     Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (

@@ -138,6 +138,19 @@ export const api = {
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('/companies/register', data),
+
+     // Forgot password
+    forgotPassword: (data: { work_email: string }): Promise<AxiosResponse> =>
+      axios.post('/forgot-password', data),
+    
+    // Reset password
+    resetPassword: (data: {
+      token: string;
+      work_email: string;
+      password: string;
+      password_confirmation: string;
+    }): Promise<AxiosResponse> => axios.post('/reset-password', data),
+    
   },
 
   // Company endpoints

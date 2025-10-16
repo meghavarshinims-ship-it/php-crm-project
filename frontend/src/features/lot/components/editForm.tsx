@@ -85,7 +85,19 @@ interface HomeDesign {
 
 
 const schema = z.object({
-  lot_number: z.string().optional(),
+  lot_number: z
+  .string({
+    required_error: "Lot number is required",
+  })
+  .trim() // removes leading/trailing spaces before validation
+  .min(1, { message: "Lot number is required" }) // no empty string
+  .max(10, { message: "Lot number must be at most 10 characters" })
+  .refine((val) => !/^0+(\.0+)?$/.test(val), {
+    message: "Lot number cannot be zero",
+  })
+  .refine((val) => !/\s/.test(val), {
+    message: "Lot number cannot contain spaces",
+  }),
   community_id: z.number().optional(),
   community_name: z.string().optional(),
   home_design_id: z.string().optional(),
@@ -259,7 +271,7 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Lot information updated successfully!', { duration: 3000 })
+      toast.success('Lot updated successfully', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
     } catch (err:any) {
       
@@ -500,12 +512,21 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter Lot No.'
-                    
+                     onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
                     className="font-funnel w-full"
                   />
                 )}
               />
             </FormControl>
+              {form.formState.errors.lot_number && (
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
+                    {form.formState.errors.lot_number.message}
+                  </p>
+                )}
           </FormItem>
         </div>
 
@@ -743,7 +764,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
           <Separator />
         </div>
 

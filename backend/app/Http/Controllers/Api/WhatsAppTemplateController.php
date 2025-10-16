@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use App\Models\Tenant\WhatsAppWabaAccount;
-
+use Log;
 class WhatsAppTemplateController extends Controller
 {
     protected WhatsAppTemplateService $templateService;
@@ -544,7 +544,12 @@ class WhatsAppTemplateController extends Controller
                     'language' => $template->language,
                     'category' => $template->category,
                     'created_at' => $template->created_at,
-                    'template_id' => $template->template_id
+                    'template_id' => $template->template_id,
+                    'components' => $template->components,
+                    'components_count' => count($template->components),
+                    'has_variables' => $this->hasVariables($template->components),
+                    'preview_text' => $this->getPreviewText($template->components),
+                    'variables' => $this->extractVariables($template->components)
                 ],
                 'date_range' => [
                     'start_date' => $startDate,
@@ -575,7 +580,14 @@ class WhatsAppTemplateController extends Controller
                 ];
             }
 
-            // Correct Facebook Template Analytics API endpoint
+            // Log the request details
+            Log::info('Fetching template analytics from Facebook', [
+                'template_id' => $templateId,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'business_id' => $whatsappBusinessId
+            ]);
+
             $url = "https://graph.facebook.com/v23.0/{$whatsappBusinessId}/template_analytics";
 
             $response = Http::withHeaders([
@@ -588,6 +600,13 @@ class WhatsAppTemplateController extends Controller
                 'metric_types' => 'sent,delivered,read,clicked'
             ]);
 
+            // Log the raw response
+            Log::info('Facebook API Response', [
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'url' => $url
+            ]);
+
             if (!$response->successful()) {
                 return [
                     'success' => false,
@@ -596,8 +615,6 @@ class WhatsAppTemplateController extends Controller
             }
 
             $responseData = $response->json();
-
-            // Process the analytics data
             $analytics = $this->processTemplateAnalyticsData($responseData, $templateId);
 
             return [
@@ -605,6 +622,11 @@ class WhatsAppTemplateController extends Controller
                 'data' => $analytics
             ];
         } catch (\Exception $e) {
+            Log::error('Error fetching template analytics', [
+                'error' => $e->getMessage(),
+                'template_id' => $templateId
+            ]);
+            
             return [
                 'success' => false,
                 'error' => $e->getMessage()

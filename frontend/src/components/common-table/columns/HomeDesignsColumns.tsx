@@ -156,7 +156,7 @@ export const getHomeColumns = ({
             throw new Error('No query results')
           }
           onDeleteSuccess?.(homedesign.id)
-          toast.success('Home design deleted successfully!', { duration: 3000 })
+          toast.success('Home design deleted successfully', { duration: 3000 })
         } catch (error: any) {
           toast.error('Failed to delete!', { duration: 3000 })
           console.error('Delete failed', error)
@@ -207,7 +207,7 @@ export const getHomeColumns = ({
               <DialogHeader>
                 <DialogTitle>Are you absolutely sure?</DialogTitle>
                 <DialogDescription>
-                 This action cannot be undone. It permanently deletes this Home Design.
+                 This action cannot be undone. It permanently deletes this home design.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

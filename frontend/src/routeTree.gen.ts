@@ -40,6 +40,7 @@ import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$i
 import { Route as IdentifierAuthenticatedWhatsAppSetupIndexImport } from './routes/$identifier/_authenticated/whatsApp-setup/index'
 import { Route as IdentifierAuthenticatedViewTemplateIndexImport } from './routes/$identifier/_authenticated/view-template/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
+import { Route as IdentifierAuthenticatedTicketsIndexImport } from './routes/$identifier/_authenticated/tickets/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
 import { Route as IdentifierAuthenticatedSurveyIndexImport } from './routes/$identifier/_authenticated/survey/index'
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
@@ -272,6 +273,13 @@ const IdentifierAuthenticatedUsersIndexRoute =
   IdentifierAuthenticatedUsersIndexImport.update({
     id: '/users/',
     path: '/users/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedTicketsIndexRoute =
+  IdentifierAuthenticatedTicketsIndexImport.update({
+    id: '/tickets/',
+    path: '/tickets/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -1089,6 +1097,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedTasksIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/tickets/': {
+      id: '/$identifier/_authenticated/tickets/'
+      path: '/tickets'
+      fullPath: '/$identifier/tickets'
+      preLoaderRoute: typeof IdentifierAuthenticatedTicketsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/users/': {
       id: '/$identifier/_authenticated/users/'
       path: '/users'
@@ -1306,6 +1321,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
+  IdentifierAuthenticatedTicketsIndexRoute: typeof IdentifierAuthenticatedTicketsIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
   IdentifierAuthenticatedWhatsAppSetupIndexRoute: typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1387,6 +1403,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedSurveyIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
+    IdentifierAuthenticatedTicketsIndexRoute:
+      IdentifierAuthenticatedTicketsIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
       IdentifierAuthenticatedUsersIndexRoute,
     IdentifierAuthenticatedViewTemplateIndexRoute:
@@ -1580,6 +1598,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/tickets': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1661,6 +1680,7 @@ export interface FileRoutesByTo {
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/tickets': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1748,6 +1768,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/survey/': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/_authenticated/tickets/': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/_authenticated/whatsApp-setup/': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1834,6 +1855,7 @@ export interface FileRouteTypes {
     | '/$identifier/sites'
     | '/$identifier/survey'
     | '/$identifier/tasks'
+    | '/$identifier/tickets'
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
@@ -1914,6 +1936,7 @@ export interface FileRouteTypes {
     | '/$identifier/sites'
     | '/$identifier/survey'
     | '/$identifier/tasks'
+    | '/$identifier/tickets'
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
@@ -1999,6 +2022,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/survey/'
     | '/$identifier/_authenticated/tasks/'
+    | '/$identifier/_authenticated/tickets/'
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/view-template/'
     | '/$identifier/_authenticated/whatsApp-setup/'
@@ -2125,6 +2149,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/survey/",
         "/$identifier/_authenticated/tasks/",
+        "/$identifier/_authenticated/tickets/",
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/view-template/",
         "/$identifier/_authenticated/whatsApp-setup/",
@@ -2388,6 +2413,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/tasks/": {
       "filePath": "$identifier/_authenticated/tasks/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/tickets/": {
+      "filePath": "$identifier/_authenticated/tickets/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/users/": {
