@@ -10,6 +10,7 @@ use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Role as TenantRole;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 
@@ -32,11 +33,10 @@ class ContactsController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $roleService = app(\App\Services\RoleService::class);
-        $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+        $roleSlug = $user?->role?->slug;
 
         $contacts = Contact::applyFilters($request->all())
-            ->when($user->role_id !== $role->id, function ($query) use ($user) {
+            ->when(($roleSlug !== "super_admin" || $roleSlug !== "administrator"), function ($query) use ($user) {
                 $query->where("agent_id", $user->id);
             })
             ->paginateData($limit);

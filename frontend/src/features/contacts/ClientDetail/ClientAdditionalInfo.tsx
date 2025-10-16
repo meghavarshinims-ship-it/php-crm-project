@@ -869,7 +869,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     {/* From */}
                     <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
                         <PopoverTrigger asChild>
-                            <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
+                            <button className="flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between">
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
@@ -892,7 +892,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     {/* To */}
                     <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
                         <PopoverTrigger asChild>
-                            <button className="flex items-center gap-1 hover:text-gray-700 w-30 justify-between flex-wrap">
+                            <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
