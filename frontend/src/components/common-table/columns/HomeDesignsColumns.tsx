@@ -207,7 +207,7 @@ export const getHomeColumns = ({
               <DialogHeader>
                 <DialogTitle>Are you absolutely sure?</DialogTitle>
                 <DialogDescription>
-                 This action cannot be undone. It permanently deletes this Home Design.
+                 This action cannot be undone. It permanently deletes this home design.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

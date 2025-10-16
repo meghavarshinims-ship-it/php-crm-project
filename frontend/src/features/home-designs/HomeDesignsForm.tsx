@@ -55,9 +55,8 @@ const schema = z
       ),
     design_code: z
       .string()
-      .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
-      .optional()
-      .or(z.literal('')),
+     // .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
+      .optional(),
 
     status_id: z
       .string()

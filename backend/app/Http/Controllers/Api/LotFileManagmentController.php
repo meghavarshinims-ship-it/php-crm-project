@@ -321,14 +321,7 @@ class LotFileManagmentController extends Controller
         if ($includeFileId && $includeFileSort !== null) {
             $includedFile = $lot->files()->find($includeFileId);
             if ($includedFile) {
-                // If the requested sort is larger than total files + 1, set to last position
-                $finalSort = $includeFileSort;
-                $totalFiles = $files->count() + 1; // +1 for the included file
-                if ($includeFileSort > $totalFiles) {
-                    $finalSort = $totalFiles;
-                }
-                
-                $includedFile->setCustomProperty('sort_order', $finalSort);
+                $includedFile->setCustomProperty('sort_order', $includeFileSort);
                 $includedFile->save();
             }
         }
