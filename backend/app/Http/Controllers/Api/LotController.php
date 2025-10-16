@@ -222,7 +222,8 @@ class LotController extends Controller
             ->map(function ($file) {
                 return [
                     'label' => $file->custom_properties['title'] ?? 'Floor Plan',
-                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url)
+                    // 'imageUrl' => $this->getAbsoluteImagePath($file->original_url)
+                    'imageUrl' => $file->original_url
                 ];
             })
             ->toArray();

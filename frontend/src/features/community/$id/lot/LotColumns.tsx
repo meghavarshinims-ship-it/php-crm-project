@@ -82,9 +82,9 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>Are you sure you want to delete this lot?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. It permanently deletes this lot.
+            This action cannot be undone and will permanently remove all associated data
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
