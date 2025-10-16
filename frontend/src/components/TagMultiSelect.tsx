@@ -113,7 +113,7 @@ export function TagMultiSelectField({
                 type='button'
                 variant='outline'
                 size='sm'
-                className='mt-2'
+                className='mt-1'
                 onClick={() => setOpenDialog(true)}
             >
                 + Add Tags

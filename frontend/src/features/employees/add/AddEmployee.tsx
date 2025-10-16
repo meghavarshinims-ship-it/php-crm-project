@@ -1361,11 +1361,11 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     </div> */}
 
           <div className='space-y-2'>
-            <div className='flex items-center gap-1'>
-              <Label>Password</Label>
-              {type != 'edit' && <span className='text-destructive'>*</span>}
-            </div>
 
+            <div className='flex items-center gap-1'>
+              <Label>Password
+              {type != 'edit' && <span className='text-destructive'>*</span>}</Label>
+            </div>
             <div className='relative'>
               <Input
                 type={showPassword ? 'text' : 'password'}

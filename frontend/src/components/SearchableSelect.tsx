@@ -16,8 +16,9 @@ import { useContactStore } from "@/stores/contactStore"
 
 type SearchableSelectProps = {
   tagsData: any
+  mode?: string
 }
-export function SearchableSelect({ tagsData }: SearchableSelectProps) {
+export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   // const [selected, setSelected] = useState("")
   const [typedValue, seTypedValue] = useState("")
   const [open, setOpen] = useState(false)
@@ -27,13 +28,13 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
   const selectedTags = useContactStore((state) => state.selectedTags)
 
   const createTagFunctionality = async () => {
-    setTag({ name: typedValue})
+    setTag({ name: typedValue })
   }
 
   useEffect(() => {
     const tag = tagsData.find((tag: any) => tag.name === typedValue)
     if (tag && tag.name === typedValue) {
-      setSelectedTags([{id: tag.id, name: tag.name}])
+      setSelectedTags([{ id: tag.id, name: tag.name }])
       seTypedValue("")
       setOpen(false)
     }
@@ -50,19 +51,21 @@ export function SearchableSelect({ tagsData }: SearchableSelectProps) {
           <CommandInput placeholder="Search tags..." value={typedValue} onChangeCapture={(e) => seTypedValue((e.target as HTMLInputElement).value)} />
           <CommandList>
             <CommandEmpty>
-              {/* <p className="text-center text-muted-foreground">
-                No match found.
-              </p> */}
-              <p className="text-center text-muted-foreground">Add new tag</p>
-              <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button>
+              {mode === 'remove' ?
+                <p className="text-center text-muted-foreground">
+                  No match found.
+                </p> :
+                (<><p className="text-center text-muted-foreground">Add new tag</p>
+                  <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button></>)
+              }
             </CommandEmpty>
-            {tagsData.map((opt: {id: number, name: string}) => (
+            {tagsData.map((opt: { id: number, name: string }) => (
               <CommandItem
                 key={opt.id}
                 value={opt.name}
                 onSelect={(val) => {
                   // setSelected(val)
-                  setSelectedTags([{id: opt.id, name: opt.name}])
+                  setSelectedTags([{ id: opt.id, name: opt.name }])
                   seTypedValue(val)
                   setOpen(false)
                 }}
