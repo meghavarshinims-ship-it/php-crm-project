@@ -331,20 +331,26 @@ export default function KanbanBoard({ type, data }: any) {
     if (loading) {
         return <KanbanBoardSkeleton />
     }
-
-    const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+    
+    const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
         const dealId = e.dataTransfer.getData("dealId");
         if (!dealId) return;
+
+        // Prevent duplicate API calls while processing
+        if (handleDrop.isProcessing) return;
+        handleDrop.isProcessing = true;
+
+        // Temporary local variables (not state) to keep references clean
+        let draggedDeal: Deal | null = null;
+        let sourceColumnId: string | null = null;
+        let updatedColumns: any[] = [];
 
         setColumns((prevCols) => {
             const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }));
 
-            let draggedDeal: Deal | null = null;
-            let sourceColumnId: string | null = null;
-
-            // Find the source column and remove the dragged deal
+            // find and remove dragged deal
             for (const col of newCols) {
-                const idx = col.deals.findIndex((d) => d.id === dealId);
+                const idx = col.deals.findIndex((d) => String(d.id) === String(dealId));
                 if (idx !== -1) {
                     draggedDeal = col.deals[idx];
                     sourceColumnId = col.id;
@@ -353,49 +359,69 @@ export default function KanbanBoard({ type, data }: any) {
                 }
             }
 
+            // push deal to target
             const targetCol = newCols.find((col) => col.id === targetColumnId);
-            targetCol?.deals.push(draggedDeal as Deal);
-
-            if (targetCol) {
-                const request = {
-                    opportunity_stage_id: targetCol.id,
-                    order: targetCol.deals.map((d, i) => ({ id: Number(d.id), order: i + 1 })),
-                };
-
-                reorderOpportunity(request)
-                    .then(() => {
-                        toast.success("Reordered successfully", { duration: 3000 });
-
-                        const draggedOppData = data.find((e: any) => String(e.id) === dealId);
-                        if (draggedOppData) {
-                            let properData = structuredClone(draggedOppData);
-                            properData.opportunity_stage_id = targetCol.id;
-                            properData["_method"] = "PUT";
-                            delete properData.tags
-
-                            const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name;
-                            if (!draggedDeal || sourceColumnId === targetColumnId) {
-                                return newCols
-                            }
-                            updateOpportunity(Number(dealId), properData)
-                                .then(() => {
-                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
-                                    setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
-                                })
-                                .catch(() => {
-                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
-                                });
-
-                        }
-                    })
-                    .catch(() => {
-                        toast.error("Failed to reorder", { duration: 3000 });
-                    });
+            if (targetCol && draggedDeal) {
+                targetCol.deals.push(draggedDeal);
             }
 
+            updatedColumns = newCols;
             return newCols;
         });
+
+        try {
+            // Find updated target column
+            const targetCol = updatedColumns.find((col) => col.id === targetColumnId);
+            if (!targetCol || !draggedDeal) {
+                handleDrop.isProcessing = false;
+                return;
+            }
+
+            // 1️⃣ First API → reorder
+            const request = {
+                opportunity_stage_id: targetCol.id,
+                order: targetCol.deals.map((d: any, i: number) => ({
+                    id: Number(d.id),
+                    order: i + 1,
+                })),
+            };
+
+            await reorderOpportunity(request);
+            // toast.success("Reordered successfully", { duration: 3000 });
+
+            // 2️⃣ Second API → update if moved to a different stage
+            const draggedOppData = data.find((e: any) => String(e.id) === String(dealId));
+            if (!draggedOppData) {
+                handleDrop.isProcessing = false;
+                return;
+            }
+
+            const stageName = allStages.find((s) => String(s.id) === String(targetColumnId))?.name;
+
+            if (sourceColumnId === targetColumnId) {
+                handleDrop.isProcessing = false;
+                return; // same column, no need to update
+            }
+
+            const properData = structuredClone(draggedOppData);
+            properData.opportunity_stage_id = targetColumnId;
+            properData["_method"] = "PUT";
+            delete properData.tags;
+            properData.followers = draggedOppData.followers.map((f: any) => f.id);
+
+            await updateOpportunity(Number(dealId), properData);
+            toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
+        } catch (err) {
+            console.error(err);
+            toast.error("Failed to reorder or move deal", { duration: 3000 });
+        } finally {
+            handleDrop.isProcessing = false;
+        }
     };
+    handleDrop.isProcessing = false;
+
 
     return (
         <div>
