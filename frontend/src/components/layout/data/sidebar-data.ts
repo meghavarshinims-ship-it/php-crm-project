@@ -99,6 +99,7 @@ export function getSidebarData(identifier: any): SidebarData {
           title: 'Tickets',
           url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
           icon: TicketIcon,
+          permission: 'tickets.view',
           },
           {
             title: 'Email',
